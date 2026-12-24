@@ -78,6 +78,12 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .item .x{width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .item button.nm{text-align:left;min-height:40px}
 .item button.nm small::after{content:" ›"}
+.aiq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.aiq span{flex:1;min-width:0}
+.aiq .btn,.ailist .btn{min-height:40px;white-space:nowrap}
+.ailist{margin-top:10px}
+.ailist .btn.all{width:100%;font-size:13px;margin:4px 0 6px}
+.ailist .item b small{font-size:10px;font-weight:400;color:var(--sub)}
 .rtag{display:inline-block;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .empty{color:var(--sub);font-size:13px;padding:4px 0}
 .pop{animation:pop .45s var(--spring)}
@@ -1065,7 +1071,7 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 /* ===== 状態 ===== */
 const KEY='karada.v1';
 const EXRATES=[100,50,0];
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice()});
+const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[]});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
@@ -1103,6 +1109,14 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 migrate();
 /* ざっくり記録の印(カロリーだけで入れた記録)。g は100、v は入れた量そのままを持つ */
 const roughOf=e=>e&&e.rough===true?{rough:true}:{};
+/* AIが書いた記録:コネクター(id が ai で始まる)か、「AIの答えを取り込む」(ai の印)。確かめた分は aiSeen に id を残す(この端末だけ) */
+const aiOf=e=>e&&e.ai===true?{ai:true}:{};
+const isAI=e=>e.ai===true||String(e.id).startsWith('ai');
+const AISEEN=300;
+const cleanSeen=a=>(Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x)):[]).slice(-AISEEN);
+const markSeen=ids=>{S.aiSeen=cleanSeen([...cleanSeen(S.aiSeen).filter(x=>!ids.includes(x)),...ids])};
+const aiNew=k=>{const d=getDay(k),seen=new Set(cleanSeen(S.aiSeen));return [...d.foods,...d.ex].filter(e=>isAI(e)&&!seen.has(e.id)).map(e=>e.id)};
+const aiTag=e=>isAI(e)?'<span class="rtag">AI推定</span>':'';
 /* 読み込んだファイルの中身を、決まった形と型にそろえる(壊れた値や、画面に入りこむ文字を持ちこまない) */
 function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid(),str=cut;
   const vv=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(nn);
@@ -1111,13 +1125,14 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   const gw=nn(o.goalW);if(gw>=20&&gw<=300)d.goalW=gw; // 目標体重。空なら null
   if(o.my&&typeof o.my==='object'&&!Array.isArray(o.my))Object.keys(o.my).forEach(i=>{const r=o.my[i];if(N[i]&&Array.isArray(r))d.my[i]=[nn(r[0]),nn(r[1])]});
   d.pins=cleanPins(o.pins);
+  d.aiSeen=cleanSeen(o.aiSeen);
   if(Array.isArray(o.custom))d.custom=o.custom.map(r=>Array.isArray(r)?[nn(r[0]),nn(r[1])]:[null,null]);
   d.myFoods=(Array.isArray(o.myFoods)?o.myFoods:[]).filter(Array.isArray).slice(0,300).map(f=>{const a=f.slice(1);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
     const v=vv(a);while(v.length<N.length)v.push(null);return [str(f[0],40),...v,...(typeof sv==='number'&&sv>0&&sv<=5000?[sv]:[])]});
   d.sets=(Array.isArray(o.sets)?o.sets:[]).slice(0,60).filter(t=>t&&Array.isArray(t.items)).map(t=>({n:str(t.n,20),items:t.items.slice(0,12).map(e=>({n:str(e&&e.n,40),g:nn(e&&e.g)||0,v:vv(e&&e.v),...roughOf(e)}))}));
   Object.keys(o.days).forEach(k=>{const D=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
-    d.days[k]={foods:(Array.isArray(D.foods)?D.foods:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),g:nn(e.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(e.m)||0))),v:vv(e.v),...roughOf(e)})),
-      ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0)}))};
+    d.days[k]={foods:(Array.isArray(D.foods)?D.foods:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),g:nn(e.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(e.m)||0))),v:vv(e.v),...roughOf(e),...aiOf(e)})),
+      ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0),...aiOf(e)}))};
     if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),text:str(e.text,400),...(e.rest===true?{rest:true}:{})}))});
   if(o.weights&&typeof o.weights==='object'){d.weights={};Object.keys(o.weights).forEach(k=>{const w=nn(o.weights[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&w>0)d.weights[k]=w})}
   return d}
@@ -1174,7 +1189,11 @@ function softRender(){const a=document.activeElement;if(held||document.body.clas
 /* 消した記録は、数秒のあいだ「元に戻す」で戻せる */
 let undoIt=null,undoT=0;
 function undoBar(u){undoIt=u;clearTimeout(undoT);const old=$('.undo');if(old)old.remove();if(!u)return;
-  const b=document.createElement('div');b.className='undo';b.innerHTML=`<span>「${esc(u.e.n)}」を消しました</span><button data-act="undo">元に戻す</button>`;document.body.appendChild(b);undoT=setTimeout(()=>undoBar(null),6000)}
+  const b=document.createElement('div');b.className='undo';b.innerHTML=`<span>${u.list.length>1?`AIの記録 ${u.list.length}件`:`「${esc(u.list[0].e.n)}」`}を消しました</span><button data-act="undo">元に戻す</button>`;document.body.appendChild(b);undoT=setTimeout(()=>undoBar(null),6000)}
+// × とAIの記録の一覧から消すときの、共通の消し方
+function delRecs(day,refs){const D=S.days[day],list=[];if(!D)return;
+  refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at>=0)list.push({day,key,at,e:D[key].splice(at,1)[0]})});
+  if(list.length){save();render();undoBar({list})}}
 /* 栄養素の分類の開き具合は、画面を作り直しても残す(toggle は上に伝わらないので、途中で受ける) */
 const openG=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
@@ -1239,6 +1258,7 @@ function exTrend(end){
   const usual=r0(old*7/n),word=now*100>usual*115?'ふだんより多い ↑':now*100<usual*85?'ふだんより少ない ↓':'いつも通り →';
   return {now,usual,word};
 }
+const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq"><span>AIが <b class="num">${n}件</b> 書きました。量を確かめてください</span><button class="btn ghost" data-act="aiseen">確かめた</button></div>`:''};
 function vToday(){const dw=cur===TODAY()?'今日':'この日';
   const day=getDay(cur),{t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest}=viewStats();
   const eat=r0(t[0]),off=exCut(ex),part=exRate()<100,net=netOf({t,ex}),mid=(lo+hi)/2,C=2*Math.PI*52;
@@ -1257,7 +1277,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
-  ${last7(cur)}
+  ${aiLine(cur)}${last7(cur)}
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest">${rest?'おやすみを解除':'おやすみの日にする'}</button></div>
   <div class="card"><div class="hero">
     <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
@@ -1313,14 +1333,14 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
         (need<=0?'目安に届いています。':need<=room?`${dw}あと <b class="num">${now}</b> kcal 動くと追いつきます。`:
           now>0?`${dw}はあと <b class="num">${now}</b> kcal まで。残り ${need-now} kcal は次の日以降に回しましょう。`:`${dw}は十分動きました。残り ${need} kcal は次の日以降に。`)+'</p>'})():nd>1&&exSum?`<p class="note" style="margin:0 0 6px">この${nd}日間で <b class="num">${exSum}</b> kcal${spanMin?`(${spanMin}分)`:''}</p>`:'')+
     (tr?`<p class="note" style="margin:0 0 8px"><b style="display:block;font-size:14px;color:var(--ink)">${tr.word}</b>${cur===TODAY()?'直近7日':'この日まで7日'}で <span class="num">${tr.now}</span> kcal・ふだんは7日で <span class="num">${tr.usual}</span> kcal</p>`:'')+
-    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}<small>${e.min?e.min+'分':'数字で入力'}</small></button><b class="num" style="color:var(--move)">${e.kcal}</b>
+    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small>${e.min?e.min+'分':'数字で入力'}</small></button><b class="num" style="color:var(--move)">${e.kcal}</b>
       <button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   // 食事
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${k} kcal</span>
       <button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
-      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${e.rough?'<span class="rtag">ざっくり</span><small class="inl"></small>':`<small>${e.g}g</small>`}</button><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
+      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}${e.rough?'<span class="rtag">ざっくり</span><small class="inl"></small>':`<small>${e.g}g</small>`}</button><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+'</div>';
   });
@@ -1555,6 +1575,13 @@ function vHistory(){
       <span style="text-align:right"><b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small></span></button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>食べた　<i class="dot" style="background:var(--move)"></i>運動で消費　右の数字は差し引きkcal</p>`;
 }
+/* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
+function aiDay(k){const d=getDay(k);return [...d.foods.filter(isAI).sort((a,b)=>a.m-b.m).map(e=>({e,key:'foods'})),...d.ex.filter(isAI).map(e=>({e,key:'ex'}))]}
+function aiList(){const from=shift(TODAY(),-13),days=Object.keys(S.days).filter(k=>k>=from).sort().reverse().map(k=>[k,aiDay(k)]).filter(x=>x[1].length),n=days.reduce((a,x)=>a+x[1].length,0);
+  return `<details class="ngrp ailist" data-og="ailist"${openG.has('ailist')?' open':''}><summary><span>AIが書いた記録(直近14日)</span><small>${n}件</small></summary>`+
+    (days.map(([k,rs])=>`<h3 class="grp">${label(k)}</h3>`+rs.map(({e,key})=>{const ex=key==='ex';
+        return `<div class="item"><span class="nm">${esc(e.n)}<small>${ex?'運動':MEALS[e.m]}</small></span><b class="num"${ex?' style="color:var(--move)"':''}>${ex?e.kcal:r0((e.v[0]||0)*e.g/100)}<small> kcal</small></b><button class="btn ghost" data-act="aidel" data-k="${k}" data-key="${key}" data-id="${esc(e.id)}">消す</button></div>`}).join('')+
+      `<button class="btn ghost all" data-act="aidelday" data-k="${k}">この日のAIの記録をまとめて消す</button>`).join('')||'<div class="empty">この14日に、AIが書いた記録はありません。</div>')+'</details>'}
 function vSettings(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
@@ -1589,7 +1616,7 @@ function vSettings(){
       <details><summary>ほかの端末で同じ記録を使う・やめる</summary>
         <p class="note">下の引き継ぎコードを、もう一方の端末の「引き継ぎコードを入れる」に貼り付けます。</p>
         <textarea rows="2" readonly aria-label="引き継ぎコード">${C.token}</textarea>
-        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`</div>
+        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+aiList()+`</div>
   <div class="card"><div class="sec-h"><h2>データ</h2></div>
     <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
     <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
@@ -1624,8 +1651,8 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
   const x=e.data,nn=v=>v==null||!isFinite(+v)?null:+v,str=cut;id=String(id);
   if(e.kind==='weight'){const kg=nn(x.kg);if(kg>0)(S.weights||(S.weights={}))[e.day]=kg;return}
   const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
-  if(e.kind==='food')D.foods.push({id,n:str(x.n,40),g:nn(x.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(x.m)||0))),v:(Array.isArray(x.v)?x.v:[]).slice(0,N.length).map(nn),...roughOf(x)});
-  else if(e.kind==='ex')D.ex.push({id,n:str(x.n,40),mets:nn(x.mets),min:nn(x.min),kcal:Math.round(nn(x.kcal)||0)});
+  if(e.kind==='food')D.foods.push({id,n:str(x.n,40),g:nn(x.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(x.m)||0))),v:(Array.isArray(x.v)?x.v:[]).slice(0,N.length).map(nn),...roughOf(x),...aiOf(x)});
+  else if(e.kind==='ex')D.ex.push({id,n:str(x.n,40),mets:nn(x.mets),min:nn(x.min),kcal:Math.round(nn(x.kcal)||0),...aiOf(x)});
   else (D.notes||(D.notes=[])).push({id,text:str(x.text,400),...(x.rest===true?{rest:true}:{})})}
 function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
   Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
@@ -1971,10 +1998,10 @@ document.addEventListener('click',ev=>{
   else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   else if(a==='upfood'){const g=pf($('#g').value);if(!(g>0))return $('#g').focus();
-    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;save()}closeSheet();render()}
+    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if(xs.mets&&!(m>0))return $('#em').focus();if(!(k>0&&k<10000))return $('#ek').focus();
-    const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;save()}closeSheet();render()}
+    const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm()}
   else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
   else if(a==='savefood')saveFood();
@@ -1992,16 +2019,18 @@ document.addEventListener('click',ev=>{
   else if(a==='aicopy')aiCopy(b);
   else if(a==='aiopen')aiSheet();
   else if(a==='aiparse')aiPreview();
-  else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();ai.foods.forEach(f=>dy.foods.push({id:uid(),...f}));ai.ex.forEach(e=>dy.ex.push({id:uid(),...e}));ai=null;save();closeSheet();render()}
+  else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();const ids=[],add=(a,x)=>{const id=uid();ids.push(id);a.push({id,...x,ai:true})};ai.foods.forEach(f=>add(dy.foods,f));ai.ex.forEach(e=>add(dy.ex,e));markSeen(ids);ai=null;save();closeSheet();render()}
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
   else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
   else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<10000))return $('#dk').focus();
     popId=uid();mutDay().ex.push({id:popId,n:$('#dn').value.trim()||'運動',mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=pf($('#min').value);if(!(min>0))return $('#min').focus();
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
-  else if(a==='delfood'||a==='delex'){const D=mutDay(),key=a==='delfood'?'foods':'ex',at=D[key].findIndex(e=>e.id===d.id);if(at<0)return;
-    const e=D[key].splice(at,1)[0];save();render();undoBar({day:cur,key,at,e})}
-  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){const D=S.days[u.day]||(S.days[u.day]={foods:[],ex:[]});D[u.key].splice(Math.min(u.at,D[u.key].length),0,u.e);save();render()}}
+  else if(a==='delfood'||a==='delex')delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);
+  else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
+  else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length&&confirm(`${label(d.k)}のAIの記録 ${rs.length}件を消します。よろしいですか?`))delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id})))}
+  else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
+  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)});save();render()}}
   else if(a==='course'){S.course=d.k;save();const y=scrollY;render();const dt=$('#view details');if(dt)dt.open=true;scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
   else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
