@@ -2,7 +2,7 @@
 /* 食品・栄養素・運動・言いかえの一覧表と、穴の点検を作る道具。
    node tools/table.js   … データ/ に作り直す(index.html は読むだけで、書きかえない)
 
-   食品・1食の量・言いかえ・出どころと、栄養素の並び・目標の下限と上限は、元の表(データ/元/)から build_foods.js と同じ作り方で読む。
+   食品・1食の量・言いかえ・出どころと、栄養素の並び・目標の下限と上限は、元の表(データ/元/jp/ と nutrients.csv)から build_foods.js と同じ作り方で読む。
    運動・コースごとの目標の計算・さがし方は index.html の定義を、切り離した場所(vm)で読み出して使う。 */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');

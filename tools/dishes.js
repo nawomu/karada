@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* 料理の数値を、材料(データ/元/foods.csv にある食品)の足し合わせで作る道具。
+/* 料理の数値を、材料(データ/元/jp/foods.csv にある食品)の足し合わせで作る道具。
    node tools/dishes.js           … できた行と1人前の一覧を出す(何も書きかえない)
-   node tools/dishes.js --write   … データ/元/foods.csv の料理の行を作り直す(表に無い料理は行を足す)。index.html には書かない
+   node tools/dishes.js --write   … データ/元/jp/foods.csv の料理の行を作り直す(表に無い料理は行を足す)。index.html には書かない
    量を直すときは下の R を直して、node tools/dishes.js --write && node tools/build_foods.js --write。作り方の決まりは 調査/料理の数値の作り方.md。 */
 'use strict';
 const L = require('./foods_lib.js'), { FILES } = L;
@@ -237,7 +237,7 @@ const unitText = out => `UNIT: ${out.map(d => `${q(d.name)}:[${q(d.unit)},${d.g}
 const data = load(), out = compute(data.N, data.FOODS);
 if (process.argv.includes('--write')) {
   const added = write(out, data);
-  console.log(`${out.length}品を データ/元/foods.csv に書きました(足した行 ${added})。続けて node tools/build_foods.js --write`);
+  console.log(`${out.length}品を データ/元/jp/foods.csv に書きました(足した行 ${added})。続けて node tools/build_foods.js --write`);
 } else if (process.argv.includes('--table')) {
   console.log('| 料理 | 1人前(g) | kcal | たんぱく質(g) |\n|---|---|---|---|');
   for (const d of out) console.log(`| ${d.name.replace(/\*/g, '\\*')} | ${d.unit} ${d.g} | ${Math.round(d.one('kcal'))} | ${Math.round(d.one('p') || 0) || (d.one('p') == null ? '−' : 0)} |`);

@@ -9,6 +9,16 @@ Status 2026-12-25: built from the real USDA files. Prototype: the app does not l
 
 Check: `python3 tools/us/check.py`
 
+## Where the source of truth is (2026-12-25)
+The editable table is `データ/元/us/foods.csv`, in the same columns as Japan (`データ/元/jp/foods.csv`).
+`us_foods_core.json` is only the intermediate output of `build_us.py`; edit the CSV, not the JSON.
+`import_us.js` made the first CSV from it. It refuses to overwrite an existing CSV without `--overwrite`
+(which discards hand edits). Niacin and `sug` are left blank in the CSV because the app's columns are defined
+differently; see データの決まり.md.
+
+    node tools/build_foods.js --region us            # validate
+    node tools/build_foods.js --print --region us    # tools/out/us.js
+
 ## Row shape
 `{meta, keys, cats, foods}`; each food is `{id (fdcId), n (short name), d (FNDDS description), c (index into cats),
 p ([[portion label, grams]]), def ([label, grams]), v (37 values per 100 g), tsug (total sugars), sr (keys filled from SR Legacy)}`.

@@ -26,18 +26,26 @@ node tools/table.js
 
 ## build_foods.js(元の表からアプリの中身を作る)
 
-食品1つを1行にまとめた表が `データ/元/` にあります。**ここが元です。** `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD` は、印の間をこの道具が作ります。
+食品1つを1行にまとめた表が `データ/元/<地域>/` にあります(日本は `jp`、アメリカは `us`)。**ここが元です。** `index.html` に入るのは日本の分だけです。 `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD` は、印の間をこの道具が作ります。
 
 | ファイル | 中身 |
 |---|---|
-| `データ/元/foods.csv` | 食品1行。番号、名前、読み、分類、1食の量、言いかえ、出どころ、成分表番号、作り方、確認、状態、メモ、100gあたりの栄養素37個(空欄は「分からない」) |
+| `データ/元/<地域>/foods.csv` | 食品1行。番号、名前、読み、分類、1食の量、言いかえ、出どころ、成分表番号、作り方、確認、状態、メモ、100gあたりの栄養素37個(空欄は「分からない」) |
 | `データ/元/nutrients.csv` | 栄養素の記号、名前、単位、順番、分類、表示順、目標の下限、目標の上限、いつも見る順、重点 |
-| `データ/元/words.csv` | 特定の1食品に結びつかない言葉の言いかえ(「たまご→卵」など) |
+| `データ/元/<地域>/words.csv` | 特定の1食品に結びつかない言葉の言いかえ(「たまご→卵」など) |
 
 ```sh
 node tools/build_foods.js           # 表の点検(何も書きかえない)
 node tools/build_foods.js --check   # index.html の中身が、表から作るものと同じかを比べる
 node tools/build_foods.js --write   # index.html の印の間と、データ/ の一覧表を作り直す
+node tools/build_foods.js --region us           # アメリカの表だけ点検
+node tools/build_foods.js --print --region us   # アメリカの JS の塊を tools/out/us.js に書き出す
+```
+
+どの地域も同じ決まりで点検します。熱量の目安(4×たんぱく質+9×脂質+4×炭水化物+7×アルコール)と大きく違う食品は、知らせるだけで止めません。地域の表の並べ方は [データの決まり.md](../データの決まり.md) の「国ごとの表の並べ方」です。
+
+```sh
+node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止まる
 ```
 
 食品を直したときの順番は `node tools/dishes.js --write && node tools/build_foods.js --write && node tests/run.js` です。

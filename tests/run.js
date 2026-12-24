@@ -1337,6 +1337,49 @@ test('名前: 画面・ホーム画面・書き出し・AIに渡す文は EatMov
   assert.deepStrictEqual(a.json('[KEY, CKEY, CMKEY]'), ['karada.v1', 'karada.cloud', 'karada.seen']);
 });
 
+/* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
+const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
+test('地域の表: 日本とアメリカは同じ列の形で、番号の頭はフォルダ名', () => {
+  assert.deepStrictEqual(LIB.regions(), ['jp', 'us']);
+  const jp = LIB.readTable(LIB.regionFiles('jp').foods), us = LIB.readTable(LIB.regionFiles('us').foods);
+  assert.deepStrictEqual(us.head, jp.head);
+  assert(us.rows.every(r => /^us-\d{4}$/.test(r['番号'])));
+});
+test('アメリカの表: 点検を通る。FDC の番号は1品に1つで、重ならない', () => {
+  const r = BUILD.generateRegion('us');
+  assert.deepStrictEqual(r.errors, []);
+  assert.strictEqual(r.foods.length, 1200);
+  const fdc = r.rows.map(x => x['成分表番号']);
+  assert(fdc.every(x => /^\d+$/.test(x)) && new Set(fdc).size === fdc.length);
+  assert(r.rows.every(x => x['出どころ'].startsWith('USDA FNDDS')));
+});
+test('アメリカの表: 定義が違う値と、元に無い値は空欄(0にしない)', () => {
+  const r = BUILD.generateRegion('us');
+  for (const k of ['nia', 'sug', 'bio', 'iod', 'cr', 'mo']) assert.strictEqual(r.coverage[k], 0, k);
+  for (const k of ['kcal', 'p', 'f', 'c', 'fib', 'salt', 'a', 'd', 'vk']) assert.strictEqual(r.coverage[k], 1200, k);
+});
+test('アメリカの表: 作る JS の塊は、アプリと同じ形で読める', () => {
+  const r = BUILD.generateRegion('us'), ctx = vm.createContext({});
+  vm.runInContext('var _=null;' + Object.values(r.blocks).join('\n').replace(/^const /gm, 'var '), ctx);
+  assert.strictEqual(ctx.FOODS.length, 1200);
+  assert(ctx.FOODS.every(f => f.length === 39));
+  assert.strictEqual(Object.keys(ctx.UNIT).length, 1200);
+  assert.strictEqual(ctx.YOMI.length, 1200);
+});
+test('地域の表の点検: 名前や番号の重なり、マイナス、カロリーの空欄を見つける。熱量のずれは知らせるだけ', () => {
+  const src = LIB.readTable(LIB.regionFiles('us').foods), col = k => src.head.find(h => h.split(':')[0] === k);
+  const row = (o = {}) => Object.assign({}, src.rows[0], o);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karada-')), file = path.join(dir, 'foods.csv');
+  const check = rows => { LIB.writeCsv(file, [src.head, ...rows.map(r => src.head.map(h => r[h]))]); return BUILD.generateRegion('us', file); };
+  try {
+    const bad = check([row(), row({ [col('p')]: '-1', [col('kcal')]: '' }), row({ '番号': 'jp-0001', '名前': 'BANANA' })]).errors.join('\n');
+    for (const word of ['番号が 2行目と重なっています', '名前が 2行目と重なっています', 'がマイナスです', 'カロリーがありません', '番号の形が us-0001 ではありません']) assert(bad.includes(word), word);
+    const odd = check([row({ [col('kcal')]: '900' })]);
+    assert.deepStrictEqual(odd.errors, []);
+    assert.strictEqual(odd.sanity.energy.length, 1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {

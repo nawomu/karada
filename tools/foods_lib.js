@@ -2,7 +2,13 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'データ', '元');
-const FILES = { foods: path.join(SRC, 'foods.csv'), nutrients: path.join(SRC, 'nutrients.csv'), words: path.join(SRC, 'words.csv') };
+
+// 国(地域)ごとの表は データ/元/<地域>/ に置く。フォルダ名がそのまま番号の頭(jp-0001、us-0001)になる。
+// 栄養素の表 nutrients.csv は全部の地域で1つ
+const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv') });
+const regions = () => fs.readdirSync(SRC, { withFileTypes: true }).filter(d => d.isDirectory() && /^[a-z]{2}$/.test(d.name)).map(d => d.name).sort();
+const APP_REGION = 'jp'; // いま index.html に入っている地域
+const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), ...regionFiles(APP_REGION) };
 
 // foods.csv の、栄養素より前の列。栄養素の列は「記号:名前(単位)」で、nutrients.csv の順にならぶ
 const FIXED = ['番号', '名前', '読み', '分類', '1食の量', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', 'メモ'];
@@ -66,4 +72,4 @@ function loadApp() {
   };
 }
 
-module.exports = { fs, path, vm, ROOT, SRC, FILES, FIXED, nutHeader, writeCsv, parseCsv, readTable, loadApp };
+module.exports = { fs, path, vm, ROOT, SRC, FILES, FIXED, APP_REGION, regions, regionFiles, nutHeader, writeCsv, parseCsv, readTable, loadApp };
