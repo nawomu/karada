@@ -16,7 +16,7 @@ const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat",
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+const str = (v: unknown, n: number) => (typeof v === "string" ? Array.from(v.trim().replace(/\p{Surrogate}/gu, "")).slice(0, n).join("") : "");
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : null);
 const day = (v: unknown) => { if (v === undefined || v === null || v === "") return today(); if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))) throw new Refused("date must look like 2026-01-31."); return v; };
 const id = () => "ai" + Date.now().toString(36) + crypto.randomUUID().slice(0, 8);
@@ -45,6 +45,7 @@ async function call(name: string, a: any, key: string) {
     const n = Math.min(31, Math.max(1, Math.round(num(a?.days) ?? 7))), st = await rpc("_kr_ai_pull", { p_key: key });
     if (!st) throw new Refused("This connection was turned off in karada.");
     const t = today(), from = shift(t, -(n - 1)), s = st.settings || {}, T = Array.isArray(s.targets) ? s.targets : null, days: any[] = [];
+    const lw = (st.entries as any[]).filter((e) => e.kind === "weight" && e.day <= t).sort((a, b) => (a.day < b.day ? -1 : 1)).pop();   // いちばん新しい体重
     for (let i = n - 1; i >= 0; i--) {
       const d = shift(t, -i), es = (st.entries as any[]).filter((e) => e.day === d), foods = es.filter((e) => e.kind === "food"), ex = es.filter((e) => e.kind === "ex");
       const w = es.find((e) => e.kind === "weight"), notes = es.filter((e) => e.kind === "note").map((e) => e.data.text);
@@ -55,7 +56,7 @@ async function call(name: string, a: any, key: string) {
         foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[0] ?? 0) * f.data.g / 100) })),
         exercise: ex.map((e) => ({ name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(notes.length ? { notes } : {}) });
     }
-    return { today: t, from, body_weight_kg: s.weight ?? null, course: s.courseName ?? null, exercise_goal_kcal_per_day: s.exGoal || null,
+    return { today: t, from, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, exercise_goal_kcal_per_day: s.exGoal || null,
       daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", days };
   }
   if (name === "add_food") {
@@ -103,7 +104,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.2.1" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.2.2" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {
