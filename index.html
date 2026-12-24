@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="からだ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4F0E6">
+<title>からだ — 食事と運動の記録</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F4F0E6'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2317877A' stroke-width='8'/%3E%3Cpath d='M32 13a19 19 0 0 1 16.5 28.5' fill='none' stroke='%23E4572E' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F4F0E6; --card:#FFFDF8; --ink:#22302A; --sub:#6F7A72; --line:#E4DED0;
+  --food:#E4572E; --food-soft:#FBE3D9; --move:#17877A; --move-soft:#D5EFEA;
+  --ok:#4E9F3D; --ok-soft:#DDEBCB; --warn:#C8372D; --warn-soft:#F8DAD6;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.5;
+  padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+.num{font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button,.press{transition:transform .12s ease}
+button:active,.press:active{transform:scale(.95)}
+input,select{font:inherit;color:inherit}
+main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
+
+/* 日付ヘッダー */
+.datebar{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 12px}
+.datebar h1{font-size:19px;margin:0;letter-spacing:.02em}
+.datebar small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.round{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px;display:grid;place-items:center}
+.todaybtn{font-size:12px;color:var(--move);border:1px solid var(--move);border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+
+/* ヒーロー */
+.hero{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:128px;height:128px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--food);transition:stroke-dashoffset .9s var(--spring),stroke .3s}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid b{font-size:27px;line-height:1.1}
+.ring .mid span{font-size:11px;color:var(--sub)}
+.eq{display:grid;gap:7px}
+.eq div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.eq b{font-size:19px}
+.eq .f b{color:var(--food)} .eq .m b{color:var(--move)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.duo{margin-top:14px;display:grid;gap:6px}
+.duo .row{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;font-size:11px;color:var(--sub)}
+.bar{height:10px;border-radius:99px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .8s var(--spring)}
+.bar .band{position:absolute;top:0;bottom:0;background:var(--ok-soft)}
+.msg{margin-top:12px;font-size:13px;padding:8px 12px;border-radius:12px;background:var(--ok-soft)}
+.msg.over{background:var(--warn-soft)} .msg.under{background:var(--food-soft)}
+
+/* 記録カード */
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sec-h h2{font-size:15px;margin:0}
+.sec-h .sum{font-size:13px;color:var(--sub)}
+.add{width:34px;height:34px;border-radius:50%;color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;margin-left:10px}
+.add.f{background:var(--food)} .add.m{background:var(--move)}
+.move-card{border-color:#BFE3DC;background:linear-gradient(180deg,#F1FAF8,var(--card) 70%)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.item .nm{flex:1;min-width:0}
+.item .nm small{display:block;color:var(--sub);font-size:12px}
+.item .x{width:28px;height:28px;border-radius:50%;color:var(--sub);font-size:16px}
+.empty{color:var(--sub);font-size:13px;padding:4px 0}
+.pop{animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* 栄養素 */
+.nut{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;padding:7px 0;font-size:13px}
+.nut .bar{grid-column:1/-1;grid-row:2}
+.nut .st{text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}
+.nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--warn);font-weight:700}
+.nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--warn)}
+.nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+
+/* 履歴 */
+.hrow{display:grid;grid-template-columns:54px 1fr 74px;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);width:100%;text-align:left}
+.hrow .bars{display:grid;gap:4px}
+.hrow .bar{height:8px}
+
+/* 設定 */
+.course{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.course.on{border-color:var(--move);background:var(--move-soft)}
+.course b{display:block} .course small{color:var(--sub)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.field input{width:96px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.trow{display:grid;grid-template-columns:1fr 78px 78px;gap:6px;align-items:center;padding:4px 0;font-size:13px}
+.trow input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:right}
+.btn{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+
+/* タブ */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,248,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:186px;padding:10px 0 8px;font-size:11px;color:var(--sub)}
+nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--food);font-weight:700}
+
+/* シート */
+.scrim{position:fixed;inset:0;background:rgba(34,48,42,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;
+  height:86vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1.05);z-index:11;
+  padding-bottom:env(safe-area-inset-bottom)}
+body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
+.sh-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.sh-h h3{margin:0;font-size:17px}
+.sh-b{flex:1;overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:#fff}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.s.on{background:var(--move);border-color:var(--move)}
+.pick{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.pick small{color:var(--sub);font-size:12px;text-align:right;flex-shrink:0;margin-left:8px}
+.big{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
+.big input{width:130px;font-size:32px;padding:6px 10px;border:2px solid var(--line);border-radius:14px;text-align:right;background:#fff}
+.big input:focus{outline:none;border-color:var(--food)}
+.prev{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.prev div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;color:var(--sub)}
+.prev b{display:block;font-size:17px;color:var(--ink)}
+.go{width:100%;padding:14px;border-radius:16px;color:#fff;font-size:16px;font-weight:700;margin-top:6px}
+.go.f{background:var(--food)} .go.m{background:var(--move)}
+.form label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
+.form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:focus-visible{outline:2px solid var(--move);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav>
+  <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>今日</button>
+  <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>履歴</button>
+  <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>コース・設定</button>
+</nav>
+<div class="scrim" data-act="close"></div>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog"></section>
+
+<script>
+/* ===== データ =====
+   食品は可食部100gあたり。出典:Googleドライブ「献立プラン_あすけん基準値対応_7日分」の食材データ
+   (文部科学省 日本食品標準成分表2020年版(八訂))。「*」印の食品は別シート由来で、
+   マグネシウム・亜鉛・ビタミンDのデータが無い(null)。 */
+const N=[['kcal','カロリー','kcal'],['p','たんぱく質','g'],['f','脂質','g'],['c','炭水化物','g'],['ca','カルシウム','mg'],['mg','マグネシウム','mg'],['fe','鉄','mg'],['zn','亜鉛','mg'],['a','ビタミンA','µg'],['d','ビタミンD','µg'],['b1','ビタミンB1','mg'],['b2','ビタミンB2','mg'],['b6','ビタミンB6','mg'],['vc','ビタミンC','mg'],['fib','食物繊維','g'],['sat','飽和脂肪酸','g'],['salt','塩分','g']];
+const KEYN=[1,8,9]; // 重点: たんぱく質・ビタミンA・ビタミンD
+const _=null;
+const FOODS=[
+['生鮭(白鮭)','魚',124,22.3,4.1,0.1,14,28,0.5,0.5,11,32,0.15,0.21,0.64,1,0,0.8,0.2],
+['銀鮭','魚',188,19.6,12.8,0.3,12,25,0.3,0.6,35,15,0.15,0.14,0.45,1,0,2.3,0.1],
+['さんま','魚',287,18.1,25.6,0.1,28,28,1.4,0.8,16,16,0.01,0.28,0.54,0,0,4.84,0.3],
+['しらす干し','魚',113,24.5,2.1,0.1,280,80,0.6,1.7,190,12,0.11,0.03,0.05,0,0,0.6,4.2],
+['さば水煮缶','魚',174,20.9,10.7,0.2,260,31,1.6,1.7,10,11,0.15,0.4,0.36,0,0,2.8,0.9],
+['ぶり','魚',222,21.4,17.6,0.3,5,26,1.3,0.7,50,8,0.23,0.36,0.42,2,0,4.42,0.1],
+['まぐろ赤身','魚',115,26.4,1.4,0.1,5,45,1.1,0.4,83,5,0.1,0.05,0.85,2,0,0.25,0.1],
+['あさり(むき身)','魚',27,6,0.3,0.4,66,100,3.8,1,4,0,0.02,0.16,0.04,1,0,0.02,2.2],
+['かつおたたき*','魚',112,25.8,1.2,0.2,5,_,1.9,_,1,_,0.09,0.11,0.81,1,0,0.2,0.1],
+['イワシ*','魚',217,19.2,14.5,0.2,74,_,2.1,_,9,_,0.05,0.32,0.48,0,0,3.4,0.1],
+['卵','肉・卵',142,12.2,10.2,0.4,46,10,1.5,1.1,210,3.8,0.06,0.37,0.09,0,0,3.12,0.4],
+['鶏むね(皮なし)','肉・卵',105,23.3,1.9,0.1,4,27,0.3,0.6,9,0.1,0.1,0.11,0.64,3,0,0.45,0.1],
+['鶏もも(皮なし)','肉・卵',113,19,5,0,5,24,0.6,2,16,0.2,0.12,0.19,0.31,3,0,1.38,0.2],
+['鶏レバー','肉・卵',100,18.9,3.1,0.6,5,19,9,3.3,14000,0.2,0.38,1.8,0.65,20,0,0.72,0.2],
+['豚ヒレ','肉・卵',118,22.2,3.7,0.3,3,27,0.9,2.2,3,0.3,1.32,0.25,0.54,1,0,1.29,0.1],
+['豚もも','肉・卵',171,20.5,10.2,0.2,4,24,0.7,2,4,0.1,0.9,0.21,0.31,1,0,3.6,0.1],
+['牛もも赤身','肉・卵',176,21.3,10.7,0.4,4,24,2.7,4.4,3,0,0.09,0.22,0.35,1,0,3.85,0.1],
+['鶏ささみ*','肉・卵',98,24.6,0.8,0.1,3,_,0.3,_,4,_,0.08,0.09,0.47,0,0,0.2,0],
+['鶏もも(皮あり)*','肉・卵',190,16.6,14.2,0.1,5,_,0.9,_,4,_,0.09,0.11,0.56,0,0,3.6,0.1],
+['豚ロース(脂身つき)*','肉・卵',263,19.3,19.2,0.1,5,_,0.6,_,1,_,0.7,0.22,0.44,0,0,6.9,0.1],
+['豚バラ*','肉・卵',366,14.2,34.1,0.1,5,_,0.5,_,1,_,0.35,0.16,0.32,0,0,13.7,0.1],
+['ソーセージ*','肉・卵',325,12.4,29.3,2.9,40,_,0.8,_,0,_,0.32,0.13,0.16,0,0,10.2,1.9],
+['干し椎茸(乾)','きのこ',258,21.2,2.8,62.5,12,100,3.2,2.7,0,17,0.48,1.74,0.49,20,46.7,0.33,0],
+['まいたけ','きのこ',22,2,0.5,4.4,0,10,0.2,0.7,0,4.9,0.09,0.19,0.06,0,3.5,0.06,0],
+['しめじ','きのこ',22,2.7,0.5,4.8,1,11,0.5,0.5,0,0.5,0.15,0.17,0.09,0,3,0.05,0],
+['しいたけ(生)*','きのこ',30,3.3,0.7,6.3,1,_,0.4,_,0,_,0.12,0.22,0.08,0,4.9,0.1,0],
+['えのき*','きのこ',34,2.7,0.2,7.6,0,_,1.1,_,0,_,0.24,0.17,0.12,3,3.9,0,0],
+['なめこ*','きのこ',16,1.5,0.1,3.7,4,_,0.3,_,0,_,0.05,0.12,0.05,3,3.3,0,0],
+['にんじん','野菜',30,0.7,0.2,8.7,26,9,0.2,0.2,720,0,0.05,0.04,0.1,6,2.4,0.02,0],
+['ほうれん草(ゆで)','野菜',23,2.6,0.5,4,69,40,0.9,0.7,450,0,0.05,0.11,0.08,19,3.6,0.04,0],
+['小松菜(ゆで)','野菜',14,1.6,0.1,3,150,14,2.1,0.3,260,0,0.04,0.06,0.06,21,2.4,0.02,0],
+['かぼちゃ','野菜',78,1.9,0.3,20.6,15,25,0.5,0.3,330,0,0.07,0.09,0.22,43,3.5,0.04,0],
+['ブロッコリー(ゆで)','野菜',30,3.9,0.4,5.2,41,17,0.9,0.4,57,0,0.06,0.09,0.14,55,4.3,0.05,0],
+['赤パプリカ','野菜',28,1,0.2,7.2,7,10,0.4,0.2,88,0,0.06,0.14,0.37,170,1.6,0.02,0],
+['トマト','野菜',20,0.7,0.1,4.7,7,9,0.2,0.1,45,0,0.05,0.02,0.08,15,1,0.02,0],
+['キャベツ','野菜',21,1.3,0.2,5.2,43,14,0.3,0.2,4,0,0.04,0.03,0.11,41,1.8,0.02,0],
+['玉ねぎ','野菜',33,1,0.1,8.4,17,9,0.3,0.2,0,0,0.04,0.01,0.14,7,1.5,0.01,0],
+['乾燥わかめ','野菜',117,13.6,1.6,41.3,780,1100,6.1,1,650,0,0.39,0.83,0.09,27,32.7,0.2,16.8],
+['アボカド','野菜',176,2.1,17.5,7.9,8,34,0.6,0.7,7,0,0.09,0.2,0.29,12,5.6,3.03,0],
+['モロヘイヤ*','野菜',26,3.6,0.3,5.6,260,_,1,_,770,_,0.11,0.26,0.13,65,5.9,0.1,0],
+['ニラ*','野菜',19,1.7,0.3,4.1,48,_,2.1,_,340,_,0.07,0.09,0.16,14,2.7,0,0],
+['めかぶ*','野菜',14,0.9,0.1,3,70,_,0.5,_,240,_,0.01,0.01,0.01,0,3.4,0,0],
+['もやし*','野菜',15,1.7,0.1,3.3,10,_,0.4,_,0,_,0.05,0.06,0.05,8,1.3,0,0],
+['白菜*','野菜',14,0.8,0.1,3,43,_,0.3,_,3,_,0.02,0.02,0.06,19,1.3,0,0],
+['きゅうり*','野菜',13,1,0.1,3,24,_,0.2,_,3,_,0.03,0.02,0.06,14,1.1,0,0],
+['大根*','野菜',15,0.4,0.1,3.7,24,_,0.2,_,0,_,0.02,0.02,0.03,12,1.3,0,0],
+['レタス*','野菜',11,0.6,0.1,3.1,23,_,0.3,_,24,_,0.05,0.04,0.04,5,1.1,0,0],
+['長ネギ*','野菜',28,1.3,0.1,6.5,32,_,0.5,_,3,_,0.06,0.03,0.07,14,2.2,0,0],
+['キムチ*','野菜',46,3,0.5,8.8,42,_,0.7,_,10,_,0.03,0.05,0.15,11,3.2,0.1,2.2],
+['納豆','豆・乳',190,16.5,10,12.1,90,100,3.3,1.9,0,0,0.07,0.56,0.24,0,6.7,1.45,0],
+['木綿豆腐','豆・乳',73,7,4.9,1.5,93,57,1.5,0.6,0,0,0.09,0.04,0.05,0,1.1,0.79,0],
+['絹ごし豆腐','豆・乳',56,5.3,3.5,2,75,50,1.2,0.5,0,0,0.11,0.04,0.06,0,0.9,0.57,0],
+['厚揚げ','豆・乳',143,10.7,11.3,0.9,240,55,2.6,1.1,0,0,0.07,0.03,0.08,0,0.7,1.62,0],
+['ゆで大豆','豆・乳',163,14.8,9.8,8.4,79,100,2.2,1.9,0,0,0.15,0.08,0.1,0,8.5,1.28,0],
+['枝豆*','豆・乳',118,11.5,6.1,8.9,76,_,2.5,_,0,_,0.26,0.14,0.7,6,4.6,0.2,0],
+['豆乳*','豆・乳',55,3.4,3,4,31,_,1.2,_,0,_,0.07,0.12,0.2,0,0.3,0.1,0.1],
+['牛乳','豆・乳',61,3.3,3.8,4.8,110,10,0.02,0.4,38,0.3,0.04,0.15,0.03,1,0,2.33,0.1],
+['低脂肪牛乳','豆・乳',42,3.8,1,5.5,130,14,0.1,0.4,13,0,0.04,0.18,0.04,0,0,0.67,0.2],
+['プレーンヨーグルト','豆・乳',56,3.6,3,4.9,120,12,0,0.4,33,0,0.04,0.14,0.04,1,0,1.83,0.1],
+['無脂肪ヨーグルト','豆・乳',37,4,0.3,5.7,140,13,0.1,0.4,5,0,0.04,0.17,0.04,1,0,0.19,0.1],
+['粉チーズ','豆・乳',445,44,30.8,1.9,1300,55,0.4,7.3,240,0,0.05,0.68,0.05,0,0,19.1,3.8],
+['ソイプロテイン*','豆・乳',364,84.1,0.9,4.8,840,_,_,_,_,_,_,_,_,_,_,_,1.4],
+['ホエイプロテイン*','豆・乳',414,78,6,7.7,452,_,_,_,_,_,_,_,_,_,_,_,0.48],
+['ごはん(白米)','主食',156,2.5,0.3,37.1,3,7,0.1,0.6,0,0,0.02,0.01,0.02,0,1.5,0.1,0],
+['もち麦(乾)','主食',329,6.7,1.5,78.3,21,40,1,1.1,0,0,0.11,0.03,0.14,0,12.2,0.58,0],
+['オートミール','主食',350,13.7,5.7,69.1,47,100,3.9,2.1,0,0,0.2,0.08,0.11,0,9.4,1.2,0],
+['スパゲッティ(乾)','主食',347,12.9,1.8,73.1,18,55,1.4,1.5,0,0,0.19,0.06,0.11,0,5.4,0.39,0],
+['全粒粉パスタ(乾)','主食',339,12.9,2.9,70.2,18,140,2.2,2.5,0,0,0.53,0.06,0.3,0,8.8,0.6,0],
+['そば(乾)','主食',344,14,2.3,66.5,24,100,2.6,1.5,0,0,0.37,0.08,0.24,0,3.7,0.44,2.2],
+['全粒粉食パン','主食',251,7.9,5.4,43.9,23,51,1.3,1.2,0,0,0.17,0.07,0.13,0,4.5,1.6,1.3],
+['食パン*','主食',248,8.9,4.1,46,120,_,1.2,_,0,_,0.15,0.1,0.08,0,2.8,0.9,1.2],
+['うどん(ゆで)*','主食',120,2.6,0.4,21,8,_,0.3,_,0,_,0.05,0.03,0.06,0,1.3,0.1,0.3],
+['さつまいも','主食',126,0.9,0.5,31.9,40,24,0.5,0.2,2,0,0.11,0.04,0.2,29,2.2,0.06,0],
+['じゃがいも','主食',59,1.8,0.1,17.3,4,19,0.4,0.2,0,0,0.09,0.03,0.2,28,8.9,0.02,0],
+['アーモンド','果物・種',609,19.6,51.8,20.9,250,290,3.6,3.6,0,0,0.2,1.06,0.09,0,10.1,4.13,0],
+['くるみ','果物・種',713,14.6,68.8,11.7,85,150,2.6,2.6,0,0,0.26,0.15,0.49,0,7.5,6.87,0],
+['ごま','果物・種',599,19.8,53.8,18.5,1200,370,9.6,5.5,1,0,0.95,0.25,0.6,0,10.8,7.8,0],
+['キウイ','果物・種',51,1,0.2,13.4,26,14,0.3,0.1,4,0,0.01,0.02,0.11,71,2.6,0.02,0],
+['いちご','果物・種',31,0.9,0.1,8.5,17,13,0.3,0.2,1,0,0.03,0.02,0.04,62,1.4,0.01,0],
+['オレンジ','果物・種',42,1,0.1,11.8,21,11,0.3,0.2,10,0,0.1,0.03,0.06,60,1,0.01,0],
+['バナナ','果物・種',93,1.1,0.2,22.5,6,32,0.3,0.2,5,0,0.05,0.04,0.38,16,1.1,0.07,0],
+['味噌','飲み物・他',182,12.5,6,21.9,100,75,4,1.1,0,0,0.03,0.1,0.11,0,4.9,0.97,12.4],
+['醤油','飲み物・他',77,7.7,0,7.9,29,65,1.7,0.9,0,0,0.05,0.17,0.17,0,0,0,14.5],
+['オリーブオイル','飲み物・他',894,0,100,0,0,0,0,0,0,0,0,0,0,0,0,13.3,0],
+['バター*','飲み物・他',745,0.5,81,0.2,15,_,0.1,_,450,_,0.01,0.02,0.01,0,0,51.2,0],
+['ミルクチョコレート*','飲み物・他',558,7.3,34.7,55.1,200,_,1.5,_,28,_,0.07,0.23,0.04,1,5.1,19.8,0.2],
+['コーヒー*','飲み物・他',4,0.2,0.1,0.7,1,_,0,_,0,_,0,0.01,0.01,0,0,0,0],
+['ビール(キリンラガー)*','飲み物・他',41,0.3,0,3.7,1,_,0,_,0,_,0,0,0,0,0,0,0],
+['ビール(一番搾り糖質ゼロ)*','飲み物・他',23,0.1,0,0.6,2,_,0,_,0,_,0,0,0,0,0,0,0],
+];
+const UNIT={'卵':['1個',50],'ごはん(白米)':['茶碗1杯',150],'納豆':['1パック',45],'牛乳':['コップ1杯',200],'低脂肪牛乳':['コップ1杯',200],'豆乳*':['コップ1杯',200],'木綿豆腐':['1/2丁',150],'絹ごし豆腐':['1/2丁',150],'バナナ':['1本',100],'生鮭(白鮭)':['1切れ',80],'銀鮭':['1切れ',80],'ビール(キリンラガー)*':['350ml缶',350],'ビール(一番搾り糖質ゼロ)*':['350ml缶',350],'コーヒー*':['1杯',150],'全粒粉食パン':['6枚切1枚',60],'食パン*':['6枚切1枚',60],'オートミール':['1食',30],'味噌':['味噌汁1杯分',15],'醤油':['小さじ1',6],'オリーブオイル':['大さじ1',12],'干し椎茸(乾)':['2枚',6],'まいたけ':['1/2パック',50],'しめじ':['1/2パック',50],'にんじん':['1/2本',75],'プレーンヨーグルト':['1食',100],'無脂肪ヨーグルト':['1食',100],'ソイプロテイン*':['1杯',20],'ホエイプロテイン*':['1杯',20],'スパゲッティ(乾)':['1人前',100],'そば(乾)':['1人前',100],'キウイ':['1個',85],'アーモンド':['10粒',12]};
+const CATS=['すべて','魚','肉・卵','きのこ','野菜','豆・乳','主食','果物・種','飲み物・他','マイ食品'];
+const SORTS=[['','標準'],[9,'ビタミンD順'],[8,'ビタミンA順'],[1,'たんぱく質順'],[0,'低カロリー順']];
+const MEALS=['朝食','昼食','夕食','間食'];
+/* 運動:METs(国立健康・栄養研究所「身体活動のメッツ表」の代表値)。消費kcal = METs × 体重kg × 時間h × 1.05 */
+const EX=[['ウォーキング(ふつう)',3.5],['ウォーキング(速歩)',4.3],['ジョギング',7.0],['ランニング(時速8km)',8.3],['自転車(ゆっくり)',4.0],['自転車(速め)',6.8],['インドアバイク(中強度)',6.8],['インドアバイク(高強度)',8.8],['筋トレ(軽め・中くらい)',3.5],['筋トレ(きつめ)',6.0],['ストレッチ',2.3],['ヨガ',2.5],['水泳(ゆっくり)',6.0],['階段のぼり',4.0],['ラジオ体操',4.0],['掃除・家事',3.3]];
+/* コース:標準はドライブの「基準値」シート(あすけん画面の値)。他2つは標準からカロリー・PFCだけ変えた目安。[下限,上限] */
+const STD=[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[370,_],[7,_],[9.5,45],[900,2700],[9,100],[0.9,_],[1.4,_],[1.5,60],[100,_],[22,_],[_,16.68],[_,7.5]];
+const mod=(o)=>STD.map((r,i)=>o[i]||r);
+const COURSES={
+  std:{name:'標準(あすけん基準値)',desc:'1944〜2344kcal。ドライブに保存してあった基準値そのまま',t:STD},
+  lowcarb:{name:'高たんぱく・糖質ひかえめ',desc:'1700〜2100kcal・たんぱく質120g以上・炭水化物130〜200g',t:mod({0:[1700,2100],1:[120,160.8],3:[130,200]})},
+  cut:{name:'しっかり減量',desc:'1500〜1800kcal・たんぱく質110g以上・炭水化物120〜180g',t:mod({0:[1500,1800],1:[110,160.8],2:[40,65],3:[120,180]})},
+};
+
+/* ===== 状態 ===== */
+const KEY='karada.v1';
+const def=()=>({course:'std',weight:67,custom:null,days:{},myFoods:[]});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=()=>iso(new Date());
+let cur=TODAY(),tab='today',popId=null;
+const getDay=k=>S.days[k]||{foods:[],ex:[]};
+const mutDay=()=>S.days[cur]||(S.days[cur]={foods:[],ex:[]});
+const targets=()=>S.course==='custom'&&S.custom?S.custom:(COURSES[S.course]||COURSES.std).t;
+const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],'マイ食品',...f.slice(1)]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
+const fmt=(x,i)=>i===0||x>=100?r0(x):r1(x);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function totals(day){
+  const t=N.map(()=>0),miss=N.map(()=>false);
+  day.foods.forEach(e=>e.v.forEach((x,i)=>{if(x==null)miss[i]=true;else t[i]+=x*e.g/100}));
+  return {t,miss,ex:day.ex.reduce((a,e)=>a+e.kcal,0)};
+}
+const exKcal=(mets,min)=>r0(mets*S.weight*min/60*1.05);
+function shift(k,n){const [y,m,d]=k.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
+function label(k){const [y,m,d]=k.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日(${w})`}
+
+/* ===== 画面 ===== */
+const $=s=>document.querySelector(s);
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  $('#view').innerHTML=tab==='today'?vToday():tab==='history'?vHistory():vSettings();
+  popId=null;
+  if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
+    const c=$('.ring .val');if(c)c.style.strokeDashoffset=c.dataset.o;
+  }));
+}
+function vToday(){
+  const day=getDay(cur),{t,miss,ex}=totals(day),T=targets(),[lo,hi]=T[0];
+  const eat=r0(t[0]),net=eat-ex,mid=(lo+hi)/2,C=2*Math.PI*52;
+  const ratio=Math.max(0,Math.min(1,net/mid));
+  const state=net>hi?'over':net>=lo?'ok':'under';
+  const col=state==='over'?'var(--warn)':state==='ok'?'var(--ok)':'var(--food)';
+  const msg=state==='over'?`目標の上限を <b class="num">${net-hi}</b> kcal 超えています`:
+    state==='ok'?`目標の範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
+    `目標まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
+  const scale=Math.max(hi*1.15,eat,ex);
+  let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
+    <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
+    <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
+  <div class="card"><div class="hero">
+    <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
+      <circle class="val" cx="64" cy="64" r="52" style="stroke:${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-ratio)}"/></svg>
+      <div class="mid"><div><b class="num">${net}</b><br><span>差し引き kcal</span></div></div></div>
+    <div class="eq">
+      <div class="f"><span><i class="dot" style="background:var(--food)"></i>食べた</span><b class="num">${eat}</b></div>
+      <div class="m"><span><i class="dot" style="background:var(--move)"></i>運動で消費</span><b class="num">−${ex}</b></div>
+      <div><span>目標</span><span class="num">${lo}〜${hi}</span></div>
+    </div></div>
+    <div class="duo">
+      <div class="row"><span>食事</span><div class="bar"><span class="band" style="left:${lo/scale*100}%;width:${(hi-lo)/scale*100}%"></span><i style="background:var(--food);width:0" data-w="${Math.min(100,eat/scale*100)}"></i></div></div>
+      <div class="row"><span>運動</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,ex/scale*100)}"></i></div></div>
+    </div>
+    <div class="msg ${state}">${msg}</div></div>`;
+  // 運動
+  h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
+    <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
+    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><span class="nm">${esc(e.n)}<small>${e.min}分</small></span><b class="num" style="color:var(--move)">${e.kcal}</b>
+      <button class="x" data-act="delex" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
+  // 食事
+  MEALS.forEach((m,mi)=>{
+    const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
+    h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${k} kcal</span>
+      <button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
+      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><span class="nm">${esc(e.n)}<small>${e.g}g</small></span><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
+        <button class="x" data-act="delfood" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
+  });
+  // 栄養素
+  h+=`<div class="card"><div class="sec-h"><h2>栄養素</h2><span class="sum">緑の帯が目標の範囲</span></div>`;
+  let anyMiss=false;
+  N.forEach((n,i)=>{
+    const [l,u]=T[i],v=t[i],base=l??u,sc=base/0.62;
+    const st=u!=null&&v>u?'over':(l==null||v>=l)?'ok':'';
+    const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
+    const txt=st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):`あと${fmt(l-v,i)}${n[2]}`;
+    if(miss[i])anyMiss=true;
+    h+=`<div class="nut ${st}${KEYN.includes(i)?' key':''}"><span class="lb">${n[1]}</span>
+      <div class="bar"><span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span><i style="width:0;opacity:.85" data-w="${Math.min(100,v/sc*100)}"></i></div>
+      <span class="st ${st}"><b class="num" style="color:var(--ink)">${fmt(v,i)}</b>${miss[i]?'※':''} ${txt}</span></div>`;
+  });
+  h+=(anyMiss?'<p class="note">※ データの無い食品(名前に*が付くもの)が含まれるので、実際はもう少し多い可能性があります。</p>':'')+
+    '<p class="note">上限のある栄養素(ビタミンA・Dなど)は、上限を目指すのではなく緑の帯の中に収めるのが目安です。</p></div>';
+  return h;
+}
+function vHistory(){
+  const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
+  for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length+d.ex.length]);mx=Math.max(mx,x.t[0],x.ex)}
+  return `<div class="datebar"><h1>履歴<small>この14日間。タップでその日を開きます</small></h1></div><div class="card" style="padding-top:6px">`+
+    rows.map(([k,e,x,c])=>{const net=e-x,col=!c?'var(--sub)':net>hi?'var(--warn)':net>=lo?'var(--ok)':'var(--food)';
+      return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
+      <span class="bars"><span class="bar"><span class="band" style="left:${lo/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
+      <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
+      <span style="text-align:right"><b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${c?`${e} − ${x}`:'記録なし'}</small></span></button>`}).join('')+
+    `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>食べた　<i class="dot" style="background:var(--move)"></i>運動で消費　右の数字は差し引きkcal</p>`;
+}
+function vSettings(){
+  const T=targets();
+  return `<div class="datebar"><h1>コース・設定</h1></div>
+  <div class="card"><div class="sec-h"><h2>コース</h2></div>`+
+    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}"><b>${c.name}</b><small>${c.desc}</small></button>`).join('')+
+    (S.custom?`<button class="course${S.course==='custom'?' on':''}" data-act="course" data-k="custom"><b>カスタム</b><small>下の「目標値を細かく変える」で自分で決めた値</small></button>`:'')+
+    `<details><summary>目標値を細かく変える</summary><div class="trow" style="color:var(--sub);font-size:12px"><span></span><span style="text-align:right">下限</span><span style="text-align:right">上限</span></div>`+
+    N.map((n,i)=>`<div class="trow"><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small></span>
+      <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${n[1]}の下限">
+      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${n[1]}の上限"></div>`).join('')+
+    `<p class="note">空欄は「制限なし」。変更すると「カスタム」コースになります。</p></details></div>
+  <div class="card"><div class="sec-h"><h2>からだ</h2></div>
+    <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.weight}"></div></div>
+  <div class="card"><div class="sec-h"><h2>データ</h2></div>
+    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中だけに保存されます。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
+    <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
+    <input type="file" id="imp" accept="application/json" hidden></div>
+  <p class="note" style="padding:0 6px">栄養価:日本食品標準成分表2020年版(八訂)にもとづく手元データ。運動:メッツ表の代表値。どちらも目安で、医学的な助言ではありません。</p>`;
+}
+
+/* ===== シート ===== */
+let fs=null,xs=null;
+const openSheet=()=>document.body.classList.add('open');
+const closeSheet=()=>{document.body.classList.remove('open');fs=xs=null};
+function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',sel:null};
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>
+  <div class="sh-b"><div id="fbody"></div></div>`;foodList();openSheet()}
+function foodList(){
+  $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、きのこ)" value="${esc(fs.q)}" aria-label="食品名でさがす">
+    <div class="chips">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="chips" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}">${l}</button>`).join('')}</div>
+    <div id="flist"></div>`;
+  foodRows();
+}
+function foodRows(){
+  let L=allFoods().map((f,i)=>[f,i]).filter(([f])=>(fs.cat==='すべて'||f[1]===fs.cat)&&f[0].includes(fs.q.trim()));
+  if(fs.sort!=='')L.sort((a,b)=>fs.sort===0?a[0][2]-b[0][2]:(b[0][fs.sort+2]??-1)-(a[0][fs.sort+2]??-1));
+  const si=fs.sort===''||fs.sort===0?null:fs.sort;
+  $('#flist').innerHTML=(L.map(([f,i])=>`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
+    <small><span class="num">${f[2]}</span>kcal${si!=null?` ・ ${N[si][1]} <span class="num">${f[si+2]??'—'}</span>${f[si+2]!=null?N[si][2]:''}`:''}<br>100gあたり</small></button>`).join('')||'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>')+
+    `<button class="btn ghost" style="margin-top:14px;width:100%" data-act="newfood">＋ 自分の食品を登録する</button>`;
+}
+function foodDetail(i){
+  const f=allFoods()[i],u=UNIT[f[0]];fs.sel=i;
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
+    <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
+    <div class="big"><input id="g" class="num" inputmode="decimal" value="${u?u[1]:100}" aria-label="量(グラム)"><span>g</span></div>
+    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button><button class="chip" data-act="g" data-g="${u[1]*2}">2倍</button>`:''}
+      ${[50,100,150,200].map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
+    <div class="prev" id="prev"></div>
+    <button class="go f" data-act="addfood">${MEALS[fs.m]}に追加する</button>`;
+  prevFood();
+}
+function prevFood(){
+  const f=allFoods()[fs.sel],g=parseFloat($('#g').value)||0;
+  const c=(i)=>f[i+2]==null?'—':fmt(f[i+2]*g/100,i);
+  $('#prev').innerHTML=[[0,'kcal'],[1,'たんぱく質 g'],[8,'ビタミンA µg'],[9,'ビタミンD µg'],[2,'脂質 g'],[3,'炭水化物 g'],[14,'食物繊維 g'],[16,'塩分 g']].map(([i,l])=>`<div><b class="num">${c(i)}</b>${l}</div>`).join('');
+}
+function newFoodForm(){
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
+  <div class="form"><h3 style="margin:14px 0 0">自分の食品を登録</h3><p class="note">パッケージの栄養成分表示を100gあたりに直して入れます。分からない欄は空のままで大丈夫です。</p>
+    <label>名前<input id="nf-n" placeholder="例:サラダチキン"></label>
+    <div class="grid2"><label>カロリー kcal<input id="nf-0" inputmode="decimal"></label><label>たんぱく質 g<input id="nf-1" inputmode="decimal"></label>
+    <label>脂質 g<input id="nf-2" inputmode="decimal"></label><label>炭水化物 g<input id="nf-3" inputmode="decimal"></label>
+    <label>ビタミンA µg<input id="nf-8" inputmode="decimal"></label><label>ビタミンD µg<input id="nf-9" inputmode="decimal"></label>
+    <label>食物繊維 g<input id="nf-14" inputmode="decimal"></label><label>塩分 g<input id="nf-16" inputmode="decimal"></label></div>
+    <button class="go f" style="margin-top:16px" data-act="savefood">登録する</button></div>`;
+}
+function exSheet(){xs={sel:null};
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
+  exList();openSheet()}
+function exList(){$('#xbody').innerHTML=`<p class="note" style="margin:0 0 6px">体重 ${S.weight}kg で計算します(設定で変更できます)</p>`+
+  EX.map((e,i)=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${e[0]}</span><small>30分で <span class="num">${exKcal(e[1],30)}</span>kcal</small></button>`).join('')}
+function exDetail(i){xs.sel=i;const e=EX[i];
+  $('#xbody').innerHTML=`<button class="chip" data-act="backex">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${e[0]}</h3>
+    <div class="big"><input id="min" class="num" inputmode="numeric" value="30" aria-label="時間(分)"><span>分</span></div>
+    <div class="chips">${[10,20,30,45,60,90].map(m=>`<button class="chip" data-act="min" data-m="${m}">${m}分</button>`).join('')}</div>
+    <div class="prev" style="grid-template-columns:1fr 1fr"><div><b class="num" id="xk" style="color:var(--move);font-size:26px"></b>消費 kcal</div><div><b class="num">${e[1]}</b>メッツ(運動の強さ)</div></div>
+    <button class="go m" data-act="addex">運動を記録する</button>`;prevEx()}
+const prevEx=()=>{$('#xk').textContent=exKcal(EX[xs.sel][1],parseFloat($('#min').value)||0)};
+
+/* ===== 操作 ===== */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
+  if(a==='tab'){tab=d.v;render();scrollTo(0,0)}
+  else if(a==='day'){cur=shift(cur,+d.n);render()}
+  else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
+  else if(a==='food')foodSheet(+d.m);
+  else if(a==='ex')exSheet();
+  else if(a==='close')closeSheet();
+  else if(a==='cat'){fs.cat=d.c;foodList()}
+  else if(a==='sort'){fs.sort=d.k===''?'':+d.k;foodList()}
+  else if(a==='pick')foodDetail(+d.i);
+  else if(a==='back')foodList();
+  else if(a==='g'){$('#g').value=d.g;prevFood()}
+  else if(a==='addfood'){const g=parseFloat($('#g').value);if(!(g>0))return $('#g').focus();
+    const f=allFoods()[fs.sel];popId=uid();mutDay().foods.push({id:popId,n:f[0],g,m:fs.m,v:f.slice(2)});save();closeSheet();render()}
+  else if(a==='newfood')newFoodForm();
+  else if(a==='savefood'){const n=$('#nf-n').value.trim(),k=parseFloat($('#nf-0').value);
+    if(!n)return $('#nf-n').focus();if(isNaN(k))return $('#nf-0').focus();
+    const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;const y=parseFloat(e.value);return isNaN(y)?null:y});
+    S.myFoods.push([n,...v]);save();fs.cat='マイ食品';fs.q='';foodDetail(allFoods().length-1)}
+  else if(a==='pickex')exDetail(+d.i);
+  else if(a==='backex')exList();
+  else if(a==='min'){$('#min').value=d.m;prevEx()}
+  else if(a==='addex'){const min=parseFloat($('#min').value);if(!(min>0))return $('#min').focus();
+    const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
+  else if(a==='delfood'){const D=mutDay();D.foods=D.foods.filter(e=>e.id!==d.id);save();render()}
+  else if(a==='delex'){const D=mutDay();D.ex=D.ex.filter(e=>e.id!==d.id);save();render()}
+  else if(a==='course'){S.course=d.k;save();render()}
+  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+    const l=document.createElement('a');l.href=u;l.download='karada-'+TODAY()+'.json';l.click();URL.revokeObjectURL(u)}
+  else if(a==='import')$('#imp').click();
+});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='q'){fs.q=t.value;foodRows()}
+  else if(t.id==='g')prevFood();
+  else if(t.id==='min')prevEx();
+});
+document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='w'){const w=parseFloat(t.value);if(w>0){S.weight=w;save()}else t.value=S.weight}
+  else if(t.dataset.t){const T=targets().map(r=>r.slice()),v=parseFloat(t.value);T[+t.dataset.t][+t.dataset.j]=isNaN(v)?null:v;S.custom=T;S.course='custom';save();
+    const open=!!$('details[open]');render();if(open)$('details').open=true}
+  else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
+    if(!o||typeof o.days!=='object')throw 0;if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?')){S=Object.assign(def(),o);save();render()}}
+    catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+render();
+</script>
+</body>
+</html>
