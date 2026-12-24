@@ -1669,7 +1669,7 @@ const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFo
 const nowMeal=()=>{const h=new Date().getHours();return h<10?0:h<15?1:h<21?2:3};
 /* 「自分のタイプ」の選ぶ欄。案内と「目標・設定」で同じもの。もう一度押すと外れる */
 function typeBody(){const y=cleanType(S.type);
-  return '<p class="note">どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります(つないだAIには、まだ渡りません)。</p>'+
+  return '<p class="note">どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。</p>'+
     TYPES.map(([k,l,list])=>{const h=k==='tags'?l+'(いくつでも)':l;return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${list.map(([v,t])=>{const on=typeOn(y,k,v);return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="mytype" data-k="${k}" data-v="${v}" data-l="${t}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`}).join('')}</div>`}).join('')}
 const typeSum=()=>{const y=cleanType(S.type),g=TYPES[0][2].find(c=>c[0]===y.goal);return g?g[1]:typeLines().length?'選んでいます':'選んでいません'};
 const typeFold=(key,cls,title,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${title}${sum}</summary>${typeBody()}</details>`;
