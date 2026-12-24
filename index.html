@@ -2516,9 +2516,10 @@ document.addEventListener('change',ev=>{const t=ev.target;
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
-if(hkSync())save();
+if(!C&&hkSync())save();
 render();
-if(C)cloudPull();
+// つないでいる端末は、取りこみが先(先に保存して送り始めると、開いたときの取りこみが飛ばされる)
+if(C)cloudPull().then(()=>{if(hkSync()){save();softRender()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
 setInterval(()=>{if(!document.hidden&&C)cloudPull()},20000);
 // 日付が変わったら、開きっぱなしでも「今日」を新しい日にする
