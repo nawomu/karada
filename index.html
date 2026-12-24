@@ -325,6 +325,11 @@ img[data-ph]:not([src]){visibility:hidden}
 .dcm .rtag{flex:none;max-width:7.5em;margin:10px 0 0;white-space:normal;overflow-wrap:anywhere}
 .dcm .tx{flex:1;min-width:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
+.dcm{flex-wrap:wrap}
+.react{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}
+.rb{min-height:40px;min-width:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.rb[aria-pressed="true"]{border-color:var(--move);background:var(--move-soft);color:var(--ink)}
+.rhint{margin:0 0 8px;padding:8px 12px 4px;border-radius:12px;background:var(--field)}
 .dempty{margin:0 4px 12px}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
@@ -1453,7 +1458,7 @@ const TYPES=[['goal','目的',[['lose','体重を落としたい'],['muscle','�
 const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);o[k]=k==='tags'?on:on[0]||''});return o};
 const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
 const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join('、')}`:''}).filter(Boolean)};
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],exSets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{},type:cleanType(),ref:cleanRef()});
+const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],exSets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,reactHint:false,hk:{},hkAuto:false,hkDone:{},type:cleanType(),ref:cleanRef()});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
@@ -1501,9 +1506,13 @@ const SLOTRE=/^(m[0-3]|x:[A-Za-z0-9_-]{1,40})$/,ATRE=/^([01]\d|2[0-3]):[0-5]\d$/
 /* コメントを書いたAIの名前。前後の空白を除いて1〜20字のときだけ使う(ほかは「AI」) */
 const byOf=x=>{const b=typeof x.by==='string'?x.by.trim():'';return Array.from(b).length<=20?b:''};
 const aiName=c=>byOf(c)||'AI';
+/* コメントへの反応(本人が付ける。任意)。gb: 1=グー(こういうコメントが自分に合う)、-1=ブー(合わない)。em: 気持ちを1つ(好みとは別)。
+   ブーを付けても、コメントは隠さず消さない。言葉は server/mcp.ts の FEELS と同じ順・同じ鍵(テストで比べる) */
+const FEELS=[['love','❤️','好き'],['happy','😊','うれしい'],['insight','💡','なるほど'],['laugh','😄','笑った'],['sad','😢','悲しい'],['angry','😠','怒った']];
+const reactX=x=>({...(x.gb===1||x.gb===-1?{gb:x.gb}:{}),...(FEELS.some(f=>f[0]===x.em)?{em:x.em}:{})});
 const postX=x=>{const o={};
   if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
-  else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x)}
+  else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))}
   else if(x.chat===true)o.chat=true;
   else return o;
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
@@ -1594,6 +1603,7 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   d.ref=cleanRef(o.ref);
   d.hideW=o.hideW===true;d.hideK=o.hideK===true; // 数字を隠す表示(端末ごと。settingsOut には入れない)
   d.aiSeen=cleanSeen(o.aiSeen);
+  d.reactHint=o.reactHint===true; // 反応の説明を閉じたか(端末ごと)
   if([1,2,3].includes(o.guide))d.guide=o.guide; // はじめての案内(端末ごと)
   if(Array.isArray(o.custom))d.custom=o.custom.map(r=>Array.isArray(r)?[nn(r[0]),nn(r[1])]:[null,null]);
   d.myFoods=(Array.isArray(o.myFoods)?o.myFoods:[]).filter(Array.isArray).slice(0,300).map(f=>{const a=f.slice(1);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
@@ -1902,7 +1912,24 @@ const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="pos
 /* 食事の欄・運動の行の下に出す1行 */
 function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY())return '';const c=cmsOf(k,key).length;
   return `<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">日記: </span>${esc(n.text.split('\n').find(x=>x.trim())||(n.ph?'写真':''))}</span>${c?`<span class="rtag">AI<span class="sr">のコメント</span> ${c}</span>`:''}</button>`}
-const cmRow=(c,ro)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${esc(aiName(c))}のコメントを削除">×</button>`}</div>`};
+let feelOpen=''; // 気持ちの絵文字を開いているコメントの id
+function reactRow(c,k){const b=(f,v,text)=>`<button class="rb" data-act="react" data-k="${k}" data-id="${esc(c.id)}" data-f="${f}" data-v="${v}" aria-pressed="${c[f]===(f==='gb'?+v:v)}">${text}</button>`,
+    feel=FEELS.find(f=>f[0]===c.em),open=feelOpen===c.id;
+  return `<div class="react" role="group" aria-label="このコメントへの反応">${b('gb','1','👍 グー')}${b('gb','-1','👎 ブー')}<button class="rb" data-act="feel" data-id="${esc(c.id)}" aria-expanded="${open}"${feel?' style="color:var(--ink)"':''}>${feel?`<span class="sr">気持ち: </span>${feel[1]} ${feel[2]}`:'気持ち'}</button>${open?FEELS.map(f=>b('em',f[0],`${f[1]} ${f[2]}`)).join(''):''}</div>`}
+/* 付ける・もう一度押して外す。グーとブーはどちらか1つ */
+function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&n.ai&&n.re);if(!n)return;const x=f==='gb'?+v:v;
+  if(n[f]===x)delete n[f];else if(reactX({[f]:x})[f]!==undefined)n[f]=x;
+  if(f==='em')feelOpen='';popId=null;save();keepRender()}
+/* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
+const reactHint=()=>S.reactHint?'':`<div class="note rhint">コメントには反応を付けられます。グーは「こういうコメントは自分に合う」、ブーは「合わない」で、次から合うコメントになるように、つないだAIに伝えます。絵文字はそのときの気持ちで、好みとは別です。ブーを付けても、コメントは消えません。<br><button class="link" data-act="rhint">わかった</button></div>`;
+/* 目標・設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
+function reactSum(){const t=TODAY(),from=shift(t,-29),m=new Map();let n=0;
+  Object.keys(S.days).filter(k=>k>=from&&k<=t).forEach(k=>(S.days[k].notes||[]).forEach(c=>{if(!isCm(c))return;n++;if(!c.gb)return;const o=m.get(aiName(c))||[0,0];o[c.gb>0?0:1]++;m.set(aiName(c),o)}));
+  if(!n)return '';
+  return `<p style="margin:12px 0 0;font-size:14px">コメントへの反応(直近30日)</p>`+
+    (m.size?[...m].map(([by,[g,b]])=>`<div class="item"><span class="nm">${esc(by)}</span><span>グー <b class="num">${g}</b>・ブー <b class="num">${b}</b></span></div>`).join(''):'<p class="empty">まだ付けていません。</p>')+
+    '<p class="note" style="margin:4px 0 8px">日記のコメントの下の「グー」「ブー」で、合う・合わないをAIに伝えられます。</p>'}
+const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${esc(aiName(c))}のコメントを削除">×</button>`}${reactRow(c,k)}</div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
   if(key[0]==='x'){const e=exOf(k,key);if(!e)return '<div class="drec">運動の記録はありません</div>';
@@ -1924,14 +1951,14 @@ function diaryCard(k){if(k>TODAY())return '';
   if(!ns.length)return `<p class="note dempty">食事や運動のカメラのボタンから写真やひとことを残すと、${title}ができます。</p>${chatBtn(k)}`;
   const slots=slotsOf(k);
   const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
-  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+
+  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+(ns.some(n=>n.re)?reactHint():'')+
     slots.map(({key,p,c})=>{
       if(key==='chat')return `<div class="dpost${p.id===popId?' pop':''}"><div class="dh">${p.at?`<b class="num">${p.at}</b>`:''}<h3>雑談</h3><button class="chip dedit" data-act="chat" data-id="${esc(p.id)}">直す</button></div>${postText(p)}</div>`;
       const name=slotName(k,key);
       return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${p&&key[0]==='x'&&!exOf(k,key)?postBtn(key,name,true):''}</div>`+
         (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'f','','')}</button>`:'')+
-        postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x)).join('')+'</div>'}).join('')+
-    (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x)).join('')}</div>`:'')+
+        postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x,false,k)).join('')+'</div>'}).join('')+
+    (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
     (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${k===TODAY()?'今日':'この日'}の合計</h3></div><div class="drec"><div><span>食べた</span><b class="num">${r0(x.t[0])}kcal</b></div><div><span>運動で消費</span><b class="num">${x.ex}kcal</b></div><div><span>差し引き${exRate()<100?`(運動の${exRate()}%を引く)`:''}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
     chatBtn(k)+'</div>'}
 
@@ -1947,14 +1974,14 @@ function flowPost(k,{key,p,c}){const name=key==='chat'?'雑談':slotName(k,key);
   return `<div class="dpost"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3></div>`+
     postText(p)+
     (p&&p.ph?`<button class="fzoom" data-act="zoom" data-id="${esc(p.id)}" data-k="${k}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'t','fth','',true)}</button>`:'')+
-    c.map(x=>cmRow(x,true)).join('')+'</div>'}
+    c.map(x=>cmRow(x,true,k)).join('')+'</div>'}
 function vFlow(){
   const all=flowDays(),days=all.slice(0,flowN);
   if(!all.length)return '<div class="card"><p class="empty" style="margin:0">今日の画面で、食事や運動のカメラのボタンから写真やひとことを残すと、ここに新しい順で並びます。</p></div>';
-  return '<div class="flow">'+days.map((k,i)=>{const line=flowLine(k),dc=cmsOf(k,'day');
+  return (days.some(k=>diaryNotes(k).some(n=>n.re))?reactHint():'')+'<div class="flow">'+days.map((k,i)=>{const line=flowLine(k),dc=cmsOf(k,'day');
     return `<div class="card${flowFrom&&i>=flowFrom?' in':''}"><button class="fday" data-act="goto" data-k="${k}"><span class="tx"><b>${k.slice(0,4)===TODAY().slice(0,4)?'':k.slice(0,4)+'年'}${label(k)}${relDay(k)?`(${relDay(k)})`:''}</b>${line?`<small>${line}</small>`:''}</span><span aria-hidden="true">›</span></button>`+
       slotsOf(k).reverse().map(x=>flowPost(k,x)).join('')+
-      (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,true)).join('')}</div>`:'')+cardBtn(k)+'</div>'}).join('')+'</div>'+
+      (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,true,k)).join('')}</div>`:'')+cardBtn(k)+'</div>'}).join('')+'</div>'+
     (all.length>days.length?'<button class="btn ghost more" data-act="flowmore">もっと前を見る</button>':'')}
 
 /* ===== 1日のカードを画像にする =====
@@ -2594,7 +2621,7 @@ function vSettings(){
       <details><summary>ほかの端末で同じ記録を使う・やめる</summary>
         <p class="note">下の引き継ぎコードを、もう一方の端末の「引き継ぎコードを入れる」に貼り付けます。</p>
         <textarea rows="2" readonly aria-label="引き継ぎコード">${C.token}</textarea>
-        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`<p class="note">AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。</p>`+aiList()+`
+        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`<p class="note">AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。</p>`+reactSum()+aiList()+`
     <details><summary>つながずに、コピーと貼り付けで使う</summary>
       <p class="note">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。</p>
       <button class="btn" data-act="aicopy">AIに渡す文をコピー</button> <button class="btn ghost" data-act="aiopen">AIの答えを取り込む</button></details></div>
@@ -3190,6 +3217,9 @@ document.addEventListener('click',ev=>{
   else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
     const n=cut((prompt('セットの名前(次から、まとめて入れられます)'+(its.length>12?'\n※1つのセットは12品までです。はじめの12品を保存します。':''),MEALS[m]+'セット')||'').trim(),20);if(!n)return;
     if(!putSet(S.sets||(S.sets=[]),null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e)}))}))return;save();alert(`「${n}」を保存しました。食事の＋を押すと出てきます。`)}
+  else if(a==='react')setReact(d.k,d.id,d.f,d.v);
+  else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender()}
+  else if(a==='rhint'){S.reactHint=true;save();keepRender()}
   else if(a==='newset')setOpen(null);
   else if(a==='editset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t)setOpen(t)}
   else if(a==='setadd')setPick();
@@ -3302,7 +3332,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type','ref','exSets'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type','ref','exSets','reactHint'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });

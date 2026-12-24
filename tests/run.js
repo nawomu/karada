@@ -1719,6 +1719,58 @@ test('画像: 共有が使えない端末では「画像を保存」になる', 
 });
 
 /* ===== 実行 ===== */
+/* ===== AIのコメントへの反応 ===== */
+const CM = `rec(0).notes=[{id:'c1',text:'よいですね',re:'m0',ai:true,at:'09:00',by:'Claude'},{id:'c2',text:'一日おつかれさまでした',re:'day',ai:true,at:'22:00'}];
+  rec(31).notes=[{id:'old',text:'前の月',re:'day',ai:true,gb:1}]; food(0,vec({kcal:100}),{m:0});`;
+test('反応: グーとブーはどちらか1つ、もう一度押すと外れる。気持ちは別。ブーでも消えない', () => {
+  const a = load();
+  a.run(CM);
+  const get = () => a.json("(({gb,em,re,ai,at,by,text})=>({gb,em,re,ai,at,by,text}))(getDay(TODAY()).notes[0])");
+  const base = { re: 'm0', ai: true, at: '09:00', by: 'Claude', text: 'よいですね' };
+  const k = a.run('TODAY()');
+  a.click('react', { k, id: 'c1', f: 'gb', v: '1' });
+  a.click('react', { k, id: 'c1', f: 'em', v: 'insight' });
+  assert.deepStrictEqual(get(), { gb: 1, em: 'insight', ...base });
+  a.click('react', { k, id: 'c1', f: 'gb', v: '-1' });
+  assert.deepStrictEqual(get(), { gb: -1, em: 'insight', ...base });
+  const h = a.view();
+  assert(h.includes('よいですね') && h.includes('なるほど') && /data-v="-1" aria-pressed="true"/.test(h) && /data-v="1" aria-pressed="false"/.test(h));
+  assert.deepStrictEqual(a.json('localEntries().c1.data'), { text: 'よいですね', re: 'm0', ai: true, by: 'Claude', gb: -1, em: 'insight', at: '09:00' });
+  a.run('var L=localEntries(); S.days={}; Object.keys(L).forEach(id=>putLocal(id,L[id]))');
+  assert.strictEqual(a.run("getDay(TODAY()).notes.find(n=>n.id==='c1').gb"), -1);
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).days'), a.json('S.days'));
+  a.click('react', { k, id: 'c1', f: 'gb', v: '-1' });
+  a.click('react', { k, id: 'c1', f: 'em', v: 'insight' });
+  assert.deepStrictEqual(a.json("localEntries().c1.data"), { text: 'よいですね', re: 'm0', ai: true, by: 'Claude', at: '09:00' });
+});
+test('反応: おかしい値と、コメントでないメモには付けない', () => {
+  const a = load();
+  const x = a.json("cleanState({days:{'2026-03-15':{notes:[{id:'a',text:'t',re:'day',ai:true,gb:2,em:'<b>'},{id:'b',text:'t',gb:1,em:'love'}]}}}).days['2026-03-15'].notes");
+  assert.deepStrictEqual(x, [{ id: 'a', text: 't', re: 'day', ai: true }, { id: 'b', text: 't' }]);
+  a.run(CM + "rec(0).notes.push({id:'memo',text:'m'}); setReact(TODAY(),'memo','gb','1'); setReact(TODAY(),'c1','em','zzz')");
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>n.gb||n.em||0)'), [0, 0, 0]);
+});
+test('反応: 説明は「わかった」まで出る。日記の流れでも付けられる。目標・設定に30日ぶんの数がAIごとに出る', () => {
+  const a = load();
+  a.run(CM);
+  assert(a.view().includes('反応を付けられます'));
+  a.click('rhint');
+  assert(!a.view().includes('反応を付けられます') && load(a.store['karada.v1']).run('S.reactHint') === true);
+  a.run("tab='history'; hview='flow'");
+  const k = a.run('TODAY()');
+  assert(a.view().includes(`data-act="react" data-k="${k}" data-id="c1"`));
+  a.click('react', { k, id: 'c1', f: 'gb', v: '1' });
+  a.click('react', { k, id: 'c2', f: 'gb', v: '-1' });
+  a.run("tab='settings'");
+  const t = plain(a.view());
+  assert(t.includes('Claudeグー1・ブー0') && t.includes('AIグー0・ブー1'), t.slice(t.indexOf('コメントへの反応'), t.indexOf('コメントへの反応') + 80));
+});
+test('反応: 気持ちの鍵は server/mcp.ts と同じ', () => {
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
+  const server = Object.keys(vm.runInNewContext('(' + ts.match(/const FEELS[^=]*= (\{.*\});/)[1] + ')'));
+  assert.deepStrictEqual(server, load().json('FEELS.map(f=>f[0])'));
+});
+
 /* ===== 追加の画面の並びと、セット ===== */
 const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-i="\d+"><span>([^<]*)</g)].map(m => m[1]);
 const heads = a => [...a.$('#flist').innerHTML.matchAll(/<h4 class="xh">([^<]*)</g)].map(m => m[1]);
