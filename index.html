@@ -1225,6 +1225,18 @@ function viewStats(){
   const rest=isRest(cur),adj=rest?0:carryAdj(carry,lo0,hi0),lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
   return {t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest,steps,gap};
 }
+/* 運動の時間(分)の合計。時間の無い記録は足さない */
+const exMin=ks=>r0(ks.reduce((a,k)=>a+getDay(k).ex.reduce((b,e)=>b+(e.min>0?e.min:0),0),0));
+/* end までの7日の運動と、ふだん(その前の28日を7日ぶんにならした量)を比べる。
+   ふだんは最初に運動を記録した日から数え、14日ぶんたまるまでと、その間に運動が無いときは出さない。±15%までは「いつも通り」 */
+function exTrend(end){
+  const first=Object.keys(S.days).filter(k=>S.days[k].ex.length).sort()[0];if(!first)return null;
+  let now=0,old=0,n=0;
+  for(let i=0;i<35;i++){const k=shift(end,-i),x=totals(getDay(k)).ex;if(i<7)now+=x;else if(k>=first){old+=x;n++}}
+  if(n<14||!old)return null;
+  const usual=r0(old*7/n),word=now*100>usual*115?'ふだんより多い ↑':now*100<usual*85?'ふだんより少ない ↓':'いつも通り →';
+  return {now,usual,word};
+}
 function vToday(){const dw=cur===TODAY()?'今日':'この日';
   const day=getDay(cur),{t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest}=viewStats();
   const eat=r0(t[0]),off=exCut(ex),part=exRate()<100,net=netOf({t,ex}),mid=(lo+hi)/2,C=2*Math.PI*52;
@@ -1290,13 +1302,15 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
     <p class="note" style="margin:0 0 10px">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。</p>
     <button class="btn" data-act="aicopy">AIに渡す文をコピー</button> <button class="btn ghost" data-act="aiopen">AIの答えを取り込む</button></div>`;
   // 運動
-  h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
+  const dayMin=exMin([cur]),spanMin=exMin(dl.map(r=>r[0])),tr=rest?null:exTrend(cur);
+  h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal${dayMin?'・'+dayMin+'分':''}</span>
     <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
-    (G&&!rest?(()=>{const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0],gd=dl.filter(r=>!r[6]&&(r[1]===0||(first&&r[0]>=first))).length,goal=G*gd,need=Math.max(0,goal-exSum),room=Math.max(0,G*2-ex),now=Math.min(need,room);
-      return `<div class="duo" style="margin:0 0 6px"><div class="row"><span>${gd>1?gd+'日間':dw}</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,exSum/goal*100)}"></i></div></div></div>
-      <p class="note" style="margin:0 0 6px">${gd>1?`この${gd}日間で `:''}<b class="num">${exSum}</b> / ${goal} kcal。`+
+    (G&&!rest?(()=>{const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0],gd=dl.filter(r=>!r[6]&&(r[1]===0||(first&&r[0]>=first))).length,goal=G*gd,need=Math.max(0,goal-exSum),room=Math.max(0,G*2-ex),now=Math.min(need,room),sc=Math.max(goal*1.25,exSum); // 帯は目安から右ぜんぶ
+      return `<div class="duo" style="margin:0 0 6px"><div class="row"><span>${gd>1?gd+'日間':dw}</span><div class="bar"><span class="band" style="left:${goal/sc*100}%;width:${(sc-goal)/sc*100}%"></span><i style="background:var(--move);width:0" data-w="${exSum/sc*100}"></i></div></div></div>
+      <p class="note" style="margin:0 0 6px">${gd>1?`この${gd}日間で `:''}<b class="num">${exSum}</b> / ${goal} kcal${spanMin&&nd>1?`(${spanMin}分)`:''}。`+
         (need<=0?'目安に届いています。':need<=room?`${dw}あと <b class="num">${now}</b> kcal 動くと追いつきます。`:
-          now>0?`${dw}はあと <b class="num">${now}</b> kcal まで。残り ${need-now} kcal は次の日以降に回しましょう。`:`${dw}は十分動きました。残り ${need} kcal は次の日以降に。`)+'</p>'})():'')+
+          now>0?`${dw}はあと <b class="num">${now}</b> kcal まで。残り ${need-now} kcal は次の日以降に回しましょう。`:`${dw}は十分動きました。残り ${need} kcal は次の日以降に。`)+'</p>'})():nd>1&&exSum?`<p class="note" style="margin:0 0 6px">この${nd}日間で <b class="num">${exSum}</b> kcal${spanMin?`(${spanMin}分)`:''}</p>`:'')+
+    (tr?`<p class="note" style="margin:0 0 8px"><b style="display:block;font-size:14px;color:var(--ink)">${tr.word}</b>${cur===TODAY()?'直近7日':'この日まで7日'}で <span class="num">${tr.now}</span> kcal・ふだんは7日で <span class="num">${tr.usual}</span> kcal</p>`:'')+
     (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}<small>${e.min?e.min+'分':'数字で入力'}</small></button><b class="num" style="color:var(--move)">${e.kcal}</b>
       <button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   // 食事
@@ -1457,6 +1471,14 @@ function calCard(){
     <div class="cal">${[...'月火水木金土日'].map(w=>`<span>${w}</span>`).join('')}${cells}</div>
     <p class="note calk">${Object.entries(names).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span><u></u>運動</span></p>
     <p class="calsum"><span>記録した日<b class="num">${fd}日</b></span><span>平均の差し引き<b class="num">${avg==null?'—':avg+' kcal'}</b></span><span>運動の合計<b class="num">${ex} kcal</b></span>${df==null?'':`<span>体重の変化<b class="num">${df>0?'+':''}${df} kg</b></span>`}</p></div>`}
+/* 今日までの7日の運動を、分とメッツ・時(メッツ×時間)で。メッツと時間の両方がある記録だけ数える */
+function exMetsRow(){
+  let min=0,all=0,mid=0;
+  for(let i=0;i<7;i++)getDay(shift(TODAY(),-i)).ex.forEach(e=>{if(e.mets>0&&e.min>0){const v=e.mets*e.min/60;min+=e.min;all+=v;if(e.mets>=3)mid+=v}});
+  if(!min)return '';
+  return `<div class="item"><span class="nm">今日までの7日間の運動</span><b class="num" style="color:var(--move);white-space:nowrap">${r0(min)}分・${all.toFixed(1)}メッツ・時</b></div>
+    <p class="note">メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、3メッツ以上で週23メッツ・時以上です。${all.toFixed(1)===mid.toFixed(1)?'':`上のうち3メッツ以上は ${mid.toFixed(1)} です。`}メッツと時間が分かる記録だけを数えています。</p>`;
+}
 function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length,isRest(k)]);mx=Math.max(mx,x.t[0],x.ex,(hi+exCut(x.ex))*1.1)}
@@ -1467,7 +1489,7 @@ function vHistory(){
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   ${last7()}
   <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</p>
-  <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
+  <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}${exMetsRow()}
     <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。おやすみの日も入れません。</p>${wkChart(wk,lo,hi,G)}</div>
   ${calCard()}
   ${narashiCard()}
