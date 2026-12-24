@@ -1341,7 +1341,7 @@ function spanStats(n){
   for(let j=0;j<n;j++){const d=shift(TODAY(),-j);if(counted(d,lo))ks.push(d)}
   ks.forEach(d=>{const x=totals(getDay(d));net+=netOf(x);x.t.forEach((v,i)=>{sum[i]+=v;if(x.miss[i])miss[i]=true})});
   const k=ks.length||1;
-  return {T,lo,hi,ks,k,sum,miss,avg:sum.map(v=>v/k),net:net/k};
+  return {T,lo,hi,ks,k,sum,miss,avg:sum.map(v=>v/k),net:r0(net/k)}; // net は「7日間のふり返り」と同じく四捨五入してから目標と比べる
 }
 const rangeTxt=(l,u,i)=>{const m=N[i][2];return l!=null&&u!=null?`${fmt(l,i)}〜${fmt(u,i)}${m}`:l!=null?`${fmt(l,i)}${m}以上`:u!=null?`${fmt(u,i)}${m}以下`:''};
 /* 栄養素のならし:目標のある栄養素を、直近3・7・30日の1日平均で並べる(色の分け方は今日の栄養素の行と同じ) */
