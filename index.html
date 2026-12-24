@@ -134,6 +134,20 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .hrow .bars{display:grid;gap:4px}
 .hrow .bar{height:8px}
 
+.last7{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;padding:0 0 6px}
+.last7 .sq{display:flex}
+.last7 button{display:flex;flex-direction:column;align-items:center;gap:2px;width:32px;min-height:48px;padding:3px 2px;font-size:10px;line-height:1.2;color:var(--sub);border-radius:10px}
+.last7 button.here{background:var(--line);color:var(--ink)}
+.last7 i,.l7k i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:2px solid var(--line)}
+.last7 i.full,.l7k i.full{background:var(--food);border-color:var(--food)}
+.last7 i.part,.l7k i.part{border-color:var(--food);background:linear-gradient(to top,var(--food) 50%,transparent 50%)}
+.last7 i.rest::after,.l7k i.rest::after{content:"";width:9px;height:9px;background:var(--sub);transform:rotate(45deg)}
+.last7 p{margin:0;font-size:12px;line-height:1.5;color:var(--sub);white-space:nowrap}
+.last7 p span{display:block}.last7 p b{color:var(--ink)}
+.l7k{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:0;padding:0 0 12px;font-size:11px;color:var(--sub)}
+.l7k i{display:inline-flex;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle;box-sizing:border-box}
+.l7k i.rest::after{width:4px;height:4px}
+
 /* 月のカレンダー */
 .restrow{display:flex;justify-content:center;padding:0 0 10px}
 .restrow .chip{min-height:40px}
@@ -1210,6 +1224,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
+  ${last7(cur)}
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest">${rest?'おやすみを解除':'おやすみの日にする'}</button></div>
   <div class="card"><div class="hero">
     <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
@@ -1363,6 +1378,14 @@ function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k
     <p class="note">この期間で <b class="num">${df>0?'+':''}${df}</b>kg(最小 ${mn}・最大 ${mx})。直近90日ぶんを表示します。</p>`}
   return `<div class="card"><div class="sec-h"><h2>体重</h2><span class="sum">${ks.length}日ぶんの記録</span></div>
     <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${W[t]??''}" placeholder="${S.weight}"></div>${g}${S.goalW?`<p class="note">${goalLine()}</p>`:''}</div>`}
+/* 直近7日の記録のマス(右端が今日)。連続日数は数えない。付け忘れの判定はカレンダーと同じで、今日はまだ途中なので食事があれば塗る */
+const L7={full:'記録あり',part:'少しだけ記録',rest:'おやすみ','':'記録なし'};
+function last7(here){
+  const t=TODAY(),lo=targets()[0][0];let n=0,h='';
+  for(let i=6;i>=0;i--){const k=shift(t,-i),d=getDay(k),has=d.foods.length>0;if(has)n++;
+    const st=isRest(k)?'rest':!has?'':i&&totals(d).t[0]<lo/2?'part':'full';
+    h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${L7[st]}"><i class="${st}"></i>${i?'日月火水木金土'[new Date(k+'T00:00').getDay()]:'今日'}</button>`}
+  return `<div class="last7"><div class="sq">${h}</div><p><span>直近7日のうち</span><b class="num">${n}日</b> 記録</p></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
 let calM=null;
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v<TODAY().slice(0,7)?v:null};
@@ -1392,6 +1415,8 @@ function vHistory(){
     const a=n?Math.round(net/n):null;return {n,a,xs,gd,fd,v:a==null?(fd?'平均に入れられる日がまだありません':'記録なし'):a>hi?`平均で ${a-hi} kcal 多め`:a<lo?`平均で ${lo-a} kcal 少なめ`:'範囲内に調整できました'}};
   const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
+  ${last7()}
+  <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</p>
   <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
     <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。おやすみの日も入れません。</p>${wkChart(wk,lo,hi,G)}</div>
   ${calCard()}
