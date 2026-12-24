@@ -910,6 +910,25 @@ test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出�
   assert(!a.view().includes('newkey'), 'C.ai が false なら出さない');
 });
 
+test('体重: 今日の画面のカードから、前の日の体重と目標体重を入れられる。空にするとその日の分を消す', () => {
+  const a = load();
+  a.run("S.guide=1; S.weights={[day(3)]:70}; S.weight=70; cur=day(1)");
+  let v = a.view();
+  assert.ok(v.includes('id="wt"') && v.includes(`data-k="${a.run('day(1)')}"`) && v.includes('id="gw"'));
+  a.change({ id: 'wt', value: '69.2', dataset: { k: a.run('day(1)') } });
+  assert.strictEqual(a.run('S.weights[day(1)]'), 69.2);
+  assert.strictEqual(a.run('S.weight'), 69.2);
+  a.change({ id: 'wt', value: '71', dataset: { k: a.run('day(2)') } });
+  assert.strictEqual(a.run('S.weight'), 69.2, '古い日の体重は、計算に使う体重を変えない');
+  a.change({ id: 'wt', value: '', dataset: { k: a.run('day(1)') } });
+  assert.strictEqual(a.run('S.weights[day(1)]'), undefined);
+  assert.strictEqual(a.run('S.weight'), 71);
+  a.change({ id: 'gw', value: '65', dataset: {} });
+  assert.strictEqual(a.run('S.goalW'), 65);
+  a.change({ id: 'wt', value: '68', dataset: { k: '2099-01-01' } });
+  assert.strictEqual(a.run('S.weights[TODAY()]'), 68, '先の日付には入れない');
+});
+
 test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
 
 /* ===== 実行 ===== */

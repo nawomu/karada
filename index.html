@@ -1627,7 +1627,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
   const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan);
   if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
     notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="ひとことを削除">×</button></div>`).join('')+'</div>';
-  h+=h2;
+  h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素
   if(!hasFood())return h+'<div class="card"><div class="sec-h"><h2>栄養素</h2></div><div class="empty">食事を記録すると、栄養素ごとの量がここに出ます。</div></div>';
   h+=`<div class="card"><div class="sec-h"><h2>栄養素</h2><span class="sum">${multi&&k>1?`${dw}を含む${k}日の1日平均`:'緑の帯が目標の範囲'}</span></div>`;
@@ -1751,7 +1751,7 @@ function goalLine(){const g=S.goalW,W=trend(),t=TODAY(),all=Object.keys(W);if(!g
   const wk=ps.map(p=>p.w<-0.05?Math.max(1,Math.round(left/-p.w)):Infinity),lo=Math.min(...wk),hi=Math.max(...wk);
   const range=lo>=52?'1年以上':hi>=52?`約${lo}週間〜1年以上`:lo===hi?`約${lo}週間`:`約${lo}〜${hi}週間`;
   return head+`この${span}のペースだと、目標まで あと${range}`+fast}
-function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k=>k>=shift(t,-89)&&k<=t).sort();
+function weightCard(day){const W=S.weights||{},t=TODAY(),wd=day&&day<t?day:t,ks=Object.keys(W).filter(k=>k>=shift(t,-89)&&k<=t).sort();
   let g='<p class="note" style="margin:8px 0 0">体重を2日分入れると、ここに線が出ます。</p>';
   if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
     const T=trend(),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(v-a)/(b-a)*100],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),df=r1(vs[vs.length-1]-vs[0]),sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
@@ -1761,7 +1761,8 @@ function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k
     <p class="note">${S.hideW?'':`この期間で <b class="num">${df>0?'+':''}${df}</b>kg(最小 ${mn}・最大 ${mx})。`}直近90日ぶんを表示します。</p>`}
   const gl=S.goalW?goalLine():'';
   return `<div class="card"><div class="sec-h"><h2>体重</h2><span class="sum">${ks.length?ks.length+'日ぶんの記録':''}</span></div>
-    <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${S.hideW?'':W[t]??''}" placeholder="${S.hideW?(W[t]?'記録ずみ':''):S.weight}"></div>${g}${gl?`<p class="note">${gl}</p>`:''}</div>`}
+    <div class="field"><label for="wt">${wd===t?'今日':label(wd).replace(/\(.*/,'')}の体重(kg)</label><input id="wt" data-k="${wd}" inputmode="decimal" value="${S.hideW?'':W[wd]??''}" placeholder="${S.hideW?(W[wd]?'記録ずみ':''):S.weight}"></div>
+    ${S.hideW?'':`<div class="field"><label for="gw">目標体重(kg)<br><small style="color:var(--sub)">グラフに線が出ます。空欄で消せます</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="未設定"></div>`}${g}${gl?`<p class="note">${gl}</p>`:''}</div>`}
 /* 記録から見た消費カロリー = 食べた量の平均 − 体重の変化×7200kcal÷日数。食事は昨日までの28日のうち平均に入れる日(今日は途中なので入れない)、体重は今朝の分まで。
    ならした線は実際より遅れて動くので、日付にも同じならしをかけて「線の値がいつ頃のものか」を出し、その間の日数で割る */
 function burnStats(){const t=TODAY(),from=shift(t,-28),[lo,hi]=targets()[0];
@@ -2502,8 +2503,11 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='xg'){const g=Math.round(pf(t.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else t.value=S.exGoal;return}
   if(t.id==='kc'){const k=Math.round(pf(t.value));if(k>=800&&k<=5000){S.kcal=k;t.value=k;save();pend=true;setTimeout(softRender,0)}else t.value=S.kcal;return}
-  if(t.id==='wt'||t.id==='gdw'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else t.value=S.hideW?'':(S.weights||{})[TODAY()]??'';return}
-  if(t.id==='gw'){const raw=t.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(w>=20&&w<=300){S.goalW=w;t.value=w;save()}else t.value=S.goalW??'';return}
+  if(t.id==='wt'||t.id==='gdw'){const w=pf(t.value),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(t.dataset.k||'')&&t.dataset.k<=T?t.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();
+    if(w>=20&&w<=300){W[k]=w;if(last()===k)S.weight=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // いちばん新しい日の体重だけ、運動の計算に使う体重にする
+    else if(t.id==='wt'&&!t.value.trim()&&W[k]!=null&&!S.hideW){delete W[k];const l=last();if(l)S.weight=W[l];save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // 空にすると、その日の体重を消す
+    else t.value=S.hideW?'':W[k]??'';return}
+  if(t.id==='gw'){const raw=t.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(w>=20&&w<=300){S.goalW=w;t.value=w;save()}else{t.value=S.goalW??'';return}if(tab!=='settings'){pend=true;setTimeout(()=>{if(pend)softRender()},0)}return} // グラフのあるカードでは、線をすぐ引き直す
   if(t.id==='w'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else t.value=S.hideW?'':S.weight}
   else if(t.dataset.t){const i=+t.dataset.t,j=+t.dataset.j,r=targets()[i].slice(),raw=t.value.trim(),v=pf(raw),B=baseT()[i];
     if((raw&&isNaN(v))||v<0||(i===0&&!(v>0))){t.value=r[j]??'';return} // 読めない字と、カロリーの空欄は受け付けない
