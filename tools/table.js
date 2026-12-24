@@ -34,31 +34,25 @@ function load() {
   for (const h of ['const PINS=', 'const EX=[', 'const def=', 'const STD=[', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
+  run(cut(src, 'const qHit=', ';'));
+  run(cut(src, 'function findFoods(', '}'));
   // 料理の分類にまとめる1行(アプリと同じ)
   run(cut(src, 'FOODS.forEach(f=>{if(DISHES', ';', src.indexOf('const DISHES=')));
-  // さがすときの絞り込みは、画面の関数 foodRows の中の条件をそのまま使う
-  const mark = 'let L=allFoods().map((f,i)=>[f,i]).filter(';
-  const at = src.indexOf(mark);
-  if (at < 0) throw new Error('foodRows の絞り込みが見つかりません');
-  let filter = null;
-  for (let a = at + mark.length, b = src.indexOf('}', a); b >= 0; b = src.indexOf('}', b + 1)) {
-    if (compiles(`(${src.slice(a, b + 1)})`)) { filter = src.slice(a, b + 1); break; }
-  }
-  if (!filter) throw new Error('foodRows の絞り込みを読み出せません');
-  vm.runInContext(`var fs={cat:'すべて',q:''};function search(q){fs.q=q;const qs=qForms(q);return FOODS.map((f,i)=>[f,i]).filter(${filter}).map(x=>x[1])}`, ctx);
+  // さがし方は画面と同じ関数(findFoods)。nameSearch は読みがなを使わずにさがす(言いかえの効き目を見るため)
+  vm.runInContext('function search(q){return findFoods(FOODS.map((f,i)=>[f,i]),qForms(q)).map(x=>x[1])}function nameSearch(q){const y=YOMI;YOMI=[];const r=search(q);YOMI=y;return r}', ctx);
   const get = c => vm.runInContext(c, ctx);
 
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), DISHES: get('DISHES'), origins,
-    kana: get('kana'), search: get('search'),
+    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), DISHES: get('DISHES'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
+    kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };
 }
 
 /* ===== 共通 ===== */
-const { N, FOODS, UNIT, ALIAS, EX, origins, kana, search, course, kcal, T } = load();
+const { N, FOODS, UNIT, ALIAS, EX, origins, readings, kana, search, nameSearch, course, kcal, T } = load();
 const col = Object.fromEntries(N.map((n, i) => [n[0], i]));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const HEAD = N.map(n => `${n[1]}(${n[2]})`);
@@ -67,17 +61,17 @@ const names = new Set(FOODS.map(f => f[0]));
 // 出どころは表の列のとおり
 const origin = f => origins.get(f[0]) || '不明';
 // 言いかえ: その言葉を打つと出る食品(名前にその言葉がそのまま入っているものは数えない)
-const aliasHits = ALIAS.map(([a]) => search(a));
+const aliasHits = ALIAS.map(([a]) => nameSearch(a));
 const aliasCount = FOODS.map(() => 0);
 ALIAS.forEach(([a], j) => aliasHits[j].forEach(i => { if (!kana(FOODS[i][0]).includes(kana(a))) aliasCount[i]++; }));
 
 const rows = FOODS.map((f, i) => {
   const u = has(UNIT, f[0]) ? UNIT[f[0]] : null, v = N.map((_, j) => f[j + 2] ?? null);
-  return { no: i + 1, name: f[0], cat: f[1], origin: origin(f), unit: u ? u[0] : null, g: u ? u[1] : null, alias: aliasCount[i], v, blank: v.filter(x => x == null).length };
+  return { no: i + 1, name: f[0], cat: f[1], origin: origin(f), unit: u ? u[0] : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
 });
-const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数'];
+const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数', '読み'];
 const HEADER = [...FIXED, ...HEAD.map(h => h + '/100g'), '空欄の数'];
-const cells = r => [r.no, r.name, r.cat, r.origin, r.unit, r.g, r.alias, ...r.v, r.blank];
+const cells = r => [r.no, r.name, r.cat, r.origin, r.unit, r.g, r.alias, r.yomi, ...r.v, r.blank];
 const filled = N.map((_, j) => rows.filter(r => r.v[j] != null).length);
 const pct = n => (Math.floor(n / rows.length * 1000) / 10).toFixed(1);
 
@@ -88,7 +82,7 @@ const csv = (file, table) => fs.writeFileSync(path.join(OUT, file), '\ufeff' + t
 /* ===== HTML ===== */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function html() {
-  const TEXT = [false, true, true, true, true, false, false];
+  const TEXT = [false, true, true, true, true, false, false, true];
   const th = HEADER.map((h, i) => {
     const j = i - FIXED.length, rate = j >= 0 && j < N.length ? `<small>${pct(filled[j])}%</small>` : '';
     return `<th data-i="${i}"${TEXT[i] ? ' data-t="1"' : ''}>${esc(h)}${rate}</th>`;
@@ -136,7 +130,7 @@ ${body}
 <script>
 const tb=document.querySelector('tbody'),all=[...tb.rows],heads=[...document.querySelectorAll('thead th')];
 const norm=s=>s.toLowerCase().replace(/[\\u30a1-\\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-const keys=all.map(r=>norm([0,2,3].map(i=>r.cells[i].textContent).join(' ')));
+const keys=all.map(r=>norm([0,2,3,7].map(i=>r.cells[i].textContent).join(' ')));
 function show(){const w=norm(document.getElementById('q').value).split(/\\s+/).filter(Boolean),b=document.getElementById('b').checked;let n=0;
   all.forEach((r,i)=>{const ok=(!b||r.dataset.b)&&w.every(x=>keys[i].includes(x));r.hidden=!ok;if(ok)n++});
   document.getElementById('count').textContent=n+' / '+all.length+' 件'}
@@ -163,7 +157,7 @@ function checks() {
   const many = rows.filter(r => r.blank).sort((a, b) => b.blank - a.blank || a.no - b.no);
   const noUnit = rows.filter(r => r.g == null);
   const badUnit = Object.keys(UNIT).filter(n => !names.has(n));
-  const badAlias = ALIAS.map(([a, b], j) => ({ a, b, direct: search(b).length, n: aliasHits[j].length })).filter(x => !x.direct || !x.n);
+  const badAlias = ALIAS.map(([a, b], j) => ({ a, b, direct: nameSearch(b).length, n: aliasHits[j].length })).filter(x => !x.direct || !x.n);
   const group = key => { const m = new Map(); rows.forEach(r => { const k = key(r); m.set(k, [...(m.get(k) || []), r.name]); }); return [...m.values()].filter(a => a.length > 1); };
   const dup = group(r => r.name);
   const near = group(r => kana(r.name).replace(/[\s*]/g, '')).filter(a => new Set(a).size > 1);
@@ -188,7 +182,7 @@ function checks() {
   const noKcal = rows.filter(r => at(r, 'kcal') == null);
 
   const kanji = s => (s.match(/[\u3400-\u9fff々]/g) || []).length;
-  const hard = rows.filter(r => !r.alias && kanji(r.name)).sort((a, b) => kanji(b.name) - kanji(a.name) || a.no - b.no);
+  const hard = rows.filter(r => !r.alias && !r.yomi && kanji(r.name)).sort((a, b) => kanji(b.name) - kanji(a.name) || a.no - b.no);
 
   const by = key => Object.entries(rows.reduce((m, r) => (m[r[key]] = (m[r[key]] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
   const blanks = rows.reduce((s, r) => s + r.blank, 0);
@@ -292,7 +286,7 @@ ${parts.filter(p => p.list.length).map(p => `${p.a}が${p.b}より多い食品�
 
 ## ひらがなで打つと出ないかもしれない食品
 
-名前に漢字があり、言いかえが1つも当たらない食品です。${hard.length} 件あります。
+名前に漢字があり、読みがなが無く、言いかえも1つも当たらない食品です。${hard.length} 件あります。
 読み方で打つと、漢字の名前は出ないことがあります。漢字が多い順に並べています。
 
 ${list(hard, r => md(r.name))}

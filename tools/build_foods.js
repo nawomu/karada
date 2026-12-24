@@ -27,7 +27,7 @@ for (const h of L.FIXED) if (!table.head.includes(h)) errors.push(`foods.csv: �
 N.forEach((n, i) => { if (!nutCol[i]) errors.push(`foods.csv: 栄養素 ${n[0]} の列がありません`); });
 for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`foods.csv: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [];
+const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [];
 let extraPortions = 0;
 const list = s => s ? s.split('|').map(x => x.trim()).filter(Boolean) : [];
 for (const r of table.rows) {
@@ -41,7 +41,7 @@ for (const r of table.rows) {
   if (seen.has(name)) errors.push(`${at}: 名前が ${seen.get(name)}行目と重なっています`);
   seen.set(name, r.line);
   if (!r['分類']) errors.push(`${at}: 分類がありません`);
-  if (r['読み'] && !/^[\u3041-\u3096ー・、()() ]+$/.test(r['読み'])) errors.push(`${at}: 読みはひらがなで書きます`);
+  if (r['読み'] && !/^[\u3041-\u3096ー]+$/.test(r['読み'])) errors.push(`${at}: 読みはひらがなと「ー」だけで書きます(かっこ・記号・空白は書きません)`);
   const v = N.map((n, j) => {
     const s = (r[nutCol[j]] ?? '').trim();
     if (s === '') return null;
@@ -52,6 +52,7 @@ for (const r of table.rows) {
   });
   if (v[N.findIndex(n => n[0] === 'kcal')] == null) errors.push(`${at}: カロリーがありません`);
   foods.push([name, r['分類'], ...v]);
+  readings.push(r['読み']);
   const ps = list(r['1食の量']).map(p => {
     const m = p.match(/^([^=]+)=([0-9]+(?:\.[0-9]+)?)$/);
     if (!m || !(Number(m[2]) > 0)) { errors.push(`${at}: 1食の量は「1個=80」の形で書きます「${p}」`); return null; }
@@ -123,6 +124,8 @@ const blocks = {
   FOODS: `const FOODS=[\n${foods.map(f => `[${s(f[0])},${s(f[1])},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
   UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${s(k)}:[${s(u[0])},${u[1]}]`).join(',')}};`,
   ALIAS: `const ALIAS=[${alias.map(([a, b]) => `[${s(a)},${s(b)}]`).join(',')}];`,
+  // FOODS と同じ並び。名前をかなにそろえたものと同じ読みは、検索の役に立たないので空にする(大きさを減らす)
+  YOMI: `const YOMI=${s(readings.map((y, i) => y && app.kana(y) !== app.kana(foods[i][0]) ? y : '').join('|'))}.split('|');`,
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,

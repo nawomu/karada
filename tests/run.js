@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const SCRIPT = new vm.Script(HTML.match(/<script>([\s\S]*)<\/script>/)[1], { filename: 'index.html<script>' });
+const SCRIPT = new vm.Script(HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
 const NOW = new Date(2026, 2, 15, 12, 0).getTime(); // 2026-03-15(日) 12:00
 class FixedDate extends Date {
   constructor(...a) { if (a.length) super(...a); else super(NOW); }
@@ -545,6 +545,22 @@ test('さがす: すし・もつ は、文字の偶然の一致を外す', () =>
   assert(sushi[0].startsWith('にぎり寿司') && sushi.every(n => n.includes('寿司')), sushi.join('/'));
   assert.deepStrictEqual(search(a, 'もつ'), ['牛ホルモン(小腸)', 'もつ鍋']);
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
+});
+test('さがす: 漢字の名前は、読みを打っても出る(途中まででもよい)', () => {
+  const a = load();
+  for (const [q, n] of [['しょうろんぽう', '小籠包(4個)'], ['しょうろん', '小籠包(4個)'], ['さんおんとう', '三温糖'], ['こくもつす', '穀物酢'],
+    ['あおなのしらあえ', '青菜の白和え'], ['まだい', '真鯛(刺身)'], ['ぶたろーす', '豚ロース(脂身つき)'], ['とりむねかわなし', '鶏むね(皮なし)'], ['ショウロンポウ', '小籠包(4個)']])
+    assert(search(a, q).includes(n), `${q}: ${search(a, q).slice(0, 5)}`);
+  // 読みのある食品は、どれも読みの全部を打てば出る
+  assert.deepStrictEqual(a.json('FOODS.map((f,i)=>[f,i]).filter(([f,i])=>YOMI[i]&&!findFoods(FOODS.map((g,j)=>[g,j]),qForms(YOMI[i])).some(x=>x[1]===i)).map(([f])=>f[0])'), []);
+  assert.strictEqual(a.run('YOMI.length'), a.run('FOODS.length'));
+});
+test('さがす: 読みは、名前で当たる結果と順番を変えず、後ろに足すだけ', () => {
+  const a = load();
+  assert.deepStrictEqual(a.json(`(()=>{const all=FOODS.map((f,i)=>[f,i]),run=w=>findFoods(all,qForms(w)).map(x=>x[1]),y=YOMI,
+    words=[...new Set([...ALIAS.flat(),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])],now=words.map(run);
+    YOMI=[];const before=words.map(run);YOMI=y;
+    return words.filter((w,k)=>before[k].some((i,j)=>now[k][j]!==i))})()`), []);
 });
 test('料理(tools/dishes.js の行): 打った言葉で出てくる', () => {
   const a = load();
