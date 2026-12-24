@@ -117,6 +117,8 @@ button.quick{display:block}
 .wkl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
 .nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
+.why{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:10px;text-align:left;font-size:12px;line-height:1.6;color:var(--sub)}
+.why .tx{flex:1;min-width:0}.why .tx>span{display:block}.why .nw{white-space:nowrap}.why b{color:var(--ink)}
 textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:var(--field);color:var(--ink);resize:vertical}
 .xh{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:700}
 .adv{padding:9px 0 5px;border-top:1px dashed var(--line);font-size:14px}
@@ -1144,20 +1146,45 @@ function render(){
     const c=$('.ring .val');if(c)c.style.strokeDashoffset=c.dataset.o;
   }));
 }
+/* 繰り越しの計算。1日に目安を動かすのは、真ん中の15%まで(10kcal刻み) */
+const carryCap=(lo0,hi0)=>(lo0+hi0)/2*0.15;
+const carryAdj=(c,lo0,hi0)=>{const cap=carryCap(lo0,hi0);return Math.round(Math.max(-cap,Math.min(cap,c))/10)*10};
+/* nets([日付,差し引き]の古い順)をたどる。その日の目安(それまでの過不足で動かした後)からのはみ出しを足し、目安を動かして返した分を引く。
+   carry = day の時点の残り、steps = 数えた日ごとの内訳、gap = 最後の記録から30日より長くあいて0に戻った */
+function replayCarry(nets,lo0,hi0,day,today){
+  const max=carryCap(lo0,hi0)*7,steps=[];let carry=0,prev='',reset=false;
+  nets.forEach(([d,n])=>{if(prev&&shift(prev,30)<d){carry=0;reset=true}prev=d;
+    const a=carryAdj(carry,lo0,hi0),lo=lo0-a,hi=hi0-a;if(d>=today&&n<lo)return;
+    const diff=n>hi?n-hi:n<lo?n-lo:0;carry=Math.max(-max,Math.min(max,carry+diff-a));
+    steps.push({d,n,lo,hi,diff,carry,reset});reset=false});
+  const gap=!!prev&&shift(prev,30)<day;
+  return {carry:gap?0:r0(carry),steps,gap};
+}
+/* 「目安の計算」:繰り越しに数えた直近7日と、見ている日の目安 */
+const carryWord=c=>r0(c)>0?'多め '+r0(c):r0(c)<0?'少なめ '+-r0(c):'0';
+function whySheet(){
+  const {lo0,hi0,carry,adj,lo,hi,steps,gap}=viewStats(),dw=cur===TODAY()?'今日':'この日',rows=steps.slice(-7),rest=Math.abs(carry)-Math.abs(adj);
+  const h=(rows.length?`<p class="note" style="margin:0 0 8px">「残り」は、多め・少なめを足して、目安を動かしてならした分を引いた数です。${steps.length>rows.length?'下の日より前の分も入っています。':''}</p>`+
+    rows.map((s,i)=>`${s.reset&&i?'<p class="note">ここは30日以上あいたので、0から数え直しています。</p>':''}<div class="item"><span class="nm">${label(s.d)}<small>差し引き <span class="num">${s.n}</span>kcal</small><small>目安 <span class="num">${r0(s.lo)}〜${r0(s.hi)}</span></small></span>
+      <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--warn':s.diff<0?'--food':'--ok'})">${s.diff>0?'多め +'+r0(s.diff):s.diff<0?'少なめ −'+-r0(s.diff):'範囲内'}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${carryWord(s.carry)}</small></span></div>`).join(''):
+    '<div class="empty">まだ、数える日がありません。</div>')+
+    `<div class="sec-h" style="margin-top:16px"><h2>${dw}の目安</h2></div>
+    <p style="margin:0;font-size:14px">${adj?`もとの目安 <span class="num">${lo0}〜${hi0}</span> から <b class="num">${Math.abs(adj)}</b>kcal ${adj>0?'下げて':'上げて'}、<b class="num">${lo}〜${hi}</b> です。`:`もとの目安 <span class="num">${lo0}〜${hi0}</span> のままです。`}${gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?`残りの <span class="num">${r0(rest)}</span>kcal は、このあとの日でならします。`:''}</p>
+    <p class="note">1日に動かすのは目安の15%まで、たまるのは7日ぶんまでで、30日あくと0に戻り、下限の半分に届かない日と「おやすみ」の日は数えません。</p>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>目安の計算</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">${h}</div>`;openSheet();
+}
 /* 今日の画面で見ている日数ぶんの合計・平均と、繰り越しを反映したカロリーの目安 */
 function viewStats(){
   const {t,miss,ex}=totals(getDay(cur)),T=targets(),[lo0,hi0]=T[0];
-  const ks=win(),k=ks.length,multi=(S.span||1)>1,sum=N.map(()=>0);let carry=0;
+  const ks=win(),k=ks.length,multi=(S.span||1)>1,sum=N.map(()=>0);
   ks.forEach(d=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true})});
   // 繰り越しは、見ている日数とは別に、食事の記録がある日を古い順にたどって計算する(見る範囲を変えても目安がぶれないように)。
   // 30日より長く記録が空いたら、そこでいったん0に戻す。今日がまだ途中(下限に届いていない)なら、数えない
   const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,r0(x.t[0])-x.ex,x.t[0]]}).filter(r=>r[2]>=lo0/2):[]; // 下限の半分に届かない日は「付け忘れ」とみて数えない
-  const avg=sum.map(v=>v/k),mid0=(lo0+hi0)/2,cap=mid0*0.15,rnd=c=>Math.round(Math.max(-cap,Math.min(cap,c))/10)*10;
-  // 古い日から順に:その日の目安(それまでの過不足で動かした後)からのはみ出しを足し、目安を動かして返した分を引く
-  let prev='';nets.forEach(([d,n])=>{if(prev&&shift(prev,30)<d)carry=0;prev=d;const a=rnd(carry),lo=lo0-a,hi=hi0-a;if(d>=TODAY()&&n<lo)return;
-    carry=Math.max(-cap*7,Math.min(cap*7,carry+(n>hi?n-hi:n<lo?n-lo:0)-a))});if(prev&&shift(prev,30)<cur)carry=0;carry=r0(carry);
-  const rest=isRest(cur),adj=rest?0:rnd(carry),lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
-  return {t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest};
+  const avg=sum.map(v=>v/k);
+  const {carry,steps,gap}=replayCarry(nets,lo0,hi0,cur,TODAY());
+  const rest=isRest(cur),adj=rest?0:carryAdj(carry,lo0,hi0),lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
+  return {t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest,steps,gap};
 }
 function vToday(){const dw=cur===TODAY()?'今日':'この日';
   const day=getDay(cur),{t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest}=viewStats();
@@ -1169,6 +1196,10 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
     state==='ok'?`目標の範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
     `目標まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
   const scale=Math.max((hi+ex)*1.15,eat);
+  // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
+  const lines=(adj?`<span>もとの目安 <span class="nw num">${lo0}〜${hi0}</span> → <span class="nw">${dw}の目安 <b class="num">${lo}〜${hi}</b></span><wbr><span class="nw">(この数日の${adj>0?'多め':'少なめ'}分 <b class="num">${adj>0?'−':'+'}${Math.abs(adj)}</b>)</span></span>`:'')+
+    (ex?`<span>運動 <span class="num">−${ex}</span>kcal を差し引いて、<span class="nw">差し引き <b class="num">${net}</b>kcal</span></span>`:'');
+  const why=!lines?'':multi&&!rest?`<button class="why" data-act="why" aria-label="目安の計算を見る"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
   let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
@@ -1182,12 +1213,13 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
       <div class="m"><span><i class="dot" style="background:var(--move)"></i>運動で消費</span><b class="num">−${ex}</b></div>
       <div><span>${adj?dw+'の目安':'目標'}</span><span class="num">${lo}〜${hi}</span></div>
     </div></div>
+    ${why}
     <div class="duo">
       <div class="row"><span>食事</span><div class="bar"><span class="band" style="left:${(lo+ex)/scale*100}%;width:${(hi-lo)/scale*100}%"></span><i style="background:var(--food);width:0" data-w="${Math.min(100,eat/scale*100)}"></i></div></div>
       <div class="row"><span>運動</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,ex/scale*100)}"></i></div></div>
     </div>
     <div class="msg ${rest?'rest':state}">${msg}</div>
-    ${adj?`<p class="note">前の日までに <b class="num">${Math.abs(carry)}</b>kcal ${carry>0?'多め':'少なめ'}だったので、${dw}の目安を <b class="num">${Math.abs(adj)}</b>kcal ${carry>0?'下げました':'上げました'}${Math.abs(carry)-Math.abs(adj)>=10?'。残りは数日かけてならします':''}。</p>`:''}</div>
+  </div>
   <div class="chips" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}">${cur===TODAY()?l:n===1?'この日だけ':n===2?'前の日とこの日':l}</button>`).join('')}</div>`;
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
   const nd=S.span||1,G=S.exGoal||0,dl=[];let exSum=0;
@@ -1743,6 +1775,7 @@ document.addEventListener('click',ev=>{
   else if(a==='sugg'){const hr=new Date().getHours();foodSheet(hr<10?0:hr<15?1:hr<21?2:3);foodDetail(+d.i)}
   else if(a==='ex')exSheet();
   else if(a==='nut')nutSheet(+d.i);
+  else if(a==='why')whySheet();
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='close')closeSheet();
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>b.classList.toggle('on',b.dataset.c===fs.cat));foodRows()}
