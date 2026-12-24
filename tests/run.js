@@ -1530,6 +1530,61 @@ test('雑談と継ぎ足し: 日記の流れ・書き出し・AIに渡す文に�
   assert(a.run('aiText()').includes('日記(雑談): 雨の散歩'));
 });
 
+/* ===== 1日のカードを画像にする ===== */
+const cardSeed = "food(0,vec({kcal:321,p:10}),{m:0,n:'納豆ごはん'}); exr(0,234,{n:'ジョギング',min:30}); S.weights={[TODAY()]:66.6}; note(0,{id:'post-'+day(0)+'-m0',text:'朝\\n足した',post:'m0',at:'08:00',ats:['08:00','09:00'],ph:true}); note(0,{id:'chat-'+day(0)+'-0',text:'雑の話',chat:true,at:'10:00'}); note(0,{id:'c1',text:'AIの言葉',re:'m0',ai:true,at:'08:30'})";
+const measure = '(t,s)=>Array.from(t).length*s';
+const drawn = (a, opt) => a.json(`cardLayout(cardData(TODAY(),Object.assign(cardDefault(),${opt || '{}'})),${measure},0).ops.filter(o=>o.op==='text').map(o=>o.t)`).join('|');
+test('画像: はじめは体重と写真を入れない。AIのコメントは入れない', () => {
+  const a = load(); a.run(cardSeed);
+  assert.deepStrictEqual(a.json('cardDefault()'), { weight: false, nums: true, photo: false, words: true });
+  const d = a.json('cardData(TODAY(),cardDefault())');
+  assert.strictEqual(d.weight, null); assert.deepStrictEqual(d.photos, []);
+  assert.deepStrictEqual(d.words.map(w => [w.at, w.name, w.t]), [['08:00', '朝食', '朝'], ['09:00', '朝食', '足した'], ['10:00', '雑談', '雑の話']]);
+  const t = drawn(a);
+  for (const w of ['EatMoveZ', '2026年3月15日(日)', '納豆ごはん', '321kcal', 'ジョギング', '30分・234kcal', '雑の話', '緑の帯は目安(']) assert(t.includes(w), w);
+  assert(!t.includes('66.6') && !t.includes('体重') && !t.includes('AIの言葉'));
+});
+test('画像: 切り替えに合わせて、入れる中身が変わる', () => {
+  const a = load(); a.run(cardSeed);
+  assert(drawn(a, '{weight:true}').includes('体重 66.6kg'));
+  const t = drawn(a, '{nums:false,words:false}');
+  assert(t.includes('納豆ごはん') && t.includes('ジョギング') && !/kcal|30分|321|234|雑の話/.test(t), t);
+  assert.deepStrictEqual(a.json('cardData(TODAY(),{photo:true}).photos'), ['post-2026-03-15-m0']);
+  const h = load({ hideK: true, guide: 1, days: {} }); h.run(cardSeed);
+  assert.strictEqual(h.run('cardDefault().nums'), false);
+  assert(!/kcal/.test(drawn(h)));
+});
+test('画像: 長い文は折り返して「…」。写真の枠は読めた数だけで、画面の外に出ない', () => {
+  const a = load(); a.run(cardSeed);
+  const l = a.json(`cardWrap(${measure},'あ'.repeat(200),36,360,3)`);
+  assert(l.length === 3 && l[2].endsWith('…') && l.every(x => x.length <= 10));
+  a.run("food(0,vec({kcal:1}),{m:0,n:'長い名前'.repeat(10)}); for(let i=0;i<20;i++)food(0,vec({kcal:1}),{m:1})");
+  const L = a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},3)`);
+  assert.strictEqual(L.ops.filter(o => o.op === 'img').length, 3);
+  assert(L.ops.every(o => o.x >= 0 && o.x + (o.w || 0) <= 1080 && o.y >= 0 && o.y + (o.h || 0) <= L.h));
+  assert(L.ops.some(o => o.t === 'ほか12品'));
+});
+test('画像: ボタンは記録のある日だけ(今日の画面と日記の流れ)。canvas が無くても崩れない', () => {
+  const e = load();
+  assert(!e.view().includes('data-act="card"'));
+  const a = load(); a.run(cardSeed);
+  assert(a.view().includes('data-act="card" data-k="2026-03-15"'));
+  assert(flowView(a).includes('data-act="card" data-k="2026-03-15"'));
+  a.click('card', { k: '2026-03-15' });
+  assert(a.sheet().includes('写真を入れる') && a.sheet().includes('data-k="weight" aria-pressed="false"') && a.sheet().includes('data-k="photo" aria-pressed="false"'));
+  assert(a.$('#cmsg').textContent.includes('この端末では画像を作れません') && a.$('#cact').innerHTML === '' && a.alerts.length === 0);
+  a.click('cshare'); a.click('close');
+  assert.strictEqual(a.run('cs'), null);
+});
+test('画像: 共有が使えない端末では「画像を保存」になる', () => {
+  const a = load(); a.run(cardSeed);
+  a.run("cs={url:'blob:y',file:{name:'EatMoveZ-20260315.png'}}; cardActions()");
+  const h = a.$('#cact').innerHTML;
+  assert(h.includes('画像を保存') && h.includes('download="EatMoveZ-20260315.png"') && !h.includes('cshare'));
+  a.run("var File=class{constructor(p,n){this.name=n}}; navigator.share=()=>Promise.resolve(); navigator.canShare=()=>true; cs.file=new File([],'a.png'); cardActions()");
+  assert(a.$('#cact').innerHTML.includes('data-act="cshare"'));
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {

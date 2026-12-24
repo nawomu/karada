@@ -319,6 +319,9 @@ img[data-ph]:not([src]){visibility:hidden}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
 .chatfull{margin:4px 4px 12px}
+.csw{min-height:44px}
+a.csave{display:block;text-align:center;text-decoration:none}
+.cimg{display:block;width:100%;height:auto;margin-top:12px;border-radius:14px;border:1px solid var(--line)}
 .plist{margin:0 0 10px;padding:0 12px 8px;border-radius:12px;background:var(--field)}
 .pedit summary{min-height:44px;padding:12px 0;font-size:13px;color:var(--sub);cursor:pointer}
 .dmark{display:block;width:max-content;margin-top:2px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--sub)}
@@ -1784,7 +1787,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });
-  h+=diaryCard(cur); // 日記は食事の欄のすぐ下
+  h+=diaryCard(cur)+cardBtn(cur); // 日記は食事の欄のすぐ下
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r[2],r[3],(hi0+r[7]+exCut(r[3]))*1.1)));
     h2+=`<div class="card"><div class="sec-h"><h2>この${nd}日間</h2><span class="sum">${hk?'食べた・運動':'食べた・運動・差し引き'}</span></div>`+
     dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
@@ -1886,8 +1889,106 @@ function vFlow(){
   return '<div class="flow">'+days.map((k,i)=>{const line=flowLine(k),dc=cmsOf(k,'day');
     return `<div class="card${flowFrom&&i>=flowFrom?' in':''}"><button class="fday" data-act="goto" data-k="${k}"><span class="tx"><b>${k.slice(0,4)===TODAY().slice(0,4)?'':k.slice(0,4)+'年'}${label(k)}${relDay(k)?`(${relDay(k)})`:''}</b>${line?`<small>${line}</small>`:''}</span><span aria-hidden="true">›</span></button>`+
       slotsOf(k).reverse().map(x=>flowPost(k,x)).join('')+
-      (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,true)).join('')}</div>`:'')+'</div>'}).join('')+'</div>'+
+      (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,true)).join('')}</div>`:'')+cardBtn(k)+'</div>'}).join('')+'</div>'+
     (all.length>days.length?'<button class="btn ghost more" data-act="flowmore">もっと前を見る</button>':'')}
+
+/* ===== 1日のカードを画像にする =====
+   端末の中だけで canvas に描く。どこにも送らない(送るのは、利用者が「共有する」で選んだ先へ、端末の共有の仕組みから)。
+   cardData(何を入れるか)→ cardLayout(どこに置くか)→ cardPaint(描く)。前の2つは画面を使わないので、試験できる */
+const CW=1080,CPHOTOS=4,CITEMS=8,CWORDS=10;
+const cardHas=k=>{const d=getDay(k);return k<=TODAY()&&!!(d.foods.length||d.ex.length||slotsOf(k).some(x=>x.p&&(x.p.text||x.p.ph)))};
+const cardBtn=k=>cardHas(k)?`<button class="btn ghost chatbtn" data-act="card" data-k="${k}">この日を画像にする</button>`:'';
+const cardDefault=()=>({weight:false,nums:!S.hideK,photo:false,words:true}); // 体重と写真は、選んだときだけ入れる
+const cardPhotoIds=k=>slotsOf(k).filter(x=>x.p&&x.p.ph).map(x=>x.p.id).slice(0,CPHOTOS);
+function cardData(k,opt){const d=getDay(k),x=totals(d),num=n=>opt.nums?n:null,w=(S.weights||{})[k];
+  const meals=MEALS.map((name,i)=>{const its=d.foods.filter(e=>e.m===i),kc=e=>(e.v[0]||0)*e.g/100;
+    return {name,kcal:num(r0(its.reduce((a,e)=>a+kc(e),0))),items:its.map(e=>({n:e.n,kcal:num(r0(kc(e)))}))}}).filter(m=>m.items.length);
+  const ex=d.ex.map(e=>({n:e.n,min:num(e.min||null),kcal:num(e.kcal)}));
+  let total=null;
+  if(d.foods.length||d.ex.length){const T=targets()[0],up=planUp(k),lo=(T[0]||0)+up,hi=(T[1]||0)+up,eat=r0(x.t[0]),off=exCut(x.ex),sc=Math.max(eat,hi+off,x.ex,1)*1.1;
+    total={food:d.foods.length?eat/sc:null,band:d.foods.length&&!isRest(k)&&T[1]!=null?[(lo+off)/sc,(hi-lo)/sc]:null,move:d.ex.length?x.ex/sc:null,
+      eat:num(d.foods.length?eat:null),burn:num(d.ex.length?x.ex:null),lo:num(isRest(k)||T[0]==null?null:lo),hi:num(isRest(k)||T[1]==null?null:hi),net:num(d.foods.length&&off?netOf(x):null)}}
+  const words=opt.words?slotsOf(k).filter(s=>s.p&&s.p.text).flatMap(s=>piecesOf(s.p).map(p=>({at:p.at||'',name:s.key==='chat'?'雑談':slotName(k,s.key),t:p.t.replace(/\s+/g,' ').trim()}))):[];
+  return {date:`${k.slice(0,4)}年${label(k)}`,rest:isRest(k),total,meals,ex,weight:opt.weight&&w>0?w:null,words,photos:opt.photo?cardPhotoIds(k):[]}}
+/* 幅に合わせて折り返す。max 行をこえる分は「…」 */
+function cardWrap(measure,text,size,width,max){const lines=[''];
+  for(const c of Array.from(text)){const i=lines.length-1;if(lines[i]&&measure(lines[i]+c,size)>width){if(lines.length===max){let t=Array.from(lines[i]);while(t.length&&measure(t.join('')+'…',size)>width)t.pop();lines[i]=t.join('')+'…';return lines}lines.push(c)}else lines[i]+=c}
+  return lines}
+/* 置き場所を決める。n は読み込めた写真の数 */
+function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=x1-x0;let y=P;
+  const text=(t,x,yy,size,color,o={})=>ops.push({op:'text',t,x,y:yy,size,color,bold:!!o.bold,right:!!o.right});
+  const rect=(x,yy,w,h,r,color)=>{const o={op:'rect',x,y:yy,w,h,r,color};ops.push(o);return o};
+  const lines=(t,size,color,o={})=>{cardWrap(measure,t,size,o.w||W,o.max||3).forEach(l=>{text(l,x0,y+size,size,color,o);y+=size*1.45})};
+  const card=(title,fn)=>{const bg=rect(P,y,CW-P*2,0,32,'#171A18'),top=y;y+=I-8;if(title){text(title,x0,y+40,40,'#E9EDE8',{bold:true});y+=68}fn();y+=I-12;bg.h=y-top;y+=24};
+  const row=(name,right,size,color)=>{const rw=right?measure(right,size)+24:0,yy=y;lines(name,size,color,{w:W-rw,max:2});if(right)text(right,x1,yy+size,size,'#98A29B',{right:true})};
+  text('EatMoveZ',P+8,y+40,40,'#35B8A6',{bold:true});y+=64;
+  text(data.date,P+8,y+56,56,'#E9EDE8',{bold:true});y+=92;
+  const t=data.total;
+  if(data.rest||t||data.weight!=null)card('',()=>{
+    if(data.rest)lines('おやすみの日',36,'#98A29B');
+    const bar=(label,v,color,band)=>{if(v==null)return;text(label,x0,y+34,32,'#98A29B');const bx=x0+110,bw=W-110;rect(bx,y+12,bw,24,12,'#343B36');
+      if(band)rect(bx+bw*band[0],y+12,bw*Math.min(band[1],1-band[0]),24,0,'#3A6B30');if(v>0)rect(bx,y+12,Math.max(24,bw*Math.min(1,v)),24,12,color);y+=60};
+    if(t){bar('食事',t.food,'#FF7C55',t.band);bar('運動',t.move,'#35B8A6');
+      const a=[t.eat!=null?`食べた ${t.eat}kcal`:'',t.burn!=null?`運動 ${t.burn}kcal`:'',t.net!=null?`差し引き ${t.net}kcal`:''].filter(Boolean).join('  ');
+      if(a)lines(a,36,'#E9EDE8');
+      if(t.food!=null&&t.lo!=null&&t.hi!=null)lines(`緑の帯は目安(${t.lo}〜${t.hi}kcal)`,30,'#98A29B');
+      else if(t.food!=null&&t.band)lines('緑の帯は目安です',30,'#98A29B')}
+    if(data.weight!=null)lines(`体重 ${data.weight}kg`,36,'#E9EDE8')});
+  data.meals.forEach(m=>card('',()=>{text(m.name,x0,y+40,40,'#FF7C55',{bold:true});if(m.kcal!=null)text(`${m.kcal}kcal`,x1,y+40,36,'#E9EDE8',{right:true,bold:true});y+=68;
+    m.items.slice(0,CITEMS).forEach(e=>row(e.n,e.kcal!=null?`${e.kcal}kcal`:'',36,'#E9EDE8'));
+    if(m.items.length>CITEMS)lines(`ほか${m.items.length-CITEMS}品`,32,'#98A29B')}));
+  if(data.ex.length)card('運動',()=>{data.ex.slice(0,CITEMS).forEach(e=>row(e.n,[e.min!=null?`${e.min}分`:'',e.kcal!=null?`${e.kcal}kcal`:''].filter(Boolean).join('・'),36,'#E9EDE8'));
+    if(data.ex.length>CITEMS)lines(`ほか${data.ex.length-CITEMS}件`,32,'#98A29B')});
+  if(data.words.length)card('ひとこと',()=>{data.words.slice(0,CWORDS).forEach(w=>{lines([w.at,w.name].filter(Boolean).join(' '),28,'#98A29B',{max:1});lines(w.t,36,'#E9EDE8');y+=10});
+    if(data.words.length>CWORDS)lines(`ほか${data.words.length-CWORDS}件`,32,'#98A29B')});
+  if(n)card('写真',()=>{const g=16,cols=n>1?2:1,w=(W-g*(cols-1))/cols,h=n>1?w:w*0.75;
+    for(let i=0;i<n;i++)ops.push({op:'img',i,x:x0+(i%cols)*(w+g),y:y+Math.floor(i/cols)*(h+g),w,h,r:20});
+    y+=Math.ceil(n/cols)*(h+g)-g});
+  return {w:CW,h:Math.ceil(y-24+P),ops}}
+const CFONT=(size,bold)=>`${bold?700:400} ${size}px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif`;
+function cardRound(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function cardPaint(c,g,data,imgs){
+  const L=cardLayout(data,(t,size)=>{g.font=CFONT(size);return g.measureText(t).width},imgs.length);
+  c.width=L.w;c.height=L.h;g.fillStyle='#0C0E0D';g.fillRect(0,0,L.w,L.h);
+  L.ops.forEach(o=>{
+    if(o.op==='text'){g.font=CFONT(o.size,o.bold);g.fillStyle=o.color;g.textAlign=o.right?'right':'left';g.textBaseline='alphabetic';g.fillText(o.t,o.x,o.y)}
+    else if(o.op==='rect'){g.fillStyle=o.color;cardRound(g,o.x,o.y,o.w,o.h,o.r);g.fill()}
+    else{const im=imgs[o.i],r=Math.max(o.w/im.naturalWidth,o.h/im.naturalHeight),sw=o.w/r,sh=o.h/r; // 真ん中を切り抜いて、枠いっぱいに
+      g.save();cardRound(g,o.x,o.y,o.w,o.h,o.r);g.clip();g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,o.x,o.y,o.w,o.h);g.restore()}})}
+/* 端末の写真を読み出す。無いもの・読めないものは飛ばす */
+const cardImg=id=>photoGet(id).then(rec=>{if(!rec||!rec.full)return null;const u=URL.createObjectURL(rec.full);
+  return new Promise(ok=>{const i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);ok(null)};i.src=u})}).catch(()=>null);
+let cs=null,csN=0; // 画像を作るシート {day,opt,url,file,n}。n は作り直しの番号(古い結果は捨てる)
+function cardClear(){if(cs&&cs.url)URL.revokeObjectURL(cs.url);cs=null}
+const CSW=[['weight','体重'],['nums','細かい数字'],['photo','写真を入れる'],['words','ひとこと']];
+function cardSheet(k){if(!cardHas(k))return;cardClear();cs={day:k,opt:cardDefault(),url:'',file:null,n:0};
+  const has={weight:(S.weights||{})[k]>0,nums:true,photo:cardPhotoIds(k).length>0,words:true};
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>この日を画像にする</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0">${label(k)}。画像はこの端末の中で作ります。アプリからはどこにも送りません。</p>
+    <div class="chips" role="group" aria-label="画像に入れるもの" style="flex-wrap:wrap">${CSW.filter(([v])=>has[v]).map(([v,l])=>`<button class="chip s csw${cs.opt[v]?' on':''}" data-act="copt" data-k="${v}" aria-pressed="${cs.opt[v]}">${l}</button>`).join('')}</div>
+    <p class="note" style="margin:4px 0 8px">色の付いたものが入ります。</p>
+    <div id="cact"></div><p class="note" id="cmsg" role="status" hidden></p><div id="cprev"></div></div>`;
+  openSheet();cardDraw()}
+function cmsg(t){const m=$('#cmsg');m.textContent=t;m.hidden=!t}
+function cardFail(){$('#cact').innerHTML='';$('#cprev').innerHTML='';cmsg('この端末では画像を作れませんでした。画面の写真(スクリーンショット)で残せます。')}
+const cardSaveLink=()=>`<a class="go f csave" href="${cs.url}" download="${cs.file.name}">画像を保存</a>`;
+const cardCanShare=f=>{try{return !!(f instanceof File&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+function cardActions(){$('#cact').innerHTML=cardCanShare(cs.file)?'<button class="go f" data-act="cshare">共有する</button>':cardSaveLink()}
+function cardDraw(){const me=cs,n=me.n=++csN;me.file=null;$('#cact').innerHTML='';$('#cprev').innerHTML='';cmsg(''); // 作り直すあいだ、前の画像は出さない・送れない
+  let c,g;try{c=document.createElement('canvas');g=c.getContext('2d')}catch(e){}
+  if(!g||!c.toBlob)return cardFail();
+  cmsg('画像を作っています…');const data=cardData(me.day,me.opt);
+  return Promise.all(data.photos.map(cardImg)).then(a=>new Promise((ok,ng)=>{if(cs!==me||me.n!==n)return ok(null);
+      const imgs=a.filter(Boolean);cardPaint(c,g,data,imgs);c.toBlob(b=>b?ok({b,lost:a.length-imgs.length}):ng(new Error('blob')),'image/png')}))
+    .then(r=>{if(!r||cs!==me||me.n!==n)return;
+      const name=`EatMoveZ-${me.day.replace(/-/g,'')}.png`;
+      try{me.file=new File([r.b],name,{type:'image/png'})}catch(e){me.file={name}}
+      if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(r.b);
+      cmsg(r.lost?`この端末に無い写真が${r.lost}枚あり、入れていません。`:'');cardActions();
+      $('#cprev').innerHTML=`<img class="cimg" src="${me.url}" alt="${esc(label(me.day))}の画像の見本">`})
+    .catch(()=>{if(cs===me&&me.n===n)cardFail()})}
+function cardShare(){const me=cs;if(!me||!me.file)return;
+  navigator.share({files:[me.file]}).catch(e=>{if(cs!==me||!me.file||(e&&e.name==='AbortError'))return;$('#cact').innerHTML=cardSaveLink();cmsg('共有できませんでした。「画像を保存」からどうぞ。')})}
 
 /* ===== AIの新しいコメントの印 =====
    どこまで見せたかは端末ごとに持つ(karada.seen に、見たコメントの id を新しいほうから500件)。同期も書き出しもしない。
@@ -2656,7 +2757,7 @@ function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classL
   document.body.classList.add('open');modal(true);
   const h=sh.querySelector&&sh.querySelector('.sh-h h3');if(h){h.id='sh-t';sh.setAttribute('aria-labelledby','sh-t')}
   intoSheet()}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=cd=null;pdClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0)} // 閉じたあとの作り直しが済んでから戻す
   dayCheck();if(pend)softRender()}
 function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',freq:freqFoods(),last:lastMeal(m)};
@@ -2881,6 +2982,9 @@ document.addEventListener('click',ev=>{
   else if(a==='chat')chatSheet(d.id);
   else if(a==='csave')saveChat();
   else if(a==='cdel')delChat();
+  else if(a==='card')cardSheet(d.k);
+  else if(a==='cshare')cardShare();
+  else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
   else if(a==='pin')togglePin(+d.i,b);
