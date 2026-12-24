@@ -1477,7 +1477,7 @@ function exMetsRow(){
   for(let i=0;i<7;i++)getDay(shift(TODAY(),-i)).ex.forEach(e=>{if(e.mets>0&&e.min>0){const v=e.mets*e.min/60;min+=e.min;all+=v;if(e.mets>=3)mid+=v}});
   if(!min)return '';
   return `<div class="item"><span class="nm">今日までの7日間の運動</span><b class="num" style="color:var(--move);white-space:nowrap">${r0(min)}分・${all.toFixed(1)}メッツ・時</b></div>
-    <p class="note">メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、3メッツ以上で週23メッツ・時以上です。${all.toFixed(1)===mid.toFixed(1)?'':`上のうち3メッツ以上は ${mid.toFixed(1)} です。`}メッツと時間が分かる記録だけを数えています。</p>`;
+    <p class="note">メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、3メッツ以上のものを週23メッツ・時以上です。${all.toFixed(1)===mid.toFixed(1)?'':`上のうち3メッツ以上は ${mid.toFixed(1)} です。`}メッツと時間が分かる記録だけを数えています。</p>`;
 }
 function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
