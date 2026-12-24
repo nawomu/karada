@@ -1,0 +1,769 @@
+#!/usr/bin/env node
+/* karada の回帰テスト。依存なし・node 18 以上。リポジトリの直下で `node tests/run.js`。
+   index.html の <script> を、最小限の偽の DOM・localStorage・タイマーを置いた vm で動かして確かめる。
+   日付は固定(NOW)なので、いつ動かしても同じ結果になる。 */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+
+const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const SCRIPT = new vm.Script(HTML.match(/<script>([\s\S]*)<\/script>/)[1], { filename: 'index.html<script>' });
+const NOW = new Date(2026, 2, 15, 12, 0).getTime(); // 2026-03-15(日) 12:00
+class FixedDate extends Date {
+  constructor(...a) { if (a.length) super(...a); else super(NOW); }
+  static now() { return NOW; }
+}
+
+/* ===== 偽の環境 ===== */
+function element() {
+  return {
+    innerHTML: '', textContent: '', value: '', hidden: false, inert: false, scrollTop: 0, open: false, style: {}, dataset: {},
+    classList: {
+      s: new Set(),
+      add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); },
+      toggle(c, on) { (on === undefined ? !this.s.has(c) : on) ? this.s.add(c) : this.s.delete(c); },
+    },
+    querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, setAttribute() {}, focus() {}, blur() {},
+    select() {}, contains: () => false, remove() {}, appendChild() {}, closest: () => null, click() {},
+  };
+}
+/* 読み込んだアプリを1つ返す。state を渡すと、前から保存されていた内容として読ませる */
+function load(state) {
+  const store = {}, els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
+  if (state !== undefined) store['karada.v1'] = typeof state === 'string' ? state : JSON.stringify(state);
+  const $el = q => els[q] || (els[q] = element());
+  const on = (type, fn) => (handlers[type] || (handlers[type] = [])).push(fn);
+  const ctx = {
+    console, Date: FixedDate,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    document: { querySelector: $el, querySelectorAll: () => [], addEventListener: on, createElement: () => (app.lastCreated = element()), body: element(), activeElement: null, hidden: false },
+    addEventListener: on, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, queueMicrotask: f => micro.push(f),
+    requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:' },
+    alert: m => app.alerts.push(m), confirm: () => true, prompt: () => '',
+    Blob: class { constructor(parts) { this.text = parts.join(''); } },
+    URL: { createObjectURL: b => { app.files.push(b.text); return 'blob:x'; }, revokeObjectURL() {} },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  SCRIPT.runInContext(ctx);
+  app.run = code => vm.runInContext(code, ctx);
+  app.json = code => { const s = app.run(`JSON.stringify(${code})`); return s === undefined ? undefined : JSON.parse(s); };
+  app.$ = $el;
+  app.click = (act, data = {}) => (handlers.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...data } }) } }));
+  app.change = target => (handlers.change || []).forEach(f => f({ target: { dataset: {}, ...target } }));
+  app.flush = () => { while (micro.length) micro.shift()(); };
+  app.view = () => { app.run('render()'); return $el('#view').innerHTML; };
+  app.sheet = () => $el('#sheet').innerHTML;
+  app.run(SEED);
+  return app;
+}
+
+/* アプリの中で使う、記録づくりの道具。k は「今日から何日前か」(負なら先の日) */
+const SEED = `
+var day = k => shift(TODAY(), -k);
+var rec = k => S.days[day(k)] || (S.days[day(k)] = { foods: [], ex: [] });
+var vec = o => N.map((n, i) => (o && o[n[0]] != null ? o[n[0]] : null));
+var ideal = () => targets().map(([l, u]) => (l != null ? (u != null ? (l + u) / 2 : l * 1.1) : u != null ? u * 0.5 : 0));
+var seq = 0;
+var food = (k, v, more) => { const e = Object.assign({ id: 'f' + ++seq, n: '食品' + seq, g: 100, m: 1, v: v.slice() }, more); rec(k).foods.push(e); return e; };
+var exr = (k, kcal, more) => { const e = Object.assign({ id: 'x' + ++seq, n: '運動' + seq, mets: null, min: null, kcal }, more); rec(k).ex.push(e); return e; };
+var note = (k, o) => (rec(k).notes || (rec(k).notes = [])).push(o);
+var rest = k => note(k, { id: 'rest-' + day(k), text: 'おやすみの日', rest: true });
+var plan = (k, n) => note(k, { id: 'plan-' + day(k), text: '予定 +' + n + 'kcal', plan: n });
+var flat = (k, kcal, more) => food(k, vec({ kcal, p: 100, f: 60, c: 250 }), more);
+`;
+
+/* いろいろ混じった n 日ぶん(今日を含む)。おやすみ・予定・付け忘れ・ざっくり・AI・数値の欠けを混ぜる */
+const mixed = n => `
+for (let k = ${n} - 1; k >= 0; k--) {
+  const v = ideal().map(x => x * (0.7 + (k % 5) * 0.15));
+  if (k % 11 === 4) food(k, vec({ kcal: 300 }));
+  else {
+    food(k, v, { m: 0 });
+    if (k % 3 === 0) food(k, vec({ kcal: 500, p: 20, f: 15 }), { rough: true, m: 2, n: '外食' });
+    if (k % 4 === 1) food(k, FOODS[k % FOODS.length].slice(2), { n: FOODS[k % FOODS.length][0], g: 150, m: 3, ai: true });
+  }
+  if (k % 2 === 0) exr(k, 180 + k, { n: 'ジョギング', mets: 7, min: 30 });
+  if (k % 9 === 5) rest(k);
+  if (k % 13 === 6) plan(k, 500);
+  if (k % 3 !== 1) (S.weights || (S.weights = {}))[day(k)] = Math.round((70 - (${n} - k) * 0.04 + (k % 4) * 0.2) * 10) / 10;
+}
+plan(-2, 800);
+S.goalW = 62;
+S.myFoods = [['じぶんの食品', ...vec({ kcal: 120, p: 5 }), 45]];
+S.sets = [{ n: '朝のセット', items: [{ n: '卵', g: 50, v: vec({ kcal: 140, p: 12 }) }, { n: '食パン', g: 60, v: vec({ kcal: 250, p: 9 }) }] }];
+S.guide = 1;
+`;
+
+/* HTML から、画面に出る文字と、読み上げや欄に出る属性の文字を取り出す */
+const textOf = h => h.replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const attrsOf = h => [...h.matchAll(/\b(?:aria-label|placeholder|title)="([^"]*)"/g)].map(m => m[1]).join(' ');
+const plain = h => textOf(h).replace(/\s+/g, '');
+function clean(html, where) {
+  const m = html.match(/.{0,60}(NaN|undefined|Infinity|\[object ).{0,60}/);
+  assert(!m, `${where}: ${m && m[0]}`);
+  const n = (textOf(html) + attrsOf(html)).match(/.{0,40}\bnull\b.{0,40}/);
+  assert(!n, `${where}: ${n && n[0]}`);
+}
+const near = (a, b, eps = 1e-6) => assert(Math.abs(a - b) <= eps, `${a} != ${b}`);
+
+const cases = [];
+const test = (name, fn) => cases.push([name, fn]);
+
+/* ===== データの形 ===== */
+test('データ: 栄養素は37、食品の行の長さがそろい、値は数か空', () => {
+  const a = load();
+  assert.strictEqual(a.run('N.length'), 37);
+  assert.strictEqual(a.run('STD.length'), 37);
+  assert.deepStrictEqual(a.json('FOODS.filter(f=>f.length!==N.length+2).map(f=>f[0])'), []);
+  assert.deepStrictEqual(a.json('FOODS.filter(f=>f.slice(2).some(v=>v!==null&&!(Number.isFinite(v)&&v>=0))).map(f=>f[0])'), []);
+  assert.deepStrictEqual(a.json('FOODS.map(f=>f[0]).filter((n,i,l)=>l.indexOf(n)!==i)'), [], '同じ名前の食品');
+  assert.deepStrictEqual(a.json('FOODS.filter(f=>!CATS.includes(f[1])).map(f=>f[0])'), []);
+  assert.deepStrictEqual(a.json('Object.keys(UNIT).filter(n=>!FOODS.some(f=>f[0]===n))'), [], '食品に無い UNIT');
+});
+test('データ: 表示の分類と運動の一覧が、全部を1回ずつ持つ', () => {
+  const a = load();
+  assert.deepStrictEqual(a.json('GROUPS.flatMap(g=>g[1]).sort((x,y)=>x-y)'), a.json('N.map((_,i)=>i)'));
+  assert.deepStrictEqual(a.json('EXG.flatMap(g=>g[1]).sort((x,y)=>x-y)'), a.json('EX.map((_,i)=>i)'));
+  assert(a.run('EX.every(e=>e[0]&&e[1]>=1)'));
+});
+test('目標: どのコース・カロリーでも NaN が無く、下限は上限以下', () => {
+  const a = load();
+  for (const course of a.json('Object.keys(COURSES)'))
+    for (const kcal of [800, 1200, 1499, 1500, 1999, 2000, 2144, 3000, 5000]) {
+      const T = a.json(`(S.course='${course}',S.kcal=${kcal},targets().map(r=>r.map(v=>v===null?null:Number.isFinite(v)?v:'bad')))`);
+      T.forEach(([l, u], i) => {
+        assert(l !== 'bad' && u !== 'bad', `${course} ${kcal} ${i}`);
+        if (l != null && u != null) assert(l <= u, `${course} ${kcal} ${i}: ${l}>${u}`);
+      });
+      assert.deepStrictEqual(T[0], [kcal - 200, kcal + 200]);
+    }
+});
+
+/* ===== 前の形のデータ ===== */
+test('移行: 値が32個だった頃の自分の食品(重さあり・なし)', () => {
+  const a = load();
+  const old = sv => `['古い',...Array.from({length:32},(_,i)=>i)${sv ? ',' + sv : ''}]`;
+  const noW = a.json(`fixRow(${old()})`), w = a.json(`fixRow(${old(40)})`);
+  assert.strictEqual(noW.length, 38);
+  assert.strictEqual(w.length, 39);
+  assert.strictEqual(w[38], 40);
+  assert.deepStrictEqual(w.slice(33, 38), [null, null, null, null, null], '足した5つの栄養素に重さが入らない');
+  assert.deepStrictEqual(a.json(`fixRow(fixRow(${old(40)}))`), w, '2回かけても同じ');
+});
+test('移行: 古い記録・セット・カスタムコースを開くと今の形になる', () => {
+  const v33 = [...Array(32).fill(1), 40];
+  const std = load().json('targets()');
+  const custom = std.map((r, i) => (i === 1 ? [90, 150] : r));
+  const a = load({ course: 'custom', custom, days: { '2026-03-01': { foods: [{ id: 'a', n: 'x', g: 100, m: 0, v: v33 }], ex: [] } },
+    sets: [{ n: 's', items: [{ n: 'x', g: 10, v: v33 }] }], myFoods: [['古い', ...v33]], pins: 'broken', my: null });
+  assert.strictEqual(a.run("S.days['2026-03-01'].foods[0].v.length"), 32);
+  assert.strictEqual(a.run('S.sets[0].items[0].v.length'), 32);
+  assert.strictEqual(a.run('S.myFoods[0].length'), 39);
+  assert.strictEqual(a.run('S.course'), 'std');
+  assert.strictEqual(a.run('S.custom'), null);
+  assert.deepStrictEqual(a.json('S.my'), { 1: [90, 150] }, '変えた行だけが残る');
+  assert.deepStrictEqual(a.json('S.pins'), a.json('PINS'));
+  assert.strictEqual(a.run('S.guide'), 1, '記録がある人に案内は出さない');
+  clean(a.view(), '移行後の今日');
+});
+test('移行: 壊れた保存内容でも開ける', () => {
+  const a = load('{こわれた');
+  assert.strictEqual(a.run('S.kcal'), 2144);
+  clean(a.view(), '今日');
+});
+
+/* ===== 読み込み(cleanState)と同期の形 ===== */
+const RICH = `
+food(1, vec({kcal:500,p:20}), {id:'r1', rough:true, n:'外食', m:2});
+food(1, vec({kcal:200}), {id:'ai77', n:'AIの品'});
+food(0, vec({kcal:300}), {id:'im1', ai:true});
+exr(0, 250, {id:'e1', ai:true, min:30});
+rest(3); plan(-1, 500); note(0, {id:'n1', text:'ひとこと'});
+S.pins=[0,5,9]; S.exRate=50; S.goalW=61.5; S.hideK=true; S.hideW=true; S.guide=3; S.aiSeen=['ai77'];
+S.my={1:[90,150]}; S.weights={[day(0)]:67.4}; S.span=3; S.kcal=1900; S.course='protein'; S.exGoal=250;
+S.myFoods=[['じぶん', ...vec({kcal:100}), 30]]; S.sets=[{n:'セット', items:[{n:'外食', g:100, v:vec({kcal:400}), rough:true}]}];
+`;
+test('読み込み: cleanState を通しても、記録と設定が変わらない', () => {
+  const a = load();
+  a.run(RICH);
+  const before = a.json('S');
+  const after = a.json('cleanState(JSON.parse(JSON.stringify(S)))');
+  for (const k of ['days', 'weights', 'pins', 'exRate', 'goalW', 'hideK', 'hideW', 'guide', 'aiSeen', 'my', 'span', 'kcal', 'course', 'exGoal', 'myFoods', 'sets'])
+    assert.deepStrictEqual(after[k], before[k], k);
+  assert.deepStrictEqual(a.json('cleanState(cleanState(S))'), after);
+});
+test('読み込み: 壊れた値と、画面に入りこむ文字を持ちこまない', () => {
+  const a = load();
+  const o = a.json(`cleanState({exRate:70,goalW:5,pins:[99,-1,2,2,'3'],guide:9,hideK:'yes',aiSeen:['<x>',4,'ok'],
+    days:{'2026-02-30':{foods:[]},'bad':{},'2026-03-01':{foods:[{id:'"><img>',n:'a'.repeat(99),g:'x',m:9,v:['1','y',null]},null],
+    ex:[{kcal:'12.6'}],notes:[{id:'p',plan:99999},{id:'q',plan:-1,rest:'1'}]}},weights:{'2026-03-01':-5,'x':60}})`);
+  assert.strictEqual(o.exRate, 100);
+  assert.strictEqual(o.goalW, null);
+  assert.deepStrictEqual(o.pins, [2]);
+  assert.strictEqual(o.guide, 0);
+  assert.strictEqual(o.hideK, false);
+  assert.deepStrictEqual(o.aiSeen, ['ok']);
+  assert.deepStrictEqual(Object.keys(o.days), ['2026-03-01']);
+  const f = o.days['2026-03-01'].foods[0];
+  assert.deepStrictEqual([f.id, f.n.length, f.g, f.m, f.v], ['img', 40, 0, 3, [1, null, null]]);
+  assert.strictEqual(o.days['2026-03-01'].ex[0].kcal, 13);
+  assert(o.days['2026-03-01'].notes.every(n => !('plan' in n) && !('rest' in n)));
+  assert.deepStrictEqual(o.weights, {});
+});
+test('同期: 送る形にして戻すと同じ(おやすみ・予定・ざっくり・AI)', () => {
+  const a = load();
+  a.run(RICH);
+  const before = a.json('localEntries()');
+  a.run('var L=localEntries(); S.days={}; S.weights={}; Object.keys(L).forEach(id=>putLocal(id,L[id]))');
+  assert.deepStrictEqual(a.json('localEntries()'), before);
+  a.run("delLocal('r1'); delLocal('w-'+day(0))");
+  const ids = Object.keys(a.json('localEntries()'));
+  assert(!ids.includes('r1') && !ids.some(i => i.startsWith('w-')));
+});
+test('同期: 設定は送る対象と、端末だけのものが分かれている', () => {
+  const a = load();
+  a.run(RICH);
+  const out = a.json('settingsOut()');
+  for (const k of ['course', 'kcal', 'exGoal', 'exRate', 'weight', 'goalW', 'my', 'myFoods', 'sets', 'span', 'pins']) assert(k in out, k);
+  for (const k of ['hideK', 'hideW', 'guide', 'aiSeen', 'days', 'weights']) assert(!(k in out), k);
+  const b = load();
+  b.run(`useSettings(${JSON.stringify(out)}, null)`);
+  for (const k of ['exRate', 'goalW', 'pins', 'my', 'myFoods', 'sets', 'kcal', 'course']) assert.deepStrictEqual(b.json('S.' + k), a.json('S.' + k), k);
+  assert.strictEqual(b.run('S.hideK'), false);
+});
+
+/* ===== 目安の計算 ===== */
+test('繰り越し: 15%まで動かし、残りを次の日へ', () => {
+  const a = load();
+  // 目安 1944〜2344。1日に動かすのは 2144×15% = 321.6 → 320kcal
+  const r = a.json(`replayCarry([[day(3),2844,2844],[day(2),2144,2144]],1944,2344,day(1),TODAY())`);
+  assert.deepStrictEqual(r.steps.map(s => [r0(s.lo), r0(s.hi), r0(s.diff), r0(s.carry)]), [[1944, 2344, 500, 500], [1624, 2024, 120, 300]]);
+  assert.strictEqual(r.carry, 300);
+  assert.strictEqual(a.run('carryAdj(300,1944,2344)'), 300);
+  assert.strictEqual(a.run('carryAdj(-9999,1944,2344)'), -320);
+  function r0(x) { return Math.round(x); }
+});
+test('繰り越し: たまるのは7日ぶんまで・30日あくと0・今日は途中なら数えない', () => {
+  const a = load();
+  const max = a.run('carryCap(1944,2344)*7');
+  const many = a.json(`replayCarry(Array.from({length:30},(_,i)=>[day(30-i),6000,6000]),1944,2344,TODAY(),TODAY())`);
+  near(many.carry, Math.round(max), 1);
+  const gap = a.json(`replayCarry([[day(80),3000,3000]],1944,2344,TODAY(),TODAY())`);
+  assert.deepStrictEqual([gap.carry, gap.gap], [0, true]);
+  const reset = a.json(`replayCarry([[day(80),3000,3000],[day(1),2144,2144]],1944,2344,TODAY(),TODAY())`);
+  assert.deepStrictEqual([reset.carry, reset.gap, reset.steps[1].reset], [0, false, true]);
+  assert.strictEqual(a.json(`replayCarry([[TODAY(),500,500]],1944,2344,TODAY(),TODAY())`).steps.length, 0);
+});
+test('繰り越し: おやすみの日は数えず、その日は元の目安', () => {
+  const a = load();
+  a.run('flat(2,2844); flat(1,4000); rest(1); flat(0,500)');
+  let v = a.json('viewStats()');
+  assert.deepStrictEqual([v.steps.length, v.carry, v.adj, v.lo, v.hi], [1, 500, 320, 1624, 2024]);
+  a.run('rest(0)');
+  v = a.json('viewStats()');
+  assert.deepStrictEqual([v.rest, v.adj, v.lo, v.hi], [true, 0, 1944, 2344]);
+});
+test('繰り越し: 予定の日は足した分だけ上げ、予定より少なければ少なめ', () => {
+  const a = load();
+  const r = a.json(`replayCarry([[day(1),2644,2644,500]],1944,2344,TODAY(),TODAY())`);
+  assert.deepStrictEqual([r.carry, r.steps[0].lo, r.steps[0].hi, r.steps[0].diff], [0, 2444, 2844, 0]);
+  assert.strictEqual(a.json(`replayCarry([[day(1),2144,2144,500]],1944,2344,TODAY(),TODAY())`).carry, -300);
+  a.run('plan(0,500)');
+  let v = a.json('viewStats()');
+  assert.deepStrictEqual([v.plan, v.lo, v.hi], [500, 2444, 2844]);
+  a.run('rest(0)');
+  assert.strictEqual(a.run('planUp(TODAY())'), 0);
+  assert.strictEqual(a.run('planOf(TODAY())'), 500);
+});
+test('繰り越し: 下限の半分に届かない日と「今日だけ」は使わない', () => {
+  const a = load();
+  a.run('flat(2,900); flat(0,100)');
+  assert.strictEqual(a.json('viewStats()').steps.length, 0);
+  a.run('flat(1,3000)');
+  assert.strictEqual(a.json('viewStats()').steps.length, 1);
+  a.run('S.span=1');
+  assert.strictEqual(a.json('viewStats()').adj, 0);
+});
+test('予定の一言: 前の日数で均等に割り、1日は15%まで', () => {
+  const a = load();
+  a.run('plan(-3,600)');
+  assert(plain(a.run('planHint(1944,2344)')).includes('それまでの3日は1日約200kcal少なめ'));
+  a.run('S.days={}; plan(-1,3000)');
+  assert(plain(a.run('planHint(1944,2344)')).includes('約320kcal少なめにすると、少しならせます'));
+});
+
+/* ===== 運動 ===== */
+test('運動: (メッツ−1)×体重×時間×1.05', () => {
+  const a = load();
+  a.run('S.weight=67');
+  assert.strictEqual(a.run('exKcal(3.5,30)'), Math.round(2.5 * 67 * 0.5 * 1.05));
+  assert.strictEqual(a.run('exKcal(7,60)'), Math.round(6 * 67 * 1.05));
+  assert.strictEqual(a.run('exKcal(0.9,60)'), 0);
+});
+test('運動: 差し引きの割合 100・50・0%', () => {
+  const a = load();
+  a.run('flat(0,2000); exr(0,301)');
+  for (const [rate, net] of [[100, 1699], [50, 1849], [0, 2000]]) {
+    a.run(`S.exRate=${rate}`);
+    assert.strictEqual(a.run('netOf(totals(getDay(TODAY())))'), net, `${rate}%`);
+    clean(a.view(), `今日 ${rate}%`);
+    assert.strictEqual(a.run('viewStats().ex'), 301, '運動量そのものは引く前');
+  }
+  a.run('S.exRate=33');
+  assert.strictEqual(a.run('exRate()'), 100);
+});
+test('運動: 前の式の記録は今の式に直し、手で直した数字は残す', () => {
+  const a = load();
+  const old = Math.round(3.5 * 67 * 0.5 * 1.05);
+  assert.strictEqual(a.run(`fresh({mets:3.5,min:30,kcal:${old}}).kcal`), a.run('exKcal(3.5,30)'));
+  assert.strictEqual(a.run('fresh({mets:3.5,min:30,kcal:300}).kcal'), 300);
+  assert.strictEqual(a.run('fresh({mets:null,min:30,kcal:123}).kcal'), 123);
+});
+
+/* ===== 平均と判定 ===== */
+test('数値の無い栄養素: 細かい項目は1件でも、主な項目はカロリーの3分の1超で分からない扱い', () => {
+  const a = load();
+  const miss = i => a.run(`unknownNut(${i}, totals(getDay(TODAY())).miss, [TODAY()])`);
+  a.run('food(0, ideal()); food(0, vec({kcal:1000}))'); // 2144 と 1000 → 無い分は 31.8%
+  assert(!miss(1), '主な項目は 1/3 以下なら使う');
+  a.run('food(0, vec({kcal:200}))');
+  assert(miss(1));
+  a.run("S.days={}; food(0, ideal()); food(0, ideal().map((v,i)=>i===20?null:v))");
+  assert(miss(20), '番号17以上は1件でも');
+  assert(!miss(1));
+  const tips = a.json("(S.days={}, food(0, vec({kcal:2000})), advise(targets(), totals(getDay(TODAY())).t, totals(getDay(TODAY())).t, 1, totals(getDay(TODAY())).miss, totals(getDay(TODAY())).t).tips)");
+  assert.deepStrictEqual(tips, [], '分からない栄養素にはおすすめを出さない');
+});
+test('おすすめ: 増やすことをすすめない栄養素は出さず、多すぎは知らせる', () => {
+  const a = load();
+  a.run('food(0, ideal().map((v,i)=>i===1||i===2?v*0.1:i===16?30:v))');
+  const A = a.json('(()=>{const x=totals(getDay(TODAY()));return advise(targets(),x.t,x.t,1,x.miss,x.t)})()');
+  assert.deepStrictEqual(A.tips.map(t => t.i), [1]);
+  assert(A.tips[0].c.length > 0);
+  assert.deepStrictEqual(A.over.map(o => o[0]), [16]);
+});
+test('平均に入れる日: counted・ふり返り・ならし・カレンダーが一致する', () => {
+  const a = load();
+  a.run(mixed(40));
+  const lo = a.run('targets()[0][0]');
+  for (const o of [0, 7, 14]) {
+    const days = a.json(`[0,1,2,3,4,5,6].map(i=>day(${o}+i)).filter(k=>counted(k,${lo}))`);
+    const w = a.json(`wkStat(${o})`);
+    assert.strictEqual(w.n, days.length, `wkStat(${o}).n`);
+    assert(days.every(k => !a.run(`isRest('${k}')`)));
+  }
+  for (const n of [3, 7, 30]) {
+    const s = a.json(`spanStats(${n})`);
+    assert.strictEqual(s.ks.length, a.run(`Array.from({length:${n}},(_,i)=>day(i)).filter(k=>counted(k,${lo})).length`));
+  }
+  const s = a.json('spanStats(7)'), w = a.json('wkStat(0)');
+  assert.deepStrictEqual([s.ks.length, s.net, s.lo, s.hi], [w.n, w.a, w.lo, w.hi]);
+  const month = a.json(`Object.keys(S.days).filter(k=>k.startsWith('2026-03')&&k<=TODAY()&&counted(k,${lo}))`);
+  const avg = Math.round(month.reduce((x, k) => x + a.run(`netOf(totals(getDay('${k}')))`), 0) / month.length);
+  assert(plain(a.run('calCard()')).includes(`平均の差し引き${avg}kcal`), 'カレンダーの平均 ' + avg);
+});
+test('平均に入れる日: 今日は下限に届くまで入れない', () => {
+  const a = load();
+  a.run('flat(0,1500)');
+  assert(!a.run('counted(TODAY(),1944)'));
+  a.run('flat(0,500)');
+  assert(a.run('counted(TODAY(),1944)'));
+  a.run('flat(1,900)');
+  assert(!a.run('counted(day(1),1944)'), '付け忘れ');
+});
+
+/* ===== 7日間のまとめ ===== */
+const sum3Of = setup => {
+  const a = load();
+  a.run(setup);
+  const r = a.json('sum3()');
+  return Object.assign(r.map(x => x[1]), { a });
+};
+test('まとめ3行: 記録なし・運動だけ・付け忘れだけ', () => {
+  assert.strictEqual(sum3Of('').length, 0);
+  let [good, care, next] = sum3Of('S.exGoal=0; exr(1,100)');
+  assert.deepStrictEqual([good, care, next], ['運動を記録できました', '平均に入れられる日がまだありません', '食事の記録が増えると、提案が出ます']);
+  [good, care] = sum3Of('S.exGoal=0; flat(1,300)');
+  assert.deepStrictEqual([good, care], ['記録が7日中1日つけられました', '平均に入れられる日がまだありません']);
+});
+test('まとめ3行: よかった点(範囲内→たんぱく質→運動)', () => {
+  assert(sum3Of('food(1,ideal()); food(2,ideal())')[0].includes('範囲に入った日が2日'));
+  assert.strictEqual(sum3Of('food(1,ideal().map((v,i)=>i?v:3000))')[0], 'たんぱく質が7日平均で目安に届きました');
+  assert.strictEqual(sum3Of('S.exGoal=100; food(1,ideal().map((v,i)=>i===0?3000:i===1?1:v)); exr(1,200)')[0], '運動が目安に届きました');
+});
+test('まとめ3行: 気をつける点(超過→不足→食べる量→偏りなし)', () => {
+  let r = sum3Of('S.exGoal=0; food(1,ideal().map((v,i)=>i?v:3000))');
+  assert(r[1].includes('カロリーの差し引き') && r[1].includes('656kcal 多め'), r[1]);
+  assert.strictEqual(r[2], '食べる量を少し控えめにしてみましょう');
+  assert(!r.a.run('sum3(true)[1][1]').includes('656'), '隠すときは数字を出さない');
+  r = sum3Of('food(1,ideal().map((v,i)=>i===16?15:v))');
+  assert(r[1].startsWith('塩分が') && r[1].endsWith('多めです'), r[1]);
+  assert.strictEqual(r[2], '塩分を少し控えめにしてみましょう');
+  r = sum3Of('food(1,ideal().map((v,i)=>i===14?5:v))');
+  assert(r[1].startsWith('食物繊維が') && r[1].endsWith('少なめです'), r[1]);
+  assert(r[2].startsWith('食物繊維は、') && r[2].endsWith('で足せます'), r[2]);
+  r = sum3Of('S.exGoal=300; food(1,ideal().map((v,i)=>i?v:1500))');
+  assert.strictEqual(r[1], 'カロリーの差し引きが、平均で 444kcal 少なめです');
+  assert.strictEqual(r[2], '食事を少し足してみましょう');
+  r = sum3Of('S.exGoal=0; food(1,ideal())');
+  assert.deepStrictEqual([r[1], r[2]], ['大きな偏りはありません', '今の調子で続けてみましょう']);
+});
+test('まとめ3行: 運動の提案(2日ぶんまではあと○kcal、超えたら1日ぶん)', () => {
+  const near2 = 'S.exGoal=300; food(1,ideal().map((v,i)=>i?v:2300)); exr(1,200)';
+  let r = sum3Of(near2); // 目安は今日と記録開始後の日 = 2日ぶん 600、残り 400
+  assert.strictEqual(r[2], 'あと400kcal 動くと追いつきます');
+  assert.strictEqual(r.a.run('sum3(true)[2][1]'), 'もう少し動くと追いつきます');
+  r = sum3Of('S.exGoal=300; food(6,ideal().map((v,i)=>i?v:2200))');
+  assert.strictEqual(r[2], 'まずは1日 300kcal ぶん動く日を1日つくってみましょう');
+  assert.strictEqual(r.a.run('sum3(true)[2][1]'), 'まずは運動する日を1日つくってみましょう');
+});
+
+/* ===== 記録から見た消費カロリー ===== */
+const BURN = 'for(let k=1;k<=28;k++) flat(k,2000); S.weights={[day(28)]:70,[day(0)]:69};';
+test('消費カロリー: 足りないときは何が要るかを出す', () => {
+  const a = load();
+  assert.strictEqual(a.run('burnCard()'), '');
+  a.run('for(let k=1;k<=10;k++) flat(k,2000); S.weights={[day(5)]:70,[day(0)]:69}');
+  const t = plain(a.run('burnCard()'));
+  assert(t.includes('あと4日分の食事の記録と、2週間あけた体重が要ります'), t);
+});
+test('消費カロリー: 食べた量の平均 − 体重の変化×7200÷日数', () => {
+  const a = load();
+  a.run(BURN);
+  const B = a.json('burnStats()');
+  near(B.use, 2000 + 7200 / 28); // 2点なら、ならした線の傾きは実測の傾きと同じ
+  assert.deepStrictEqual([B.span, B.exa, B.eat], [28, 0, 2000]);
+  const t = plain(a.run('burnCard()'));
+  assert(t.includes('消費は約2260kcal/日') && t.includes('消費より約110kcal少ない'), t);
+});
+test('消費カロリー: 差し引いている運動の分を目安に足してから比べる', () => {
+  const a = load();
+  a.run(BURN + 'for(let k=1;k<=28;k++) exr(k,300);');
+  assert.strictEqual(a.run('burnStats().exa'), 300);
+  let t = plain(a.run('burnCard()'));
+  assert(t.includes('運動の分(約300kcal/日)を足すと') && t.includes('約190kcal多い'), t);
+  a.run('S.exRate=50');
+  assert.strictEqual(a.run('burnStats().exa'), 150);
+  assert(plain(a.run('burnCard()')).includes('約40kcal多い'));
+  a.run('S.hideK=true');
+  t = plain(a.run('burnCard()'));
+  assert(t.includes('多めの設定です') && !/kcal/.test(t), t);
+});
+test('消費カロリー: ありえない体重の変化は計算しない', () => {
+  const a = load();
+  a.run('for(let k=1;k<=28;k++) flat(k,2000); S.weights={[day(28)]:60,[day(0)]:90};');
+  assert(plain(a.run('burnCard()')).includes('計算できません'));
+});
+
+/* ===== 体重 ===== */
+const weights = (a, n, f) => a.run(`S.weights={}; for(let i=${n - 1};i>=0;i--){const d=${n - 1}-i; S.weights[day(i)]=Math.round((${f})*100)/100}`);
+const goalText = (goal, n, f) => {
+  const a = load();
+  a.run(`S.goalW=${goal}`);
+  weights(a, n, f);
+  const h = a.run('goalLine()');
+  clean(h, '目標体重');
+  return plain(h);
+};
+test('体重: ならした線は、間があくほど新しい値を重くする', () => {
+  const a = load();
+  a.run('S.weights={[day(10)]:70,[day(3)]:68}');
+  const v = Object.values(a.json('trend()'));
+  near(v[0], 70);
+  near(v[1], 70 - (1 - Math.exp(-1)) * 2);
+  a.run('S.weights={[day(-1)]:50}');
+  assert.deepStrictEqual(a.json('trend()'), {}, '先の日は使わない');
+});
+test('体重: 目標までの区切り・週数・横ばい・速すぎ・到達', () => {
+  assert(/次の区切り.*2〜4週間のペースだと、目標まであと約/.test(goalText(65, 40, '72-d*0.07')));
+  assert(goalText(65, 10, '70-d*0.1').includes('この2週間のペース'));
+  assert(goalText(65, 30, '70').includes('横ばいです'));
+  assert(goalText(65, 30, '68+d*0.05').includes('横ばい'));
+  assert(goalText(50, 40, '70-d*0.015').includes('1年以上'));
+  assert(goalText(67, 30, '68-d*0.04').includes('これが目標の体重です'));
+  assert(goalText(70, 30, '71-d*0.1').startsWith('目標に届いています'));
+  assert(goalText(60, 30, '75-d*0.25').includes('ペースが速めです'));
+  assert(goalText(60, 2, '70').includes('記録が増えるとペースを出します'));
+  assert.strictEqual(goalText(60, 0, '0'), '記録が増えるとペースを出します');
+});
+test('体重: グラフの下の一言と、目標なし', () => {
+  const a = load();
+  a.run('S.weights={[day(7)]:66,[day(0)]:65}');
+  const s = (66 - (1 - Math.exp(-1))).toFixed(1);
+  assert(plain(a.run('weightCard()')).includes(`ならした体重${s}kg`));
+  assert.strictEqual(a.run('goalLine()'), '');
+  a.run('S.weights={[day(2)]:66,[day(0)]:65}');
+  assert.strictEqual(a.run('trendLine()'), '', '7日以上の記録が無い');
+});
+
+/* ===== 食品をさがす ===== */
+function search(a, q) {
+  a.run(`fs={m:0,q:${JSON.stringify(q)},cat:'すべて',sort:'',freq:[],last:null}; foodRows()`);
+  return [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-i="\d+"><span>([^<]*)</g)].map(m => m[1]);
+}
+// 打つ言葉=いちばん上に出る食品
+const FIRST = `たまご=卵 玉子=卵 ご飯=ごはん(白米) しゃけ=生鮭(白鮭) さけ=生鮭(白鮭) 鶏肉=鶏むね(皮なし) とり=鶏むね(皮なし) 豚肉=豚ヒレ
+ぶた=豚ヒレ 牛肉=牛もも赤身 とうふ=木綿豆腐 なっとう=納豆 ぎゅうにゅう=牛乳 ミルク=牛乳 ぱん=食パン らーめん=中華めん(ゆで)
+パスタ=スパゲッティ(乾) ねぎ=玉ねぎ にら=ニラ みそ=さば缶(みそ煮) しょうゆ=醤油 お茶=緑茶 とまと=トマト きゃべつ=キャベツ たまねぎ=玉ねぎ
+人参=にんじん 南瓜=かぼちゃ 胡瓜=きゅうり 茄子=なす 林檎=りんご 蜜柑=みかん 苺=いちご 海老=えび 烏賊=いか 蛸=たこ(ゆで) 鰤=ぶり
+鮪=まぐろ赤身 鰯=イワシ 鱈=たら 舞茸=まいたけ むねにく=鶏むね(皮なし) ももにく=鶏もも(皮なし) とりひきにく=鶏ひき肉 なまざけ=生鮭(白鮭)
+しおじゃけ=塩鮭 ぎんざけ=銀鮭 かんづめ=さば水煮缶 あかみ=まぐろ赤身 てばさき=鶏手羽先 すなぎも=砂肝 めだまやき=目玉焼き らんおう=卵黄
+しろみ=卵白 ほうれんそう=ほうれん草(ゆで) こまつな=小松菜(ゆで) はくさい=白菜 だいこん=大根 しそ=大葉 つけもの=福神漬け ちゅうとろ=まぐろ中トロ・トロ
+鳥肉=鶏むね(皮なし) 鶏胸肉=鶏むね(皮なし) タマゴ=卵`.split(/\s+/).map(p => p.split('='));
+test(`さがす: 言いかえ ${FIRST.length} 語のいちばん上`, () => {
+  const a = load(), bad = [];
+  for (const [q, want] of FIRST) { const got = search(a, q)[0]; if (got !== want) bad.push(`${q}: ${got} (期待 ${want})`); }
+  assert.deepStrictEqual(bad, []);
+});
+test('さがす: 言いかえの左の言葉は、どれも何か当たる', () => {
+  const a = load();
+  assert.deepStrictEqual(a.json('ALIAS.map(x=>x[0])').filter(q => !search(a, q).length), []);
+});
+test('さがす: すし・もつ は、文字の偶然の一致を外す', () => {
+  const a = load();
+  const sushi = search(a, 'すし');
+  assert(sushi[0].startsWith('にぎり寿司') && sushi.every(n => n.includes('寿司')), sushi.join('/'));
+  assert.deepStrictEqual(search(a, 'もつ'), ['牛ホルモン(小腸)']);
+  assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
+});
+test('さがす: 空白は両方を含む食品、無ければ登録をすすめる', () => {
+  const a = load();
+  assert(search(a, '鶏 皮なし').every(n => n.includes('鶏') && n.includes('皮なし')));
+  assert(search(a, '鶏　皮なし').length > 0);
+  assert.deepStrictEqual(search(a, 'ぜったいにないもの'), []);
+  assert(a.$('#flist').innerHTML.includes('見つかりません'));
+  a.run("S.myFoods=[['ぜったいにないもの',...vec({kcal:1})]]");
+  assert.deepStrictEqual(search(a, 'ぜったい'), ['ぜったいにないもの']);
+});
+
+/* ===== 書き出し ===== */
+test('AIに渡す文: 目標・7日の記録・お願い・まとめが入る', () => {
+  const a = load();
+  a.run(mixed(10) + 'S.hideK=true; S.hideW=true;');
+  const t = a.run('aiText()');
+  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の100%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
+    assert(t.includes(s), s);
+  assert(!/NaN|undefined|Infinity|null/.test(t));
+  assert.strictEqual(t.split('\n').filter(l => /^2026-03-\d\d/.test(l)).length, 7);
+  const e = load().run('aiText()');
+  assert(e.includes('記録なし') && !e.includes('まとめ(アプリ'));
+});
+function parseCsv(s) {
+  const rows = [[]];
+  for (const m of s.matchAll(/"((?:[^"]|"")*)"(,|\r\n)/g)) {
+    rows[rows.length - 1].push(m[1].replace(/""/g, '"'));
+    if (m[2] !== ',') rows.push([]);
+  }
+  rows.pop();
+  return rows;
+}
+const NASTY = ['=HYPERLINK("x")', '+1', '-2', '@a', '\tb', 'コンマ,と"引用"\n改行'];
+test('CSV: 読み戻せて、式として動く文字は無効にする', () => {
+  const a = load();
+  a.run(`${JSON.stringify(NASTY)}.forEach(n=>food(1,vec({kcal:200,p:10}),{n,g:50})); exr(1,111,{n:'=cmd',min:20,mets:4});
+    rest(1); plan(1,300); S.weights={[day(1)]:66.6}; food(40,vec({kcal:1}),{n:'古い'})`);
+  const raw = a.run('csvText(30)');
+  assert(raw.startsWith('\uFEFF') && raw.endsWith('\r\n'));
+  const rows = parseCsv(raw.slice(1));
+  assert(rows.every(r => r.length === rows[0].length), '列の数');
+  const names = rows.slice(1).filter(r => r[1] === '食事').map(r => r[3]);
+  assert.deepStrictEqual(names, NASTY.map(n => (/^[=+\-@\t\r]/.test(n) ? "'" : '') + n));
+  assert(rows.flat().every(c => !/^[=+\-@\t\r]/.test(c)));
+  const f = rows[1], x = rows.find(r => r[1] === '運動'), w = rows.find(r => r[1] === '体重');
+  assert.deepStrictEqual([f[0], f[4], f[5], f[6], f[7]], ['2026-03-14', '50', '100', '5', '']);
+  assert.deepStrictEqual([x[3], x[5], x[12], x[13]], ["'=cmd", '111', '20', '4']);
+  assert(f[14].includes('おやすみ') && f[14].includes('予定+300'));
+  assert.strictEqual(w[w.length - 1], '66.6');
+  assert(!raw.includes('古い') && a.run('csvText(0)').includes('古い'));
+});
+test('Markdown: 見出し・合計・食事・運動・メモがあり、名前は化けない', () => {
+  const a = load();
+  a.run(mixed(10) + "food(1,vec({kcal:100}),{n:'# [x](http://e) <img>\\n## y',m:0}); note(1,{id:'m1',text:'- メモ`'}); S.hideK=true;");
+  const md = a.run('mdText(30)');
+  for (const s of ['# karada の記録', '## 1日の目標', '## 今日までの7日間のまとめ', '## 2026-03-14(土)', '- 合計: 差し引き', '### 朝食', '### 運動', '- 体重: ', '- 目標体重: 62kg', '- メモ: \\- メモ\\`', 'おやすみの日', '多めに食べる予定 +500kcal', '(ざっくり)', '(AI推定)'])
+    assert(md.includes(s), s);
+  assert(!md.includes('2026-03-17') && a.run('mdText(0)').includes('## 2026-03-17(火) 多めに食べる予定 +800kcal'), '先の日は「すべて」だけ');
+  assert(md.includes('- \\# \\[x\\](http://e) \\<img> ## y'), '名前は1行で、記号は無効');
+  assert(!/NaN|undefined|Infinity|null/.test(md));
+});
+test('書き出しボタン: 記録が無ければ知らせて、ファイルを作らない', () => {
+  const a = load();
+  a.click('xcsv');
+  a.click('xmd');
+  assert.deepStrictEqual([a.alerts.length, a.files.length], [2, 0]);
+  a.run("note(0,{id:'n',text:'メモだけ'})");
+  a.click('xcsv');
+  assert.strictEqual(a.files.length, 0, 'メモだけのCSVは見出しだけになるので作らない');
+  a.click('xmd');
+  assert.strictEqual(a.files.length, 1);
+});
+
+/* ===== 数字を隠す ===== */
+function screens(a, visit) {
+  a.run("tab='today'"); visit('今日', a.view());
+  a.run("tab='history'"); visit('履歴', a.view());
+  a.run("tab='today'");
+  const open = (name, code) => { a.run(code); visit(name, a.sheet()); a.run('closeSheet()'); };
+  open('目安の計算', 'whySheet()');
+  for (let i = 0; i < 37; i++) { open('内訳' + i, `nutSheet(${i},0)`); open('内訳7日' + i, `nutSheet(${i},7)`); }
+  a.run('foodSheet(1)'); visit('食事追加', a.sheet()); visit('食事追加の欄', a.$('#fbody').innerHTML); visit('食品一覧', a.$('#flist').innerHTML); a.run('closeSheet()');
+  a.run('exSheet()'); visit('運動追加', a.$('#xbody').innerHTML); a.run('closeSheet()');
+  open('予定', 'planSheet()');
+}
+test('隠す(カロリー): 今日・履歴・シートに kcal の数字が出ない', () => {
+  const a = load();
+  a.run(mixed(40) + 'S.span=7; S.hideK=true; plan(0,500);');
+  let seen = 0;
+  screens(a, (where, h) => {
+    seen++;
+    const s = plain(h) + attrsOf(h).replace(/\s+/g, '');
+    const m = s.match(/.{0,30}(\d(kcal|キロカロリー)|kcal\d).{0,20}/);
+    assert(!m, `${where}: ${m && m[0]}`);
+  });
+  assert(seen > 80);
+  // 目安と差し引きの数字そのものも出ない
+  a.run('S.days={}; S.span=2; flat(1,2977); exr(1,313); flat(0,1867); exr(0,291)');
+  const v = a.json('viewStats()'), net = a.run('netOf(totals(getDay(TODAY())))');
+  const nums = [1867, 291, net, v.lo, v.hi, v.lo0, v.hi0].map(String);
+  screens(a, (where, h) => {
+    if (where.startsWith('内訳') && !/^内訳(7日)?0$/.test(where)) return; // ほかの栄養素は g や mg の数字が出る
+    const s = textOf(h) + attrsOf(h);
+    for (const n of nums) assert(!new RegExp(`(?<![\\d.])${n}(?![\\d.])`).test(s), `${where}: ${n}`);
+  });
+  assert(plain((a.run("tab='today'"), a.view())).includes('多めです') || plain(a.view()).includes('少なめ'));
+});
+test('隠す(体重): 今日・履歴・目標設定の外に体重の数字が出ない', () => {
+  const a = load();
+  a.run('flat(1,2000); S.weight=73.7; S.goalW=61.9; for(let i=30;i>=0;i--) S.weights=Object.assign(S.weights||{},{[day(i)]:i?76.3-(30-i)*0.09:73.7}); S.hideW=true;');
+  const check = (where, h) => {
+    const s = textOf(h) + attrsOf(h) + [...h.matchAll(/<input[^>]*value="([^"]*)"/g)].map(m => m[1]).join(' ');
+    const m = s.match(/\d+(\.\d+)?\s*kg|7[3-6]\.\d|61\.9/);
+    assert(!m, `${where}: ${m && m[0]}`);
+  };
+  screens(a, check);
+  a.run('S.weights={[TODAY()]:73.7}; S.guide=2; S.days={}');
+  a.run("tab='today'");
+  check('案内', a.view());
+  a.run("tab='settings'");
+  const h = a.view();
+  assert(!h.includes('73.7'), '設定の体重欄');
+  assert(h.includes('value="61.9"'), '目標体重の欄は、消せるように数字を出す');
+});
+
+/* ===== はじめての案内 ===== */
+test('案内: 体重・コース・食事がそろうと終わる', () => {
+  const a = load();
+  assert.strictEqual(a.run('S.guide'), 2, '開いたときの描画で、案内中になる');
+  assert(a.view().includes('はじめに(1分)'));
+  assert.strictEqual(a.run('S.guide'), 2);
+  a.change({ id: 'gdw', value: '65.5' });
+  assert.strictEqual(a.run('S.weights[TODAY()]'), 65.5);
+  a.click('course', { k: 'std' });
+  assert.strictEqual(a.run('S.guide'), 3);
+  a.run('flat(0,500)');
+  assert(a.view().includes('これで準備できました'));
+  assert(a.view().includes('これで準備できました'), '同じ操作で2回作り直しても消えない');
+  a.flush();
+  assert.strictEqual(a.run('S.guide'), 1);
+  assert(!a.view().includes('class="card guide"'));
+});
+test('案内: 「あとでやる」で出なくなり、開き直しても出ない', () => {
+  const a = load();
+  a.view();
+  a.click('gskip');
+  assert.strictEqual(a.run('S.guide'), 1);
+  assert(!load(a.store['karada.v1']).view().includes('class="card guide"'));
+});
+test('案内: 途中で開き直しても続き、ほかの日には出さない', () => {
+  const a = load();
+  a.view();
+  a.click('course', { k: 'protein' });
+  const b = load(a.store['karada.v1']);
+  assert.strictEqual(b.run('S.guide'), 3);
+  assert(b.view().includes('class="card guide"'));
+  b.click('day', { n: '-1' });
+  assert(!b.view().includes('class="card guide"'));
+  assert(!load({ weights: { '2026-03-01': 60 } }).view().includes('class="card guide"'));
+});
+
+/* ===== 操作 ===== */
+test('操作: 食事の追加・量の変更(id はそのまま)・削除と元に戻す', () => {
+  const a = load();
+  a.run('foodSheet(2); foodDetail(0)');
+  a.$('#g').value = '１５０';
+  a.click('addfood');
+  const id = a.run('getDay(TODAY()).foods[0].id');
+  assert.deepStrictEqual(a.json('[getDay(TODAY()).foods[0].g, getDay(TODAY()).foods[0].m]'), [150, 2]);
+  a.click('editfood', { id });
+  a.$('#g').value = '80';
+  a.click('upfood');
+  assert.deepStrictEqual(a.json('[getDay(TODAY()).foods.length, getDay(TODAY()).foods[0].id, getDay(TODAY()).foods[0].g]'), [1, id, 80]);
+  a.click('delfood', { id });
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+  a.click('undo');
+  assert.strictEqual(a.run('getDay(TODAY()).foods[0].id'), id);
+  assert.strictEqual(JSON.parse(a.store['karada.v1']).days['2026-03-15'].foods.length, 1, '保存されている');
+});
+test('操作: おやすみ・予定の切り替え', () => {
+  const a = load();
+  a.click('rest');
+  assert(a.run('isRest(TODAY())'));
+  a.click('rest');
+  assert(!a.run('isRest(TODAY())'));
+  a.click('plan');
+  a.click('setplan', { n: '500' });
+  a.click('setplan', { n: '800' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>n.plan)'), [800]);
+  a.click('delplan');
+  assert.strictEqual(a.run('planOf(TODAY())'), 0);
+});
+
+/* ===== 画面の通し ===== */
+function smoke(setup) {
+  const a = load();
+  a.run(setup);
+  for (const variant of ['', 'S.hideK=true; S.hideW=true;', "S.hideK=false; S.hideW=false; S.span=7; S.exRate=50; S.exGoal=0; S.goalW=null;"]) {
+    a.run(variant);
+    screens(a, (where, h) => clean(h, where));
+    a.run("tab='settings'"); clean(a.view(), '目標・設定');
+    a.run("tab='today'; cur=day(1)"); clean(a.view(), '昨日');
+    a.run('cur=day(-2)'); clean(a.view(), '2日後');
+    a.run("cur=TODAY(); calShift(-1); tab='history'"); clean(a.view(), '先月');
+    a.run('calShift(1)');
+  }
+  const open = (name, code, box = '#sheet') => { a.run(code); clean(a.$(box).innerHTML, name); a.run('closeSheet()'); };
+  for (let m = 0; m < 4; m++) open('食事' + m, `foodSheet(${m})`);
+  for (const i of [0, a.run('FOODS.findIndex(f=>f[1]==="料理")'), a.run('allFoods().length-1')]) open('量' + i, `foodSheet(0); foodDetail(${i})`, '#fbody');
+  open('ざっくり', 'foodSheet(0); roughForm()', '#fbody');
+  open('食品の登録', 'foodSheet(0); newFoodForm()', '#fbody');
+  if (a.run('S.myFoods.length')) open('食品を直す', 'foodSheet(0); newFoodForm(0)', '#fbody');
+  for (let i = 0; i < a.run('EX.length'); i++) open('運動' + i, `exSheet(); exDetail(${i})`, '#xbody');
+  for (const id of a.json('getDay(TODAY()).foods.map(e=>e.id)')) open('食事を直す', `editFood('${id}')`);
+  for (const id of a.json('getDay(TODAY()).ex.map(e=>e.id)')) open('運動を直す', `editEx('${id}')`);
+  open('AIの取り込み', 'aiSheet()');
+  a.run('aiSheet()');
+  a.$('#ait').value = '{"date":"2026-03-14","foods":[{"name":"<b>","kcal":300}],"ex":[{"name":"散歩","kcal":80}]}';
+  a.run('aiPreview()');
+  clean(a.$('#aires').innerHTML, 'AIの確認');
+  assert(a.$('#aires').innerHTML.includes('&lt;b&gt;'));
+  a.click('aiadd');
+  a.run('cur=TODAY()');
+  clean(a.view(), '取り込み後');
+}
+test('画面: 記録なし', () => smoke(''));
+test('画面: 1日ぶん', () => smoke('food(0,ideal()); food(0,vec({kcal:400}),{rough:true}); exr(0,200); S.weights={[TODAY()]:67}; S.guide=1;'));
+test('画面: 40日ぶん', () => smoke(mixed(40)));
+test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
+
+/* ===== 実行 ===== */
+let failed = 0;
+for (const [name, fn] of cases) {
+  try { fn(); console.log('ok   ' + name); }
+  catch (e) {
+    failed++;
+    console.log('FAIL ' + name);
+    console.log('     ' + String((e && e.message) || e).split('\n').slice(0, 12).join('\n     '));
+  }
+}
+console.log(`\n${cases.length - failed} passed, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;
