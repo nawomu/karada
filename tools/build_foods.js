@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)を作る道具。
+/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)、食事ごとの候補の START(starters.csv)を作る道具。
    node tools/build_foods.js          … 表の点検だけ(何も書きかえない)
    node tools/build_foods.js --check  … 点検のうえ、index.html の印の間が、いまの表から作る中身と同じかを比べる
    node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、データ/ の一覧表も作り直す
@@ -114,6 +114,23 @@ function readTargets(N, std, errors, file = FILES.targets) {
   return out;
 }
 
+/* ===== 食事ごとの候補(starters.csv。記録が無い人にも、はじめに出す食品。番号で指す) ===== */
+const MEALNAMES = ['朝食', '昼食', '夕食', '間食'], STARTMAX = 12;
+function readStarters(foodRows, errors, file = FILES.starters) {
+  const names = new Map(foodRows.filter(r => r['状態'] !== '廃止').map(r => [r['番号'], r['名前']]));
+  const out = MEALNAMES.map(() => []);
+  for (const r of L.readTable(file).rows) {
+    const where = `starters.csv ${r.line}行目(${r['食事']} ${r['番号']})`;
+    const m = MEALNAMES.indexOf(r['食事']), name = names.get(r['番号']);
+    if (m < 0) errors.push(`${where}: 食事は ${MEALNAMES.join('・')} のどれかです`);
+    else if (!name) errors.push(`${where}: その番号の食品がありません(廃止も使えません)`);
+    else if (out[m].includes(name)) errors.push(`${where}: 同じ食品が2回あります`);
+    else out[m].push(name);
+  }
+  out.forEach((a, m) => { if (!a.length || a.length > STARTMAX) errors.push(`starters.csv: ${MEALNAMES[m]}の候補は1〜${STARTMAX}個です`); });
+  return out;
+}
+
 /* ===== 1つの地域の食品の表を読んで点検する。どの地域も同じ形で、同じ決まり ===== */
 const list = s => s ? s.split('|').map(x => x.trim()).filter(Boolean) : [];
 function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).foods) {
@@ -223,6 +240,7 @@ const errors = [], warns = [], stale = [];
 const { N, extras: nutrients } = readNutrients(errors);
 const { table, foods, unit, alias, readings } = readFoods(L.APP_REGION, N, errors, warns);
 const ref = readTargets(N, nutrients.std, errors);
+const starters = readStarters(table.rows, errors);
 
 const app = L.loadApp();
 const pairs = new Set();
@@ -276,6 +294,7 @@ const blocks = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)}};`,
   ...foodBlocks({ foods, unit, alias, readings }, app.kana),
+  START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,
@@ -306,7 +325,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,START,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -320,12 +339,12 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF']) if (!same(g[k], app[k])) bad.push(`栄養素の ${k}: 表と index.html が違います`);
+  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'START']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
 
-module.exports = { generate, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
+module.exports = { generate, readStarters, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
 
 /* ===== アプリに入っていない地域の点検の表示 ===== */
 function printSanity(s, label) {

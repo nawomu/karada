@@ -49,6 +49,7 @@ function load(state, extra) {
   app.json = code => { const s = app.run(`JSON.stringify(${code})`); return s === undefined ? undefined : JSON.parse(s); };
   app.$ = $el;
   app.click = (act, data = {}) => (handlers.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...data } }) } }));
+  app.input = target => (handlers.input || []).forEach(f => f({ target: { dataset: {}, ...target } }));
   app.change = target => (handlers.change || []).forEach(f => f({ target: { dataset: {}, ...target } }));
   app.flush = () => { while (micro.length) micro.shift()(); };
   app.view = () => { app.run('render()'); return $el('#view').innerHTML; };
@@ -236,7 +237,7 @@ test('同期: 設定は送る対象と、端末だけのものが分かれてい
   const a = load();
   a.run(RICH);
   const out = a.json('settingsOut()');
-  for (const k of ['course', 'kcal', 'exGoal', 'exRate', 'weight', 'goalW', 'my', 'myFoods', 'sets', 'span', 'pins']) assert(k in out, k);
+  for (const k of ['course', 'kcal', 'exGoal', 'exRate', 'weight', 'goalW', 'my', 'myFoods', 'sets', 'exSets', 'span', 'pins']) assert(k in out, k);
   for (const k of ['hideK', 'hideW', 'guide', 'aiSeen', 'days', 'weights']) assert(!(k in out), k);
   const b = load();
   b.run(`useSettings(${JSON.stringify(out)}, null)`);
@@ -1718,6 +1719,134 @@ test('画像: 共有が使えない端末では「画像を保存」になる', 
 });
 
 /* ===== 実行 ===== */
+/* ===== 追加の画面の並びと、セット ===== */
+const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-i="\d+"><span>([^<]*)</g)].map(m => m[1]);
+const heads = a => [...a.$('#flist').innerHTML.matchAll(/<h4 class="xh">([^<]*)</g)].map(m => m[1]);
+const chipNames = a => [...a.$('#fbody').innerHTML.matchAll(/data-act="refood" data-i="\d+">([^<]*) [\d.]+g</g)].map(m => m[1]);
+
+test('候補: 記録が無いと、食事ごとの候補が先に出て、そのあとは表の順', () => {
+  const a = load();
+  for (const m of [0, 1, 2, 3]) {
+    a.run(`foodSheet(${m})`);
+    const start = a.json(`START[${m}]`), names = listed(a);
+    assert.deepStrictEqual(names.slice(0, start.length), start, `食事 ${m}`);
+    assert.deepStrictEqual(names.slice(start.length), a.json(`FOODS.map(f=>f[0]).filter(n=>!START[${m}].includes(n))`));
+    assert.strictEqual(heads(a).length, 2);
+  }
+  assert(a.json('START[0]').includes('食パン') && !a.json('START[0]').includes('生鮭(白鮭)'));
+  a.run("fs.q='鮭'; foodRows()");
+  assert.deepStrictEqual(heads(a), [], 'さがすときは見出しを出さない');
+});
+test('候補の表: 無い番号・知らない食事・重なりを見つける', () => {
+  const B = require('../tools/build_foods.js'), f = path.join(require('os').tmpdir(), `starters-${process.pid}.csv`);
+  fs.writeFileSync(f, '食事,番号\n朝食,jp-0001\n朝食,jp-0001\n昼食,jp-9999\n夜食,jp-0001\n夕食,jp-0001\n');
+  const errors = [];
+  B.readStarters([{ '番号': 'jp-0001', '名前': 'A', '状態': '' }], errors, f);
+  fs.unlinkSync(f);
+  const all = errors.join('\n');
+  assert(/同じ食品が2回/.test(all) && /番号の食品がありません/.test(all) && /食事は/.test(all) && /間食の候補は1〜12個/.test(all), all);
+});
+test('くせ: この食事で1回でも記録したものがボタンに出る。多い順で、量はいちばん最近。ほかの食事の分は分けて足す', () => {
+  const a = load();
+  a.run(`food(3,vec({kcal:4}),{n:'コーヒー',g:150,m:0}); food(2,vec({kcal:4}),{n:'コーヒー',g:200,m:0});
+    food(1,vec({kcal:100}),{n:'食パン',g:60,m:0}); food(61,vec({kcal:1}),{n:'古い物',m:0}); food(1,vec({kcal:500}),{n:'外食',m:0,rough:true});
+    food(1,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1}); food(2,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1});`);
+  assert.deepStrictEqual(a.json('habitFoods(0).map(e=>[e.n,e.g])'), [['コーヒー', 200], ['食パン', 60]]);
+  a.run('foodSheet(0)');
+  assert.deepStrictEqual(chipNames(a), ['コーヒー', '食パン', 'うどん(ゆで)']);
+  assert(a.$('#fbody').innerHTML.includes('朝食でよく食べるもの') && a.$('#fbody').innerHTML.includes('ほかの食事でよく食べるもの'));
+  const names = listed(a);
+  assert(names.indexOf('コーヒー') >= a.json('START[0]').length, 'ボタンに出した物は、候補でくり返さない');
+  assert.strictEqual(names.length, new Set(names).size);
+  a.click('refood', { i: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['コーヒー', 200, 0]]);
+  a.run('foodSheet(0); foodDetail(FOODS.findIndex(f=>f[0]===\'食パン\'))');
+  assert(a.$('#fbody').innerHTML.includes('id="g" class="num" inputmode="decimal" value="60"'), '前の量がはじめに入る');
+});
+test('くせ: ボタンに入りきらない分は、一覧のいちばん上に出る', () => {
+  const a = load();
+  a.run("FOODS.slice(0,10).forEach((f,i)=>food(1,f.slice(2),{n:f[0],m:2}))");
+  a.run('foodSheet(2)');
+  assert.strictEqual(chipNames(a).length, 8);
+  assert.strictEqual(heads(a)[0], 'ほかにも夕食で食べたもの');
+  assert.deepStrictEqual(listed(a).slice(0, 2).sort(), a.json('habitFoods(2).slice(8).map(e=>e.n)').sort());
+});
+test('セットを作る: 記録なしで作り、直し、使い、消せる', () => {
+  const a = load();
+  const id = n => String(a.run(`allFoods().findIndex(f=>f[0]===${JSON.stringify(n)})`));
+  a.run("S.myFoods=[['じぶんの粉',...vec({kcal:400,p:80}),25]]; foodSheet(0)");
+  a.click('newset'); a.click('setsave');
+  assert.strictEqual(a.run('S.sets.length'), 0, '名前が無いと保存しない');
+  a.input({ id: 'sn', value: '朝のドリンク' });
+  a.click('setsave');
+  assert.strictEqual(a.run('S.sets.length'), 0, '空のセットは保存しない');
+  for (const n of ['じぶんの粉', '豆乳', 'コーヒー']) { a.click('setadd'); a.click('setpick', { i: id(n) }); }
+  a.input({ dataset: { si: '1' }, value: '１５０' });
+  a.click('setsave');
+  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>[e.n,e.g,e.v.length])])'), [['朝のドリンク', [['じぶんの粉', 25, 37], ['豆乳', 150, 37], ['コーヒー', a.run("UNIT['コーヒー'][1]"), 37]]]]);
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '作るだけでは記録しない');
+  a.click('editset', { n: '朝のドリンク' });
+  a.input({ id: 'sn', value: '朝セット' });
+  a.click('setrm', { j: '2' });
+  a.input({ dataset: { si: '0' }, value: '30' });
+  a.click('setsave');
+  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>e.g)])'), [['朝セット', [30, 150]]]);
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).sets'), a.json('S.sets'));
+  clean(a.$('#fbody').innerHTML, '食品の追加');
+  a.click('useset', { n: '朝セット' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['じぶんの粉', 30, 0], ['豆乳', 150, 0]]);
+  a.run('foodSheet(0)'); a.click('editset', { n: '朝セット' }); a.click('setdel');
+  assert.strictEqual(a.run('S.sets.length'), 0);
+});
+test('運動のセット: 作って、まとめて記録し、直して消せる。時間からの分は今の体重で計算する', () => {
+  const a = load();
+  a.run('exSheet()');
+  a.click('newexs');
+  a.input({ id: 'sn', value: '筋トレの日' });
+  a.click('exsadd'); a.click('exspick', { k: 'ex', j: '0' });
+  a.click('exsadd'); a.click('exspick', { k: 'direct', j: '-1' });
+  a.click('exssave');
+  assert.strictEqual(a.run('S.exSets.length'), 0, '名前と消費の無い行があると保存しない');
+  a.input({ dataset: { xi: '0', f: 'min' }, value: '20' });
+  a.input({ dataset: { xi: '1', f: 'n' }, value: '腹筋' });
+  a.input({ dataset: { xi: '1', f: 'kcal' }, value: '45' });
+  a.click('exssave');
+  assert.deepStrictEqual(a.json('S.exSets[0].items.map(e=>[e.n,e.min,e.kcal])'), [[a.run('EX[0][0]'), 20, a.run('exKcal(EX[0][1],20)')], ['腹筋', null, 45]]);
+  a.run('S.weight=90');
+  a.click('useexs', { n: '筋トレの日' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>e.kcal)'), [a.run('exKcal(EX[0][1],20)'), 45]);
+  assert.strictEqual(a.run('new Set(getDay(TODAY()).ex.map(e=>e.id)).size'), 2);
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).exSets'), a.json('S.exSets'));
+  a.run('S.hideK=true; exSheet()');
+  assert(!/\d\s*kcal/.test(textOf(a.$('#xbody').innerHTML.split('数字をそのまま入れる')[0]).replace(/30分で/g, '')), '隠すときは数字を出さない');
+  a.click('editexs', { n: '筋トレの日' }); a.click('exsrm', { j: '1' }); a.click('exssave');
+  assert.strictEqual(a.run('S.exSets[0].items.length'), 1);
+  a.click('delexs', { n: '筋トレの日' });
+  assert.strictEqual(a.run('S.exSets.length'), 0);
+});
+test('セット: 形のおかしい運動のセットは整える。12個・12件まで', () => {
+  const a = load();
+  const got = a.json(`cleanState({days:{},exSets:[{n:'あ'.repeat(30),items:Array(20).fill({n:'<b>',mets:'x',min:-1,kcal:1e9,zz:1})},null,{n:'b'}]}).exSets`);
+  assert.strictEqual(got.length, 1);
+  assert.strictEqual(got[0].n.length, 20);
+  assert.strictEqual(got[0].items.length, 12);
+  assert.deepStrictEqual(got[0].items[0], { n: '<b>', mets: null, min: null, kcal: 0 });
+  a.run("for(let i=0;i<13;i++)putSet(S.exSets,null,{n:'s'+i,items:[]})");
+  assert.deepStrictEqual(a.json('[S.exSets.length,S.exSets[0].n]'), [12, 's1']);
+});
+test('セットの同期: 運動のセットを知らない版が送った設定では消さない。ほかの端末の分は合わさる', () => {
+  const a = load();
+  a.run("S.exSets=[{n:'こちら',items:[]}]; C={token:'x',sent:JSON.stringify(settingsOut())}");
+  a.run("var sv=JSON.parse(JSON.stringify(settingsOut())); delete sv.exSets; mergeSettings(sv)");
+  assert.deepStrictEqual(a.json('S.exSets.map(t=>t.n)'), ['こちら']);
+  a.run("useSettings(sv,null)");
+  assert.deepStrictEqual(a.json('S.exSets.map(t=>t.n)'), ['こちら']);
+  a.run("C.sent=JSON.stringify(settingsOut()); var sv2=JSON.parse(C.sent); sv2.exSets.push({n:'あちら',items:[]}); mergeSettings(sv2)");
+  assert.deepStrictEqual(a.json('S.exSets.map(t=>t.n)'), ['こちら', 'あちら']);
+  a.run("var sv3=JSON.parse(JSON.stringify(settingsOut())); sv3.exSets=[]; mergeSettings(sv3)");
+  assert.deepStrictEqual(a.json('S.exSets'), [], '知っている版で消した分は消す');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
