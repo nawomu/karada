@@ -1232,7 +1232,7 @@ addEventListener('pointerdown',()=>{held=true},true);['pointerup','pointercancel
 function softRender(){const a=document.activeElement;if(held||document.body.classList.contains('open')||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))pend=true;
   else{pend=false;keepRender()}}
 // 開いている欄とスクロール位置を残して、作り直す
-function keepRender(){const y=scrollY,q='#view details:not([data-og])',op=[...document.querySelectorAll(q)].map(d=>d.open);render();document.querySelectorAll(q).forEach((d,i)=>{if(op[i]!=null)d.open=op[i]});scrollTo(0,y)}
+function keepRender(){const y=scrollY,had=viewKey(),q='#view details:not([data-og])',op=[...document.querySelectorAll(q)].map(d=>d.open);render();document.querySelectorAll(q).forEach((d,i)=>{if(op[i]!=null)d.open=op[i]});if(had)focusKey('#view '+had);scrollTo(0,y)} // 閉じて描いた欄の中は、開き直してからフォーカスを戻す
 ['focusout','pointerup','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(pend)softRender()},80)));
 /* 消した記録は、数秒のあいだ「元に戻す」で戻せる */
 let undoIt=null,undoT=0;
@@ -1247,7 +1247,7 @@ const openG=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
 function render(){
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
-  const view=$('#view'),had=view.contains&&view.contains(document.activeElement)?keyOf(document.activeElement):''; // 作り直しても、キーボードや読み上げの位置を保つ
+  const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
   $('#view').innerHTML=tab==='today'?vToday():tab==='history'?vHistory():vSettings();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
@@ -1916,6 +1916,7 @@ function addCopies(its,m){its.forEach(e=>{popId=uid();mutDay().foods.push({id:po
    後ろの画面は作り直されることがあるので、ボタンは data-* でさがし直す */
 let lastBtn=null,opener='';
 const keyOf=el=>{const d=el&&el.dataset;return d&&d.act?['act','m','i','id','k','n','v','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${String(d[k]).replace(/["\\]/g,'\\$&')}"]`).join(''):''};
+const viewKey=()=>{const v=$('#view'),a=document.activeElement;return v.contains&&v.contains(a)?keyOf(a):''};
 const focusKey=q=>{const el=$(q);if(el&&el.focus)el.focus({preventScroll:true})};
 const modal=on=>{const sh=$('#sheet');sh.inert=!on;['main','nav'].forEach(q=>{const el=$(q);if(el)el.inert=on})};
 const intoSheet=()=>{const sh=$('#sheet');if(sh.focus&&!(sh.contains&&sh.contains(document.activeElement)))sh.focus({preventScroll:true})};
@@ -2185,7 +2186,7 @@ document.addEventListener('click',ev=>{
   else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
   else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
-    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY;render();const dt=$('#view details');if(dt)dt.open=true;scrollTo(0,y)}
+    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
   else if(a==='export')download('karada-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
@@ -2216,7 +2217,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)closeSheet();else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
 render();
 if(C)cloudPull();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
