@@ -1524,11 +1524,13 @@ function sum3(){
     if(u!=null&&avg[i]>u*1.05)over.push([i,u?(avg[i]-u)/u:Infinity,avg[i]-u]);
     if(S.pins.includes(i)&&!NOSUG.includes(i)&&l>0&&avg[i]<l*0.9)short.push([i,(l-avg[i])/l,l-avg[i]])});
   const top=a=>a.sort((x,y)=>y[1]-x[1])[0],o=top(over),s=o?null:top(short),amt=([i,,d])=>`${fmt(d,i)}${N[i][2]}`;
-  const care=!ks.length?'平均に入れられる日がまだありません':o?(o[0]?`${N[o[0]][1]}が、1日平均で目安より ${amt(o)} 多めです`:`カロリーの差し引きが、平均で ${amt(o)} 多めです`):s?`${N[s[0]][1]}が、1日平均で目安より ${amt(s)} 少なめです`:'大きな偏りはありません';
+  const low=!o&&ks.length&&net<lo; // 食べる量が下限に届かないのに「偏りはありません」「もっと動く」と出さない
+  const care=!ks.length?'平均に入れられる日がまだありません':o?(o[0]?`${N[o[0]][1]}が、1日平均で目安より ${amt(o)} 多めです`:`カロリーの差し引きが、平均で ${amt(o)} 多めです`):s?`${N[s[0]][1]}が、1日平均で目安より ${amt(s)} 少なめです`:low?`カロリーの差し引きが、平均で ${lo-net}kcal 少なめです`:'大きな偏りはありません';
   const food=s?suggFor(s[0],T,allFoods()).slice(0,2):[];
   const next=o?(o[0]?`${N[o[0]][1]}を少し控えめにしてみましょう`:'食べる量を少し控えめにしてみましょう'):
     food.length?`${N[s[0]][1]}は、${food.map(f=>`${f.n} ${f.g}g`).join('や')}で足せます`:
-    goal>0&&left>0?`あと${left}kcal 動くと追いつきます`:ks.length?'今の調子で続けてみましょう':'食事を記録すると、提案が出ます';
+    low?'食事を少し足してみましょう':
+    goal>0&&left>0?`あと${left}kcal 動くと追いつきます`:ks.length?'今の調子で続けてみましょう':'食事の記録が増えると、提案が出ます';
   return [['よかった点',good],['気をつける点',care],['次の2〜3日',next]];
 }
 function vHistory(){
