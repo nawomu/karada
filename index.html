@@ -124,6 +124,9 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .hrow .bar{height:8px}
 
 /* 月のカレンダー */
+.restrow{display:flex;justify-content:center;padding:0 0 10px}
+.restrow .chip{min-height:40px}
+.msg.rest{background:var(--field);color:var(--sub)}
 .calh{display:flex;align-items:center;justify-content:space-between}
 .calh h2{font-size:15px;margin:0}
 .round:disabled{opacity:.3;cursor:default;transform:none}
@@ -131,11 +134,13 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .cal>span{font-size:11px;color:var(--sub)}
 .cal .d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:2px solid transparent;border-radius:10px;font-size:13px;line-height:1.1}
 .cal .d.ok{background:var(--ok-soft)} .cal .d.over{background:var(--warn-soft)} .cal .d.under{background:var(--line)}
+.cal .d.rest{border:2px dashed var(--line)}
 .cal .d.today{border-color:var(--ink)}
 .cal .d:disabled{opacity:.35;cursor:default;transform:none}
 .cal i,.calk i{display:inline-block;width:7px;height:7px;border-radius:50%}
 .ok>i,i.ok{background:var(--ok)} .over>i,i.over{background:var(--warn)} .under>i,i.under{background:var(--sub)}
 .miss>i,i.miss{border:1.5px solid var(--sub)}
+.cal .rest>i,.calk i.rest{background:var(--sub);border-radius:1px;transform:rotate(45deg)}
 .cal u,.calk u{width:10px;height:3px;border-radius:2px;background:var(--move)}
 .cal u{position:absolute;top:3px;right:4px}
 .calk{display:flex;flex-wrap:wrap;gap:2px 12px}
@@ -1028,6 +1033,9 @@ const TODAY=()=>iso(new Date());
 let cur=TODAY(),tab='today',popId=null;
 const getDay=k=>S.days[k]||{foods:[],ex:[]};
 const mutDay=()=>S.days[cur]||(S.days[cur]={foods:[],ex:[]});
+/* おやすみの日:サーバーの記録の種類を増やさないように、rest の印が付いた note(id は rest-日付)として持つ */
+const isRest=k=>(getDay(k).notes||[]).some(n=>n.rest);
+function toggleRest(){const on=isRest(cur),D=mutDay();if(on)D.notes=D.notes.filter(n=>!n.rest);else(D.notes||(D.notes=[])).push({id:'rest-'+cur,text:'おやすみの日',rest:true});save();render()}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
 const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal);
 const targets=()=>{const T=baseT(),m=S.my||{};Object.keys(m).forEach(i=>{if(T[i]&&Array.isArray(m[i]))T[i]=m[i].slice(0,2)});return T};
@@ -1058,7 +1066,7 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   Object.keys(o.days).forEach(k=>{const D=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
     d.days[k]={foods:(Array.isArray(D.foods)?D.foods:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),g:nn(e.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(e.m)||0))),v:vv(e.v)})),
       ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0)}))};
-    if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),text:str(e.text,400)}))});
+    if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),text:str(e.text,400),...(e.rest===true?{rest:true}:{})}))});
   if(o.weights&&typeof o.weights==='object'){d.weights={};Object.keys(o.weights).forEach(k=>{const w=nn(o.weights[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&w>0)d.weights[k]=w})}
   return d}
 function totals(day){
@@ -1074,7 +1082,7 @@ function label(k){const [y,m,d]=k.split('-').map(Number);const w='日月火水�
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
    記録のない日を「何も食べなかった日」として扱わないため。 */
 const SPANS=[[1,'今日だけ'],[2,'昨日と今日'],[3,'3日間'],[7,'1週間']];
-function win(){const n=S.span||1,ks=[cur];for(let i=1;i<n;i++){const k=shift(cur,-i);if(getDay(k).foods.length)ks.push(k)}return ks}
+function win(){const n=S.span||1,ks=[cur];for(let i=1;i<n;i++){const k=shift(cur,-i);if(getDay(k).foods.length&&!isRest(k))ks.push(k)}return ks}
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
 const needOf=(i,T,sum,k,t)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*1.5-t[i],u==null?Infinity:u-t[i]))};
 /* 栄養素 i を補える食品(3つまで) */
@@ -1124,27 +1132,28 @@ function viewStats(){
   ks.forEach(d=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true})});
   // 繰り越しは、見ている日数とは別に、食事の記録がある日を古い順にたどって計算する(見る範囲を変えても目安がぶれないように)。
   // 30日より長く記録が空いたら、そこでいったん0に戻す。今日がまだ途中(下限に届いていない)なら、数えない
-  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length).sort().map(d=>{const x=totals(S.days[d]);return [d,r0(x.t[0])-x.ex,x.t[0]]}).filter(r=>r[2]>=lo0/2):[]; // 下限の半分に届かない日は「付け忘れ」とみて数えない
+  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,r0(x.t[0])-x.ex,x.t[0]]}).filter(r=>r[2]>=lo0/2):[]; // 下限の半分に届かない日は「付け忘れ」とみて数えない
   const avg=sum.map(v=>v/k),mid0=(lo0+hi0)/2,cap=mid0*0.15,rnd=c=>Math.round(Math.max(-cap,Math.min(cap,c))/10)*10;
   // 古い日から順に:その日の目安(それまでの過不足で動かした後)からのはみ出しを足し、目安を動かして返した分を引く
   let prev='';nets.forEach(([d,n])=>{if(prev&&shift(prev,30)<d)carry=0;prev=d;const a=rnd(carry),lo=lo0-a,hi=hi0-a;if(d>=TODAY()&&n<lo)return;
     carry=Math.max(-cap*7,Math.min(cap*7,carry+(n>hi?n-hi:n<lo?n-lo:0)-a))});if(prev&&shift(prev,30)<cur)carry=0;carry=r0(carry);
-  const adj=rnd(carry),lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
-  return {t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi};
+  const rest=isRest(cur),adj=rest?0:rnd(carry),lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
+  return {t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest};
 }
 function vToday(){const dw=cur===TODAY()?'今日':'この日';
-  const day=getDay(cur),{t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi}=viewStats();
+  const day=getDay(cur),{t,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,carry,adj,lo,hi,rest}=viewStats();
   const eat=r0(t[0]),net=eat-ex,mid=(lo+hi)/2,C=2*Math.PI*52;
   const ratio=Math.max(0,Math.min(1,net/mid));
   const state=net>hi?'over':net>=lo?'ok':'under';
-  const col=state==='over'?'var(--warn)':state==='ok'?'var(--ok)':'var(--food)';
-  const msg=state==='over'?`目標の上限を <b class="num">${net-hi}</b> kcal 超えています`:
+  const col=rest?'var(--sub)':state==='over'?'var(--warn)':state==='ok'?'var(--ok)':'var(--food)';
+  const msg=rest?'おやすみの日です。目安の計算には入れません':state==='over'?`目標の上限を <b class="num">${net-hi}</b> kcal 超えています`:
     state==='ok'?`目標の範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
     `目標まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
   const scale=Math.max((hi+ex)*1.15,eat);
   let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
+  <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest">${rest?'おやすみを解除':'おやすみの日にする'}</button></div>
   <div class="card"><div class="hero">
     <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
       <circle class="val" cx="64" cy="64" r="52" style="stroke:${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-ratio)}"/></svg>
@@ -1158,19 +1167,19 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
       <div class="row"><span>食事</span><div class="bar"><span class="band" style="left:${(lo+ex)/scale*100}%;width:${(hi-lo)/scale*100}%"></span><i style="background:var(--food);width:0" data-w="${Math.min(100,eat/scale*100)}"></i></div></div>
       <div class="row"><span>運動</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,ex/scale*100)}"></i></div></div>
     </div>
-    <div class="msg ${state}">${msg}</div>
+    <div class="msg ${rest?'rest':state}">${msg}</div>
     ${adj?`<p class="note">前の日までに <b class="num">${Math.abs(carry)}</b>kcal ${carry>0?'多め':'少なめ'}だったので、${dw}の目安を <b class="num">${Math.abs(adj)}</b>kcal ${carry>0?'下げました':'上げました'}${Math.abs(carry)-Math.abs(adj)>=10?'。残りは数日かけてならします':''}。</p>`:''}</div>
   <div class="chips" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}">${cur===TODAY()?l:n===1?'この日だけ':n===2?'前の日とこの日':l}</button>`).join('')}</div>`;
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
   const nd=S.span||1,G=S.exGoal||0,dl=[];let exSum=0;
-  for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[0]),x.ex,dd.foods.length,dd.ex.length])}
+  for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[0]),x.ex,dd.foods.length,dd.ex.length,isRest(dk)])}
   if(nd>1){const mxd=Math.max(...dl.map(r=>Math.max(r[2],(hi0+r[3])*1.1)));
     h+=`<div class="card"><div class="sec-h"><h2>この${nd}日間</h2><span class="sum">食べた・運動・差し引き</span></div>`+
-    dl.map(([dk,i,e,x,fc,xc])=>{const n=e-x,c=!fc?'var(--sub)':n>hi0?'var(--warn)':n>=lo0?'var(--ok)':'var(--food)';
+    dl.map(([dk,i,e,x,fc,xc,r])=>{const n=e-x,c=!fc||r?'var(--sub)':n>hi0?'var(--warn)':n>=lo0?'var(--ok)':'var(--food)';
       return `<button class="hrow" data-act="goto" data-k="${dk}"><span>${i===0?(cur===TODAY()?'今日':'この日'):i===1&&cur===TODAY()?'昨日':label(dk).replace(/月/,'/').replace(/日.*/,'')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo0+x)/mxd*100}%;width:${(hi0-lo0)/mxd*100}%"></span><i style="background:var(--food);width:${e/mxd*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mxd*100}%"></i></span></span>
-      <span style="text-align:right"><b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${fc?e:'食事なし'} − <b style="color:var(--move)">${x}</b></small></span></button>`}).join('')+'</div>'}
+      <span style="text-align:right"><b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${fc?e:'食事なし'} − <b style="color:var(--move)">${x}</b></small></span></button>`}).join('')+'</div>'}
   // おすすめ
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss,t):null;
   h+=`<div class="card"><div class="sec-h"><h2>${dw}とるとよいもの</h2><span class="sum">${multi&&k>1?k+'日分から計算':dw+'の分から計算'}</span></div>`+
@@ -1179,8 +1188,9 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
       <div class="chips">${suggChips(x.c,x.i)}</div></div>`).join('')||
       '<div class="empty">大きく足りない栄養素はありません。</div>')+
     (A.over.length?`<div class="adv"><b style="color:var(--warn)">ひかえめに</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}</span></div>`:''))+'</div>';
-  if((day.notes||[]).length)h+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
-    day.notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="削除">×</button></div>`).join('')+'</div>';
+  const notes=(day.notes||[]).filter(n=>!n.rest);
+  if(notes.length)h+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
+    notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="削除">×</button></div>`).join('')+'</div>';
   // AI
   h+=`<div class="card"><div class="sec-h"><h2>AIと使う</h2></div>
     <p class="note" style="margin:0 0 10px">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。</p>
@@ -1188,7 +1198,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   // 運動
   h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
     <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
-    (G?(()=>{const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0],gd=dl.filter(r=>r[1]===0||(first&&r[0]>=first)).length,goal=G*gd,need=Math.max(0,goal-exSum),room=Math.max(0,G*2-ex),now=Math.min(need,room);
+    (G&&!rest?(()=>{const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0],gd=dl.filter(r=>!r[6]&&(r[1]===0||(first&&r[0]>=first))).length,goal=G*gd,need=Math.max(0,goal-exSum),room=Math.max(0,G*2-ex),now=Math.min(need,room);
       return `<div class="duo" style="margin:0 0 6px"><div class="row"><span>${gd>1?gd+'日間':dw}</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,exSum/goal*100)}"></i></div></div></div>
       <p class="note" style="margin:0 0 6px">${gd>1?`この${gd}日間で `:''}<b class="num">${exSum}</b> / ${goal} kcal。`+
         (need<=0?'目安に届いています。':need<=room?`${dw}あと <b class="num">${now}</b> kcal 動くと追いつきます。`:
@@ -1209,9 +1219,9 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   let anyMiss=false;
   GROUPS.forEach(([gn,ids],gi)=>{h+=`<h3 class="grp${gi?'':' g0'}">${gn}</h3>`;ids.forEach(i=>{const n=N[i];
     const [l,u]=i===0?[T[0][0]==null?null:lo,T[0][1]==null?null:hi]:T[i],v=i===0?net:avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
-    const st=i===0?(net>hi?'over':net>=lo?'ok':''):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':''; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
+    const st=i===0?(rest?'':net>hi?'over':net>=lo?'ok':''):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':''; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const txt=i===0?(net>hi?`${net-hi}kcal超過`:net<lo?`${dw}あと${lo-net}kcal`:'OK'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
+    const txt=i===0?(rest?'':net>hi?`${net-hi}kcal超過`:net<lo?`${dw}あと${lo-net}kcal`:'OK'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
     if(miss[i])anyMiss=true;
     h+=`<button class="nut ${st}${KEYN.includes(i)?' key':''}" data-act="nut" data-i="${i}"><span class="lb">${n[1]}${i===0?`<small style="color:var(--sub)">(${dw}の差し引き)</small>`:''}</span>
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
@@ -1278,13 +1288,14 @@ let calM=null;
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v<TODAY().slice(0,7)?v:null};
 function calCard(){
   const t=TODAY(),ym=calM||t.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[0];
-  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'超え',under:'少なめ',miss:'付け忘れ'};
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'超え',under:'少なめ',miss:'付け忘れ',rest:'おやすみ'};
   let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
   for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
     if(k>t){cells+=`<button class="d num" disabled>${i}<i></i></button>`;continue}
     const d=getDay(k),x=totals(d),net=r0(x.t[0])-x.ex;let st='';
     // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
-    if(d.foods.length){fd++;st=k===t&&net<lo?'under':x.t[0]<lo/2?'miss':net>hi?'over':net<lo?'under':'ok';if(st!=='miss'&&(k<t||net>=lo)){n++;sum+=net}}
+    if(d.foods.length)fd++;
+    if(isRest(k))st='rest';else if(d.foods.length){st=k===t&&net<lo?'under':x.t[0]<lo/2?'miss':net>hi?'over':net<lo?'under':'ok';if(st!=='miss'&&(k<t||net>=lo)){n++;sum+=net}}
     ex+=x.ex;if((S.weights||{})[k]>0)ws.push(S.weights[k]);
     cells+=`<button class="d num ${st}${k===t?' today':''}" data-act="goto" data-k="${k}" aria-label="${label(k)}${st?' '+names[st]:' 食事の記録なし'}${d.ex.length?' 運動あり':''}">${i}<i></i>${d.ex.length?'<u></u>':''}</button>`}
   const avg=n?r0(sum/n):null,df=ws.length>1?r1(ws[ws.length-1]-ws[0]):null;
@@ -1295,22 +1306,22 @@ function calCard(){
     <p class="calsum"><span>記録した日<b class="num">${fd}日</b></span><span>平均の差し引き<b class="num">${avg==null?'—':avg+' kcal'}</b></span><span>運動の合計<b class="num">${ex} kcal</b></span>${df==null?'':`<span>体重の変化<b class="num">${df>0?'+':''}${df} kg</b></span>`}</p></div>`}
 function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
-  for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length]);mx=Math.max(mx,x.t[0],(hi+x.ex)*1.1)}
+  for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length,isRest(k)]);mx=Math.max(mx,x.t[0],(hi+x.ex)*1.1)}
   const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0];
-  const G=S.exGoal||0,wk=o=>{let n=0,net=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;if(o+i===0||(first&&dk>=first))gd++;if(d.foods.length&&x.t[0]>=lo/2&&(o+i>0||r0(x.t[0])-x.ex>=lo)){n++;net+=r0(x.t[0])-x.ex}}
+  const G=S.exGoal||0,wk=o=>{let n=0,net=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;const r=isRest(dk);if(!r&&(o+i===0||(first&&dk>=first)))gd++;if(!r&&d.foods.length&&x.t[0]>=lo/2&&(o+i>0||r0(x.t[0])-x.ex>=lo)){n++;net+=r0(x.t[0])-x.ex}}
     const a=n?Math.round(net/n):null;return {n,a,xs,gd,fd,v:a==null?(fd?'平均に入れられる日がまだありません':'記録なし'):a>hi?`平均で ${a-hi} kcal 多め`:a<lo?`平均で ${lo-a} kcal 少なめ`:'範囲内に調整できました'}};
   const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
-    <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。</p>${wkChart(wk,lo,hi,G)}</div>
+    <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。おやすみの日も入れません。</p>${wkChart(wk,lo,hi,G)}</div>
   ${calCard()}
   ${weightCard()}
   <div class="card" style="padding-top:6px">`+
-    rows.map(([k,e,x,c,xc])=>{const net=e-x,col=!c?'var(--sub)':net>hi?'var(--warn)':net>=lo?'var(--ok)':'var(--food)';
+    rows.map(([k,e,x,c,xc,r])=>{const net=e-x,col=!c||r?'var(--sub)':net>hi?'var(--warn)':net>=lo?'var(--ok)':'var(--food)';
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+x)/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
-      <span style="text-align:right"><b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small></span></button>`}).join('')+
+      <span style="text-align:right"><b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small></span></button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>食べた　<i class="dot" style="background:var(--move)"></i>運動で消費　右の数字は差し引きkcal</p>`;
 }
 function vSettings(){
@@ -1332,7 +1343,8 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>からだ</h2></div>
     <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.weight}"></div>
     <div class="field"><label for="gw">目標体重(kg)<br><small style="color:var(--sub)">履歴の体重グラフに線が出ます。空欄で消せます</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="未設定"></div>
-    <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます(見る範囲が「今日だけ」のときは回しません)。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div></div>
+    <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます(見る範囲が「今日だけ」のときは回しません)。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
+    <p class="note">旅行や体調不良などの日は、今日の画面で「おやすみの日にする」を押すと、繰り越し・平均・運動の目安の計算から外せます。</p></div>
   <div class="card"><div class="sec-h"><h2>AIとつなぐ</h2><span class="sum">${C?(cstat==='off'?'通信できていません':'クラウド保存中'):''}</span></div>`+
     (!C?`<p class="note" style="margin:0 0 10px">記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。</p>
       <button class="btn" data-act="cstart">クラウド保存を始める</button> <button class="btn ghost" data-act="cjoin">引き継ぎコードを入れる</button>`:
@@ -1370,7 +1382,7 @@ function localEntries(){const m={};
   Object.keys(S.days).forEach(k=>{const d=S.days[k];
     (d.foods||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'food',data:x}});
     (d.ex||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'ex',data:x}});
-    (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text}}})});
+    (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text,...(e.rest?{rest:true}:{})}}})});
   Object.keys(S.weights||{}).forEach(k=>{m['w-'+k]={day:k,kind:'weight',data:{kg:S.weights[k]}}});return m}
 /* サーバーから来た記録は、決まった型にそろえてから入れる(壊れた値や、画面に入りこむ文字を持ちこまない) */
 const KINDS=['food','ex','note','weight'];
@@ -1380,7 +1392,7 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
   const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
   if(e.kind==='food')D.foods.push({id,n:str(x.n,40),g:nn(x.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(x.m)||0))),v:(Array.isArray(x.v)?x.v:[]).slice(0,N.length).map(nn)});
   else if(e.kind==='ex')D.ex.push({id,n:str(x.n,40),mets:nn(x.mets),min:nn(x.min),kcal:Math.round(nn(x.kcal)||0)});
-  else (D.notes||(D.notes=[])).push({id,text:str(x.text,400)})}
+  else (D.notes||(D.notes=[])).push({id,text:str(x.text,400),...(x.rest===true?{rest:true}:{})})}
 function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
   Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
 const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
@@ -1451,8 +1463,8 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
 function aiText(){const T=targets(),L=['食事と運動の記録アプリ「karada」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k);
-    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし`);continue}
-    const {t,ex}=totals(d);L.push(`${k} 食事 ${r0(t[0])}kcal(たんぱく質${r0(t[1])}g 脂質${r0(t[2])}g 炭水化物${r0(t[3])}g 食物繊維${r1(t[14])}g 塩分${r1(t[16])}g) / 運動 ${ex}kcal`);
+    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}`);continue}
+    const {t,ex}=totals(d);L.push(`${k}${isRest(k)?'(おやすみの日)':''} 食事 ${r0(t[0])}kcal(たんぱく質${r0(t[1])}g 脂質${r0(t[2])}g 炭水化物${r0(t[3])}g 食物繊維${r1(t[14])}g 塩分${r1(t[16])}g) / 運動 ${ex}kcal`);
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>`${e.n} ${e.g}g`).join('、'))});
     if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'))}
   L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
@@ -1658,6 +1670,7 @@ document.addEventListener('click',ev=>{
   else if(a==='day'){cur=shift(cur,+d.n);render()}
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
   else if(a==='food')foodSheet(+d.m);
+  else if(a==='rest')toggleRest();
   else if(a==='span'){S.span=+d.n;save();render()}
   else if(a==='calm'){calShift(+d.n);render()}
   else if(a==='sugg'){const hr=new Date().getHours();foodSheet(hr<10?0:hr<15?1:hr<21?2:3);foodDetail(+d.i)}
