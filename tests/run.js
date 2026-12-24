@@ -536,8 +536,25 @@ test('さがす: すし・もつ は、文字の偶然の一致を外す', () =>
   const a = load();
   const sushi = search(a, 'すし');
   assert(sushi[0].startsWith('にぎり寿司') && sushi.every(n => n.includes('寿司')), sushi.join('/'));
-  assert.deepStrictEqual(search(a, 'もつ'), ['牛ホルモン(小腸)']);
+  assert.deepStrictEqual(search(a, 'もつ'), ['牛ホルモン(小腸)', 'もつ鍋']);
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
+});
+test('料理(tools/dishes.js の行): 打った言葉で出てくる', () => {
+  const a = load();
+  for (const [q, n] of [['カツカレー', 'カツカレー'], ['タンタンメン', '担々麺(タンタンメン)'], ['ぶた丼', '豚丼'], ['ソース焼きそば', '焼きそば'], ['水', '水']]) assert(search(a, q).includes(n), q);
+});
+test('料理(tools/dishes.js の行): どれも値が37個あり、1人前の重さを持つ', () => {
+  const a = load();
+  const names = [...fs.readFileSync(path.join(__dirname, '..', 'tools', 'dishes.js'), 'utf8').matchAll(/^\['([^']+)',[DSQ],/gm)].map(m => m[1]);
+  assert(names.length >= 120, String(names.length));
+  for (const n of names) assert(a.run(`(f=>!!f&&f.length===39&&UNIT[f[0]][1]>0)(FOODS.find(f=>f[0]===${JSON.stringify(n)}))`), n);
+});
+test('料理(tools/dishes.js の行): 1人前のカロリーが、ふつうの範囲', () => {
+  const a = load();
+  for (const [n, lo, hi] of [['カツカレー', 900, 1150], ['天津飯', 600, 780], ['担々麺(タンタンメン)', 650, 900], ['豚丼', 600, 900], ['すまし汁(お吸い物)', 5, 60], ['水', 0, 0]]) {
+    const k = a.run(`Math.round(FOODS.find(f=>f[0]===${JSON.stringify(n)})[2]*UNIT[${JSON.stringify(n)}][1]/100)`);
+    assert(k >= lo && k <= hi, `${n}: ${k}kcal`);
+  }
 });
 test('さがす: 空白は両方を含む食品、無ければ登録をすすめる', () => {
   const a = load();
@@ -785,7 +802,7 @@ test('ヘルスケア: 届いた歩数と消費は別に持ち、運動には数
   assert.strictEqual(a.run('totals(getDay(TODAY())).ex'), 412);
   assert.ok(a.view().includes('運動に入れてあります'));
   a.run("putLocal('hk-'+TODAY(),{day:TODAY(),kind:'ex',data:{hk:true,steps:9000,kcal:500}})");
-  assert.ok(a.view().includes('入れ直す'));
+  assert.ok(a.view().includes('届いた数字にする'));
   a.click('hkadd');
   assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 1);
   assert.strictEqual(a.run('totals(getDay(TODAY())).ex'), 500);
