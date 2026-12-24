@@ -163,6 +163,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .hrow{display:grid;grid-template-columns:70px 1fr 74px;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);width:100%;min-height:40px;text-align:left}
 .hrow .bars{display:grid;gap:4px}
 .hrow .bar{height:8px}
+.hrow .hkx{grid-column:2/-1;margin-top:-5px;font-size:11px;color:var(--sub)}
 
 .last7{padding:0 0 6px}
 .last7 .sq{display:flex;justify-content:center}
@@ -1292,7 +1293,7 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 /* ===== 状態 ===== */
 const KEY='karada.v1';
 const EXRATES=[100,50,0];
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{}});
+const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
@@ -1390,6 +1391,8 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
       ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0),...aiOf(e)}))};
     if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),text:str(e.text,400),...(e.rest===true?{rest:true}:{}),...planX(e)}))});
   if(o.hk&&typeof o.hk==='object'&&!Array.isArray(o.hk))Object.keys(o.hk).forEach(k=>{const h=hkOf(o.hk[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&h)d.hk[k]=h}); // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
+  d.hkAuto=o.hkAuto===true; // 届いたカロリーを運動に自動で入れる(端末ごと。settingsOut には入れない)
+  if(o.hkDone&&typeof o.hkDone==='object'&&!Array.isArray(o.hkDone))Object.keys(o.hkDone).forEach(k=>{const v=Math.round(+o.hkDone[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v>0&&v<1e6)d.hkDone[k]=v});
   if(o.weights&&typeof o.weights==='object'){d.weights={};Object.keys(o.weights).forEach(k=>{const w=nn(o.weights[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&w>0)d.weights[k]=w})}
   return d}
 function totals(day){
@@ -1797,6 +1800,26 @@ function hkLine(k,day){const h=(S.hk||{})[k];if(!h)return '';
   return `<div class="hkrow"><span><b>ヘルスケア</b> ${h.steps?`<span class="num">${h.steps.toLocaleString('ja-JP')}</span>歩`:''}${h.steps&&h.kcal&&!S.hideK?'・':''}${h.kcal&&!S.hideK?`動いて使った <span class="num">${h.kcal}</span>kcal`:''}`+
     `<small>${!h.kcal?'歩数だけ届いています':same?'運動に入れてあります'+ov:got?(S.hideK?'運動の記録と、届いた数字がちがいます':`運動の記録は ${got.kcal}kcal、届いた数字は ${h.kcal}kcal です`)+ov:other?'最後に送った時点までの動きです。下の運動と重なる分があります':'最後に送った時点までの動きです。運動には、まだ数えていません'}</small></span>`+
     (h.kcal&&!same?`<button class="chip" data-act="hkadd">${got?'届いた数字にする':'運動に入れる'}</button>`:'')+'</div>'}
+/* 「毎日そのまま運動に入れる」がオンの日の扱い。ほかの運動がある日はさわらない。
+   hkDone[日] は最後に合わせた数字:消した記録は作り直さず、手で直した数字は、新しい数字が届くまで残す。
+   id は日付から決める(どの端末で作っても同じ1件になり、増えない) */
+const hkId=k=>'hkauto-'+k;
+const hkRec=(k,kcal)=>({id:hkId(k),n:HKN,mets:null,min:null,kcal});
+function hkSync(){if(!S.hkAuto)return false;let ch=false;const done=S.hkDone||(S.hkDone={});
+  Object.keys(S.hk||{}).forEach(k=>{const h=S.hk[k],D=S.days[k],ex=D?D.ex:[],got=ex.find(e=>e.n===HKN);
+    if(got&&done[k]===undefined){done[k]=got.kcal;ch=true}
+    if(!h.kcal||ex.some(e=>e.n!==HKN))return;
+    if(!got){if(done[k]!==undefined)return;(D||(S.days[k]={foods:[],ex:[]})).ex.push(hkRec(k,h.kcal))}
+    else if(done[k]===h.kcal)return;
+    else got.kcal=h.kcal;
+    done[k]=h.kcal;ch=true});
+  return ch}
+/* 履歴の1行に添える、その日の歩数と消費 */
+const stepsTxt=n=>n.toLocaleString('ja-JP')+'歩';
+const hkBrief=k=>{const h=(S.hk||{})[k];return h?[h.steps?stepsTxt(h.steps):'',h.kcal&&!S.hideK?`動いて使った ${h.kcal}kcal`:''].filter(Boolean).join('・'):''};
+/* 今日までの7日間の歩数(届いた日が3日以上あるときだけ。届いた日の1日平均) */
+function weekSteps(){const a=[];for(let i=0;i<7;i++){const h=(S.hk||{})[shift(TODAY(),-i)];if(h&&h.steps)a.push(h.steps)}
+  return a.length<3?'':`<div class="item"><span class="nm">今日までの7日間の歩数<small>届いた${a.length}日の、1日の平均</small></span><b class="num" style="white-space:nowrap">${stepsTxt(r0(a.reduce((x,y)=>x+y,0)/a.length))}</b></div>`}
 /* 今日の画面の日付の並び。5日前〜明日。それより外の日を見ているときは、その日を真ん中に7日 */
 const relDay=k=>{const t=TODAY();return k===t?'今日':k===shift(t,-1)?'昨日':k===shift(t,-2)?'一昨日':k===shift(t,1)?'明日':k===shift(t,2)?'明後日':''};
 function dayStrip(here){
@@ -1871,18 +1894,18 @@ function vHistory(){
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   ${last7()}
   <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</p>
-  ${!any?'<div class="card"><div class="sec-h"><h2>7日間のふり返り</h2></div><div class="empty">食事や運動を記録すると、7日ごとのまとめがここに出ます。</div></div>':`<div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${sum3(S.hideK).map(([h,t])=>`<div class="sum3"><small>${h}</small>${esc(t)}</div>`).join('')}${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}${exMetsRow()}
+  ${!any?'<div class="card"><div class="sec-h"><h2>7日間のふり返り</h2></div><div class="empty">食事や運動を記録すると、7日ごとのまとめがここに出ます。</div>'+weekSteps()+'</div>':`<div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${sum3(S.hideK).map(([h,t])=>`<div class="sum3"><small>${h}</small>${esc(t)}</div>`).join('')}${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}${exMetsRow()}${weekSteps()}
     <p class="note">曜日で区切らず、いつも今日から数えた7日間です。${S.hideK?'':`目標は ${lo}〜${hi} kcal。`}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。</p>${wkChart(wk,lo,hi,G)}</div>`}
   ${calCard()}
   ${narashiCard()}
   ${weightCard()}
-  ${burnCard()}`+(!any?'':`
+  ${burnCard()}`+(!any&&!rows.some(r=>hkBrief(r[0]))?'':`
   <div class="card" style="padding-top:6px">`+
     rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
-      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">差し引き</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span></button>`}).join('')+
+      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">差し引き</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>食べた　<i class="dot" style="background:var(--move)"></i>運動で消費${S.hideK?'':'　右の数字は差し引きkcal'}</p>`);
 }
 /* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
@@ -1898,18 +1921,23 @@ const XSPANS=[[30,'直近30日'],[90,'直近90日'],[0,'すべて']];
 let xspan=30;
 /* 期間の中で、何か残っている日(古い順)。「すべて」は先の日付も出す */
 function xDays(n){const t=TODAY(),from=n?shift(t,1-n):'';
-  return [...new Set([...Object.keys(S.days),...Object.keys(S.weights||{})])].sort().filter(k=>{if(n&&(k<from||k>t))return false;const d=getDay(k);return d.foods.length||d.ex.length||(d.notes||[]).length||(S.weights||{})[k]>0})}
+  return [...new Set([...Object.keys(S.days),...Object.keys(S.weights||{}),...Object.keys(S.hk||{})])].sort().filter(k=>{if(n&&(k<from||k>t))return false;const d=getDay(k);return d.foods.length||d.ex.length||(d.notes||[]).length||(S.weights||{})[k]>0||!!(S.hk||{})[k]})}
 /* = + - @ タブで始まる文字は、表計算で式として動かないように ' を足す(名前は人やAIが書いた文) */
 const csvCell=x=>{let s=String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 const CSVCOLS=[0,1,2,3,32,14,16]; // カロリー, たんぱく質, 脂質, 炭水化物, 糖質, 食物繊維, 塩分
 function csvText(n){
   const rows=[['日付','種類','食事','名前','量(g)',...CSVCOLS.map(i=>`${N[i][1]}(${N[i][2]})`),'時間(分)','メッツ','印','体重(kg)']],none=CSVCOLS.map(()=>'');
-  xDays(n).forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?'おやすみ':'',planOf(k)?'予定+'+planOf(k):''];
+  const days=xDays(n),hk=days.some(k=>(S.hk||{})[k]);if(hk)rows[0].push('歩数','ヘルスケアの消費(kcal)'); // 前からの列の順は変えず、後ろに足す
+  days.forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?'おやすみ':'',planOf(k)?'予定+'+planOf(k):''];
     const flags=e=>[e&&e.rough?'ざっくり':'',e&&isAI(e)?'AI推定':'',...day].filter(Boolean).join(' ');
     [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,'食事',MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
     d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
-    if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w])});
+    if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
+    const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??''])});
+  if(hk)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
+/* 書き出しと「AIに渡す文」に入れる、ヘルスケアの数字(隠す設定はかけない) */
+const hkFull=k=>{const h=S.hk[k];return [h.steps?'歩数 '+stepsTxt(h.steps):'',h.kcal?`動いて使った ${h.kcal}kcal`:''].filter(Boolean).join('・')};
 /* 名前やメモは1行にして、見出し・リンク・画像などに化けないようにする */
 const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'\\$&').replace(/^[#>+\-]/,'\\$&');
 function mdText(n){
@@ -1924,6 +1952,7 @@ function mdText(n){
     if(d.foods.length)L.push(`- 合計: 差し引き ${netOf(x)}kcal(食事 ${r0(x.t[0])}kcal)・たんぱく質 ${nv(1)}・脂質 ${nv(2)}・炭水化物 ${nv(3)}・運動 ${x.ex}kcal`);
     else if(d.ex.length)L.push(`- 合計: 食事の記録なし・運動 ${x.ex}kcal`);
     if(W[k]>0)L.push(`- 体重: ${W[k]}kg`);
+    if((S.hk||{})[k])L.push(`- ヘルスケア: ${hkFull(k)}`);
     notes.forEach(e=>L.push(`- メモ: ${mdLine(e.text)}`));
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?'(ざっくり)':e.g+'g'} ${r0((e.v[0]||0)*e.g/100)}kcal${isAI(e)?'(AI推定)':''}`))});
     if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`))});
@@ -1931,7 +1960,7 @@ function mdText(n){
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
   // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
-  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0):days.length))return alert('この期間の記録がありません。');
+  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]):days.length))return alert('この期間の記録がありません。');
   const name='karada-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
@@ -2025,12 +2054,14 @@ function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delet
   const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik+'/health':'';
   return `<div class="card"><div class="sec-h"><h2>iPhoneのヘルスケア</h2><span class="sum">${n?`${label(last).replace(/\(.*/,'')}まで届いています`:''}</span></div>
-    <p class="note" style="margin:0 0 10px">iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「運動」に出ます。体重は、その日にまだ入れていないときだけ入ります。</p>`+
+    <p class="note" style="margin:0 0 10px">iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「運動」に出ます。体重は、その日にまだ入れていないときだけ入ります。</p>
+    <div class="chips" style="flex-wrap:wrap;padding-top:0"><button class="chip s${S.hkAuto?' on':''}" style="min-height:44px" data-act="hkauto" aria-pressed="${!!S.hkAuto}">${S.hkAuto?'✓ ':''}届いたカロリーを、毎日そのまま運動に入れる</button></div>
+    <p class="note" style="margin:4px 0 10px">通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。</p>`+
     (!C?'<p class="note" style="margin:0">先に、上の「AIとつなぐ」でクラウド保存を始めてください。</p>':
-     !u?`<p class="note" style="margin:0 0 10px">送り先の住所は、AI用の住所から作ります。${C.ai?'この端末は住所をおぼえていないので、上の「AI用の住所を作り直す」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。':'上の「AI用の住所を作る」を押してください。'}</p>`:
+     !u?`<p class="note" style="margin:0 0 10px">送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。${C.ai?'この端末は住所をおぼえていないので、上の「AI用の住所を作り直す」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。':'上の「AI用の住所を作る」を押してください。'}</p>`:
      `<p style="margin:0 0 4px;font-size:14px">送り先の住所</p><textarea id="hkurl" rows="3" readonly aria-label="ヘルスケアの送り先の住所">${esc(u)}</textarea>
       <p style="margin:8px 0 0"><button class="btn" data-act="hkcopy">住所をコピー</button></p>
-      <p class="note">この住所は合言葉と同じです。人に見せないでください。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。</p>`)+
+      <p class="note">この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。</p>`)+
     `<details data-og="hk"${openG.has('hk')?' open':''}><summary>ショートカットの作り方</summary>
       <ol class="hksteps">
         <li>「ショートカット」アプリで <b>＋</b> を押し、新しいショートカットを作る</li>
@@ -2062,14 +2093,16 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
   migrate();store(KEY,JSON.stringify(S));
   const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
-function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
+/* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
+function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
+function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?{f:S.myFoods||[],s:S.sets||[]}:null;
   if(!merge){S.days={};S.weights={};S.hk={}}
   if(merge)delLocals(new Set(st.entries.map(e=>e.id)));
   st.entries.forEach(e=>putLocal(e.id,e));
   const known={},now=localEntries();st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
   if(merge&&st.entries.length)S.guide=1;
-  C.known=known;C.rev=st.rev;C.ai=!!st.ai;
+  C.known=known;C.rev=st.rev;aiState(st.ai,key);
   const redo=ops=>{const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
     delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})};
   redo(C.queue||[]);const sw={...S.weights};redo(C.rej||[]);
@@ -2077,6 +2110,7 @@ function applyServer(st,merge){ // merge=true は初めてつないだとき:端
   const sv=st.settings||{};
   if(sv.course!==undefined&&(merge||!C.sdirty)){useSettings(sv,null);C.sent=JSON.stringify(settingsOut());if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
   const ws=Object.keys(sw).sort();if(ws.length&&!C.sdirty)S.weight=sw[ws[ws.length-1]];
+  hkSync(); // 記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   store(KEY,JSON.stringify(S));csave()}
 async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
@@ -2103,9 +2137,9 @@ async function cloudPull(first){if(!C||cbusy)return;
   first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
   try{await cloudFlush();if(cstat==='off')return;
     cbusy=true; // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
-    let st;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
-      if(!st.same)applyServer(st,first)}finally{cbusy=false}
-    cstat='ok';if(st.same){cloudFlush();return}
+    let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
+      if(!st.same)applyServer(st,first,key)}finally{cbusy=false}
+    cstat='ok';if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
     cloudPush();if(first)render();else{pend=true;softRender()}}catch(e){cstat='off'}}
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave();cstat='';await cloudPull(true);
@@ -2117,12 +2151,15 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
 function aiText(){const T=targets(),L=['食事と運動の記録アプリ「karada」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
-  for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k);
-    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);continue}
+  let health=false;
+  for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
+    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);hk();continue}
     const {t,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(t[i])+'g':d.foods.some(e=>e.v[i]!=null)?f(t[i])+'g以上(一部の記録に数値なし)':'不明';
     L.push(`${k}${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''} 食事 ${r0(t[0])}kcal(たんぱく質${nv(1,r0)} 脂質${nv(2,r0)} 炭水化物${nv(3,r0)} 食物繊維${nv(14,r1)} 塩分${nv(16,r1)}) / 運動 ${ex}kcal`);
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?`${e.n}(ざっくり ${kcalOf([e])}kcal)`:`${e.n} ${e.g}g`).join('、'))});
-    if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'))}
+    if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'));
+    hk()}
+  if(health)L.push('(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「運動」には、そこに書いてある分だけを数えています)');
   L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
     'また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。',
     '{"date":"'+TODAY()+'","foods":[{"meal":"昼食","name":"牛丼 並盛","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
@@ -2428,7 +2465,8 @@ document.addEventListener('click',ev=>{
   else if(a==='aimake'){if(C.ai&&!confirm('作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?'))return;
     crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>alert('作れませんでした。通信できる所でもう一度お試しください。'))}
   else if(a==='aioff'){if(confirm('AIとの接続を切ります。AIからは読み書きできなくなります。'))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>alert('切れませんでした。'))}
-  else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(e=>e.n===HKN);if(g)g.kcal=h.kcal;else{const id=uid();dy.ex.push({id,n:HKN,mets:null,min:null,kcal:h.kcal});popId=id}save();render()}
+  else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(e=>e.n===HKN);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
+  else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}
   else if(a==='hkcopy'){const t=$('#hkurl');if(t){t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{b.textContent='コピーしました'}).catch(()=>{try{document.execCommand('copy');b.textContent='コピーしました'}catch(e){}})}}
   else if(a==='aicopy')aiCopy(b);
   else if(a==='aiopen')aiSheet();
@@ -2473,11 +2511,12 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
-    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();save();render()}}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
+if(hkSync())save();
 render();
 if(C)cloudPull();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});

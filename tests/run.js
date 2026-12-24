@@ -815,6 +815,101 @@ test('ヘルスケア: 届いた歩数と消費は別に持ち、運動には数
   assert.ok(a.view().includes('iPhoneのヘルスケア'));
 });
 
+/* 今日から k 日前の、ヘルスケアから届いた分を入れる */
+const HK = "var hkIn = (k, steps, kcal) => putLocal('hk-' + day(k), { day: day(k), kind: 'ex', data: { hk: true, steps, kcal } }); S.guide = 1;";
+const srv = (a, entries, more) => a.run(`{ const had = !!C; if (!had) C = { token: 't', known: {}, queue: [] };
+  applyServer(${JSON.stringify({ rev: 2, ai: true, entries, settings: {}, ...more })}); if (!had) C = null; }`);
+const ent = (id, day, data) => ({ id, day, kind: 'ex', data });
+test('ヘルスケア: 履歴に歩数が出て、3日以上あれば7日の平均も出る', () => {
+  const a = load();
+  a.run(HK + "exr(0,100); hkIn(0,8000,300); hkIn(1,6000,null)");
+  a.run("tab='history'");
+  let v = a.view();
+  assert(v.includes('8,000歩・動いて使った 300kcal') && v.includes('6,000歩'));
+  assert(!v.includes('今日までの7日間の歩数'), '2日では平均を出さない');
+  a.run('hkIn(6,7000,null); hkIn(7,99999,null)');
+  v = a.view();
+  assert(v.includes('今日までの7日間の歩数') && v.includes('届いた3日の') && v.includes('7,000歩'));
+  a.run('S.hideK=true');
+  v = a.view();
+  assert(v.includes('8,000歩') && !v.includes('動いて使った'));
+  clean(v, '履歴');
+  const b = load();
+  b.run(HK + "hkIn(0,100,null); hkIn(1,200,null); hkIn(2,300,null); tab='history'");
+  assert(plain(b.view()).includes('200歩') && b.view().includes('今日までの7日間の歩数'), '歩数だけでも出る');
+});
+test('ヘルスケア: CSV は後ろに列を足し、Markdown と AIに渡す文にも入る。無ければ前のまま', () => {
+  const a = load();
+  a.run(HK + 'exr(0,100)');
+  const head = parseCsv(a.run('csvText(30)').slice(1))[0];
+  assert(!head.includes('歩数') && !a.run('mdText(30)').includes('ヘルスケア') && !a.run('aiText()').includes('ヘルスケア'));
+  a.run('hkIn(0,8000,300); hkIn(2,5000,null); S.hideK=true');
+  const rows = parseCsv(a.run('csvText(30)').slice(1));
+  assert.deepStrictEqual(rows[0], [...head, '歩数', 'ヘルスケアの消費(kcal)']);
+  assert(rows.every(r => r.length === rows[0].length), '列の数');
+  assert.deepStrictEqual(rows.filter(r => r[1] === 'ヘルスケア').map(r => [r[0], ...r.slice(-2)]), [['2026-03-13', '5000', ''], ['2026-03-15', '8000', '300']]);
+  const md = a.run('mdText(30)'), t = a.run('aiText()');
+  assert(md.includes('- ヘルスケア: 歩数 8,000歩・動いて使った 300kcal') && md.includes('## 2026-03-13'));
+  assert(t.includes('  ヘルスケア: 歩数 8,000歩・動いて使った 300kcal') && t.includes('  ヘルスケア: 歩数 5,000歩'));
+  assert.strictEqual(t.split('\n').filter(l => /^2026-03-\d\d/.test(l)).length, 7);
+  const b = load();
+  b.run(HK + 'hkIn(1,4000,null)');
+  b.click('xcsv');
+  assert.deepStrictEqual([b.alerts.length, b.files.length], [0, 1], '歩数だけでも書き出せる');
+});
+test('ヘルスケア: 自動で運動に入れる(オンのときだけ・増えない・ほかの運動がある日はそのまま)', () => {
+  const a = load();
+  a.run(HK + 'hkIn(0,8000,300); hkIn(1,7000,250); exr(1,100); hkIn(2,500,null)');
+  assert.strictEqual(a.run('hkSync()'), false, '初めはオフ');
+  assert.strictEqual(a.run('settingsOut().hkAuto'), undefined);
+  a.click('hkauto');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>[e.id,e.kcal])'), [['hkauto-2026-03-15', 300]]);
+  assert.strictEqual(a.run('getDay(day(1)).ex.length'), 1);
+  assert.strictEqual(a.run('getDay(day(2)).ex.length'), 0);
+  a.run('cur=day(1)');
+  assert(a.view().includes('data-act="hkadd"'), 'ほかの運動がある日はボタンのまま');
+  a.run('cur=TODAY()');
+  const today = a.run('TODAY()'), hk = kcal => ent('hk-' + today, today, { hk: true, steps: 9000, kcal });
+  srv(a, [hk(420), ent('hkauto-' + today, today, { n: 'ヘルスケアの消費', kcal: 300 })]);
+  assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>[e.id,e.kcal])'), [['hkauto-' + today, 420]]);
+  srv(a, [hk(430), ent('x1', today, { n: '散歩', kcal: 80 })]);
+  assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>e.id)'), ['x1'], 'ほかの端末で消した分は作り直さない');
+  const b = load();
+  b.run(HK + 'S.hkAuto=true');
+  srv(b, [hk(200), ent('x1', today, { n: '散歩', kcal: 80 })]);
+  assert.strictEqual(b.run('getDay(TODAY()).ex.length'), 1, '届いた順がどうでも、ほかの運動がある日には入れない');
+  srv(b, [hk(200)]);
+  srv(b, [hk(200), ent('hkauto-' + today, today, { n: 'ヘルスケアの消費', kcal: 200 })]); // 送ったあとは、サーバーにもある
+  assert.strictEqual(b.run('getDay(TODAY()).ex.length'), 1);
+  b.click('delex', { id: 'hkauto-' + today });
+  b.run('hkSync()');
+  assert.strictEqual(b.run('getDay(TODAY()).ex.length'), 0, '消した記録は戻らない');
+  b.click('hkadd');
+  b.run('getDay(TODAY()).ex[0].kcal=150; hkSync()');
+  assert.strictEqual(b.run('getDay(TODAY()).ex[0].kcal'), 150, '手で直した数字は、新しい数字が届くまで残る');
+  b.click('hkauto');
+  assert.strictEqual(b.run('getDay(TODAY()).ex.length'), 1, 'オフにしても消えない');
+  b.click('hkauto');
+  const c = load(JSON.parse(b.run('JSON.stringify(S)')));
+  assert.deepStrictEqual(c.json('[cleanState(S).hkAuto,cleanState(S).hkDone,getDay(TODAY()).ex.length]'), [true, { [today]: 200 }, 1]);
+  const d = load({ guide: 1, hkAuto: true, hk: { [today]: { steps: 1, kcal: 90 } }, days: {} });
+  assert.deepStrictEqual(d.json('getDay(TODAY()).ex.map(e=>e.kcal)'), [90], '開いたときにも入る');
+});
+test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出さない', () => {
+  const a = load();
+  a.run("S.guide=1; C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]}; tab='settings'");
+  assert(a.view().includes('secretkey/health') && a.view().includes('住所をおぼえるのは、作った端末だけです'));
+  srv(a, [], { ai: false });
+  assert(!a.view().includes('secretkey'));
+  assert.strictEqual(a.run('C.aik'), undefined);
+  srv(a, [], { ai: true });
+  const v = a.view();
+  assert(!v.includes('id="hkurl"') && v.includes('住所をおぼえるのは、作った端末だけです'), 'ほかの端末で作り直した後も、古い住所は出ない');
+  a.run("C.aik='newkey'; applyServer({rev:3,ai:false,entries:[],settings:{}},false,'old')");
+  assert.strictEqual(a.run('C.aik'), 'newkey', '聞いている間に作り直した住所は残す');
+  assert(!a.view().includes('newkey'), 'C.ai が false なら出さない');
+});
+
 test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
 
 /* ===== 実行 ===== */
