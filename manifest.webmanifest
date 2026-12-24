@@ -1,7 +1,7 @@
 {
   "id": "/karada/",
-  "name": "からだ — 食事と運動の記録",
-  "short_name": "からだ",
+  "name": "EatMoveZ — 食事と運動の記録",
+  "short_name": "EatMoveZ",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="からだ">
+<meta name="apple-mobile-web-app-title" content="EatMoveZ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0C0E0D">
-<title>からだ — 食事と運動の記録</title>
+<title>EatMoveZ — 食事と運動の記録</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0E0D'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2335B8A6' stroke-width='8'/%3E%3Cpath d='M32 13a19 19 0 0 1 16.5 28.5' fill='none' stroke='%23FF7C55' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -2233,7 +2233,7 @@ const hkFull=k=>{const h=S.hk[k];return [h.steps?'歩数 '+stepsTxt(h.steps):'',
 const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'\\$&').replace(/^[#>+\-]/,'\\$&');
 function mdText(n){
   const T=targets(),t=TODAY(),W=S.weights||{},three=sum3();
-  const L=['# karada の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'','## 1日の目標','',
+  const L=['# EatMoveZ の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'','## 1日の目標','',
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
     '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
@@ -2256,7 +2256,7 @@ function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{t
 function exportRead(kind){const days=xDays(xspan);
   // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
   if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert('この期間の記録がありません。');
-  const name='karada-'+TODAY().replace(/-/g,'')+'.'+kind;
+  const name='EatMoveZ-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
   const T=targets();
@@ -2452,7 +2452,7 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
    渡す:直近7日の記録と目標を文章にしてコピーする。
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
-function aiText(){const T=targets(),L=['食事と運動の記録アプリ「karada」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
+function aiText(){const T=targets(),L=['食事と運動の記録アプリ「EatMoveZ」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
@@ -2815,7 +2815,7 @@ document.addEventListener('click',ev=>{
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
-  else if(a==='export')download('karada-'+TODAY()+'.json',JSON.stringify(S),'application/json');
+  else if(a==='export')download('EatMoveZ-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
   else if(a==='xcsv'||a==='xmd')exportRead(a.slice(1));
   else if(a==='import')$('#imp').click();

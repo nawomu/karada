@@ -652,7 +652,7 @@ test('Markdown: 見出し・合計・食事・運動・メモがあり、名前�
   const a = load();
   a.run(mixed(10) + "food(1,vec({kcal:100}),{n:'# [x](http://e) <img>\\n## y',m:0}); note(1,{id:'m1',text:'- メモ`'}); S.hideK=true;");
   const md = a.run('mdText(30)');
-  for (const s of ['# karada の記録', '## 1日の目標', '## 今日までの7日間のまとめ', '## 2026-03-14(土)', '- 合計: 差し引き', '### 朝食', '### 運動', '- 体重: ', '- 目標体重: 62kg', '- メモ: \\- メモ\\`', 'おやすみの日', '多めに食べる予定 +500kcal', '(ざっくり)', '(AI推定)'])
+  for (const s of ['# EatMoveZ の記録', '## 1日の目標', '## 今日までの7日間のまとめ', '## 2026-03-14(土)', '- 合計: 差し引き', '### 朝食', '### 運動', '- 体重: ', '- 目標体重: 62kg', '- メモ: \\- メモ\\`', 'おやすみの日', '多めに食べる予定 +500kcal', '(ざっくり)', '(AI推定)'])
     assert(md.includes(s), s);
   assert(!md.includes('2026-03-17') && a.run('mdText(0)').includes('## 2026-03-17(火) 多めに食べる予定 +800kcal'), '先の日は「すべて」だけ');
   assert(md.includes('- \\# \\[x\\](http://e) \\<img> ## y'), '名前は1行で、記号は無効');
@@ -1309,6 +1309,21 @@ test('AIの名前: 無い・空・21字・文字でないときは「AI」。画
   assert(!a.view().includes('<img src=x>') && a.view().includes('&lt;img src=x&gt;&quot;'));
   assert(!flowView(a).includes('<img src=x>'));
   assert(load().run("byOf({by:'😀'.repeat(20)})").length === 40);
+});
+
+/* ===== アプリの名前 ===== */
+test('名前: 画面・ホーム画面・書き出し・AIに渡す文は EatMoveZ。保存の鍵は前のまま', () => {
+  assert(HTML.includes('<title>EatMoveZ — 食事と運動の記録</title>'));
+  assert(HTML.includes('name="apple-mobile-web-app-title" content="EatMoveZ"'));
+  const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+  assert.deepStrictEqual([m.id, m.name, m.short_name], ['/karada/', 'EatMoveZ — 食事と運動の記録', 'EatMoveZ']);
+  const a = load({ guide: 1 });
+  assert(a.run('aiText()').includes('記録アプリ「EatMoveZ」'));
+  assert(a.run('mdText(30)').startsWith('# EatMoveZ の記録'));
+  a.run("var saved=[]; download=name=>saved.push(name); food(0,vec({kcal:100}))");
+  a.run("exportRead('csv'); exportRead('md')"); a.click('export');
+  assert.deepStrictEqual(a.json('saved'), ['EatMoveZ-20260315.csv', 'EatMoveZ-20260315.md', 'EatMoveZ-2026-03-15.json']);
+  assert.deepStrictEqual(a.json('[KEY, CKEY, CMKEY]'), ['karada.v1', 'karada.cloud', 'karada.seen']);
 });
 
 /* ===== 実行 ===== */
