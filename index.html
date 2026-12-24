@@ -1093,8 +1093,8 @@ const KEY='karada.v1';
 const EXRATES=[100,50,0];
 const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
-let fullNote=false;
-const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
+let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
+const store=(k,v)=>{try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
 const save=()=>{store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
@@ -1254,7 +1254,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function render(){
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
-  $('#view').innerHTML=tab==='today'?vToday():tab==='history'?vHistory():vSettings();
+  $('#view').innerHTML=(unsaved?'<p class="note" role="status" style="color:var(--over)">保存できていません。「目標・設定」の「書き出す」で控えを取ってください。</p>':'')+(tab==='today'?vToday():tab==='history'?vHistory():vSettings());
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1771,7 +1771,8 @@ function vSettings(){
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY='karada.cloud';
 let C;try{C=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(e){C=null}
 // known には記録そのものではなく、短いしるし(種類:ハッシュ)だけを持つ(記録を二重に持つと保存領域を使い切るため)
-const sig=r=>{const j=JSON.stringify(r);let a=0x811c9dc5,b=0;for(let i=0;i<j.length;i++){const c=j.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,31)+c|0}return r.kind+':'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
+const sigs=new Map(); // 中身の文字列 → しるし。記録が多いと毎回の計算が重いので覚えておく(中身だけで決まるので、古くならない)
+const sig=r=>{const j=JSON.stringify(r),m=sigs.get(j);if(m)return m;let a=0x811c9dc5,b=0;for(let i=0;i<j.length;i++){const c=j.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,31)+c|0}const out=r.kind+':'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36);if(sigs.size>=50000)sigs.clear();sigs.set(j,out);return out};
 if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{')try{C.known[id]=sig(JSON.parse(v))}catch(e){}}); // 前の版の形を直す
 const csave=()=>C?store(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
 let cstat='',cbusy=false,aiUrl='',rejNote=false,setNote=false;
@@ -1793,8 +1794,10 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
   if(e.kind==='food')D.foods.push({id,n:str(x.n,40),g:nn(x.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(x.m)||0))),v:(Array.isArray(x.v)?x.v:[]).slice(0,N.length).map(nn),...roughOf(x),...aiOf(x)});
   else if(e.kind==='ex')D.ex.push({id,n:str(x.n,40),mets:nn(x.mets),min:nn(x.min),kcal:Math.round(nn(x.kcal)||0),...aiOf(x)});
   else (D.notes||(D.notes=[])).push({id,text:str(x.text,400),...(x.rest===true?{rest:true}:{}),...planX(x)})}
-function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
-  Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
+/* ids(Set)の記録をまとめて消す。1件ずつ消すと「件数×日数」になり、長く使うと何秒もかかる */
+function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)]});
+  const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
+const delLocal=id=>delLocals(new Set([id]));
 const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,pins:S.pins,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
 function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
@@ -1816,12 +1819,14 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
 function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?{f:S.myFoods||[],s:S.sets||[]}:null;
   if(!merge){S.days={};S.weights={}}
-  st.entries.forEach(e=>{if(merge)delLocal(e.id);putLocal(e.id,e)});
+  if(merge)delLocals(new Set(st.entries.map(e=>e.id)));
+  st.entries.forEach(e=>putLocal(e.id,e));
   const known={},now=localEntries();st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
   if(merge&&st.entries.length)S.guide=1;
   C.known=known;C.rev=st.rev;C.ai=!!st.ai;
-  const redo=q=>{if(q.op==='del')delLocal(q.id);else{delLocal(q.id);putLocal(q.id,q)}};
-  (C.queue||[]).forEach(redo);const sw={...S.weights};(C.rej||[]).forEach(redo);
+  const redo=ops=>{const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
+    delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})};
+  redo(C.queue||[]);const sw={...S.weights};redo(C.rej||[]);
   (C.rej||[]).forEach(q=>{known[q.id]=sig({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
   const sv=st.settings||{};
   if(sv.course!==undefined&&(merge||!C.sdirty)){useSettings(sv,null);C.sent=JSON.stringify(settingsOut());if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
