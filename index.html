@@ -85,6 +85,16 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .nut .st small{margin:0 3px 0 1px;font-size:10px}
 .trow.mine span:first-child::after{content:"変更ずみ";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .trow small.ref{display:block;font-size:10px;color:var(--sub)}
+.quick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.quick b{display:block;font-size:14px} .quick small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.quick{display:block}
+.link{font-size:12px;color:var(--sub);text-decoration:underline;padding:8px 0 0}
+.wkc{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}
+.wkc.x{height:26px;margin-top:6px}
+.wkc .band{position:absolute;left:0;right:0;background:var(--ok-soft);border-radius:4px}
+.wkc .col{position:relative;height:100%;display:flex;align-items:flex-end}
+.wkc .col i{display:block;width:100%;border-radius:5px 5px 0 0}
+.wkl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
 .nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--field);color:var(--ink);resize:vertical}
@@ -386,7 +396,7 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const def=()=>({course:'std',kcal:2144,exGoal:300,weight:67,custom:null,my:{},days:{},myFoods:[],span:2});
+const def=()=>({course:'std',kcal:2144,exGoal:300,weight:67,custom:null,my:{},days:{},myFoods:[],sets:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -521,7 +531,8 @@ function vToday(){
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${k} kcal</span>
       <button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
       (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><span class="nm">${esc(e.n)}<small>${e.g}g</small></span><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
-        <button class="x" data-act="delfood" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
+        <button class="x" data-act="delfood" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
+      (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+'</div>';
   });
   // 栄養素
   h+=`<div class="card"><div class="sec-h"><h2>栄養素</h2><span class="sum">${multi&&k>1?`記録のある${k}日の1日平均`:'緑の帯が目標の範囲'}</span></div>`;
@@ -540,6 +551,22 @@ function vToday(){
     '<p class="note">1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。</p></div>';
   return h;
 }
+/* 7日間ごとの流れ:今日から7日ずつさかのぼった8つの区間。棒は1日あたりの差し引き、下の細い棒は運動の合計 */
+function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)]);if(ws.filter(w=>w[1].n).length<2)return '';
+  const mx=Math.max(hi*1.2,...ws.map(w=>w[1].a||0)),xm=Math.max(G*7,1,...ws.map(w=>w[1].xs)),sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
+  return `<div class="wkc"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}"></i></div>`).join('')+`</div>
+  <div class="wkc x">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
+  <div class="wkl">`+ws.map(([i])=>`<span>${i?sd(shift(TODAY(),-(i*7+6)))+'〜':'今'}</span>`).join('')+`</div>
+  <p class="note">上:1日あたりの差し引き(帯が目標)。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
+function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k=>k>=shift(t,-89)&&k<=t).sort();
+  let g='<p class="note" style="margin:8px 0 0">体重を2日分入れると、ここに線が出ます。</p>';
+  if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),pad=Math.max(0.5,(mx-mn)*0.15),a=mn-pad,b=mx+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
+    const pt=ks.map(k=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(W[k]-a)/(b-a)*100]),df=r1(vs[vs.length-1]-vs[0]),sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
+    g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="体重の推移"><polyline points="${pt.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--move)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:3}" fill="var(--move)"/>`).join('')}</svg>
+    <div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${vs[0]}</b>kg</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${vs[vs.length-1]}</b>kg</span></div>
+    <p class="note">この期間で <b class="num">${df>0?'+':''}${df}</b>kg(最小 ${mn}・最大 ${mx})。直近90日ぶんを表示します。</p>`}
+  return `<div class="card"><div class="sec-h"><h2>体重</h2><span class="sum">${ks.length}日ぶんの記録</span></div>
+    <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${W[t]??''}" placeholder="${S.weight}"></div>${g}</div>`}
 function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length+d.ex.length]);mx=Math.max(mx,x.t[0],x.ex)}
@@ -548,7 +575,8 @@ function vHistory(){
   const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.n}日・運動 ${w.xs}${G?' / '+G*7:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
   return `<div class="datebar"><h1>履歴<small>この14日間。タップでその日を開きます</small></h1></div>
   <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
-    <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。</p></div>
+    <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。</p>${wkChart(wk,lo,hi,G)}</div>
+  ${weightCard()}
   <div class="card" style="padding-top:6px">`+
     rows.map(([k,e,x,c])=>{const net=e-x,col=!c?'var(--sub)':net>hi?'var(--warn)':net>=lo?'var(--ok)':'var(--food)';
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
@@ -617,7 +645,7 @@ function putLocal(id,e){const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
   else if(e.kind==='weight')(S.weights||(S.weights={}))[e.day]=e.data.kg}
 function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
   Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
-const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight,my:S.my,myFoods:S.myFoods,span:S.span,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
+const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
 function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
   const keep=merge?localEntries():{};
   if(!merge){S.days={};S.weights={}}
@@ -626,7 +654,7 @@ function applyServer(st,merge){ // merge=true は初めてつないだとき:端
   C.known=known;C.rev=st.rev;C.ai=!!st.ai;
   (C.queue||[]).forEach(q=>{if(q.op==='del')delLocal(q.id);else{delLocal(q.id);putLocal(q.id,q)}});
   const sv=st.settings||{};
-  if(sv.course!==undefined&&!C.sdirty){['course','kcal','exGoal','weight','custom','my','myFoods','span'].forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]});migrate();C.sent=JSON.stringify(settingsOut())}
+  if(sv.course!==undefined&&!C.sdirty){['course','kcal','exGoal','weight','custom','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]});migrate();C.sent=JSON.stringify(settingsOut())}
   const ws=Object.keys(S.weights||{}).sort();if(ws.length&&!C.sdirty)S.weight=S.weights[ws[ws.length-1]];
   localStorage.setItem(KEY,JSON.stringify(S));csave()}
 async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
@@ -700,13 +728,23 @@ function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#a
 
 /* ===== シート ===== */
 let fs=null,xs=null;
+/* よく食べるもの:直近60日に2回以上、同じ名前・同じ量で記録したもの(多い順に8つ)。前回の同じ食事・自分で保存したセットも、まとめて入れられる */
+function freqFoods(){const m={},lim=shift(TODAY(),-60);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{const key=e.n+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
+  return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).slice(0,8).map(o=>o.e)}
+function lastMeal(m){const ks=Object.keys(S.days).filter(k=>k<cur).sort().reverse();for(const k of ks){const its=(S.days[k].foods||[]).filter(e=>e.m===m);if(its.length)return {k,its}}return null}
+const kcalOf=its=>r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
+function addCopies(its,m){its.forEach(e=>{popId=uid();mutDay().foods.push({id:popId,n:e.n,g:e.g,m,v:e.v.slice()})});save();closeSheet();render()}
 const openSheet=()=>document.body.classList.add('open');
 const closeSheet=()=>{document.body.classList.remove('open');fs=xs=null};
-function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',sel:null};
+function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',sel:null,freq:freqFoods(),last:lastMeal(m)};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div>`;foodList();openSheet()}
 function foodList(){
-  $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、きのこ)" value="${esc(fs.q)}" aria-label="食品名でさがす">
+  const sets=S.sets||[],sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
+  $('#fbody').innerHTML=(fs.last?`<button class="quick" data-act="copymeal"><b>前回(${sd(fs.last.k)})の${MEALS[fs.m]}をまとめて入れる</b><small>${fs.last.its.length}品・<span class="num">${kcalOf(fs.last.its)}</span>kcal ${esc(fs.last.its.map(e=>e.n).join('、')).slice(0,60)}</small></button>`:'')+
+    sets.map((t,i)=>`<div class="quick"><button data-act="useset" data-i="${i}" style="flex:1;text-align:left"><b>${esc(t.n)}</b><small>セット・${t.items.length}品・<span class="num">${kcalOf(t.items)}</span>kcal</small></button><button class="x" data-act="delset" data-i="${i}" aria-label="セットを消す">×</button></div>`).join('')+
+    (fs.freq.length?`<p class="note" style="margin:8px 0 4px">よく食べるもの(タップで同じ量を入れます)</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${fs.freq.map((e,i)=>`<button class="chip" data-act="refood" data-i="${i}">${esc(e.n)} ${e.g}g</button>`).join('')}</div>`:'')+
+    `<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、きのこ)" value="${esc(fs.q)}" aria-label="食品名でさがす"${fs.last||sets.length||fs.freq.length?' style="margin-top:12px"':''}>
     <div class="chips">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div>
     <div class="chips" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}">${l}</button>`).join('')}</div>
     <div id="flist"></div>`;
@@ -786,6 +824,13 @@ document.addEventListener('click',ev=>{
   else if(a==='cat'){fs.cat=d.c;foodList()}
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;foodList()}
   else if(a==='pick')foodDetail(+d.i);
+  else if(a==='refood'){const e=fs.freq[+d.i];if(e)addCopies([e],fs.m)}
+  else if(a==='copymeal'){if(fs.last)addCopies(fs.last.its,fs.m)}
+  else if(a==='useset'){const t=(S.sets||[])[+d.i];if(t)addCopies(t.items,fs.m)}
+  else if(a==='delset'){const t=(S.sets||[])[+d.i];if(t&&confirm(`セット「${t.n}」を消します。記録は消えません。よろしいですか?`)){S.sets.splice(+d.i,1);save();foodList()}}
+  else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
+    const n=(prompt('セットの名前(次から、まとめて入れられます)',MEALS[m]+'セット')||'').trim().slice(0,20);if(!n)return;
+    (S.sets||(S.sets=[])).push({n,items:its.slice(0,12).map(e=>({n:e.n,g:e.g,v:e.v.slice()}))});if(S.sets.length>12)S.sets.shift();save();alert(`「${n}」を保存しました。食事の＋を押すと出てきます。`)}
   else if(a==='back')foodList();
   else if(a==='g'){$('#g').value=d.g;prevFood()}
   else if(a==='addfood'){const g=parseFloat($('#g').value);if(!(g>0))return $('#g').focus();
@@ -831,6 +876,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='xg'){const g=Math.round(parseFloat(t.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else t.value=S.exGoal;return}
   if(t.id==='kc'){const k=Math.round(parseFloat(t.value));if(k>=800&&k<=5000){S.kcal=k;save();render()}else t.value=S.kcal;return}
+  if(t.id==='wt'){const w=parseFloat(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();render()}else t.value=(S.weights||{})[TODAY()]??'';return}
   if(t.id==='w'){const w=parseFloat(t.value);if(w>0){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else t.value=S.weight}
   else if(t.dataset.t){const i=+t.dataset.t,r=targets()[i].slice(),v=parseFloat(t.value),B=baseT()[i];r[+t.dataset.j]=isNaN(v)||v<0?null:v;
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();const y=scrollY;render();scrollTo(0,y)}
