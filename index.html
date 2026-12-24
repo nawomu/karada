@@ -1199,7 +1199,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
   const lines=(adj?`<span>もとの目安 <span class="nw num">${lo0}〜${hi0}</span> → <span class="nw">${dw}の目安 <b class="num">${lo}〜${hi}</b></span><wbr><span class="nw">(この数日の${adj>0?'多め':'少なめ'}分 <b class="num">${adj>0?'−':'+'}${Math.abs(adj)}</b>)</span></span>`:'')+
     (ex?`<span>運動 <span class="num">−${ex}</span>kcal を差し引いて、<span class="nw">差し引き <b class="num">${net}</b>kcal</span></span>`:'');
-  const why=!lines?'':multi&&!rest?`<button class="why" data-act="why" aria-label="目安の計算を見る"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
+  const why=!lines?'':multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
   let h=`<div class="datebar"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <h1>${label(cur)}${cur===TODAY()?'<small>今日</small>':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</h1>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
