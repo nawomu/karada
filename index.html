@@ -134,16 +134,17 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .hrow .bars{display:grid;gap:4px}
 .hrow .bar{height:8px}
 
-.last7{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;padding:0 0 6px}
-.last7 .sq{display:flex}
-.last7 button{display:flex;flex-direction:column;align-items:center;gap:2px;width:32px;min-height:48px;padding:3px 2px;font-size:10px;line-height:1.2;color:var(--sub);border-radius:10px}
+.last7{padding:0 0 6px}
+.last7 .sq{display:flex;justify-content:center}
+.last7 button{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;min-height:48px;padding:3px 2px;font-size:10px;line-height:1.2;color:var(--sub);border-radius:10px}
 .last7 button.here{background:var(--line);color:var(--ink)}
 .last7 i,.l7k i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:2px solid var(--line)}
 .last7 i.full,.l7k i.full{background:var(--food);border-color:var(--food)}
 .last7 i.part,.l7k i.part{border-color:var(--food);background:linear-gradient(to top,var(--food) 50%,transparent 50%)}
 .last7 i.rest::after,.l7k i.rest::after{content:"";width:9px;height:9px;background:var(--sub);transform:rotate(45deg)}
-.last7 p{margin:0;font-size:12px;line-height:1.5;color:var(--sub);white-space:nowrap}
-.last7 p span{display:block}.last7 p b{color:var(--ink)}
+.last7 button.here i:not(.full):not(.part){border-color:var(--sub)} /* 見ている日の背景と枠が同じ色になって消えないように */
+.last7 p{margin:0;font-size:12px;line-height:1.5;color:var(--sub);text-align:center}
+.last7 p b{color:var(--ink)}
 .l7k{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:0;padding:0 0 12px;font-size:11px;color:var(--sub)}
 .l7k i{display:inline-flex;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle;box-sizing:border-box}
 .l7k i.rest::after{width:4px;height:4px}
@@ -1385,7 +1386,7 @@ function last7(here){
   for(let i=6;i>=0;i--){const k=shift(t,-i),d=getDay(k),has=d.foods.length>0;if(has)n++;
     const st=isRest(k)?'rest':!has?'':i&&totals(d).t[0]<lo/2?'part':'full';
     h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${L7[st]}"><i class="${st}"></i>${i?'日月火水木金土'[new Date(k+'T00:00').getDay()]:'今日'}</button>`}
-  return `<div class="last7"><div class="sq">${h}</div><p><span>直近7日のうち</span><b class="num">${n}日</b> 記録</p></div>`}
+  return `<div class="last7"><div class="sq">${h}</div><p>直近7日のうち <b class="num">${n}日</b> 記録</p></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
 let calM=null;
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v<TODAY().slice(0,7)?v:null};
