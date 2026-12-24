@@ -1094,7 +1094,8 @@ const EXRATES=[100,50,0];
 const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
-const store=(k,v)=>{try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
+const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
+  if(was!==unsaved)setTimeout(()=>softRender(),0)}; // 作り直さない入力欄で変わったときも、上の1行を出し入れする
 const save=()=>{store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
@@ -1254,7 +1255,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function render(){
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
-  $('#view').innerHTML=(unsaved?'<p class="note" role="status" style="color:var(--over)">保存できていません。「目標・設定」の「書き出す」で控えを取ってください。</p>':'')+(tab==='today'?vToday():tab==='history'?vHistory():vSettings());
+  $('#view').innerHTML=(unsaved?'<p class="note" role="status" style="color:var(--warn)">保存できていません。「目標・設定」の「書き出す」で控えを取ってください。</p>':'')+(tab==='today'?vToday():tab==='history'?vHistory():vSettings());
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
