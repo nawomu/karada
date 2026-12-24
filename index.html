@@ -284,6 +284,40 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .sheet:focus,.sheet:focus-visible{outline:none}
 ::placeholder{color:var(--sub);opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 継ぎ足し日記 */
+.pbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub)}
+.pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pbtn.on{color:var(--food);border-color:var(--food)} .move-card .pbtn.on{color:var(--move);border-color:var(--move)}
+.sec-h .pbtn{margin-left:10px}
+.pline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:2px 0 6px;padding:4px 10px;border-radius:12px;background:var(--field);text-align:left;font-size:13px}
+.pline .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pline .pth{margin-left:-6px}
+.pth{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--line)}
+img[data-ph]:not([src]){visibility:hidden}
+.phno{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:2px;text-align:center;font-size:12px;color:var(--sub)}
+.phno.pth{width:40px;height:40px;font-size:9px;line-height:1.3}
+.dpost{padding:12px 0;border-top:1px dashed var(--line)}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;overflow-wrap:anywhere}
+.dh h3{flex:1;min-width:0;margin:0;font-size:14px}
+.dh b{color:var(--sub);font-size:13px}
+.dph{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--field)}
+.dph img{display:block;width:100%;height:100%;object-fit:cover}
+.dtx{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.drec{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--field);font-size:13px;color:var(--sub)}
+.drec div{display:flex;justify-content:space-between;gap:10px}
+.drec span{min-width:0;overflow-wrap:anywhere} .drec b{white-space:nowrap}
+.drec .dsum{justify-content:flex-end;flex-wrap:wrap;color:var(--ink)}
+.dcm{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0 8px;padding-left:10px;border-left:3px solid var(--move);font-size:14px}
+.dcm .rtag{flex:none;margin:10px 0 0}
+.dcm .tx{flex:1;min-width:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
+.dempty{margin:0 4px 12px}
+.dmark{display:block;width:max-content;margin-top:2px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--sub)}
+.prevph{display:block;width:100%;height:220px;object-fit:contain;border-radius:14px;background:var(--field)}
+.phbox .phno{height:80px;border-radius:14px;background:var(--field)}
+.phbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .phbtns .btn{min-height:44px}
+.pcount{margin:2px 0 0;text-align:right}
+.zoomimg{display:block;width:100%;max-height:70vh;object-fit:contain}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 </style>
@@ -1329,6 +1363,29 @@ function planHint(lo0,hi0){const t=TODAY();if(cur<t||planOf(cur)||isRest(cur))re
     if(S.hideK)return `<p class="note">${label(p).replace(/^\d+月/,'')}に多めに食べる予定があります。それまでの${n}日は少し控えめにすると、ならせます</p>`;
     return `<p class="note">${label(p).replace(/^\d+月/,'')}に +${up}kcal の予定があります。それまでの${n}日は ${n>1?'1日 ':''}約${Math.min(even,cap)}kcal 少なめにすると、${even>cap?'少し':''}ならせます</p>`}
   return ''}
+/* ===== 継ぎ足し日記 =====
+   投稿もAIのコメントも note として持つ(サーバーの記録の種類は増やさない)。
+   投稿: {id,text,post:'m0'〜'm3' か 'x:運動のid',at:'HH:MM'(はじめて書いた時刻),ph:写真があれば true}
+   コメント: {id,text,re:'m0'〜'm3' か 'x:id' か 'day',ai:true,at}
+   写真そのものは端末の IndexedDB にだけ置く(下の「写真」) */
+const SLOTRE=/^(m[0-3]|x:[A-Za-z0-9_-]{1,40})$/,ATRE=/^([01]\d|2[0-3]):[0-5]\d$/;
+const postX=x=>{const o={};
+  if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
+  else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true}
+  else return o;
+  if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
+const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
+const isDiary=n=>!!(n.post||n.re);
+const diaryNotes=k=>(getDay(k).notes||[]).filter(isDiary);
+const hasPost=k=>(getDay(k).notes||[]).some(n=>n.post);
+const postOf=(k,key)=>(getDay(k).notes||[]).find(n=>n.post===key);
+const cmsOf=(k,key)=>(getDay(k).notes||[]).filter(n=>n.re===key);
+/* id は日と場所から決める(どの端末で書いても同じ1件)。サーバーは40字までなので、長い運動の id は短いしるしにする */
+function postId(k,key){const id=`post-${k}-${key.replace(':','-')}`;if(id.length<=40)return id;
+  let h=0x811c9dc5;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619);return `post-${k}-x-${(h>>>0).toString(36)}`}
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const exOf=(k,key)=>getDay(k).ex.find(e=>'x:'+e.id===key);
+function slotName(k,key){if(key==='day')return '一日';if(key[0]==='m')return MEALS[+key[1]];const e=exOf(k,key);return e?'運動: '+e.n:'運動'}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
 const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal);
 const targets=()=>{const T=baseT(),m=S.my||{};Object.keys(m).forEach(i=>{if(T[i]&&Array.isArray(m[i]))T[i]=m[i].slice(0,2)});return T};
@@ -1389,7 +1446,7 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   Object.keys(o.days).forEach(k=>{const D=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
     d.days[k]={foods:(Array.isArray(D.foods)?D.foods:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),g:nn(e.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(e.m)||0))),v:vv(e.v),...roughOf(e),...aiOf(e)})),
       ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0),...aiOf(e)}))};
-    if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),text:str(e.text,400),...(e.rest===true?{rest:true}:{}),...planX(e)}))});
+    if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>{const x=noteX(e);return {id:x.post?postId(k,x.post):id(e.id),text:str(e.text,400),...x}})});
   if(o.hk&&typeof o.hk==='object'&&!Array.isArray(o.hk))Object.keys(o.hk).forEach(k=>{const h=hkOf(o.hk[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&h)d.hk[k]=h}); // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
   d.hkAuto=o.hkAuto===true; // 届いたカロリーを運動に自動で入れる(端末ごと。settingsOut には入れない)
   if(o.hkDone&&typeof o.hkDone==='object'&&!Array.isArray(o.hkDone))Object.keys(o.hkDone).forEach(k=>{const v=Math.round(+o.hkDone[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v>0&&v<1e6)d.hkDone[k]=v});
@@ -1453,8 +1510,14 @@ function undoBar(u){undoIt=u;clearTimeout(undoT);const old=$('.undo');if(old)old
   const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?`AIの記録 ${u.list.length}件`:`「${esc(u.list[0].e.n)}」`}を消しました</span><button data-act="undo">元に戻す</button>`;document.body.appendChild(b);undoT=setTimeout(()=>undoBar(null),6000)}
 // × とAIの記録の一覧から消すときの、共通の消し方
 function delRecs(day,refs){const D=S.days[day],list=[];if(!D)return;
-  refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at>=0)list.push({day,key,at,e:D[key].splice(at,1)[0]})});
+  refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at<0)return;const r={day,key,at,e:D[key].splice(at,1)[0]};
+    if(key==='ex')Object.assign(r,dropDiary(day,'x:'+id)); // 運動を消すと、その投稿・コメント・写真も消す(食事は、品を全部消しても投稿は残す)
+    list.push(r)});
   if(list.length){save();keepRender();undoBar({list})}}
+/* ある場所の投稿とコメントを消す。写真は端末から消し、「元に戻す」の間だけ手元に持つ */
+function dropDiary(day,slot){const D=S.days[day],gone=((D&&D.notes)||[]).filter(n=>n.post===slot||n.re===slot);if(!gone.length)return {};
+  D.notes=D.notes.filter(n=>!gone.includes(n));
+  return {notes:gone,photos:Promise.all(gone.filter(n=>n.post&&n.ph).map(n=>photoTake(n.id)))}}
 /* 栄養素の分類の開き具合は、画面を作り直しても残す(toggle は上に伝わらないので、途中で受ける) */
 const openG=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
@@ -1463,6 +1526,7 @@ function render(){
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
   const un=unsaved?'<p class="note" role="status" style="color:var(--warn)">保存できていません。「目標・設定」の「書き出す」で控えを取ってください。</p>':'';
   $('#view').innerHTML=tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
+  photoShow();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1597,16 +1661,17 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     (tr?`<p class="note" style="margin:0 0 8px"><b style="display:block;font-size:14px;color:var(--ink)">${tr.word}</b>${cur===TODAY()?'直近7日':'この日まで7日'}${hk?'を、ふだんの7日と比べています':`で <span class="num">${tr.now}</span> kcal・ふだんは7日で <span class="num">${tr.usual}</span> kcal`}</p>`:'')+
     hkLine(cur,day)+
     (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small>${e.min?e.min+'分':'数字で入力'}</small></button><b class="num" style="color:var(--move)">${kc(e.kcal)}</b>
-      <button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
+      ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}<button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>${postLine(cur,'x:'+e.id)}`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   // 食事
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${kc(k,' kcal')}</span>
-      <button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
+      ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
       (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}${e.rough?'<span class="rtag">ざっくり</span><small class="inl"></small>':`<small>${e.g}g</small>`}</button><b class="num">${kc(r0((e.v[0]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
-      (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+'</div>';
+      (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });
+  h+=diaryCard(cur); // 日記は食事の欄のすぐ下
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r[2],r[3],(hi0+r[7]+exCut(r[3]))*1.1)));
     h2+=`<div class="card"><div class="sec-h"><h2>この${nd}日間</h2><span class="sum">${hk?'食べた・運動':'食べた・運動・差し引き'}</span></div>`+
     dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
@@ -1624,7 +1689,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
       (unk?'':'<div class="empty">大きく少なめの栄養素はありません。</div>'))+
     (unk?'<p class="note">数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。</p>':'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">多め</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}。少し控えると範囲内に近づきます</span></div>`:''))+'</div>';
-  const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan);
+  const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan&&!isDiary(n)); // 日記の投稿とコメントは、日記のカードに出す
   if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
     notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="ひとことを削除">×</button></div>`).join('')+'</div>';
   h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
@@ -1650,6 +1715,112 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     '<p class="note">1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「目標・設定」の☆で選べます。</p></div>';
   return h;
 }
+/* ===== 日記の画面 ===== */
+const PICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>';
+const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="post" data-k="${key}" aria-label="${esc(name)}の写真とひとことを${has?'直す':'書く'}">${PICO}</button>`;
+/* 食事の欄・運動の行の下に出す1行 */
+function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY())return '';const c=cmsOf(k,key).length;
+  return `<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">日記: </span>${esc(n.text.split('\n').find(x=>x.trim())||(n.ph?'写真':''))}</span>${c?`<span class="rtag">AI<span class="sr">のコメント</span> ${c}</span>`:''}</button>`}
+const cmRow=c=>`<div class="dcm"><span class="rtag">AI</span><span class="tx">${esc(c.text)}</span><button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="AIのコメントを削除">×</button></div>`;
+/* 投稿に添える、その場所の記録 */
+function slotRecord(k,key){
+  if(key[0]==='x'){const e=exOf(k,key);if(!e)return '<div class="drec">運動の記録はありません</div>';
+    const t=[e.min?e.min+'分':'',S.hideK?'':`消費 <b class="num">${e.kcal}</b>kcal`].filter(Boolean).join('・');return t?`<div class="drec">${t}</div>`:''}
+  const its=getDay(k).foods.filter(e=>e.m===+key[1]);if(!its.length)return '<div class="drec">食事の記録はありません</div>';
+  const x=totals({foods:its,ex:[]}),some=its.some(e=>e.v[1]!=null);
+  return `<div class="drec">${its.map(e=>`<div><span>${esc(e.n)} ${e.rough?'(ざっくり)':e.g+'g'}</span>${S.hideK?'':`<b class="num">${r0((e.v[0]||0)*e.g/100)}kcal</b>`}</div>`).join('')}
+    <div class="dsum">${[S.hideK?'':`<span>合計 <b class="num">${r0(x.t[0])}</b>kcal</span>`,some?`<span>たんぱく質 <b class="num">${r1(x.t[1])}</b>g${x.miss[1]?'以上':''}</span>`:''].filter(Boolean).join('')}</div></div>`}
+function diaryCard(k){if(k>TODAY())return '';
+  const ns=diaryNotes(k),title=k===TODAY()?'今日の日記':'この日の日記';
+  if(!ns.length)return `<p class="note dempty">食事や運動のカメラのボタンから写真やひとことを残すと、${title}ができます。</p>`;
+  const DEF={m0:'08:00',m1:'12:00',m2:'19:00',m3:'15:00'}; // コメントだけの食事は、だいたいの時刻の位置に置く
+  const slots=[...new Set(ns.map(n=>n.post||n.re).filter(x=>x!=='day'))].map(key=>{const p=postOf(k,key),c=cmsOf(k,key);
+    return {key,p,c,t:(p&&p.at)||DEF[key]||(c[0]&&c[0].at)||'99:99'}}).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+  const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
+  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+
+    slots.map(({key,p,c})=>{const name=slotName(k,key);
+      return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${p&&key[0]==='x'&&!exOf(k,key)?postBtn(key,name,true):''}</div>`+
+        (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'f','','')}</button>`:'')+
+        (p&&p.text?`<p class="dtx">${esc(p.text)}</p>`:'')+slotRecord(k,key)+c.map(cmRow).join('')+'</div>'}).join('')+
+    (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(cmRow).join('')}</div>`:'')+
+    (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${k===TODAY()?'今日':'この日'}の合計</h3></div><div class="drec"><div><span>食べた</span><b class="num">${r0(x.t[0])}kcal</b></div><div><span>運動で消費</span><b class="num">${x.ex}kcal</b></div><div><span>差し引き${exRate()<100?`(運動の${exRate()}%を引く)`:''}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
+    '</div>'}
+
+/* ===== 写真(この端末の中だけ) =====
+   IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺1280px, thumb:320px} を置く。
+   localStorage にもクラウドにも書き出しにも入れない。IndexedDB が使えない・いっぱいのときは、文だけ保存する */
+let pdb=null;
+function photoDB(){if(pdb)return pdb;
+  pdb=new Promise((ok,ng)=>{try{const r=indexedDB.open('karada-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});
+  pdb.catch(()=>{pdb=null});return pdb}
+const photoTx=(mode,fn)=>photoDB().then(db=>new Promise((ok,ng)=>{const t=db.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ng(t.error)}));
+const photoGet=id=>photoTx('readonly',s=>s.get(id));
+const photoPut=(id,rec)=>photoTx('readwrite',s=>s.put(rec,id));
+const photoDel=id=>photoTx('readwrite',s=>s.delete(id));
+const photoTake=id=>{photoForget(id);return photoGet(id).then(rec=>rec?photoDel(id).then(()=>({id,rec})):null).catch(()=>null)}; // 読んでから消す(元に戻せるように返す)
+/* 画面に出す住所(object URL)は、出ている間だけ持つ */
+const purl=new Map();
+function photoForget(id){['t','f'].forEach(z=>{const k=id+'|'+z,u=purl.get(k);if(u){URL.revokeObjectURL(u);purl.delete(k)}})}
+const photoImg=(id,z,cls,alt)=>{const u=purl.get(id+'|'+z);return `<img class="${cls}" data-ph="${esc(id)}" data-sz="${z}" alt="${esc(alt)}"${u?` src="${u}"`:''}>`};
+function photoShow(){const all=[...document.querySelectorAll('img[data-ph]')],used=new Set(all.map(el=>el.dataset.ph+'|'+el.dataset.sz));
+  purl.forEach((u,k)=>{if(!used.has(k)){URL.revokeObjectURL(u);purl.delete(k)}});
+  all.filter(el=>!el.getAttribute('src')).forEach(el=>{const {ph,sz}=el.dataset,k=ph+'|'+sz,none=t=>{if(el.isConnected)el.outerHTML=`<span class="phno${sz==='t'?' pth':''}">${t}</span>`};
+    photoGet(ph).then(rec=>{const b=rec&&(sz==='t'?rec.thumb:rec.full);if(!b)return none(sz==='t'?'写真なし':'この端末には写真がありません');
+      let u=purl.get(k);if(!u){u=URL.createObjectURL(b);purl.set(k,u)}el.src=u}).catch(()=>none(sz==='t'?'写真なし':'写真を読み出せませんでした'))})}
+/* 端末の中で小さくしてから保存する(向きはブラウザが写真の情報どおりに直す) */
+async function shrinkPhoto(file){const u=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=u});
+    const one=max=>new Promise((ok,ng)=>{const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>b?ok(b):ng(new Error('blob')),'image/jpeg',0.8)});
+    return {full:await one(1280),thumb:await one(320)}}
+  finally{URL.revokeObjectURL(u)}}
+
+/* ===== 投稿を書くシート ===== */
+let pd=null; // 書いている投稿。nw: undefined=写真はそのまま / null=外す / {full,thumb}=新しい写真
+function postSheet(key){const n=postOf(cur,key);
+  if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
+  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false};
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(cur,key))}の日記</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">${label(cur)}</p>
+    <div class="phbox" id="phbox"></div>
+    <input type="file" id="phin" accept="image/*" hidden>
+    <p class="note" style="margin:6px 0 10px">写真はこの端末の中だけに保存します。ほかの端末には送りません</p>
+    <p class="msg err" id="pmsg" role="status" style="margin:0 0 10px" hidden></p>
+    <label for="ptx" style="font-size:13px">ひとこと</label>
+    <textarea id="ptx" rows="4" maxlength="400">${esc(n?n.text:'')}</textarea>
+    <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/400</p>
+    <button class="go ${key[0]==='x'?'m':'f'}" data-act="psave">保存する</button>
+    ${n?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">この日記を消す</button>':''}</div>`;
+  phBox();openSheet()}
+function phBox(){const has=pd.nw?true:pd.nw===null?false:pd.ph;
+  $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="選んだ写真">`:has?photoImg(pd.id,'f','prevph','いまの写真'):'')+
+    `<div class="phbtns"><button class="btn ghost" data-act="phpick">${has?'写真を変える':'写真を選ぶ'}</button>${has?'<button class="btn ghost" data-act="phdel">写真を外す</button>':''}</div>`;
+  photoShow()}
+function pdClear(){if(pd&&pd.url)URL.revokeObjectURL(pd.url);pd=null}
+function pmsg(t){const m=$('#pmsg');m.textContent=t;m.hidden=!t}
+function pickPhoto(file){const me=pd;me.busy=true;pmsg('');
+  shrinkPhoto(file).then(r=>{if(pd!==me)return;me.busy=false;me.nw=r;if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(r.full);phBox()})
+    .catch(()=>{if(pd!==me)return;me.busy=false;pmsg('この写真は読み込めませんでした。別の写真を選んでください。')})}
+function putPost(day,key,text,ph){const D=S.days[day]||(S.days[day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
+  let n=ns.find(n=>n.post===key);if(!n){n={id:postId(day,key),text:'',post:key,at:nowHM()};ns.push(n)}
+  n.text=text;if(ph)n.ph=true;else delete n.ph;popId=n.id;save()}
+function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg('写真を準備しています。少し待ってから、もう一度押してください。');
+  const text=cut($('#ptx').value.trim(),400),keep=me.nw===null?false:me.ph;
+  if(!text&&!me.nw&&!keep)return pmsg('写真かひとことを入れてください。');
+  if(me.key[0]==='x'&&!exOf(me.day,me.key)&&!postOf(me.day,me.key)){closeSheet();return render()} // 開いている間に、運動の記録が消えた
+  const done=ph=>{putPost(me.day,me.key,text,ph);if(pd===me)closeSheet();render()};
+  if(me.nw){me.busy=true;photoPut(me.id,me.nw).then(()=>{photoForget(me.id);done(true)},()=>{me.busy=false;
+      const why='写真は保存できませんでした(端末の空き容量などが理由かもしれません)。';
+      if(text||keep){putPost(me.day,me.key,text,keep);render();if(pd===me)pmsg(why+'ひとことは保存しました。')}else if(pd===me)pmsg(why+'ひとことを入れると、文だけ保存できます。')})}
+  else{if(me.nw===null){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep)}}
+function delPost(){const me=pd;if(!me||!confirm('この日記を消します。写真と、AIのコメントも消えます。よろしいですか?'))return;
+  const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();closeSheet();render()}
+function zoomSheet(id){const n=diaryNotes(cur).find(n=>n.id===id);if(!n)return;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(cur,n.post))}の写真</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||'写真')}</div>`;
+  openSheet();photoShow()}
+
 /* ★の切り替え。画面は作り直さず、押したボタンと件数だけ直す */
 function togglePin(i,b){const p=S.pins,at=p.indexOf(i);
   if(at>=0)p.splice(at,1);else if(p.length<PINMAX)p.push(i);else return alert(`いつも見る項目は${PINMAX}個までです。先にどれかの★を外してください。`);
@@ -1900,10 +2071,10 @@ function vHistory(){
   ${calCard()}
   ${narashiCard()}
   ${weightCard()}
-  ${burnCard()}`+(!any&&!rows.some(r=>hkBrief(r[0]))?'':`
+  ${burnCard()}`+(!any&&!rows.some(r=>hkBrief(r[0])||hasPost(r[0]))?'':`
   <div class="card" style="padding-top:6px">`+
     rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
-      return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
+      return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}${hasPost(k)?'<small class="dmark">日記</small>':''}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
       <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">差し引き</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
@@ -1929,13 +2100,16 @@ const CSVCOLS=[0,1,2,3,32,14,16]; // カロリー, たんぱく質, 脂質, 炭�
 function csvText(n){
   const rows=[['日付','種類','食事','名前','量(g)',...CSVCOLS.map(i=>`${N[i][1]}(${N[i][2]})`),'時間(分)','メッツ','印','体重(kg)']],none=CSVCOLS.map(()=>'');
   const days=xDays(n),hk=days.some(k=>(S.hk||{})[k]);if(hk)rows[0].push('歩数','ヘルスケアの消費(kcal)'); // 前からの列の順は変えず、後ろに足す
+  const dia=days.some(k=>diaryNotes(k).length);if(dia)rows[0].push('日記の文');
   days.forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?'おやすみ':'',planOf(k)?'予定+'+planOf(k):''];
     const flags=e=>[e&&e.rough?'ざっくり':'',e&&isAI(e)?'AI推定':'',...day].filter(Boolean).join(' ');
     [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,'食事',MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
     d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
     if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
-    const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??''])});
-  if(hk)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
+    const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
+    diaryNotes(k).forEach(n=>{const key=n.post||n.re,e=key[0]==='x'?exOf(k,key):null,r=[k,n.post?'日記':'AIコメント',key[0]==='m'?MEALS[+key[1]]:'',key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
+      while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
+  if(hk||dia)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
 /* 書き出しと「AIに渡す文」に入れる、ヘルスケアの数字(隠す設定はかけない) */
 const hkFull=k=>{const h=S.hk[k];return [h.steps?'歩数 '+stepsTxt(h.steps):'',h.kcal?`動いて使った ${h.kcal}kcal`:''].filter(Boolean).join('・')};
@@ -1947,7 +2121,7 @@ function mdText(n){
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
     '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
-  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&e.text);
+  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&!isDiary(e)&&e.text);
     L.push('',`## ${k}(${label(k).slice(-2,-1)})${isRest(k)?' おやすみの日':''}${planOf(k)?` 多めに食べる予定 +${planOf(k)}kcal`:''}`,'');
     const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?r1(x.t[i])+'g以上':'不明';
     if(d.foods.length)L.push(`- 合計: 差し引き ${netOf(x)}kcal(食事 ${r0(x.t[0])}kcal)・たんぱく質 ${nv(1)}・脂質 ${nv(2)}・炭水化物 ${nv(3)}・運動 ${x.ex}kcal`);
@@ -1956,12 +2130,16 @@ function mdText(n){
     if((S.hk||{})[k])L.push(`- ヘルスケア: ${hkFull(k)}`);
     notes.forEach(e=>L.push(`- メモ: ${mdLine(e.text)}`));
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?'(ざっくり)':e.g+'g'} ${r0((e.v[0]||0)*e.g/100)}kcal${isAI(e)?'(AI推定)':''}`))});
-    if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`))});
+    if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`));
+    const dn=diaryNotes(k);if(dn.length){L.push('','### 日記','');
+      [...new Set(dn.map(n=>n.post||n.re))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
+        if(p)L.push(`- ${name}${p.at?' '+p.at:''}${p.ph?'(写真あり。このファイルには入りません)':''}: ${mdLine(p.text)}`);
+        cmsOf(k,key).forEach(c=>L.push(`- AIのコメント(${name}): ${mdLine(c.text)}`))})}});
   return L.join('\n')+'\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
   // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
-  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]):days.length))return alert('この期間の記録がありません。');
+  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert('この期間の記録がありません。');
   const name='karada-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
@@ -2001,13 +2179,13 @@ function vSettings(){
       <details><summary>ほかの端末で同じ記録を使う・やめる</summary>
         <p class="note">下の引き継ぎコードを、もう一方の端末の「引き継ぎコードを入れる」に貼り付けます。</p>
         <textarea rows="2" readonly aria-label="引き継ぎコード">${C.token}</textarea>
-        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+aiList()+`
+        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`<p class="note">AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。</p>`+aiList()+`
     <details><summary>つながずに、コピーと貼り付けで使う</summary>
       <p class="note">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。</p>
       <button class="btn" data-act="aicopy">AIに渡す文をコピー</button> <button class="btn ghost" data-act="aiopen">AIの答えを取り込む</button></details></div>
   ${hkCard()}
   <div class="card"><div class="sec-h"><h2>データ</h2></div>
-    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
+    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。日記の写真はこの端末の中だけにあり、書き出すファイルには入りません。</p>
     <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
     <input type="file" id="imp" accept="application/json" hidden>
     <p style="margin:16px 0 0;font-size:14px">表計算やAIで読むための書き出し</p>
@@ -2037,7 +2215,7 @@ function localEntries(){const m={};
   Object.keys(S.days).forEach(k=>{const d=S.days[k];
     (d.foods||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'food',data:x}});
     (d.ex||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'ex',data:x}});
-    (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text,...(e.rest?{rest:true}:{}),...planX(e)}}})});
+    (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text,...noteX(e)}}})});
   Object.keys(S.hk||{}).forEach(k=>{m['hk-'+k]={day:k,kind:'ex',data:{n:'ヘルスケア',hk:true,...S.hk[k]}}});
   Object.keys(S.weights||{}).forEach(k=>{m['w-'+k]={day:k,kind:'weight',data:{kg:S.weights[k]}}});return m}
 /* サーバーから来た記録は、決まった型にそろえてから入れる(壊れた値や、画面に入りこむ文字を持ちこまない) */
@@ -2049,7 +2227,7 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
   const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
   if(e.kind==='food')D.foods.push({id,n:str(x.n,40),g:nn(x.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(x.m)||0))),v:(Array.isArray(x.v)?x.v:[]).slice(0,N.length).map(nn),...roughOf(x),...aiOf(x)});
   else if(e.kind==='ex')D.ex.push({id,n:str(x.n,40),mets:nn(x.mets),min:nn(x.min),kcal:Math.round(nn(x.kcal)||0),...aiOf(x)});
-  else (D.notes||(D.notes=[])).push({id,text:str(x.text,400),...(x.rest===true?{rest:true}:{}),...planX(x)})}
+  else (D.notes||(D.notes=[])).push({id,text:str(x.text,400),...noteX(x)})}
 /* ids(Set)の記録をまとめて消す。1件ずつ消すと「件数×日数」になり、長く使うと何秒もかかる */
 function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];else if(id.startsWith('hk-')&&S.hk)delete S.hk[id.slice(3)]});
   const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
@@ -2154,12 +2332,13 @@ function aiText(){const T=targets(),L=['食事と運動の記録アプリ「kara
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
-    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);hk();continue}
+    const dia=()=>diaryNotes(k).filter(n=>n.post&&n.text).forEach(n=>L.push(`  日記(${slotName(k,n.post)}): ${n.text.replace(/\s+/g,' ')}`)); // 自分で書いた文だけ(AIのコメントは入れない)
+    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);hk();dia();continue}
     const {t,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(t[i])+'g':d.foods.some(e=>e.v[i]!=null)?f(t[i])+'g以上(一部の記録に数値なし)':'不明';
     L.push(`${k}${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''} 食事 ${r0(t[0])}kcal(たんぱく質${nv(1,r0)} 脂質${nv(2,r0)} 炭水化物${nv(3,r0)} 食物繊維${nv(14,r1)} 塩分${nv(16,r1)}) / 運動 ${ex}kcal`);
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?`${e.n}(ざっくり ${kcalOf([e])}kcal)`:`${e.n} ${e.g}g`).join('、'))});
     if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'));
-    hk()}
+    hk();dia()}
   if(health)L.push('(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「運動」には、そこに書いてある分だけを数えています)');
   L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
     'また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。',
@@ -2219,7 +2398,7 @@ function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classL
   document.body.classList.add('open');modal(true);
   const h=sh.querySelector&&sh.querySelector('.sh-h h3');if(h){h.id='sh-t';sh.setAttribute('aria-labelledby','sh-t')}
   intoSheet()}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=null;
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=null;pdClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0)} // 閉じたあとの作り直しが済んでから戻す
   dayCheck();if(pend)softRender()}
 function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',freq:freqFoods(),last:lastMeal(m)};
@@ -2417,6 +2596,12 @@ document.addEventListener('click',ev=>{
   else if(a==='gfood')foodSheet(nowMeal());
   else if(a==='gskip'){S.guide=1;save();keepRender()}
   else if(a==='ex')exSheet();
+  else if(a==='post')postSheet(d.k);
+  else if(a==='zoom')zoomSheet(d.id);
+  else if(a==='phpick')$('#phin').click();
+  else if(a==='phdel'){if(pd){pd.nw=null;pd.busy=false;if(pd.url)URL.revokeObjectURL(pd.url);pd.url='';phBox()}}
+  else if(a==='psave')savePost();
+  else if(a==='pdel')delPost();
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
   else if(a==='pin')togglePin(+d.i,b);
@@ -2483,7 +2668,9 @@ document.addEventListener('click',ev=>{
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length&&confirm(`${label(d.k)}のAIの記録 ${rs.length}件を消します。よろしいですか?`))delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id})))}
   else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
-  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)});save();keepRender()}}
+  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e);
+    if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
+    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
@@ -2499,8 +2686,10 @@ document.addEventListener('input',ev=>{const t=ev.target;
   else if(t.id==='g')prevFood();
   else if(t.id==='min')prevEx();
   else if(t.id==='em')editMin();
+  else if(t.id==='ptx'){$('#pcnt').textContent=t.value.length;pmsg('')}
 });
 document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='phin'){const f=t.files&&t.files[0];t.value='';if(f&&pd)pickPhoto(f);return}
   if(t.id==='xg'){const g=Math.round(pf(t.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else t.value=S.exGoal;return}
   if(t.id==='kc'){const k=Math.round(pf(t.value));if(k>=800&&k<=5000){S.kcal=k;t.value=k;save();pend=true;setTimeout(softRender,0)}else t.value=S.kcal;return}
   if(t.id==='wt'||t.id==='gdw'){const w=pf(t.value),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(t.dataset.k||'')&&t.dataset.k<=T?t.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();

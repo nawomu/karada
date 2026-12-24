@@ -931,6 +931,129 @@ test('体重: 今日の画面のカードから、前の日の体重と目標体
 
 test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
 
+/* ===== 継ぎ足し日記 ===== */
+const DIARY = `
+S.guide=1;
+food(0, vec({kcal:520, p:22}), {id:'bf', m:0, n:'納豆ごはん', g:200});
+exr(0, 180, {id:'run1', n:'ジョギング', min:30});
+note(0, {id:'post-'+day(0)+'-m0', text:'朝から納豆\\n二行目', post:'m0', at:'08:10'});
+note(0, {id:'post-'+day(0)+'-x-run1', text:'川ぞいを走った', post:'x:run1', at:'07:00', ph:true});
+note(0, {id:'aic1', text:'よいスタートですね', re:'m0', ai:true, at:'09:00'});
+note(0, {id:'aic2', text:'走れましたね', re:'x:run1', ai:true, at:'09:01'});
+note(0, {id:'aic3', text:'一日おつかれさまでした', re:'day', ai:true, at:'22:00'});
+note(0, {id:'memo', text:'ただのメモ'});
+`;
+const diaryOfView = h => h.slice(h.indexOf('class="card diary"'), h.indexOf('class="card"', h.indexOf('class="card diary"') + 20));
+test('日記: 投稿とコメントの印は、送る形にして戻しても残る(読み込みでも)', () => {
+  const a = load();
+  a.run(DIARY);
+  const before = a.json('localEntries()');
+  assert.deepStrictEqual(before['post-2026-03-15-x-run1'].data, { text: '川ぞいを走った', post: 'x:run1', ph: true, at: '07:00' });
+  assert.deepStrictEqual(before.aic1.data, { text: 'よいスタートですね', re: 'm0', ai: true, at: '09:00' });
+  a.run('var L=localEntries(); S.days={}; Object.keys(L).forEach(id=>putLocal(id,L[id]))');
+  assert.deepStrictEqual(a.json('localEntries()'), before);
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).days'), a.json('S.days'));
+  const long = a.run("postId('2026-03-15','x:'+'a'.repeat(40))");
+  assert(/^[A-Za-z0-9_-]{1,40}$/.test(long), 'サーバーが受け付ける長さ: ' + long);
+  assert.strictEqual(a.run("cleanState({days:{'2026-03-15':{notes:[{id:'z',text:'',post:'x:'+'a'.repeat(40)}]}}}).days['2026-03-15'].notes[0].id"), long);
+});
+test('日記: 形のおかしい印は入れない', () => {
+  const a = load();
+  const bad = [{ post: 'm4' }, { post: '"><img>' }, { post: ['m0'] }, { post: 'x:' + 'a'.repeat(41) }, { re: 'm0' }, { re: '<b>', ai: true }, { ai: true, ph: true, at: '09:00' }];
+  bad.forEach((x, i) => a.run(`putLocal('b${i}', {day: TODAY(), kind: 'note', data: ${JSON.stringify({ text: 't', ...x })}})`));
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>Object.keys(n).join())'), bad.map(() => 'id,text'));
+  a.run("putLocal('p', {day: TODAY(), kind: 'note', data: {text: 'あ'.repeat(999), post: 'm1', at: '25:00', ph: 'yes', re: 'day', ai: true}})");
+  const n = a.json("getDay(TODAY()).notes.find(n=>n.id==='p')");
+  assert.deepStrictEqual([n.text.length, n.post, n.at, n.ph, n.re, n.ai], [400, 'm1', undefined, undefined, undefined, undefined]);
+  clean(a.view(), '今日');
+});
+test('日記: カードは時刻順で、コメントは自分の投稿の下。メモの欄には出さない', () => {
+  const a = load();
+  a.run(DIARY);
+  const v = a.view(), d = diaryOfView(v), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
+  const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '一日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
+  assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
+  const memo = v.slice(v.indexOf('<h2>AIからのひとこと</h2>'));
+  assert(memo.includes('ただのメモ') && !memo.includes('よいスタート') && !memo.includes('朝から納豆'));
+  assert(v.includes('class="pline"') && v.includes('AI<span class="sr">のコメント</span> 1'));
+  a.run("tab='history'");
+  assert(a.view().includes('class="dmark"'));
+  a.click('delnote', { id: 'aic1' });
+  a.run("tab='today'");
+  assert(!a.view().includes('よいスタートですね'));
+});
+test('日記: 投稿が無い日は一言だけ。先の日には出さない', () => {
+  const a = load();
+  a.run('S.guide=1');
+  let v = a.view();
+  assert(v.includes('class="note dempty"') && !v.includes('class="card diary"') && v.includes('data-act="post" data-k="m0"'));
+  a.run('cur=day(-1)');
+  v = a.view();
+  assert(!v.includes('data-act="post"') && !v.includes('dempty'));
+});
+test('日記: 「カロリーの数字を隠す」では、日記にも数字を出さない', () => {
+  const a = load();
+  a.run(DIARY);
+  assert(plain(diaryOfView(a.view())).includes('合計1040kcal') && plain(diaryOfView(a.view())).includes('消費180kcal'));
+  a.run('S.hideK=true');
+  const d = diaryOfView(a.view());
+  assert(!d.includes('kcal') && !d.includes('1040') && !d.includes('180'), plain(d));
+  assert(plain(d).includes('たんぱく質44g') && d.includes('30分'));
+});
+test('日記: 書き出しとAIに渡す文では、日記として1回だけ出る', () => {
+  const a = load();
+  a.run(DIARY);
+  const count = (s, w) => s.split(w).length - 1;
+  const md = a.run('mdText(30)');
+  assert(md.includes('### 日記') && md.includes('- 朝食 08:10: 朝から納豆 二行目') && md.includes('(写真あり。') && md.includes('- AIのコメント(朝食): よいスタートですね'));
+  for (const w of ['朝から納豆', 'よいスタートですね', '一日おつかれさまでした', 'ただのメモ']) assert.strictEqual(count(md, w), 1, 'md ' + w);
+  assert(!md.includes('- メモ: 朝から') && !md.includes('- メモ: よい'));
+  const rows = parseCsv(a.run('csvText(30)').slice(1));
+  assert.strictEqual(rows[0][rows[0].length - 1], '日記の文');
+  assert(rows.every(r => r.length === rows[0].length), '列の数');
+  assert.strictEqual(rows.filter(r => r[1] === '日記').length, 2);
+  assert.strictEqual(rows.filter(r => r[1] === 'AIコメント').length, 3);
+  assert(rows.some(r => r[1] === '日記' && r[3] === 'ジョギング' && r[r.length - 1] === '川ぞいを走った'));
+  const t = a.run('aiText()');
+  assert.strictEqual(count(t, '朝から納豆'), 1);
+  assert(t.includes('日記(運動: ジョギング): 川ぞいを走った') && !t.includes('よいスタート'));
+  assert(!load().run("food(0,vec({kcal:1})); csvText(30)").includes('日記の文'), '日記が無ければ列を足さない');
+});
+test('日記: 運動を消すと投稿とコメントも消え、「元に戻す」で戻る。食事を消しても投稿は残る', () => {
+  const a = load();
+  a.run(DIARY);
+  const ids = () => a.json('getDay(TODAY()).notes.map(n=>n.id)');
+  const all = ids();
+  a.click('delex', { id: 'run1' });
+  assert.deepStrictEqual(ids(), ['post-2026-03-15-m0', 'aic1', 'aic3', 'memo']);
+  assert(!a.view().includes('川ぞいを走った'));
+  a.click('undo');
+  assert.deepStrictEqual(ids().sort(), all.sort());
+  a.click('delfood', { id: 'bf' });
+  assert(ids().includes('post-2026-03-15-m0'));
+  assert(diaryOfView(a.view()).includes('食事の記録はありません'));
+});
+test('日記: 書く・直す(時刻はそのまま)・消す', () => {
+  const a = load();
+  a.run('S.guide=1');
+  a.click('post', { k: 'm2' });
+  assert(a.sheet().includes('夕食の日記') && a.sheet().includes('ほかの端末には送りません') && !a.sheet().includes('capture'));
+  a.$('#ptx').value = '   ';
+  a.click('psave');
+  assert.strictEqual(a.run('diaryNotes(TODAY()).length'), 0);
+  a.$('#ptx').value = '焼き魚の日';
+  a.click('psave');
+  assert.deepStrictEqual(a.json('diaryNotes(TODAY())'), [{ id: 'post-2026-03-15-m2', text: '焼き魚の日', post: 'm2', at: '12:00' }]);
+  a.run("diaryNotes(TODAY())[0].at='06:00'; note(0,{id:'c',text:'いいね',re:'m2',ai:true})");
+  a.click('post', { k: 'm2' });
+  a.$('#ptx').value = '焼き魚とみそ汁';
+  a.click('psave');
+  assert.deepStrictEqual(a.json('[postOf(TODAY(),"m2").text, postOf(TODAY(),"m2").at, diaryNotes(TODAY()).length]'), ['焼き魚とみそ汁', '06:00', 2]);
+  a.click('post', { k: 'm2' });
+  a.click('pdel');
+  assert.strictEqual(a.run('getDay(TODAY()).notes.length'), 0);
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {
