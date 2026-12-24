@@ -1419,19 +1419,24 @@ function goalLabel(y,line,dots,goal){const at=x=>{let i=1;while(i<line.length-1&
   const all=dots.slice();for(let x=10;x<=310;x+=5)all.push([x,at(x)]);
   const c=[[310,-4],[310,12],[10,-4],[10,12]].map(([x,dy])=>({x,dy,n:all.filter(p=>Math.abs(p[0]-x)<80&&p[1]>y+dy-12&&p[1]<y+dy+5).length})).reduce((a,b)=>b.n<a.n?b:a);
   return `<text x="${c.x}" y="${(y+c.dy).toFixed(1)}" text-anchor="${c.x>10?'end':'start'}" font-size="11" fill="var(--ok)">目標 ${goal}kg</text>`}
-/* 目標体重までの一言。ならした体重を使う。ペースは直近14日の記録の日の値に直線を当てて出す(3日ぶん以上、5日以上の幅が必要)。目標は「減らす」向き */
+/* 目標体重までの一言。ならした体重を使う。次の区切り=いまの体重(小数1桁)より下の整数kg(目標の方が近ければ目標)。
+   ペースは直近14日と28日の記録の日の、ならした値に直線を当てて出す(3日ぶん以上、5日以上の幅が必要)。2つのペースから週数に幅を持たせる。目標は「減らす」向き */
 function goalLine(){const g=S.goalW,W=trend(),t=TODAY(),all=Object.keys(W);if(!g)return '';
   if(!all.length)return '記録が増えるとペースを出します';
-  const left=r1(W[all[all.length-1]]-g),ks=all.filter(k=>k>=shift(t,-13)),day=k=>(Date.parse(k)-Date.parse(ks[0]))/864e5;
-  let w=null;if(ks.length>=3&&day(ks[ks.length-1])>=5){const mx=ks.reduce((a,k)=>a+day(k),0)/ks.length,my=ks.reduce((a,k)=>a+W[k],0)/ks.length;
-    w=ks.reduce((a,k)=>a+(day(k)-mx)*(W[k]-my),0)/ks.reduce((a,k)=>a+(day(k)-mx)**2,0)*7}
-  const fast=w!=null&&w<-1.0001?'。ペースが速めです':'';
+  const cur=W[all[all.length-1]],left=r1(cur-g);
+  const slope=n=>{const ks=all.filter(k=>k>=shift(t,1-n)),day=k=>(Date.parse(k)-Date.parse(ks[0]))/864e5;if(ks.length<3||day(ks[ks.length-1])<5)return null;
+    const mx=ks.reduce((a,k)=>a+day(k),0)/ks.length,my=ks.reduce((a,k)=>a+W[k],0)/ks.length;
+    return {n:ks.length,w:ks.reduce((a,k)=>a+(day(k)-mx)*(W[k]-my),0)/ks.reduce((a,k)=>a+(day(k)-mx)**2,0)*7}};
+  const s2=slope(14),s4=slope(28),ps=[s2,s4].filter(Boolean),fast=s2&&s2.w<-1.0001?'。ペースが速めです':'';
   if(left<=0)return '目標に届いています'+fast;
-  const head=`目標まであと <b class="num">${left.toFixed(1)}</b>kg。`;
-  if(w==null)return head+'記録が増えるとペースを出します';
-  if(Math.abs(w)<0.05)return head+'この2週間は横ばいです';
-  if(w>0)return head+`この2週間は目標から離れています(週 +${w.toFixed(1)}kg)`;
-  return head+`この2週間のペース(週 −${(-w).toFixed(1)}kg)だと、あと約${Math.max(1,Math.round(left/-w))}週間`+fast}
+  const m=Math.max(g,Math.ceil(r1(cur))-1),head=`<span style="display:block;font-size:14px;color:var(--ink)">次の区切り <b class="num">${m}</b>kg まで あと <b class="num">${(m>g?r1(r1(cur)-m):left).toFixed(1)}</b>kg</span>`+
+    (m>g?`目標の <span class="num">${g}</span>kg までは あと <span class="num">${left.toFixed(1)}</span>kg。`:'これが目標の体重です。');
+  if(!ps.length)return head+'記録が増えるとペースを出します';
+  const span=!s4||(s2&&s2.n===s4.n)?'2週間':s2?'2〜4週間':'4週間';
+  if(ps.every(p=>p.w>=-0.05))return head+`この${s2?'2':'4'}週間は横ばいです。体重は1〜2週間止まることがよくあります`;
+  const wk=ps.map(p=>p.w<-0.05?Math.max(1,Math.round(left/-p.w)):Infinity),lo=Math.min(...wk),hi=Math.max(...wk);
+  const range=lo>=52?'1年以上':hi>=52?`約${lo}週間〜1年以上`:lo===hi?`約${lo}週間`:`約${lo}〜${hi}週間`;
+  return head+`この${span}のペースだと、目標まで あと${range}`+fast}
 function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k=>k>=shift(t,-89)&&k<=t).sort();
   let g='<p class="note" style="margin:8px 0 0">体重を2日分入れると、ここに線が出ます。</p>';
   if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
