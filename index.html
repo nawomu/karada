@@ -1872,7 +1872,7 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
     <p class="note" style="margin:0 0 10px">iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「運動」に出ます。体重は、その日にまだ入れていないときだけ入ります。</p>`+
     (!C?'<p class="note" style="margin:0">先に、上の「AIとつなぐ」でクラウド保存を始めてください。</p>':
      !u?`<p class="note" style="margin:0 0 10px">送り先の住所は、AI用の住所から作ります。${C.ai?'この端末は住所をおぼえていないので、上の「AI用の住所を作り直す」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。':'上の「AI用の住所を作る」を押してください。'}</p>`:
-     `<p style="margin:0 0 4px;font-size:14px">送り先の住所</p><textarea id="hkurl" rows="3" readonly aria-label="ヘルスケアの送り先の住所">${u}</textarea>
+     `<p style="margin:0 0 4px;font-size:14px">送り先の住所</p><textarea id="hkurl" rows="3" readonly aria-label="ヘルスケアの送り先の住所">${esc(u)}</textarea>
       <p style="margin:8px 0 0"><button class="btn" data-act="hkcopy">住所をコピー</button></p>
       <p class="note">この住所は合言葉と同じです。人に見せないでください。</p>`)+
     `<details data-og="hk"${openG.has('hk')?' open':''}><summary>ショートカットの作り方</summary>
@@ -2151,7 +2151,8 @@ const DIRECT=['フィットバイク','Zwift','フィットボクシング','リ
 /* 前の式(メッツをそのまま使う)で自動計算した記録は、今の式に直してから出す。自分で直した数字(前の式の値から体重3kg分より離れたもの)はそのまま。記録ずみの分は変えない */
 const fresh=e=>e.mets&&e.min&&Math.abs(e.kcal/(e.mets*e.min/60*1.05)-S.weight)<=3?{...e,kcal:exKcal(e.mets,e.min)}:e;
 function recentEx(){const seen={},out=[];
-  Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
+  Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{if(r.n===HKN)return; // ヘルスケアの分はその日だけの数字なので、よく使うには出さない
+    const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
     if(!seen[key]&&out.length<6){seen[key]=1;out.push(e)}}));return out}
 function exList(){xs.rec=recentEx();$('#xbody').innerHTML=
   (xs.rec.length?`<h4 class="xh">よく使う(押すとそのまま記録)</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+e.min+'分':''} <small style="color:var(--move);font-weight:700">${S.hideK?'':e.kcal+'kcal'}</small></button>`).join('')}</div>`:'')+
@@ -2316,7 +2317,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
