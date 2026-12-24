@@ -1466,7 +1466,8 @@ function trend(val){const W=S.weights||{},t=TODAY(),T={};let v,p;
   Object.keys(W).filter(k=>k<=t).sort().forEach(k=>{const d=Date.parse(k),x=val?val(k):W[k];v=p==null?x:v+(1-Math.exp(-(d-p)/864e5/7))*(x-v);p=d;T[k]=v});return T}
 /* グラフの下の一言。7日前の値は線の上の値(記録の間は直線で補う)。7日以上離れた記録が無ければ出さない */
 function trendLine(){const T=trend(),all=Object.keys(T),last=all[all.length-1];if(!last)return '';
-  const hw=S.hideW,from=shift(last,hw?-14:-7); // 数字を隠すときは、2週間の向きだけ(週0.05kgまでは横ばい、週1kgを超えて減ると速め)if(all[0]>from)return '';
+  const hw=S.hideW,from=shift(last,hw?-14:-7); // 数字を隠すときは、2週間の向きだけ(週0.05kgまでは横ばい、週1kgを超えて減ると速め)
+  if(all[0]>from)return '';
   let i=0;while(all[i+1]<=from)i++;const a=all[i],b=all[i+1],P=Date.parse,d=r1(T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a)))),old=last<shift(TODAY(),-7);
   if(hw){const wk=(T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a))))/2;
     return `<p class="note">${old?label(last).replace(/\(.*/,'')+'までの':'この'}2週間は <b>${wk<-1.0001?'下がっています(ペースが速めです)':wk<-0.05?'ゆるやかに下がっています':wk>0.05?'上がっています':'横ばいです'}</b></p>`}
