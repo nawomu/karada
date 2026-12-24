@@ -170,7 +170,7 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .form label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 .form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.form details{margin-top:12px} .form details summary{padding:10px 0;font-size:13px} .form details .grid2{align-items:end}
+.form details{margin-top:12px} .form details summary{padding:12px 0;font-size:13px} .form details .grid2{align-items:end}
 :focus-visible{outline:2px solid var(--move);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
@@ -1495,12 +1495,12 @@ function saveFood(){
     const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
   const row=per===100?[n,...v]:[n,...v,per];
   if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
-  save();fs.cat='マイ食品';
+  save();pend=true;fs.cat='マイ食品'; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
   if(ed)return backToList();
   fs.q='';foodDetail(allFoods().length-1)}
 function delMyFood(){
   const ed=fs.edit;if(!ed||!confirm(`「${ed.n}」を消します。これまでの記録は消えません。よろしいですか?`))return;
-  const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save()}backToList()}
+  const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save();pend=true}backToList()} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
