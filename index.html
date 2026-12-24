@@ -82,6 +82,9 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--warn)}
 .nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
+.adv{padding:9px 0 5px;border-top:1px dashed var(--line);font-size:14px}
+.adv .chips{padding:7px 0 2px;flex-wrap:wrap;overflow:visible}
+.adv .chip small{color:var(--move);font-weight:700}
 
 /* 履歴 */
 .hrow{display:grid;grid-template-columns:54px 1fr 74px;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);width:100%;text-align:left}
@@ -155,7 +158,7 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
    (文部科学省 日本食品標準成分表2020年版(八訂))。「*」印の食品は別シート由来で、
    マグネシウム・亜鉛・ビタミンDのデータが無い(null)。 */
 const N=[['kcal','カロリー','kcal'],['p','たんぱく質','g'],['f','脂質','g'],['c','炭水化物','g'],['ca','カルシウム','mg'],['mg','マグネシウム','mg'],['fe','鉄','mg'],['zn','亜鉛','mg'],['a','ビタミンA','µg'],['d','ビタミンD','µg'],['b1','ビタミンB1','mg'],['b2','ビタミンB2','mg'],['b6','ビタミンB6','mg'],['vc','ビタミンC','mg'],['fib','食物繊維','g'],['sat','飽和脂肪酸','g'],['salt','塩分','g']];
-const KEYN=[1,8,9]; // 重点: たんぱく質・ビタミンA・ビタミンD
+const KEYN=[1]; // 重点: たんぱく質(減量中の基本)
 const _=null;
 const FOODS=[
 ['生鮭(白鮭)','魚',124,22.3,4.1,0.1,14,28,0.5,0.5,11,32,0.15,0.21,0.64,1,0,0.8,0.2],
@@ -248,7 +251,7 @@ const FOODS=[
 ['ビール(キリンラガー)*','飲み物・他',41,0.3,0,3.7,1,_,0,_,0,_,0,0,0,0,0,0,0],
 ['ビール(一番搾り糖質ゼロ)*','飲み物・他',23,0.1,0,0.6,2,_,0,_,0,_,0,0,0,0,0,0,0],
 ];
-const UNIT={'卵':['1個',50],'ごはん(白米)':['茶碗1杯',150],'納豆':['1パック',45],'牛乳':['コップ1杯',200],'低脂肪牛乳':['コップ1杯',200],'豆乳*':['コップ1杯',200],'木綿豆腐':['1/2丁',150],'絹ごし豆腐':['1/2丁',150],'バナナ':['1本',100],'生鮭(白鮭)':['1切れ',80],'銀鮭':['1切れ',80],'ビール(キリンラガー)*':['350ml缶',350],'ビール(一番搾り糖質ゼロ)*':['350ml缶',350],'コーヒー*':['1杯',150],'全粒粉食パン':['6枚切1枚',60],'食パン*':['6枚切1枚',60],'オートミール':['1食',30],'味噌':['味噌汁1杯分',15],'醤油':['小さじ1',6],'オリーブオイル':['大さじ1',12],'干し椎茸(乾)':['2枚',6],'まいたけ':['1/2パック',50],'しめじ':['1/2パック',50],'にんじん':['1/2本',75],'プレーンヨーグルト':['1食',100],'無脂肪ヨーグルト':['1食',100],'ソイプロテイン*':['1杯',20],'ホエイプロテイン*':['1杯',20],'スパゲッティ(乾)':['1人前',100],'そば(乾)':['1人前',100],'キウイ':['1個',85],'アーモンド':['10粒',12]};
+const UNIT={'卵':['1個',50],'ごはん(白米)':['茶碗1杯',150],'納豆':['1パック',45],'牛乳':['コップ1杯',200],'低脂肪牛乳':['コップ1杯',200],'豆乳*':['コップ1杯',200],'木綿豆腐':['1/2丁',150],'絹ごし豆腐':['1/2丁',150],'バナナ':['1本',100],'生鮭(白鮭)':['1切れ',80],'銀鮭':['1切れ',80],'ビール(キリンラガー)*':['350ml缶',350],'ビール(一番搾り糖質ゼロ)*':['350ml缶',350],'コーヒー*':['1杯',150],'全粒粉食パン':['6枚切1枚',60],'食パン*':['6枚切1枚',60],'オートミール':['1食',30],'味噌':['味噌汁1杯分',15],'醤油':['小さじ1',6],'オリーブオイル':['大さじ1',12],'干し椎茸(乾)':['2枚',6],'まいたけ':['1/2パック',50],'しめじ':['1/2パック',50],'にんじん':['1/2本',75],'プレーンヨーグルト':['1食',100],'無脂肪ヨーグルト':['1食',100],'ソイプロテイン*':['1杯',20],'ホエイプロテイン*':['1杯',20],'スパゲッティ(乾)':['1人前',100],'そば(乾)':['1人前',100],'キウイ':['1個',85],'アーモンド':['10粒',12],'くるみ':['5粒',20],'乾燥わかめ':['ひとつまみ',2],'ごま':['大さじ1',9],'粉チーズ':['大さじ1',6],'もち麦(乾)':['1食',30],'全粒粉パスタ(乾)':['1人前',100],'しらす干し':['大さじ2',10],'あさり(むき身)':['1食',50],'キムチ*':['小皿',40],'ゆで大豆':['1食',50],'厚揚げ':['1/2枚',100],'めかぶ*':['1パック',40],'さば水煮缶':['1/2缶',95]};
 const CATS=['すべて','魚','肉・卵','きのこ','野菜','豆・乳','主食','果物・種','飲み物・他','マイ食品'];
 const SORTS=[['','標準'],[9,'ビタミンD順'],[8,'ビタミンA順'],[1,'たんぱく質順'],[0,'低カロリー順']];
 const MEALS=['朝食','昼食','夕食','間食'];
@@ -265,7 +268,7 @@ const COURSES={
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const def=()=>({course:'std',weight:67,custom:null,days:{},myFoods:[]});
+const def=()=>({course:'std',weight:67,custom:null,days:{},myFoods:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -288,6 +291,26 @@ const exKcal=(mets,min)=>r0(mets*S.weight*min/60*1.05);
 function shift(k,n){const [y,m,d]=k.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function label(k){const [y,m,d]=k.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日(${w})`}
 
+/* ===== 数日バランス =====
+   見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
+   記録のない日を「何も食べなかった日」として扱わないため。 */
+const SPANS=[[1,'今日だけ'],[2,'昨日と今日'],[3,'3日間'],[7,'1週間']];
+function win(){const n=S.span||1,ks=[cur];for(let i=1;i<n;i++){const k=shift(cur,-i);if(getDay(k).foods.length)ks.push(k)}return ks}
+function advise(T,avg,sum,k,miss){
+  const short=[];
+  [1,4,5,6,7,8,9,10,11,12,13,14].forEach(i=>{const l=T[i][0];if(l!=null&&!miss[i]&&avg[i]<l*0.9)short.push([i,(l-avg[i])/l])});
+  short.sort((a,b)=>b[1]-a[1]);
+  const foods=allFoods();
+  const tips=short.slice(0,3).map(([i])=>{const l=T[i][0];
+    const c=foods.map((f,idx)=>{if(f[1]==='飲み物・他'||f[i+2]==null)return null;
+      const g=UNIT[f[0]]?UNIT[f[0]][1]:100,a=f[i+2]*g/100;if(a<l*0.1)return null;
+      for(let j=0;j<N.length;j++){const u=T[j][1];if(j>0&&u!=null&&f[j+2]!=null&&f[j+2]*g/100>u)return null} // 1食で上限を超える食品は勧めない
+      return {idx,n:f[0],g,a,sc:a/((f[2]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,3);
+    return {i,need:Math.max(0,l*k-sum[i]),c}});
+  const over=[];N.forEach((n,i)=>{const u=T[i][1];if(i>0&&u!=null&&avg[i]>u*1.05)over.push([i,avg[i]-u])});
+  return {tips,over};
+}
+
 /* ===== 画面 ===== */
 const $=s=>document.querySelector(s);
 function render(){
@@ -300,7 +323,12 @@ function render(){
   }));
 }
 function vToday(){
-  const day=getDay(cur),{t,miss,ex}=totals(day),T=targets(),[lo,hi]=T[0];
+  const day=getDay(cur),{t,miss,ex}=totals(day),T=targets(),[lo0,hi0]=T[0];
+  const ks=win(),k=ks.length,multi=(S.span||1)>1,sum=N.map(()=>0);let carry=0;
+  ks.forEach((d,i)=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true});
+    if(i>0){const n=r0(x.t[0])-x.ex;carry+=n>hi0?n-hi0:n<lo0?n-lo0:0}});
+  const avg=sum.map(v=>v/k),mid0=(lo0+hi0)/2,cap=mid0*0.15;
+  const adj=Math.round(Math.max(-cap,Math.min(cap,carry))/10)*10,lo=lo0-adj,hi=hi0-adj; // 前の日の過不足を今日の目安に反映(1日15%まで)
   const eat=r0(t[0]),net=eat-ex,mid=(lo+hi)/2,C=2*Math.PI*52;
   const ratio=Math.max(0,Math.min(1,net/mid));
   const state=net>hi?'over':net>=lo?'ok':'under';
@@ -319,13 +347,23 @@ function vToday(){
     <div class="eq">
       <div class="f"><span><i class="dot" style="background:var(--food)"></i>食べた</span><b class="num">${eat}</b></div>
       <div class="m"><span><i class="dot" style="background:var(--move)"></i>運動で消費</span><b class="num">−${ex}</b></div>
-      <div><span>目標</span><span class="num">${lo}〜${hi}</span></div>
+      <div><span>${adj?'今日の目安':'目標'}</span><span class="num">${lo}〜${hi}</span></div>
     </div></div>
     <div class="duo">
       <div class="row"><span>食事</span><div class="bar"><span class="band" style="left:${lo/scale*100}%;width:${(hi-lo)/scale*100}%"></span><i style="background:var(--food);width:0" data-w="${Math.min(100,eat/scale*100)}"></i></div></div>
       <div class="row"><span>運動</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,ex/scale*100)}"></i></div></div>
     </div>
-    <div class="msg ${state}">${msg}</div></div>`;
+    <div class="msg ${state}">${msg}</div>
+    ${adj?`<p class="note">前の日までに <b class="num">${Math.abs(carry)}</b>kcal ${carry>0?'多め':'少なめ'}だったので、今日の目安を <b class="num">${Math.abs(adj)}</b>kcal ${carry>0?'下げました':'上げました'}${Math.abs(carry)>Math.abs(adj)?'。残りは数日かけてならします':''}。</p>`:''}</div>
+  <div class="chips" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}">${l}</button>`).join('')}</div>`;
+  // おすすめ
+  const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss):null;
+  h+=`<div class="card"><div class="sec-h"><h2>今日とるとよいもの</h2><span class="sum">${multi&&k>1?k+'日分から計算':'今日の分から計算'}</span></div>`+
+    (!has?'<div class="empty">食事を記録すると、足りない栄養素と、それを補える食べ物がここに出ます。</div>':
+    (A.tips.map(x=>`<div class="adv"><b>${N[x.i][1]}</b> <span class="sum">今日あと <b class="num">${fmt(x.need,x.i)}</b>${N[x.i][2]}</span>
+      <div class="chips">${x.c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,x.i)}${N[x.i][2]}</small></button>`).join('')||'<span class="sum">手元の食品データに合うものがありません</span>'}</div></div>`).join('')||
+      '<div class="empty">大きく足りない栄養素はありません。</div>')+
+    (A.over.length?`<div class="adv"><b style="color:var(--warn)">ひかえめに</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}</span></div>`:''))+'</div>';
   // 運動
   h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
     <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
@@ -340,20 +378,20 @@ function vToday(){
         <button class="x" data-act="delfood" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   });
   // 栄養素
-  h+=`<div class="card"><div class="sec-h"><h2>栄養素</h2><span class="sum">緑の帯が目標の範囲</span></div>`;
+  h+=`<div class="card"><div class="sec-h"><h2>栄養素</h2><span class="sum">${multi&&k>1?`記録のある${k}日の1日平均`:'緑の帯が目標の範囲'}</span></div>`;
   let anyMiss=false;
   N.forEach((n,i)=>{
-    const [l,u]=T[i],v=t[i],base=l??u,sc=base/0.62;
+    const [l,u]=T[i],v=avg[i],base=l??u,sc=base/0.62;
     const st=u!=null&&v>u?'over':(l==null||v>=l)?'ok':'';
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const txt=st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):`あと${fmt(l-v,i)}${n[2]}`;
+    const txt=st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):`今日あと${fmt(l*k-sum[i],i)}${n[2]}`;
     if(miss[i])anyMiss=true;
     h+=`<div class="nut ${st}${KEYN.includes(i)?' key':''}"><span class="lb">${n[1]}</span>
       <div class="bar"><span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span><i style="width:0;opacity:.85" data-w="${Math.min(100,v/sc*100)}"></i></div>
       <span class="st ${st}"><b class="num" style="color:var(--ink)">${fmt(v,i)}</b>${miss[i]?'※':''} ${txt}</span></div>`;
   });
   h+=(anyMiss?'<p class="note">※ データの無い食品(名前に*が付くもの)が含まれるので、実際はもう少し多い可能性があります。</p>':'')+
-    '<p class="note">上限のある栄養素(ビタミンA・Dなど)は、上限を目指すのではなく緑の帯の中に収めるのが目安です。</p></div>';
+    '<p class="note">1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。</p></div>';
   return h;
 }
 function vHistory(){
@@ -455,6 +493,8 @@ document.addEventListener('click',ev=>{
   else if(a==='day'){cur=shift(cur,+d.n);render()}
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
   else if(a==='food')foodSheet(+d.m);
+  else if(a==='span'){S.span=+d.n;save();render()}
+  else if(a==='sugg'){const hr=new Date().getHours();foodSheet(hr<10?0:hr<15?1:hr<21?2:3);foodDetail(+d.i)}
   else if(a==='ex')exSheet();
   else if(a==='close')closeSheet();
   else if(a==='cat'){fs.cat=d.c;foodList()}
