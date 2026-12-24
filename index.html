@@ -155,6 +155,10 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .chip.s.on{background:var(--move);border-color:var(--move)}
 .pick{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .pick small{color:var(--sub);font-size:12px;text-align:right;flex-shrink:0;margin-left:8px}
+.myrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.myrow .pick{flex:1;min-width:0;border-bottom:0}
+.myrow .pick span{min-width:0;overflow-wrap:anywhere}
+.myrow .chip{flex:none;min-height:40px}
 .big{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
 .big input{width:130px;font-size:32px;padding:6px 10px;border:2px solid var(--line);border-radius:14px;text-align:right;background:var(--field)}
 .big input:focus{outline:none;border-color:var(--food)}
@@ -166,6 +170,7 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .form label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 .form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form details{margin-top:12px} .form details summary{padding:10px 0;font-size:13px} .form details .grid2{align-items:end}
 :focus-visible{outline:2px solid var(--move);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
@@ -1432,8 +1437,9 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const qs=qForms(fs.q);let L=allFoods().map((f,i)=>[f,i]).filter(([f])=>{if(fs.cat!=='すべて'&&f[1]!==fs.cat)return false;if(!qs.length)return true;const n=kana(f[0]);const cat=qs.length===1&&qs[0].find(x=>CATW.includes(x));return qs.every(al=>al.some(q=>q==='すし'?/(^|[^ー])すし/.test(n):n.includes(q)))||(!!cat&&f[1].includes(cat))});
   if(fs.sort!==''){const col=fs.sort===0?2:fs.sort+2,v=x=>pu(x[0],col)??-1;L.sort((a,b)=>fs.sort===0?v(a)-v(b):v(b)-v(a))} // 表示している値で並べる
   const si=fs.sort===''||fs.sort===0?null:fs.sort;
-  $('#flist').innerHTML=(L.map(([f,i])=>`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
-    <small><span class="num">${pu(f,2)}</span>kcal${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+2)??'—'}</span>${f[si+2]!=null?N[si][2]:''}`:''}<br>${f[1]==='料理'&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`).join('')||'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>')+
+  const mine=fs.cat==='マイ食品',row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を編集">編集</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
+  $('#flist').innerHTML=(L.map(([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
+    <small><span class="num">${pu(f,2)}</span>kcal${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+2)??'—'}</span>${f[si+2]!=null?N[si][2]:''}`:''}<br>${f[1]==='料理'&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i)).join('')||'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>')+
     `<button class="btn ghost" style="margin-top:14px;width:100%" data-act="newfood">＋ 自分の食品を登録する</button>`;
 }
 /* 量の入力欄・めやすのボタン・栄養の見込み(追加するときと、記録を直すときで共通) */
@@ -1454,17 +1460,47 @@ function prevFood(){
   const c=(i)=>f[i+2]==null?'—':fmt(f[i+2]*g/100,i);
   $('#prev').innerHTML=[[0,'kcal'],[1,'たんぱく質 g'],[8,'ビタミンA µg'],[9,'ビタミンD µg'],[2,'脂質 g'],[3,'炭水化物 g'],[14,'食物繊維 g'],[16,'塩分 g']].map(([i,l])=>`<div><b class="num">${c(i)}</b>${l}</div>`).join('');
 }
-function newFoodForm(){
+/* 自分の食品の入力欄。NF_MAIN はいつも出す欄、ほかは「ほかの栄養素も入れる」の中に入れる */
+const NF_MAIN=[0,1,2,3,8,9,14,16];
+// 100gあたりの値を、何gあたりかの表示に戻す。保存し直すと同じ値になる、いちばん短い数字にする
+const shownVal=(v,per)=>{if(v==null)return '';const x=v*per/100;for(let d=0;d<2;d++){const y=+x.toFixed(d);if(Math.round(y*100/per*100)/100===v)return String(y)}return String(Math.round(x*100)/100)};
+/* at を渡すと、その自分の食品(S.myFoods の何番目か)を直す画面になる */
+function newFoodForm(at){
+  const r=at==null?null:S.myFoods[at],per=r&&r[33]>0?r[33]:100,shown=N.map((_x,i)=>r?shownVal(r[i+1],per):'');
+  fs.edit=r?{at,n:r[0],row:JSON.stringify(r),per,shown}:null;
+  const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
-  <div class="form"><h3 style="margin:14px 0 0">自分の食品を登録</h3><p class="note">パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。</p>
-    <label>名前<input id="nf-n" placeholder="例:サラダチキン"></label>
-    <label>下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g)<input id="nf-per" inputmode="decimal" placeholder="100"></label>
-    <div class="grid2"><label>カロリー kcal<input id="nf-0" inputmode="decimal"></label><label>たんぱく質 g<input id="nf-1" inputmode="decimal"></label>
-    <label>脂質 g<input id="nf-2" inputmode="decimal"></label><label>炭水化物 g<input id="nf-3" inputmode="decimal"></label>
-    <label>ビタミンA µg<input id="nf-8" inputmode="decimal"></label><label>ビタミンD µg<input id="nf-9" inputmode="decimal"></label>
-    <label>食物繊維 g<input id="nf-14" inputmode="decimal"></label><label>塩分 g<input id="nf-16" inputmode="decimal"></label></div>
-    <button class="go f" style="margin-top:16px" data-act="savefood">登録する</button></div>`;
+  <div class="form"><h3 style="margin:14px 0 0">${r?'自分の食品を直す':'自分の食品を登録'}</h3><p class="note">パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。${r?'直しても、これまでの記録は変わりません。':''}</p>
+    <label>名前<input id="nf-n" placeholder="例:サラダチキン" value="${r?esc(r[0]):''}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
+    <label>下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g)<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
+    <div class="grid2">${NF_MAIN.map(inp).join('')}</div>
+    <details><summary>ほかの栄養素も入れる</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
+    <button class="go f" style="margin-top:16px" data-act="savefood">${r?'変更を保存する':'登録する'}</button>
+    ${r?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="delmy">この食品を消す</button>':''}</div>`;
+  const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
+// 直している食品の今の場所(開いている間に、ほかの端末との同期で並びが変わることがある)。無ければ -1
+const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findIndex(x=>x[0]===ed.n);
+function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
+function saveFood(){
+  const ed=fs.edit,n=cut($('#nf-n').value.trim(),40).trim(),k=pf($('#nf-0').value);
+  if(!n)return $('#nf-n').focus();if(isNaN(k))return $('#nf-0').focus();
+  let per=pf($('#nf-per').value);if(isNaN(per))per=100;if(!(per>0&&per<=5000))return $('#nf-per').focus();
+  const at=ed?myAt(ed):-1;
+  // 名前を変えないで直すときは調べない(前からある同じ名前のものも直せるように)
+  if((!ed||n!==ed.n)&&(FOODS.some(f=>f[0]===n)||S.myFoods.some((f,i)=>i!==at&&f[0]===n))){
+    const m=$('#nf-msg');m.textContent='同じ名前の食品があります。別の名前にしてください。';m.hidden=false;return $('#nf-n').focus()}
+  const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;
+    if(ed&&per===ed.per&&e.value===ed.shown[i])return JSON.parse(ed.row)[i+1]??null; // 触っていない欄は、元の値のまま
+    const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
+  const row=per===100?[n,...v]:[n,...v,per];
+  if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
+  save();fs.cat='マイ食品';
+  if(ed)return backToList();
+  fs.q='';foodDetail(allFoods().length-1)}
+function delMyFood(){
+  const ed=fs.edit;if(!ed||!confirm(`「${ed.n}」を消します。これまでの記録は消えません。よろしいですか?`))return;
+  const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save()}backToList()}
 function exSheet(){xs={sel:null};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
@@ -1541,7 +1577,7 @@ document.addEventListener('click',ev=>{
     if(old>=0){if(!confirm(`同じ名前のセット「${n}」があります。置きかえますか?`))return;S.sets.splice(old,1)}
     else if(S.sets.length>=12){if(!confirm(`セットは12個までです。いちばん古い「${S.sets[0].n}」が消えます。よろしいですか?`))return;S.sets.shift()}
     S.sets.push({n,items:its.slice(0,12).map(e=>({n:e.n,g:e.g,v:e.v.slice()}))});save();alert(`「${n}」を保存しました。食事の＋を押すと出てきます。`)}
-  else if(a==='back'){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
+  else if(a==='back')backToList();
   else if(a==='g'){$('#g').value=d.g;prevFood()}
   else if(a==='addfood'){const g=pf($('#g').value);if(!(g>0))return $('#g').focus();
     const f=fs.food;popId=uid();mutDay().foods.push({id:popId,n:f[0],g,m:fs.m,v:f.slice(2)});save();closeSheet();render()}
@@ -1553,12 +1589,10 @@ document.addEventListener('click',ev=>{
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if(xs.mets&&!(m>0))return $('#em').focus();if(!(k>0&&k<10000))return $('#ek').focus();
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;save()}closeSheet();render()}
-  else if(a==='newfood')newFoodForm();
-  else if(a==='savefood'){const n=$('#nf-n').value.trim(),k=pf($('#nf-0').value);
-    if(!n)return $('#nf-n').focus();if(isNaN(k))return $('#nf-0').focus();
-    let per=pf($('#nf-per').value);if(isNaN(per))per=100;if(!(per>0&&per<=5000))return $('#nf-per').focus();
-    const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
-    S.myFoods.push(per===100?[n,...v]:[n,...v,per]);save();fs.cat='マイ食品';fs.q='';foodDetail(allFoods().length-1)}
+  else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm()}
+  else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
+  else if(a==='savefood')saveFood();
+  else if(a==='delmy')delMyFood();
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex'){exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0}
   else if(a==='min'){$('#min').value=d.m;prevEx()}
