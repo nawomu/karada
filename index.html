@@ -1747,7 +1747,7 @@ function diaryCard(k){if(k>TODAY())return '';
     '</div>'}
 
 /* ===== 写真(この端末の中だけ) =====
-   IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺1280px, thumb:320px} を置く。
+   IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
    localStorage にもクラウドにも書き出しにも入れない。IndexedDB が使えない・いっぱいのときは、文だけ保存する */
 let pdb=null;
 function photoDB(){if(pdb)return pdb;
@@ -1773,8 +1773,8 @@ async function shrinkPhoto(file){const u=URL.createObjectURL(file);
     const one=max=>new Promise((ok,ng)=>{const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
       c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));
       const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
-      c.toBlob(b=>b?ok(b):ng(new Error('blob')),'image/jpeg',0.8)});
-    return {full:await one(1280),thumb:await one(320)}}
+      c.toBlob(b=>b?ok(b):ng(new Error('blob')),'image/jpeg',0.75)});
+    return {full:await one(960),thumb:await one(320)}}
   finally{URL.revokeObjectURL(u)}}
 
 /* ===== 投稿を書くシート ===== */
