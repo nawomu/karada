@@ -1,5 +1,5 @@
 // karada の AI の受け口(MCP)。Claude などの AI から、記録を読み、食事・運動・体重・ひとことを書き込む。
-// 住所: /functions/v1/mcp/<AI専用の鍵>。鍵はアプリの「目標・設定 → AIとつなぐ」で作る。消す・直すはアプリ側だけ。
+// 住所: /functions/v1/mcp/<AI専用の鍵>。後ろに /health を付けると、iPhone のショートカットからヘルスケアの数字を受け取る。鍵はアプリの「目標・設定 → AIとつなぐ」で作る。消す・直すはアプリ側だけ。
 // これは Supabase の Edge Function `mcp` に置いてあるものの控え。
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
@@ -47,14 +47,14 @@ async function call(name: string, a: any, key: string) {
     const t = today(), from = shift(t, -(n - 1)), s = st.settings || {}, T = Array.isArray(s.targets) ? s.targets : null, days: any[] = [];
     const lw = (st.entries as any[]).filter((e) => e.kind === "weight" && e.day <= t).sort((a, b) => (a.day < b.day ? -1 : 1)).pop();   // いちばん新しい体重
     for (let i = n - 1; i >= 0; i--) {
-      const d = shift(t, -i), es = (st.entries as any[]).filter((e) => e.day === d), foods = es.filter((e) => e.kind === "food"), ex = es.filter((e) => e.kind === "ex");
+      const d = shift(t, -i), es = (st.entries as any[]).filter((e) => e.day === d), foods = es.filter((e) => e.kind === "food"), ex = es.filter((e) => e.kind === "ex" && !e.data.hk), hk = es.find((e) => e.kind === "ex" && e.data.hk);   // ヘルスケアの分は運動に数えない
       const w = es.find((e) => e.kind === "weight"), notes = es.filter((e) => e.kind === "note").map((e) => e.data.text);
       if (!es.length) { days.push({ date: d, recorded: false }); continue; }
       const tot: Record<string, number> = {}, unknown: string[] = [];
       N.forEach((k, j) => { let sum = 0, miss = false; for (const f of foods) { const v = f.data.v?.[j]; if (v == null) miss = true; else sum += v * f.data.g / 100; } tot[k] = r1(sum); if (miss && foods.length) unknown.push(k); });
       days.push({ date: d, ...(foods.length ? { eaten_total: tot } : { food_recorded: false }), ...(unknown.length ? { some_foods_lack_values_for: unknown } : {}), burned_by_exercise_kcal: ex.reduce((x, e) => x + (e.data.kcal || 0), 0),
         foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[0] ?? 0) * f.data.g / 100) })),
-        exercise: ex.map((e) => ({ name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(notes.length ? { notes } : {}) });
+        exercise: ex.map((e) => ({ name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(hk ? { iphone_health: { ...(hk.data.steps ? { steps: hk.data.steps } : {}), ...(hk.data.kcal ? { active_energy_kcal: hk.data.kcal } : {}), note: "From the iPhone Health app for the whole day, everyday movement included. Not part of burned_by_exercise_kcal unless the user added it as exercise." } } : {}), ...(notes.length ? { notes } : {}) });
     }
     return { today: t, from, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, exercise_goal_kcal_per_day: s.exGoal || null, exercise_subtracted_percent: [100, 50, 0].includes(s.exRate) ? s.exRate : 100,
       daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", days };
@@ -98,13 +98,36 @@ async function call(name: string, a: any, key: string) {
   return null;
 }
 
+// iPhone の「ショートカット」から、ヘルスケアの歩数・動いて使ったカロリー・体重を受け取る。住所は AI 用の住所の後ろに /health。
+// 本文の例: {"steps":8234,"kcal":412,"kg":68.4,"date":"2026-12-24"}。どれも省ける(date を省くと今日)。数は文字で来てもよい。
+// 歩数とカロリーは、その日の1件(hk-日付)に上書きする。体重は、その日にまだ無いときだけ入れる(手で入れた体重を書きかえない)。
+async function health(b: any, key: string, st: any) {
+  try {
+    const f = (v: unknown) => { const x = typeof v === "string" ? parseFloat(v.replace(/[,\s]/g, "")) : v; return typeof x === "number" && isFinite(x) && x > 0 ? x : null; };
+    if (!b || typeof b !== "object" || Array.isArray(b)) throw new Refused("Send a JSON object such as {\"steps\":8234,\"kcal\":412,\"kg\":68.4}.");
+    const d = day(typeof b.date === "string" ? b.date.trim().slice(0, 10) : b.date), t = today();
+    if (d > shift(t, 1) || d < shift(t, -31)) throw new Refused("date must be within the last 31 days.");
+    const steps = f(b.steps), kcal = f(b.kcal), kg = f(b.kg), saved: Record<string, unknown> = { date: d };
+    if ((steps ?? 0) > 200000 || (kcal ?? 0) > 20000 || (kg != null && (kg < 20 || kg > 300))) throw new Refused("A value is out of range. Nothing was saved.");
+    if (steps == null && kcal == null && kg == null) throw new Refused("No steps, kcal or kg in the request. Nothing was saved.");
+    const es = (st.entries as any[]).filter((e) => e.day === d);
+    if (steps != null || kcal != null) {
+      const old = es.find((e) => e.id === "hk-" + d)?.data || {};   // 歩数とカロリーを別々に送ってきても、片方を消さない
+      const data = { n: "ヘルスケア", hk: true, steps: steps != null ? Math.round(steps) : old.steps ?? null, kcal: kcal != null ? Math.round(kcal) : old.kcal ?? null };
+      await put(key, d, "ex", data, "hk-" + d); if (data.steps) saved.steps = data.steps; if (data.kcal) saved.kcal = data.kcal;
+    }
+    if (kg != null) { if (es.some((e) => e.kind === "weight")) saved.weight = "kept the weight already recorded for this day"; else { await put(key, d, "weight", { kg: r1(kg) }, "w-" + d); saved.kg = r1(kg); } }
+    return out({ ok: true, saved });
+  } catch (e) { return e instanceof Refused ? out({ ok: false, error: e.message }, 400) : out({ ok: false, error: "karada could not be reached. Try again in a moment." }, 502); }
+}
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const out = (b: unknown, s = 200) => new Response(b === null ? null : JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.3.1" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.4.0" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {
@@ -115,12 +138,13 @@ async function one(m: any, key: string) {
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return out(null, 204);
-  const key = new URL(req.url).pathname.split("/").pop() || "";
+  const seg = new URL(req.url).pathname.split("/").filter(Boolean), hk = seg[seg.length - 1] === "health", key = seg[seg.length - (hk ? 2 : 1)] || "";
   if (!/^[0-9a-f]{48}$/.test(key)) return out({ error: "not found" }, 404);
   if (req.method !== "POST") return out({ error: "method not allowed" }, 405);
-  if (!(await rpc("_kr_ai_pull", { p_key: key }).catch(() => null))) return out({ error: "not found" }, 404);
+  const st = await rpc("_kr_ai_pull", { p_key: key }).catch(() => null); if (!st) return out({ error: "not found" }, 404);
   const raw = await req.text(); if (raw.length > 60000) return out({ error: "too large" }, 413);
-  let b: any; try { b = JSON.parse(raw); } catch { return out({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
+  let b: any; try { b = JSON.parse(raw); } catch { return out(hk ? { ok: false, error: "The body is not JSON." } : { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
+  if (hk) return health(b, key, st);
   if (Array.isArray(b)) { if (b.length > 5) return out({ error: "too large" }, 413); const r = []; for (const m of b) { const x = await one(m, key); if (x) r.push(x); } return r.length ? out(r) : out(null, 202); }
   const r = await one(b, key); return r ? out(r) : out(null, 202);
 });

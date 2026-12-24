@@ -521,7 +521,8 @@ const FIRST = `たまご=卵 玉子=卵 ご飯=ごはん(白米) しゃけ=生�
 鮪=まぐろ赤身 鰯=イワシ 鱈=たら 舞茸=まいたけ むねにく=鶏むね(皮なし) ももにく=鶏もも(皮なし) とりひきにく=鶏ひき肉 なまざけ=生鮭(白鮭)
 しおじゃけ=塩鮭 ぎんざけ=銀鮭 かんづめ=さば水煮缶 あかみ=まぐろ赤身 てばさき=鶏手羽先 すなぎも=砂肝 めだまやき=目玉焼き らんおう=卵黄
 しろみ=卵白 ほうれんそう=ほうれん草(ゆで) こまつな=小松菜(ゆで) はくさい=白菜 だいこん=大根 しそ=大葉 つけもの=福神漬け ちゅうとろ=まぐろ中トロ・トロ
-鳥肉=鶏むね(皮なし) 鶏胸肉=鶏むね(皮なし) タマゴ=卵`.split(/\s+/).map(p => p.split('='));
+鳥肉=鶏むね(皮なし) 鶏胸肉=鶏むね(皮なし) タマゴ=卵
+麦飯=押麦ごはん 鰻重=うな丼 たい焼き=今川焼き 手羽元=手羽もと`.split(/\s+/).map(p => p.split('='));
 test(`さがす: 言いかえ ${FIRST.length} 語のいちばん上`, () => {
   const a = load(), bad = [];
   for (const [q, want] of FIRST) { const got = search(a, q)[0]; if (got !== want) bad.push(`${q}: ${got} (期待 ${want})`); }
@@ -770,6 +771,31 @@ test('数日の平均: 付け忘れの日は入れない', () => {
   a.run('S.span=2; food(1, vec({ kcal: 214, p: 12 })); food(0, ideal())');
   assert.strictEqual(a.run('viewStats().k'), 1);
   near(a.run('viewStats().avg[1]'), a.run('totals(getDay(TODAY())).t[1]'));
+});
+
+test('ヘルスケア: 届いた歩数と消費は別に持ち、運動には数えない。押したときだけ運動になる', () => {
+  const a = load();
+  a.run("S.guide=1; putLocal('hk-'+TODAY(),{day:TODAY(),kind:'ex',data:{n:'ヘルスケア',hk:true,steps:8234,kcal:412}})");
+  assert.deepStrictEqual(a.json('S.hk[TODAY()]'), { steps: 8234, kcal: 412 });
+  assert.strictEqual(a.run('totals(getDay(TODAY())).ex'), 0);
+  assert.deepStrictEqual(a.json("localEntries()['hk-'+TODAY()].data"), { n: 'ヘルスケア', hk: true, steps: 8234, kcal: 412 });
+  let v = a.view();
+  assert.ok(v.includes('8,234') && v.includes('運動に入れる'), '今日の画面に歩数とボタン');
+  a.click('hkadd');
+  assert.strictEqual(a.run('totals(getDay(TODAY())).ex'), 412);
+  assert.ok(a.view().includes('運動に入れてあります'));
+  a.run("putLocal('hk-'+TODAY(),{day:TODAY(),kind:'ex',data:{hk:true,steps:9000,kcal:500}})");
+  assert.ok(a.view().includes('入れ直す'));
+  a.click('hkadd');
+  assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 1);
+  assert.strictEqual(a.run('totals(getDay(TODAY())).ex'), 500);
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).hk[TODAY()]'), { steps: 9000, kcal: 500 });
+  a.run("delLocals(new Set(['hk-'+TODAY()]))");
+  assert.strictEqual(a.run('S.hk[TODAY()]'), undefined);
+  a.run("S.hideK=true; putLocal('hk-'+TODAY(),{day:TODAY(),kind:'ex',data:{hk:true,steps:100,kcal:50}})");
+  assert.ok(!a.view().includes('動いて使った'), '数字を隠すときはカロリーを出さない');
+  a.run("tab='settings'");
+  assert.ok(a.view().includes('iPhoneのヘルスケア'));
 });
 
 test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
