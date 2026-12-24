@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-/* 料理の数値を、材料(index.html の FOODS にある食品)の足し合わせで作る道具。
+/* 料理の数値を、材料(データ/元/foods.csv にある食品)の足し合わせで作る道具。
    node tools/dishes.js           … できた行と1人前の一覧を出す(何も書きかえない)
-   node tools/dishes.js --write   … index.html の「dishes.js」の印の間を、作り直した行に入れかえる
-   量を直すときは下の R を直して --write。作り方の決まりは 調査/料理の数値の作り方.md。 */
+   node tools/dishes.js --write   … データ/元/foods.csv の料理の行を作り直す(表に無い料理は行を足す)。index.html には書かない
+   量を直すときは下の R を直して、node tools/dishes.js --write && node tools/build_foods.js --write。作り方の決まりは 調査/料理の数値の作り方.md。 */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const FILE = path.join(__dirname, '..', 'index.html');
+const L = require('./foods_lib.js'), { FILES } = L;
 const D = '料理', S = 'おかず・菓子', Q = '飲み物・他';
 
 /* [名前, 分類, 単位, 材料「名前 g」を , で区切る, {blank:値を空にする栄養素の記号}]  水は __water */
@@ -174,21 +173,12 @@ const R = [
 // 作り方の上の直し: ゆでスパゲッティは、ゆで湯の塩を数えない(味つけの塩だけにする。前からある料理と同じ)
 const NOSALT = new Set(['スパゲッティ(ゆで)']);
 
-function load() {
-  const html = fs.readFileSync(FILE, 'utf8');
-  const src = html.match(/<script>([\s\S]*)<\/script>/)[1];
-  const a = src.indexOf('const N=['), b = src.indexOf('/* 画面に出す順'), c = src.indexOf('const _=null;'), d = src.indexOf('// 前からある出来上がり');
-  if (a < 0 || b < 0 || c < 0 || d < 0) throw new Error('index.html の中の目印が見つかりません');
-  const ctx = vm.createContext({});
-  vm.runInContext((src.slice(a, b) + src.slice(c, d)).replace('const N=', 'var N=').replace('const FOODS=', 'var FOODS='), ctx);
-  return { html, N: ctx.N, FOODS: ctx.FOODS };
-}
 const fmt = x => x == null ? '_' : String(x >= 100 ? Math.round(x) : x >= 10 ? Math.round(x * 10) / 10 : Math.round(x * 100) / 100);
 
-function build() {
-  const { html, N, FOODS } = load();
+/* N は栄養素の並び、FOODS は [名前, 分類, 値…] の行 */
+function compute(N, FOODS) {
   const own = new Set(R.map(r => r[0])), by = new Map(FOODS.map(f => [f[0], f])), keys = N.map(n => n[0]);
-  return { html, out: R.map(([name, cat, unit, list, opt]) => {
+  return R.map(([name, cat, unit, list, opt]) => {
     const ing = list.split(',').map(s => { const i = s.lastIndexOf(' '); return [s.slice(0, i), Number(s.slice(i + 1))]; }).filter(i => i[1] !== 0);
     for (const [n, g] of ing) {
       if (!(g > 0)) throw new Error(`${name}: 量がおかしい ${n} ${g}`);
@@ -204,21 +194,50 @@ function build() {
     });
     const g = Math.round(total);
     return { name, cat, unit, g, ing, v: sum.map((s, j) => s == null ? null : j ? Number(fmt(s / total * 100)) : Math.round(s / total * 100)), one: k => sum[keys.indexOf(k)] };
-  }) };
-}
-const q = s => `'${s}'`;
-const rowText = d => `[${q(d.name)},${q(d.cat)},${d.v.map(x => x == null ? '_' : String(x)).join(',')}],`;
-const unitText = out => `Object.assign(UNIT,{${out.map(d => `${q(d.name)}:[${q(d.unit)},${d.g}]`).join(',')}});`;
-function swap(html, tag, body) {
-  const a = `// ▼dishes.js:${tag}`, b = `// ▲dishes.js:${tag}`, i = html.indexOf(a), j = html.indexOf(b);
-  if (i < 0 || j < i) throw new Error(`index.html に ${a} 〜 ${b} がありません`);
-  return html.slice(0, html.indexOf('\n', i) + 1) + body + '\n' + html.slice(j);
+  });
 }
 
-const { html, out } = build();
+/* 表(foods.csv)を読んで、計算に使う形にする */
+function load() {
+  const N = L.readTable(FILES.nutrients).rows.sort((a, b) => Number(a['順番']) - Number(b['順番'])).map(r => [r['記号'], r['名前'], r['単位']]);
+  const table = L.readTable(FILES.foods);
+  const cols = N.map(L.nutHeader);
+  const missing = cols.filter(h => !table.head.includes(h));
+  if (missing.length) throw new Error('foods.csv に無い列: ' + missing.join(' '));
+  const FOODS = table.rows.filter(r => r['状態'] !== '廃止').map(r => [r['名前'], r['分類'], ...cols.map(h => r[h].trim() === '' ? null : Number(r[h]))]);
+  return { N, table, cols, FOODS };
+}
+/* 料理の行の数値・分類・1食の量を表に書く。ほかの列(番号・読み・言いかえなど)は変えない */
+function write(out, { table, cols }) {
+  const byName = new Map(table.rows.filter(r => r['状態'] !== '廃止').map(r => [r['名前'], r]));
+  let next = Math.max(0, ...table.rows.map(r => Number(r['番号'].replace(/^jp-/, '')) || 0));
+  let added = 0;
+  for (const d of out) {
+    let r = byName.get(d.name);
+    if (!r) {
+      r = Object.fromEntries(table.head.map(h => [h, '']));
+      Object.assign(r, { '番号': `jp-${String(++next).padStart(4, '0')}`, '名前': d.name, '出どころ': '料理の足し合わせ', '作り方': 'dishes.js', '確認': '未確認' });
+      table.rows.push(r); added++;
+    }
+    r['分類'] = d.cat;
+    r['1食の量'] = [`${d.unit}=${d.g}`, ...r['1食の量'].split('|').slice(1)].join('|');
+    cols.forEach((h, j) => { r[h] = d.v[j] == null ? '' : String(d.v[j]); });
+  }
+  L.writeCsv(FILES.foods, [table.head, ...table.rows.map(r => table.head.map(h => r[h]))]);
+  return added;
+}
+
+module.exports = { compute, names: () => R.map(r => r[0]) };
+if (require.main !== module) return;
+
+const q = s => `'${s}'`;
+const rowText = d => `[${q(d.name)},${q(d.cat)},${d.v.map(x => x == null ? '_' : String(x)).join(',')}],`;
+const unitText = out => `UNIT: ${out.map(d => `${q(d.name)}:[${q(d.unit)},${d.g}]`).join(',')}`;
+
+const data = load(), out = compute(data.N, data.FOODS);
 if (process.argv.includes('--write')) {
-  fs.writeFileSync(FILE, swap(swap(html, 'rows', out.map(rowText).join('\n').replace(/,$/, '')), 'unit', unitText(out)));
-  console.log(`${out.length}品を書きこみました`);
+  const added = write(out, data);
+  console.log(`${out.length}品を データ/元/foods.csv に書きました(足した行 ${added})。続けて node tools/build_foods.js --write`);
 } else if (process.argv.includes('--table')) {
   console.log('| 料理 | 1人前(g) | kcal | たんぱく質(g) |\n|---|---|---|---|');
   for (const d of out) console.log(`| ${d.name.replace(/\*/g, '\\*')} | ${d.unit} ${d.g} | ${Math.round(d.one('kcal'))} | ${Math.round(d.one('p') || 0) || (d.one('p') == null ? '−' : 0)} |`);

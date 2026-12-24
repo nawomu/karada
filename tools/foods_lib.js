@@ -1,4 +1,4 @@
-/* export_foods.js と build_foods.js が共通で使う部品(CSV の読み書き、index.html からの読み出し)。 */
+/* build_foods.js と dishes.js が共通で使う部品(CSV の読み書き、index.html からの読み出し)。 */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'データ', '元');
@@ -53,7 +53,6 @@ function loadApp() {
   const ctx = vm.createContext({});
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
   for (const h of ['const N=[', 'const _=null', 'const FOODS=[', 'const DISHES=new Set(', 'const UNIT={']) run(cut(src, h, ';'));
-  for (let a = src.indexOf('Object.assign(UNIT,{'); a >= 0; a = src.indexOf('Object.assign(UNIT,{', a + 1)) run(cut(src.slice(a), 'Object.assign(UNIT,{', ';'));
   for (const h of ['const kana=', 'const ALIAS=[']) run(cut(src, h, ';'));
   run(cut(src, 'function qForms(', '}'));
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す

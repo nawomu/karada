@@ -3,7 +3,7 @@
 ## table.js(一覧表と穴の点検)
 
 食品と栄養素のデータを、Excel のような表にして見くらべるための道具です。
-`index.html` は読むだけで、書きかえません。追加のインストールは要りません(Node だけで動きます)。
+食品・1食の量・言いかえは元の表(`データ/元/`)から、ほかは `index.html` から読みます。何も書きかえません。追加のインストールは要りません(Node だけで動きます)。
 
 ```sh
 node tools/table.js
@@ -21,12 +21,12 @@ node tools/table.js
 | `穴の点検.md` | 空欄、同じ値の行、あやしい数値などのまとめ |
 
 - 数値は100gあたりです。空欄は「値がない」という意味で、0ではありません。
-- `データ/` のすぐ下のファイルは手で直さないでください。次に実行すると消えます(`データ/元/` は別です。下を見てください)。直すのは `index.html` のほうです(料理は `tools/dishes.js`)。
-- データを直したら、もう一度実行してください。自動では更新されません。
+- `データ/` のすぐ下のファイルは手で直さないでください。次に実行すると消えます(`データ/元/` は別です。下を見てください)。直すのは `データ/元/` の表です(料理は `tools/dishes.js`)。
+- `build_foods.js --write` を動かすと、続けてこの道具も動きます。
 
-## build_foods.js と export_foods.js(元の表)
+## build_foods.js(元の表からアプリの中身を作る)
 
-食品1つを1行にまとめた表が `データ/元/` にあります。**アプリはまだこの表を使っていません**(残りの作業は `データの決まり.md`)。
+食品1つを1行にまとめた表が `データ/元/` にあります。**ここが元です。** `index.html` の `FOODS`・`UNIT`・`ALIAS` は、印の間をこの道具が作ります。
 
 | ファイル | 中身 |
 |---|---|
@@ -35,11 +35,12 @@ node tools/table.js
 | `データ/元/words.csv` | 特定の1食品に結びつかない言葉の言いかえ(「たまご→卵」など) |
 
 ```sh
-node tools/build_foods.js                              # 表の点検
-node tools/build_foods.js --check                      # いまの index.html と同じ中身かを1件ずつ比べる
-node tools/build_foods.js --print --out tools/out/data.js   # アプリに入れる JS を出す(index.html は書きかえない)
-node tools/export_foods.js --refresh                   # index.html の内容を表に写し直す(切り替えまでの間だけ)
+node tools/build_foods.js           # 表の点検(何も書きかえない)
+node tools/build_foods.js --check   # index.html の中身が、表から作るものと同じかを比べる
+node tools/build_foods.js --write   # index.html の印の間と、データ/ の一覧表を作り直す
 ```
+
+食品を直したときの順番は `node tools/dishes.js --write && node tools/build_foods.js --write && node tests/run.js` です。
 
 書き方の決まり。
 
@@ -54,9 +55,9 @@ node tools/export_foods.js --refresh                   # index.html の内容を
 
 ### 料理は元の表の中でどう扱うか
 
-- `作り方` が `dishes.js` の151行は、**材料の表(`tools/dishes.js` の `R`)が元**です。`foods.csv` のその行の数値と1食の量は作られた結果なので、手で直しません。
-- `build_foods.js` は、`dishes.js` を書きかえずに、`foods.csv` の材料の数値を渡して計算し直し、料理の行と違えば警告します(`--check` では不一致にもなります)。
-- いまの `dishes.js --write` は `index.html` にだけ書きます。直したら `export_foods.js --refresh` で表に写します。`dishes.js` が表に直接書く形にするのは、切り替えのときの作業です。
+- `作り方` が `dishes.js` の151行は、**材料の表(`tools/dishes.js` の `R`)が元**です。`foods.csv` のその行の分類・数値・1食の量は作られた結果なので、手で直しません。
+- `dishes.js --write` は、材料の数値を `foods.csv` から読み、結果を `foods.csv` の料理の行に書きます(無い料理は行を足します)。
+- 料理の行が計算とずれていると、`build_foods.js --write` は止まり、テストは落ちます。
 - `作り方` が `recipes.json(控え)` の行は、数値が手書きです。`recipes.json` は材料の控えで、自動では計算し直しません。
 - 料理の分類にまとめる名前の一覧(`index.html` の `DISHES`)は、まだ表に入っていません。料理の名前を変えるときはそこも直します。
 

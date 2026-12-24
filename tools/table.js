@@ -2,9 +2,11 @@
 /* 食品・栄養素・運動・言いかえの一覧表と、穴の点検を作る道具。
    node tools/table.js   … データ/ に作り直す(index.html は読むだけで、書きかえない)
 
-   数値は index.html の中の定義そのものを、切り離した場所(vm)で読み出して使う。文字列の拾い読みで値を推測しない。 */
+   食品・1食の量・言いかえ・出どころは、元の表(データ/元/)から build_foods.js と同じ作り方で読む。
+   栄養素の並び・運動・目標・さがし方は index.html の定義を、切り離した場所(vm)で読み出して使う。 */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const build = require('./build_foods.js');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'データ');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -25,9 +27,11 @@ function load() {
   const src = read('index.html').match(/<script>([\s\S]*)<\/script>/)[1];
   const ctx = vm.createContext({});
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
-  for (const h of ['const N=[', 'const _=null', 'const FOODS=[', 'const DISHES=new Set(', 'const UNIT={']) run(cut(src, h, ';'));
-  run(cut(src, 'Object.assign(UNIT,{', ';'));
-  for (const h of ['const PINS=', 'const EX=[', 'const def=', 'const STD=[', 'const COURSES={', 'const r0=', 'const kana=', 'const ALIAS=[', 'const CATW=[']) run(cut(src, h, ';'));
+  const data = build.generate();
+  if (data.errors.length) throw new Error('表にエラーがあります。node tools/build_foods.js で確かめてください');
+  for (const h of ['const N=[', 'const _=null', 'const DISHES=new Set(']) run(cut(src, h, ';'));
+  for (const b of Object.values(data.blocks)) run(b);
+  for (const h of ['const PINS=', 'const EX=[', 'const def=', 'const STD=[', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
   // 料理の分類にまとめる1行(アプリと同じ)
@@ -44,33 +48,24 @@ function load() {
   vm.runInContext(`var fs={cat:'すべて',q:''};function search(q){fs.q=q;const qs=qForms(q);return FOODS.map((f,i)=>[f,i]).filter(${filter}).map(x=>x[1])}`, ctx);
   const get = c => vm.runInContext(c, ctx);
 
-  // 料理の足し合わせで作った名前(tools/dishes.js の表と tools/recipes.json)
-  const dctx = vm.createContext({});
-  vm.runInContext("var D='料理',S='おかず・菓子',Q='飲み物・他';" + cut(read('tools/dishes.js'), 'const R = [', ';').replace(/^const /, 'var '), dctx);
-  const made = new Set([...dctx.R.map(r => r[0]), ...JSON.parse(read('tools/recipes.json')).map(r => r.name)]);
+  const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), DISHES: get('DISHES'), made,
+    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), DISHES: get('DISHES'), origins,
     kana: get('kana'), search: get('search'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };
 }
 
 /* ===== 共通 ===== */
-const { N, FOODS, UNIT, ALIAS, EX, DISHES, made, kana, search, course, kcal, T } = load();
+const { N, FOODS, UNIT, ALIAS, EX, origins, kana, search, course, kcal, T } = load();
 const col = Object.fromEntries(N.map((n, i) => [n[0], i]));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const HEAD = N.map(n => `${n[1]}(${n[2]})`);
 const names = new Set(FOODS.map(f => f[0]));
 
-// 出どころ。コードと材料の表から分かる範囲だけ。分からなければ「不明」
-function origin(f) {
-  if (made.has(f[0])) return '料理の足し合わせ';
-  if (f[0].includes('*')) return 'その他(成分表に無い)';
-  if (f[0] === '春巻き') return 'その他(内訳から計算し直し)';
-  if (f[1] === '料理' && !DISHES.has(f[0])) return '不明';
-  return '成分表';
-}
+// 出どころは表の列のとおり
+const origin = f => origins.get(f[0]) || '不明';
 // 言いかえ: その言葉を打つと出る食品(名前にその言葉がそのまま入っているものは数えない)
 const aliasHits = ALIAS.map(([a]) => search(a));
 const aliasCount = FOODS.map(() => 0);
@@ -202,7 +197,7 @@ function checks() {
   const text = `# 穴の点検
 
 食品の表に、足りないところや、おかしいところがないかを調べました。
-\`node tools/table.js\` を実行すると、このファイルは作り直されます。手で直さないでください。
+\`node tools/table.js\`(\`build_foods.js --write\` でも動きます)で、このファイルは作り直されます。手で直さないでください。
 
 ## 件数
 
@@ -218,7 +213,7 @@ function checks() {
 
 ${by('origin').map(([k, n]) => `- ${k}: ${n} 件`).join('\n')}
 
-「成分表」は、コードの注記にそう書いてあるという意味です。1件ずつ本物の成分表と見くらべた結果ではありません。
+「成分表」は、コードの注記にそうあった(表の「出どころ」)という意味です。1件ずつ本物の成分表と見くらべた結果ではありません。
 
 分類の内訳です。
 

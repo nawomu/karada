@@ -508,6 +508,13 @@ test('体重: グラフの下の一言と、目標なし', () => {
   assert.strictEqual(a.run('trendLine()'), '', '7日以上の記録が無い');
 });
 
+test('データ: index.html の食品・1食の量・言いかえは、元の表から作った中身と同じ', () => {
+  const B = require('../tools/build_foods.js'), r = B.generate();
+  assert.deepStrictEqual(r.errors, []);
+  assert.deepStrictEqual(r.stale, [], '料理の行が古い: node tools/dishes.js --write');
+  assert(B.apply(HTML, r.blocks) === HTML, 'ずれています: node tools/build_foods.js --write(index.html を直接直したときは、表のほうを直す)');
+});
+
 /* ===== 食品をさがす ===== */
 function search(a, q) {
   a.run(`fs={m:0,q:${JSON.stringify(q)},cat:'すべて',sort:'',freq:[],last:null}; foodRows()`);
