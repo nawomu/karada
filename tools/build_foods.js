@@ -41,7 +41,8 @@ for (const r of table.rows) {
   if (seen.has(name)) errors.push(`${at}: 名前が ${seen.get(name)}行目と重なっています`);
   seen.set(name, r.line);
   if (!r['分類']) errors.push(`${at}: 分類がありません`);
-  if (r['読み'] && !/^[\u3041-\u3096ー]+$/.test(r['読み'])) errors.push(`${at}: 読みはひらがなと「ー」だけで書きます(かっこ・記号・空白は書きません)`);
+  // 読みが2通り以上ある食品は「しろざけ|しろさけ」のように | で区切る
+  if (r['読み'] && !/^[\u3041-\u3096ー]+(\|[\u3041-\u3096ー]+)*$/.test(r['読み'])) errors.push(`${at}: 読みはひらがなと「ー」だけで書き、2つ以上は「|」で区切ります(かっこ・記号・空白は書きません)`);
   const v = N.map((n, j) => {
     const s = (r[nutCol[j]] ?? '').trim();
     if (s === '') return null;
@@ -124,8 +125,9 @@ const blocks = {
   FOODS: `const FOODS=[\n${foods.map(f => `[${s(f[0])},${s(f[1])},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
   UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${s(k)}:[${s(u[0])},${u[1]}]`).join(',')}};`,
   ALIAS: `const ALIAS=[${alias.map(([a, b]) => `[${s(a)},${s(b)}]`).join(',')}];`,
-  // FOODS と同じ並び。名前をかなにそろえたものと同じ読みは、検索の役に立たないので空にする(大きさを減らす)
-  YOMI: `const YOMI=${s(readings.map((y, i) => y && app.kana(y) !== app.kana(foods[i][0]) ? y : '').join('|'))}.split('|');`,
+  // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
+  // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
+  YOMI: `const YOMI=${s(readings.map((y, i) => list(y).filter(x => app.kana(x) !== app.kana(foods[i][0])).join('/')).join('|'))}.split('|');`,
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,

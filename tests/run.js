@@ -539,11 +539,13 @@ test('さがす: 言いかえの左の言葉は、どれも何か当たる', () 
   const a = load();
   assert.deepStrictEqual(a.json('ALIAS.map(x=>x[0])').filter(q => !search(a, q).length), []);
 });
-test('さがす: すし・もつ は、文字の偶然の一致を外す', () => {
+test('さがす: すし・もつ は、名前の偶然の一致を外す', () => {
   const a = load();
   const sushi = search(a, 'すし');
-  assert(sushi[0].startsWith('にぎり寿司') && sushi.every(n => n.includes('寿司')), sushi.join('/'));
-  assert.deepStrictEqual(search(a, 'もつ'), ['牛ホルモン(小腸)', 'もつ鍋']);
+  // 名前で当たる寿司が先。読みでだけ当たるもの(ろー「すしゃ」ぶ)は後ろ
+  assert(sushi[0].startsWith('にぎり寿司') && sushi.slice(0, -1).every(n => n.includes('寿司')), sushi.join('/'));
+  assert.strictEqual(sushi[sushi.length - 1], '豚ロースしゃぶ(ゆで)');
+  assert.deepStrictEqual(search(a, 'もつ').slice(0, 2), ['牛ホルモン(小腸)', 'もつ鍋']);
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
 });
 test('さがす: 漢字の名前は、読みを打っても出る(途中まででもよい)', () => {
@@ -552,7 +554,7 @@ test('さがす: 漢字の名前は、読みを打っても出る(途中まで�
     ['あおなのしらあえ', '青菜の白和え'], ['まだい', '真鯛(刺身)'], ['ぶたろーす', '豚ロース(脂身つき)'], ['とりむねかわなし', '鶏むね(皮なし)'], ['ショウロンポウ', '小籠包(4個)']])
     assert(search(a, q).includes(n), `${q}: ${search(a, q).slice(0, 5)}`);
   // 読みのある食品は、どれも読みの全部を打てば出る
-  assert.deepStrictEqual(a.json('FOODS.map((f,i)=>[f,i]).filter(([f,i])=>YOMI[i]&&!findFoods(FOODS.map((g,j)=>[g,j]),qForms(YOMI[i])).some(x=>x[1]===i)).map(([f])=>f[0])'), []);
+  assert.deepStrictEqual(a.json("FOODS.map((f,i)=>[f,i]).filter(([f,i])=>YOMI[i]&&!YOMI[i].split('/').every(r=>findFoods(FOODS.map((g,j)=>[g,j]),qForms(r)).some(x=>x[1]===i))).map(([f])=>f[0])"), []);
   assert.strictEqual(a.run('YOMI.length'), a.run('FOODS.length'));
 });
 test('さがす: 読みは、名前で当たる結果と順番を変えず、後ろに足すだけ', () => {
@@ -561,6 +563,23 @@ test('さがす: 読みは、名前で当たる結果と順番を変えず、後
     words=[...new Set([...ALIAS.flat(),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])],now=words.map(run);
     YOMI=[];const before=words.map(run);YOMI=y;
     return words.filter((w,k)=>before[k].some((i,j)=>now[k][j]!==i))})()`), []);
+});
+test('さがす: 読みが2通りある食品は、どちらの読みでも出る', () => {
+  const a = load();
+  for (const [qs, n] of [[['さらだゆ', 'さらだあぶら'], 'サラダ油'], [['あまにゆ', 'あまにあぶら'], 'アマニ油'], [['こんぶかん', 'ほしこんぶ'], '昆布(乾)'],
+    [['しろざけ', 'しろさけ'], '生鮭(白鮭)'], [['べにざけ', 'べにさけ'], '紅鮭(焼き)'], [['とんじる', 'ぶたじる'], 'とん汁'], [['こくもつす', 'こくもつず'], '穀物酢']])
+    for (const q of qs) assert(search(a, q).includes(n), `${q}: ${search(a, q).slice(0, 5)}`);
+});
+test('さがす: すし・もつ の読みで当たる食品は、名前で当たる結果より後ろ', () => {
+  const a = load();
+  for (const q of ['すし', 'もつ']) {
+    const [byName, all] = a.json(`(()=>{const l=FOODS.map((f,i)=>[f,i]),run=()=>findFoods(l,qForms('${q}')).map(x=>x[0][0]),y=YOMI,all=run();
+      YOMI=[];const byName=run();YOMI=y;return [byName,all]})()`);
+    assert(byName.length && all.length >= byName.length, q);
+    assert.deepStrictEqual(all.slice(0, byName.length), byName, q);
+  }
+  const motsu = search(a, 'もつ');
+  assert(motsu.indexOf('穀物酢') > motsu.indexOf('もつ鍋'), motsu.join('/'));
 });
 test('料理(tools/dishes.js の行): 打った言葉で出てくる', () => {
   const a = load();
