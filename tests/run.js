@@ -166,6 +166,18 @@ test('移行: 古い記録・セット・カスタムコースを開くと今の
   assert.strictEqual(a.run('S.guide'), 1, '記録がある人に案内は出さない');
   clean(a.view(), '移行後の今日');
 });
+test('移行: 空欄のまま残ったカロリーの目安は、数に直す', () => {
+  const std = load().json('targets()[0]');
+  for (const [saved, want] of [[[null, null], std], [[1900, null], [1900, 2300]], [[null, 2000], [1600, 2000]], [[1800, 2100], [1800, 2100]]]) {
+    const a = load({ my: { 0: saved } });
+    assert.deepStrictEqual(a.json('targets()[0]'), want, JSON.stringify(saved));
+  }
+  const custom = load().json('targets()').map((r, i) => (i ? r : [null, null]));
+  assert.deepStrictEqual(load({ course: 'custom', custom }).json('targets()[0]'), std, '前の「カスタム」コース');
+  const b = load();
+  b.run("useSettings({course:'std',my:{0:[null,null]}},null)");
+  assert.deepStrictEqual(b.json('targets()[0]'), std, '同期で来た設定');
+});
 test('移行: 壊れた保存内容でも開ける', () => {
   const a = load('{こわれた');
   assert.strictEqual(a.run('S.kcal'), 2144);

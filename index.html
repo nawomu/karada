@@ -1137,6 +1137,8 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(![1,2,3].includes(S.guide))S.guide=0;
   if(!S.guide&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length))S.guide=1;
   if(Array.isArray(S.custom)){if(S.course==='custom'){S.course='std';const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
+  // 前の版ではカロリーの目安を空欄にできた。空欄のままだと「0kcal まで」の扱いになるので、片方があれば±400で補い、両方空なら初期値に戻す(今の入力欄と同じ決まり)
+  const c=S.my[0];if(Array.isArray(c)&&!(c[0]>0&&c[1]>0)){if(c[0]>0)c[1]=c[0]+400;else if(c[1]>0)c[0]=Math.max(1,c[1]-400);else delete S.my[0]}
   if(!COURSES[S.course])S.course='std'}
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
