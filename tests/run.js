@@ -621,6 +621,43 @@ test('性別と年齢: 保存・読み込み・同期の形。おかしい値は
   clean(g.view(), '案内');
 });
 
+/* ===== 引き継ぎコード ===== */
+const CODE = 'ab'.repeat(24);
+test('クラウドをやめる: 先にコードと注意を見せ、もう一度押すまで消さない', () => {
+  const a = load();
+  a.run(`C={token:'${CODE}',known:{},queue:[{op:'del',id:'x'}],ai:true}; csave()`);
+  a.click('cstop');
+  const s = a.sheet();
+  assert(s.includes(CODE) && s.includes('data-act="ccopy"') && s.includes('開くことも消すこともできなくなります') && s.includes('AI用の住所は使えるまま') && s.includes('1件'));
+  assert(a.run('C!==null') && a.store['karada.cloud'], 'まだやめていない');
+  a.click('close');
+  assert(a.run('C!==null'));
+  a.click('cstop'); a.click('cstopgo');
+  assert(a.run('C===null') && !a.store['karada.cloud']);
+});
+test('引き継ぎコードを入れる: 起きることを見せてから、確かめたあとでだけつなぐ', () => {
+  const a = load();
+  a.run(mixed(3));
+  a.run(`var calls=[]; cloudStart=t=>calls.push(t); prompt=()=>' ${CODE.toUpperCase()} '`);
+  a.click('cjoin');
+  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります'));
+  assert.deepStrictEqual(a.json('calls'), []);
+  a.click('cjoingo'); a.click('cjoingo');
+  assert.deepStrictEqual(a.json('calls'), [CODE], '1回だけつなぐ');
+  a.run("prompt=()=>'short'"); a.click('cjoin');
+  assert.strictEqual(a.alerts.length, 1);
+});
+test('引き継ぎコードを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
+  const a = load({ kcal: 1800, days: { '2026-03-10': { foods: [{ id: 'mine', n: 'この端末', g: 100, m: 0, v: [100] }], ex: [] } }, weights: { '2026-03-10': 60 }, myFoods: [] });
+  a.run(`C={token:'${CODE}',known:{},queue:[]}; cbusy=true`);
+  a.run(`applyServer({rev:1,ai:false,settings:{course:'std',kcal:2500,myFoods:[],sets:[]},entries:[{id:'theirs',day:'2026-03-10',kind:'food',data:{n:'クラウド',g:100,m:0,v:[200]}},{id:'w-2026-03-10',day:'2026-03-10',kind:'weight',data:{kg:65}}]},true)`);
+  assert.deepStrictEqual(a.json("S.days['2026-03-10'].foods.map(f=>f.id).sort()"), ['mine', 'theirs']);
+  assert.strictEqual(a.run("S.weights['2026-03-10']"), 65);
+  assert.strictEqual(a.run('S.kcal'), 2500);
+  a.run('cloudPush()');
+  assert(a.json('C.queue.map(q=>q.id)').includes('mine'), 'この端末にだけある記録はクラウドへ送る');
+});
+
 /* ===== 食品をさがす ===== */
 function search(a, q) {
   a.run(`fs={m:0,q:${JSON.stringify(q)},cat:'すべて',sort:'',freq:[],last:null}; foodRows()`);

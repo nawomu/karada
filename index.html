@@ -2732,6 +2732,34 @@ const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.to
 async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave();cstat='';await cloudPull(true);
   if(cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();alert('つなげませんでした。通信できる所でもう一度お試しください。')}render()}
 
+/* ===== 引き継ぎコード:やめる前と、入れる前の確認 =====
+   コードはこの端末の控え(karada.cloud)にしか無いので、やめると消える。やめる前に見せて、もう一度押してもらう */
+let joinCode='';
+const sheetBtn=(cls,act,text)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}">${text}</button>`;
+const sheetHead=t=>`<div class="sh-h"><h3>${t}</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>`;
+function stopSheet(){const n=(C.queue||[]).length;
+  $('#sheet').innerHTML=sheetHead('クラウド保存をやめる')+`<div class="sh-b">
+    <p style="margin:0 0 8px;font-size:14px">やめる前に、引き継ぎコードを控えてください。<b>このコードがないと、クラウドに残る記録は、開くことも消すこともできなくなります。</b></p>
+    <textarea id="stopcode" rows="2" readonly aria-label="引き継ぎコード">${esc(C.token)}</textarea>
+    ${sheetBtn('btn','ccopy','コードをコピー')}
+    <p class="note">やめると、この端末からコードが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。コードは人に見せないでください。${C.ai?'AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「AIとの接続を切る」を押してください。':''}</p>
+    ${n?`<p class="note">まだクラウドに送れていない記録の変更が${n}件あります。やめると、この分は送られません。</p>`:''}
+    ${sheetBtn('btn ghost','cstopgo','コードを控えたので、やめる')}${sheetBtn('btn ghost','close','やめないで戻る')}</div>`;openSheet()}
+/* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
+function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).length;
+  $('#sheet').innerHTML=sheetHead('引き継ぎコードでつなぐ')+`<div class="sh-b">
+    <p style="margin:0 0 8px;font-size:14px">つなぐと、この端末の記録はこうなります。</p>
+    <ul style="margin:0;padding-left:1.2em;font-size:14px">
+      <li>この端末の記録は${n?`(いま${n}件)`:''}残り、クラウドの記録と合わさります</li>
+      <li>この端末にだけある記録はクラウドに送られ、同じコードを使うほかの端末にも出ます</li>
+      <li>同じ日の体重と歩数は、クラウドの値になります</li>
+      <li>クラウドに設定があれば、目標・コース・体重・目標体重・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります</li>
+      <li>登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)</li>
+      <li>日記の写真と「数字を隠す」は、この端末のままです</li>
+    </ul>
+    <p class="note">この端末の記録を混ぜたくない場合は、ここでやめてください。コードが正しいかも確かめてください。</p>
+    ${sheetBtn('btn','cjoingo','この内容でつなぐ')}${sheetBtn('btn ghost','close','やめる')}</div>`;openSheet()}
+
 /* ===== AI連携 =====
    渡す:直近7日の記録と目標を文章にしてコピーする。
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
@@ -3080,8 +3108,12 @@ document.addEventListener('click',ev=>{
   else if(a==='min'){$('#min').value=d.m;prevEx()}
   else if(a==='delnote'){const D=mutDay();D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();render()}
   else if(a==='cstart'){if(confirm('この端末の記録をクラウドにも保存します。よろしいですか?'))cloudStart()}
-  else if(a==='cjoin'){const v=(prompt('引き継ぎコード(48桁)を貼り付けてください')||'').trim().toLowerCase();if(!v)return;if(!/^[0-9a-f]{48}$/.test(v))return alert('コードの形が違います。');cloudStart(v)}
-  else if(a==='cstop'){if(confirm('この端末でのクラウド保存をやめます。記録はこの端末とクラウドの両方に残ります。')){C=null;aiUrl='';csave();render()}}
+  else if(a==='cjoin'){const v=(prompt('引き継ぎコード(48桁)を貼り付けてください')||'').trim().toLowerCase();if(!v)return;if(!/^[0-9a-f]{48}$/.test(v))return alert('コードの形が違います。');joinSheet(v)}
+  else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
+  else if(a==='cstop'){if(C)stopSheet()}
+  else if(a==='cstopgo'){C=null;aiUrl='';csave();closeSheet();render()}
+  else if(a==='ccopy'){const t=$('#stopcode');t.select();const ok=()=>{b.textContent='コピーしました'},no=()=>{let done=false;try{done=document.execCommand('copy')}catch(e){}if(done)ok();else b.textContent='コピーできませんでした。上の欄を長押ししてください'};
+    navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no()}
   else if(a==='aimake'){if(C.ai&&!confirm('作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?'))return;
     crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>alert('作れませんでした。通信できる所でもう一度お試しください。'))}
   else if(a==='aioff'){if(confirm('AIとの接続を切ります。AIからは読み書きできなくなります。'))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>alert('切れませんでした。'))}
