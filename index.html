@@ -1243,7 +1243,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
   $('#view').innerHTML=tab==='today'?vToday():tab==='history'?vHistory():vSettings();
-  popId=null;
+  popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
     const c=$('.ring .val');if(c)c.style.strokeDashoffset=c.dataset.o;
@@ -2117,7 +2117,8 @@ document.addEventListener('click',ev=>{
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length&&confirm(`${label(d.k)}のAIの記録 ${rs.length}件を消します。よろしいですか?`))delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id})))}
   else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
   else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)});save();keepRender()}}
-  else if(a==='course'){S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY;render();const dt=$('#view details');if(dt)dt.open=true;scrollTo(0,y)}
+  else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
+    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY;render();const dt=$('#view details');if(dt)dt.open=true;scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
   else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
     const l=document.createElement('a');l.href=u;l.download='karada-'+TODAY()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
@@ -2132,7 +2133,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='xg'){const g=Math.round(pf(t.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else t.value=S.exGoal;return}
   if(t.id==='kc'){const k=Math.round(pf(t.value));if(k>=800&&k<=5000){S.kcal=k;t.value=k;save();pend=true;setTimeout(softRender,0)}else t.value=S.kcal;return}
-  if(t.id==='wt'||t.id==='gdw'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(softRender,0)}else t.value=S.hideW?'':(S.weights||{})[TODAY()]??'';return}
+  if(t.id==='wt'||t.id==='gdw'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else t.value=S.hideW?'':(S.weights||{})[TODAY()]??'';return}
   if(t.id==='gw'){const raw=t.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(w>=20&&w<=300){S.goalW=w;t.value=w;save()}else t.value=S.goalW??'';return}
   if(t.id==='w'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else t.value=S.hideW?'':S.weight}
   else if(t.dataset.t){const i=+t.dataset.t,j=+t.dataset.j,r=targets()[i].slice(),raw=t.value.trim(),v=pf(raw),B=baseT()[i];
