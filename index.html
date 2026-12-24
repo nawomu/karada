@@ -1016,7 +1016,7 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const def=()=>({course:'std',kcal:2144,exGoal:300,weight:67,custom:null,my:{},days:{},myFoods:[],sets:[],span:2});
+const def=()=>({course:'std',kcal:2144,exGoal:300,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false;
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
@@ -1046,6 +1046,7 @@ migrate();
 function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid(),str=cut;
   const vv=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(nn);
   ['course','kcal','exGoal','weight','span'].forEach(k=>{if(o[k]!==undefined)d[k]=k==='course'?str(o[k],20):(nn(o[k])??d[k])});
+  const gw=nn(o.goalW);if(gw>=20&&gw<=300)d.goalW=gw; // 目標体重。空なら null
   if(o.my&&typeof o.my==='object'&&!Array.isArray(o.my))Object.keys(o.my).forEach(i=>{const r=o.my[i];if(N[i]&&Array.isArray(r))d.my[i]=[nn(r[0]),nn(r[1])]});
   if(Array.isArray(o.custom))d.custom=o.custom.map(r=>Array.isArray(r)?[nn(r[0]),nn(r[1])]:[null,null]);
   d.myFoods=(Array.isArray(o.myFoods)?o.myFoods:[]).filter(Array.isArray).slice(0,300).map(f=>[str(f[0],40),...vv(f.slice(1)),...(typeof f[33]==='number'&&f[33]>0&&f[33]<=5000?[f[33]]:[])]);
@@ -1245,15 +1246,28 @@ function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)
   <div class="wkc x">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
   <div class="wkl">`+ws.map(([i])=>`<span>${i?sd(shift(TODAY(),-(i*7+6)))+'〜':'今'}</span>`).join('')+`</div>
   <p class="note">上:1日あたりの差し引き(帯が目標)。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
+/* 目標体重までの一言。ペースは直近14日の記録に直線を当てて出す(3日ぶん以上、5日以上の幅が必要)。目標は「減らす」向き */
+function goalLine(){const g=S.goalW,W=S.weights||{},t=TODAY(),all=Object.keys(W).filter(k=>k<=t).sort();if(!g)return '';
+  if(!all.length)return '記録が増えるとペースを出します';
+  const left=r1(W[all[all.length-1]]-g),ks=all.filter(k=>k>=shift(t,-13)),day=k=>(Date.parse(k)-Date.parse(ks[0]))/864e5;
+  let w=null;if(ks.length>=3&&day(ks[ks.length-1])>=5){const mx=ks.reduce((a,k)=>a+day(k),0)/ks.length,my=ks.reduce((a,k)=>a+W[k],0)/ks.length;
+    w=ks.reduce((a,k)=>a+(day(k)-mx)*(W[k]-my),0)/ks.reduce((a,k)=>a+(day(k)-mx)**2,0)*7}
+  const fast=w!=null&&w<-1.0001?'。ペースが速めです':'';
+  if(left<=0)return '目標に届いています'+fast;
+  const head=`目標まであと <b class="num">${left.toFixed(1)}</b>kg。`;
+  if(w==null)return head+'記録が増えるとペースを出します';
+  if(Math.abs(w)<0.05)return head+'この2週間は横ばいです';
+  if(w>0)return head+`この2週間は目標から離れています(週 +${w.toFixed(1)}kg)`;
+  return head+`この2週間のペース(週 −${(-w).toFixed(1)}kg)だと、あと約${Math.max(1,Math.round(left/-w))}週間`+fast}
 function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k=>k>=shift(t,-89)&&k<=t).sort();
   let g='<p class="note" style="margin:8px 0 0">体重を2日分入れると、ここに線が出ます。</p>';
-  if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),pad=Math.max(0.5,(mx-mn)*0.15),a=mn-pad,b=mx+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
+  if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
     const pt=ks.map(k=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(W[k]-a)/(b-a)*100]),df=r1(vs[vs.length-1]-vs[0]),sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
-    g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="体重の推移"><polyline points="${pt.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--move)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:3}" fill="var(--move)"/>`).join('')}</svg>
+    g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="体重の推移">${goal?(y=>`<line x1="10" x2="310" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="310" y="${(y-4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--ok)">目標 ${goal}kg</text>`)(+(110-(goal-a)/(b-a)*100).toFixed(1)):''}<polyline points="${pt.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--move)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:3}" fill="var(--move)"/>`).join('')}</svg>
     <div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${vs[0]}</b>kg</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${vs[vs.length-1]}</b>kg</span></div>
     <p class="note">この期間で <b class="num">${df>0?'+':''}${df}</b>kg(最小 ${mn}・最大 ${mx})。直近90日ぶんを表示します。</p>`}
   return `<div class="card"><div class="sec-h"><h2>体重</h2><span class="sum">${ks.length}日ぶんの記録</span></div>
-    <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${W[t]??''}" placeholder="${S.weight}"></div>${g}</div>`}
+    <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${W[t]??''}" placeholder="${S.weight}"></div>${g}${S.goalW?`<p class="note">${goalLine()}</p>`:''}</div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
 let calM=null;
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v<TODAY().slice(0,7)?v:null};
@@ -1312,6 +1326,7 @@ function vSettings(){
     `<p class="note">選び直しても、自分で変えた行はそのまま残ります。</p></details></div>
   <div class="card"><div class="sec-h"><h2>からだ</h2></div>
     <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.weight}"></div>
+    <div class="field"><label for="gw">目標体重(kg)<br><small style="color:var(--sub)">履歴の体重グラフに線が出ます。空欄で消せます</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="未設定"></div>
     <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます(見る範囲が「今日だけ」のときは回しません)。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div></div>
   <div class="card"><div class="sec-h"><h2>AIとつなぐ</h2><span class="sum">${C?(cstat==='off'?'通信できていません':'クラウド保存中'):''}</span></div>`+
     (!C?`<p class="note" style="margin:0 0 10px">記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。</p>
@@ -1363,21 +1378,21 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
   else (D.notes||(D.notes=[])).push({id,text:str(x.text,400)})}
 function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
   Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
-const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
+const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','weight','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','weight','goalW','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine){mine.f.forEach(f=>{if(!S.myFoods.some(x=>x[0]===f[0])){S.myFoods.push(f);add=true}});mine.s.forEach(t=>{if(!(S.sets||(S.sets=[])).some(x=>x.n===t.n)){S.sets.push(t);add=true}})}return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
-  ['course','kcal','exGoal','weight','span'].forEach(k=>{if(J(loc[k])===J(base[k])&&sv[k]!==undefined)S[k]=c[k]});
+  ['course','kcal','exGoal','weight','goalW','span'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
   if(sv.my!==undefined){const b=base.my||{},l=loc.my||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c.my)]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c.my[i];if(v)m[i]=v});S.my=m} // 目標は栄養素ごとに合わせる
   [['myFoods',f=>f[0]],['sets',t=>t.n]].forEach(([k,key])=>{const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>{const lx=l.get(key(x));return lx&&J(lx)!==b.get(key(x))?lx:x});
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
   migrate();store(KEY,JSON.stringify(S));
-  const seen={...base};['course','kcal','exGoal','weight','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
+  const seen={...base};['course','kcal','exGoal','weight','goalW','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?{f:S.myFoods||[],s:S.sets||[]}:null;
   if(!merge){S.days={};S.weights={}}
@@ -1712,6 +1727,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='xg'){const g=Math.round(pf(t.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else t.value=S.exGoal;return}
   if(t.id==='kc'){const k=Math.round(pf(t.value));if(k>=800&&k<=5000){S.kcal=k;t.value=k;save();pend=true;setTimeout(softRender,0)}else t.value=S.kcal;return}
   if(t.id==='wt'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(softRender,0)}else t.value=(S.weights||{})[TODAY()]??'';return}
+  if(t.id==='gw'){const raw=t.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(w>=20&&w<=300){S.goalW=w;t.value=w;save()}else t.value=S.goalW??'';return}
   if(t.id==='w'){const w=pf(t.value);if(w>=20&&w<=300){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else t.value=S.weight}
   else if(t.dataset.t){const i=+t.dataset.t,j=+t.dataset.j,r=targets()[i].slice(),raw=t.value.trim(),v=pf(raw),B=baseT()[i];
     if((raw&&isNaN(v))||v<0||(i===0&&!(v>0))){t.value=r[j]??'';return} // 読めない字と、カロリーの空欄は受け付けない
