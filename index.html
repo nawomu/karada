@@ -257,18 +257,22 @@ const SORTS=[['','標準'],[9,'ビタミンD順'],[8,'ビタミンA順'],[1,'た
 const MEALS=['朝食','昼食','夕食','間食'];
 /* 運動:METs(国立健康・栄養研究所「身体活動のメッツ表」の代表値)。消費kcal = METs × 体重kg × 時間h × 1.05 */
 const EX=[['ウォーキング(ふつう)',3.5],['ウォーキング(速歩)',4.3],['ジョギング',7.0],['ランニング(時速8km)',8.3],['自転車(ゆっくり)',4.0],['自転車(速め)',6.8],['インドアバイク(中強度)',6.8],['インドアバイク(高強度)',8.8],['筋トレ(軽め・中くらい)',3.5],['筋トレ(きつめ)',6.0],['ストレッチ',2.3],['ヨガ',2.5],['水泳(ゆっくり)',6.0],['階段のぼり',4.0],['ラジオ体操',4.0],['掃除・家事',3.3]];
-/* コース:標準はドライブの「基準値」シート(あすけん画面の値)。他2つは標準からカロリー・PFCだけ変えた目安。[下限,上限] */
+/* コース:目標カロリー(S.kcal)に対する割合で、たんぱく質・脂質・炭水化物の範囲を決める。[下限,上限]
+   カロリーの幅は目標±200。ほかの栄養素は固定(手元の基準値シートの値)。
+   p/f/c は「エネルギーに占める割合」。関数のときは目標カロリーで変わる。 */
 const STD=[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[370,_],[7,_],[9.5,45],[900,2700],[9,100],[0.9,_],[1.4,_],[1.5,60],[100,_],[22,_],[_,16.68],[_,7.5]];
-const mod=(o)=>STD.map((r,i)=>o[i]||r);
 const COURSES={
-  std:{name:'標準(あすけん基準値)',desc:'1944〜2344kcal。ドライブに保存してあった基準値そのまま',t:STD},
-  lowcarb:{name:'高たんぱく・糖質ひかえめ',desc:'1700〜2100kcal・たんぱく質120g以上・炭水化物130〜200g',t:mod({0:[1700,2100],1:[120,160.8],3:[130,200]})},
-  cut:{name:'しっかり減量',desc:'1500〜1800kcal・たんぱく質110g以上・炭水化物120〜180g',t:mod({0:[1500,1800],1:[110,160.8],2:[40,65],3:[120,180]})},
+  std:{name:'バランス(基本)',desc:'まんべんなく食べて、カロリーで減らす',p:[15,30],f:[20,35],c:[40,50]},
+  lowcarb:{name:'ゆるく糖質ひかえめ',desc:'主食を少し減らす。極端には抜かない',p:k=>k<2000?[15,30]:[15,35],f:[25,35],c:k=>k<1500?[40,50]:k<2000?[35,50]:[30,50]},
+  protein:{name:'たんぱく質しっかり',desc:'筋肉を落とさずに減らしたいとき',p:[25,35],f:[20,30],c:[35,50]},
 };
+function build(c,k){const T=STD.map(r=>r.slice()),g=(x,d)=>(typeof x==='function'?x(k):x).map(v=>r1(k*v/100/d));
+  T[0]=[k-200,k+200];T[1]=g(c.p,4);T[2]=g(c.f,9);T[3]=g(c.c,4);T[15]=[_,r1(k*0.07/9)];return T}
+const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const def=()=>({course:'std',weight:67,custom:null,days:{},myFoods:[],span:2});
+const def=()=>({course:'std',kcal:2144,weight:67,custom:null,days:{},myFoods:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -276,7 +280,7 @@ const TODAY=()=>iso(new Date());
 let cur=TODAY(),tab='today',popId=null;
 const getDay=k=>S.days[k]||{foods:[],ex:[]};
 const mutDay=()=>S.days[cur]||(S.days[cur]={foods:[],ex:[]});
-const targets=()=>S.course==='custom'&&S.custom?S.custom:(COURSES[S.course]||COURSES.std).t;
+const targets=()=>S.course==='custom'&&S.custom?S.custom:build(COURSES[S.course]||COURSES.std,S.kcal);
 const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],'マイ食品',...f.slice(1)]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
@@ -408,8 +412,9 @@ function vHistory(){
 function vSettings(){
   const T=targets();
   return `<div class="datebar"><h1>コース・設定</h1></div>
-  <div class="card"><div class="sec-h"><h2>コース</h2></div>`+
-    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}"><b>${c.name}</b><small>${c.desc}</small></button>`).join('')+
+  <div class="card"><div class="sec-h"><h2>コース</h2></div>
+    <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">目安の幅はこの数字の±200。割合はここから計算します</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>`+
+    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}"><b>${c.name}</b><small>${c.desc}<br>たんぱく質 ${pct(c.p,S.kcal)}・脂質 ${pct(c.f,S.kcal)}・炭水化物 ${pct(c.c,S.kcal)}</small></button>`).join('')+
     (S.custom?`<button class="course${S.course==='custom'?' on':''}" data-act="course" data-k="custom"><b>カスタム</b><small>下の「目標値を細かく変える」で自分で決めた値</small></button>`:'')+
     `<details><summary>目標値を細かく変える</summary><div class="trow" style="color:var(--sub);font-size:12px"><span></span><span style="text-align:right">下限</span><span style="text-align:right">上限</span></div>`+
     N.map((n,i)=>`<div class="trow"><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small></span>
@@ -527,6 +532,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   else if(t.id==='min')prevEx();
 });
 document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='kc'){const k=Math.round(parseFloat(t.value));if(k>=800&&k<=5000){S.kcal=k;save();render()}else t.value=S.kcal;return}
   if(t.id==='w'){const w=parseFloat(t.value);if(w>0){S.weight=w;save()}else t.value=S.weight}
   else if(t.dataset.t){const T=targets().map(r=>r.slice()),v=parseFloat(t.value);T[+t.dataset.t][+t.dataset.j]=isNaN(v)?null:v;S.custom=T;S.course='custom';save();
     const open=!!$('details[open]');render();if(open)$('details').open=true}
