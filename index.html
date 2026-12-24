@@ -1657,6 +1657,46 @@ function aiList(){const from=shift(TODAY(),-13),days=Object.keys(S.days).filter(
     (days.map(([k,rs])=>`<h3 class="grp">${label(k)}</h3>`+rs.map(({e,key})=>{const ex=key==='ex';
         return `<div class="item"><span class="nm">${esc(e.n)}<small>${ex?'運動':MEALS[e.m]}</small></span><b class="num"${ex?' style="color:var(--move)"':''}>${kc(ex?e.kcal:r0((e.v[0]||0)*e.g/100))}<small>${S.hideK?'':' kcal'}</small></b><button class="btn ghost" data-act="aidel" data-k="${k}" data-key="${key}" data-id="${esc(e.id)}">消す</button></div>`}).join('')+
       `<button class="btn ghost all" data-act="aidelday" data-k="${k}">この日のAIの記録をまとめて消す</button>`).join('')||'<div class="empty">この14日に、AIが書いた記録はありません。</div>')+'</details>'}
+/* ===== 表計算用(CSV)と読みもの用(Markdown)の書き出し =====
+   読むためのファイルで、読み込みには使わない。「数字を隠す」はかけない(kc を通さない)。 */
+const XSPANS=[[30,'直近30日'],[90,'直近90日'],[0,'すべて']];
+let xspan=30;
+/* 期間の中で、何か残っている日(古い順)。「すべて」は先の日付も出す */
+function xDays(n){const t=TODAY(),from=n?shift(t,1-n):'';
+  return [...new Set([...Object.keys(S.days),...Object.keys(S.weights||{})])].sort().filter(k=>{if(n&&(k<from||k>t))return false;const d=getDay(k);return d.foods.length||d.ex.length||(d.notes||[]).length||(S.weights||{})[k]>0})}
+/* = + - @ タブで始まる文字は、表計算で式として動かないように ' を足す(名前は人やAIが書いた文) */
+const csvCell=x=>{let s=String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+const CSVCOLS=[0,1,2,3,32,14,16]; // カロリー, たんぱく質, 脂質, 炭水化物, 糖質, 食物繊維, 塩分
+function csvText(n){
+  const rows=[['日付','種類','食事','名前','量(g)',...CSVCOLS.map(i=>`${N[i][1]}(${N[i][2]})`),'時間(分)','メッツ','印','体重(kg)']],none=CSVCOLS.map(()=>'');
+  xDays(n).forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?'おやすみ':'',planOf(k)?'予定+'+planOf(k):''];
+    const flags=e=>[e&&e.rough?'ざっくり':'',e&&isAI(e)?'AI推定':'',...day].filter(Boolean).join(' ');
+    [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,'食事',MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
+    d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
+    if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w])});
+  return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
+/* 名前やメモは1行にして、見出し・リンク・画像などに化けないようにする */
+const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'\\$&').replace(/^[#>+\-]/,'\\$&');
+function mdText(n){
+  const T=targets(),t=TODAY(),W=S.weights||{},three=sum3();
+  const L=['# karada の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'','## 1日の目標','',
+    ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
+    `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
+    '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
+  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&e.text);
+    L.push('',`## ${k}(${label(k).slice(-2,-1)})${isRest(k)?' おやすみの日':''}${planOf(k)?` 多めに食べる予定 +${planOf(k)}kcal`:''}`,'');
+    const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?r1(x.t[i])+'g以上':'不明';
+    if(d.foods.length)L.push(`- 合計: 差し引き ${netOf(x)}kcal(食事 ${r0(x.t[0])}kcal)・たんぱく質 ${nv(1)}・脂質 ${nv(2)}・炭水化物 ${nv(3)}・運動 ${x.ex}kcal`);
+    else if(d.ex.length)L.push(`- 合計: 食事の記録なし・運動 ${x.ex}kcal`);
+    if(W[k]>0)L.push(`- 体重: ${W[k]}kg`);
+    notes.forEach(e=>L.push(`- メモ: ${mdLine(e.text)}`));
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?'(ざっくり)':e.g+'g'} ${r0((e.v[0]||0)*e.g/100)}kcal${isAI(e)?'(AI推定)':''}`))});
+    if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`))});
+  return L.join('\n')+'\n'}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function exportRead(kind){if(!xDays(xspan).length)return alert('この期間の記録がありません。');
+  const name='karada-'+TODAY().replace(/-/g,'')+'.'+kind;
+  if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
@@ -1698,7 +1738,11 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>データ</h2></div>
     <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
     <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
-    <input type="file" id="imp" accept="application/json" hidden></div>
+    <input type="file" id="imp" accept="application/json" hidden>
+    <p style="margin:16px 0 0;font-size:14px">表計算やAIで読むための書き出し</p>
+    <div class="chips" role="group" aria-label="書き出す期間" style="flex-wrap:wrap">${XSPANS.map(([n,l])=>`<button class="chip s${xspan===n?' on':''}" style="min-height:40px" data-act="xspan" data-n="${n}" aria-pressed="${xspan===n}">${l}</button>`).join('')}</div>
+    <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xcsv">表計算用(CSV)</button> <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xmd">読みもの用(Markdown)</button>
+    <p class="note" style="margin:8px 0 0">「数字を隠す」を選んでいても、書き出すファイルには数字が入ります。</p></div>
   <p class="note" style="padding:0 6px">食品の数値:日本食品標準成分表(八訂)増補2023年から引用。名前に*が付く食品は成分表に無く、一部の数値がありません。料理(丼・麺・寿司など)とサラダチキンなど一部の食品は成分表の値ではなく、材料を足し合わせた目安です。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。どちらも目安で、医学的な助言ではありません。</p>`;
 }
 
@@ -2120,8 +2164,9 @@ document.addEventListener('click',ev=>{
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY;render();const dt=$('#view details');if(dt)dt.open=true;scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
-  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
-    const l=document.createElement('a');l.href=u;l.download='karada-'+TODAY()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  else if(a==='export')download('karada-'+TODAY()+'.json',JSON.stringify(S),'application/json');
+  else if(a==='xspan'){xspan=+d.n;keepRender()}
+  else if(a==='xcsv'||a==='xmd')exportRead(a.slice(1));
   else if(a==='import')$('#imp').click();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
