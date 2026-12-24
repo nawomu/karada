@@ -1530,7 +1530,7 @@ function sum3(){
   const next=o?(o[0]?`${N[o[0]][1]}を少し控えめにしてみましょう`:'食べる量を少し控えめにしてみましょう'):
     food.length?`${N[s[0]][1]}は、${food.map(f=>`${f.n} ${f.g}g`).join('や')}で足せます`:
     low?'食事を少し足してみましょう':
-    goal>0&&left>0?`あと${left}kcal 動くと追いつきます`:ks.length?'今の調子で続けてみましょう':'食事の記録が増えると、提案が出ます';
+    goal>0&&left>0?(left<=goal*2?`あと${left}kcal 動くと追いつきます`:`まずは1日 ${goal}kcal ぶん動く日を1日つくってみましょう`):ks.length?'今の調子で続けてみましょう':'食事の記録が増えると、提案が出ます';
   return [['よかった点',good],['気をつける点',care],['次の2〜3日',next]];
 }
 function vHistory(){
