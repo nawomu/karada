@@ -1105,7 +1105,7 @@ function planSheet(){const now=planOf(cur);
 function planHint(lo0,hi0){const t=TODAY();if(cur<t||planOf(cur)||isRest(cur))return '';
   for(let i=1;i<=3;i++){const p=shift(cur,i),up=planUp(p);if(!up)continue;
     let n=0;for(let j=1;j<=3;j++){const k=shift(p,-j);if(k>=t&&!planOf(k)&&!isRest(k))n++}
-    const cap=Math.round(carryCap(lo0,hi0)/10)*10,even=Math.round(up/n/10)*10;
+    const cap=Math.round(carryCap(lo0,hi0)/10)*10,even=Math.max(10,Math.round(up/n/10)*10);
     return `<p class="note">${label(p).replace(/^\d+月/,'')}に +${up}kcal の予定があります。それまでの${n}日は ${n>1?'1日 ':''}約${Math.min(even,cap)}kcal 少なめにすると、${even>cap?'少し':''}ならせます</p>`}
   return ''}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
@@ -1432,7 +1432,7 @@ function nutSheet(i,span){
   const all=[...by].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),total=all.reduce((a,r)=>a+r[1],0),rest=all.slice(8);
   const L=all.slice(0,8);if(rest.length)L.push([`ほか(${rest.length}品)`,rest.reduce((a,r)=>a+r[1],0)]);
   const range=rangeTxt(l,u,i);
-  let h=`<p class="note" style="margin:0">${range?`${i===0&&!span?dw+['の目安(食べた分)','の目安(食べた−運動の半分)','の目安(食べた−運動)'][exRate()/50]:'1日の目標'} <b class="num">${range}</b>`:'目標はありません'}</p>`+
+  let h=`<p class="note" style="margin:0">${range?`${i===0&&!span?dw+['の目安(食べた分)','の目安(食べた−運動の半分)','の目安(食べた−運動)'][exRate()/50]:'1日の目標'+(i===0&&V.pa?'(予定の分を含む平均)':'')} <b class="num">${range}</b>`:'目標はありません'}</p>`+
     (i===0&&(!span||ks.length)?`<p class="note">${span?'差し引きの1日平均':dw+'の差し引き'} <b class="num">${span?r0(V.net):netOf({t,ex})}</b>kcal</p>`:'')+
     (span&&!ks.length?'':`<h4 class="xh">${span?`直近${span}日(${ks.length}日分)の1日平均`:multi&&k>1?`${k}日の1日平均`:dw+'の合計'} <span class="num">${unk?'−':fmt(avg[i],i)}</span>${unk?'':unit}${i===0?'(食べた分)':''}</h4>`)+
     (unk?'<p class="note">数値の無い記録が多いので、平均は出していません。下は、数値のある分の内訳です。</p>':'')+
