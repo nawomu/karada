@@ -82,6 +82,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--warn)}
 .nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
+textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:#fff;color:var(--ink);resize:vertical}
 .xh{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:700}
 .adv{padding:9px 0 5px;border-top:1px dashed var(--line);font-size:14px}
 .adv .chips{padding:7px 0 2px;flex-wrap:wrap;overflow:visible}
@@ -369,6 +370,10 @@ function vToday(){
       <div class="chips">${x.c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,x.i)}${N[x.i][2]}</small></button>`).join('')||'<span class="sum">手元の食品データに合うものがありません</span>'}</div></div>`).join('')||
       '<div class="empty">大きく足りない栄養素はありません。</div>')+
     (A.over.length?`<div class="adv"><b style="color:var(--warn)">ひかえめに</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}</span></div>`:''))+'</div>';
+  // AI
+  h+=`<div class="card"><div class="sec-h"><h2>AIと使う</h2></div>
+    <p class="note" style="margin:0 0 10px">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。</p>
+    <button class="btn" data-act="aicopy">AIに渡す文をコピー</button> <button class="btn ghost" data-act="aiopen">AIの答えを取り込む</button></div>`;
   // 運動
   h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
     <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
@@ -430,6 +435,52 @@ function vSettings(){
     <input type="file" id="imp" accept="application/json" hidden></div>
   <p class="note" style="padding:0 6px">栄養価:日本食品標準成分表2020年版(八訂)にもとづく手元データ。運動:メッツ表の代表値。どちらも目安で、医学的な助言ではありません。</p>`;
 }
+
+/* ===== AI連携 =====
+   渡す:直近7日の記録と目標を文章にしてコピーする。
+   取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
+   食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
+function aiText(){const T=targets(),L=['食事と運動の記録アプリ「karada」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
+  N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,'',`【直近7日の記録】(今日は ${TODAY()})`];
+  for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k);
+    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし`);continue}
+    const {t,ex}=totals(d);L.push(`${k} 食事 ${r0(t[0])}kcal(たんぱく質${r0(t[1])}g 脂質${r0(t[2])}g 炭水化物${r0(t[3])}g 食物繊維${r1(t[14])}g 塩分${r1(t[16])}g) / 運動 ${ex}kcal`);
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>`${e.n} ${e.g}g`).join('、'))});
+    if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'))}
+  L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
+    'また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。',
+    '{"date":"'+TODAY()+'","foods":[{"meal":"昼食","name":"牛丼 並盛","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
+    '・meal は 朝食/昼食/夕食/間食 のどれか。数値は食べた量全体の値(100gあたりではない)。',
+    '・使える項目: '+N.map(n=>`${n[0]}(${n[1]} ${n[2]})`).join(', ')+'。分からない項目は省いてください。');
+  return L.join('\n')}
+async function aiCopy(btn){const txt=aiText();let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+  if(ok){btn.textContent='コピーしました';setTimeout(()=>{btn.textContent='AIに渡す文をコピー'},1800);return}
+  // 自動でコピーできない環境では、文を表示して手でコピーしてもらう
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>AIに渡す文</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">自動でコピーできませんでした。下の文を全部選んでコピーしてください。</p><textarea id="aiout" rows="14" readonly></textarea></div>`;
+  $('#aiout').value=txt;openSheet();$('#aiout').select()}
+let ai=null;
+function aiParse(txt){txt=txt.replace(/[\u201c\u201d]/g,'"');const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw new Error('none');
+  const o=JSON.parse(txt.slice(a,b+1)),num=x=>{const v=typeof x==='number'?x:parseFloat(x);return isFinite(v)&&v>=0?v:null};
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&!isNaN(new Date(o.date))?o.date:cur;
+  const foods=(Array.isArray(o.foods)?o.foods:[]).map(f=>{if(!f||typeof f!=='object')return null;const n=String(f.name||'').trim().slice(0,40),kc=num(f.kcal);if(!n||kc==null||kc>10000)return null;
+    const g=num(f.g)||100,mi=MEALS.indexOf(f.meal);
+    return {n,g,m:mi<0?3:mi,v:N.map(x=>{const y=num(f[x[0]]??(x[0]==='fib'?f.fiber:undefined));return y==null?null:y*100/g})}}).filter(Boolean);
+  const ex=(Array.isArray(o.ex)?o.ex:[]).map(e=>{if(!e||typeof e!=='object')return null;const n=String(e.name||'').trim().slice(0,40),k=num(e.kcal);if(!n||!(k>0)||k>10000)return null;
+    const m=num(e.min);return {n,mets:null,min:m>0?m:null,kcal:Math.round(k)}}).filter(Boolean);
+  if(!foods.length&&!ex.length)throw new Error('empty');return {date,foods,ex}}
+function aiSheet(){ai=null;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>AIの答えを取り込む</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>
+    <textarea id="ait" rows="7" aria-label="AIの答え" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
+    <button class="go f" data-act="aiparse">内容を確かめる</button><div id="aires"></div></div>`;openSheet()}
+function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML='<p class="msg over" style="margin-top:12px">読み取れませんでした。AIの答えの { から } までを貼り付けてください。</p>';return}
+  ai=r;const d=new Date(r.date+'T00:00');
+  $('#aires').innerHTML=`<h4 class="xh">${d.getMonth()+1}月${d.getDate()}日に記録する内容</h4>`+
+    r.foods.map(f=>`<div class="item"><span class="nm">${esc(f.n)}<small>${MEALS[f.m]}・${r0(f.g)}g</small></span><b class="num">${r0(f.v[0]*f.g/100)}</b></div>`).join('')+
+    r.ex.map(e=>`<div class="item"><span class="nm">${esc(e.n)}<small>運動${e.min?'・'+e.min+'分':''}</small></span><b class="num" style="color:var(--move)">${e.kcal}</b></div>`).join('')+
+    `<p class="note">AIの見積もりなので、数字は目安です。</p><button class="go m" data-act="aiadd">この内容で記録する</button>`}
 
 /* ===== シート ===== */
 let fs=null,xs=null;
@@ -531,6 +582,10 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex')exDetail(+d.i);
   else if(a==='backex')exList();
   else if(a==='min'){$('#min').value=d.m;prevEx()}
+  else if(a==='aicopy')aiCopy(b);
+  else if(a==='aiopen')aiSheet();
+  else if(a==='aiparse')aiPreview();
+  else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();ai.foods.forEach(f=>dy.foods.push({id:uid(),...f}));ai.ex.forEach(e=>dy.ex.push({id:uid(),...e}));ai=null;save();closeSheet();render()}
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
   else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
   else if(a==='adddirect'){const k=Math.round(parseFloat($('#dk').value)),m=parseFloat($('#dm').value);if(!(k>0&&k<10000))return $('#dk').focus();
