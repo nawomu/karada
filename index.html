@@ -138,6 +138,9 @@ button.quick{display:block}
 .gstep.done h3{margin-bottom:6px}
 .gstep .field input{min-height:44px}
 .guide .chip{min-height:40px}
+.gtype{border-top:1px dashed var(--line)} .gtype summary{font-size:14px}
+.typeh{margin:10px 0 4px;font-size:14px}
+.nrm>summary small{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub);text-align:right}
 .guide .link{min-height:40px;padding:8px 8px 0 0}
 .wkc{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}
 .wkc.x{height:26px;margin-top:6px}
@@ -1390,7 +1393,14 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 /* ===== 状態 ===== */
 const KEY='karada.v1';
 const EXRATES=[100,50,0];
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{}});
+/* 自分のタイプ(本人の申告。どれも任意で、選ばないのがふつうの状態)。AIに渡す文と書き出しに入れるだけで、目標・コース・計算には使わない */
+const TYPES=[['goal','目的',[['lose','体重を落としたい'],['muscle','筋肉をつけたい'],['keep','体型を保ちたい'],['health','健康のために整えたい']]],
+  ['pace','続け方',[['easy','ゆるく続けたい'],['normal','ふつう'],['serious','本格的に']]],
+  ['tags','食事の好みや暮らし',[['lowcarb','糖質ひかえめ'],['protein','たんぱく質多め'],['veg','野菜多め'],['alcohol','お酒を楽しむ'],['sweets','甘いものを楽しむ'],['eatout','外食が多い'],['cook','自炊が多い']]]];
+const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);o[k]=k==='tags'?on:on[0]||''});return o};
+const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
+const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join('、')}`:''}).filter(Boolean)};
+const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{},type:cleanType()});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
@@ -1462,7 +1472,7 @@ const fixV=x=>((x&&(x.items||x.foods))||[]).forEach(e=>{if(e&&Array.isArray(e.v)
 function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={};
   if(Array.isArray(S.myFoods))S.myFoods=S.myFoods.map(fixRow);
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
-  S.pins=cleanPins(S.pins);
+  S.pins=cleanPins(S.pins);S.type=cleanType(S.type);
   // はじめての案内。S.guide: 0 まだ出していない / 2 案内中 / 3 案内中でコース選択ずみ / 1 終わり。記録が先にある人には出さない
   if(![1,2,3].includes(S.guide))S.guide=0;
   if(!S.guide&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length))S.guide=1;
@@ -1502,6 +1512,7 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   const gw=nn(o.goalW);if(gw>=20&&gw<=300)d.goalW=gw; // 目標体重。空なら null
   if(o.my&&typeof o.my==='object'&&!Array.isArray(o.my))Object.keys(o.my).forEach(i=>{const r=o.my[i];if(N[i]&&Array.isArray(r))d.my[i]=[nn(r[0]),nn(r[1])]});
   d.pins=cleanPins(o.pins);
+  d.type=cleanType(o.type);
   d.hideW=o.hideW===true;d.hideK=o.hideK===true; // 数字を隠す表示(端末ごと。settingsOut には入れない)
   d.aiSeen=cleanSeen(o.aiSeen);
   if([1,2,3].includes(o.guide))d.guide=o.guide; // はじめての案内(端末ごと)
@@ -1656,6 +1667,17 @@ function exTrend(end){
 const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq"><span>AIが <b class="num">${n}件</b> 書きました。量を確かめてください</span><button class="btn ghost" data-act="aiseen">確かめた</button></div>`:''};
 const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFood()||Object.values(S.days).some(d=>d.ex.length);
 const nowMeal=()=>{const h=new Date().getHours();return h<10?0:h<15?1:h<21?2:3};
+/* 「自分のタイプ」の選ぶ欄。案内と「目標・設定」で同じもの。もう一度押すと外れる */
+function typeBody(){const y=cleanType(S.type);
+  return '<p class="note">どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります(つないだAIには、まだ渡りません)。</p>'+
+    TYPES.map(([k,l,list])=>{const h=k==='tags'?l+'(いくつでも)':l;return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${list.map(([v,t])=>{const on=typeOn(y,k,v);return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="mytype" data-k="${k}" data-v="${v}" data-l="${t}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`}).join('')}</div>`}).join('')}
+const typeSum=()=>{const y=cleanType(S.type),g=TYPES[0][2].find(c=>c[0]===y.goal);return g?g[1]:typeLines().length?'選んでいます':'選んでいません'};
+const typeFold=(key,cls,title,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${title}${sum}</summary>${typeBody()}</details>`;
+function toggleType(k,v){const y=cleanType(S.type);
+  if(k==='tags')y.tags=y.tags.includes(v)?y.tags.filter(x=>x!==v):[...y.tags,v];else y[k]=y[k]===v?'':v;
+  S.type=cleanType(y);save(); // 作り直さず、その場で印だけ変える(開いた欄と、入力中の体重をそのままにする)
+  document.querySelectorAll('[data-act="mytype"]').forEach(b=>{const on=typeOn(S.type,b.dataset.k,b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+b.dataset.l});
+  const s=$('#typesum');if(s)s.textContent=typeSum()}
 /* はじめての人向けの案内(今日の画面のいちばん上)。3つそろったら一言出して、次からは出さない */
 function guideCard(){
   if(S.guide===1||cur!==TODAY())return '';
@@ -1670,6 +1692,7 @@ function guideCard(){
     step(2,cDone,'コースを選ぶ',`<div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${cDone&&S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${cDone&&S.course===k}">${c.name}</button>`).join('')}</div>
       <p class="note">${S.hideK?'1日の目安は「目標・設定」で変えられます':`1日の目安は <span class="num">${rangeTxt(lo,hi,0)}</span> です`}</p>`)+
     step(3,fDone,'最初の食事を入れる',fDone?'':`<button class="go f" data-act="gfood">${MEALS[nowMeal()]}を入れる</button>`)+
+    typeFold('gtype','gtype','自分のタイプを選ぶ(任意)','')+
     '<button class="link" data-act="gskip">あとでやる</button></div>';
 }
 function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
@@ -2269,7 +2292,8 @@ const hkFull=k=>{const h=S.hk[k];return [h.steps?'歩数 '+stepsTxt(h.steps):'',
 const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'\\$&').replace(/^[#>+\-]/,'\\$&');
 function mdText(n){
   const T=targets(),t=TODAY(),W=S.weights||{},three=sum3();
-  const L=['# EatMoveZ の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'','## 1日の目標','',
+  const me=typeLines();
+  const L=['# EatMoveZ の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'',...(me.length?['## 自分のタイプ','',...me.map(x=>'- '+x),'']:[]),'## 1日の目標','',
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
     '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
@@ -2298,6 +2322,7 @@ function vSettings(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
   return `<div class="datebar"><h1>目標・設定</h1></div>
+  ${typeFold('type','card nrm','自分のタイプ',`<small id="typesum">${typeSum()}</small>`)}
   <div class="card"><div class="sec-h"><h2>自分の目標</h2><span class="sum">${nMy?nMy+'項目を自分で変更':'すべて初期値'}</span></div>
     <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">${my[0]?`カロリーの目安は、下で自分で決めた ${rng(my[0])} を使っています`:'目安の幅はこの数字の±200'}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
     <p class="note" style="margin:0 0 6px">下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま<b class="num" id="pinn">${S.pins.length}</b>個・${PINMAX}個まで)。</p>`+
@@ -2406,24 +2431,25 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
         <li>「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを <b>すぐに実行</b> する</li>
       </ol>
       <p class="note">iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。</p></details></div>`}
-const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,pins:S.pins,targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
+const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,pins:S.pins,type:S.type,typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine){mine.f.forEach(f=>{if(!S.myFoods.some(x=>x[0]===f[0])){S.myFoods.push(f);add=true}});mine.s.forEach(t=>{if(!(S.sets||(S.sets=[])).some(x=>x.n===t.n)){S.sets.push(t);add=true}})}return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
   if(base.pins===undefined)base.pins=PINS; // いつも見る項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
   if(base.exRate===undefined)base.exRate=100;
+  if(base.type===undefined)base.type=cleanType();
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
-  ['course','kcal','exGoal','exRate','weight','goalW','span','pins'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  ['course','kcal','exGoal','exRate','weight','goalW','span','pins','type'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
   if(sv.my!==undefined){const b=base.my||{},l=loc.my||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c.my)]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c.my[i];if(v)m[i]=v});S.my=m} // 目標は栄養素ごとに合わせる
   [['myFoods',f=>f[0]],['sets',t=>t.n]].forEach(([k,key])=>{const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>{const lx=l.get(key(x));return lx&&J(lx)!==b.get(key(x))?lx:x});
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
   migrate();store(KEY,JSON.stringify(S));
-  const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
+  const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
@@ -2488,7 +2514,8 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
    渡す:直近7日の記録と目標を文章にしてコピーする。
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
-function aiText(){const T=targets(),L=['食事と運動の記録アプリ「EatMoveZ」のデータです。減量中で、1日ごとではなく数日単位でバランスを調整したいと考えています。','','【1日の目標】',
+function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; // 目的が「体重を落としたい」以外なら「減量中」とは書かない
+  const L=[`食事と運動の記録アプリ「EatMoveZ」のデータです。${goal&&goal!=='lose'?'':'減量中で、'}1日ごとではなく数日単位でバランスを調整したいと考えています。`,'',...(me.length?['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)',...me,'']:[]),'【1日の目標】',
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
@@ -2770,6 +2797,7 @@ document.addEventListener('click',ev=>{
   else if(a==='sugg'){foodSheet(nowMeal());foodDetail(+d.i)}
   else if(a==='gfood')foodSheet(nowMeal());
   else if(a==='gskip'){S.guide=1;save();keepRender()}
+  else if(a==='mytype')toggleType(d.k,d.v);
   else if(a==='ex')exSheet();
   else if(a==='post')postSheet(d.k);
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
@@ -2849,7 +2877,7 @@ document.addEventListener('click',ev=>{
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
-    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
+    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
   else if(a==='export')download('EatMoveZ-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
@@ -2881,7 +2909,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });

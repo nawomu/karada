@@ -1337,6 +1337,75 @@ test('名前: 画面・ホーム画面・書き出し・AIに渡す文は EatMov
   assert.deepStrictEqual(a.json('[KEY, CKEY, CMKEY]'), ['karada.v1', 'karada.cloud', 'karada.seen']);
 });
 
+/* ===== 自分のタイプ ===== */
+const NOTYPE = { goal: '', pace: '', tags: [] };
+test('自分のタイプ: 初めは何も選んでいない。AIに渡す文・書き出しにも出ない', () => {
+  const a = load({ guide: 1 });
+  assert.deepStrictEqual(a.json('S.type'), NOTYPE);
+  assert(!a.run('aiText()').includes('自分のタイプ') && a.run('aiText()').includes('減量中で、'));
+  assert(!a.run('mdText(30)').includes('自分のタイプ'));
+  assert.strictEqual(a.run('settingsOut().typeText'), '');
+  a.click('tab', { v: 'settings' });
+  const v = a.view();
+  assert(v.includes('選んでいません') && !/data-act="mytype"[^>]*aria-pressed="true"/.test(v));
+});
+test('自分のタイプ: 選ぶと保存され、開き直しても残る。もう一度押すと外れる', () => {
+  const a = load({ guide: 1 });
+  a.click('mytype', { k: 'goal', v: 'muscle' });
+  a.click('mytype', { k: 'pace', v: 'easy' });
+  a.click('mytype', { k: 'tags', v: 'sweets' });
+  a.click('mytype', { k: 'tags', v: 'lowcarb' });
+  const want = { goal: 'muscle', pace: 'easy', tags: ['lowcarb', 'sweets'] };
+  const b = load(a.store['karada.v1']);
+  assert.deepStrictEqual(b.json('S.type'), want);
+  assert.deepStrictEqual(b.json('cleanState(JSON.parse(JSON.stringify(S))).type'), want);
+  assert.deepStrictEqual(b.json('settingsOut().type'), want);
+  const t = b.run('aiText()');
+  for (const w of ['【自分のタイプ】', '目的: 筋肉をつけたい', '続け方: ゆるく続けたい', '糖質ひかえめ、甘いものを楽しむ']) assert(t.includes(w), w);
+  assert(!t.includes('減量中'));
+  assert(b.run('mdText(30)').includes('## 自分のタイプ'));
+  b.click('mytype', { k: 'goal', v: 'muscle' });
+  b.click('mytype', { k: 'pace', v: 'easy' });
+  b.click('mytype', { k: 'tags', v: 'sweets' });
+  b.click('mytype', { k: 'tags', v: 'lowcarb' });
+  assert.deepStrictEqual(b.json('S.type'), NOTYPE);
+  assert(!b.run('aiText()').includes('自分のタイプ'));
+});
+test('自分のタイプ: 知らない値と形の違う値は落とす', () => {
+  const bad = { goal: '<img src=x>', pace: ['easy'], tags: ['veg', 'nope', 'veg', 3], extra: 1 };
+  const a = load({ guide: 1, type: bad });
+  assert.deepStrictEqual(a.json('S.type'), { goal: '', pace: '', tags: ['veg'] });
+  for (const x of ['null', '5', "'lose'", "{tags:'veg'}"]) assert.deepStrictEqual(a.json(`cleanState({days:{},type:${x}}).type`), NOTYPE, x);
+});
+test('自分のタイプ: 目標・コース・計算は変わらない', () => {
+  const a = load({ guide: 1 });
+  a.run(mixed(14));
+  const snap = () => a.json('[S.course,S.kcal,S.exGoal,S.my,targets(),sum3(),viewStats(),csvText(30)]');
+  const before = snap();
+  a.click('mytype', { k: 'goal', v: 'lose' });
+  a.click('mytype', { k: 'pace', v: 'serious' });
+  a.click('mytype', { k: 'tags', v: 'protein' });
+  assert.deepStrictEqual(snap(), before);
+});
+test('自分のタイプ: はじめての案内では任意の欄で、選ばなくても案内は終わる', () => {
+  const a = load();
+  assert(a.view().includes('自分のタイプを選ぶ(任意)'));
+  a.change({ id: 'gdw', value: '65' });
+  a.click('course', { k: 'std' });
+  a.run('flat(0,500)');
+  a.view(); a.flush();
+  assert.strictEqual(a.run('S.guide'), 1);
+  assert(!a.view().includes('自分のタイプ'));
+});
+test('自分のタイプ: 同期では、前の版の控えでもほかの端末の選び方を取りこむ', () => {
+  const a = load({ guide: 1 });
+  a.run("var old=settingsOut(); delete old.type; delete old.typeText; C={token:'t',sent:JSON.stringify(old)}");
+  a.run("mergeSettings(Object.assign({},old,{type:{goal:'keep',pace:'',tags:[]}}))");
+  assert.strictEqual(a.run('S.type.goal'), 'keep');
+  a.run('mergeSettings(old)'); // タイプを知らない版が送った設定では、消さない
+  assert.strictEqual(a.run('S.type.goal'), 'keep');
+});
+
 /* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
 const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
 test('地域の表: 日本とアメリカは同じ列の形で、番号の頭はフォルダ名', () => {
