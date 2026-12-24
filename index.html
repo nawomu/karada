@@ -2341,12 +2341,19 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
+/* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
+   時差や端末の時計のずれに備えて、5日手前の日から残す(この範囲でも、サーバーから来た記録はサーバーの内容にそろえる) */
+const CLOUDKEEP=395;
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?{f:S.myFoods||[],s:S.sets||[]}:null;
-  if(!merge){S.days={};S.weights={};S.hk={}}
-  if(merge)delLocals(new Set(st.entries.map(e=>e.id)));
+  let kept={};
+  if(!merge){const to=shift(TODAY(),-CLOUDKEEP),old=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>k<=to));
+    S.days=old(S.days);S.weights=old(S.weights);S.hk=old(S.hk);kept=localEntries()}
+  delLocals(new Set(st.entries.map(e=>e.id)));
   st.entries.forEach(e=>putLocal(e.id,e));
-  const known={},now=localEntries();st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
+  const known={},now=localEntries();
+  Object.keys(kept).forEach(id=>{if(C.known&&C.known[id])known[id]=C.known[id]}); // 残した古い記録の「送った内容」も持ち続ける(無いと、取りこむたびに送り直す)
+  st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
   if(merge&&st.entries.length)S.guide=1;
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
   const redo=ops=>{const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)

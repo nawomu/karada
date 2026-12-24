@@ -1148,6 +1148,39 @@ test('新着: はじめてつないだ端末では、それまでのコメント
   assert.strictEqual(a.run('cmNew().length'), 0);
 });
 
+/* ===== 同期と、400日より前の記録 ===== */
+/* 送る通信は止めて、送る列(C.queue)だけを見る */
+const synced = a => { a.run("C={token:'t',known:{},queue:[],rev:1}; cbusy=true; cloudPush(); C.queue=[]"); };
+const pull = (a, entries) => a.run(`applyServer(${JSON.stringify({ rev: 2, ai: true, settings: {}, entries })}); cloudPush()`);
+test('同期: サーバーが返さない400日より前の記録は、取りこんでも残り、送り直しも消す操作もしない', () => {
+  const a = load({ guide: 1 });
+  a.run("food(500,vec({kcal:300}),{id:'old'}); note(500,{id:'post-'+day(500)+'-m0',text:'むかしの日記',post:'m0'}); exr(395,100,{id:'edge'}); S.weights={[day(500)]:70}; S.hk={[day(500)]:{steps:100,kcal:null}}");
+  synced(a);
+  const before = a.json('localEntries()');
+  pull(a, []);
+  assert.deepStrictEqual(a.json('localEntries()'), before);
+  assert.deepStrictEqual(a.json('C.queue'), []);
+  assert.deepStrictEqual(Object.keys(a.json('C.known')).sort(), Object.keys(before).sort());
+  pull(a, []);
+  assert.deepStrictEqual(a.json('C.queue'), []);
+  assert(JSON.parse(a.store['karada.v1']).days[a.run('day(500)')].notes[0].text === 'むかしの日記');
+  // 残した古い記録を直す・消すと、今までどおり送る
+  a.run("cur=day(500); S.days[cur].foods[0].g=50; delRecs(cur,[{key:'foods',id:'nothing'}]); cloudPush()");
+  assert.deepStrictEqual(a.json('C.queue.map(q=>[q.op,q.id])'), [['put', 'old']]);
+  a.run('C.queue=[]');
+  a.click('delfood', { id: 'old' });
+  assert.deepStrictEqual(a.json('C.queue.map(q=>[q.op,q.id])'), [['del', 'old']]);
+});
+test('同期: 400日の範囲の中で、サーバーから消えた記録は端末からも消える', () => {
+  const a = load({ guide: 1 });
+  a.run("food(0,vec({kcal:1}),{id:'t0'}); food(394,vec({kcal:1}),{id:'in'}); food(397,vec({kcal:1}),{id:'srv'}); food(500,vec({kcal:1}),{id:'old'}); S.weights={[day(10)]:66,[day(394)]:67}");
+  synced(a);
+  pull(a, [{ id: 'srv', day: a.run('day(397)'), kind: 'food', data: { n: '直した', g: 80, m: 1, v: [] } }]);
+  assert.deepStrictEqual(Object.keys(a.json('localEntries()')).sort(), ['old', 'srv']);
+  assert.deepStrictEqual(a.json('S.days[day(397)].foods.map(e=>[e.id,e.n])'), [['srv', '直した']], '手前の5日でも、二重にならずサーバーの内容になる');
+  assert.deepStrictEqual(a.json('C.queue'), []);
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {
