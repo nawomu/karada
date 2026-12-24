@@ -318,6 +318,21 @@ img[data-ph]:not([src]){visibility:hidden}
 .phbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .phbtns .btn{min-height:44px}
 .pcount{margin:2px 0 0;text-align:right}
 .zoomimg{display:block;width:100%;max-height:70vh;object-fit:contain}
+/* AIの新しいコメントの印(この端末でまだ見ていない分) */
+.newline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:6px 14px;border:1px solid var(--move);border-radius:14px;background:var(--move-soft);text-align:left;font-size:13px}
+.newline .tx{flex:1;min-width:0;overflow-wrap:anywhere} .newline small{display:block;font-size:11px;color:var(--sub)}
+.newline.in{animation:fadein .4s ease}
+@keyframes fadein{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}}
+.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--move)}
+.last7 button{position:relative}
+.last7 button .ndot{position:absolute;top:0;right:3px;width:10px;height:10px;border:2px solid var(--bg)}
+.hrow{position:relative}
+.hrow>span>.ndot{position:absolute;left:-11px;top:15px}
+.newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--move);color:#14100E;font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px}
+nav button.has-new{position:relative}
+nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--move)}
+.newline,.ndot,.newtag{transition:opacity .3s,transform .12s} .gone{opacity:0}
+.diary,.diary .dpost{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 </style>
@@ -1522,11 +1537,12 @@ function dropDiary(day,slot){const D=S.days[day],gone=((D&&D.notes)||[]).filter(
 const openG=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
 function render(){
+  cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
   const un=unsaved?'<p class="note" role="status" style="color:var(--warn)">保存できていません。「目標・設定」の「書き出す」で控えを取ってください。</p>':'';
   $('#view').innerHTML=tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
-  photoShow();
+  photoShow();cmMark();cmWatch();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1626,7 +1642,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="前の日">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1>${cur===TODAY()?'':'<button class="todaybtn" data-act="goto" data-k="'+TODAY()+'">今日へ</button>'}</div>
     <button class="round" data-act="day" data-n="1" aria-label="次の日">›</button></div>
-  ${note}${guideCard()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${guideCard()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card"><div class="hero">
     <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle class="trk" cx="64" cy="64" r="52"/>
       <circle class="val" cx="64" cy="64" r="52" style="stroke:${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-ratio)}"/></svg>
@@ -1721,7 +1737,7 @@ const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="pos
 /* 食事の欄・運動の行の下に出す1行 */
 function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY())return '';const c=cmsOf(k,key).length;
   return `<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">日記: </span>${esc(n.text.split('\n').find(x=>x.trim())||(n.ph?'写真':''))}</span>${c?`<span class="rtag">AI<span class="sr">のコメント</span> ${c}</span>`:''}</button>`}
-const cmRow=c=>`<div class="dcm"><span class="rtag">AI</span><span class="tx">${esc(c.text)}</span><button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="AIのコメントを削除">×</button></div>`;
+const cmRow=c=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">AI</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span><button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="AIのコメントを削除">×</button></div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
   if(key[0]==='x'){const e=exOf(k,key);if(!e)return '<div class="drec">運動の記録はありません</div>';
@@ -1745,6 +1761,55 @@ function diaryCard(k){if(k>TODAY())return '';
     (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(cmRow).join('')}</div>`:'')+
     (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${k===TODAY()?'今日':'この日'}の合計</h3></div><div class="drec"><div><span>食べた</span><b class="num">${r0(x.t[0])}kcal</b></div><div><span>運動で消費</span><b class="num">${x.ex}kcal</b></div><div><span>差し引き${exRate()<100?`(運動の${exRate()}%を引く)`:''}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
     '</div>'}
+
+/* ===== AIの新しいコメントの印 =====
+   どこまで見せたかは端末ごとに持つ(karada.seen に、見たコメントの id を新しいほうから500件)。同期も書き出しもしない。
+   画面に出たコメントは、約2秒後か、その日を離れたときに「見た」にする。印を消すときは画面を作り直さず、その所だけ直す */
+const CMKEY='karada.seen',CMMAX=500;
+let cmSet=new Set(),cmIO=null,cmCount=0;
+const cmWait=new Map(); // 画面に出て、「見た」にするのを待っている id → {k:日, t:タイマー}
+const isCm=n=>!!(n.ai&&n.re);
+const cmAll=()=>Object.keys(S.days).sort().flatMap(k=>(S.days[k].notes||[]).filter(isCm).map(n=>n.id)); // 日の古い順
+const cmSave=()=>{try{localStorage.setItem(CMKEY,JSON.stringify([...cmSet]))}catch(e){}}; // 保存できなくても、開いている間は覚えている
+function cmSee(ids){const a=ids.filter(id=>!cmSet.has(id));if(!a.length)return;cmSet=new Set([...cmSet,...a].slice(-CMMAX));cmSave()}
+/* 覚えが無い(この機能の入った版をはじめて開いた)か壊れているときは、いまあるコメントは全部見たことにする */
+function cmLoad(){let a=null;try{const v=JSON.parse(localStorage.getItem(CMKEY));if(Array.isArray(v))a=v.filter(x=>typeof x==='string')}catch(e){}
+  cmSet=new Set((a||cmAll()).slice(-CMMAX));if(!a)cmSave()}
+/* まだ見ていないコメント(今日までの14日ぶん。日の古い順) */
+function cmNew(){const t=TODAY(),from=shift(t,-13);
+  return Object.keys(S.days).filter(k=>k>=from&&k<=t).sort().flatMap(k=>(S.days[k].notes||[]).filter(n=>isCm(n)&&!cmSet.has(n.id)).map(n=>({k,id:n.id})))}
+const cmDays=()=>new Set(cmNew().map(x=>x.k));
+const cmIsNew=c=>!cmSet.has(c.id)&&cmNew().some(x=>x.id===c.id);
+function cmLine(){const u=cmNew(),n=u.length,more=n>cmCount;cmCount=n;if(!n)return '';const k=u[n-1].k;
+  return `<button class="newline${more?' in':''}" data-act="cmgo" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">AIから新しいコメントが${n}件あります${k===cur?'':`<small>${relDay(k)||label(k)}の日記</small>`}</span><span aria-hidden="true">›</span></button>`}
+/* 下の「今日」の印と、ホーム画面のアイコンの数字(開いている間だけ変わる) */
+function cmMark(){const n=cmNew().length;
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='today')return;const on=n>0&&tab!=='today';b.classList.toggle('has-new',on);
+    if(on)b.setAttribute('aria-label','今日(AIの新しいコメントがあります)');else if(b.removeAttribute)b.removeAttribute('aria-label')});
+  try{if(navigator.setAppBadge){const p=n?navigator.setAppBadge(n):navigator.clearAppBadge();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function cmShown(id){if(cmSet.has(id)||cmWait.has(id))return;
+  cmWait.set(id,{k:cur,t:setTimeout(()=>{cmWait.delete(id);if(!document.hidden){cmSee([id]);cmPaint()}},2000)})}
+/* 待っている分を、すぐ「見た」にする。all でなければ、離れた日の分だけ */
+function cmFlush(all){const ids=[];cmWait.forEach((w,id)=>{if(all||tab!=='today'||w.k!==cur){clearTimeout(w.t);ids.push(id)}});ids.forEach(id=>cmWait.delete(id));cmSee(ids)}
+/* 今日の画面に出ている新しいコメントを見張る。画面の外にあるうちは、見たことにしない */
+function cmWatch(){if(cmIO){cmIO.disconnect();cmIO=null}if(tab!=='today'||document.hidden)return;
+  if(typeof IntersectionObserver!=='function')return cmNew().filter(x=>x.k===cur).forEach(x=>cmShown(x.id));
+  cmIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!document.hidden&&e.target.dataset.new)cmShown(e.target.dataset.new)}),{rootMargin:'-60px 0px -80px 0px'});
+  document.querySelectorAll('#view .dcm[data-new]').forEach(el=>cmIO.observe(el))}
+/* 印を消す。入力中の欄やスクロールの位置が変わらないように、画面は作り直さない */
+function cmPaint(){const u=cmNew(),days=new Set(u.map(x=>x.k)),ids=new Set(u.map(x=>x.id)),fade=(el,done)=>{el.classList.add('gone');setTimeout(done||(()=>el.remove()),300)};
+  cmMark();
+  document.querySelectorAll('#view .dcm[data-new]').forEach(el=>{if(ids.has(el.dataset.new))return;delete el.dataset.new;const m=el.querySelector('.newtag');if(m)fade(m)});
+  document.querySelectorAll('#view .ndot[data-d]').forEach(d=>{if(days.has(d.dataset.d))return;const b=d.closest('button');if(b&&b.dataset.al)b.setAttribute('aria-label',b.dataset.al);delete d.dataset.d;fade(d)});
+  const el=$('#view .newline');if(!el||!el.isConnected)return;
+  const keep=fn=>{const ref=el.nextElementSibling,above=el.getBoundingClientRect().bottom<60,y=ref&&ref.getBoundingClientRect().top;fn();if(above&&ref)scrollBy(0,ref.getBoundingClientRect().top-y)}; // 上に隠れているときは、下の中身が動かないようにする
+  if(!u.length){cmCount=0;fade(el,()=>{if(el.isConnected)keep(()=>el.remove())})}
+  else if(u.length!==cmCount)keep(()=>{el.outerHTML=cmLine()})}
+/* 上の1行から:いちばん新しい日の日記へ */
+function cmGo(k){cur=k;tab='today';render();
+  const card=$('#view .card.diary'),c=$('#view .dcm[data-new]');if(!card||!card.scrollIntoView)return;
+  const far=c&&c.getBoundingClientRect().bottom-card.getBoundingClientRect().top>innerHeight-160; // 日記が長くて新しいコメントが画面に入らないときは、その投稿まで
+  (far?c.closest('.dpost'):card).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
 /* ===== 写真(この端末の中だけ) =====
    IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
@@ -1960,10 +2025,10 @@ function burnCard(){if(!hasFood())return '';const B=burnStats(),r10=x=>Math.roun
 /* 直近7日の記録のマス(右端が今日)。連続日数は数えない。付け忘れの判定はカレンダーと同じで、今日はまだ途中なので食事があれば塗る */
 const L7={full:'記録あり',part:'少しだけ記録',rest:'おやすみ','':'記録なし'};
 function last7(here){
-  const t=TODAY(),lo=targets()[0][0];let n=0,h='';
+  const t=TODAY(),lo=targets()[0][0],nw=cmDays();let n=0,h='';
   for(let i=6;i>=0;i--){const k=shift(t,-i),d=getDay(k),has=d.foods.length>0;if(has)n++;
     const st=isRest(k)?'rest':!has?'':i&&totals(d).t[0]<lo/2?'part':'full';
-    h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${L7[st]}"><i class="${st}"></i>${i?'日月火水木金土'[new Date(k+'T00:00').getDay()]:'今日'}</button>`}
+    h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${L7[st]}`)}<i class="${st}"></i>${i?'日月火水木金土'[new Date(k+'T00:00').getDay()]:'今日'}</button>`}
   return `<div class="last7"><div class="sq">${h}</div><p>直近7日のうち <b class="num">${n}日</b> 記録</p></div>`}
 /* iPhoneのヘルスケアから届いた歩数と消費。見るだけで、押したときだけ運動の記録にする(1日ぶんの動きなので、手で入れた運動と重なることがある) */
 const HKN='ヘルスケアの消費';
@@ -1992,13 +2057,15 @@ const hkBrief=k=>{const h=(S.hk||{})[k];return h?[h.steps?stepsTxt(h.steps):'',h
 /* 今日までの7日間の歩数(届いた日が3日以上あるときだけ。届いた日の1日平均) */
 function weekSteps(){const a=[];for(let i=0;i<7;i++){const h=(S.hk||{})[shift(TODAY(),-i)];if(h&&h.steps)a.push(h.steps)}
   return a.length<3?'':`<div class="item"><span class="nm">今日までの7日間の歩数<small>届いた${a.length}日の、1日の平均</small></span><b class="num" style="white-space:nowrap">${stepsTxt(r0(a.reduce((x,y)=>x+y,0)/a.length))}</b></div>`}
+/* 7つ並ぶ日のボタンの、読み上げの名前と新しいコメントの点(開きタグの終わりまで) */
+const cmCell=(nw,k,al)=>nw.has(k)?`aria-label="${al} AIの新しいコメントがあります" data-al="${al}"><span class="ndot" data-d="${k}" aria-hidden="true"></span>`:`aria-label="${al}">`;
 /* 今日の画面の日付の並び。5日前〜明日。それより外の日を見ているときは、その日を真ん中に7日 */
 const relDay=k=>{const t=TODAY();return k===t?'今日':k===shift(t,-1)?'昨日':k===shift(t,-2)?'一昨日':k===shift(t,1)?'明日':k===shift(t,2)?'明後日':''};
 function dayStrip(here){
-  const t=TODAY(),lo=targets()[0][0],from=here>=shift(t,-5)&&here<=shift(t,1)?shift(t,-5):shift(here,-3);let h='';
+  const t=TODAY(),lo=targets()[0][0],from=here>=shift(t,-5)&&here<=shift(t,1)?shift(t,-5):shift(here,-3),nw=cmDays();let h='';
   for(let i=0;i<7;i++){const k=shift(from,i),d=getDay(k),has=d.foods.length>0;
     const st=isRest(k)?'rest':!has?'':k!==t&&totals(d).t[0]<lo/2?'part':'full',cls=[k===here?'here':'',k===t?'tdy':'',k>t?'fut':''].filter(Boolean).join(' ');
-    h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${relDay(k)} ${L7[st]}"><i class="${st}">${st==='rest'?'':+k.slice(8)}</i>${relDay(k)||'日月火水木金土'[new Date(k+'T00:00').getDay()]}</button>`}
+    h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${relDay(k)} ${L7[st]}`)}<i class="${st}">${st==='rest'?'':+k.slice(8)}</i>${relDay(k)||'日月火水木金土'[new Date(k+'T00:00').getDay()]}</button>`}
   return `<div class="last7 strip"><div class="sq">${h}</div></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
 let calM=null;
@@ -2062,7 +2129,7 @@ function vHistory(){
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length,isRest(k),planUp(k)]);mx=Math.max(mx,x.t[0],x.ex,(hi+planUp(k)+exCut(x.ex))*1.1)}
   const G=S.exGoal||0,wk=wkStat;
   const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日${S.hideK?'':`・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal`}</small></span><span style="text-align:right;font-size:13px">${S.hideK?'':`<b class="num">${w.a??'—'}</b>`}<small style="display:block;color:${w.a==null?'var(--sub)':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}">${S.hideK&&w.a!=null?kword(w.a,w.lo,w.hi):w.v}</small></span></div>`;
-  const any=hasRec();
+  const any=hasRec(),nw=cmDays();
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   ${last7()}
   <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</p>
@@ -2071,10 +2138,10 @@ function vHistory(){
   ${calCard()}
   ${narashiCard()}
   ${weightCard()}
-  ${burnCard()}`+(!any&&!rows.some(r=>hkBrief(r[0])||hasPost(r[0]))?'':`
+  ${burnCard()}`+(!any&&!nw.size&&!rows.some(r=>hkBrief(r[0])||hasPost(r[0]))?'':`
   <div class="card" style="padding-top:6px">`+
     rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
-      return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}${hasPost(k)?'<small class="dmark">日記</small>':''}</span>
+      return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}${nw.has(k)?`<span class="ndot" data-d="${k}"><span class="sr">AIの新しいコメントがあります</span></span>`:''}${hasPost(k)?'<small class="dmark">日記</small>':''}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
       <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">差し引き</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
@@ -2290,7 +2357,8 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   if(sv.course!==undefined&&(merge||!C.sdirty)){useSettings(sv,null);C.sent=JSON.stringify(settingsOut());if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
   const ws=Object.keys(sw).sort();if(ws.length&&!C.sdirty)S.weight=sw[ws[ws.length-1]];
   hkSync(); // 記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
-  store(KEY,JSON.stringify(S));csave()}
+  if(merge)cmSee(cmAll()); // はじめてつないだ端末では、それまでのコメントに印を付けない
+  store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
 async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
@@ -2583,6 +2651,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;lastBtn=b;
   if(a==='tab'){tab=d.v;render();scrollTo(0,0)}
   else if(a==='day'){cur=shift(cur,+d.n);render()}
+  else if(a==='cmgo')cmGo(d.k);
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
   else if(a==='food')foodSheet(+d.m);
   else if(a==='rest')toggleRest();
@@ -2705,12 +2774,15 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
     if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
-    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();save();render()}}
+    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
 if(!C&&hkSync())save();
+cmLoad();
 render();
+// 裏に回ったら、見せた分は「見た」にする。戻ったら、また見張る
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cmFlush(true);cmPaint()}else cmWatch()});
 // つないでいる端末は、取りこみが先(先に保存して送り始めると、開いたときの取りこみが飛ばされる)
 if(C)cloudPull().then(()=>{if(hkSync()){save();softRender()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
@@ -2719,7 +2791,7 @@ setInterval(()=>{if(!document.hidden&&C)cloudPull()},20000);
 let lastDay=TODAY();function dayCheck(){if(document.body.classList.contains('open'))return;const t=TODAY();if(t!==lastDay){if(cur===lastDay)cur=t;lastDay=t;pend=true;softRender()}}
 setInterval(dayCheck,30000);
 // 同じブラウザの別のタブで記録が変わったら、こちらも読み直す(古い内容で上書きしない)
-addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){S=Object.assign(def(),JSON.parse(e.newValue));migrate();pend=true;softRender()}else if(e.key===CKEY){C=JSON.parse(e.newValue||'null')}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){S=Object.assign(def(),JSON.parse(e.newValue));migrate();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){C=JSON.parse(e.newValue||'null')}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 // ホーム画面に置いたときにオフラインでも開けるようにする。裏から戻ったときは、新しい版が出ていれば読み直す
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||location.protocol!=='https:')return;

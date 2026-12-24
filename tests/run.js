@@ -27,8 +27,8 @@ function element() {
   };
 }
 /* 読み込んだアプリを1つ返す。state を渡すと、前から保存されていた内容として読ませる */
-function load(state) {
-  const store = {}, els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
+function load(state, extra) {
+  const store = Object.assign({}, extra), els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
   if (state !== undefined) store['karada.v1'] = typeof state === 'string' ? state : JSON.stringify(state);
   const $el = q => els[q] || (els[q] = element());
   const on = (type, fn) => (handlers[type] || (handlers[type] = [])).push(fn);
@@ -1052,6 +1052,100 @@ test('日記: 書く・直す(時刻はそのまま)・消す', () => {
   a.click('post', { k: 'm2' });
   a.click('pdel');
   assert.strictEqual(a.run('getDay(TODAY()).notes.length'), 0);
+});
+
+/* ===== AIの新しいコメントの印 ===== */
+const cmState = days => ({ guide: 1, days: Object.fromEntries(days.map(([k, id, re]) => [k, { foods: [], ex: [], notes: [{ id, text: 'コメント' + id, re: re || 'day', ai: true }] }])) });
+const arrive = (a, list) => a.run(`applyServer(${JSON.stringify({ rev: 2, ai: true, settings: {}, entries: list.map(([day, id]) => ({ id, day, kind: 'note', data: { text: 'コメント' + id, re: 'day', ai: true } })) })})`);
+const withCloud = a => a.run("C={token:'t',known:{},queue:[],rev:1}");
+const timers = a => a.run('var T=[]; setTimeout=(f,ms)=>(T.push([f,ms]),T.length); clearTimeout=i=>{if(T[i-1])T[i-1][0]=()=>{}}');
+test('新着: この版をはじめて開いたときは、前からのコメントに印を付けない', () => {
+  const a = load(cmState([['2026-03-15', 'old1'], ['2026-03-10', 'old2']]));
+  assert.deepStrictEqual(JSON.parse(a.store['karada.seen']), ['old2', 'old1']);
+  const v = a.view();
+  assert(!v.includes('class="newline') && !v.includes('newtag') && !v.includes('class="ndot"'));
+});
+test('新着: サーバーから届いたコメントは、上の1行・日記・日の並び・履歴に印が出て、数はアイコンにも出る', () => {
+  const a = load({ guide: 1 });
+  withCloud(a);
+  a.run('var badge=[]; navigator.setAppBadge=n=>{badge.push(n)}; navigator.clearAppBadge=()=>{badge.push(0)}');
+  timers(a);
+  a.run('cur=day(2)');
+  arrive(a, [['2026-03-15', 'n1'], ['2026-03-14', 'n2']]);
+  assert.strictEqual(a.run('cmNew().length'), 2);
+  let v = a.view();
+  assert(plain(v).includes('AIから新しいコメントが2件あります今日の日記') && v.includes('data-act="cmgo" data-k="2026-03-15"'));
+  assert(v.indexOf('class="newline') > v.indexOf('class="datebar') && v.indexOf('class="newline') < v.indexOf('class="hero"'));
+  assert.strictEqual((v.match(/class="ndot" data-d/g) || []).length, 2);
+  assert(v.includes('AIの新しいコメントがあります'));
+  assert.strictEqual(a.run('badge[badge.length-1]'), 2);
+  a.run("tab='history'");
+  v = a.view();
+  assert((v.match(/class="ndot" data-d="2026-03-14"/g) || []).length === 2, '7日の並びと履歴の行');
+  a.run('S.hideK=true; S.hideW=true');
+  assert(a.view().includes('class="ndot"'), '数字を隠しても印は出る');
+  a.click('cmgo', { k: '2026-03-15' });
+  v = a.$('#view').innerHTML;
+  assert(v.includes('data-new="n1"') && v.includes('<span class="newtag">新着</span>コメントn1'));
+});
+test('新着: 下の「今日」の印は、ほかの画面にいるときだけ', () => {
+  const a = load({ guide: 1 });
+  a.run(`var mark={on:false}; var nb={dataset:{v:'today'},classList:{toggle:(c,on)=>{if(c==='has-new')mark.on=on}},setAttribute(){},removeAttribute(){}};
+    document.querySelectorAll=q=>q==='nav button'?[nb]:[]; note(0,{id:'n1',text:'t',re:'day',ai:true}); tab='history'; render()`);
+  assert.strictEqual(a.run('mark.on'), true);
+  a.run("tab='today'; render()");
+  assert.strictEqual(a.run('mark.on'), false);
+});
+test('新着: 日記に出て約2秒で「見た」になる。その日を離れたときもすぐ「見た」になる', () => {
+  const a = load({ guide: 1 });
+  timers(a);
+  a.run("note(0,{id:'n1',text:'t',re:'day',ai:true}); note(1,{id:'n2',text:'t',re:'m0',ai:true})");
+  a.view();
+  assert.strictEqual(a.run('cmNew().length'), 2, '出た直後はまだ新着');
+  assert.deepStrictEqual(a.json('T.filter(t=>t[1]===2000).length'), 1, '開いている日の分だけ待つ');
+  a.run('T.forEach(t=>t[0]())');
+  assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['n2']);
+  let v = a.view();
+  assert(!v.includes('data-new="n1"') && plain(v).includes('コメントが1件あります昨日の日記'));
+  a.click('cmgo', { k: '2026-03-14' });
+  a.click('day', { n: '1' }); // 2秒たつ前に離れる
+  assert.strictEqual(a.run('cmNew().length'), 0);
+  v = a.view();
+  assert(!v.includes('class="newline') && !v.includes('newtag') && !v.includes('class="ndot"'));
+  assert.deepStrictEqual(JSON.parse(a.store['karada.seen']).sort(), ['n1', 'n2']);
+});
+test('新着: 画面の外にあるコメントは「見た」にしない(見張りがあるとき)', () => {
+  const a = load({ guide: 1 });
+  timers(a);
+  a.run(`var seenCb; IntersectionObserver=class{constructor(f){seenCb=f}observe(){}disconnect(){}};
+    note(0,{id:'n1',text:'t',re:'day',ai:true}); render()`);
+  assert.strictEqual(a.run('T.filter(t=>t[1]===2000).length'), 0);
+  a.run("seenCb([{isIntersecting:false,target:{dataset:{new:'n1'}}}]); seenCb([{isIntersecting:true,target:{dataset:{new:'n1'}}}]); T.filter(t=>t[1]===2000).forEach(t=>t[0]())");
+  assert.strictEqual(a.run('cmNew().length'), 0);
+});
+test('新着: 14日より前と先の日は数えない。消したコメントは数から外れる', () => {
+  const a = load({ guide: 1 });
+  a.run("['13','14','-1'].forEach(k=>note(+k,{id:'c'+k,text:'t',re:'day',ai:true}))");
+  assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['c13']);
+  a.run("cur=day(13)");
+  a.click('delnote', { id: 'c13' });
+  assert.strictEqual(a.run('cmNew().length'), 0);
+});
+test('新着: 覚えが壊れていても開ける(前からの分は見たことにする)。覚えるのは新しいほうから500件', () => {
+  for (const bad of ['{{{', '{"a":1}', 'null', '"x"']) {
+    const a = load(cmState([['2026-03-15', 'old1']]), { 'karada.seen': bad });
+    assert.strictEqual(a.run('cmNew().length'), 0, bad);
+    clean(a.view(), bad);
+  }
+  const a = load();
+  a.run("localStorage.setItem=()=>{throw new Error('full')}; cmSee(Array.from({length:600},(_,i)=>'i'+i))");
+  assert.deepStrictEqual(a.json('[cmSet.size, cmSet.has("i99"), cmSet.has("i100"), cmSet.has("i599")]'), [500, false, true, true]);
+});
+test('新着: はじめてつないだ端末では、それまでのコメントに印を付けない', () => {
+  const a = load();
+  withCloud(a);
+  a.run(`applyServer({rev:1,ai:true,settings:{},entries:[{id:'j1',day:'2026-03-15',kind:'note',data:{text:'t',re:'day',ai:true}}]}, true)`);
+  assert.strictEqual(a.run('cmNew().length'), 0);
 });
 
 /* ===== 実行 ===== */
