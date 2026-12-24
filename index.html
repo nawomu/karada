@@ -72,6 +72,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
 .item .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .item .nm small{display:block;color:var(--sub);font-size:12px}
+.item .nm small.inl{display:inline}
 .item .x{width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .item button.nm{text-align:left;min-height:40px}
 .item button.nm small::after{content:" ›"}
@@ -1228,7 +1229,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${k} kcal</span>
       <button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
-      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${e.rough?'<span class="rtag">ざっくり</span><small></small>':`<small>${e.g}g</small>`}</button><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
+      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${e.rough?'<span class="rtag">ざっくり</span><small class="inl"></small>':`<small>${e.g}g</small>`}</button><b class="num">${r0((e.v[0]||0)*e.g/100)}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+'</div>';
   });
