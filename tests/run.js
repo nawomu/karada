@@ -228,7 +228,7 @@ test('同期: 送る形にして戻すと同じ(おやすみ・予定・ざっ�
   const before = a.json('localEntries()');
   a.run('var L=localEntries(); S.days={}; S.weights={}; Object.keys(L).forEach(id=>putLocal(id,L[id]))');
   assert.deepStrictEqual(a.json('localEntries()'), before);
-  a.run("delLocal('r1'); delLocal('w-'+day(0))");
+  a.run("delLocals(new Set(['r1','w-'+day(0)]))");
   const ids = Object.keys(a.json('localEntries()'));
   assert(!ids.includes('r1') && !ids.some(i => i.startsWith('w-')));
 });
@@ -765,6 +765,13 @@ function smoke(setup) {
 test('画面: 記録なし', () => smoke(''));
 test('画面: 1日ぶん', () => smoke('food(0,ideal()); food(0,vec({kcal:400}),{rough:true}); exr(0,200); S.weights={[TODAY()]:67}; S.guide=1;'));
 test('画面: 40日ぶん', () => smoke(mixed(40)));
+test('数日の平均: 付け忘れの日は入れない', () => {
+  const a = load();
+  a.run('S.span=2; food(1, vec({ kcal: 214, p: 12 })); food(0, ideal())');
+  assert.strictEqual(a.run('viewStats().k'), 1);
+  near(a.run('viewStats().avg[1]'), a.run('totals(getDay(TODAY())).t[1]'));
+});
+
 test('画面: 値の無い記録・目標なし・量0でも崩れない', () => smoke("food(0,vec({}),{g:0}); food(1,vec({kcal:0})); exr(0,0); S.my={1:[null,null],16:[null,0]}; S.guide=1;"));
 
 /* ===== 実行 ===== */
