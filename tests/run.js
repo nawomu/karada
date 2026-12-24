@@ -1181,6 +1181,66 @@ test('同期: 400日の範囲の中で、サーバーから消えた記録は端
   assert.deepStrictEqual(a.json('C.queue'), []);
 });
 
+/* ===== 日記の流れ ===== */
+const flowView = a => { a.run("tab='history'; hview='flow'"); return a.view(); };
+const post = (k, m, at, text) => `note(${k},{id:'post-'+day(${k})+'-${m}',text:'${text}',post:'${m}',at:'${at}'});`;
+test('日記の流れ: 日は新しい順、日の中も新しい順。見出しに合計、AIのコメントは投稿の下。読むだけ', () => {
+  const a = load({ guide: 1 });
+  a.run("food(3,vec({kcal:500}),{m:0}); exr(3,120); S.weights={[day(3)]:66.5};" + post(3, 'm0', '07:30', 'ふるい朝') + post(3, 'm2', '19:10', 'ふるい夜') +
+    post(0, 'm1', '12:00', 'あたらしい昼') + "note(3,{id:'c1',text:'朝へのひとこと',re:'m0',ai:true}); note(3,{id:'c2',text:'一日のまとめ',re:'day',ai:true}); note(1,{id:'memo',text:'ただのメモ'}); note(-1,{id:'post-x',text:'先の日',post:'m0'})");
+  const v = flowView(a), at = s => { const i = v.indexOf(s); assert(i >= 0, s); return i; };
+  const order = ['あたらしい昼', 'data-k="2026-03-12"', 'ふるい夜', 'ふるい朝', '朝へのひとこと', '一日のまとめ'].map(at);
+  assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
+  assert(plain(v).includes('食べた500kcal・運動120kcal・体重66.5kg'));
+  assert(!v.includes('ただのメモ') && !v.includes('先の日') && !v.includes('data-act="delnote"') && !v.includes('flowmore') && !v.includes('class="nrow'));
+  assert(v.includes('data-act="hview" data-v="flow" aria-pressed="true"'));
+  clean(v, '流れ');
+  a.click('goto', { k: '2026-03-12' });
+  assert.deepStrictEqual(a.json('[tab, cur]'), ['today', '2026-03-12']);
+});
+test('日記の流れ: 日記のある日を14日ずつ出し、「もっと前を見る」で足す。写真はあとから読む', () => {
+  const a = load({ guide: 1 });
+  a.run("for (let i = 0; i < 30; i++) note(i * 2, {id:'post-'+day(i*2)+'-m0', text:'投稿' + i + '番', post:'m0', ph: true})");
+  const count = v => (v.match(/class="fday"/g) || []).length;
+  let v = flowView(a);
+  assert.strictEqual(count(v), 14);
+  assert(v.includes('投稿13番') && !v.includes('投稿14番') && v.includes('data-act="flowmore"'));
+  assert(v.includes('class="fth" data-ph="post-2026-03-15-m0" data-sz="t" data-lazy'));
+  a.click('flowmore');
+  assert.strictEqual(count(a.$('#view').innerHTML), 28);
+  a.click('flowmore');
+  v = a.$('#view').innerHTML;
+  assert.strictEqual(count(v), 30);
+  assert(!v.includes('flowmore'));
+});
+test('日記の流れ: 数字を隠す設定に合わせる。投稿が無ければ一言。まとめに戻せる', () => {
+  const a = load({ guide: 1 });
+  let v = flowView(a);
+  assert(v.includes('ここに新しい順で並びます') && !v.includes('class="fday"'));
+  a.run("food(0,vec({kcal:777})); exr(0,123); S.weights={[TODAY()]:66.5};" + post(0, 'm0', '08:00', 'ひとこと'));
+  a.run('S.hideK=true');
+  v = flowView(a);
+  assert(!v.includes('777') && !v.includes('123') && plain(v).includes('体重66.5kg'));
+  a.run('S.hideW=true');
+  v = flowView(a);
+  assert(!v.includes('66.5'));
+  a.run('S.hideK=false');
+  assert(plain(flowView(a)).includes('食べた777kcal・運動123kcal'));
+  a.click('hview', { v: 'sum' });
+  assert(a.$('#view').innerHTML.includes('class="last7"'));
+});
+test('日記の流れ: 新しいコメントの印が出て、見れば「見た」になる', () => {
+  const a = load({ guide: 1 });
+  timers(a);
+  a.run("note(1,{id:'n1',text:'t',re:'day',ai:true})");
+  const v = flowView(a);
+  assert(v.includes('data-new="n1"') && v.includes('class="newtag"'));
+  a.run('T.filter(t=>t[1]===2000).forEach(t=>t[0]())');
+  assert.strictEqual(a.run('cmNew().length'), 0);
+  a.run("note(1,{id:'n2',text:'t',re:'day',ai:true}); render(); tab='settings'; render()");
+  assert.strictEqual(a.run('cmNew().length'), 0, '離れたら、すぐ「見た」');
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {
