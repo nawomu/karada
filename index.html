@@ -1694,7 +1694,9 @@ function mdText(n){
     if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`))});
   return L.join('\n')+'\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-function exportRead(kind){if(!xDays(xspan).length)return alert('この期間の記録がありません。');
+function exportRead(kind){const days=xDays(xspan);
+  // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
+  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0):days.length))return alert('この期間の記録がありません。');
   const name='karada-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
