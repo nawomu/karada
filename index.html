@@ -315,6 +315,12 @@ img[data-ph]:not([src]){visibility:hidden}
 .dcm .tx{flex:1;min-width:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .dempty{margin:0 4px 12px}
+.dat{margin-right:4px;font-size:12px;color:var(--sub)}
+.chip.dedit{flex:none;min-width:48px;min-height:40px}
+.chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
+.chatfull{margin:4px 4px 12px}
+.plist{margin:0 0 10px;padding:0 12px 8px;border-radius:12px;background:var(--field)}
+.pedit summary{min-height:44px;padding:12px 0;font-size:13px;color:var(--sub);cursor:pointer}
 .dmark{display:block;width:max-content;margin-top:2px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--sub)}
 .prevph{display:block;width:100%;height:220px;object-fit:contain;border-radius:14px;background:var(--field)}
 .phbox .phno{height:80px;border-radius:14px;background:var(--field)}
@@ -1440,6 +1446,9 @@ function planHint(lo0,hi0){const t=TODAY();if(cur<t||planOf(cur)||isRest(cur))re
    投稿もAIのコメントも note として持つ(サーバーの記録の種類は増やさない)。
    投稿: {id,text,post:'m0'〜'm3' か 'x:運動のid',at:'HH:MM'(はじめて書いた時刻),ph:写真があれば true}
    コメント: {id,text,re:'m0'〜'm3' か 'x:id' か 'day',ai:true,at,by:書いたAIの名前(任意・20字まで)}
+   継ぎ足し: 1件のまま text に改行で足していく。足した投稿だけ ats(text の行と同じ数。足した所の1行目に 'HH:MM'、続きの行は '')を持つ。
+     ats が無い・行の数が合わない(前の版で直した)ときは、text をそのまま1つの文として出す
+   雑談: {id:'chat-日付-0'か'-1',text,chat:true,at}。post も re も持たないので、サーバー(受け口)と前の版にはふつうのメモとして見える
    写真そのものは端末の IndexedDB にだけ置く(下の「写真」) */
 const SLOTRE=/^(m[0-3]|x:[A-Za-z0-9_-]{1,40})$/,ATRE=/^([01]\d|2[0-3]):[0-5]\d$/;
 /* コメントを書いたAIの名前。前後の空白を除いて1〜20字のときだけ使う(ほかは「AI」) */
@@ -1448,12 +1457,26 @@ const aiName=c=>byOf(c)||'AI';
 const postX=x=>{const o={};
   if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
   else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x)}
+  else if(x.chat===true)o.chat=true;
   else return o;
+  if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
 const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
-const isDiary=n=>!!(n.post||n.re);
+const TEXTMAX=400,GUIDELEN=140,LINEMAX=5,CHATMAX=2; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
+const isDiary=n=>!!(n.post||n.re||n.chat);
+const chatsOf=k=>(getDay(k).notes||[]).filter(n=>n.chat);
+/* 行と時刻の対応(合わなければ null) */
+const atsOf=n=>Array.isArray(n.ats)&&n.ats.length===n.text.split('\n').length&&n.ats[0]?n.ats:null;
+const piecesOf=n=>{const a=atsOf(n);if(!a)return n.text?[{at:n.at,t:n.text}]:[];
+  return n.text.split('\n').reduce((out,line,i)=>{if(a[i])out.push({at:a[i],t:line});else out[out.length-1].t+='\n'+line;return out},[])};
+/* 全体の文を直したときに、足した時刻を持ち越す(行の数が同じならそのまま。変わったら、同じ文の行にだけ) */
+function remapAts(n,text){const a=atsOf(n);if(!a)return null;const L=text.split('\n');if(L.length===a.length)return a.slice();
+  const old=n.text.split('\n'),out=L.map(()=>'');out[0]=a[0];
+  for(let i=1,j=1;i<a.length;i++)if(a[i]){const at=L.indexOf(old[i],j);if(at>=0){out[at]=a[i];j=at+1}}
+  return out}
+const lenGuide=n=>n>GUIDELEN?`${n}字・少し長めです。このままでも保存できます`:`${n}字(${GUIDELEN}字くらいがめやす)`;
 const diaryNotes=k=>(getDay(k).notes||[]).filter(isDiary);
-const hasPost=k=>(getDay(k).notes||[]).some(n=>n.post);
+const hasPost=k=>(getDay(k).notes||[]).some(n=>n.post||n.chat);
 const postOf=(k,key)=>(getDay(k).notes||[]).find(n=>n.post===key);
 const cmsOf=(k,key)=>(getDay(k).notes||[]).filter(n=>n.re===key);
 /* id は日と場所から決める(どの端末で書いても同じ1件)。サーバーは40字までなので、長い運動の id は短いしるしにする */
@@ -1822,21 +1845,27 @@ function slotRecord(k,key){
     <div class="dsum">${[S.hideK?'':`<span>合計 <b class="num">${r0(x.t[0])}</b>kcal</span>`,some?`<span>たんぱく質 <b class="num">${r1(x.t[1])}</b>g${x.miss[1]?'以上':''}</span>`:''].filter(Boolean).join('')}</div></div>`}
 /* その日の投稿の場所を、時刻の古い順に。コメントだけの食事は、だいたいの時刻の位置に置く */
 const DEFAT={m0:'08:00',m1:'12:00',m2:'19:00',m3:'15:00'};
-const slotsOf=k=>[...new Set(diaryNotes(k).map(n=>n.post||n.re).filter(x=>x!=='day'))].map(key=>{const p=postOf(k,key),c=cmsOf(k,key);
-  return {key,p,c,t:(p&&p.at)||DEFAT[key]||(c[0]&&c[0].at)||'99:99'}}).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+const slotsOf=k=>[...new Set(diaryNotes(k).map(n=>n.post||n.re).filter(x=>x&&x!=='day'))].map(key=>{const p=postOf(k,key),c=cmsOf(k,key);
+  return {key,p,c,t:(p&&p.at)||DEFAT[key]||(c[0]&&c[0].at)||'99:99'}})
+  .concat(chatsOf(k).map(n=>({key:'chat',p:n,c:[],t:n.at||'99:99'}))).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+/* 本文。足した分には、その時刻を付ける */
+const postText=p=>p?piecesOf(p).map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join(''):'';
+function chatBtn(k){return chatsOf(k).length<CHATMAX?`<button class="btn ghost chatbtn" data-act="chat">雑談を書く</button>`:`<p class="note chatfull">雑談は1日${CHATMAX}回までです。書いた文は「直す」から直せます。</p>`}
 function diaryCard(k){if(k>TODAY())return '';
   const ns=diaryNotes(k),title=k===TODAY()?'今日の日記':'この日の日記';
-  if(!ns.length)return `<p class="note dempty">食事や運動のカメラのボタンから写真やひとことを残すと、${title}ができます。</p>`;
+  if(!ns.length)return `<p class="note dempty">食事や運動のカメラのボタンから写真やひとことを残すと、${title}ができます。</p>${chatBtn(k)}`;
   const slots=slotsOf(k);
   const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
   return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+
-    slots.map(({key,p,c})=>{const name=slotName(k,key);
+    slots.map(({key,p,c})=>{
+      if(key==='chat')return `<div class="dpost${p.id===popId?' pop':''}"><div class="dh">${p.at?`<b class="num">${p.at}</b>`:''}<h3>雑談</h3><button class="chip dedit" data-act="chat" data-id="${esc(p.id)}">直す</button></div>${postText(p)}</div>`;
+      const name=slotName(k,key);
       return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${p&&key[0]==='x'&&!exOf(k,key)?postBtn(key,name,true):''}</div>`+
         (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'f','','')}</button>`:'')+
-        (p&&p.text?`<p class="dtx">${esc(p.text)}</p>`:'')+slotRecord(k,key)+c.map(x=>cmRow(x)).join('')+'</div>'}).join('')+
+        postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x)).join('')+'</div>'}).join('')+
     (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x)).join('')}</div>`:'')+
     (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${k===TODAY()?'今日':'この日'}の合計</h3></div><div class="drec"><div><span>食べた</span><b class="num">${r0(x.t[0])}kcal</b></div><div><span>運動で消費</span><b class="num">${x.ex}kcal</b></div><div><span>差し引き${exRate()<100?`(運動の${exRate()}%を引く)`:''}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
-    '</div>'}
+    chatBtn(k)+'</div>'}
 
 /* ===== 日記の流れ(履歴の中の見方) =====
    日記のある日を新しい順に並べ、日の中も新しい順。はじめは14日ぶんで、「もっと前を見る」で14日ずつ足す。
@@ -1846,9 +1875,9 @@ let hview='sum',flowN=FLOWN,flowFrom=0; // flowFrom: いま足した日の始ま
 const flowDays=()=>{const t=TODAY();return Object.keys(S.days).filter(k=>k<=t&&diaryNotes(k).length).sort().reverse()};
 function flowLine(k){const d=getDay(k),x=totals(d),w=(S.weights||{})[k];
   return [!S.hideK&&d.foods.length?`食べた ${r0(x.t[0])}kcal`:'',!S.hideK&&d.ex.length?`運動 ${x.ex}kcal`:'',!S.hideW&&w>0?`体重 ${w}kg`:''].filter(Boolean).map(t=>`<span class="nw">${t}</span>`).join('・')}
-function flowPost(k,{key,p,c}){const name=slotName(k,key);
+function flowPost(k,{key,p,c}){const name=key==='chat'?'雑談':slotName(k,key);
   return `<div class="dpost"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3></div>`+
-    (p&&p.text?`<p class="dtx">${esc(p.text)}</p>`:'')+
+    postText(p)+
     (p&&p.ph?`<button class="fzoom" data-act="zoom" data-id="${esc(p.id)}" data-k="${k}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'t','fth','',true)}</button>`:'')+
     c.map(x=>cmRow(x,true)).join('')+'</div>'}
 function vFlow(){
@@ -1951,39 +1980,80 @@ async function shrinkPhoto(file){const u=URL.createObjectURL(file);
 let pd=null; // 書いている投稿。nw: undefined=写真はそのまま / null=外す / {full,thumb}=新しい写真
 function postSheet(key){const n=postOf(cur,key);
   if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
-  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false};
+  const had=n?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
+  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add};
+  const full=`<textarea id="ptx" rows="4" maxlength="${TEXTMAX}"${had.length?' aria-label="これまでの文"':''}>${esc(n?n.text:'')}</textarea>
+    <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`・${GUIDELEN}字くらいがめやす`}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(cur,key))}の日記</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}</p>
     <div class="phbox" id="phbox"></div>
     <input type="file" id="phin" accept="image/*" hidden>
     <p class="note" style="margin:6px 0 10px">写真はこの端末の中だけに保存します。ほかの端末には送りません</p>
     <p class="msg err" id="pmsg" role="status" style="margin:0 0 10px" hidden></p>
-    <label for="ptx" style="font-size:13px">ひとこと</label>
-    <textarea id="ptx" rows="4" maxlength="400">${esc(n?n.text:'')}</textarea>
-    <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/400</p>
+    ${had.length?`<div class="plist">${had.map(x=>`<p class="dtx">${x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}</div>
+    ${add?`<label for="padd" style="font-size:13px">ひとことを足す</label><textarea id="padd" rows="2" maxlength="${rem}"></textarea>
+    <p class="note pcount" id="acnt">${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?`この記録の文は${TEXTMAX}字まで入りました。`:`この記録には${LINEMAX}回ぶん書きました。`}直したいときは、下の「これまでの文を直す」からどうぞ。</p>`}
+    <details class="pedit"><summary>これまでの文を直す</summary>${full}</details>`:`<label for="ptx" style="font-size:13px">ひとこと</label>
+    ${full}`}
+    <p class="note" id="pnote" role="status" hidden></p>
     <button class="go ${key[0]==='x'?'m':'f'}" data-act="psave">保存する</button>
     ${n?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">この日記を消す</button>':''}</div>`;
   phBox();openSheet()}
+/* 雑談:食事や運動に結びつかない、1日2回までの短い文 */
+let cd=null; // 書いている雑談 {day,id}(id が無ければ新しく書く)
+function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
+  if(!n&&(cur>TODAY()||chatsOf(cur).length>=CHATMAX))return;
+  cd={day:cur,id:n?n.id:''};const t=n?n.text:'';
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>雑談</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">${label(cur)}・1日${CHATMAX}回まで</p>
+    <label for="ctx" style="font-size:13px">ひとこと</label>
+    <textarea id="ctx" rows="4" maxlength="${TEXTMAX}">${esc(t)}</textarea>
+    <p class="note pcount" id="ccnt">${lenGuide(t.length)}</p>
+    <p class="note" id="pnote" role="status" hidden></p>
+    <button class="go f" data-act="csave">保存する</button>
+    ${n?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="cdel">この雑談を消す</button>':''}</div>`;
+  openSheet()}
+function saveChat(){const me=cd;if(!me)return;const text=cut($('#ctx').value.trim(),TEXTMAX);
+  if(!text)return pnote('ひとことを入れてください。');
+  const D=S.days[me.day]||(S.days[me.day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
+  let n=me.id&&ns.find(n=>n.id===me.id);
+  if(!n){const id=Array.from({length:CHATMAX},(_,i)=>`chat-${me.day}-${i}`).find(id=>!ns.some(n=>n.id===id));
+    if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(`雑談は1日${CHATMAX}回までです。`);
+    n={id,text:'',chat:true,at:nowHM()};ns.push(n)}
+  n.text=text;popId=n.id;cd=null;save();closeSheet();render()}
+function delChat(){const me=cd;if(!me||!me.id||!confirm('この雑談を消します。よろしいですか?'))return;
+  const D=S.days[me.day];if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);cd=null;save();closeSheet();render()}
 function phBox(){const has=pd.nw?true:pd.nw===null?false:pd.ph;
   $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="選んだ写真">`:has?photoImg(pd.id,'f','prevph','いまの写真'):'')+
     `<div class="phbtns"><button class="btn ghost" data-act="phpick">${has?'写真を変える':'写真を選ぶ'}</button>${has?'<button class="btn ghost" data-act="phdel">写真を外す</button>':''}</div>`;
   photoShow()}
 function pdClear(){if(pd&&pd.url)URL.revokeObjectURL(pd.url);pd=null}
 function pmsg(t){const m=$('#pmsg');m.textContent=t;m.hidden=!t}
+function pnote(t){const m=$('#pnote');m.textContent=t;m.hidden=!t} // 上限などの、落ち着いたお知らせ(失敗の色にしない)
 function pickPhoto(file){const me=pd;me.busy=true;pmsg('');
   shrinkPhoto(file).then(r=>{if(pd!==me)return;me.busy=false;me.nw=r;if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(r.full);phBox()})
     .catch(()=>{if(pd!==me)return;me.busy=false;pmsg('この写真は読み込めませんでした。別の写真を選んでください。')})}
-function putPost(day,key,text,ph){const D=S.days[day]||(S.days[day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
+function putPost(day,key,text,ph,ats){const D=S.days[day]||(S.days[day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
   let n=ns.find(n=>n.post===key);if(!n){n={id:postId(day,key),text:'',post:key,at:nowHM()};ns.push(n)}
-  n.text=text;if(ph)n.ph=true;else delete n.ph;popId=n.id;save()}
+  n.text=text;if(ph)n.ph=true;else delete n.ph;if(ats&&ats.filter(Boolean).length>1)n.ats=ats;else delete n.ats;popId=n.id;save()}
 function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg('写真を準備しています。少し待ってから、もう一度押してください。');
-  const text=cut($('#ptx').value.trim(),400),keep=me.nw===null?false:me.ph;
+  const now=postOf(me.day,me.key),raw=cut($('#ptx').value.trim(),TEXTMAX),edited=raw!==cut(me.orig.trim(),TEXTMAX);
+  let text=edited||!now?raw:now.text,ats=now?(edited?remapAts(now,text):atsOf(now)):null; // 直していなければ、いまの文(ほかの端末で足した分も)に足す
+  const more=me.add?$('#padd').value.trim():'';
+  if(more){
+    if(!text){text=cut(more,TEXTMAX);ats=null}else{
+      const had=ats||text.split('\n').map((_,i)=>i?'':(now&&now.at)||nowHM()),joined=text+'\n'+more;
+      if(had.filter(Boolean).length>=LINEMAX)return pnote(`この記録には${LINEMAX}回ぶん書きました。`);
+      if(Array.from(joined).length>TEXTMAX)return pnote(`1件の文は${TEXTMAX}字までです。少し短くすると保存できます。`);
+      ats=had.concat(more.split('\n').map((_,i)=>i?'':nowHM()));text=joined}}
+  const keep=me.nw===null?false:me.ph;
   if(!text&&!me.nw&&!keep)return pmsg('写真かひとことを入れてください。');
   if(me.key[0]==='x'&&!exOf(me.day,me.key)&&!postOf(me.day,me.key)){closeSheet();return render()} // 開いている間に、運動の記録が消えた
-  const done=ph=>{putPost(me.day,me.key,text,ph);if(pd===me)closeSheet();render()};
+  const done=ph=>{putPost(me.day,me.key,text,ph,ats);if(pd===me)closeSheet();render()};
   if(me.nw){me.busy=true;photoPut(me.id,me.nw).then(()=>{photoForget(me.id);done(true)},()=>{me.busy=false;
       const why='写真は保存できませんでした(端末の空き容量などが理由かもしれません)。';
-      if(text||keep){putPost(me.day,me.key,text,keep);render();if(pd===me)pmsg(why+'ひとことは保存しました。')}else if(pd===me)pmsg(why+'ひとことを入れると、文だけ保存できます。')})}
+      if(text||keep){putPost(me.day,me.key,text,keep,ats);render();if(pd===me){me.orig=text;$('#ptx').value=text;if(me.add){$('#padd').value='';me.add=false} // もう一度押しても、二重に足さない
+        pmsg(why+'ひとことは保存しました。')}}else if(pd===me)pmsg(why+'ひとことを入れると、文だけ保存できます。')})}
   else{if(me.nw===null){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep)}}
 function delPost(){const me=pd;if(!me||!confirm('この日記を消します。写真と、AIのコメントも消えます。よろしいですか?'))return;
   const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();closeSheet();render()}
@@ -2282,7 +2352,7 @@ function csvText(n){
     d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
     if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
     const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
-    diaryNotes(k).forEach(n=>{const key=n.post||n.re,e=key[0]==='x'?exOf(k,key):null,r=[k,n.post?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
+    diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',n.chat?'雑談':key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
       while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
   if(hk||dia)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
@@ -2308,9 +2378,10 @@ function mdText(n){
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?'(ざっくり)':e.g+'g'} ${r0((e.v[0]||0)*e.g/100)}kcal${isAI(e)?'(AI推定)':''}`))});
     if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`));
     const dn=diaryNotes(k);if(dn.length){L.push('','### 日記','');
-      [...new Set(dn.map(n=>n.post||n.re))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
+      [...new Set(dn.map(n=>n.post||n.re).filter(Boolean))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
         if(p)L.push(`- ${name}${p.at?' '+p.at:''}${p.ph?'(写真あり。このファイルには入りません)':''}: ${mdLine(p.text)}`);
-        cmsOf(k,key).forEach(c=>L.push(`- ${mdLine(aiName(c))}のコメント(${name}): ${mdLine(c.text)}`))})}});
+        cmsOf(k,key).forEach(c=>L.push(`- ${mdLine(aiName(c))}のコメント(${name}): ${mdLine(c.text)}`))});
+      chatsOf(k).forEach(n=>L.push(`- 雑談${n.at?' '+n.at:''}: ${mdLine(n.text)}`))}});
   return L.join('\n')+'\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
@@ -2519,7 +2590,7 @@ function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; 
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
-    const dia=()=>diaryNotes(k).filter(n=>n.post&&n.text).forEach(n=>L.push(`  日記(${slotName(k,n.post)}): ${n.text.replace(/\s+/g,' ')}`)); // 自分で書いた文だけ(AIのコメントは入れない)
+    const dia=()=>diaryNotes(k).filter(n=>(n.post||n.chat)&&n.text).forEach(n=>L.push(`  日記(${n.chat?'雑談':slotName(k,n.post)}): ${n.text.replace(/\s+/g,' ')}`)); // 自分で書いた文だけ(AIのコメントは入れない)
     if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);hk();dia();continue}
     const {t,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(t[i])+'g':d.foods.some(e=>e.v[i]!=null)?f(t[i])+'g以上(一部の記録に数値なし)':'不明';
     L.push(`${k}${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''} 食事 ${r0(t[0])}kcal(たんぱく質${nv(1,r0)} 脂質${nv(2,r0)} 炭水化物${nv(3,r0)} 食物繊維${nv(14,r1)} 塩分${nv(16,r1)}) / 運動 ${ex}kcal`);
@@ -2585,7 +2656,7 @@ function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classL
   document.body.classList.add('open');modal(true);
   const h=sh.querySelector&&sh.querySelector('.sh-h h3');if(h){h.id='sh-t';sh.setAttribute('aria-labelledby','sh-t')}
   intoSheet()}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=null;pdClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=cd=null;pdClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0)} // 閉じたあとの作り直しが済んでから戻す
   dayCheck();if(pend)softRender()}
 function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',freq:freqFoods(),last:lastMeal(m)};
@@ -2807,6 +2878,9 @@ document.addEventListener('click',ev=>{
   else if(a==='phdel'){if(pd){pd.nw=null;pd.busy=false;if(pd.url)URL.revokeObjectURL(pd.url);pd.url='';phBox()}}
   else if(a==='psave')savePost();
   else if(a==='pdel')delPost();
+  else if(a==='chat')chatSheet(d.id);
+  else if(a==='csave')saveChat();
+  else if(a==='cdel')delChat();
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
   else if(a==='pin')togglePin(+d.i,b);
@@ -2891,7 +2965,9 @@ document.addEventListener('input',ev=>{const t=ev.target;
   else if(t.id==='g')prevFood();
   else if(t.id==='min')prevEx();
   else if(t.id==='em')editMin();
-  else if(t.id==='ptx'){$('#pcnt').textContent=t.value.length;pmsg('')}
+  else if(t.id==='ptx'){$('#pcnt').textContent=t.value.length;pmsg('');pnote('')}
+  else if(t.id==='padd'){$('#acnt').textContent=lenGuide(t.value.length);pnote('')}
+  else if(t.id==='ctx'){$('#ccnt').textContent=lenGuide(t.value.length);pnote('')}
 });
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='phin'){const f=t.files&&t.files[0];t.value='';if(f&&pd)pickPhoto(f);return}

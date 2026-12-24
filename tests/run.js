@@ -1449,6 +1449,87 @@ test('地域の表の点検: 名前や番号の重なり、マイナス、カロ
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+/* ===== 継ぎ足しと雑談 ===== */
+const typeAdd = (a, more, full) => { a.click('post', { k: 'm0' }); const n = a.json("postOf(TODAY(),'m0')"); a.$('#ptx').value = full !== undefined ? full : n ? n.text : ''; a.$('#padd').value = more; a.click('psave'); };
+const m0 = a => a.json("postOf(TODAY(),'m0')");
+test('継ぎ足し: 足しても前の行と時刻が残り、1件のまま。1回だけの投稿は前の形', () => {
+  const a = load();
+  a.click('post', { k: 'm0' }); a.$('#ptx').value = '朝は納豆'; a.click('psave');
+  assert(!('ats' in m0(a)));
+  a.run("postOf(TODAY(),'m0').at='08:10'");
+  typeAdd(a, 'みそ汁も\n熱かった');
+  let n = m0(a);
+  assert.strictEqual(n.text, '朝は納豆\nみそ汁も\n熱かった');
+  assert.deepStrictEqual(n.ats, ['08:10', '12:00', '']);
+  assert.strictEqual(n.at, '08:10');
+  assert.strictEqual(a.run("S.days[TODAY()].notes.length"), 1);
+  assert.deepStrictEqual(a.json("piecesOf(postOf(TODAY(),'m0'))"), [{ at: '08:10', t: '朝は納豆' }, { at: '12:00', t: 'みそ汁も\n熱かった' }]);
+  const v = a.view();
+  assert(v.includes('<p class="dtx">朝は納豆</p><p class="dtx"><b class="num dat">12:00</b> みそ汁も\n熱かった</p>'));
+  // 全体を直す: 行の数が同じなら時刻はそのまま
+  a.click('post', { k: 'm0' }); a.$('#ptx').value = '朝は納豆ごはん\nみそ汁も\n熱かった'; a.$('#padd').value = ''; a.click('psave');
+  assert.deepStrictEqual(m0(a).ats, ['08:10', '12:00', '']);
+  // 足した行を消すと、時刻も外れる
+  a.click('post', { k: 'm0' }); a.$('#ptx').value = '朝は納豆ごはん'; a.$('#padd').value = ''; a.click('psave');
+  assert(!('ats' in m0(a)));
+});
+test('継ぎ足し: 1件に5回まで、400字まで。こえる分は落ち着いたお知らせで、書いた分は変わらない', () => {
+  const a = load();
+  a.click('post', { k: 'm0' }); a.$('#ptx').value = '1'; a.click('psave');
+  for (const x of ['2', '3', '4', '5']) typeAdd(a, x);
+  assert.strictEqual(m0(a).text, '1\n2\n3\n4\n5');
+  a.click('post', { k: 'm0' });
+  assert(!a.sheet().includes('id="padd"') && a.sheet().includes('5回ぶん書きました') && a.sheet().includes('これまでの文を直す'));
+  const b = load();
+  b.click('post', { k: 'm0' }); b.$('#ptx').value = 'あ'.repeat(390); b.click('psave');
+  typeAdd(b, 'い'.repeat(20));
+  assert.strictEqual(m0(b).text, 'あ'.repeat(390));
+  assert(b.$('#pnote').textContent.includes('400字まで') && b.alerts.length === 0);
+  assert(b.run('lenGuide(10)').includes('140字くらい') && b.run('lenGuide(141)').includes('このままでも保存できます'));
+});
+test('継ぎ足し: 読み込みと同期の形。おかしい ats は落とし、行が合わなければ1つの文として出す(前の版で直した形)', () => {
+  const a = load();
+  const clean = o => a.json(`cleanState({days:{'2026-03-15':{notes:[${JSON.stringify(o)}]}}}).days['2026-03-15'].notes[0]`);
+  const base = { id: 'x', text: '一\n二', post: 'm0', at: '08:00' };
+  assert.deepStrictEqual(clean(Object.assign({ ats: ['08:00', '09:00'] }, base)).ats, ['08:00', '09:00']);
+  for (const ats of ['x', [1, 2], ['08:00', '<b>'], ['08:00', '']]) assert(!('ats' in clean(Object.assign({ ats }, base))), JSON.stringify(ats));
+  assert(!('ats' in clean(base)));
+  assert.deepStrictEqual(a.json("piecesOf({text:'まとめた',at:'08:00',ats:['08:00','09:00']})"), [{ at: '08:00', t: 'まとめた' }]);
+  a.run("note(0,{id:'post-'+day(0)+'-m0',text:'一\\n二',post:'m0',at:'08:00',ats:['08:00','09:00']}); note(0,{id:'chat-'+day(0)+'-0',text:'雑',chat:true,at:'10:00'})");
+  const sent = a.json('localEntries()');
+  assert.deepStrictEqual(sent['post-2026-03-15-m0'].data, { text: '一\n二', post: 'm0', ats: ['08:00', '09:00'], at: '08:00' });
+  assert.deepStrictEqual(sent['chat-2026-03-15-0'].data, { text: '雑', chat: true, at: '10:00' });
+  const b = load();
+  Object.entries(sent).forEach(([id, e]) => b.run(`putLocal(${JSON.stringify(id)},${JSON.stringify(e)})`));
+  assert.deepStrictEqual(b.json('localEntries()'), sent);
+});
+test('雑談: 1日2回まで。直せて消せる。先の日には書けない', () => {
+  const a = load();
+  const write = t => { a.click('chat'); a.$('#ctx').value = t; a.click('csave'); };
+  assert(a.view().includes('data-act="chat"'));
+  write('ねむい'); write('雨でした'); write('3回目');
+  assert.deepStrictEqual(a.json("chatsOf(TODAY()).map(n=>[n.id,n.text,n.at])"), [['chat-2026-03-15-0', 'ねむい', '12:00'], ['chat-2026-03-15-1', '雨でした', '12:00']]);
+  let v = a.view();
+  assert(v.includes('今日の日記') && v.includes('雨でした') && v.includes('雑談は1日2回まで') && !v.includes('雑談を書く') && !v.includes('AIからのひとこと'));
+  a.click('chat', { id: 'chat-2026-03-15-0' }); a.$('#ctx').value = 'やっぱり元気'; a.click('csave');
+  assert.strictEqual(a.run('chatsOf(TODAY())[0].text'), 'やっぱり元気');
+  a.click('chat', { id: 'chat-2026-03-15-0' }); a.click('cdel');
+  write('もう一度');
+  assert.deepStrictEqual(a.json('chatsOf(TODAY()).map(n=>n.id).sort()'), ['chat-2026-03-15-0', 'chat-2026-03-15-1']);
+  a.run('cur=shift(TODAY(),1)'); a.click('chat'); a.$('#ctx').value = '明日'; a.click('csave');
+  assert.strictEqual(a.run('chatsOf(shift(TODAY(),1)).length'), 0);
+});
+test('雑談と継ぎ足し: 日記の流れ・書き出し・AIに渡す文に出る', () => {
+  const a = load();
+  a.run("note(0,{id:'chat-'+day(0)+'-0',text:'雨の散歩',chat:true,at:'10:00'}); note(1,{id:'post-'+day(1)+'-m0',text:'一行目\\n足した行',post:'m0',at:'08:00',ats:['08:00','09:30']})");
+  const v = flowView(a);
+  assert(v.includes('雑談') && v.includes('雨の散歩') && v.includes('<b class="num dat">09:30</b> 足した行'));
+  const md = a.run('mdText(30)');
+  assert(md.includes('- 雑談 10:00: 雨の散歩') && md.includes('- 朝食 08:00: 一行目 足した行'));
+  assert(a.run('csvText(30)').includes('"雑談"'));
+  assert(a.run('aiText()').includes('日記(雑談): 雨の散歩'));
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {
