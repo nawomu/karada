@@ -1,7 +1,17 @@
 # US food table (prototype)
 
-Status 2026-12-25: the script is written and run only against a small synthetic input.
-It has NOT been run on real USDA data, so there are no us_foods*.json files yet.
+Status 2026-12-25: built from the real USDA files. Prototype: the app does not load these files yet.
+
+| File | Foods | Bytes | Gzipped |
+|---|---|---|---|
+| `us_foods.json` (all FNDDS foods) | 5,432 | 2,024,159 | 349,594 |
+| `us_foods_core.json` (diary subset) | 1,200 | 416,747 | 101,054 |
+
+Check: `python3 tools/us/check.py`
+
+## Row shape
+`{meta, keys, cats, foods}`; each food is `{id (fdcId), n (short name), d (FNDDS description), c (index into cats),
+p ([[portion label, grams]]), def ([label, grams]), v (37 values per 100 g), tsug (total sugars), sr (keys filled from SR Legacy)}`.
 
 ## Source
 USDA FoodData Central, https://fdc.nal.usda.gov/download-datasets/ (public domain, CC0 1.0).
@@ -27,4 +37,64 @@ Options: `--core-size 1200`, `--sug net|total`.
 - salt = sodium mg x 2.54 / 1000. Vitamin A is RAE. Niacin is mg niacin, not niacin equivalents.
 - Vitamin E is alpha-tocopherol; vitamin K is phylloquinone only.
 - n-3 / n-6 are sums of fatty acids. FNDDS 18:3 and 20:4 are not split by isomer, so these are approximate.
-- pa and mn are filled from SR Legacy only for single-ingredient foods with a matching ingredient code.
+- pa and mn are filled from SR Legacy only for single-ingredient foods with a matching ingredient code whose
+  energy, protein and fat also agree within 10% (so a cooked food does not take a raw ingredient's values).
+
+## Core list
+- First the 228 hand-picked foods in `staples.txt` (short name and default portion). This is a judgement, not usage data.
+- Then each WWEIA category is filled up by a heuristic to 1,200. These names and choices have not been reviewed one by one.
+- Left out: human milk (no nutrient values), "Not included in a food category" and other survey-only ingredient rows
+  (this also empties "Vegetables on a sandwich").
+
+## Coverage (percent of rows with a value)
+31 of 37 keys: 100% (human milk, the one food without values, rounds away).
+
+| Key | FNDDS alone | All, after SR Legacy | Core |
+|---|---|---|---|
+| pa | 0 | 21 (1,137 foods) | 28 (339) |
+| mn | 0 | 21 (1,150 foods) | 28 (338) |
+| bio, iod, cr, mo | 0 | 0 | 0 |
+
+FNDDS values are largely calculated from ingredients, so 100% coverage does not mean 100% measured.
+
+## Known problems
+- Identical nutrient values: 571 groups (758 extra rows) in the full file, 83 groups (92 extra rows) in core. No duplicate descriptions.
+- "1 serving" (FNDDS "Quantity not specified" weight, no matching label) is the default for 2,654 foods (522 in core).
+- 131 rows (46 in core) are raw foods, which include things rarely eaten raw (e.g. raw egg). 508 (301 in core) are generic "NFS / NS" entries.
+- 961 full-file names are longer than 50 characters (14 in core). 10 full-file names still contain "NS as to".
+- FNDDS "french fries, NFS" equals "from frozen, fried" (225 kcal), far below fast food (312). The staple "French fries" is the fast food one.
+- Lard is 902 kcal per 100 g (full file only).
+
+## 30 sample rows (name | category | default portion | kcal p f c salt)
+```
+Banana | Bananas | ['1 banana', 126] | [97, 0.7, 0.3, 22.7, 0]
+Fried rice | Fried rice and lo/chow mein | ['1 cup', 198] | [174, 3.8, 3.2, 32.5, 0.92]
+Multigrain bread | Yeast breads | ['1 medium or regular slice', 36] | [265, 13.4, 4.2, 43.3, 0.91]
+Scrambled eggs, with butter | Eggs and omelets | ['1 egg', 55] | [182, 11.6, 14.6, 0.9, 0.67]
+Yogurt, low fat, fruit | Yogurt, regular | ['1 6 oz container', 170] | [93, 4.6, 1.3, 15.7, 0.17]
+Mayonnaise | Mayonnaise | ['1 tablespoon', 13.8] | [680, 1, 74.8, 0.6, 1.61]
+Pancake syrup | Jams, syrups, toppings | ['1 tablespoon', 20] | [265, 0, 0.1, 69.6, 0.15]
+Beef, ground | Ground beef | ['1 serving', 85] | [261, 25.6, 16.8, 0, 0.97]
+Shrimp, boiled | Shellfish | ['1 serving', 85] | [90, 17.2, 1.3, 1.1, 0.63]
+Green beans | String beans | ['1 cup', 145] | [55, 1.5, 2.9, 5.7, 0.52]
+Cheese pizza slice, thin crust | Pizza | ['1 piece, NFS', 86] | [266, 11.4, 9.7, 33.3, 1.37]
+Nachos | Nachos | ['1 serving', 125] | [265, 7.6, 15.8, 23.8, 1.24]
+Salmon nigiri | Egg rolls, dumplings, sushi | ['1 piece', 35] | [107, 8.9, 1.7, 13.4, 0.81]
+Chocolate cake | Cakes and pies | ['1 regular or small piece/slice, 2+ layer cake', 175] | [345, 3.3, 15.2, 52.2, 0.75]
+Sweet tea | Tea | ['1 cup (8 fl oz)', 248] | [32, 0, 0, 7.9, 0.01]
+Apple cider | Apple juice | ['1 serving', 248] | [46, 0.1, 0.1, 11.3, 0.01]
+Water, bottled, plain | Bottled water | ['1 bottle (12 fl oz)', 360] | [0, 0, 0, 0, 0.01]
+Cereal or granola bar (Quaker Granola Bites) | Cereal bars | ['1 pouch', 20] | [451, 7.2, 17.5, 66.3, 0.42]
+Venison sausage | Cold cuts and cured meats | ['1 patty', 35] | [312, 20.2, 25.1, 0, 2.11]
+Sports drink, low calorie (Gatorade G2) | Diet sport and energy drinks | ['1 serving', 480] | [8, 0.1, 0, 1.9, 0.11]
+Imitation crab meat | Fish | ['1 serving', 85] | [95, 7.6, 0.5, 15, 1.34]
+Coconut water, sweetened | Fruit drinks | ['1 can', 360] | [37, 0.2, 0, 9.1, 0.06]
+Macaroni or noodles with cheese and tomato | Macaroni and cheese | ['1 cup', 230] | [148, 3.9, 6.5, 18.7, 0.33]
+Milk | Milk, reduced fat | ['1 cup', 244] | [52, 3.3, 2.1, 4.8, 0.1]
+Vegetable and fruit juice drink, with high vitamin C, diet | Other diet drinks | ['1 serving', 240] | [4, 0, 0, 1.1, 0.04]
+Lasagna with chicken or turkey | Pasta mixed dishes, excludes macaroni and cheese | ['1 cup', 250] | [205, 13.7, 10.4, 14, 0.98]
+Potato chips, plain | Potato chips | ['1 small single serving bag', 28] | [532, 6.4, 34, 53.8, 1.34]
+Rice croquette | Rice mixed dishes | ['1 croquette (1-1/2" dia, 2" high)', 62] | [154, 3.4, 6.6, 20.1, 1.06]
+Atole de chocolate | Smoothies and grain drinks | ['1 cup', 248] | [103, 1.8, 1.8, 20.3, 0.08]
+Taco sauce | Tomato-based condiments | ['1 packet', 9] | [11, 1.2, 0.7, 0.7, 1.45]
+```

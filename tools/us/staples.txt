@@ -1,0 +1,230 @@
+# Foods a US diary user logs often. Chosen by hand (a judgement, not usage statistics).
+# FNDDS description (exact)|short name|preferred default portion (start of an FNDDS portion label; empty = FNDDS default)
+Banana, raw|Banana|1 banana
+Apple, raw|Apple|1 medium
+Orange, raw|Orange|1 fruit
+Strawberries, raw|Strawberries|1 cup
+Blueberries, raw|Blueberries|1 cup
+Grapes, raw|Grapes|1 cup
+Watermelon, raw|Watermelon|1 cup
+Pineapple, raw|Pineapple|1 cup
+Peach, raw|Peach|1 fruit
+Pear, raw|Pear|1 fruit
+Mango, raw|Mango|1 cup
+Avocado, raw|Avocado|1 fruit
+Raisins|Raisins|1 small box
+Rice, white, cooked, no added fat|White rice, cooked|1 cup
+Rice, brown, cooked, no added fat|Brown rice, cooked|1 cup
+Rice, fried, NFS|Fried rice|1 cup
+Pasta, cooked|Pasta, cooked|1 cup
+Quinoa, NS as to fat|Quinoa, cooked|1 cup
+Oatmeal, NFS|Oatmeal|1 cup
+Oatmeal, regular or quick, made with water, no added fat|Oatmeal, cooked in water|1 cup
+Oatmeal, regular or quick, made with milk, no added fat|Oatmeal, cooked in milk|1 cup
+Cereal, O's, plain|Cereal, O's (Cheerios type)|1 cup
+Cereal, corn flakes, plain|Corn flakes|1 cup
+Cereal, granola|Granola|1 cup
+Bread, white|White bread|1 medium or regular slice
+Bread, French or Vienna|French bread|
+Soybean curd|Tofu|
+Bread, white, toasted|White toast|1 medium or regular slice
+Bread, whole wheat|Whole wheat bread|1 medium or regular slice
+Bread, whole wheat, toasted|Whole wheat toast|1 medium or regular slice
+Bread, multigrain|Multigrain bread|1 medium or regular slice
+Bagel|Bagel|1 regular
+Muffin, English|English muffin|1 muffin
+Croissant|Croissant|1 medium croissant
+Tortilla, flour|Flour tortilla|1 medium
+Tortilla, corn|Corn tortilla|1 medium
+Roll, white, hamburger bun|Hamburger bun|1 hamburger bun
+Biscuit, NFS|Biscuit|1 biscuit
+Muffin, NFS|Muffin|1 medium
+Pancakes, plain|Pancakes|1 medium
+Waffle, NFS|Waffle|1 medium waffle
+French toast, plain|French toast|1 slice
+Egg, whole, raw|Egg, raw|1 egg
+Egg, whole, boiled or poached|Egg, boiled or poached|1 egg
+Egg, whole, fried, NS as to fat|Egg, fried|1 egg
+Egg omelet or scrambled egg, made with butter|Scrambled eggs, with butter|1 egg
+Egg, white, cooked, no added fat|Egg white, cooked|1 egg white
+Milk, whole|Whole milk|1 cup
+Milk, reduced fat (2%)|2% milk|1 cup
+Milk, low fat (1%)|1% milk|1 cup
+Milk, fat free (skim)|Skim milk|1 cup
+Chocolate milk, NFS|Chocolate milk|1 cup
+Almond milk, unsweetened|Almond milk, unsweetened|1 cup
+Almond milk, sweetened|Almond milk, sweetened|1 cup
+Oat milk|Oat milk|1 cup
+Soy milk, unsweetened|Soy milk, unsweetened|1 cup
+Yogurt, Greek, nonfat milk, plain|Greek yogurt, nonfat, plain|1 5.3 oz container
+Yogurt, Greek, whole milk, plain|Greek yogurt, whole milk, plain|1 5.3 oz container
+Yogurt, Greek, low fat milk, fruit|Greek yogurt, low fat, fruit|1 5.3 oz container
+Yogurt, whole milk, plain|Yogurt, whole milk, plain|1 6 oz container
+Yogurt, low fat milk, fruit|Yogurt, low fat, fruit|1 6 oz container
+Cheese, Cheddar|Cheddar cheese|1 slice
+Cheese, American|American cheese|1 slice
+Cheese, Mozzarella, NFS|Mozzarella|1 slice
+Cheese, Swiss|Swiss cheese|1 slice
+Cheese, Parmesan, dry grated|Parmesan, grated|1 tablespoon
+Cheese, cottage, NFS|Cottage cheese|1 cup
+Cream cheese, regular, plain|Cream cheese|1 tablespoon
+Cream, half and half|Half and half|1 fl oz
+Cream, heavy|Heavy cream|1 fl oz
+Coffee creamer, liquid, flavored|Coffee creamer, flavored|1 fl oz
+Butter, stick|Butter|1 tablespoon
+Margarine, NFS|Margarine|1 tablespoon
+Olive oil|Olive oil|1 tablespoon
+Vegetable oil, NFS|Vegetable oil|1 tablespoon
+Mayonnaise, regular|Mayonnaise|1 tablespoon
+Ranch dressing|Ranch dressing|1 tablespoon
+Caesar dressing|Caesar dressing|1 tablespoon
+Italian dressing, made with vinegar and oil|Italian dressing|1 tablespoon
+Ketchup|Ketchup|1 tablespoon
+Mustard|Mustard|
+Salsa, NFS|Salsa|1 tablespoon
+Soy sauce|Soy sauce|1 tablespoon
+Hummus, plain|Hummus|1 tablespoon
+Guacamole, NFS|Guacamole|1 tablespoon
+Peanut butter|Peanut butter|1 tablespoon
+Almond butter|Almond butter|1 tablespoon
+Jam|Jam|1 tablespoon
+Honey|Honey|1 tablespoon
+Sugar, white, granulated or lump|Sugar|1 teaspoon
+Pancake syrup|Pancake syrup|1 tablespoon
+Almonds, NFS|Almonds|
+Peanuts, NFS|Peanuts|
+Cashews, NFS|Cashews|
+Walnuts, excluding honey roasted|Walnuts|
+Mixed nuts, NFS|Mixed nuts|
+Trail mix, NFS|Trail mix|
+Chicken breast, grilled without sauce, skin not eaten|Grilled chicken breast|1 medium breast
+Chicken breast, baked, broiled, or roasted, skin not eaten, from raw|Chicken breast, baked|1 medium breast
+Chicken breast, rotisserie, skin not eaten|Rotisserie chicken breast|1 breast
+Chicken breast, fried, coated, skin / coating eaten, from fast food / restaurant|Fried chicken breast|1 breast
+Chicken thigh, baked, broiled, or roasted, skin not eaten, from raw|Chicken thigh, baked|1 medium thigh
+Chicken wing, fried, coated, from fast food|Fried chicken wing|
+Chicken nuggets, NFS|Chicken nuggets|1 nugget
+Chicken tenders or strips, NFS|Chicken tenders|
+Beef, ground|Beef, ground|
+Beef, steak, NFS|Steak|
+Beef, steak, sirloin, NS as to fat eaten|Sirloin steak|
+Pork, chop, NS as to fat eaten|Pork chop|
+Pork bacon, NS as to fresh, smoked or cured, cooked|Bacon|1 medium slice
+Turkey bacon, cooked|Turkey bacon|1 medium slice
+Sausage, NFS|Sausage|
+Turkey, light meat, roasted, skin not eaten|Turkey breast, roasted|
+Turkey, prepackaged or deli, luncheon meat|Deli turkey|1 slice
+Ham, prepackaged or deli, luncheon meat|Deli ham|1 slice
+Fish, salmon, baked or broiled|Salmon, baked|
+Fish, salmon, grilled|Salmon, grilled|
+Fish, tuna, canned|Tuna, canned|
+Fish, tilapia, baked or broiled|Tilapia, baked|
+Fish, cod, baked or broiled|Cod, baked|
+Shrimp, steamed or boiled|Shrimp, boiled|
+Black beans, NFS|Black beans|
+Pinto beans, NFS|Pinto beans|
+Refried beans|Refried beans|
+Baked beans|Baked beans|
+Broccoli, raw|Broccoli, raw|1 cup
+Broccoli, NS as to form, cooked|Broccoli, cooked|1 cup
+Carrots, raw|Carrots, raw|
+Spinach, raw|Spinach, raw|1 cup
+Lettuce, raw|Lettuce|1 cup
+Tomatoes, raw|Tomato|
+Cucumber, raw|Cucumber|
+Onions, raw|Onion|
+Peppers, sweet, green, raw|Green pepper|
+Corn, NS as to form, cooked|Corn|1 cup
+Green beans, NS as to form, cooked|Green beans|1 cup
+Mushrooms, raw|Mushrooms|1 cup
+Celery, raw|Celery|
+Sweet potato, baked, no added fat|Sweet potato, baked|
+Potato, baked, NFS|Baked potato|
+Potato, mashed, NFS|Mashed potatoes|1 cup
+Potato, french fries, NFS|French fries, from frozen|
+Potato, french fries, fast food|French fries|1 small fast food order
+Potato, hash brown, NFS|Hash browns|
+Cheeseburger, NFS|Cheeseburger|1 cheeseburger
+Cheeseburger, from fast food, 1 medium patty|Cheeseburger, fast food, medium patty|1 cheeseburger
+Hamburger, NFS|Hamburger|1 hamburger
+Big Mac (McDonalds)|Big Mac|1 McDonald's Big Mac
+Hot dog sandwich, NFS, on white bun|Hot dog with bun|1 sandwich
+Pizza, cheese, from restaurant or fast food, medium crust|Cheese pizza slice|1 piece
+Pizza, cheese, from restaurant or fast food, thin crust|Cheese pizza slice, thin crust|1 piece
+Pizza with pepperoni, from restaurant or fast food,  medium crust|Pepperoni pizza slice|1 piece
+Pizza with pepperoni, from restaurant or fast food, thin crust|Pepperoni pizza slice, thin crust|1 piece
+Pizza, cheese, from frozen, thin crust|Frozen cheese pizza, thin crust|1 piece
+Chicken fillet sandwich, NFS|Chicken sandwich|
+Turkey sandwich on wheat|Turkey sandwich on wheat|
+Ham sandwich on white|Ham sandwich on white|
+Bacon, lettuce, tomato sandwich on white|BLT sandwich|
+Grilled cheese sandwich, NFS|Grilled cheese|
+Peanut butter and jelly sandwich, NFS|PB&J sandwich|
+Tuna salad sandwich on wheat|Tuna sandwich on wheat|
+Burrito, NFS|Burrito|
+Burrito bowl, chicken|Chicken burrito bowl|
+Taco, NFS|Taco|
+Quesadilla, chicken|Chicken quesadilla|
+Nachos, NFS|Nachos|
+Macaroni or noodles with cheese|Mac and cheese|1 cup
+Pasta with tomato-based sauce and meat, restaurant|Spaghetti with meat sauce|1 cup
+Lasagna with meat|Lasagna with meat|
+Caesar salad, with romaine, no dressing|Caesar salad, no dressing|1 cup
+Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing|Garden salad, no dressing|1 cup
+Chicken or turkey salad, made with mayonnaise|Chicken salad|1 cup
+Tuna salad, made with mayonnaise|Tuna salad|1 cup
+Soup, chicken noodle|Chicken noodle soup|1 cup
+Soup, tomato, canned|Tomato soup|1 cup
+Chili, NFS|Chili|1 cup
+Ramen bowl, NFS|Ramen|
+Soup, ramen noodles, water added|Instant ramen|
+Sushi roll, California|California roll|1 piece
+Sushi roll, salmon|Salmon roll|1 piece
+Sushi, topped with salmon|Salmon nigiri|1 piece
+Chicken curry|Chicken curry|1 cup
+Orange chicken|Orange chicken|
+Potato chips, NFS|Potato chips|1 small single serving bag
+Tortilla chips, plain|Tortilla chips|
+Pretzels, NFS|Pretzels|
+Popcorn, NFS|Popcorn|1 cup
+Crackers, butter, plain|Butter crackers|
+Cereal or Granola bar, NFS|Granola bar|1 bar
+Nutrition bar or meal replacement bar, NFS|Protein bar|1 bar
+Nutritional drink or shake, high protein, ready-to-drink, NFS|Protein shake, ready to drink|
+Nutritional powder mix, whey based, NFS|Whey protein powder|1 scoop
+Cookie, chocolate chip|Chocolate chip cookie|1 medium
+Cookie, brownie, without icing|Brownie|1 medium
+Doughnut, NFS|Doughnut|1 doughnut
+Cake or cupcake, chocolate with chocolate icing, bakery|Chocolate cake|
+Cheesecake, plain|Cheesecake|
+Pie, apple|Apple pie|
+Ice cream, vanilla|Vanilla ice cream|1 cup
+Ice cream, chocolate|Chocolate ice cream|1 cup
+Chocolate candy|Chocolate|
+Coffee, brewed|Black coffee|1 cup
+Coffee, brewed, decaffeinated|Black coffee, decaf|1 cup
+Coffee, Latte|Latte|
+Coffee, Latte, nonfat|Latte, nonfat|
+Coffee, Cappuccino|Cappuccino|
+Frozen coffee drink|Frozen coffee drink|
+Tea, hot, leaf, black|Black tea|1 cup
+Tea, hot, leaf, green|Green tea|1 cup
+Tea, iced, brewed, black, unsweetened|Iced tea, unsweetened|1 cup
+Tea, iced, brewed, black, pre-sweetened with sugar|Sweet tea|1 cup
+Water, tap|Water|1 cup
+Soft drink, cola|Cola|1 can
+Soft drink, cola, diet|Diet cola|1 can
+Soft drink, fruit flavored, caffeine free|Lemon-lime soda|1 can
+Orange juice, 100%, NFS|Orange juice|1 cup
+Apple juice, 100%|Apple juice|1 cup
+Sports drink, NFS|Sports drink|
+Energy drink (Red Bull)|Red Bull|1 can
+Energy drink (Monster)|Monster energy drink|1 can
+Fruit smoothie, NFS|Fruit smoothie|1 cup
+Beer|Beer|1 can
+Beer, light|Light beer|1 can
+Wine, red|Red wine|1 glass
+Wine, white|White wine|1 glass
+Whiskey|Whiskey|1 shot
+Vodka|Vodka|1 shot
+Margarita|Margarita|

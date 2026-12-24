@@ -93,15 +93,15 @@ def shorten(desc):
 
 
 def unique_names(foods):
-    """Keep the original description wherever shortening makes two foods collide."""
+    """Where shortening makes foods collide, the most generic one keeps the short name, the rest stay long."""
     seen = defaultdict(list)
     for f in foods:
         seen[f['n'].lower()].append(f)
     n = 0
     for group in seen.values():
         if len(group) > 1:
-            n += len(group)
-            for f in group:
+            n += len(group) - 1
+            for f in sorted(group, key=lambda f: (len(f['d']), f['d']))[1:]:
                 f['n'] = f['d']
     return n
 
@@ -118,12 +118,15 @@ def portions(food):
             unit = (p.get('measureUnit') or {}).get('name', '')
             label = ' '.join(str(x) for x in (p.get('amount'), '' if unit == 'undetermined' else unit, p.get('modifier')) if x)
         g = rnd('p', g)
+        if label.startswith('Guideline amount'):  # survey coding aid, not something a person picks
+            continue
         if label.lower().startswith('quantity not specified'):
             unspecified = g
         elif label and [label, g] not in out:
             out.append([label, g])
     if unspecified:  # FNDDS default amount when the respondent gave none
-        same = next((p for p in out if p[1] == unspecified), None)
+        same = next((p for p in out if abs(p[1] - unspecified) <= 0.015 * unspecified
+                     and not re.search(r'yields|cubic|surface', p[0])), None)
         return out, same or ['1 serving', unspecified], 'fndds-unspecified'
     if out:
         return out, out[0], 'first-portion'
@@ -145,6 +148,7 @@ def build(raw, sug_mode, src):
 def fill_from_sr(foods, sr_raw):
     """pantothenic acid / manganese for single-ingredient FNDDS foods whose ingredient is an SR Legacy food."""
     sr = {str(x.get('ndbNumber')): amounts(x) for x in sr_raw}
+    checks = [(KEYS.index('kcal'), [1008], 15), (KEYS.index('p'), [1003], 1), (KEYS.index('f'), [1004], 1)]
     n = 0
     for f in foods:
         ing = f['_raw'].get('inputFoods') or []
@@ -152,6 +156,10 @@ def fill_from_sr(foods, sr_raw):
             continue
         a = sr.get(str(ing[0].get('ingredientCode') or ing[0].get('srCode')))
         if not a:
+            continue
+        # same ingredient but cooked, drained or diluted: the SR amount per 100 g would be wrong
+        if any(f['v'][i] is None or first(a, ids) is None or abs(f['v'][i] - first(a, ids)) > max(floor, 0.1 * f['v'][i])
+               for i, ids, floor in checks):
             continue
         hit = []
         for k in ('pa', 'mn'):
@@ -197,37 +205,79 @@ def score(f):
     return s
 
 
-def curate(foods, size):
-    """Every category gets a sqrt-proportional quota; at most 4 variants per leading term."""
+# Never a diary entry: survey-only building blocks.
+SKIP = r'as ingredient|for use (on|with)|^topping from|reported separately|not reconstituted'
+
+
+def staples(foods, path):
+    """Hand-picked foods with diary names and default portions (staples.txt)."""
+    by_desc = {f['d']: f for f in foods}
+    out, missing = [], []
+    with open(path, encoding='utf-8') as fh:
+        for line in fh.read().splitlines():
+            if not line or line.startswith('#'):
+                continue
+            desc, name, want = line.split('|')
+            f = by_desc.get(desc)
+            if f is None:
+                missing.append(desc)
+                continue
+            f = dict(f, n=name)
+            if want:
+                hit = next((p for p in f['p'] if p[0] == want), None) or next((p for p in f['p'] if p[0].startswith(want)), None)
+                floz = next((p for p in f['p'] if p[0] in ('1 fl oz', '1 fl oz (no ice)', '1 fl oz (NFS)')), None)
+                if hit is None and want == '1 cup' and floz:
+                    hit = ['1 cup (8 fl oz)', rnd('p', floz[1] * 8)]
+                    f['p'] = f['p'] + [hit]
+                if hit:
+                    f['def_'] = hit
+                    f['how'] = 'staple'
+            out.append(f)
+    if missing:
+        raise SystemExit(f'staples not found: {missing}')
+    return out
+
+
+def curate(foods, size, picked):
+    """Staples first; every category is then filled up to a sqrt-proportional quota, at most 3 variants per leading term."""
+    names = {f['n'].lower() for f in picked}
+    ids = {f['id'] for f in picked}
     cats = defaultdict(list)
     for f in foods:
+        # no energy value (human milk) or "Not included in a food category" (ingredients): not offered
+        if f['v'][0] is None or f['c'].startswith('Not included') or re.search(SKIP, f['d'], re.I):
+            continue
         cats[f['c']].append(f)
     weight = {c: math.sqrt(len(v)) for c, v in cats.items()}
+    have = defaultdict(int)
+    for f in picked:
+        have[f['c']] += 1
 
     def pick(scale):
         out = []
         for c, items in sorted(cats.items()):
-            low = 1 if re.search(r'baby|formula|human milk', c, re.I) else 3
-            quota = min(len(items), max(low, round(weight[c] * scale)))
-            if low == 1:
-                quota = min(quota, 2)
-            heads, got = defaultdict(int), []
+            baby = re.search(r'baby|formula', c, re.I)
+            quota = min(len(items), 1 if baby else max(3, round(weight[c] * scale)))
+            heads, got, n = defaultdict(int), [], have[c]
             for f in sorted(items, key=lambda f: (-score(f), f['d'])):
                 h = f['d'].split(',')[0].lower()
-                if heads[h] < 4 and len(got) < quota:
+                if n >= quota:
+                    break
+                if heads[h] < 3 and f['id'] not in ids and f['n'].lower() not in names and not re.search(r'\bNS as to\b', f['n']):
                     heads[h] += 1
                     got.append(f)
+                    n += 1
             out += got
         return out
 
     lo, hi = 0.0, 100.0
     for _ in range(40):
         mid = (lo + hi) / 2
-        if len(pick(mid)) <= size:
+        if len(picked) + len(pick(mid)) <= size:
             lo = mid
         else:
             hi = mid
-    return pick(lo)
+    return picked + pick(lo)
 
 
 def write(path, foods, meta):
@@ -270,18 +320,21 @@ def main():
     a = ap.parse_args()
     foods = build(load(a.fndds, 'SurveyFoods'), a.sug, 'fndds')
     print('shortened names that collided (kept long):', unique_names(foods))
+    report('all, FNDDS alone', foods)
     if a.sr:
-        print('foods given pa/mn from SR Legacy:', fill_from_sr(foods, load(a.sr, 'SRLegacyFoods')))
-    core = curate(foods, a.core_size)
+        print('\nfoods given pa/mn from SR Legacy:', fill_from_sr(foods, load(a.sr, 'SRLegacyFoods')))
+    picked = staples(foods, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'staples.txt'))
+    print('hand-picked staples:', len(picked))
+    core = curate(foods, a.core_size, picked)
     meta = dict(source='USDA FoodData Central (FNDDS' + (', SR Legacy' if a.sr else '') + ')', licence='CC0 1.0',
                 per='100 g', sug=a.sug)
     os.makedirs(a.out, exist_ok=True)
-    report('all', foods)
+    report('all, after SR Legacy', foods)
     report('core', core)
     write(os.path.join(a.out, 'us_foods.json'), foods, meta)
     write(os.path.join(a.out, 'us_foods_core.json'), core, meta)
     print('\n== 30 sample rows (name | category | default portion | kcal p f c salt)')
-    for f in core[::max(1, len(core) // 30)][:30]:
+    for f in picked[::max(1, len(picked) // 15)][:15] + core[len(picked)::max(1, (len(core) - len(picked)) // 15)][:15]:
         print(f['n'], '|', f['c'], '|', f['def_'], '|', [f['v'][i] for i in (0, 1, 2, 3, 16)])
 
 
