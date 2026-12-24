@@ -82,6 +82,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--warn)}
 .nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
+.xh{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:700}
 .adv{padding:9px 0 5px;border-top:1px dashed var(--line);font-size:14px}
 .adv .chips{padding:7px 0 2px;flex-wrap:wrap;overflow:visible}
 .adv .chip small{color:var(--move);font-weight:700}
@@ -371,7 +372,7 @@ function vToday(){
   // 運動
   h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${ex} kcal</span>
     <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
-    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><span class="nm">${esc(e.n)}<small>${e.min}分</small></span><b class="num" style="color:var(--move)">${e.kcal}</b>
+    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><span class="nm">${esc(e.n)}<small>${e.min?e.min+'分':'数字で入力'}</small></span><b class="num" style="color:var(--move)">${e.kcal}</b>
       <button class="x" data-act="delex" data-id="${e.id}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   // 食事
   MEALS.forEach((m,mi)=>{
@@ -481,7 +482,20 @@ function newFoodForm(){
 function exSheet(){xs={sel:null};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
-function exList(){$('#xbody').innerHTML=`<p class="note" style="margin:0 0 6px">体重 ${S.weight}kg で計算します(設定で変更できます)</p>`+
+/* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
+const DIRECT=['フィットバイク','Zwift','フィットボクシング','リングフィット','自転車','歩数計'];
+function recentEx(){const seen={},out=[];
+  Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(e=>{const key=e.n+'|'+(e.min||'')+'|'+e.kcal;
+    if(!seen[key]&&out.length<6){seen[key]=1;out.push(e)}}));return out}
+function exList(){xs.rec=recentEx();$('#xbody').innerHTML=
+  (xs.rec.length?`<h4 class="xh">よく使う(押すとそのまま記録)</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+e.min+'分':''} <small style="color:var(--move);font-weight:700">${e.kcal}kcal</small></button>`).join('')}</div>`:'')+
+  `<h4 class="xh">数字をそのまま入れる</h4><p class="note" style="margin:0 0 8px">バイクやゲーム、時計に出た消費カロリーを入れます</p>
+  <div class="chips" style="flex-wrap:wrap;padding:0 0 8px">${DIRECT.map(n=>`<button class="chip" data-act="dn" data-n="${n}">${n}</button>`).join('')}</div>
+  <div class="field"><label for="dn">名前</label><input id="dn" style="width:11em;text-align:left" placeholder="例:Zwift" maxlength="30"></div>
+  <div class="field"><label for="dk">消費カロリー(kcal)</label><input id="dk" inputmode="numeric"></div>
+  <div class="field"><label for="dm">時間(分)<br><small style="color:var(--sub)">入れなくてもOK</small></label><input id="dm" inputmode="numeric"></div>
+  <button class="go m" data-act="adddirect">この数字で記録する</button>
+  <h4 class="xh">時間から計算する</h4><p class="note" style="margin:0 0 6px">体重 ${S.weight}kg で計算します(設定で変更できます)</p>`+
   EX.map((e,i)=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${e[0]}</span><small>30分で <span class="num">${exKcal(e[1],30)}</span>kcal</small></button>`).join('')}
 function exDetail(i){xs.sel=i;const e=EX[i];
   $('#xbody').innerHTML=`<button class="chip" data-act="backex">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${e[0]}</h3>
@@ -517,6 +531,10 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex')exDetail(+d.i);
   else if(a==='backex')exList();
   else if(a==='min'){$('#min').value=d.m;prevEx()}
+  else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
+  else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
+  else if(a==='adddirect'){const k=Math.round(parseFloat($('#dk').value)),m=parseFloat($('#dm').value);if(!(k>0&&k<10000))return $('#dk').focus();
+    popId=uid();mutDay().ex.push({id:popId,n:$('#dn').value.trim()||'運動',mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=parseFloat($('#min').value);if(!(min>0))return $('#min').focus();
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
   else if(a==='delfood'){const D=mutDay();D.foods=D.foods.filter(e=>e.id!==d.id);save();render()}
