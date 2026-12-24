@@ -15,8 +15,9 @@
 :root{
   color-scheme:dark;
   --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#3A6B30; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36;
-  --food:#FF7C55; --food-soft:#3B2118; --move:#35B8A6; --move-soft:#123630;
+  --food:#FF7C55; --move:#35B8A6; --move-soft:#123630;
   --ok:#74C35E; --ok-soft:#1E3419; --warn:#FF6F61; --warn-soft:#3F1D1A;
+  --over:#E6B455; --over-soft:#3A2E14; --low:#9DB3CB; --low-soft:#222E3A; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +61,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .8s var(--spring)}
 .bar .band{position:absolute;top:0;bottom:0;background:var(--band)}
 .msg{margin-top:12px;font-size:13px;padding:8px 12px;border-radius:12px;background:var(--ok-soft)}
-.msg.over{background:var(--warn-soft)} .msg.under{background:var(--food-soft)}
+.msg.over{background:var(--over-soft)} .msg.under{background:var(--low-soft)} .msg.err{background:var(--warn-soft)}
 
 /* 記録カード */
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -94,8 +95,8 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .nut .st::after{content:"›";color:var(--sub);font-weight:400;font-size:15px;margin-left:6px}
 .nut .bar{grid-column:1/-1;grid-row:2}
 .nut .st{text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}
-.nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--warn);font-weight:700}
-.nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--warn)}
+.nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--over)} .nut .st.under{color:var(--low)}
+.nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--over)} .nut.under .bar i{background:var(--low)}
 .grp{font-size:12px;color:var(--sub);font-weight:600;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)} .grp.g0{border-top:0;padding-top:0;margin-top:4px}
 .nut .st small{margin:0 3px 0 1px;font-size:10px}
 .ngrp{border-top:1px dashed var(--line);margin-top:6px}
@@ -103,7 +104,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .ngrp summary::-webkit-details-marker{display:none}
 .ngrp summary::before{content:"▸";color:var(--sub)} .ngrp[open] summary::before{content:"▾"}
 .ngrp summary span{min-width:0;flex:1}
-.ngrp summary small{font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap} .ngrp summary small b{color:var(--warn)}
+.ngrp summary small{font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap} .ngrp summary small b{font-weight:400;color:var(--over)} .ngrp summary small i{font-style:normal;color:var(--low)}
 .pin{width:40px;min-height:44px;font-size:20px;color:var(--sub)} .pin.on{color:var(--move)}
 .trow.mine small.ref::before{content:"変更ずみ";background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-right:5px}
 .trow input,.field input,textarea{font-size:16px}
@@ -176,12 +177,14 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px;text-align:center}
 .cal>span{font-size:11px;color:var(--sub)}
 .cal .d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:2px solid transparent;border-radius:10px;font-size:13px;line-height:1.1}
-.cal .d.ok{background:var(--ok-soft)} .cal .d.over{background:var(--warn-soft)} .cal .d.under{background:var(--line)}
+.cal .d.ok{background:var(--ok-soft)} .cal .d.over{background:var(--over-soft)} .cal .d.under{background:var(--low-soft)}
 .cal .d.rest{border:2px dashed var(--line)}
 .cal .d.today{border-color:var(--ink)}
 .cal .d:disabled{opacity:.35;cursor:default;transform:none}
-.cal i,.calk i{display:inline-block;width:7px;height:7px;border-radius:50%}
-.ok>i,i.ok{background:var(--ok)} .over>i,i.over{background:var(--warn)} .under>i,i.under{background:var(--sub)}
+.cal i,.calk i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.ok>i,i.ok{background:var(--ok)} .over>i,i.over{background:var(--over)} .under>i,i.under{background:var(--low)}
+.cal .over>i,.calk i.over{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)} /* 色だけに頼らない:範囲内=丸・多め=上向き三角・少なめ=下向き三角 */
+.cal .under>i,.calk i.under{border-radius:0;clip-path:polygon(0 0,100% 0,50% 100%)}
 .miss>i,i.miss{border:1.5px solid var(--sub)}
 .cal .rest>i,.calk i.rest{background:var(--sub);border-radius:1px;transform:rotate(45deg)}
 .cal u,.calk u{width:10px;height:3px;border-radius:2px;background:var(--move)}
@@ -200,7 +203,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .nrm>summary::after{content:"▸";color:var(--sub)} .nrm[open]>summary::after{content:"▾"}
 .nrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:4px;align-items:center;width:100%;min-height:44px;padding:5px 0;border-top:1px dashed var(--line);text-align:left;font-size:13px;overflow-wrap:anywhere}
 .nrow small{display:block;font-size:12px;color:var(--sub);line-height:1.35}
-.nrow b{text-align:right;font-size:13px;color:var(--sub)} .nrow b.ok{color:var(--ok)} .nrow b.over{color:var(--warn)}
+.nrow b{text-align:right;font-size:13px;color:var(--sub)} .nrow b.ok{color:var(--ok)} .nrow b.over{color:var(--over)} .nrow b.under{color:var(--low)}
+.nrow b small{font-size:10px;font-weight:400;color:inherit;line-height:1.3}
 .nrow.th{position:sticky;top:0;z-index:2;background:var(--card);border-top:0;min-height:28px;font-size:12px;color:var(--sub)}
 .nrow.th span{text-align:right} .nrow.th span:first-child{text-align:left}
 
@@ -1278,7 +1282,7 @@ function whySheet(){
   const {lo0,hi0,carry,adj,plan,lo,hi,steps,gap}=viewStats(),dw=cur===TODAY()?'今日':'この日',rows=steps.slice(-7),rest=Math.abs(carry)-Math.abs(adj);
   const hk=S.hideK,h=(rows.length?`<p class="note" style="margin:0 0 8px">「残り」は、多め・少なめを足して、目安を動かしてならした${hk?'あとの状態':'分を引いた数'}です。${steps.length>rows.length?'下の日より前の分も入っています。':''}</p>`+
     rows.map((s,i)=>`${s.reset&&i?'<p class="note">ここは30日以上あいたので、0から数え直しています。</p>':''}<div class="item"><span class="nm">${label(s.d)}${hk?'':`<small>差し引き <span class="num">${s.n}</span>kcal</small><small>目安 <span class="num">${r0(s.lo)}〜${r0(s.hi)}</span></small>`}${s.plan?`<small>${hk?'予定のぶん、目安を上げています':`予定 +<span class="num">${s.plan}</span>kcal を足しています`}</small>`:''}</span>
-      <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--warn':s.diff<0?'--food':'--ok'})">${s.diff>0?'多め'+(hk?'':' +'+r0(s.diff)):s.diff<0?'少なめ'+(hk?'':' −'+-r0(s.diff)):'範囲内'}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${hk?carryWord(s.carry).split(' ')[0].replace('0','なし'):carryWord(s.carry)}</small></span></div>`).join(''):
+      <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--over':s.diff<0?'--low':'--ok'})">${s.diff>0?'多め'+(hk?'':' +'+r0(s.diff)):s.diff<0?'少なめ'+(hk?'':' −'+-r0(s.diff)):'範囲内'}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${hk?carryWord(s.carry).split(' ')[0].replace('0','なし'):carryWord(s.carry)}</small></span></div>`).join(''):
     '<div class="empty">まだ、数える日がありません。</div>')+
     `<div class="sec-h" style="margin-top:16px"><h2>${dw}の目安</h2></div>
     <p style="margin:0;font-size:14px">${hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}。`:'',plan?'予定のぶん、目安を上げています。':'',adj||plan?'':'もとの目安のままです。',gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?'残りは、このあとの日でならします。':''].join(''):(adj||plan?`もとの目安 <span class="num">${lo0}〜${hi0}</span> から ${adj?`<b class="num">${Math.abs(adj)}</b>kcal ${adj>0?'下げて':'上げて'}`:''}${adj&&plan?'、':''}${plan?`予定の <b class="num">${plan}</b>kcal を足して`:''}、<b class="num">${lo}〜${hi}</b> です。`:`もとの目安 <span class="num">${lo0}〜${hi0}</span> のままです。`)+(gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?`残りの <span class="num">${r0(rest)}</span>kcal は、このあとの日でならします。`:'')}</p>
@@ -1334,11 +1338,11 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   const eat=r0(t[0]),off=exCut(ex),part=exRate()<100,net=netOf({t,ex}),mid=(lo+hi)/2,C=2*Math.PI*52;
   const ratio=Math.max(0,Math.min(1,net/mid));
   const state=net>hi?'over':net>=lo?'ok':'under';
-  const col=rest?'var(--sub)':state==='over'?'var(--warn)':state==='ok'?'var(--ok)':'var(--food)';
+  const col=rest?'var(--sub)':state==='over'?'var(--over)':state==='ok'?'var(--ok)':'var(--low)';
   const hk=S.hideK,word={over:'多め',ok:'範囲内',under:'少なめ'}[state];
-  const msg=rest?'おやすみの日です。目安の計算には入れません':hk?{over:'目安より多めです',ok:'目安の範囲内です',under:'目安より少なめです'}[state]:state==='over'?`目標の上限を <b class="num">${net-hi}</b> kcal 超えています`:
-    state==='ok'?`目標の範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
-    `目標まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
+  const msg=rest?'おやすみの日です。目安の計算には入れません':hk?{over:'目安より多めです',ok:'目安の範囲内です',under:'目安より少なめです'}[state]:state==='over'?`多めです。上限より <b class="num">${net-hi}</b> kcal 上です${multi?'。このあとの日でならせます':''}`:
+    state==='ok'?`範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
+    `少なめです。範囲内まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
   const scale=Math.max((hi+off)*1.15,eat,ex);
   // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
   const lines=hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}`:'',plan?'予定のぶん、目安を上げています':'',ex&&exRate()?`運動の${part?'一部':'ぶん'}を差し引いています`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(adj||plan?`<span>もとの目安 <span class="nw num">${lo0}〜${hi0}</span> → <span class="nw">${dw}の目安 <b class="num">${lo}〜${hi}</b></span><wbr>${adj?`<span class="nw">(この数日の${adj>0?'多め':'少なめ'}分 <b class="num">${adj>0?'−':'+'}${Math.abs(adj)}</b>${plan?'':')'}</span>`:''}<wbr>${plan?`<span class="nw">${adj?'・':'('}予定の分 <b class="num">+${plan}</b>)</span>`:''}</span>`:'')+
@@ -1373,21 +1377,21 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[0]),x.ex,dd.foods.length,dd.ex.length,isRest(dk),planUp(dk)])}
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r[2],r[3],(hi0+r[7]+exCut(r[3]))*1.1)));
     h+=`<div class="card"><div class="sec-h"><h2>この${nd}日間</h2><span class="sum">${hk?'食べた・運動':'食べた・運動・差し引き'}</span></div>`+
-    dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--warn)':n>=lo0+p?'var(--ok)':'var(--food)';
+    dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${dk}"><span>${i===0?(cur===TODAY()?'今日':'この日'):i===1&&cur===TODAY()?'昨日':label(dk).replace(/月/,'/').replace(/日.*/,'')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo0+p+exCut(x))/mxd*100}%;width:${(hi0-lo0)/mxd*100}%"></span><i style="background:var(--food);width:${e/mxd*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mxd*100}%"></i></span></span>
-      <span style="text-align:right">${fc&&!r?`<span class="sr">${hk?'':'差し引き'}${kword(n,lo0+p,hi0+p)}</span>`:''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':fc?'':'食事なし'}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${fc?e:'食事なし'}${exRate()<100?'<br>運動 ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
+      <span style="text-align:right">${fc&&!r?(hk?`<b style="font-size:12px;color:${c}">${kword(n,lo0+p,hi0+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${c}"><span class="sr">差し引き</span>${kword(n,lo0+p,hi0+p)}</small>`):''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':fc?'':'食事なし'}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${fc?e:'食事なし'}${exRate()<100?'<br>運動 ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
   // おすすめ
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss,t):null;
   const unk=N.some((_n,i)=>!NOSUG.includes(i)&&i<17&&T[i][0]!=null&&unknownNut(i,miss,ks));
   h+=`<div class="card"><div class="sec-h"><h2>${dw}とるとよいもの</h2><span class="sum">${multi&&k>1?k+'日分から計算':dw+'の分から計算'}</span></div>`+
-    (!has?'<div class="empty">食事を記録すると、足りない栄養素と、それを補える食べ物がここに出ます。</div>':
+    (!has?'<div class="empty">食事を記録すると、少なめの栄養素と、それを補える食べ物がここに出ます。</div>':
     (A.tips.map(x=>`<div class="adv"><b>${N[x.i][1]}</b> <span class="sum">${dw}あと <b class="num">${fmt(x.need,x.i)}</b>${N[x.i][2]}</span>
       <div class="chips">${suggChips(x.c,x.i)}</div></div>`).join('')||
-      (unk?'':'<div class="empty">大きく足りない栄養素はありません。</div>'))+
+      (unk?'':'<div class="empty">大きく少なめの栄養素はありません。</div>'))+
     (unk?'<p class="note">数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。</p>':'')+
-    (A.over.length?`<div class="adv"><b style="color:var(--warn)">ひかえめに</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}</span></div>`:''))+'</div>';
+    (A.over.length?`<div class="adv"><b style="color:var(--over)">多め</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}。少し控えると範囲内に近づきます</span></div>`:''))+'</div>';
   const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan);
   if(notes.length)h+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
     notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="ひとことを削除">×</button></div>`).join('')+'</div>';
@@ -1422,18 +1426,18 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   let anyMiss=false;
   const row=i=>{const n=N[i];
     const [l,u]=i===0?[T[0][0]==null?null:lo,T[0][1]==null?null:hi]:T[i],v=i===0?net:avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
-    const st=i===0?(rest?'':net>hi?'over':net>=lo?'ok':''):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':''; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
+    const st=i===0?(rest?'':net>hi?'over':net>=lo?'ok':'under'):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under'; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const hid=i===0&&S.hideK,txt=i===0?(rest||hid?'':net>hi?`${net-hi}kcal超過`:net<lo?`${dw}あと${lo-net}kcal`:'OK'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
+    const hid=i===0&&S.hideK,txt=i===0?(rest||hid?'':net>hi?`${net-hi}kcal多め`:net<lo?`${dw}あと${lo-net}kcal`:'範囲内'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}多め`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'範囲内'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'少なめ')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
     if(miss[i])anyMiss=true;
-    return {st,short:i===0?!rest&&net<lo:st===''&&l!=null,h:`<button class="nut ${st}${KEYN.includes(i)?' key':''}" data-act="nut" data-i="${i}"><span class="lb">${n[1]}${i===0?`<small style="color:var(--sub)">(${dw}の差し引き)</small>`:''}</span>
+    return {st,short:st==='under',h:`<button class="nut ${st}${KEYN.includes(i)?' key':''}" data-act="nut" data-i="${i}"><span class="lb">${n[1]}${i===0?`<small style="color:var(--sub)">(${dw}の差し引き)</small>`:''}</span>
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
-      <span class="st ${st}"><b class="num" style="color:var(--ink)">${hid?(rest?'—':kword(v,lo,hi)):fmt(v,i)}</b><small>${hid?'':n[2]}</small>${miss[i]?'※':''} ${txt}${!txt&&!st&&!hid&&l!=null&&v<l?'<span class="sr">不足</span>':''}</span></button>`}};
+      <span class="st ${st}"><b class="num" style="color:var(--ink)">${hid?(rest?'—':kword(v,lo,hi)):fmt(v,i)}</b><small>${hid?'':n[2]}</small>${miss[i]?'※':''} ${txt}${!hid&&(st==='under'&&txt!=='少なめ'?'<span class="sr">少なめ</span>':st==='ok'&&txt!=='範囲内'?'<span class="sr">範囲内</span>':'')||''}</span></button>`}};
   // いつも見る項目は上に並べ、残りは分類ごとにたたむ(たたんだ中の不足・超過は見出しに件数を出す)
   h+='<h3 class="grp g0">いつも見る項目</h3>'+(S.pins.map(i=>row(i).h).join('')||'<div class="empty">「目標・設定」の☆を押すと、ここに出ます。</div>');
   GROUPS.forEach(([gn,ids],gi)=>{const R=ids.filter(i=>!S.pins.includes(i)).map(row);if(!R.length)return;
     const ns=has?R.filter(r=>r.short).length:0,no=R.filter(r=>r.st==='over').length,key='nut'+gi;
-    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${gn}(${R.length})</span><small>${[ns?`不足 ${ns}`:'',no?`<b>超過 ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
+    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${gn}(${R.length})</span><small>${[ns?`<i>少なめ ${ns}</i>`:'',no?`<b>多め ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
   h+=(anyMiss?'<p class="note">※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。</p>':'')+
     '<p class="note">1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「目標・設定」の☆で選べます。</p></div>';
   return h;
@@ -1462,10 +1466,10 @@ function narashiCard(){
     return `<button class="nrow" data-act="nut" data-i="${i}" data-n="7"><span>${N[i][1]}<small>${i?rangeTxt(l,u,i):S.hideK?'差し引き':'差し引き<br>'+rangeTxt(l,u,i)}</small></span>`+
       W.map((w,j)=>{const at=`<span class="sr">${SPANN[j]}日の平均 </span>`;if(!w.ks.length||unknownShare(i,w.ks)>1/3)return `<b class="num">${at}−</b>`;
         const v=i?w.avg[i]:w.net,p=i?0:w.pa;const over=u!=null&&v>u+p,ok=!over&&(l==null||v>=l+p),word=!i&&S.hideK;
-        return `<b class="num ${over?'over':ok?'ok':''}">${at}${word?kword(v,l==null?null:l+p,u==null?null:u+p):fmt(v,i)+`<span class="sr"> ${over?'超え':ok?'範囲内':'不足'}</span>`}</b>`}).join('')+'</button>'};
+        return `<b class="num ${over?'over':ok?'ok':'under'}">${at}${word?kword(v,l==null?null:l+p,u==null?null:u+p):fmt(v,i)+`<small>${over?'多め':ok?'範囲内':'少なめ'}</small>`}</b>`}).join('')+'</button>'};
   const sec=(name,ids)=>{const R=ids.filter(has);return R.length?`<h3 class="grp">${name}</h3>${R.map(row).join('')}`:''};
   return `<details class="card nrm" data-og="nrm"${openG.has('nrm')?' open':''}><summary>栄養素のならし</summary>
-    <p class="note" style="margin:4px 0 8px">今日までの3日・7日・30日の、1日あたりの平均です。緑は目標の範囲内、赤は超え、灰色は不足。行を押すと、直近7日に何から摂ったかが出ます。</p>
+    <p class="note" style="margin:4px 0 8px">今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、青っぽい灰色は少なめです。行を押すと、直近7日に何から摂ったかが出ます。</p>
     <div class="nrow th"><span>栄養素と目標</span>${SPANN.map(n=>`<span>${n}日</span>`).join('')}</div>`+
     sec('いつも見る項目',S.pins)+GROUPS.map(([name,ids])=>sec(name,ids.filter(i=>!S.pins.includes(i)))).join('')+
     `<p class="note">平均に使った日 — ${SPANN.map((n,j)=>`<span style="white-space:nowrap">${n}日: <b class="num">${W[j].ks.length}</b>日分</span>`).join(' / ')}</p>
@@ -1500,10 +1504,10 @@ function nutSheet(i,span){
 function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)]);if(ws.filter(w=>w[1].n).length<2)return '';
   const mx=Math.max(hi*1.2,...ws.map(w=>w[1].a||0)),xm=Math.max(G*7,1,...ws.map(w=>w[1].xs)),sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
   const when=i=>i?sd(shift(TODAY(),-(i*7+6)))+'からの7日間':'今日までの7日間',state=w=>w.a==null?'記録なし':kword(w.a,w.lo,w.hi);
-  return `<div class="wkc" role="img" aria-label="1日あたりの差し引き。${ws.map(([i,w])=>when(i)+' '+state(w)).join('、')}"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>w.hi?'var(--warn)':w.a<w.lo?'var(--food)':'var(--ok)'}"></i></div>`).join('')+`</div>
+  return `<div class="wkc" role="img" aria-label="1日あたりの差し引き。${ws.map(([i,w])=>when(i)+' '+state(w)).join('、')}"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}"></i></div>`).join('')+`</div>
   <div class="wkc x" role="img" aria-label="運動の合計。${ws.map(([i,w])=>when(i)+' '+(S.hideK?(w.xs?'あり':'なし'):w.xs+'kcal')).join('、')}">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
   <div class="wkl">`+ws.map(([i])=>`<span>${i?sd(shift(TODAY(),-(i*7+6)))+'〜':'今'}</span>`).join('')+`</div>
-  <p class="note">上:1日あたりの差し引き(帯が目標)。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
+  <p class="note">上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、青っぽい灰色は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
 /* ならした体重:記録のある日ごとの指数平滑。間が dt 日あいたら alpha=1−exp(−dt/7) */
 function trend(val){const W=S.weights||{},t=TODAY(),T={};let v,p;
   Object.keys(W).filter(k=>k<=t).sort().forEach(k=>{const d=Date.parse(k),x=val?val(k):W[k];v=p==null?x:v+(1-Math.exp(-(d-p)/864e5/7))*(x-v);p=d;T[k]=v});return T}
@@ -1587,7 +1591,7 @@ const calMax=()=>[TODAY(),Object.keys(S.days).filter(k=>planOf(k)).sort().pop()|
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v===TODAY().slice(0,7)||v>calMax()?null:v};
 function calCard(){
   const t=TODAY(),ym=calM||t.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[0];
-  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'超え',under:'少なめ',miss:'付け忘れ',rest:'おやすみ'};
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'多め',under:'少なめ',miss:'付け忘れ',rest:'おやすみ'};
   let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
   for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
     const pm=planOf(k)?'<s></s>':'';
@@ -1621,7 +1625,7 @@ function sum3(hk){ // hk: 画面でカロリーの数字を隠す(AIに渡す文
   const {T,lo,hi,ks,miss,avg,net}=spanStats(7),w=wkStat(0),goal=(S.exGoal||0)*w.gd,left=r0(goal-w.xs);
   if(!w.fd&&!w.xs)return [];
   const ok=i=>ks.length&&!unknownNut(i,miss,ks),inR=ks.filter(k=>{const v=netOf(totals(getDay(k))),p=planUp(k);return v>=T[0][0]+p&&v<=T[0][1]+p}).length;
-  const good=inR?`カロリーが目安の範囲に入った日が${inR}日ありました`:ok(1)&&T[1][0]!=null&&avg[1]>=T[1][0]?'たんぱく質が7日平均で目安に届きました':goal>0&&left<=0?'運動が目安に届きました':w.fd?`記録が7日中${w.fd}日つけられました`:'運動を記録できました';
+  const good=inR?`カロリーが範囲内の日が${inR}日ありました`:ok(1)&&T[1][0]!=null&&avg[1]>=T[1][0]?'たんぱく質が7日平均で目安に届きました':goal>0&&left<=0?'運動が目安に届きました':w.fd?`記録が7日中${w.fd}日つけられました`:'運動を記録できました';
   // 気をつける点:上限を超えた割合が大きいもの → 無ければ、いつも見る項目で不足の割合が大きいもの(「とるとよいもの」を出さない項目は除く)
   const over=[],short=[];
   if(ks.length&&net>hi)over.push([0,(net-hi)/hi,net-hi]);
@@ -1642,7 +1646,7 @@ function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length,isRest(k),planUp(k)]);mx=Math.max(mx,x.t[0],x.ex,(hi+planUp(k)+exCut(x.ex))*1.1)}
   const G=S.exGoal||0,wk=wkStat;
-  const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日${S.hideK?'':`・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal`}</small></span><span style="text-align:right;font-size:13px">${S.hideK?'':`<b class="num">${w.a??'—'}</b>`}<small style="display:block;color:${w.a==null?'var(--sub)':w.a>w.hi?'var(--warn)':w.a<w.lo?'var(--food)':'var(--ok)'}">${S.hideK&&w.a!=null?kword(w.a,w.lo,w.hi):w.v}</small></span></div>`;
+  const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日${S.hideK?'':`・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal`}</small></span><span style="text-align:right;font-size:13px">${S.hideK?'':`<b class="num">${w.a??'—'}</b>`}<small style="display:block;color:${w.a==null?'var(--sub)':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}">${S.hideK&&w.a!=null?kword(w.a,w.lo,w.hi):w.v}</small></span></div>`;
   const any=hasRec();
   return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   ${last7()}
@@ -1654,11 +1658,11 @@ function vHistory(){
   ${weightCard()}
   ${burnCard()}`+(!any?'':`
   <div class="card" style="padding-top:6px">`+
-    rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--warn)':net>=lo+p?'var(--ok)':'var(--food)';
+    rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${label(k).replace(/月/,'/').replace(/日/,'')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
-      <span style="text-align:right">${c&&!r?`<span class="sr">${S.hideK?'':'差し引き'}${kword(net,lo+p,hi+p)}</span>`:''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span></button>`}).join('')+
+      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">差し引き</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ':c?'':xc?'食事なし':'記録なし'}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?'おやすみ<br>':''}${exRate()<100?(c?`${e}<br>運動 ${x}`:xc?`食事なし<br>運動 ${x}`:'記録なし'):c?`${e} − ${x}`:xc?`食事なし − ${x}`:'記録なし'}</small>`}</span></button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>食べた　<i class="dot" style="background:var(--move)"></i>運動で消費${S.hideK?'':'　右の数字は差し引きkcal'}</p>`);
 }
 /* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
@@ -1898,10 +1902,10 @@ function aiSheet(){ai=null;
     <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>
     <textarea id="ait" rows="7" aria-label="AIの答え" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
     <button class="go f" data-act="aiparse">内容を確かめる</button><div id="aires"></div></div>`;openSheet()}
-function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML='<p class="msg over" style="margin-top:12px">読み取れませんでした。AIの答えの { から } までを貼り付けてください。</p>';return}
+function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML='<p class="msg err" style="margin-top:12px">読み取れませんでした。AIの答えの { から } までを貼り付けてください。</p>';return}
   ai=r;const d=new Date(r.date+'T00:00');
   $('#aires').innerHTML=`<h4 class="xh">${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':''}${d.getMonth()+1}月${d.getDate()}日に記録する内容</h4>`+
-    (Math.abs(d-new Date(TODAY()+'T00:00'))>7*864e5?'<p class="msg over" style="margin:8px 0">今日から1週間以上はなれた日付です。日付が合っているか確かめてください。</p>':'')+
+    (Math.abs(d-new Date(TODAY()+'T00:00'))>7*864e5?'<p class="msg err" style="margin:8px 0">今日から1週間以上はなれた日付です。日付が合っているか確かめてください。</p>':'')+
     r.foods.map(f=>`<div class="item"><span class="nm">${esc(f.n)}<small>${MEALS[f.m]}・${r0(f.g)}g</small></span><b class="num">${kc(r0(f.v[0]*f.g/100))}</b></div>`).join('')+
     r.ex.map(e=>`<div class="item"><span class="nm">${esc(e.n)}<small>運動${e.min?'・'+e.min+'分':''}</small></span><b class="num" style="color:var(--move)">${kc(e.kcal)}</b></div>`).join('')+
     `<p class="note">AIの見積もりなので、数字は目安です。</p><button class="go m" data-act="aiadd">この内容で記録する</button>`}

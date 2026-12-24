@@ -399,7 +399,7 @@ test('まとめ3行: 記録なし・運動だけ・付け忘れだけ', () => {
   assert.deepStrictEqual([good, care], ['記録が7日中1日つけられました', '平均に入れられる日がまだありません']);
 });
 test('まとめ3行: よかった点(範囲内→たんぱく質→運動)', () => {
-  assert(sum3Of('food(1,ideal()); food(2,ideal())')[0].includes('範囲に入った日が2日'));
+  assert(sum3Of('food(1,ideal()); food(2,ideal())')[0].includes('範囲内の日が2日'));
   assert.strictEqual(sum3Of('food(1,ideal().map((v,i)=>i?v:3000))')[0], 'たんぱく質が7日平均で目安に届きました');
   assert.strictEqual(sum3Of('S.exGoal=100; food(1,ideal().map((v,i)=>i===0?3000:i===1?1:v)); exr(1,200)')[0], '運動が目安に届きました');
 });
