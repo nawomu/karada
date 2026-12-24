@@ -641,7 +641,7 @@ test('引き継ぎコードを入れる: 起きることを見せてから、確
   a.run(mixed(3));
   a.run(`var calls=[]; cloudStart=t=>calls.push(t); prompt=()=>' ${CODE.toUpperCase()} '`);
   a.click('cjoin');
-  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります'));
+  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります') && a.sheet().includes('空の別の保存先'));
   assert.deepStrictEqual(a.json('calls'), []);
   a.click('cjoingo'); a.click('cjoingo');
   assert.deepStrictEqual(a.json('calls'), [CODE], '1回だけつなぐ');
