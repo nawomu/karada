@@ -51,7 +51,7 @@ async function call(name: string, a: any, key: string) {
       if (!es.length) { days.push({ date: d, recorded: false }); continue; }
       const tot: Record<string, number> = {}, unknown: string[] = [];
       N.forEach((k, j) => { let sum = 0, miss = false; for (const f of foods) { const v = f.data.v?.[j]; if (v == null) miss = true; else sum += v * f.data.g / 100; } tot[k] = r1(sum); if (miss && foods.length) unknown.push(k); });
-      days.push({ date: d, eaten_total: tot, ...(unknown.length ? { some_foods_lack_values_for: unknown } : {}), burned_by_exercise_kcal: ex.reduce((x, e) => x + (e.data.kcal || 0), 0),
+      days.push({ date: d, ...(foods.length ? { eaten_total: tot } : { food_recorded: false }), ...(unknown.length ? { some_foods_lack_values_for: unknown } : {}), burned_by_exercise_kcal: ex.reduce((x, e) => x + (e.data.kcal || 0), 0),
         foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[0] ?? 0) * f.data.g / 100) })),
         exercise: ex.map((e) => ({ name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(notes.length ? { notes } : {}) });
     }
@@ -60,22 +60,30 @@ async function call(name: string, a: any, key: string) {
   }
   if (name === "add_food") {
     const d = day(a?.date), its = Array.isArray(a?.items) ? a.items.slice(0, 20) : [], saved: any[] = [];
-    for (const f of its) {
-      const n = str(f?.name, 40), kc = num(f?.kcal); if (!n || kc == null || kc > 10000) throw new Refused("Each item needs a name and kcal. Nothing more was saved." + (saved.length ? ` Saved so far: ${saved.map((x) => x.name).join(", ")}` : ""));
-      const g = Math.min(5000, num(f?.g) || 100), m = Math.max(0, MEAL_EN.indexOf(f?.meal)), mi = MEAL_EN.includes(f?.meal) ? m : 3;
-      await put(key, d, "food", { n, g, m: mi, v: N.map((k) => { const x = num(f?.[k]); return x == null ? null : Math.round(x * 100 / g * 100) / 100; }) });
-      saved.push({ name: n, meal: MEALS[mi], kcal: kc });
+    if (!its.length) throw new Refused("Give at least one item.");
+    // 先に全部を確かめてから保存する(途中まで保存して失敗すると、やり直しで二重になるため)
+    const rows = its.map((f: any) => {
+      const n = str(f?.name, 40), kc = num(f?.kcal); if (!n || kc == null || kc > 10000) throw new Refused("Each item needs a name and kcal. Nothing was saved.");
+      const g = Math.min(5000, num(f?.g) || 100), mi = MEAL_EN.includes(f?.meal) ? MEAL_EN.indexOf(f?.meal) : 3;
+      return { n, kc, mi, data: { n, g, m: mi, v: N.map((k) => { const x = num(f?.[k]); return x == null ? null : Math.round(x * 100 / g * 100) / 100; }) } };
+    });
+    for (const r of rows) {
+      try { await put(key, d, "food", r.data); } catch (e) { throw new Refused(`Could not save "${r.n}"` + (e instanceof Refused ? `: ${e.message}` : " (it may or may not have been saved; check get_records)") + (saved.length ? ` Already saved, do not resend: ${saved.map((x) => x.name).join(", ")}.` : " Nothing else was saved.")); }
+      saved.push({ name: r.n, meal: MEALS[r.mi], kcal: r.kc });
     }
-    if (!saved.length) throw new Refused("Give at least one item.");
     return { date: d, saved };
   }
   if (name === "add_exercise") {
     const d = day(a?.date), its = Array.isArray(a?.items) ? a.items.slice(0, 20) : [], saved: any[] = [];
-    for (const e of its) {
-      const n = str(e?.name, 40), k = num(e?.kcal); if (!n || !k || k > 10000) throw new Refused("Each item needs a name and kcal. Nothing more was saved.");
-      const m = num(e?.minutes); await put(key, d, "ex", { n, mets: null, min: m && m <= 1440 ? m : null, kcal: Math.round(k) }); saved.push({ name: n, kcal: Math.round(k) });
+    if (!its.length) throw new Refused("Give at least one item.");
+    const rows = its.map((e: any) => {
+      const n = str(e?.name, 40), k = num(e?.kcal); if (!n || !k || k > 10000) throw new Refused("Each item needs a name and kcal. Nothing was saved.");
+      const m = num(e?.minutes); return { n, data: { n, mets: null, min: m && m <= 1440 ? m : null, kcal: Math.round(k) } };
+    });
+    for (const r of rows) {
+      try { await put(key, d, "ex", r.data); } catch (e) { throw new Refused(`Could not save "${r.n}"` + (e instanceof Refused ? `: ${e.message}` : " (it may or may not have been saved; check get_records)") + (saved.length ? ` Already saved, do not resend: ${saved.map((x) => x.name).join(", ")}.` : " Nothing else was saved.")); }
+      saved.push({ name: r.n, kcal: r.data.kcal });
     }
-    if (!saved.length) throw new Refused("Give at least one item.");
     return { date: d, saved };
   }
   if (name === "set_weight") {
@@ -95,7 +103,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.2.0" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.2.1" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {
