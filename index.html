@@ -123,6 +123,26 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .hrow .bars{display:grid;gap:4px}
 .hrow .bar{height:8px}
 
+/* 月のカレンダー */
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh h2{font-size:15px;margin:0}
+.round:disabled{opacity:.3;cursor:default;transform:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px;text-align:center}
+.cal>span{font-size:11px;color:var(--sub)}
+.cal .d{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:2px solid transparent;border-radius:10px;font-size:13px;line-height:1.1}
+.cal .d.ok{background:var(--ok-soft)} .cal .d.over{background:var(--warn-soft)} .cal .d.under{background:var(--line)}
+.cal .d.today{border-color:var(--ink)}
+.cal .d:disabled{opacity:.35;cursor:default;transform:none}
+.cal i,.calk i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.ok>i,i.ok{background:var(--ok)} .over>i,i.over{background:var(--warn)} .under>i,i.under{background:var(--sub)}
+.miss>i,i.miss{border:1.5px solid var(--sub)}
+.cal u,.calk u{width:10px;height:3px;border-radius:2px;background:var(--move)}
+.cal u{position:absolute;top:3px;right:4px}
+.calk{display:flex;flex-wrap:wrap;gap:2px 12px}
+.calk i,.calk u{display:inline-block;margin-right:4px;vertical-align:1px}
+.calsum{margin:10px 0 0;font-size:13px;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.calsum b{margin-left:4px}
+
 /* 設定 */
 .course{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
 .course.on{border-color:var(--move);background:var(--move-soft)}
@@ -1234,6 +1254,26 @@ function weightCard(){const W=S.weights||{},t=TODAY(),ks=Object.keys(W).filter(k
     <p class="note">この期間で <b class="num">${df>0?'+':''}${df}</b>kg(最小 ${mn}・最大 ${mx})。直近90日ぶんを表示します。</p>`}
   return `<div class="card"><div class="sec-h"><h2>体重</h2><span class="sum">${ks.length}日ぶんの記録</span></div>
     <div class="field"><label for="wt">今日の体重(kg)</label><input id="wt" inputmode="decimal" value="${W[t]??''}" placeholder="${S.weight}"></div>${g}</div>`}
+/* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
+let calM=null;
+const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v<TODAY().slice(0,7)?v:null};
+function calCard(){
+  const t=TODAY(),ym=calM||t.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[0];
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'超え',under:'少なめ',miss:'付け忘れ'};
+  let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
+  for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
+    if(k>t){cells+=`<button class="d num" disabled>${i}<i></i></button>`;continue}
+    const d=getDay(k),x=totals(d),net=r0(x.t[0])-x.ex;let st='';
+    // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
+    if(d.foods.length){fd++;st=k===t&&net<lo?'under':x.t[0]<lo/2?'miss':net>hi?'over':net<lo?'under':'ok';if(st!=='miss'&&(k<t||net>=lo)){n++;sum+=net}}
+    ex+=x.ex;if((S.weights||{})[k]>0)ws.push(S.weights[k]);
+    cells+=`<button class="d num ${st}${k===t?' today':''}" data-act="goto" data-k="${k}" aria-label="${label(k)}${st?' '+names[st]:' 食事の記録なし'}${d.ex.length?' 運動あり':''}">${i}<i></i>${d.ex.length?'<u></u>':''}</button>`}
+  const avg=n?r0(sum/n):null,df=ws.length>1?r1(ws[ws.length-1]-ws[0]):null;
+  return `<div class="card"><div class="calh"><button class="round" data-act="calm" data-n="-1" aria-label="前の月">‹</button><h2>${y}年${m}月</h2>
+    <button class="round" data-act="calm" data-n="1" aria-label="次の月"${calM?'':' disabled'}>›</button></div>
+    <div class="cal">${[...'月火水木金土日'].map(w=>`<span>${w}</span>`).join('')}${cells}</div>
+    <p class="note calk">${Object.entries(names).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span><u></u>運動</span></p>
+    <p class="calsum"><span>記録した日<b class="num">${fd}日</b></span><span>平均の差し引き<b class="num">${avg==null?'—':avg+' kcal'}</b></span><span>運動の合計<b class="num">${ex} kcal</b></span>${df==null?'':`<span>体重の変化<b class="num">${df>0?'+':''}${df} kg</b></span>`}</p></div>`}
 function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length]);mx=Math.max(mx,x.t[0],(hi+x.ex)*1.1)}
@@ -1241,9 +1281,10 @@ function vHistory(){
   const G=S.exGoal||0,wk=o=>{let n=0,net=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;if(o+i===0||(first&&dk>=first))gd++;if(d.foods.length&&x.t[0]>=lo/2&&(o+i>0||r0(x.t[0])-x.ex>=lo)){n++;net+=r0(x.t[0])-x.ex}}
     const a=n?Math.round(net/n):null;return {n,a,xs,gd,fd,v:a==null?(fd?'平均に入れられる日がまだありません':'記録なし'):a>hi?`平均で ${a-hi} kcal 多め`:a<lo?`平均で ${lo-a} kcal 少なめ`:'範囲内に調整できました'}};
   const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
-  return `<div class="datebar"><h1>履歴<small>この14日間。タップでその日を開きます</small></h1></div>
+  return `<div class="datebar"><h1>履歴<small>日を押すと、その日を開きます</small></h1></div>
   <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
     <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。</p>${wkChart(wk,lo,hi,G)}</div>
+  ${calCard()}
   ${weightCard()}
   <div class="card" style="padding-top:6px">`+
     rows.map(([k,e,x,c,xc])=>{const net=e-x,col=!c?'var(--sub)':net>hi?'var(--warn)':net>=lo?'var(--ok)':'var(--food)';
@@ -1598,6 +1639,7 @@ document.addEventListener('click',ev=>{
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
   else if(a==='food')foodSheet(+d.m);
   else if(a==='span'){S.span=+d.n;save();render()}
+  else if(a==='calm'){calShift(+d.n);render()}
   else if(a==='sugg'){const hr=new Date().getHours();foodSheet(hr<10?0:hr<15?1:hr<21?2:3);foodDetail(+d.i)}
   else if(a==='ex')exSheet();
   else if(a==='nut')nutSheet(+d.i);
