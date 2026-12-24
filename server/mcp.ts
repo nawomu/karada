@@ -11,8 +11,8 @@ async function rpc(fn: string, args: unknown) {
   return j;
 }
 // 栄養素の並びはアプリ(index.html の N)と同じ
-const N = ["kcal", "p", "f", "c", "ca", "mg", "fe", "zn", "a", "d", "b1", "b2", "b6", "vc", "fib", "sat", "salt", "nia", "pa", "bio", "fol", "b12", "ve", "vk", "pot", "phos", "iod", "se", "cu", "mn", "cr", "mo"];
-const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat", c: "g carbohydrate", ca: "mg calcium", mg: "mg magnesium", fe: "mg iron", zn: "mg zinc", a: "µg vitamin A", d: "µg vitamin D", b1: "mg vitamin B1", b2: "mg vitamin B2", b6: "mg vitamin B6", vc: "mg vitamin C", fib: "g fibre", sat: "g saturated fat", salt: "g salt", nia: "mg niacin equivalents", pa: "mg pantothenic acid", bio: "µg biotin", fol: "µg folate", b12: "µg vitamin B12", ve: "mg vitamin E (alpha-tocopherol)", vk: "µg vitamin K", pot: "mg potassium", phos: "mg phosphorus", iod: "µg iodine", se: "µg selenium", cu: "mg copper", mn: "mg manganese", cr: "µg chromium", mo: "µg molybdenum" };
+const N = ["kcal", "p", "f", "c", "ca", "mg", "fe", "zn", "a", "d", "b1", "b2", "b6", "vc", "fib", "sat", "salt", "nia", "pa", "bio", "fol", "b12", "ve", "vk", "pot", "phos", "iod", "se", "cu", "mn", "cr", "mo", "sug", "chol", "alc", "n3", "n6"];
+const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat", c: "g carbohydrate", ca: "mg calcium", mg: "mg magnesium", fe: "mg iron", zn: "mg zinc", a: "µg vitamin A", d: "µg vitamin D", b1: "mg vitamin B1", b2: "mg vitamin B2", b6: "mg vitamin B6", vc: "mg vitamin C", fib: "g fibre", sat: "g saturated fat", salt: "g salt", nia: "mg niacin equivalents", pa: "mg pantothenic acid", bio: "µg biotin", fol: "µg folate", b12: "µg vitamin B12", ve: "mg vitamin E (alpha-tocopherol)", vk: "µg vitamin K", pot: "mg potassium", phos: "mg phosphorus", iod: "µg iodine", se: "µg selenium", cu: "mg copper", mn: "mg manganese", cr: "µg chromium", mo: "µg molybdenum", sug: "g sugars and starch (available carbohydrate, excluding fibre)", chol: "mg cholesterol", alc: "g pure alcohol", n3: "g omega-3 fatty acids", n6: "g omega-6 fatty acids" };
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -104,7 +104,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.2.2" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.3.0" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {
