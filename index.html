@@ -276,7 +276,7 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 const KEY='karada.v1';
 const def=()=>({course:'std',kcal:2144,weight:67,custom:null,days:{},myFoods:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
 let cur=TODAY(),tab='today',popId=null;
@@ -370,6 +370,8 @@ function vToday(){
       <div class="chips">${x.c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,x.i)}${N[x.i][2]}</small></button>`).join('')||'<span class="sum">手元の食品データに合うものがありません</span>'}</div></div>`).join('')||
       '<div class="empty">大きく足りない栄養素はありません。</div>')+
     (A.over.length?`<div class="adv"><b style="color:var(--warn)">ひかえめに</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}</span></div>`:''))+'</div>';
+  if((day.notes||[]).length)h+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
+    day.notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${n.id}" aria-label="削除">×</button></div>`).join('')+'</div>';
   // AI
   h+=`<div class="card"><div class="sec-h"><h2>AIと使う</h2></div>
     <p class="note" style="margin:0 0 10px">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。</p>
@@ -429,12 +431,81 @@ function vSettings(){
     `<p class="note">空欄は「制限なし」。変更すると「カスタム」コースになります。</p></details></div>
   <div class="card"><div class="sec-h"><h2>からだ</h2></div>
     <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.weight}"></div></div>
+  <div class="card"><div class="sec-h"><h2>AIとつなぐ</h2><span class="sum">${C?(cstat==='off'?'通信できていません':'クラウド保存中'):''}</span></div>`+
+    (!C?`<p class="note" style="margin:0 0 10px">記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。</p>
+      <button class="btn" data-act="cstart">クラウド保存を始める</button> <button class="btn ghost" data-act="cjoin">引き継ぎコードを入れる</button>`:
+    `<p class="note" style="margin:0 0 10px">${C.ai?'AI用の住所を発行ずみです。':'AI用の住所はまだ作っていません。'}住所は合言葉と同じです。人に見せないでください。</p>
+      <button class="btn" data-act="aimake">${C.ai?'AI用の住所を作り直す':'AI用の住所を作る'}</button> ${C.ai?'<button class="btn ghost" data-act="aioff">AIとの接続を切る</button>':''}
+      ${aiUrl?`<textarea id="aiurl" rows="3" readonly style="margin-top:10px" aria-label="AI用の住所">${aiUrl}</textarea>
+        <p class="note">この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この画面を離れると住所は見られなくなります(作り直しはできます)。</p>`:''}
+      <details><summary>ほかの端末で同じ記録を使う・やめる</summary>
+        <p class="note">下の引き継ぎコードを、もう一方の端末の「引き継ぎコードを入れる」に貼り付けます。</p>
+        <textarea rows="2" readonly aria-label="引き継ぎコード">${C.token}</textarea>
+        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`</div>
   <div class="card"><div class="sec-h"><h2>データ</h2></div>
-    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中だけに保存されます。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
+    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。</p>
     <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
     <input type="file" id="imp" accept="application/json" hidden></div>
   <p class="note" style="padding:0 6px">栄養価:日本食品標準成分表2020年版(八訂)にもとづく手元データ。運動:メッツ表の代表値。どちらも目安で、医学的な助言ではありません。</p>`;
 }
+
+/* ===== クラウド保存(Supabase) =====
+   つないだときだけ、記録をサーバーにも置く。AIの受け口(コネクター)はそこを読み書きする。
+   合言葉(token)はこの端末で作る48桁。知っている端末だけが同じ記録を開ける。
+   しくみ:save() のたびに「前回サーバーと合わせた内容(known)」と今の記録を比べ、
+   増えた・変わった分は put、消えた分は del として送る。送れなかった分は queue に残して次回送る。 */
+const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY='karada.cloud';
+let C;try{C=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(e){C=null}
+const csave=()=>C?localStorage.setItem(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
+let cstat='',cbusy=false,aiUrl='';
+async function crpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw new Error(j&&j.message||'net');return j}
+function localEntries(){const m={};
+  Object.keys(S.days).forEach(k=>{const d=S.days[k];
+    (d.foods||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'food',data:x}});
+    (d.ex||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'ex',data:x}});
+    (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text}}})});
+  Object.keys(S.weights||{}).forEach(k=>{m['w-'+k]={day:k,kind:'weight',data:{kg:S.weights[k]}}});return m}
+function putLocal(id,e){const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
+  if(e.kind==='food')D.foods.push({id,...e.data});else if(e.kind==='ex')D.ex.push({id,...e.data});
+  else if(e.kind==='note')(D.notes||(D.notes=[])).push({id,text:String(e.data.text||'')});
+  else if(e.kind==='weight')(S.weights||(S.weights={}))[e.day]=e.data.kg}
+function delLocal(id){if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];
+  Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(e=>e.id!==id);d.ex=d.ex.filter(e=>e.id!==id);if(d.notes)d.notes=d.notes.filter(e=>e.id!==id)})}
+const settingsOut=()=>({course:S.course,kcal:S.kcal,weight:S.weight,custom:S.custom,myFoods:S.myFoods,span:S.span,targets:targets(),courseName:S.course==='custom'?'カスタム':(COURSES[S.course]||COURSES.std).name});
+function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
+  const keep=merge?localEntries():{};
+  if(!merge){S.days={};S.weights={}}
+  st.entries.forEach(e=>{if(merge)delLocal(e.id);putLocal(e.id,e)});
+  const known={};st.entries.forEach(e=>{known[e.id]=JSON.stringify({day:e.day,kind:e.kind,data:e.data})});
+  C.known=known;C.rev=st.rev;C.ai=!!st.ai;
+  (C.queue||[]).forEach(q=>{if(q.op==='del')delLocal(q.id);else{delLocal(q.id);putLocal(q.id,q)}});
+  const sv=st.settings||{};
+  if(sv.course!==undefined&&!C.sdirty){['course','kcal','weight','custom','myFoods','span'].forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]});C.sent=JSON.stringify(settingsOut())}
+  const ws=Object.keys(S.weights||{}).sort();if(ws.length&&!C.sdirty)S.weight=S.weights[ws[ws.length-1]];
+  localStorage.setItem(KEY,JSON.stringify(S));csave()}
+async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
+  try{while(C.queue&&C.queue.length){const q=C.queue[0];
+      try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
+      catch(e){if(e.message==='net'||e instanceof TypeError)throw e} // サーバーが断った記録は捨てて先へ進む
+      C.queue.shift();csave()}
+    if(C.sdirty){const out=settingsOut();await crpc('kr_settings',{p_token:C.token,p_settings:out});C.sent=JSON.stringify(out);C.sdirty=false;csave()}
+    cstat='ok'}catch(e){cstat='off'}
+  cbusy=false}
+function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
+  Object.keys(now).forEach(id=>{const j=JSON.stringify(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]})}});
+  Object.keys(known).forEach(id=>{if(!now[id]){delete known[id];q.push({op:'del',id})}});
+  if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
+  csave();cloudFlush()}
+async function cloudPull(first){if(!C||cbusy)return;
+  try{await cloudFlush();if(cstat==='off')return;
+    const st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
+    if(st.same)return;const sheetOpen=document.body.classList.contains('open');
+    applyServer(st,!!first);if(first)cloudPush();
+    cstat='ok';if(!sheetOpen||first)render()}catch(e){cstat='off'}}
+const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave();cstat='';await cloudPull(true);
+  if(cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();alert('つなげませんでした。通信できる所でもう一度お試しください。')}render()}
 
 /* ===== AI連携 =====
    渡す:直近7日の記録と目標を文章にしてコピーする。
@@ -582,6 +653,13 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex')exDetail(+d.i);
   else if(a==='backex')exList();
   else if(a==='min'){$('#min').value=d.m;prevEx()}
+  else if(a==='delnote'){const D=mutDay();D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();render()}
+  else if(a==='cstart'){if(confirm('この端末の記録をクラウドにも保存します。よろしいですか?'))cloudStart()}
+  else if(a==='cjoin'){const v=(prompt('引き継ぎコード(48桁)を貼り付けてください')||'').trim().toLowerCase();if(!v)return;if(!/^[0-9a-f]{48}$/.test(v))return alert('コードの形が違います。');cloudStart(v)}
+  else if(a==='cstop'){if(confirm('この端末でのクラウド保存をやめます。記録はこの端末とクラウドの両方に残ります。')){C=null;aiUrl='';csave();render()}}
+  else if(a==='aimake'){if(C.ai&&!confirm('作り直すと、前の住所は使えなくなります。よろしいですか?'))return;
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;csave();render()}).catch(()=>alert('作れませんでした。通信できる所でもう一度お試しください。'))}
+  else if(a==='aioff'){if(confirm('AIとの接続を切ります。AIからは読み書きできなくなります。'))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';csave();render()}).catch(()=>alert('切れませんでした。'))}
   else if(a==='aicopy')aiCopy(b);
   else if(a==='aiopen')aiSheet();
   else if(a==='aiparse')aiPreview();
@@ -606,7 +684,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
 });
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='kc'){const k=Math.round(parseFloat(t.value));if(k>=800&&k<=5000){S.kcal=k;save();render()}else t.value=S.kcal;return}
-  if(t.id==='w'){const w=parseFloat(t.value);if(w>0){S.weight=w;save()}else t.value=S.weight}
+  if(t.id==='w'){const w=parseFloat(t.value);if(w>0){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else t.value=S.weight}
   else if(t.dataset.t){const T=targets().map(r=>r.slice()),v=parseFloat(t.value);T[+t.dataset.t][+t.dataset.j]=isNaN(v)?null:v;S.custom=T;S.course='custom';save();
     const open=!!$('details[open]');render();if(open)$('details').open=true}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
@@ -615,6 +693,9 @@ document.addEventListener('change',ev=>{const t=ev.target;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 render();
+if(C)cloudPull();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
+setInterval(()=>{if(!document.hidden&&C)cloudPull()},20000);
 </script>
 </body>
 </html>
