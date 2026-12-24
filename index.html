@@ -308,7 +308,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .drec span{min-width:0;overflow-wrap:anywhere} .drec b{white-space:nowrap}
 .drec .dsum{justify-content:flex-end;flex-wrap:wrap;color:var(--ink)}
 .dcm{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0 8px;padding-left:10px;border-left:3px solid var(--move);font-size:14px}
-.dcm .rtag{flex:none;margin:10px 0 0}
+.dcm .rtag{flex:none;max-width:7.5em;margin:10px 0 0;white-space:normal;overflow-wrap:anywhere}
 .dcm .tx{flex:1;min-width:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .dempty{margin:0 4px 12px}
@@ -1395,12 +1395,15 @@ function planHint(lo0,hi0){const t=TODAY();if(cur<t||planOf(cur)||isRest(cur))re
 /* ===== 継ぎ足し日記 =====
    投稿もAIのコメントも note として持つ(サーバーの記録の種類は増やさない)。
    投稿: {id,text,post:'m0'〜'm3' か 'x:運動のid',at:'HH:MM'(はじめて書いた時刻),ph:写真があれば true}
-   コメント: {id,text,re:'m0'〜'm3' か 'x:id' か 'day',ai:true,at}
+   コメント: {id,text,re:'m0'〜'm3' か 'x:id' か 'day',ai:true,at,by:書いたAIの名前(任意・20字まで)}
    写真そのものは端末の IndexedDB にだけ置く(下の「写真」) */
 const SLOTRE=/^(m[0-3]|x:[A-Za-z0-9_-]{1,40})$/,ATRE=/^([01]\d|2[0-3]):[0-5]\d$/;
+/* コメントを書いたAIの名前。前後の空白を除いて1〜20字のときだけ使う(ほかは「AI」) */
+const byOf=x=>{const b=typeof x.by==='string'?x.by.trim():'';return Array.from(b).length<=20?b:''};
+const aiName=c=>byOf(c)||'AI';
 const postX=x=>{const o={};
   if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
-  else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true}
+  else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x)}
   else return o;
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
 const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
@@ -1751,7 +1754,7 @@ const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="pos
 /* 食事の欄・運動の行の下に出す1行 */
 function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY())return '';const c=cmsOf(k,key).length;
   return `<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">日記: </span>${esc(n.text.split('\n').find(x=>x.trim())||(n.ph?'写真':''))}</span>${c?`<span class="rtag">AI<span class="sr">のコメント</span> ${c}</span>`:''}</button>`}
-const cmRow=(c,ro)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">AI</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="AIのコメントを削除">×</button>`}</div>`};
+const cmRow=(c,ro)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${esc(aiName(c))}のコメントを削除">×</button>`}</div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
   if(key[0]==='x'){const e=exOf(k,key);if(!e)return '<div class="drec">運動の記録はありません</div>';
@@ -2222,7 +2225,7 @@ function csvText(n){
     d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
     if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
     const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
-    diaryNotes(k).forEach(n=>{const key=n.post||n.re,e=key[0]==='x'?exOf(k,key):null,r=[k,n.post?'日記':'AIコメント',key[0]==='m'?MEALS[+key[1]]:'',key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
+    diaryNotes(k).forEach(n=>{const key=n.post||n.re,e=key[0]==='x'?exOf(k,key):null,r=[k,n.post?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
       while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
   if(hk||dia)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
@@ -2249,7 +2252,7 @@ function mdText(n){
     const dn=diaryNotes(k);if(dn.length){L.push('','### 日記','');
       [...new Set(dn.map(n=>n.post||n.re))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
         if(p)L.push(`- ${name}${p.at?' '+p.at:''}${p.ph?'(写真あり。このファイルには入りません)':''}: ${mdLine(p.text)}`);
-        cmsOf(k,key).forEach(c=>L.push(`- AIのコメント(${name}): ${mdLine(c.text)}`))})}});
+        cmsOf(k,key).forEach(c=>L.push(`- ${mdLine(aiName(c))}のコメント(${name}): ${mdLine(c.text)}`))})}});
   return L.join('\n')+'\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);

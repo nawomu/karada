@@ -1241,6 +1241,34 @@ test('日記の流れ: 新しいコメントの印が出て、見れば「見た
   assert.strictEqual(a.run('cmNew().length'), 0, '離れたら、すぐ「見た」');
 });
 
+/* ===== AIの名前 ===== */
+test('AIの名前: 20字までの by は、日記・流れ・書き出しで「AI」の代わりに出る。同期と読み込みでも残る', () => {
+  const a = load({ guide: 1 });
+  a.run("putLocal('c1',{day:TODAY(),kind:'note',data:{text:'いち',re:'day',ai:true,by:' Claude '}})");
+  assert.strictEqual(a.run('getDay(TODAY()).notes[0].by'), 'Claude');
+  assert.strictEqual(a.run('localEntries().c1.data.by'), 'Claude');
+  assert.strictEqual(a.run('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes[0].by'), 'Claude');
+  const tag = '<span class="rtag">Claude</span>';
+  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを削除"'));
+  assert(flowView(a).includes(tag));
+  assert(a.run('mdText(30)').includes('- Claudeのコメント(一日): いち'));
+  assert(parseCsv(a.run('csvText(30)').slice(1)).some(r => r[1] === 'Claudeコメント'));
+});
+test('AIの名前: 無い・空・21字・文字でないときは「AI」。画面に入りこむ文字はそのまま文字になる', () => {
+  for (const by of [undefined, '', '   ', 'あ'.repeat(21), 5, ['x'], {}]) {
+    const a = load({ guide: 1 });
+    a.run(`note(0,{id:'c',text:'t',re:'day',ai:true,by:${JSON.stringify(by)}})`);
+    assert(a.view().includes('<span class="rtag">AI</span>'), String(by));
+    assert(a.run('mdText(30)').includes('- AIのコメント(一日)'), String(by));
+    assert.strictEqual(a.run('noteX(getDay(TODAY()).notes[0]).by'), undefined);
+  }
+  const a = load({ guide: 1 });
+  a.run(`note(0,{id:'c',text:'t',re:'day',ai:true,by:'<img src=x>"'})`);
+  assert(!a.view().includes('<img src=x>') && a.view().includes('&lt;img src=x&gt;&quot;'));
+  assert(!flowView(a).includes('<img src=x>'));
+  assert(load().run("byOf({by:'😀'.repeat(20)})").length === 40);
+});
+
 /* ===== 実行 ===== */
 let failed = 0;
 for (const [name, fn] of cases) {
