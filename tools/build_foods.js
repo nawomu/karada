@@ -1,15 +1,67 @@
 #!/usr/bin/env node
-/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS を作る道具。
+/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD を作る道具。
    node tools/build_foods.js          … 表の点検だけ(何も書きかえない)
    node tools/build_foods.js --check  … 点検のうえ、index.html の印の間が、いまの表から作る中身と同じかを比べる
    node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、データ/ の一覧表も作り直す
-   エラーがあれば終了コード1。料理の行が dishes.js の計算とずれている、栄養素の並びが index.html と違う、のときは --write を止める。
+   エラーがあれば終了コード1。料理の行が dishes.js の計算とずれている、のときは --write を止める。
+   server/mcp.ts の栄養素は道具では書きかえない。違いは警告し、テストで落とす。
    tests/run.js は generate() と apply() を使って、ずれを見つける。 */
 'use strict';
 const L = require('./foods_lib.js'), { fs, path, vm, ROOT, FILES } = L;
 const dishes = require('./dishes.js');
 const INDEX = path.join(ROOT, 'index.html');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ===== 栄養素の表の、並び以外の列(画面の分類・目標・いつも見る項目・重点)。番号は N の位置 ===== */
+const PINMAX = 12; // index.html の PINMAX と同じ
+function readNutrientExtras(rows, errors) {
+  const err = (r, s) => errors.push(`nutrients.csv ${r.line}行目(${r['記号']}): ${s}`);
+  const limit = (r, h) => {
+    const s = (r[h] ?? '').trim(), x = Number(s);
+    if (s === '') return null;
+    if (!Number.isFinite(x) || x < 0) err(r, `${h}は0以上の数か空欄です「${s}」`);
+    return x;
+  };
+  const std = rows.map(r => {
+    for (const h of ['記号', '名前', '単位', '分類']) if (!r[h]) err(r, `${h}がありません`);
+    const lo = limit(r, '目標の下限'), hi = limit(r, '目標の上限');
+    if (lo != null && hi != null && lo > hi) err(r, '目標の下限が上限より大きいです');
+    if (r['重点'] && r['重点'] !== '○') err(r, '重点は○か空欄です');
+    return [lo, hi];
+  });
+  // 画面の順。分類は、表示順で並べたときにひとまとまりになる
+  const shown = rows.map((r, i) => [Number(r['表示順']), r['分類'], i]).sort((a, b) => a[0] - b[0]);
+  if (shown.some((x, k) => x[0] !== k + 1)) errors.push('nutrients.csv: 表示順が 1 からの連番ではありません');
+  const groups = [];
+  for (const [, g, i] of shown) {
+    if (groups.length && groups[groups.length - 1][0] === g) groups[groups.length - 1][1].push(i);
+    else if (groups.some(x => x[0] === g)) errors.push(`nutrients.csv: 分類「${g}」が表示順で離れています`);
+    else groups.push([g, [i]]);
+  }
+  const pinned = rows.map((r, i) => [(r['いつも見る順'] ?? '').trim(), i]).filter(x => x[0] !== '').sort((a, b) => a[0] - b[0]);
+  if (pinned.some((x, k) => Number(x[0]) !== k + 1)) errors.push('nutrients.csv: いつも見る順が 1 からの連番ではありません');
+  if (pinned.length > PINMAX) errors.push(`nutrients.csv: いつも見る項目は ${PINMAX} 個までです`);
+  return { groups, keyn: rows.flatMap((r, i) => r['重点'] === '○' ? [i] : []), pins: pinned.map(x => x[1]), std };
+}
+
+/* ===== server/mcp.ts の栄養素の並びと単位(読むだけ)。読めないときは null ===== */
+function readServerNutrients(text) {
+  try {
+    const ts = text ?? fs.readFileSync(path.join(ROOT, 'server', 'mcp.ts'), 'utf8');
+    const get = re => JSON.parse(JSON.stringify(vm.runInNewContext(`(${ts.match(re)[1]})`)));
+    const keys = get(/^const N = (\[.*\]);/m), unit = get(/^const UNIT\b[^=]*= (\{.*\});/m);
+    // UNIT は「単位 説明」(例: "mg calcium")。並びも N と同じ
+    return { keys, unitKeys: Object.keys(unit), units: keys.map(k => String(unit[k]).split(' ')[0]) };
+  } catch (e) { return null; }
+}
+function serverDiff(N, server) {
+  if (!server) return ['server/mcp.ts の N と UNIT が読み出せません'];
+  const keys = N.map(n => n[0]), out = [];
+  if (!same(server.keys, keys)) out.push('栄養素の並びが nutrients.csv と server/mcp.ts で違います');
+  if (!same(server.unitKeys, keys)) out.push('server/mcp.ts の UNIT の並びが nutrients.csv と違います');
+  N.forEach(([k, name, u]) => { const i = server.keys.indexOf(k); if (i >= 0 && server.units[i] !== u) out.push(`${name}(${k})の単位が違います: 表 ${u} / server/mcp.ts ${server.units[i]}`); });
+  return out;
+}
 
 /* ===== 表を読んで点検し、index.html に入れる中身を作る(何も書きこまない) ===== */
 function generate() {
@@ -20,6 +72,7 @@ const nutRows = L.readTable(FILES.nutrients).rows.sort((a, b) => Number(a['順�
 const N = nutRows.map(r => [r['記号'], r['名前'], r['単位']]);
 nutRows.forEach((r, i) => { if (Number(r['順番']) !== i + 1) errors.push(`nutrients.csv: 順番が 1 からの連番ではありません(${r['記号']})`); });
 if (new Set(N.map(n => n[0])).size !== N.length) errors.push('nutrients.csv: 記号が重なっています');
+const nutrients = readNutrientExtras(nutRows, errors);
 
 const table = L.readTable(FILES.foods);
 const nutCol = N.map(n => table.head.find(h => h.split(':')[0] === n[0]));
@@ -104,24 +157,23 @@ if (!errors.length) try {
 
 /* ===== 栄養素の並び ===== */
 const nApp = same(N, app.N);
-let nServer = null;
-try {
-  const ts = fs.readFileSync(path.join(ROOT, 'server', 'mcp.ts'), 'utf8');
-  const m = ts.match(/const N\b[^=]*=\s*(\[[\s\S]*?\])\s*(?:as const)?\s*;/);
-  if (m) {
-    const s = vm.runInNewContext(`(${m[1]})`);
-    // サーバー側は持つ項目が少ないことがあるので、ある分だけ比べる
-    nServer = s.length === N.length && Array.from(s).every((x, i) => typeof x === 'string' ? x === N[i][0] || x === N[i][1] : Array.from(x).every(y => N[i].includes(y)));
-  }
-} catch (e) { /* 読めないときは「確かめられない」と出す */ }
-if (!nApp) stale.push('栄養素の並びが nutrients.csv と index.html で違います');
-if (nServer === false) warns.push('栄養素の並びが nutrients.csv と server/mcp.ts で違います');
-const word = x => x === true ? '同じ' : x === false ? '違う' : '確かめられない';
+const nServer = serverDiff(N, readServerNutrients());
+warns.push(...nServer);
+const word = x => x ? '同じ' : '違う';
 
 /* ===== JS を作る ===== */
 const s = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
+const pair = a => `[${a.map(x => x == null ? '_' : x).join(',')}]`;
+const nutRow = n => `[${n.map(s).join(',')}]`;
 const blocks = {
+  N: [`const N=[${N.map(nutRow).join(',\n  ')}];`,
+    '/* 画面に出す順(配列の並びは変えない。記録やAIの受け口が位置で値を持つため、増やすときは末尾に足す) */',
+    `const GROUPS=[${nutrients.groups.map(([g, ids]) => `[${s(g)},[${ids}]]`).join(',')}];`,
+    `const KEYN=[${nutrients.keyn}]; // 重点`,
+    '/* いつも見る項目(今日の画面の上に出す栄養素の番号)のはじめの選び方 */',
+    `const PINS=[${nutrients.pins}];`].join('\n'),
+  STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   FOODS: `const FOODS=[\n${foods.map(f => `[${s(f[0])},${s(f[1])},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
   UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${s(k)}:[${s(u[0])},${u[1]}]`).join(',')}};`,
   ALIAS: `const ALIAS=[${alias.map(([a, b]) => `[${s(a)},${s(b)}]`).join(',')}];`,
@@ -131,7 +183,7 @@ const blocks = {
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,
-  `栄養素の並び: index.html と${word(nApp)}、server/mcp.ts と${word(nServer)}`,
+  `栄養素の並び: index.html と${word(nApp)}、server/mcp.ts と${word(!nServer.length)}`,
   dishSummary,
 ].filter(Boolean);
 return { errors, warns, stale, summary, blocks, N, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
@@ -158,7 +210,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,ALIAS})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,ALIAS,N,GROUPS,KEYN,PINS,STD})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -172,11 +224,12 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
+  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD']) if (!same(g[k], app[k])) bad.push(`栄養素の ${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
 
-module.exports = { generate, apply, compare, INDEX };
+module.exports = { generate, apply, compare, readServerNutrients, serverDiff, INDEX };
 
 /* ===== 直接動かしたとき ===== */
 if (require.main === module) {

@@ -508,11 +508,22 @@ test('体重: グラフの下の一言と、目標なし', () => {
   assert.strictEqual(a.run('trendLine()'), '', '7日以上の記録が無い');
 });
 
-test('データ: index.html の食品・1食の量・言いかえは、元の表から作った中身と同じ', () => {
+test('データ: index.html の食品・1食の量・言いかえ・栄養素は、元の表から作った中身と同じ', () => {
   const B = require('../tools/build_foods.js'), r = B.generate();
   assert.deepStrictEqual(r.errors, []);
   assert.deepStrictEqual(r.stale, [], '料理の行が古い: node tools/dishes.js --write');
   assert(B.apply(HTML, r.blocks) === HTML, 'ずれています: node tools/build_foods.js --write(index.html を直接直したときは、表のほうを直す)');
+});
+
+test('データ: server/mcp.ts の栄養素の並びと単位が、表と同じ', () => {
+  const B = require('../tools/build_foods.js'), N = B.generate().N;
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
+  assert.deepStrictEqual(B.serverDiff(N, B.readServerNutrients(ts)), [], 'server/mcp.ts の N と UNIT を手で直して、配置し直す(データの決まり.md)');
+  // 見つける側も確かめる: 単位や順番を変えた写し・読めない写しは、違いになる
+  for (const bad of [ts.replace('ca: "mg calcium"', 'ca: "g calcium"'), ts.replace('"kcal", "p", "f"', '"kcal", "f", "p"'), ts.replace('const N = [', 'const NN = [')]) {
+    assert(bad !== ts);
+    assert(B.serverDiff(N, B.readServerNutrients(bad)).length > 0);
+  }
 });
 
 /* ===== 食品をさがす ===== */

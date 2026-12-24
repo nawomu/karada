@@ -2,8 +2,8 @@
 /* 食品・栄養素・運動・言いかえの一覧表と、穴の点検を作る道具。
    node tools/table.js   … データ/ に作り直す(index.html は読むだけで、書きかえない)
 
-   食品・1食の量・言いかえ・出どころは、元の表(データ/元/)から build_foods.js と同じ作り方で読む。
-   栄養素の並び・運動・目標・さがし方は index.html の定義を、切り離した場所(vm)で読み出して使う。 */
+   食品・1食の量・言いかえ・出どころと、栄養素の並び・目標の下限と上限は、元の表(データ/元/)から build_foods.js と同じ作り方で読む。
+   運動・コースごとの目標の計算・さがし方は index.html の定義を、切り離した場所(vm)で読み出して使う。 */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const build = require('./build_foods.js');
@@ -29,9 +29,10 @@ function load() {
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
   const data = build.generate();
   if (data.errors.length) throw new Error('表にエラーがあります。node tools/build_foods.js で確かめてください');
-  for (const h of ['const N=[', 'const _=null', 'const DISHES=new Set(']) run(cut(src, h, ';'));
-  for (const b of Object.values(data.blocks)) run(b);
-  for (const h of ['const PINS=', 'const EX=[', 'const def=', 'const STD=[', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
+  for (const h of ['const _=null', 'const DISHES=new Set(']) run(cut(src, h, ';'));
+  // 表から作る定数(N・GROUPS・PINS・STD・FOODS など)は、表のほうから読む。1つの塊に const が何行もある
+  for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
+  for (const h of ['const EX=[', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'const qHit=', ';'));
