@@ -526,6 +526,101 @@ test('データ: server/mcp.ts の栄養素の並びと単位が、表と同じ'
   }
 });
 
+/* ===== 目標値のもとにする性別と年齢 ===== */
+test('性別と年齢: index.html の REF は targets.csv と同じで、男 30–49 は STD と同じ', () => {
+  const a = load(), LIB = require('../tools/foods_lib.js');
+  const N = a.json('N'), REF = a.json('REF'), STD = a.json('STD'), rows = LIB.readTable(LIB.FILES.targets).rows;
+  const AGES = ['18–29', '30–49', '50–64', '65–74', '75以上'], n = s => (s === '' ? null : Number(s));
+  let seen = 0;
+  for (const r of rows) {
+    const i = N.findIndex(x => x[0] === r.key), j = REF.ids.indexOf(i), age = AGES.indexOf(r['年齢']);
+    assert(j >= 0 && age >= 0, `${r.key} ${r['年齢']}`);
+    if (r['種類'].includes('(月経あり)')) assert.strictEqual(REF.fe[age], n(r['下限']));
+    else assert.deepStrictEqual(REF[r['性別'] === '男' ? 'm' : 'f'][age][j], [n(r['下限']), n(r['上限'])], `${r.key} ${r['性別']} ${r['年齢']}`);
+    seen++;
+  }
+  assert.strictEqual(seen, REF.ids.length * 10 + 3, '表の行と REF のマスが1対1');
+  REF.ids.forEach((i, j) => assert.deepStrictEqual(REF.m[1][j], STD[i], N[i][0]));
+});
+test('性別と年齢: 道具は、男 30–49 が nutrients.csv と違う表と、欠けた行を見つける', () => {
+  const B = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
+  const N = B.generate().N, std = load().json('STD'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karada-t-')), file = path.join(dir, 't.csv');
+  const src = fs.readFileSync(LIB.FILES.targets, 'utf8');
+  for (const bad of [src.replace('ca,男,30–49,750', 'ca,男,30–49,760'), src.replace(/^mg,女,18–29.*\r?\n/m, '')]) {
+    assert(bad !== src);
+    fs.writeFileSync(file, bad);
+    const errors = [];
+    B.readTargets(N, std, errors, file);
+    assert(errors.length > 0);
+  }
+  fs.rmSync(dir, { recursive: true });
+});
+const IRON = "N.findIndex(n=>n[0]==='fe')", FIB_ = "N.findIndex(n=>n[0]==='fib')";
+test('性別と年齢: 選ばないあいだは今までと同じ。年齢だけでも変わらない', () => {
+  const a = load(), before = a.json('targets()');
+  assert.deepStrictEqual(a.json('S.ref'), { sex: '', age: '', iron: '' });
+  a.click('myref', { k: 'age', v: '75' });
+  assert.deepStrictEqual(a.json('targets()'), before);
+  assert(!a.run('aiText()').includes('目標値:') && !a.run('mdText(30)').includes('目標値:'));
+  a.click('myref', { k: 'age', v: '' }); a.click('myref', { k: 'sex', v: 'm' });
+  assert.deepStrictEqual(a.json('targets()'), before, '男性で年齢を選ばない = 30〜49歳 = 今の値');
+});
+test('性別と年齢: 選ぶと表の値になり、糖質の目安は食物繊維の目安を使う。鉄は月経の有無で変わる', () => {
+  const a = load(), kcal = a.json('targets().slice(0,4)');
+  a.click('myref', { k: 'sex', v: 'f' });
+  assert.deepStrictEqual(a.json(`targets()[${FIB_}]`), [18, null]);
+  assert.deepStrictEqual(a.json('targets().slice(0,4)'), kcal, 'カロリーと三大栄養素は変わらない');
+  assert.deepStrictEqual(a.json('targets()[32]'), [a.run('r1(targets()[3][0]-18)'), a.run('r1(targets()[3][1]-18)')]);
+  const fe = (age, iron) => { a.run(`S.ref={sex:'f',age:'${age}',iron:'${iron}'}`); return a.run(`targets()[${IRON}][0]`); };
+  assert.deepStrictEqual(['18', '30', '50', '65', '75'].map(x => fe(x, '')), [10, 10.5, 6, 6, 5.5]);
+  assert.deepStrictEqual([fe('30', 'no'), fe('50', 'yes'), fe('65', 'yes')], [6, 10.5, 6]);
+  assert(a.run('aiText()').includes('目標値: 女性 65〜74歳の基準'));
+  assert(a.run('mdText(30)').includes('- 目標値: 女性 65〜74歳の基準'));
+  a.run("S.ref={sex:'f',age:'30',iron:''}; tab='settings'");
+  assert(a.view().includes('data-k="iron"'));
+  a.run("S.ref={sex:'m',age:'30',iron:''}");
+  const h = a.view(); assert(!h.includes('data-k="iron"') && h.includes('18歳未満・妊娠中・授乳中'));
+  clean(h, '目標・設定');
+});
+test('性別と年齢: 手で直した数字は残り、前の初期値と同じ側だけが新しい基準に移る。戻すと元どおり', () => {
+  const a = load();
+  const ca = a.run("N.findIndex(n=>n[0]==='ca')"), mg = a.run("N.findIndex(n=>n[0]==='mg')"), salt = a.run("N.findIndex(n=>n[0]==='salt')"), fe = a.run(IRON);
+  // ca は下限だけ、mg は両側、salt は上限を直した。fe は上限だけ(女性の下限より小さい値)
+  a.run(`S.my={${ca}:[800,2500],${mg}:[400,600],${salt}:[null,6],${fe}:[7.5,9],1:[90,150]}`);
+  const before = a.json('targets()');
+  a.click('myref', { k: 'sex', v: 'f' });
+  assert.deepStrictEqual(a.json(`targets()[${ca}]`), [800, 2500], '直した下限は残る');
+  assert.deepStrictEqual(a.json(`targets()[${mg}]`), [400, 600]);
+  assert.deepStrictEqual(a.json(`targets()[${salt}]`), [null, 6]);
+  assert.deepStrictEqual(a.json('targets()[1]'), [90, 150], '基準が変わらない行はそのまま');
+  assert.deepStrictEqual(a.json(`S.my[${fe}]`), [10.5, 9], '直していない下限は新しい基準へ');
+  assert.deepStrictEqual(a.json(`targets()[${fe}]`), [9, 9], '下限が上限を超えたら、基準の側を合わせて見せる');
+  a.click('myref', { k: 'sex', v: '' });
+  assert.deepStrictEqual(a.json('targets()'), before);
+  // 上限だけ直していた行は、上限が残り、下限が移る
+  a.run(`S.my={${ca}:[750,2000]}`);
+  a.click('myref', { k: 'sex', v: 'f' });
+  assert.deepStrictEqual(a.json(`targets()[${ca}]`), [650, 2000]);
+  // 両方とも前の初期値と同じ行は、直していない扱い
+  a.run(`S.my={${ca}:[650,2500]}`);
+  a.click('myref', { k: 'sex', v: 'm' });
+  assert.deepStrictEqual(a.json('S.my'), {});
+});
+test('性別と年齢: 保存・読み込み・同期の形。おかしい値は落とす。案内にも出る', () => {
+  const a = load();
+  assert.deepStrictEqual(a.json("cleanState({days:{},ref:{sex:'x',age:30,iron:'<b>'}}).ref"), { sex: '', age: '', iron: '' });
+  assert.deepStrictEqual(load({ ref: { sex: 'f', age: '50', iron: 'yes' } }).json('settingsOut().ref'), { sex: 'f', age: '50', iron: 'yes' });
+  assert.deepStrictEqual(load({ ref: 'broken' }).json('S.ref'), { sex: '', age: '', iron: '' });
+  // 前の版で合わせた控え(ref なし)と、ほかの端末で選んだ値
+  a.run("var old=settingsOut(); delete old.ref; C={token:'t',sent:JSON.stringify(old)}; mergeSettings(Object.assign({},old,{ref:{sex:'f',age:'65',iron:''}}))");
+  assert.deepStrictEqual(a.json('S.ref'), { sex: 'f', age: '65', iron: '' });
+  const g = load();
+  assert(g.view().includes('data-og="gref"') && g.view().includes('目標値のもとにする性別と年齢'));
+  g.click('myref', { k: 'sex', v: 'f' });
+  assert.strictEqual(g.run('S.guide'), 2, '選んでも案内は進まず、飛ばせる');
+  clean(g.view(), '案内');
+});
+
 /* ===== 食品をさがす ===== */
 function search(a, q) {
   a.run(`fs={m:0,q:${JSON.stringify(q)},cat:'すべて',sort:'',freq:[],last:null}; foodRows()`);

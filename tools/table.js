@@ -32,6 +32,8 @@ function load() {
   for (const h of ['const _=null', 'const DISHES=new Set(']) run(cut(src, h, ';'));
   // 表から作る定数(N・GROUPS・PINS・STD・FOODS など)は、表のほうから読む。1つの塊に const が何行もある
   for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
+  // def() と build() がアプリの中で使う道具の代わり。表の一覧では「何も選んでいない」状態の目標を使う
+  run('var cleanType=()=>({}),cleanRef=()=>({}),refStd=()=>STD.map(r=>r.slice()),FIB=N.findIndex(n=>n[0]===\'fib\')');
   for (const h of ['const EX=[', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));

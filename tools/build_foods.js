@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD を作る道具。
+/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)を作る道具。
    node tools/build_foods.js          … 表の点検だけ(何も書きかえない)
    node tools/build_foods.js --check  … 点検のうえ、index.html の印の間が、いまの表から作る中身と同じかを比べる
    node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、データ/ の一覧表も作り直す
@@ -73,6 +73,45 @@ function readNutrients(errors) {
   rows.forEach((r, i) => { if (Number(r['順番']) !== i + 1) errors.push(`nutrients.csv: 順番が 1 からの連番ではありません(${r['記号']})`); });
   if (new Set(N.map(n => n[0])).size !== N.length) errors.push('nutrients.csv: 記号が重なっています');
   return { N, extras: readNutrientExtras(rows, errors) };
+}
+
+/* ===== 性別と年齢ごとの目標の表(targets.csv。アプリに入る地域だけ) =====
+   アプリには REF={ids:栄養素の番号, m:年齢区分ごとの[下限,上限], f:同じ(鉄は月経なし), fe:女性の月経ありの鉄の下限(18〜64歳の3区分)} の形で入れる。
+   男 30–49 は nutrients.csv の目標(STD)と同じでなければエラーにする(元は1か所にする、の代わりの点検) */
+const REF_SEX = [['m', '男'], ['f', '女']];
+const REF_AGE = ['18–29', '30–49', '50–64', '65–74', '75以上'];
+function readTargets(N, std, errors, file = FILES.targets) {
+  const at = new Map();
+  for (const r of L.readTable(file).rows) {
+    const where = `targets.csv ${r.line}行目(${r.key} ${r['性別']} ${r['年齢']})`;
+    const i = N.findIndex(n => n[0] === r.key);
+    if (i < 0) errors.push(`${where}: 知らない記号です`);
+    if (!REF_SEX.some(s => s[1] === r['性別']) || !REF_AGE.includes(r['年齢'])) errors.push(`${where}: 性別か年齢の区分が違います`);
+    const v = ['下限', '上限'].map(h => {
+      const s = r[h].trim(), x = Number(s);
+      if (s === '') return null;
+      if (!Number.isFinite(x) || x < 0) errors.push(`${where}: ${h}は0以上の数か空欄です「${s}」`);
+      return x;
+    });
+    if (v[0] != null && v[1] != null && v[0] > v[1]) errors.push(`${where}: 下限が上限より大きいです`);
+    const mens = r['種類'].includes('(月経あり)');
+    if (mens && !(r.key === 'fe' && r['性別'] === '女' && REF_AGE.indexOf(r['年齢']) < 3)) errors.push(`${where}: 月経ありの行は、女性の鉄の18〜64歳だけです`);
+    const key = [i, r['性別'], r['年齢'], mens].join('|');
+    if (at.has(key)) errors.push(`${where}: 同じ行が2つあります`);
+    at.set(key, v);
+  }
+  const ids = [...new Set([...at.keys()].map(k => Number(k.split('|')[0])))].filter(i => i >= 0).sort((a, b) => a - b);
+  const get = (i, sex, age, mens) => {
+    const v = at.get([i, sex, age, mens].join('|'));
+    if (!v) errors.push(`targets.csv: 行がありません(${(N[i] || [])[0]} ${sex} ${age}${mens ? ' 月経あり' : ''})`);
+    return v || [null, null];
+  };
+  const out = { ids };
+  for (const [k, sex] of REF_SEX) out[k] = REF_AGE.map(age => ids.map(i => get(i, sex, age, false)));
+  const fe = N.findIndex(n => n[0] === 'fe');
+  out.fe = REF_AGE.slice(0, 3).map(age => get(fe, '女', age, true)[0]);
+  ids.forEach((i, j) => { if (!same(out.m[1][j], std[i])) errors.push(`targets.csv の男 30–49 と nutrients.csv の目標が違います(${N[i][0]})`); });
+  return out;
 }
 
 /* ===== 1つの地域の食品の表を読んで点検する。どの地域も同じ形で、同じ決まり ===== */
@@ -183,6 +222,7 @@ const errors = [], warns = [], stale = [];
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
 const { table, foods, unit, alias, readings } = readFoods(L.APP_REGION, N, errors, warns);
+const ref = readTargets(N, nutrients.std, errors);
 
 const app = L.loadApp();
 const pairs = new Set();
@@ -234,6 +274,7 @@ const blocks = {
     '/* いつも見る項目(今日の画面の上に出す栄養素の番号)のはじめの選び方 */',
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
+  REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)}};`,
   ...foodBlocks({ foods, unit, alias, readings }, app.kana),
 };
 const summary = [
@@ -265,7 +306,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,ALIAS,N,GROUPS,KEYN,PINS,STD})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -279,12 +320,12 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD']) if (!same(g[k], app[k])) bad.push(`栄養素の ${k}: 表と index.html が違います`);
+  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF']) if (!same(g[k], app[k])) bad.push(`栄養素の ${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
 
-module.exports = { generate, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
+module.exports = { generate, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
 
 /* ===== アプリに入っていない地域の点検の表示 ===== */
 function printSanity(s, label) {

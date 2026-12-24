@@ -26,7 +26,7 @@ node tools/table.js
 
 ## build_foods.js(元の表からアプリの中身を作る)
 
-食品1つを1行にまとめた表が `データ/元/<地域>/` にあります(日本は `jp`、アメリカは `us`)。**ここが元です。** `index.html` に入るのは日本の分だけです。 `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD` は、印の間をこの道具が作ります。
+食品1つを1行にまとめた表が `データ/元/<地域>/` にあります(日本は `jp`、アメリカは `us`)。**ここが元です。** `index.html` に入るのは日本の分だけです。 `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD`、性別と年齢ごとの目標の `REF`(`jp/targets.csv`)は、印の間をこの道具が作ります。
 
 | ファイル | 中身 |
 |---|---|

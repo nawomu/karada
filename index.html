@@ -142,6 +142,7 @@ button.quick{display:block}
 .typeh{margin:10px 0 4px;font-size:14px}
 .nrm>summary small{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub);text-align:right}
 .guide .link{min-height:40px;padding:8px 8px 0 0}
+.rfold>summary{flex-wrap:wrap} .rfold>summary small{order:1;width:100%;margin:0;text-align:left}
 .wkc{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}
 .wkc.x{height:26px;margin-top:6px}
 .wkc .band{position:absolute;left:0;right:0;background:var(--band);border-radius:4px;opacity:.7}
@@ -1383,20 +1384,49 @@ const MEALS=['朝食','昼食','夕食','間食'];
 const EXG=[['歩く・階段',[0,1,18,16,17,19,53,20,13,22,21]],['走る',[2,3,23,24,25,26]],['自転車',[4,5,27,28,6,7]],['水泳・水中',[12,29,30,31,32,33]],['筋トレ・ジム',[8,9,34,35,36,37,39]],['体操・ヨガ',[10,11,40,41,14,55,38]],['スポーツ',[42,56,43,44,45,46,47]],['家事・子育て・外の作業',[15,48,49,50,51,54,52,57,58]]]; // 一覧の見出しと並び。EX に足したら、ここにも足す
 const EX=[['ウォーキング(ふつう)',3.5],['ウォーキング(速歩)',4.3],['ジョギング',7.0],['ランニング(時速8km)',8.3],['自転車(ゆっくり)',4.0],['自転車(速め)',6.8],['インドアバイク(中強度)',6.8],['インドアバイク(高強度)',8.8],['筋トレ(軽め・中くらい)',3.5],['筋トレ(きつめ)',6.0],['ストレッチ',2.3],['ヨガ',2.5],['水泳(ゆっくり)',6.0],['階段のぼり',4.0],['ラジオ体操',4.0],['掃除・家事',3.3],['ゆっくり歩き',2.8],['通勤・通学の歩き',4.0],['とても速歩(6.4km)',5.0],['犬の散歩',3.0],['ハイキング',6.0],['階段を下りる',3.5],['階段のぼり(速め)',8.8],['ランニング(6.4km)',6.0],['ランニング(9.7km)',9.8],['ランニング(10.8km)',10.5],['ランニング(12km)',11.5],['サイクリング(20km)',8.0],['電動自転車の移動',3.0],['クロール(ふつう)',8.3],['平泳ぎ(ゆっくり)',5.3],['背泳ぎ(ゆっくり)',4.8],['水中ウォーキング',4.5],['アクアビクス',5.5],['腕立て・腹筋',3.8],['スクワット',5.0],['サーキットトレ',4.3],['エリプティカル',5.0],['エアロビクス',7.3],['なわとび',11.8],['ピラティス',3.0],['パワーヨガ',4.0],['テニス(ダブルス)',6.0],['卓球',4.0],['バドミントン',5.5],['サッカー(遊び)',7.0],['ゴルフ(カート)',3.5],['野球・ソフト',5.0],['掃除機がけ',3.3],['風呂掃除',3.5],['料理(軽め)',2.0],['洗濯(干す・畳む)',2.0],['子と遊ぶ(走る)',5.8],['抱っこで歩く',3.0],['子の世話(立位)',3.0],['ラジオ体操第二',4.5],['テニス(シングルス)',8.0],['庭の草むしり',3.5],['雪かき',6.0]];
 /* コース:目標カロリー(S.kcal)に対する割合で、たんぱく質・脂質・炭水化物の範囲を決める。[下限,上限]
-   カロリーの幅は目標±200。ほかの栄養素は下の STD(国の基準)。
+   カロリーの幅は目標±200。ほかの栄養素は下の STD(国の基準)。性別と年齢を選んだときは REF の行。
    p/f/c は「エネルギーに占める割合」。関数のときは目標カロリーで変わる。 */
 /* 国の基準:厚生労働省「日本人の食事摂取基準(2025年版)」30〜49歳男性の推奨量(無いものは目安量)と耐容上限量。
    ナイアシン・葉酸・マグネシウムの上限はサプリメントなど通常の食品以外からの量にだけ決められているので、ここでは上限なしにしている。 */
 // ▼表から作る:STD (ここは自動で作る。手で直さない。直すのは データ/元/nutrients.csv の「目標の下限」「目標の上限」。直したら node tools/build_foods.js --write)
 const STD=[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,_],[7.5,_],[9.5,45],[900,2700],[9,100],[1.2,_],[1.7,_],[1.5,60],[100,_],[22,_],[_,16.68],[_,7.5],[16,_],[6,_],[50,_],[240,_],[4,_],[6.5,800],[150,_],[2500,_],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[_,_],[_,_],[_,_],[2.2,_],[11,_]];
 // ▲表から作る:STD
+// ▼表から作る:REF (ここは自動で作る。手で直さない。直すのは データ/元/jp/targets.csv。直したら node tools/build_foods.js --write)
+const REF={ids:[4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,35,36],
+  m:[
+    [[800,2500],[340,_],[7,_],[9,40],[850,2700],[9,100],[1.1,_],[1.6,_],[1.5,55],[100,_],[20,_],[_,7.5],[15,_],[6,_],[50,_],[240,_],[4,_],[6.5,800],[150,_],[2500,_],[1000,3000],[140,3000],[30,400],[0.8,7],[3.5,11],[10,500],[30,600],[2.2,_],[12,_]],
+    [[750,2500],[380,_],[7.5,_],[9.5,45],[900,2700],[9,100],[1.2,_],[1.7,_],[1.5,60],[100,_],[22,_],[_,7.5],[16,_],[6,_],[50,_],[240,_],[4,_],[6.5,800],[150,_],[2500,_],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[2.2,_],[11,_]],
+    [[750,2500],[370,_],[7,_],[9.5,45],[900,2700],[9,100],[1.1,_],[1.6,_],[1.5,60],[100,_],[22,_],[_,7.5],[15,_],[6,_],[50,_],[240,_],[4,_],[6.5,800],[150,_],[2500,_],[1000,3000],[140,3000],[30,450],[0.9,7],[3.5,11],[10,500],[30,600],[2.3,_],[11,_]],
+    [[750,2500],[350,_],[7,_],[9,45],[850,2700],[9,100],[1,_],[1.4,_],[1.4,55],[100,_],[21,_],[_,7.5],[14,_],[6,_],[50,_],[240,_],[4,_],[7.5,800],[150,_],[2500,_],[1000,3000],[140,3000],[30,450],[0.8,7],[3.5,11],[10,500],[30,600],[2.3,_],[10,_]],
+    [[750,2500],[330,_],[6.5,_],[9,40],[800,2700],[9,100],[1,_],[1.4,_],[1.4,50],[100,_],[20,_],[_,7.5],[13,_],[6,_],[50,_],[240,_],[4,_],[7,800],[150,_],[2500,_],[1000,3000],[140,3000],[30,400],[0.8,7],[3.5,11],[10,500],[25,600],[2.3,_],[9,_]]],
+  f:[
+    [[650,2500],[280,_],[6,_],[7.5,35],[650,2700],[9,100],[0.8,_],[1.2,_],[1.2,45],[100,_],[18,_],[_,6.5],[11,_],[5,_],[50,_],[240,_],[4,_],[5,650],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[1.7,_],[9,_]],
+    [[650,2500],[290,_],[6,_],[8,35],[700,2700],[9,100],[0.9,_],[1.2,_],[1.2,45],[100,_],[18,_],[_,6.5],[12,_],[5,_],[50,_],[240,_],[4,_],[6,700],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[1.7,_],[9,_]],
+    [[650,2500],[290,_],[6,_],[8,35],[700,2700],[9,100],[0.8,_],[1.2,_],[1.2,45],[100,_],[18,_],[_,6.5],[11,_],[5,_],[50,_],[240,_],[4,_],[6,700],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[1.9,_],[9,_]],
+    [[650,2500],[280,_],[6,_],[7.5,35],[700,2700],[9,100],[0.8,_],[1.1,_],[1.2,45],[100,_],[18,_],[_,6.5],[11,_],[5,_],[50,_],[240,_],[4,_],[7,700],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[2,_],[9,_]],
+    [[600,2500],[270,_],[5.5,_],[7,35],[650,2700],[9,100],[0.7,_],[1.1,_],[1.2,40],[100,_],[17,_],[_,6.5],[10,_],[5,_],[50,_],[240,_],[4,_],[6,650],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[2,_],[8,_]]],
+  fe:[10,10.5,10.5]};
+// ▲表から作る:REF
+/* 目標値のもとにする性別と年齢(任意)。国の基準の表の、どの行を使うかの選択。性別を選ばないときは STD のまま(年齢を選んでも変えない)。
+   年齢を選ばないときは30〜49歳。鉄の月経の有無は女性の18〜64歳だけで、選ばないときは18〜49歳は「あり」、50〜64歳は「なし」の値 */
+const REFSEX=[['m','男性'],['f','女性']],REFAGE=[['18','18〜29歳'],['30','30〜49歳'],['50','50〜64歳'],['65','65〜74歳'],['75','75歳以上']],REFIRON=[['yes','月経あり'],['no','月経なし']];
+const FIB=N.findIndex(n=>n[0]==='fib'),IRON=N.findIndex(n=>n[0]==='fe');
+const cleanRef=x=>{const v=(list,k)=>list.some(c=>c[0]===k)?k:'';return {sex:v(REFSEX,x&&x.sex),age:v(REFAGE,x&&x.age),iron:v(REFIRON,x&&x.iron)}};
+const refAge=r=>Math.max(0,REFAGE.findIndex(c=>c[0]===(r.age||'30')));
+const ironAsk=r=>r.sex==='f'&&refAge(r)<3;
+function refStd(x){const r=cleanRef(x),T=STD.map(v=>v.slice());if(!r.sex)return T;const a=refAge(r);
+  REF.ids.forEach((i,j)=>{T[i]=REF[r.sex][a][j].slice()});
+  if(ironAsk(r)&&(r.iron||(a<2?'yes':'no'))==='yes')T[IRON][0]=REF.fe[a];
+  return T}
+/* 「女性 30〜49歳の基準」。性別を選んでいないときは、いまの初期値の男性 30〜49歳 */
+const refLabel=x=>{const r=cleanRef(x),sex=r.sex||'m';return `${REFSEX.find(c=>c[0]===sex)[1]} ${REFAGE[r.sex?refAge(r):1][1]}の基準`};
 const COURSES={
   std:{name:'バランス(基本)',desc:'まんべんなく食べて、カロリーで減らす',p:[15,30],f:[20,35],c:[40,50]},
   lowcarb:{name:'ゆるく糖質ひかえめ',desc:'主食を少し減らす。極端には抜かない',p:k=>k<2000?[15,30]:[15,35],f:[25,35],c:k=>k<1500?[40,50]:k<2000?[35,50]:[30,50]},
   protein:{name:'たんぱく質しっかり',desc:'筋肉を落とさずに減らしたいとき',p:[25,35],f:[20,30],c:[35,50]},
 };
-function build(c,k){const T=STD.map(r=>r.slice()),g=(x,d)=>(typeof x==='function'?x(k):x).map(v=>r1(k*v/100/d));
-  T[0]=[k-200,k+200];T[1]=g(c.p,4);T[2]=g(c.f,9);T[3]=g(c.c,4);T[15]=[_,r1(k*0.07/9)];T[32]=[Math.max(0,r1(T[3][0]-22)),r1(T[3][1]-22)];return T} // 糖質 = 炭水化物の目安 − 食物繊維の目安22g
+function build(c,k,ref){const T=refStd(ref),fib=T[FIB][0],g=(x,d)=>(typeof x==='function'?x(k):x).map(v=>r1(k*v/100/d));
+  T[0]=[k-200,k+200];T[1]=g(c.p,4);T[2]=g(c.f,9);T[3]=g(c.c,4);T[15]=[_,r1(k*0.07/9)];T[32]=[Math.max(0,r1(T[3][0]-fib)),r1(T[3][1]-fib)];return T} // 糖質 = 炭水化物の目安 − 食物繊維の目安(選んだ性別と年齢の値。手で直した食物繊維は使わない)
 const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
@@ -1409,7 +1439,7 @@ const TYPES=[['goal','目的',[['lose','体重を落としたい'],['muscle','�
 const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);o[k]=k==='tags'?on:on[0]||''});return o};
 const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
 const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join('、')}`:''}).filter(Boolean)};
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{},type:cleanType()});
+const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,hk:{},hkAuto:false,hkDone:{},type:cleanType(),ref:cleanRef()});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
@@ -1489,8 +1519,15 @@ const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const exOf=(k,key)=>getDay(k).ex.find(e=>'x:'+e.id===key);
 function slotName(k,key){if(key==='day')return '一日';if(key[0]==='m')return MEALS[+key[1]];const e=exOf(k,key);return e?'運動: '+e.n:'運動'}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
-const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal);
-const targets=()=>{const T=baseT(),m=S.my||{};Object.keys(m).forEach(i=>{if(T[i]&&Array.isArray(m[i]))T[i]=m[i].slice(0,2)});return T};
+const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal,S.ref);
+/* 下の followRef で片側だけが新しい基準に移ると、下限が上限を超えることがある。そのときは基準の側を、自分で決めた側に合わせて見せる(控えは変えないので、基準を戻せば元どおり) */
+const targets=()=>{const T=baseT(),m=S.my||{};Object.keys(m).forEach(i=>{if(!T[i]||!Array.isArray(m[i]))return;let r=m[i].slice(0,2);
+  if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r=r[0]===T[i][0]?[r[1],r[1]]:[r[0],r[0]];T[i]=r});return T};
+/* 性別と年齢を変えたとき。自分で変えた行(S.my)は、下限・上限のうち前の初期値と同じ側だけ新しい初期値に移し、違う側はそのまま。
+   両方とも前の初期値と同じ行は、変えていない行なので外す。基準が変わらない栄養素の行にはさわらない */
+function followRef(was,now){Object.keys(S.my).forEach(i=>{const m=S.my[i],a=was[i],b=now[i];if(!a||!Array.isArray(m)||(a[0]===b[0]&&a[1]===b[1]))return;
+  if(m[0]===a[0]&&m[1]===a[1])delete S.my[i];else S.my[i]=[0,1].map(j=>m[j]===a[j]?b[j]:m[j])})}
+function setRef(k,v){const was=baseT();S.ref=cleanRef({...cleanRef(S.ref),[k]:v});followRef(was,baseT());save()}
 // 以前の「カスタム」コース(全項目をまとめて持っていた)を、変えた行だけ持つ形に移す
 // 値が32個だった頃の自分の食品の行(長さ33=重さなし、34=最後が1食の重さ)を今の長さにそろえ、そこから作った記録(33番目に重さが入った)も直す
 const fixRow=f=>{if(!Array.isArray(f)||(f.length!==33&&f.length!==34))return f;const a=f.slice(),sv=a.length===34?a.pop():null;while(a.length<N.length+1)a.push(null);return sv>0&&sv<=5000?[...a,sv]:a};
@@ -1498,7 +1535,7 @@ const fixV=x=>((x&&(x.items||x.foods))||[]).forEach(e=>{if(e&&Array.isArray(e.v)
 function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={};
   if(Array.isArray(S.myFoods))S.myFoods=S.myFoods.map(fixRow);
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
-  S.pins=cleanPins(S.pins);S.type=cleanType(S.type);
+  S.pins=cleanPins(S.pins);S.type=cleanType(S.type);S.ref=cleanRef(S.ref);
   // はじめての案内。S.guide: 0 まだ出していない / 2 案内中 / 3 案内中でコース選択ずみ / 1 終わり。記録が先にある人には出さない
   if(![1,2,3].includes(S.guide))S.guide=0;
   if(!S.guide&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length))S.guide=1;
@@ -1539,6 +1576,7 @@ function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),i
   if(o.my&&typeof o.my==='object'&&!Array.isArray(o.my))Object.keys(o.my).forEach(i=>{const r=o.my[i];if(N[i]&&Array.isArray(r))d.my[i]=[nn(r[0]),nn(r[1])]});
   d.pins=cleanPins(o.pins);
   d.type=cleanType(o.type);
+  d.ref=cleanRef(o.ref);
   d.hideW=o.hideW===true;d.hideK=o.hideK===true; // 数字を隠す表示(端末ごと。settingsOut には入れない)
   d.aiSeen=cleanSeen(o.aiSeen);
   if([1,2,3].includes(o.guide))d.guide=o.guide; // はじめての案内(端末ごと)
@@ -1705,6 +1743,15 @@ function toggleType(k,v){const y=cleanType(S.type);
   document.querySelectorAll('[data-act="mytype"]').forEach(b=>{const on=typeOn(S.type,b.dataset.k,b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+b.dataset.l});
   const s=$('#typesum');if(s)s.textContent=typeSum()}
 /* はじめての人向けの案内(今日の画面のいちばん上)。3つそろったら一言出して、次からは出さない */
+/* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標・設定」で同じもの */
+function refBody(){const r=cleanRef(S.ref);
+  const row=(k,h,list)=>`<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['','選ばない']].map(([v,t])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`}).join('')}</div>`;
+  return '<p class="note">国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。</p>'+
+    row('sex','性別',REFSEX)+row('age','年齢',REFAGE)+
+    (ironAsk(r)?row('iron','鉄の目安',REFIRON)+'<p class="note">国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。</p>':'')+
+    `<p class="note">${r.sex?`いまは「${refLabel(r)}」を使っています。`:`いまの目安は「${refLabel()}」をもとにしています。${r.age?'性別を選ぶまで、年齢を選んでも数字は変わりません。':''}`}変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、たんぱく質・脂質・炭水化物は変わりません。自分で書き換えた数字は残ります。</p>
+    <p class="note">18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。</p>`}
+const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>目標値のもとにする性別と年齢${sum}</summary>${refBody()}</details>`;
 function guideCard(){
   if(S.guide===1||cur!==TODAY())return '';
   if(!S.guide)S.guide=2;
@@ -1719,6 +1766,7 @@ function guideCard(){
       <p class="note">${S.hideK?'1日の目安は「目標・設定」で変えられます':`1日の目安は <span class="num">${rangeTxt(lo,hi,0)}</span> です`}</p>`)+
     step(3,fDone,'最初の食事を入れる',fDone?'':`<button class="go f" data-act="gfood">${MEALS[nowMeal()]}を入れる</button>`)+
     typeFold('gtype','gtype','自分のタイプを選ぶ(任意)','')+
+    refFold('gref','gtype',' (任意)')+
     '<button class="link" data-act="gskip">あとでやる</button></div>';
 }
 function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
@@ -2464,7 +2512,7 @@ const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'
 function mdText(n){
   const T=targets(),t=TODAY(),W=S.weights||{},three=sum3();
   const me=typeLines();
-  const L=['# EatMoveZ の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'',...(me.length?['## 自分のタイプ','',...me.map(x=>'- '+x),'']:[]),'## 1日の目標','',
+  const L=['# EatMoveZ の記録','',`書き出した日: ${t}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'',...(me.length?['## 自分のタイプ','',...me.map(x=>'- '+x),'']:[]),'## 1日の目標','',...(cleanRef(S.ref).sex?[`- 目標値: ${refLabel(S.ref)}`]:[]),
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
     '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
@@ -2495,6 +2543,7 @@ function vSettings(){
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
   return `<div class="datebar"><h1>目標・設定</h1></div>
   ${typeFold('type','card nrm','自分のタイプ',`<small id="typesum">${typeSum()}</small>`)}
+  ${refFold('ref','card nrm rfold',`<small>${cleanRef(S.ref).sex?refLabel(S.ref).replace('の基準',''):'選んでいません'}</small>`)}
   <div class="card"><div class="sec-h"><h2>自分の目標</h2><span class="sum">${nMy?nMy+'項目を自分で変更':'すべて初期値'}</span></div>
     <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">${my[0]?`カロリーの目安は、下で自分で決めた ${rng(my[0])} を使っています`:'目安の幅はこの数字の±200'}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
     <p class="note" style="margin:0 0 6px">下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま<b class="num" id="pinn">${S.pins.length}</b>個・${PINMAX}個まで)。</p>`+
@@ -2503,7 +2552,7 @@ function vSettings(){
       <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${n[1]}の下限">
       <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${n[1]}の上限"></div>`}).join('')+'</div>').join('')+
     (nMy?`<p style="margin:12px 0 0"><button class="btn ghost" data-act="myreset">変更した${nMy}項目を初期値に戻す</button></p>`:'')+
-    `<p class="note">初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版・30〜49歳男性)の推奨量・目安量と耐容上限量から入れています。年齢や性別で違うので、合わない行は書き換えてください。</p>
+    `<p class="note">初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「${refLabel(S.ref).replace('の基準','')}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「目標値のもとにする性別と年齢」で変えられます。合わない行は書き換えてください。</p>
     <details${nMy?'':' open'}><summary>おすすめから始める(たんぱく質・脂質・炭水化物の割合)</summary>`+
     Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>たんぱく質 ${pct(c.p,S.kcal)}・脂質 ${pct(c.f,S.kcal)}・炭水化物 ${pct(c.c,S.kcal)}</small></button>`).join('')+
     `<p class="note">選び直しても、自分で変えた行はそのまま残ります。</p></details></div>
@@ -2603,9 +2652,9 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
         <li>「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを <b>すぐに実行</b> する</li>
       </ol>
       <p class="note">iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。</p></details></div>`}
-const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,pins:S.pins,type:S.type,typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
+const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],span:S.span,pins:S.pins,type:S.type,ref:S.ref,typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type','ref'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine){mine.f.forEach(f=>{if(!S.myFoods.some(x=>x[0]===f[0])){S.myFoods.push(f);add=true}});mine.s.forEach(t=>{if(!(S.sets||(S.sets=[])).some(x=>x.n===t.n)){S.sets.push(t);add=true}})}return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
@@ -2613,15 +2662,16 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   if(base.pins===undefined)base.pins=PINS; // いつも見る項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
   if(base.exRate===undefined)base.exRate=100;
   if(base.type===undefined)base.type=cleanType();
+  if(base.ref===undefined)base.ref=cleanRef();
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
-  ['course','kcal','exGoal','exRate','weight','goalW','span','pins','type'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  ['course','kcal','exGoal','exRate','weight','goalW','span','pins','type','ref'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
   if(sv.my!==undefined){const b=base.my||{},l=loc.my||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c.my)]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c.my[i];if(v)m[i]=v});S.my=m} // 目標は栄養素ごとに合わせる
   [['myFoods',f=>f[0]],['sets',t=>t.n]].forEach(([k,key])=>{const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>{const lx=l.get(key(x));return lx&&J(lx)!==b.get(key(x))?lx:x});
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
   migrate();store(KEY,JSON.stringify(S));
-  const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
+  const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','span','pins','type','ref'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
@@ -2687,7 +2737,7 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
 function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; // 目的が「体重を落としたい」以外なら「減量中」とは書かない
-  const L=[`食事と運動の記録アプリ「EatMoveZ」のデータです。${goal&&goal!=='lose'?'':'減量中で、'}1日ごとではなく数日単位でバランスを調整したいと考えています。`,'',...(me.length?['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)',...me,'']:[]),'【1日の目標】',
+  const L=[`食事と運動の記録アプリ「EatMoveZ」のデータです。${goal&&goal!=='lose'?'':'減量中で、'}1日ごとではなく数日単位でバランスを調整したいと考えています。`,'',...(me.length?['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)',...me,'']:[]),'【1日の目標】',...(cleanRef(S.ref).sex?[`目標値: ${refLabel(S.ref)}`]:[]),
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
@@ -2970,6 +3020,7 @@ document.addEventListener('click',ev=>{
   else if(a==='gfood')foodSheet(nowMeal());
   else if(a==='gskip'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
+  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);keepRender()}
   else if(a==='ex')exSheet();
   else if(a==='post')postSheet(d.k);
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
@@ -3089,7 +3140,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type','ref'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
