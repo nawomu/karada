@@ -166,6 +166,7 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 :focus-visible{outline:2px solid var(--move);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -884,6 +885,7 @@ const CATS=['すべて','魚','肉・卵','きのこ','野菜','豆・乳','主�
 const SORTS=[['','標準'],[9,'ビタミンD順'],[8,'ビタミンA順'],[1,'たんぱく質順'],[0,'低カロリー順']];
 const MEALS=['朝食','昼食','夕食','間食'];
 /* 運動:METs(国立健康・栄養研究所「身体活動のメッツ表」の代表値)。消費kcal = METs × 体重kg × 時間h × 1.05 */
+const EXG=[['歩く・階段',[0,1,18,16,17,19,53,20,13,22,21]],['走る',[2,3,23,24,25,26]],['自転車',[4,5,27,28,6,7]],['水泳・水中',[12,29,30,31,32,33]],['筋トレ・ジム',[8,9,34,35,36,37,39]],['体操・ヨガ',[10,11,40,41,14,55,38]],['スポーツ',[42,56,43,44,45,46,47]],['家事・子育て・外の作業',[15,48,49,50,51,54,52,57,58]]]; // 一覧の見出しと並び。EX に足したら、ここにも足す
 const EX=[['ウォーキング(ふつう)',3.5],['ウォーキング(速歩)',4.3],['ジョギング',7.0],['ランニング(時速8km)',8.3],['自転車(ゆっくり)',4.0],['自転車(速め)',6.8],['インドアバイク(中強度)',6.8],['インドアバイク(高強度)',8.8],['筋トレ(軽め・中くらい)',3.5],['筋トレ(きつめ)',6.0],['ストレッチ',2.3],['ヨガ',2.5],['水泳(ゆっくり)',6.0],['階段のぼり',4.0],['ラジオ体操',4.0],['掃除・家事',3.3],['ゆっくり歩き',2.8],['通勤・通学の歩き',4.0],['とても速歩(6.4km)',5.0],['犬の散歩',3.0],['ハイキング',6.0],['階段を下りる',3.5],['階段のぼり(速め)',8.8],['ランニング(6.4km)',6.0],['ランニング(9.7km)',9.8],['ランニング(10.8km)',10.5],['ランニング(12km)',11.5],['サイクリング(20km)',8.0],['電動自転車の移動',6.8],['クロール(ふつう)',8.3],['平泳ぎ(ゆっくり)',5.3],['背泳ぎ(ゆっくり)',4.8],['水中ウォーキング',4.5],['アクアビクス',5.5],['腕立て・腹筋',3.8],['スクワット',5.0],['サーキットトレ',4.3],['エリプティカル',5.0],['エアロビクス',7.3],['なわとび',11.8],['ピラティス',3.0],['パワーヨガ',4.0],['テニス(ダブルス)',6.0],['卓球',4.0],['バドミントン',5.5],['サッカー(遊び)',7.0],['ゴルフ(カート)',3.5],['野球・ソフト',5.0],['掃除機がけ',3.3],['風呂掃除',3.5],['料理(軽め)',2.0],['洗濯(干す・畳む)',2.0],['子と遊ぶ(走る)',5.8],['抱っこで歩く',3.0],['子の世話(立位)',3.0],['ラジオ体操第二',4.5],['テニス(シングルス)',8.0],['庭の草むしり',3.5],['雪かき',6.0]];
 /* コース:目標カロリー(S.kcal)に対する割合で、たんぱく質・脂質・炭水化物の範囲を決める。[下限,上限]
    カロリーの幅は目標±200。ほかの栄養素は下の STD(国の基準)。
@@ -905,7 +907,9 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 const KEY='karada.v1';
 const def=()=>({course:'std',kcal:2144,exGoal:300,weight:67,custom:null,my:{},days:{},myFoods:[],sets:[],span:2});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
+let fullNote=false;
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}};
+const save=()=>{store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
 let cur=TODAY(),tab='today',popId=null;
@@ -996,7 +1000,7 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   ks.forEach(d=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true})});
   // 繰り越しは、見ている日数とは別に、食事の記録がある日を古い順にたどって計算する(見る範囲を変えても目安がぶれないように)。
   // 30日より長く記録が空いたら、そこでいったん0に戻す。今日がまだ途中(下限に届いていない)なら、数えない
-  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length).sort().map(d=>{const x=totals(S.days[d]);return [d,r0(x.t[0])-x.ex]}):[];
+  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length).sort().map(d=>{const x=totals(S.days[d]);return [d,r0(x.t[0])-x.ex,x.t[0]]}).filter(r=>r[2]>=lo0/2):[]; // 下限の半分に届かない日は「付け忘れ」とみて数えない
   const avg=sum.map(v=>v/k),mid0=(lo0+hi0)/2,cap=mid0*0.15,rnd=c=>Math.round(Math.max(-cap,Math.min(cap,c))/10)*10;
   // 古い日から順に:その日の目安(それまでの過不足で動かした後)からのはみ出しを足し、目安を動かして返した分を引く
   let prev='';nets.forEach(([d,n])=>{if(prev&&shift(prev,30)<d)carry=0;prev=d;const a=rnd(carry),lo=lo0-a,hi=hi0-a;if(d>=TODAY()&&n<lo)return;
@@ -1077,9 +1081,9 @@ function vToday(){const dw=cur===TODAY()?'今日':'この日';
   let anyMiss=false;
   GROUPS.forEach(([gn,ids],gi)=>{h+=`<h3 class="grp${gi?'':' g0'}">${gn}</h3>`;ids.forEach(i=>{const n=N[i];
     const [l,u]=T[i],v=avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
-    const st=none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'';
+    const st=i===0?(net>hi?'over':net>=lo?'ok':''):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':''; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const txt=none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
+    const txt=i===0?(net>hi?`${net-hi}kcal超過`:net<lo?`${dw}あと${lo-net}kcal`:'OK'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}超過`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'OK'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
     if(miss[i])anyMiss=true;
     h+=`<div class="nut ${st}${KEYN.includes(i)?' key':''}"><span class="lb">${n[1]}</span>
       <div class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.min(100,v/sc*100)}"></i></div>
@@ -1109,9 +1113,9 @@ function vHistory(){
   const T=targets(),[lo,hi]=T[0];let rows=[],mx=hi*1.15;
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[0]),x.ex,d.foods.length,d.ex.length]);mx=Math.max(mx,x.t[0],(hi+x.ex)*1.1)}
   const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0];
-  const G=S.exGoal||0,wk=o=>{let n=0,net=0,xs=0,gd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(o+i===0||(first&&dk>=first))gd++;if(d.foods.length&&(o+i>0||r0(x.t[0])-x.ex>=lo)){n++;net+=r0(x.t[0])-x.ex}}
-    const a=n?Math.round(net/n):null;return {n,a,xs,gd,v:a==null?'記録なし':a>hi?`平均で ${a-hi} kcal 多め`:a<lo?`平均で ${lo-a} kcal 少なめ`:'範囲内に調整できました'}};
-  const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.n}日・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
+  const G=S.exGoal||0,wk=o=>{let n=0,net=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;if(o+i===0||(first&&dk>=first))gd++;if(d.foods.length&&(o+i>0||r0(x.t[0])-x.ex>=lo)){n++;net+=r0(x.t[0])-x.ex}}
+    const a=n?Math.round(net/n):null;return {n,a,xs,gd,fd,v:a==null?(fd?'今日の分はまだ途中':'記録なし'):a>hi?`平均で ${a-hi} kcal 多め`:a<lo?`平均で ${lo-a} kcal 少なめ`:'範囲内に調整できました'}};
+  const w0=wk(0),w1=wk(7),wrow=(t,w)=>`<div class="item"><span class="nm">${t}<small>食事の記録 ${w.fd}日・運動 ${w.xs}${G&&w.gd?' / '+G*w.gd:''} kcal</small></span><span style="text-align:right;font-size:13px"><b class="num">${w.a??'—'}</b><small style="display:block;color:${w.a==null?'var(--sub)':w.a>hi?'var(--warn)':w.a<lo?'var(--food)':'var(--ok)'}">${w.v}</small></span></div>`;
   return `<div class="datebar"><h1>履歴<small>この14日間。タップでその日を開きます</small></h1></div>
   <div class="card"><div class="sec-h"><h2>7日間のふり返り</h2><span class="sum">1日あたりの差し引き</span></div>${wrow('今日までの7日間',w0)}${wrow('その前の7日間',w1)}
     <p class="note">曜日で区切らず、いつも今日から数えた7日間です。目標は ${lo}〜${hi} kcal。今日の分は、目標の下限に届いてから平均に入れます。</p>${wkChart(wk,lo,hi,G)}</div>
@@ -1129,7 +1133,7 @@ function vSettings(){
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
   return `<div class="datebar"><h1>目標・設定</h1></div>
   <div class="card"><div class="sec-h"><h2>自分の目標</h2><span class="sum">${nMy?nMy+'項目を自分で変更':'すべて初期値'}</span></div>
-    <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">目安の幅はこの数字の±200</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
+    <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">${my[0]?`カロリーの目安は、下で自分で決めた ${rng(my[0])} を使っています`:'目安の幅はこの数字の±200'}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
     <p class="note" style="margin:0 0 6px">下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。</p>`+
     GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${gn}</h3><div class="trow th"><span></span><span style="text-align:right">下限</span><span style="text-align:right">上限</span></div>`+
       ids.map(i=>{const n=N[i];return `<div class="trow${my[i]?' mine':''}"><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">初期値 ${rng(B[i])}</small>`:''}</span>
@@ -1142,7 +1146,7 @@ function vSettings(){
     `<p class="note">選び直しても、自分で変えた行はそのまま残ります。</p></details></div>
   <div class="card"><div class="sec-h"><h2>からだ</h2></div>
     <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.weight}"></div>
-    <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div></div>
+    <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます(見る範囲が「今日だけ」のときは回しません)。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div></div>
   <div class="card"><div class="sec-h"><h2>AIとつなぐ</h2><span class="sum">${C?(cstat==='off'?'通信できていません':'クラウド保存中'):''}</span></div>`+
     (!C?`<p class="note" style="margin:0 0 10px">記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。</p>
       <button class="btn" data-act="cstart">クラウド保存を始める</button> <button class="btn ghost" data-act="cjoin">引き継ぎコードを入れる</button>`:
@@ -1168,7 +1172,10 @@ function vSettings(){
    増えた・変わった分は put、消えた分は del として送る。送れなかった分は queue に残して次回送る。 */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY='karada.cloud';
 let C;try{C=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(e){C=null}
-const csave=()=>C?localStorage.setItem(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
+// known には記録そのものではなく、短いしるし(種類:ハッシュ)だけを持つ(記録を二重に持つと保存領域を使い切るため)
+const sig=r=>{const j=JSON.stringify(r);let a=0x811c9dc5,b=0;for(let i=0;i<j.length;i++){const c=j.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,31)+c|0}return r.kind+':'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
+if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{')try{C.known[id]=sig(JSON.parse(v))}catch(e){}}); // 前の版の形を直す
+const csave=()=>C?store(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
 let cstat='',cbusy=false,aiUrl='',rejNote=false,setNote=false;
 async function crpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){if(r.ok)throw new Error('net')}
@@ -1203,21 +1210,21 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   [['myFoods',f=>f[0]],['sets',t=>t.n]].forEach(([k,key])=>{const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>{const lx=l.get(key(x));return lx&&J(lx)!==b.get(key(x))?lx:x});
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
-  migrate();localStorage.setItem(KEY,JSON.stringify(S));
+  migrate();store(KEY,JSON.stringify(S));
   const seen={...base};['course','kcal','exGoal','weight','my','myFoods','sets','span'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 function applyServer(st,merge){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?{f:S.myFoods||[],s:S.sets||[]}:null;
   if(!merge){S.days={};S.weights={}}
   st.entries.forEach(e=>{if(merge)delLocal(e.id);putLocal(e.id,e)});
-  const known={},now=localEntries();st.entries.forEach(e=>{known[e.id]=JSON.stringify(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
+  const known={},now=localEntries();st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
   C.known=known;C.rev=st.rev;C.ai=!!st.ai;
   const redo=q=>{if(q.op==='del')delLocal(q.id);else{delLocal(q.id);putLocal(q.id,q)}};
   (C.queue||[]).forEach(redo);const sw={...S.weights};(C.rej||[]).forEach(redo);
-  (C.rej||[]).forEach(q=>{known[q.id]=JSON.stringify({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
+  (C.rej||[]).forEach(q=>{known[q.id]=sig({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
   const sv=st.settings||{};
   if(sv.course!==undefined&&(merge||!C.sdirty)){useSettings(sv,null);C.sent=JSON.stringify(settingsOut());if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
   const ws=Object.keys(sw).sort();if(ws.length&&!C.sdirty)S.weight=sw[ws[ws.length-1]];
-  localStorage.setItem(KEY,JSON.stringify(S));csave()}
+  store(KEY,JSON.stringify(S));csave()}
 async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
@@ -1234,8 +1241,8 @@ async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
   cbusy=false;
   if(rejNote){rejNote=false;setTimeout(()=>alert('一部の記録をクラウドに保存できませんでした(1件が大きすぎる、などの理由です)。この端末には残っています。'),0)}}
 function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
-  Object.keys(now).forEach(id=>{const j=JSON.stringify(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
-  Object.keys(known).forEach(id=>{if(!now[id]){let kd='';try{kd=JSON.parse(known[id]).kind}catch(e){}if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
+  Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
+  Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
     delete known[id];q.push({op:'del',id})}});
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
   csave();cloudFlush()}
@@ -1314,25 +1321,27 @@ function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',freq:freqFoods(),last:l
   <div class="sh-b"><div id="fbody"></div></div>`;foodList();openSheet()}
 function foodList(){
   const sets=S.sets||[],sd=k=>label(k).replace(/月/,'/').replace(/日.*/,'');
-  $('#fbody').innerHTML=(fs.last?`<button class="quick" data-act="copymeal"><b>前回(${sd(fs.last.k)})の${MEALS[fs.m]}をまとめて入れる</b><small>${fs.last.its.length}品・<span class="num">${kcalOf(fs.last.its)}</span>kcal ${esc(Array.from(fs.last.its.map(e=>e.n).join('、')).slice(0,60).join(''))}</small></button>`:'')+
+  const quick=(fs.last?`<button class="quick" data-act="copymeal"><b>前回(${sd(fs.last.k)})の${MEALS[fs.m]}をまとめて入れる</b><small>${fs.last.its.length}品・<span class="num">${kcalOf(fs.last.its)}</span>kcal ${esc(Array.from(fs.last.its.map(e=>e.n).join('、')).slice(0,60).join(''))}</small></button>`:'')+
     sets.map((t,i)=>`<div class="quick"><button data-act="useset" data-n="${esc(t.n)}" style="flex:1;text-align:left"><b>${esc(t.n)}</b><small>セット・${t.items.length}品・<span class="num">${kcalOf(t.items)}</span>kcal</small></button><button class="x" data-act="delset" data-n="${esc(t.n)}" aria-label="セットを消す">×</button></div>`).join('')+
-    (fs.freq.length?`<p class="note" style="margin:8px 0 4px">よく食べるもの(タップで同じ量を入れます)</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${fs.freq.map((e,i)=>`<button class="chip" data-act="refood" data-i="${i}">${esc(e.n)} ${e.g}g</button>`).join('')}</div>`:'')+
-    `<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、たまご、カレー)" value="${esc(fs.q)}" aria-label="食品名でさがす"${fs.last||sets.length||fs.freq.length?' style="margin-top:12px"':''}>
+    (fs.freq.length?`<p class="note" style="margin:8px 0 4px">よく食べるもの(タップで同じ量を入れます)</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${fs.freq.map((e,i)=>`<button class="chip" data-act="refood" data-i="${i}">${esc(e.n)} ${e.g}g</button>`).join('')}</div>`:'');
+  $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、たまご、カレー)" value="${esc(fs.q)}" aria-label="食品名でさがす">
     <div class="chips">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('')}</div>
     <div class="chips" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}">${l}</button>`).join('')}</div>
+    <div id="fquick" style="margin-top:12px">${quick}</div>
     <div id="flist"></div>`;
   foodRows();
 }
 /* さがす:カタカナとひらがなを区別しない。よくある言いかえ(たまご→卵 など)も当てる */
 const kana=x=>String(x).toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[ぁぃぅぇぉっゃゅょ]/g,c=>'あいうえおつやゆよ'['ぁぃぅぇぉっゃゅょ'.indexOf(c)]);
 // [打ちそうな言葉, 食品名に入っている言葉]。左を打ったときだけ右でもさがす(逆向きにはさがさない)
-const ALIAS=[['たまご','卵'],['玉子','卵'],['ご飯','ごはん'],['御飯','ごはん'],['しゃけ','鮭'],['さけ','鮭'],['鶏肉','鶏'],['とり','鶏'],['豚肉','豚'],['ぶた','豚'],['牛肉','牛'],['ぎゅう','牛'],['とうふ','豆腐'],['なっとう','納豆'],['ぎゅうにゅう','牛乳'],['ミルク','牛乳'],['ぱん','パン'],['らーめん','中華めん'],['ラーメン','中華めん'],['パスタ','スパゲッティ'],['ねぎ','ネギ'],['にら','ニラ'],['みそ','味噌'],['しょうゆ','醤油'],['お茶','茶'],['とまと','トマト'],['きゃべつ','キャベツ'],['たまねぎ','玉ねぎ'],['玉葱','玉ねぎ'],['人参','にんじん'],['南瓜','かぼちゃ'],['胡瓜','きゅうり'],['茄子','なす'],['林檎','りんご'],['蜜柑','みかん'],['苺','いちご'],['海老','えび'],['烏賊','いか'],['蛸','たこ'],['鰤','ぶり'],['鮪','まぐろ'],['鰯','イワシ'],['いわし','イワシ'],['鯵','あじ'],['鱈','たら'],['椎茸','しいたけ'],['舞茸','まいたけ'],['とりにく','鶏'],['ぶたにく','豚'],['ぎゅうにく','牛'],['むねにく','鶏むね'],['とりむねにく','鶏むね'],['ももにく','鶏もも'],['とりももにく','鶏もも'],['とりひきにく','鶏ひき'],['ぶたひきにく','豚ひき'],['ぎゅうひきにく','牛ひき'],['なまたまご','卵'],['なまざけ','生鮭'],['しろさけ','白鮭'],['しおざけ','塩鮭'],['しおじゃけ','塩鮭'],['しおしゃけ','塩鮭'],['ぎんざけ','銀鮭'],['ぎんじゃけ','銀鮭'],['べにざけ','紅鮭'],['べにじゃけ','紅鮭'],['ひもの','開き'],['かんづめ','缶'],['みずに','水煮'],['あぶらづけ','油漬'],['あかみ','赤身'],['かばやき','蒲焼'],['むきみ','むき身'],['ほたてがい','ほたて'],['やきざかな','(焼き)'],['なましらす','生しらす'],['かまあげ','釜揚げ'],['たづくり','田作り'],['にぼし','煮干し'],['あじつけ','味付け'],['かつおぶし','かつお節'],['さしみ','刺身'],['まだい','真鯛'],['たい','鯛'],['からし','辛子'],['めんたいこ','明太子'],['しらこ','白子'],['ちゅうとろ','中トロ'],['おおとろ','トロ'],['あまえび','甘えび'],['さくらえび','桜えび'],['しおから','塩辛'],['さつまあげ','さつま揚げ'],['ぎょにく','魚肉'],['てばさき','手羽先'],['てばもと','手羽もと'],['とりてば','鶏手羽'],['ミンチ','ひき肉'],['かわなし','皮なし'],['かわあり','皮あり'],['とりかわ','鶏皮'],['すなぎも','砂肝'],['すなずり','砂肝'],['あいがも','合鴨'],['かもにく','鴨肉'],['ぶたかたろーす','豚肩ロース'],['とんそく','豚足'],['あぶらみ','脂身'],['かたろーす','肩ロース'],['うしひき','牛ひき'],['なまはむ','生ハム'],['ぎゅうかた','牛肩'],['めだまやき','目玉焼き'],['すくらんぶるえっぐ','いり卵'],['らんおう','卵黄'],['らんぱく','卵白'],['しろみ','卵白'],['うずらのたまご','うずら卵'],['ほししいたけ','干し椎茸'],['ほうれんそう','ほうれん草'],['こまつな','小松菜'],['あかぱぷりか','赤パプリカ'],['はくさい','白菜'],['だいこん','大根'],['ながねぎ','長ネギ'],['みずな','水菜'],['しゅんぎく','春菊'],['ちんげんさい','チンゲン菜'],['とうみょう','豆苗'],['れいとう','冷凍'],['きぱぷりか','黄パプリカ'],['おおば','大葉'],['しそ','大葉'],['きりぼしだいこん','切り干し大根'],['ふくじんづけ','福神漬け'],['べにしょうが','紅しょうが'],['のざわな','野沢菜'],['たかな','高菜'],['しばづけ','しば漬け'],['ぬかづけ','ぬか漬け'],['づけもの','漬け'],['つけもの','漬け'],['なのはな','菜の花'],['むらさききゃべつ','紫キャベツ'],['めきゃべつ','芽キャベツ'],['むらさきたまねぎ','紫玉ねぎ'],['こねぎ','小ねぎ'],['あおのり','青のり'],['しおこんぶ','塩昆布'],['こんぶ','昆布'],['こぶ','昆布'],['つくだに','佃煮'],['なまわかめ','生わかめ'],['かんてん','寒天'],['うみぶどう','海ぶどう'],['もめん','木綿'],['もめんどうふ','木綿豆腐'],['きぬ','絹'],['きぬごしどうふ','絹ごし豆腐'],['あつあげ','厚揚げ'],['あぶらあげ','油揚げ'],['こうやどうふ','高野豆腐'],['えだまめ','枝豆'],['とうにゅう','豆乳'],['ていしぼう','低脂肪'],['むしぼう','無脂肪'],['こなちーず','粉チーズ'],['きんときまめ','金時豆'],['くろまめ','黒豆'],['きなこ','きな粉'],['やきどうふ','焼き豆腐'],['ゆば','湯葉'],['のうこう','濃厚'],['のむよーぐると','飲むヨーグルト'],['なまくりーむ','生クリーム'],['はくまい','白米'],['しろごはん','白米'],['げんまい','玄米'],['ちゅうかめん','中華めん'],['ちゅうかそば','中華めん'],['しょくぱん','食パン'],['さといも','里いも'],['むぎ','麦'],['やきそば','焼きそば'],['かっぷめん','カップ麺'],['ふくろめん','袋麺'],['やきおにぎり','焼きおにぎり'],['せきはん','赤飯'],['はくりきこ','薄力粉'],['こむぎこ','薄力粉'],['ぱんこ','パン粉'],['はるまき','春巻き'],['やきふ','焼き麩'],['やきいも','焼きいも'],['ながいも','長いも'],['やまといも','大和いも'],['やまいも','長いも'],['はるさめ','春雨'],['あまぐり','甘栗'],['くり','栗'],['かき','柿'],['ほしがき','干し柿'],['もも','桃'],['なし','梨'],['うめぼし','梅干し'],['ぎゅうどん','牛丼'],['からあげ','から揚げ'],['ちくぜんに','筑前煮'],['にもの','煮物'],['とんじる','とん汁'],['だいふく','大福'],['ほしいも','干しいも'],['ごまどうふ','ごま豆腐'],['てんぷら','天ぷら'],['だてまき','だて巻'],['やきとり','焼き鳥'],['たまごやき','厚焼き卵'],['たまごやき','だし巻き卵'],['だしまきたまご','だし巻き卵'],['だんご','団子'],['みずようかん','水ようかん'],['おやこどん','親子丼'],['すぶた','酢豚'],['はっぽうさい','八宝菜'],['まーぼーどうふ','麻婆豆腐'],['まーぼー','麻婆'],['おこのみやき','お好み焼き'],['うのはな','卯の花'],['さとう','砂糖'],['あぶら','油'],['りょくちゃ','緑茶'],['にほんちゃ','緑茶'],['こうちゃ','紅茶'],['うーろんちゃ','ウーロン茶'],['やさい','野菜'],['はっぽうしゅ','発泡酒'],['にほんしゅ','日本酒'],['しょうちゅう','焼酎'],['かたくりこ','片栗粉'],['にゅうさんきん','乳酸菌'],['れんにゅう','練乳'],['ぎゅうし','牛脂'],['あぶら','脂'],['むえん','無塩'],['れもんじる','レモン汁'],['うめしゅ','梅酒'],['ほんみりん','本みりん'],['むぎちゃ','麦茶'],['ほうじちゃ','ほうじ茶'],['まっちゃ','抹茶'],['あまざけ','甘酒'],['あおじる','青汁'],['くろざとう','黒砂糖'],['こくとう','黒砂糖'],['くろみつ','黒蜜'],['ちゅうのう','中濃'],['げんえん','減塩'],['しお','塩'],['わふう','和風'],['ぽんず','ぽん酢'],['やきにく','焼肉'],['ねり','練り'],['まめ','豆'],['にく','肉'],['さかな','魚'],['唐揚げ','から揚げ'],['餃子','ぎょうざ'],['鯖缶','さば缶'],['お酒','酒'],['オイル','油'],['こめ','米'],['鯖の水煮','さば水煮'],['鯖','さば'],['だいず','大豆'],['くだもの','果物'],['焼き鮭','鮭(焼き)'],['焼鮭','鮭(焼き)'],['豚汁','とん汁'],['卵焼き','厚焼き卵'],['卵焼き','だし巻き卵'],['玉子焼き','厚焼き卵'],['玉子焼き','だし巻き卵'],['たまご焼き','厚焼き卵'],['たまご焼き','だし巻き卵'],['すぱげてぃ','スパゲッティ'],['里芋','里いも'],['長芋','長いも'],['焼き芋','焼きいも'],['海苔','のり'],['しおさけ','塩鮭'],['しゅしょく','主食']];
+const ALIAS=[['たまご','卵'],['玉子','卵'],['ご飯','ごはん'],['御飯','ごはん'],['しゃけ','鮭'],['さけ','鮭'],['鶏肉','鶏'],['とり','鶏'],['豚肉','豚'],['ぶた','豚'],['牛肉','牛'],['ぎゅう','牛'],['とうふ','豆腐'],['なっとう','納豆'],['ぎゅうにゅう','牛乳'],['ミルク','牛乳'],['ぱん','パン'],['らーめん','中華めん'],['ラーメン','中華めん'],['パスタ','スパゲッティ'],['ねぎ','ネギ'],['にら','ニラ'],['みそ','味噌'],['しょうゆ','醤油'],['お茶','茶'],['とまと','トマト'],['きゃべつ','キャベツ'],['たまねぎ','玉ねぎ'],['玉葱','玉ねぎ'],['人参','にんじん'],['南瓜','かぼちゃ'],['胡瓜','きゅうり'],['茄子','なす'],['林檎','りんご'],['蜜柑','みかん'],['苺','いちご'],['海老','えび'],['烏賊','いか'],['蛸','たこ'],['鰤','ぶり'],['鮪','まぐろ'],['鰯','イワシ'],['いわし','イワシ'],['鯵','あじ'],['鱈','たら'],['椎茸','しいたけ'],['舞茸','まいたけ'],['とりにく','鶏'],['ぶたにく','豚'],['ぎゅうにく','牛'],['むねにく','鶏むね'],['とりむねにく','鶏むね'],['ももにく','鶏もも'],['とりももにく','鶏もも'],['とりひきにく','鶏ひき'],['ぶたひきにく','豚ひき'],['ぎゅうひきにく','牛ひき'],['なまたまご','卵'],['なまざけ','生鮭'],['しろさけ','白鮭'],['しおざけ','塩鮭'],['しおじゃけ','塩鮭'],['しおしゃけ','塩鮭'],['ぎんざけ','銀鮭'],['ぎんじゃけ','銀鮭'],['べにざけ','紅鮭'],['べにじゃけ','紅鮭'],['ひもの','開き'],['かんづめ','缶'],['みずに','水煮'],['あぶらづけ','油漬'],['あかみ','赤身'],['かばやき','蒲焼'],['むきみ','むき身'],['ほたてがい','ほたて'],['やきざかな','(焼き)'],['なましらす','生しらす'],['かまあげ','釜揚げ'],['たづくり','田作り'],['にぼし','煮干し'],['あじつけ','味付け'],['かつおぶし','かつお節'],['さしみ','刺身'],['まだい','真鯛'],['たい','鯛'],['からし','辛子'],['めんたいこ','明太子'],['しらこ','白子'],['ちゅうとろ','中トロ'],['おおとろ','トロ'],['あまえび','甘えび'],['さくらえび','桜えび'],['しおから','塩辛'],['さつまあげ','さつま揚げ'],['ぎょにく','魚肉'],['てばさき','手羽先'],['てばもと','手羽もと'],['とりてば','鶏手羽'],['ミンチ','ひき肉'],['かわなし','皮なし'],['かわあり','皮あり'],['とりかわ','鶏皮'],['すなぎも','砂肝'],['すなずり','砂肝'],['あいがも','合鴨'],['かもにく','鴨肉'],['ぶたかたろーす','豚肩ロース'],['とんそく','豚足'],['あぶらみ','脂身'],['かたろーす','肩ロース'],['うしひき','牛ひき'],['なまはむ','生ハム'],['ぎゅうかた','牛肩'],['めだまやき','目玉焼き'],['すくらんぶるえっぐ','いり卵'],['らんおう','卵黄'],['らんぱく','卵白'],['しろみ','卵白'],['うずらのたまご','うずら卵'],['ほししいたけ','干し椎茸'],['ほうれんそう','ほうれん草'],['こまつな','小松菜'],['あかぱぷりか','赤パプリカ'],['はくさい','白菜'],['だいこん','大根'],['ながねぎ','長ネギ'],['みずな','水菜'],['しゅんぎく','春菊'],['ちんげんさい','チンゲン菜'],['とうみょう','豆苗'],['れいとう','冷凍'],['きぱぷりか','黄パプリカ'],['おおば','大葉'],['しそ','大葉'],['きりぼしだいこん','切り干し大根'],['ふくじんづけ','福神漬け'],['べにしょうが','紅しょうが'],['のざわな','野沢菜'],['たかな','高菜'],['しばづけ','しば漬け'],['ぬかづけ','ぬか漬け'],['づけもの','漬け'],['つけもの','漬け'],['なのはな','菜の花'],['むらさききゃべつ','紫キャベツ'],['めきゃべつ','芽キャベツ'],['むらさきたまねぎ','紫玉ねぎ'],['こねぎ','小ねぎ'],['あおのり','青のり'],['しおこんぶ','塩昆布'],['こんぶ','昆布'],['こぶ','昆布'],['つくだに','佃煮'],['なまわかめ','生わかめ'],['かんてん','寒天'],['うみぶどう','海ぶどう'],['もめん','木綿'],['もめんどうふ','木綿豆腐'],['きぬ','絹'],['きぬごしどうふ','絹ごし豆腐'],['あつあげ','厚揚げ'],['あぶらあげ','油揚げ'],['こうやどうふ','高野豆腐'],['えだまめ','枝豆'],['とうにゅう','豆乳'],['ていしぼう','低脂肪'],['むしぼう','無脂肪'],['こなちーず','粉チーズ'],['きんときまめ','金時豆'],['くろまめ','黒豆'],['きなこ','きな粉'],['やきどうふ','焼き豆腐'],['ゆば','湯葉'],['のうこう','濃厚'],['のむよーぐると','飲むヨーグルト'],['なまくりーむ','生クリーム'],['はくまい','白米'],['しろごはん','白米'],['げんまい','玄米'],['ちゅうかめん','中華めん'],['ちゅうかそば','中華めん'],['しょくぱん','食パン'],['さといも','里いも'],['むぎ','麦'],['やきそば','焼きそば'],['かっぷめん','カップ麺'],['ふくろめん','袋麺'],['やきおにぎり','焼きおにぎり'],['せきはん','赤飯'],['はくりきこ','薄力粉'],['こむぎこ','薄力粉'],['ぱんこ','パン粉'],['はるまき','春巻き'],['やきふ','焼き麩'],['やきいも','焼きいも'],['ながいも','長いも'],['やまといも','大和いも'],['やまいも','長いも'],['はるさめ','春雨'],['あまぐり','甘栗'],['くり','栗'],['かき','柿'],['ほしがき','干し柿'],['もも','桃'],['なし','梨'],['うめぼし','梅干し'],['ぎゅうどん','牛丼'],['からあげ','から揚げ'],['ちくぜんに','筑前煮'],['にもの','煮物'],['とんじる','とん汁'],['だいふく','大福'],['ほしいも','干しいも'],['ごまどうふ','ごま豆腐'],['てんぷら','天ぷら'],['だてまき','だて巻'],['やきとり','焼き鳥'],['たまごやき','厚焼き卵'],['たまごやき','だし巻き卵'],['だしまきたまご','だし巻き卵'],['だんご','団子'],['みずようかん','水ようかん'],['おやこどん','親子丼'],['すぶた','酢豚'],['はっぽうさい','八宝菜'],['まーぼーどうふ','麻婆豆腐'],['まーぼー','麻婆'],['おこのみやき','お好み焼き'],['うのはな','卯の花'],['さとう','砂糖'],['あぶら','油'],['りょくちゃ','緑茶'],['にほんちゃ','緑茶'],['こうちゃ','紅茶'],['うーろんちゃ','ウーロン茶'],['やさい','野菜'],['はっぽうしゅ','発泡酒'],['にほんしゅ','日本酒'],['しょうちゅう','焼酎'],['かたくりこ','片栗粉'],['にゅうさんきん','乳酸菌'],['れんにゅう','練乳'],['ぎゅうし','牛脂'],['あぶら','脂'],['むえん','無塩'],['れもんじる','レモン汁'],['うめしゅ','梅酒'],['ほんみりん','本みりん'],['むぎちゃ','麦茶'],['ほうじちゃ','ほうじ茶'],['まっちゃ','抹茶'],['あまざけ','甘酒'],['あおじる','青汁'],['くろざとう','黒砂糖'],['こくとう','黒砂糖'],['くろみつ','黒蜜'],['ちゅうのう','中濃'],['げんえん','減塩'],['しお','塩'],['わふう','和風'],['ぽんず','ぽん酢'],['やきにく','焼肉'],['ねり','練り'],['まめ','豆'],['にく','肉'],['さかな','魚'],['唐揚げ','から揚げ'],['餃子','ぎょうざ'],['鯖缶','さば缶'],['お酒','酒'],['オイル','油'],['こめ','米'],['鯖の水煮','さば水煮'],['鯖','さば'],['だいず','大豆'],['くだもの','果物'],['焼き鮭','鮭(焼き)'],['焼鮭','鮭(焼き)'],['豚汁','とん汁'],['卵焼き','厚焼き卵'],['卵焼き','だし巻き卵'],['玉子焼き','厚焼き卵'],['玉子焼き','だし巻き卵'],['たまご焼き','厚焼き卵'],['たまご焼き','だし巻き卵'],['すぱげてぃ','スパゲッティ'],['里芋','里いも'],['長芋','長いも'],['焼き芋','焼きいも'],['海苔','のり'],['しおさけ','塩鮭'],['しゅしょく','主食'],['餅','もち'],['お餅','もち'],['切り餅','もち'],['切りもち','もち'],['白ごはん','ごはん(白米)'],['白ご飯','ごはん(白米)'],['白飯','ごはん(白米)'],['味噌汁','みそ汁'],['お味噌汁','みそ汁'],['みそしる','みそ汁'],['おみそしる','みそ汁'],['らーめん','カップ麺'],['らーめん','袋麺'],['かっぷらーめん','カップ麺'],['かっぷぬーどる','カップ麺'],['いんすたんとらーめん','袋麺'],['ぎょーざ','ぎょうざ'],['すぱげってぃー','スパゲッティ'],['すぱげてぃー','スパゲッティ'],['生卵','卵'],['生たまご','卵'],['豚こま切れ','豚こま'],['豚小間','豚こま'],['こま切れ','こま'],['牡蠣','かき'],['伊達巻','だて巻'],['ぽてち','ポテトチップス'],['生びーる','ビール'],['おさけ','酒']];
 const CATW=['魚','肉','きのこ','野菜','主食','果物'];
 // 空白で区切った言葉ごとに、言いかえの候補をならべる。すべての言葉が当たった食品を出す
 function qForms(q){return String(q).trim().split(/[\s\u3000]+/).filter(Boolean).map(w=>{w=kana(w);const out=[w],add=v=>{if(!out.includes(v))out.push(v)},meat=w.includes('肉');
   add(w.replace(/胸/g,'むね').replace(/(むね|もも|ばら|ろーす|ささみ)肉/g,'$1')); // 「鶏むね肉」「鶏胸肉」→「鶏むね」
   [...out].forEach(x=>ALIAS.forEach(([a,b])=>{const ka=kana(a);if(x.includes(ka)&&!(meat&&a==='もも'))add(x.replace(ka,kana(b)))}));return out})}
-function foodRows(){
+function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat!=='すべて'||fs.sort!==''); // さがしている間は、前回の食事・セット・よく食べるものを隠す
+ 
   const qs=qForms(fs.q);let L=allFoods().map((f,i)=>[f,i]).filter(([f])=>{if(fs.cat!=='すべて'&&f[1]!==fs.cat)return false;if(!qs.length)return true;const n=kana(f[0]);const cat=qs.length===1&&qs[0].find(x=>CATW.includes(x));return qs.every(al=>al.some(q=>n.includes(q)))||(!!cat&&f[1].includes(cat))});
   if(fs.sort!=='')L.sort((a,b)=>fs.sort===0?a[0][2]-b[0][2]:(b[0][fs.sort+2]??-1)-(a[0][fs.sort+2]??-1));
   const si=fs.sort===''||fs.sort===0?null:fs.sort;
@@ -1383,7 +1392,7 @@ function exList(){xs.rec=recentEx();$('#xbody').innerHTML=
   <div class="field"><label for="dm">時間(分)<br><small style="color:var(--sub)">入れなくてもOK</small></label><input id="dm" inputmode="numeric"></div>
   <button class="go m" data-act="adddirect">この数字で記録する</button>
   <h4 class="xh">時間から計算する</h4><p class="note" style="margin:0 0 6px">体重 ${S.weight}kg で計算します(設定で変更できます)</p>`+
-  EX.map((e,i)=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${e[0]}</span><small>30分で <span class="num">${exKcal(e[1],30)}</span>kcal</small></button>`).join('')}
+  EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${EX[i][0]}</span><small>30分で <span class="num">${exKcal(EX[i][1],30)}</span>kcal</small></button>`).join('')).join('')}
 function exDetail(i){xs.sel=i;const e=EX[i];
   $('#xbody').innerHTML=`<button class="chip" data-act="backex">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${e[0]}</h3>
     <div class="big"><input id="min" class="num" inputmode="numeric" value="30" aria-label="時間(分)"><span>分</span></div>
@@ -1470,7 +1479,8 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?')){S=cleanState(o);migrate();save();render()}}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -1488,7 +1498,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||location.protocol!=='https:')return;
   try{const r=await fetch('./',{method:'HEAD',cache:'no-cache'}),lm=r.headers.get('last-modified');if(!r.ok||!lm)return;
     const a=document.activeElement,busy=document.body.classList.contains('open')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));
-    if(Date.parse(lm)-Date.parse(document.lastModified)>1000&&!busy&&sessionStorage.getItem('karada.reloaded')!==lm){sessionStorage.setItem('karada.reloaded',lm);location.reload()}}catch(e){}});
+    const g=(sessionStorage.getItem('karada.reloaded')||'').split('|'),tried=g[0]===lm&&Date.now()-g[1]<60000; // 同じ版の読み直しは1分に1回まで
+    if(Date.parse(lm)-Date.parse(document.lastModified)>1000&&!busy&&!tried){sessionStorage.setItem('karada.reloaded',lm+'|'+Date.now());location.reload()}}catch(e){}});
 </script>
 </body>
 </html>
