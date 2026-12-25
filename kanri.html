@@ -194,7 +194,7 @@ function draw(){
 function errs(){let L=[];try{L=JSON.parse(localStorage.getItem('karada.errlog')||'[]')}catch(_){}
   return `<h2>この端末で起きたエラー(新しい順・20件まで)</h2>`+(L.length?L.slice().reverse().map(e=>`<div class="ck"><span class="c some">!</span><span class="t">${esc(e.m)}<small>${esc(String(e.t).replace('T',' ').slice(0,16))} ・ ${esc(e.at)}</small></span></div>`).join(''):`<div class="ck"><span class="c zero">0</span><span class="t">まだ、ありません<small>アプリが途中で止まると、ここに文と場所が残ります。記録の中身は入りません</small></span></div>`)}
 // 流れの図: データの決まり.md の「作業の流れ」から後ろを、そのまま読んで出す(図と表の元は、その資料の1か所)
-let FLOWMD=null;
+let FLOWMD=null,FLOW2='';
 const inl=x=>esc(x).replace(/&lt;br&gt;/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
 function md(text){const L=text.split('\n');let h='',i=0;
   while(i<L.length){const l=L[i];
@@ -208,11 +208,11 @@ function md(text){const L=text.split('\n');let h='',i=0;
   return h}
 async function drawFlow(){
   $('main').innerHTML='<div id="flow"><p class="info">読みこんでいます…</p></div>';
-  try{if(!FLOWMD){const r=await fetch('データの決まり.md',{cache:'no-store'});if(!r.ok)throw Error(r.status);FLOWMD=await r.text()}
+  try{if(!FLOWMD){const r=await fetch('データの決まり.md',{cache:'no-store'});if(!r.ok)throw Error(r.status);FLOWMD=await r.text();const r2=await fetch('流れの図.md',{cache:'no-store'});if(!r2.ok)throw Error(r2.status);FLOW2=await r2.text()}
     const at=h=>FLOWMD.indexOf('\n## '+h),a=at('作業の流れと、流れごとに読むデータ'),b=at('流れの中のフェーズ'),c=at('流れの図');
     if(a<0||b<a||c<b)throw Error('見出しが見つかりません');
     if(S.tab!=='flow')return;
-    $('main').innerHTML=`<div id="flow"><p class="info">元は「データの決まり.md」です。ここでは直せません。図は、横に動かして見られます。</p>${md(FLOWMD.slice(c)+'\n'+FLOWMD.slice(a,c))}</div>`; // 図を先に、表をあとに
+    $('main').innerHTML=`<div id="flow"><p class="info">元は「データの決まり.md」です。ここでは直せません。図は、横に動かして見られます。</p>${md(FLOWMD.slice(c)+'\n'+FLOW2.slice(FLOW2.indexOf('\n## '))+'\n'+FLOWMD.slice(a,c))}</div>`; // 図を先に、表をあとに
     const m=(await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')).default;
     m.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict',flowchart:{useMaxWidth:false}});await m.run({querySelectorAll:undefined,nodes:document.querySelectorAll('#flow .mermaid')});
   }catch(e){if(!document.querySelector('#flow table'))$('main').innerHTML=`<p class="err">流れの図を読めませんでした(${esc(e.message)})</p>`}
