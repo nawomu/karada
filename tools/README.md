@@ -113,3 +113,15 @@ UPDATE_SCREENS=1 node tests/run.js && git diff tests/fixtures/screens.txt
 ```sh
 UPDATE_EXPORTS=1 node tests/run.js && git diff tests/fixtures/exports.txt
 ```
+
+## 点検(tests/)
+
+道具ではありませんが、ここからも引けるように書いておきます。中身と使い分けは [テストのやり方.md](../テストのやり方.md) です。
+
+```sh
+node tests/all.js                 # ブラウザを使わない点検を全部(all.js 2 で2回続けて)
+node tests/consistency.js --list  # データのつじつま
+node tests/hostile.js             # 意地悪な入力
+node tests/monkey.js --seed 7 --steps 690 --trace   # でたらめ操作(同じ種なら同じ操作)
+node tests/monkey.js --seeds 20 --steps 1 --sync --rounds 150   # 2台の同期
+```
