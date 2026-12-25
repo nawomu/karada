@@ -2536,6 +2536,11 @@ test('入力: 運動の時間は1日ぶんまで。自分で打った運動の�
   a.run('editEx(getDay(TODAY()).ex[0].id)'); a.$('#em').value = '2000'; a.$('#ek').value = '50'; a.click('upex');
   assert.strictEqual(a.run('getDay(TODAY()).ex[0].min'), 1440);
 });
+test('読み込み: 欄の幅の外の設定は入れない(とても大きい span で画面が固まらない)', () => {
+  const a = load({ guide: 1 });
+  assert.deepStrictEqual(a.json("(c=>[c.span,c.kcal,c.exGoal,c.weight])(cleanState({days:{},span:1e8,kcal:-5000,exGoal:-1,weight:-3}))"), [2, 2144, 300, 67]);
+  assert.deepStrictEqual(a.json("(c=>[c.span,c.kcal,c.exGoal,c.weight])(cleanState({days:{},span:7,kcal:800,exGoal:0,weight:300}))"), [7, 800, 0, 300]);
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

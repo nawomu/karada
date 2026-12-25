@@ -1588,6 +1588,8 @@ const LIMITS={
   gramsMax:5000,    // 1件の量g。受け口と同じ
   minutesMax:1440,  // 運動の時間(分)。1日ぶん
   kcalMax:10000,    // 1件のkcal。受け口と同じ
+  kcalGoal:[800,5000], // 目標カロリーの欄で受けつける幅
+  exGoalMax:5000,      // 運動の目安kcalの欄の上限
 };
 const okW=w=>w>=LIMITS.weight[0]&&w<=LIMITS.weight[1];
 /* 栄養素は「何番目か」でなく記号で指す(IX.kcal のように)。番号は N から作る。食品の行は [名前,分類,値…] なので、値は FV ぶん後ろにある */
@@ -2644,13 +2646,16 @@ const cleanNote=e=>({text:cut(e.text,TEXTMAX),...noteX(e)});
    added あとから足した項目:前に合わせた控えに無ければ、初期値だったとみなす / skipAbsent サーバーの設定に無ければ合わせない(知らない版が送った)
    keep  読み込むファイルに無ければ、いまの値を残す */
 const cleanNum=v=>v===undefined?undefined:numOrNull(v)??undefined;
+/* 欄で受けつける幅の外の数は、読み込みと同期でも入れない(初期値のまま) */
+const cleanIn=ok=>v=>{const n=numOrNull(v);return n!=null&&ok(n)?n:undefined};
+const okKcal=k=>k>=LIMITS.kcalGoal[0]&&k<=LIMITS.kcalGoal[1];
 const cleanSets=(v,item)=>(Array.isArray(v)?v:[]).slice(0,SETLOAD).filter(st=>st&&Array.isArray(st.items)).map(st=>({n:cut(st.n,SETNAMEMAX),items:st.items.slice(0,SETITEMS).map(item)}));
 const SETTINGS={
   course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
-  kcal:{on:'sync',init:()=>2144,clean:v=>cleanNum(v)},
-  exGoal:{on:'sync',init:()=>300,clean:v=>cleanNum(v)},
+  kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
+  exGoal:{on:'sync',init:()=>300,clean:cleanIn(n=>n>=0&&n<=LIMITS.exGoalMax)},
   exRate:{on:'sync',added:true,init:()=>100,clean:v=>EXRATES.includes(numOrNull(v))?numOrNull(v):undefined},
-  weight:{on:'sync',init:()=>67,clean:v=>cleanNum(v)},
+  weight:{on:'sync',init:()=>67,clean:cleanIn(n=>okW(n))},
   goalW:{on:'sync',init:()=>null,out:v=>v??null,clean:v=>{const w=numOrNull(v);return okW(w)?w:undefined}}, // 目標体重。空なら null
   custom:{on:'old',init:()=>null,clean:v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?[numOrNull(r[0]),numOrNull(r[1])]:[null,null]):undefined},
   my:{on:'sync',byKey:true,init:()=>({}),clean:v=>{const my={};if(isObj(v))Object.keys(v).forEach(i=>{const r=v[i];if(N[i]&&Array.isArray(r))my[i]=[numOrNull(r[0]),numOrNull(r[1])]});return my}},
@@ -2663,7 +2668,7 @@ const SETTINGS={
   sets:{on:'sync',byName:st=>st.n,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,LIMITS.nameMax),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e),...fidProp(e&&e.fid)}))},
   exSets:{on:'sync',byName:st=>st.n,skipAbsent:true,keep:true,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>{const m=numOrNull(e&&e.mets),min=numOrNull(e&&e.min),k=Math.round(numOrNull(e&&e.kcal)||0);
     return {n:cut(e&&e.n,LIMITS.nameMax),mets:m>0&&m<=30?m:null,min:min>0&&min<=LIMITS.minutesMax?min:null,kcal:k>0&&k<LIMITS.kcalMax?k:0}})},
-  span:{on:'sync',init:()=>2,clean:v=>cleanNum(v)},
+  span:{on:'sync',init:()=>2,clean:cleanIn(n=>SPANS.some(s=>s[0]===n))},
   pins:{on:'sync',added:true,init:()=>PINS.slice(),clean:v=>cleanPins(v)},
   aiSeen:{on:'device',init:()=>[],clean:v=>cleanSeen(v)},
   hideW:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 数字を隠す表示
@@ -4772,8 +4777,8 @@ document.addEventListener('input',ev=>{const el=ev.target;
 });
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
-  if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=5000){S.exGoal=g;save()}else el.value=S.exGoal;return}
-  if(el.id==='kc'){const k=Math.round(pf(el.value));if(k>=800&&k<=5000){S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else el.value=S.kcal;return}
+  if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else el.value=S.exGoal;return}
+  if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else el.value=S.kcal;return}
   if(el.id==='wt'||el.id==='gdw'){const w=pf(el.value),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();
     if(okW(w)){W[k]=w;if(last()===k)S.weight=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // いちばん新しい日の体重だけ、運動の計算に使う体重にする
     else if(el.id==='wt'&&!el.value.trim()&&W[k]!=null&&!S.hideW){delete W[k];const l=last();if(l)S.weight=W[l];save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // 空にすると、その日の体重を消す
