@@ -124,6 +124,8 @@ function CHECKS(){
   const lock=new Map(DATA.ids.rows.map(r=>[r['番号'],r['名前']])),inTable=new Set([...DATA['foods-jp'].rows,...DATA['foods-us'].rows].map(r=>r['番号']));
   return [
    ['食品',[...foodChecks('foods-jp','日本'),...foodChecks('foods-us','アメリカ'),
+     {t:'foods-jp',h:'日本:代表が決まっていないグループの食品',d:'仲間の言葉(丼・スープなど)だけを言われたとき、どれを出すかが表に書いてありません。わざと決めていない物もあります(毎回、確かめてもらう)',rows:(()=>{const L=live('foods-jp'),sp=v=>String(v||'').split('|').filter(Boolean),rep=new Set(L.flatMap(x=>sp(x[0]['代表'])));return L.filter(x=>sp(x[0]['グループ']).some(g=>!rep.has(g))).map(x=>x[1])})()},
+     {t:'foods-jp',h:'日本:グループに入っていない料理',d:'仲間の言葉でまとめられていない料理です(1品だけの料理は、入れなくてかまいません)',rows:live('foods-jp').filter(x=>x[0]['分類']==='料理'&&!x[0]['グループ']).map(x=>x[1])},
      {t:'foods-jp',h:'日本:読み(ひらがな)が無い',d:'ひらがなで探せません',rows:live('foods-jp').filter(x=>!x[0]['読み']).map(x=>x[1])},
      {t:'ids',h:'番号の控えにあるのに、表に無い番号',d:'前に使った番号の食品が、表から消えています',rows:DATA.ids.rows.map((r,i)=>[r,i]).filter(x=>!inTable.has(x[0]['番号'])).map(x=>x[1])},
      {t:'foods-jp',h:'表にあるのに、番号の控えに無い',d:'',rows:DATA['foods-jp'].rows.map((r,i)=>[r,i]).filter(x=>!lock.has(x[0]['番号'])).map(x=>x[1])}]],

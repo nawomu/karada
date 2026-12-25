@@ -219,7 +219,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [];
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map();
   let extraPortions = 0;
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -256,6 +256,13 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (ps.length) unit[name] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
     extraPortions += Math.max(0, ps.length - 1);
     for (const a of list(r['言いかえ'])) alias.push([a, name]);
+    // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品(グループごとに1品まで)
+    const gs = list(r['グループ']);
+    for (const g of list(r['代表'])) {
+      if (!gs.includes(g)) errors.push(`${at}: 代表「${g}」が、この行のグループにありません`);
+      else if (reps.has(g)) errors.push(`${at}: グループ「${g}」の代表が2つあります(もう1つは ${reps.get(g)})`);
+      else { reps.set(g, name); if (g !== name) alias.push([g, name]); }
+    }
   }
   for (const r of L.readTable(L.regionFiles(region).words).rows) {
     if (!r['打つ言葉'] || !r['言いかえ先']) errors.push(`${region}/words.csv ${r.line}行目: 空欄があります`);
