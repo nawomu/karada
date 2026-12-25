@@ -1062,3 +1062,7 @@ import.ai.far,今日から1週間以上はなれた日付です。日付が合�
 import.ai.note,AIの見積もりなので、数字は目安です。,"These are AI estimates, so treat numbers as a guide.",AIに渡す・取り込む窓。英語は未確認
 import.ai.short,長い名前は、{n}字までに短くしました。,Long names were shortened to {n} characters.,AIの返事を取り込む前の確認。英語は未確認
 import.ai.go,この内容で記録する,Record this,AIに渡す・取り込む窓。英語は未確認
+grp.energy,エネルギーと三大栄養素,Energy and macronutrients,栄養素の分類の見出し。記号は nutrients.csv の「分類」。英語は未確認
+grp.lipid,脂質の中身とお酒,Fats breakdown and alcohol,栄養素の分類の見出し。英語は未確認
+grp.vitamin,ビタミン,Vitamins,栄養素の分類の見出し。英語は未確認
+grp.mineral,ミネラル,Minerals,栄養素の分類の見出し。英語は未確認

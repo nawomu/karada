@@ -1497,6 +1497,10 @@ const WORDS={
 'import.ai.note':['AIの見積もりなので、数字は目安です。','These are AI estimates, so treat numbers as a guide.'],
 'import.ai.short':['長い名前は、{n}字までに短くしました。','Long names were shortened to {n} characters.'],
 'import.ai.go':['この内容で記録する','Record this'],
+'grp.energy':['エネルギーと三大栄養素','Energy and macronutrients'],
+'grp.lipid':['脂質の中身とお酒','Fats breakdown and alcohol'],
+'grp.vitamin':['ビタミン','Vitamins'],
+'grp.mineral':['ミネラル','Minerals'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1587,7 +1591,7 @@ const N=[['kcal','カロリー','kcal'],
   ['n3','n-3系脂肪酸','g'],
   ['n6','n-6系脂肪酸','g']];
 /* 画面に出す順(配列の並びは変えない。記録やAIの受け口が位置で値を持つため、増やすときは末尾に足す) */
-const GROUPS=[['エネルギーと三大栄養素',[0,1,2,3,32,14,16]],['脂質の中身とお酒',[15,35,36,33,34]],['ビタミン',[8,9,22,23,10,11,12,17,18,19,20,21,13]],['ミネラル',[4,5,6,7,24,25,26,27,28,29,30,31]]];
+const GROUPS=[['energy',[0,1,2,3,32,14,16]],['lipid',[15,35,36,33,34]],['vitamin',[8,9,22,23,10,11,12,17,18,19,20,21,13]],['mineral',[4,5,6,7,24,25,26,27,28,29,30,31]]];
 const KEYN=[1]; // 重点
 /* いつも見る項目(今日の画面の上に出す栄養素の番号)のはじめの選び方 */
 const PINS=[0,1,2,32,14,16,35,15];
@@ -3283,7 +3287,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=`<h3 class="grp g0">${t('common.pinned')}</h3>`+(S.pins.map(i=>row(i).h).join('')||`<div class="empty">${t('today.nut.pinHint',{settings:t('common.settings')})}</div>`);
   GROUPS.forEach(([gn,ids],gi)=>{const R=ids.filter(i=>!S.pins.includes(i)).map(row);if(!R.length)return;
     const ns=has?R.filter(r=>r.short).length:0,no=R.filter(r=>r.st==='over').length,key='nut'+gi;
-    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${gn}(${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
+    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${t('grp.'+gn)}(${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
   h+=(anyMiss?`<p class="note">${t('today.nut.missing')}</p>`:'')+
     `<p class="note">${t('today.nut.note',{settings:t('common.settings')})}</p></div>`;
   return h;
@@ -3677,7 +3681,7 @@ function narashiCard(){
   return `<details class="card nrm" data-og="nrm"${openG.has('nrm')?' open':''}><summary>${t('hist.narashi.title')}</summary>
     <p class="note" style="margin:4px 0 8px">${t('hist.narashi.note')}</p>
     <div class="nrow th"><span>${t('hist.narashi.head')}</span>${SPANN.map(n=>`<span>${t('common.days',{n,count:n})}</span>`).join('')}</div>`+
-    sec(t('common.pinned'),S.pins)+GROUPS.map(([name,ids])=>sec(name,ids.filter(i=>!S.pins.includes(i)))).join('')+
+    sec(t('common.pinned'),S.pins)+GROUPS.map(([g,ids])=>sec(t('grp.'+g),ids.filter(i=>!S.pins.includes(i)))).join('')+
     `<p class="note">${t('hist.narashi.days',{list:SPANN.map((n,j)=>`<span style="white-space:nowrap">${t('hist.narashi.daysItem',{days:n,n:`<b class="num">${W[j].ks.length}</b>`})}</span>`).join(' / ')})}</p>
     <p class="note">${t('hist.narashi.foot')}</p></details>`;
 }
@@ -3996,7 +4000,7 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
     <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand')}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
     <p class="note" style="margin:0 0 6px">${t('settings.ranges',{n:`<b class="num" id="pinn">${S.pins.length}</b>`,max:PINMAX})}</p>`+
-    GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${gn}</h3><div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
+    GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${t('grp.'+gn)}</h3><div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
       ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${t('settings.pinAria',{name:n[1]})}">${on?'★':'☆'}</button><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">${t('settings.initial',{range:rng(B[i])})}</small>`:''}</span>
       <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${t('settings.lowerAria',{name:n[1]})}">
       <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>`}).join('')+'</div>').join('')+

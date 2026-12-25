@@ -1,38 +1,38 @@
 ﻿記号,名前,単位,順番,分類,表示順,目標の下限,目標の上限,いつも見る順,重点,名前(英語),英語の確認
-kcal,カロリー,kcal,1,エネルギーと三大栄養素,1,1944,2344,1,,Calories,未確認
-p,たんぱく質,g,2,エネルギーと三大栄養素,2,80.4,160.8,2,○,Protein,未確認
-f,脂質,g,3,エネルギーと三大栄養素,3,47.6,83.4,3,,Fat,未確認
-c,炭水化物,g,4,エネルギーと三大栄養素,4,214.4,268,,,Carbs,未確認
-ca,カルシウム,mg,5,ミネラル,26,750,2500,,,Calcium,未確認
-mg,マグネシウム,mg,6,ミネラル,27,380,,,,Magnesium,未確認
-fe,鉄,mg,7,ミネラル,28,7.5,,,,Iron,未確認
-zn,亜鉛,mg,8,ミネラル,29,9.5,45,,,Zinc,未確認
-a,ビタミンA,µg,9,ビタミン,13,900,2700,,,Vitamin A,未確認
-d,ビタミンD,µg,10,ビタミン,14,9,100,,,Vitamin D,未確認
-b1,ビタミンB1,mg,11,ビタミン,17,1.2,,,,Vitamin B1,未確認
-b2,ビタミンB2,mg,12,ビタミン,18,1.7,,,,Vitamin B2,未確認
-b6,ビタミンB6,mg,13,ビタミン,19,1.5,60,,,Vitamin B6,未確認
-vc,ビタミンC,mg,14,ビタミン,25,100,,,,Vitamin C,未確認
-fib,食物繊維,g,15,エネルギーと三大栄養素,6,22,,5,,Fiber,未確認
-sat,飽和脂肪酸,g,16,脂質の中身とお酒,8,,16.68,8,,Saturated fat,未確認
-salt,塩分,g,17,エネルギーと三大栄養素,7,,7.5,6,,Salt,未確認
-nia,ナイアシン,mg,18,ビタミン,20,16,,,,Niacin,未確認
-pa,パントテン酸,mg,19,ビタミン,21,6,,,,Pantothenic acid,未確認
-bio,ビオチン,µg,20,ビタミン,22,50,,,,Biotin,未確認
-fol,葉酸,µg,21,ビタミン,23,240,,,,Folate,未確認
-b12,ビタミンB12,µg,22,ビタミン,24,4,,,,Vitamin B12,未確認
-ve,ビタミンE,mg,23,ビタミン,15,6.5,800,,,Vitamin E,未確認
-vk,ビタミンK,µg,24,ビタミン,16,150,,,,Vitamin K,未確認
-pot,カリウム,mg,25,ミネラル,30,2500,,,,Potassium,未確認
-phos,リン,mg,26,ミネラル,31,1000,3000,,,Phosphorus,未確認
-iod,ヨウ素,µg,27,ミネラル,32,140,3000,,,Iodine,未確認
-se,セレン,µg,28,ミネラル,33,35,450,,,Selenium,未確認
-cu,銅,mg,29,ミネラル,34,0.9,7,,,Copper,未確認
-mn,マンガン,mg,30,ミネラル,35,3.5,11,,,Manganese,未確認
-cr,クロム,µg,31,ミネラル,36,10,500,,,Chromium,未確認
-mo,モリブデン,µg,32,ミネラル,37,30,600,,,Molybdenum,未確認
-sug,糖質,g,33,エネルギーと三大栄養素,5,,,4,,Net carbs,未確認
-chol,コレステロール,mg,34,脂質の中身とお酒,11,,,,,Cholesterol,未確認
-alc,アルコール,g,35,脂質の中身とお酒,12,,,,,Alcohol,未確認
-n3,n-3系脂肪酸,g,36,脂質の中身とお酒,9,2.2,,7,,Omega-3,未確認
-n6,n-6系脂肪酸,g,37,脂質の中身とお酒,10,11,,,,Omega-6,未確認
+kcal,カロリー,kcal,1,energy,1,1944,2344,1,,Calories,未確認
+p,たんぱく質,g,2,energy,2,80.4,160.8,2,○,Protein,未確認
+f,脂質,g,3,energy,3,47.6,83.4,3,,Fat,未確認
+c,炭水化物,g,4,energy,4,214.4,268,,,Carbs,未確認
+ca,カルシウム,mg,5,mineral,26,750,2500,,,Calcium,未確認
+mg,マグネシウム,mg,6,mineral,27,380,,,,Magnesium,未確認
+fe,鉄,mg,7,mineral,28,7.5,,,,Iron,未確認
+zn,亜鉛,mg,8,mineral,29,9.5,45,,,Zinc,未確認
+a,ビタミンA,µg,9,vitamin,13,900,2700,,,Vitamin A,未確認
+d,ビタミンD,µg,10,vitamin,14,9,100,,,Vitamin D,未確認
+b1,ビタミンB1,mg,11,vitamin,17,1.2,,,,Vitamin B1,未確認
+b2,ビタミンB2,mg,12,vitamin,18,1.7,,,,Vitamin B2,未確認
+b6,ビタミンB6,mg,13,vitamin,19,1.5,60,,,Vitamin B6,未確認
+vc,ビタミンC,mg,14,vitamin,25,100,,,,Vitamin C,未確認
+fib,食物繊維,g,15,energy,6,22,,5,,Fiber,未確認
+sat,飽和脂肪酸,g,16,lipid,8,,16.68,8,,Saturated fat,未確認
+salt,塩分,g,17,energy,7,,7.5,6,,Salt,未確認
+nia,ナイアシン,mg,18,vitamin,20,16,,,,Niacin,未確認
+pa,パントテン酸,mg,19,vitamin,21,6,,,,Pantothenic acid,未確認
+bio,ビオチン,µg,20,vitamin,22,50,,,,Biotin,未確認
+fol,葉酸,µg,21,vitamin,23,240,,,,Folate,未確認
+b12,ビタミンB12,µg,22,vitamin,24,4,,,,Vitamin B12,未確認
+ve,ビタミンE,mg,23,vitamin,15,6.5,800,,,Vitamin E,未確認
+vk,ビタミンK,µg,24,vitamin,16,150,,,,Vitamin K,未確認
+pot,カリウム,mg,25,mineral,30,2500,,,,Potassium,未確認
+phos,リン,mg,26,mineral,31,1000,3000,,,Phosphorus,未確認
+iod,ヨウ素,µg,27,mineral,32,140,3000,,,Iodine,未確認
+se,セレン,µg,28,mineral,33,35,450,,,Selenium,未確認
+cu,銅,mg,29,mineral,34,0.9,7,,,Copper,未確認
+mn,マンガン,mg,30,mineral,35,3.5,11,,,Manganese,未確認
+cr,クロム,µg,31,mineral,36,10,500,,,Chromium,未確認
+mo,モリブデン,µg,32,mineral,37,30,600,,,Molybdenum,未確認
+sug,糖質,g,33,energy,5,,,4,,Net carbs,未確認
+chol,コレステロール,mg,34,lipid,11,,,,,Cholesterol,未確認
+alc,アルコール,g,35,lipid,12,,,,,Alcohol,未確認
+n3,n-3系脂肪酸,g,36,lipid,9,2.2,,7,,Omega-3,未確認
+n6,n-6系脂肪酸,g,37,lipid,10,11,,,,Omega-6,未確認

@@ -2434,7 +2434,7 @@ test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () 
 /* ===== 画面の言葉の辞書(データ/元/ui.csv → WORDS。呼ぶのは t(鍵)) ===== */
 /* 鍵を組み立てて呼ぶ所は、ここに「前の部分」と「後ろに来るもの」を書く。書いていない組み立ては、テストが落ちる */
 const KEYFAMILIES = {
-  'term.meal.': '[0,1,2,3]', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
+  'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
 };
