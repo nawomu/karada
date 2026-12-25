@@ -498,6 +498,11 @@ const LIMITS={
   pollMs:20000,     // 開いている間にクラウドを確かめる間隔。理由の記録なし(AIのコメントを待たせないためと推測)
   photoFull:960,    // 写真の長辺。端末の容量のため(経緯の追記「写真の大きさ」)
   photoThumb:320,   // 一覧の写真の大きさ。理由の記録なし(375pxの画面で足りる大きさと推測)
+  // まとめて入れる
+  bulkLines:30,     // 一度に読み取る品の数。理由の記録なし(長い貼り付けで画面が固まらないためと推測)
+  bulkText:600,     // 打ち込む欄の字数。理由の記録なし(1日ぶんの食事が入る長さと推測)
+  bulkCands:6,      // 「ちがうとき」に出す候補の数。理由の記録なし(375pxで2〜3行に収めるためと推測)
+  bigServing:1.5,   // 「大盛り」は1食の何倍か。ボタンと、話した言葉の読み取りで同じ。理由の記録なし(外食の大盛りの目安と推測)
   // 傾向の見せ方
   trendDays:28,     // 運動の矢印で「ふだん」にする日数(確認事項「運動の見せ方」)。28の理由の記録なし(4週間で曜日のかたよりを消すためと推測)
   trendMin:14,      // 「ふだん」が出るまでに要る日数(確認事項「運動の見せ方」)。理由の記録なし
@@ -2933,8 +2938,8 @@ function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; 
   if(health)L.push('(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「運動」には、そこに書いてある分だけを数えています)');
   L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
     'また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。',
-    '{"date":"'+TODAY()+'","foods":[{"meal":"昼食","name":"牛丼 並盛","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
-    '・meal は 朝食/昼食/夕食/間食 のどれか。数値は食べた量全体の値(100gあたりではない)。',
+    '{"date":"'+TODAY()+'","foods":[{"meal":"'+MEALS[1]+'","name":"牛丼 並盛","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
+    '・meal は '+MEALS.join('/')+' のどれか。数値は食べた量全体の値(100gあたりではない)。',
     '・使える項目: '+N.map(n=>`${n[0]}(${n[1]} ${n[2]})`).join(', ')+'。分からない項目は省いてください。');
   const three=sum3();if(three.length)L.push('','【この7日間のまとめ(アプリの計算)】',...three.map(([h,t])=>`${h}: ${t}`));
   return L.join('\n')}
@@ -3201,7 +3206,7 @@ function amountOf(m){const num=x=>x==null?null:x==='半'?0.5:KNUM[x]||(x.include
   if(m[7])return m[7]==='分'?{n:0.5,u:'半分',mul:1}:{n:0.5,u:UNITSAME[m[7]]||m[7],mul:1};
   if(m[8])return {n:0.5,u:'半分',mul:1};
   if(m[10])return {n:1,u:'',mul:1,less:true};
-  return {n:1,u:'',mul:1.5}}
+  return {n:1,u:'',mul:LIMITS.bigServing}}
 /* 言葉の前後の、食品名でない言い回しを落とす */
 function trimWords(t){let x=String(t).replace(/[\s\u3000]+/g,' ').trim(),was;
   do{was=x;x=x.replace(/^(?:(?:今日|今朝|けさ|きょう)(?:の|は|も)? ?)?(?:お?(?:朝|昼|夜|晩)(?:ご飯|ごはん|御飯|食)?(?:は|に|も)(?!ん)|(?:今日|今朝|けさ|きょう)(?:は|も))/,'')
@@ -3304,13 +3309,13 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
       if(!h){lines.push({raw:x.t,a,f:null,cands:[],g:'',why:''});return}
       const got=gramsFor(a,h.f,lastGrams(h.f[0],m));
       const sure=h.tier===0||h.hab!=null&&h.hab<1000||x.hits.length===1;
-      lines.push({raw:x.t,a,f:h.f,cands:x.hits.slice(0,6).map(c=>c.f),g:got.g,why:got.why||(sure?'':'ちがう食品かもしれません')})})});
-  return lines.slice(0,30)}
+      lines.push({raw:x.t,a,f:h.f,cands:x.hits.slice(0,LIMITS.bulkCands).map(c=>c.f),g:got.g,why:got.why||(sure?'':'ちがう食品かもしれません')})})});
+  return lines.slice(0,LIMITS.bulkLines)}
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
 function bulkDraw(){fs.nf=null;const b=fs.bulk;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
     <div class="bulk"><h3 style="margin:14px 0 6px">まとめて入れる</h3>
-    <textarea id="bulk" rows="3" maxlength="600" placeholder="例:ごはん150グラム、納豆1パック、コーヒー" aria-label="食べたものをまとめて書く">${esc(b.text)}</textarea>
+    <textarea id="bulk" rows="3" maxlength="${LIMITS.bulkText}" placeholder="例:ごはん150グラム、納豆1パック、コーヒー" aria-label="食べたものをまとめて書く">${esc(b.text)}</textarea>
     <p class="note">iPhone のキーボードのマイクで、話して入れることもできます。貼り付けもできます。読み取りは、この端末の中だけで行います。</p>
     <button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">読み取る</button><div id="blist"></div></div>`;
   bulkList()}
@@ -3347,7 +3352,7 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim())&&!confirm('まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?'))return;closeSheet()}
 function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="量(グラム)"><span>g</span></div>
-    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">半分</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*1.5)}">大盛り(1.5倍)</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">2倍</button>`:''}
+    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">半分</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">大盛り(${LIMITS.bigServing}倍)</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">2倍</button>`:''}
       ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
     <div class="prev" id="prev"></div>`}
 function foodDetail(i){
