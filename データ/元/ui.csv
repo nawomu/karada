@@ -258,7 +258,7 @@ why.from.downPlan,もとの目安 {base} から {n}kcal 下げて、予定の {p
 why.from.upPlan,もとの目安 {base} から {n}kcal 上げて、予定の {plan}kcal を足して、{now} です。,"Base {base}, raised {n}kcal, plus {plan}kcal planned: {now}.",目安の計算の窓。英語は未確認
 why.fromSame,もとの目安 {base} のままです。,Same as the base {base}.,目安の計算の窓。英語は未確認
 why.spreadN,残りの {n}kcal は、このあとの日でならします。, The remaining {n}kcal is evened out over the coming days.,目安の計算の窓。英語は未確認
-why.rule,目安を動かすのは、1日に{pct}%までです。たまるのは{days}日ぶんまでで、{gap}日あくと0に戻ります。下限の半分に届かない日と「{rest}」の日は数えません。,"The target moves by up to {pct}% a day. The balance holds up to {days} days and resets after a {gap}-day gap. Days under half the minimum, and days marked “{rest}”, are not counted.",目安の計算の窓。英語は未確認
+why.rule,目安を動かすのは、1日に{pct}%までです。たまるのは{days}日ぶんまでで、{gap}日あくと0に戻ります。下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)と「{rest}」の日は数えません。,"The target moves by up to {pct}% a day. The balance holds up to {days} days and resets after a {gap}-day gap. Days under half the minimum (unless breakfast, lunch and dinner are all logged or marked as skipped), and days marked “{rest}”, are not counted.",目安の計算の窓。英語は未確認
 today.trend.more,ふだんより多い ↑,More than usual ↑,目安の計算の窓。英語は未確認
 today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計算の窓。英語は未確認
 today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
@@ -462,6 +462,7 @@ food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meal
 food.freq,よく食べるもの(押すと同じ量),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
 food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を足す画面。英語は未確認
+food.bulk.raw,「{t}」,“{t}”,読み取った元の言葉。英語は未確認
 food.bulk.title,まとめて入れる,Add several at once,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
@@ -700,7 +701,7 @@ hist.week.perDay,1日あたりの差し引き,Net per day,履歴の画面。英�
 hist.week.prev,その前の7日間,The 7 days before,履歴の画面。英語は未確認
 hist.week.meals,食事の記録 {n}日,Meals on {n} days,履歴の画面。英語は未確認
 hist.week.ex,運動 {n} kcal,Exercise {n} kcal,履歴の画面。英語は未確認
-hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
+hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
 hist.week.target,目標は {lo}〜{hi} kcal。,Target: {lo}–{hi} kcal. ,履歴の画面。英語は未確認
 hist.rightNet,　右の数字は差し引きkcal,  Numbers on the right are net kcal,履歴の画面。英語は未確認
 diary.flow.empty,今日の画面で、食事や運動のカメラのボタンから写真やひとことを残すと、ここに新しい順で並びます。,"Add photos or notes with the camera buttons on the Today screen and they line up here, newest first.",日記の流れ。英語は未確認
@@ -1102,7 +1103,7 @@ welcome.why.weight,運動の計算と、体重の変化を見るのに使いま�
 welcome.why.course,三大栄養素の割合を決めるのに使います。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
-pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1kg of body weight as about 7,200kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
+pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1 lb of body weight as about 3,300kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
 pace.none,決めない,Not set,減らすペースの欄。英語は未確認
 pace.chip,週に約{kg}{wu}(1日 約{n}kcal 少なめ),About {kg}{wu} a week ({n}kcal less a day),減らすペースの欄。英語は未確認
 pace.chipKg,週に約{kg}{wu},About {kg}{wu} a week,減らすペースの欄。英語は未確認

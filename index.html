@@ -755,7 +755,7 @@ const WORDS={
 'why.from.upPlan':['もとの目安 {base} から {n}kcal 上げて、予定の {plan}kcal を足して、{now} です。','Base {base}, raised {n}kcal, plus {plan}kcal planned: {now}.'],
 'why.fromSame':['もとの目安 {base} のままです。','Same as the base {base}.'],
 'why.spreadN':['残りの {n}kcal は、このあとの日でならします。',' The remaining {n}kcal is evened out over the coming days.'],
-'why.rule':['目安を動かすのは、1日に{pct}%までです。たまるのは{days}日ぶんまでで、{gap}日あくと0に戻ります。下限の半分に届かない日と「{rest}」の日は数えません。','The target moves by up to {pct}% a day. The balance holds up to {days} days and resets after a {gap}-day gap. Days under half the minimum, and days marked “{rest}”, are not counted.'],
+'why.rule':['目安を動かすのは、1日に{pct}%までです。たまるのは{days}日ぶんまでで、{gap}日あくと0に戻ります。下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)と「{rest}」の日は数えません。','The target moves by up to {pct}% a day. The balance holds up to {days} days and resets after a {gap}-day gap. Days under half the minimum (unless breakfast, lunch and dinner are all logged or marked as skipped), and days marked “{rest}”, are not counted.'],
 'today.trend.more':['ふだんより多い ↑','More than usual ↑'],
 'today.trend.less':['ふだんより少ない ↓','Less than usual ↓'],
 'today.trend.same':['いつも通り →','About usual →'],
@@ -959,6 +959,7 @@ const WORDS={
 'food.freq':['よく食べるもの(押すと同じ量)','Often eaten (tap to add the same amount)'],
 'food.search':['食品名でさがす','Search foods by name'],
 'food.search.ph':['さがす(例:鮭、たまご)','Search foods (e.g. egg)'],
+'food.bulk.raw':['「{t}」','“{t}”'],
 'food.bulk.title':['まとめて入れる','Add several at once'],
 'food.bulk.fromSearch':['まとめて入れる(打った言葉を持っていきます)','Add them all at once (keeps what you typed)'],
 'food.rough.title':['カロリーだけで入れる','Enter calories only'],
@@ -1197,7 +1198,7 @@ const WORDS={
 'hist.week.prev':['その前の7日間','The 7 days before'],
 'hist.week.meals':['食事の記録 {n}日','Meals on {n} days'],
 'hist.week.ex':['運動 {n} kcal','Exercise {n} kcal'],
-'hist.week.note':['曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。','Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.'],
+'hist.week.note':['曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。','Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.'],
 'hist.week.target':['目標は {lo}〜{hi} kcal。','Target: {lo}–{hi} kcal. '],
 'hist.rightNet':['　右の数字は差し引きkcal','  Numbers on the right are net kcal'],
 'diary.flow.empty':['今日の画面で、食事や運動のカメラのボタンから写真やひとことを残すと、ここに新しい順で並びます。','Add photos or notes with the camera buttons on the Today screen and they line up here, newest first.'],
@@ -1599,7 +1600,7 @@ const WORDS={
 'welcome.why.course':['三大栄養素の割合を決めるのに使います。','This sets the balance of protein, fat and carbs.'],
 'welcome.first':['まずは1品、記録してみましょう','Try logging your first food'],
 'pace.title':['減らすペース','Pace of weight loss'],
-'pace.note':['体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。','Your daily target is lowered, counting 1kg of body weight as about 7,200kcal. Actual change varies from person to person.'],
+'pace.note':['体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。','Your daily target is lowered, counting 1 lb of body weight as about 3,300kcal. Actual change varies from person to person.'],
 'pace.none':['決めない','Not set'],
 'pace.chip':['週に約{kg}{wu}(1日 約{n}kcal 少なめ)','About {kg}{wu} a week ({n}kcal less a day)'],
 'pace.chipKg':['週に約{kg}{wu}','About {kg}{wu} a week'],
@@ -3163,7 +3164,8 @@ const forgot=(k,eaten,lo)=>!skipDone(k)&&partial(eaten,lo);
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
    記録のない日を「何も食べなかった日」として扱わないため。 */
 const SPANS=[[1,t('today.span.1')],[2,t('today.span.2')],[3,t('today.span.3')],[7,t('today.span.7')]];
-function win(){const n=S.span||1,ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(logged(k)&&!isRest(k)&&!forgot(k,totals(d).t[IX.kcal],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
+const shownSpan=()=>recDays()<2?1:S.span||1; // 記録が2日分になるまでは、今日だけを見せる
+function win(){const n=shownSpan(),ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(logged(k)&&!isRest(k)&&!forgot(k,totals(d).t[IX.kcal],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
 const needOf=(i,T,sum,k,st)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*LIMITS.needMax-st[i],u==null?Infinity:u-st[i]))};
 /* 栄養素 i を補える食品(3つまで) */
@@ -3518,7 +3520,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="${rest}">${rest?t('today.rest.off'):t('today.rest.on')}</button>${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:cur>=TODAY()&&!rest?`<button class="chip" data-act="plan">${t('plan.title')}</button>`:''}</div>`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
-  const nd=S.span||1,G=S.exGoal||0,dl=[];let exSum=0;
+  const nd=shownSpan(),G=S.exGoal||0,dl=[];let exSum=0;
   for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[IX.kcal]),x.ex,+logged(dk),dd.ex.length,isRest(dk),planUp(dk)])}
   // 運動
   const dayMin=exMin([cur]),spanMin=exMin(dl.map(r=>r[0])),tr=rest||cur>TODAY()?null:exTrend(cur);
@@ -3546,11 +3548,11 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=diaryCard(cur); // 日記は食事の欄のすぐ下
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r[2],r[3],(hi0+r[7]+exCut(r[3]))*1.1)));
     h2+=`<div class="card"><div class="sec-h"><h2>${t('today.lastDays',{n:nd,count:nd})}</h2><span class="sum">${hk?t('today.legend.2'):t('today.legend.3')}</span></div>`+
-    dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
+    dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),pt=fc&&!r&&dk!==TODAY()&&forgot(dk,e,lo0),word=w=>pt?L7.part:w,c=!fc||r||pt?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${dk}"><span>${i===0?(cur===TODAY()?t('common.today'):t('common.thisDay')):i===1&&cur===TODAY()?t('common.yesterday'):fmtDate(dk,'slash')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo0+p+exCut(x))/mxd*100}%;width:${(hi0-lo0)/mxd*100}%"></span><i style="background:var(--food);width:${e/mxd*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mxd*100}%"></i></span></span>
-      <span style="text-align:right">${fc&&!r?(hk?`<b style="font-size:12px;color:${c}">${kword(n,lo0+p,hi0+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${c}"><span class="sr">${t('common.net')}</span>${kword(n,lo0+p,hi0+p)}</small>`):''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):fc?'':t('common.noFood')}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${fc?`${t('common.eaten')} ${e}`:t('common.noFood')}${exRate()<100?'<br>'+t('common.move')+' ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
+      <span style="text-align:right">${fc&&!r?(hk?`<b style="font-size:12px;color:${c}">${word(kword(n,lo0+p,hi0+p))}</b>`:`<small style="font-size:10px;margin-right:4px;color:${c}"><span class="sr">${t('common.net')}</span>${word(kword(n,lo0+p,hi0+p))}</small>`):''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):fc?'':t('common.noFood')}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${fc?`${t('common.eaten')} ${e}`:t('common.noFood')}${exRate()<100?'<br>'+t('common.move')+' ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
   // おすすめ
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss,tot):null;
   const unk=N.some((_n,i)=>!NOSUG.includes(i)&&i<FINE&&T[i][0]!=null&&unknownNut(i,miss,ks));
@@ -4145,7 +4147,7 @@ function dayStrip(here){
   return `<div class="last7 strip"><div class="sq">${h}</div></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
 let calM=null;
-const calMax=()=>[TODAY(),Object.keys(S.days).filter(k=>planOf(k)).sort().pop()||''].sort()[1].slice(0,7); // 先の月は、予定がある月まで
+const calMax=()=>[TODAY(),Object.keys(S.days).filter(k=>planOf(k)||isRest(k)).sort().pop()||''].sort()[1].slice(0,7); // 先の月は、予定かおやすみがある月まで
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v===TODAY().slice(0,7)||v>calMax()?null:v};
 function calCard(){
   const today2=TODAY(),ym=calM||today2.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[IX.kcal];
@@ -4153,7 +4155,7 @@ function calCard(){
   let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
   for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
     const pm=planOf(k)?'<s></s>':'';
-    if(k>today2){cells+=pm?`<button class="d num" data-act="goto" data-k="${k}" aria-label="${label(k)} ${t('common.plan')}">${i}<i></i>${pm}</button>`:`<button class="d num" disabled aria-label="${label(k)}">${i}<i></i></button>`;continue}
+    if(k>today2){const rs=isRest(k);cells+=pm||rs?`<button class="d num${rs?' rest':''}" data-act="goto" data-k="${k}" aria-label="${label(k)}${pm?' '+t('common.plan'):''}${rs?' '+t('common.rest'):''}">${i}<i></i>${pm}</button>`:`<button class="d num" disabled aria-label="${label(k)}">${i}<i></i></button>`;continue}
     const d=getDay(k),x=totals(d),net=netOf(x);let st='';
     // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
     if(logged(k))fd++;
@@ -4221,11 +4223,11 @@ function vHistory(){
   ${weightCard()}
   ${burnCard()}`+(!any&&!nw.size&&!rows.some(r=>hkBrief(r[0])||hasPost(r[0]))?'':`
   <div class="card" style="padding-top:6px">`+
-    rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),col=!c||r?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
+    rows.map(([k,e,x,c,xc,r,p])=>{const net=e-exCut(x),pt=c&&!r&&k!==TODAY()&&forgot(k,e,lo),word=w=>pt?L7.part:w,col=!c||r||pt?'var(--sub)':net>hi+p?'var(--over)':net>=lo+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${fmtDate(k,'slashw')}${nw.has(k)?`<span class="ndot" data-d="${k}"><span class="sr">${t('common.aiNewComments')}</span></span>`:''}${hasPost(k)?`<small class="dmark">${t('common.diary')}</small>`:''}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
-      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):c?'':xc?t('common.noFood'):t('common.noEntry')}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${exRate()<100?(c?`${t('common.eaten')} ${e}<br>${t('common.move')} ${x}`:xc?`${t('common.noFood')}<br>${t('common.move')} ${x}`:t('common.noEntry')):c?`${t('common.eaten')} ${e} − ${x}`:xc?`${t('common.noFood')} − ${x}`:t('common.noEntry')}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
+      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${word(kword(net,lo+p,hi+p))}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${word(kword(net,lo+p,hi+p))}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):c?'':xc?t('common.noFood'):t('common.noEntry')}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${exRate()<100?(c?`${t('common.eaten')} ${e}<br>${t('common.move')} ${x}`:xc?`${t('common.noFood')}<br>${t('common.move')} ${x}`:t('common.noEntry')):c?`${t('common.eaten')} ${e} − ${x}`:xc?`${t('common.noFood')} − ${x}`:t('common.noEntry')}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>${t('common.eaten')}　<i class="dot" style="background:var(--move)"></i>${t('common.burned')}${S.hideK?'':t('hist.rightNet')}</p>`);
 }
 /* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
@@ -4552,6 +4554,7 @@ function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; 
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?t('export.ai.rough',{name:e.n,n:kcalOf([e])}):`${e.n} ${e.g}g`).join(t('common.listSep')));else if(skipped(k,mi))L.push(sk(mi))});
     if(d.ex.length)L.push(`  ${t('common.move')}: `+d.ex.map(e=>`${e.n}${e.min?' '+t('common.minutes',{n:e.min}):''} ${e.kcal}kcal`).join(t('common.listSep')));
     hk();dia()}
+  Object.keys(S.days).filter(k=>k>TODAY()&&planOf(k)).sort().forEach(k=>L.push(k+t('export.ai.planMark',{n:planOf(k)}))); // これからの予定
   if(health)L.push(t('export.ai.healthNote',{move:t('common.move')}));
   L.push('',t('export.ai.askHead'),t('export.ai.ask'),
     t('export.ai.json'),
@@ -4745,6 +4748,7 @@ const CATW=['魚','肉','きのこ','野菜','主食','果物'];
 // 空白で区切った言葉ごとに、言いかえの候補をならべる。すべての言葉が当たった食品を出す
 function qForms(q){return String(q).trim().split(/[\s\u3000]+/).filter(Boolean).map(w=>{w=kana(w);const out=[w],add=v=>{if(!out.includes(v))out.push(v)},meat=w.includes('肉');
   if(/^[a-z]{2,}[^s]s$/.test(w))add(w.slice(0,-1)); // eggs → egg
+  if(typeof LANG!=='undefined'&&LANG==='en'&&/^[a-z]{2,}[^aeiou]y$/.test(w))add(w.slice(0,-1)+'ies'); // strawberry → strawberries
   add(w.replace(/鳥/g,'鶏')); // 「鳥肉」「鳥むね」→「鶏」
   [...out].forEach(x=>
 add(x.replace(/胸/g,'むね').replace(/(むね|もも|ばら|ろーす|ささみ|ひれ)肉/g,'$1'))); // 「鶏むね肉」「鶏胸肉」→「鶏むね」
@@ -4757,7 +4761,7 @@ function findFoods(list,qs){if(!qs.length)return list;const cat=qs.length===1&&q
   for(const x of list){const [f,i]=x,n=kana(f[0]),name=al=>al.some(q=>qHit(n,q));
     if(qs.every(name)||(cat&&catName(f[1]).includes(cat)))byName.push(x);
     else{const y=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];if(y.length&&qs.every(al=>name(al)||y.some(r=>r.includes(al[0]))))byYomi.push(x)}}
-  if(LANG==='en'){const q=qs[0][0],at=x=>{const n=kana(x[0][0]),i=n.search(new RegExp('\\b'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));return i>=0?0:1};byName.sort((a,b)=>at(a)-at(b))} // 英語は、言葉の頭に当たるものを先に
+  if(LANG==='en'){const w=qs[0].filter(q=>q.length>=qs[0][0].length).map(q=>new RegExp('\\b'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))),at=x=>w.some(q=>q.test(kana(x[0][0])))?0:1;byName.sort((a,b)=>at(a)-at(b))} // 英語は、言葉の頭に当たるものを先に
   return byName.concat(byYomi)}
 // 一覧の数字は1食の量で見せる(100gあたりでは、食べる量のカロリーが分からないため)。料理のほかは、並べ替えたときだけ、くらべやすい100gあたりに戻す
 const listUnit=f=>f[1]===CAT.dish?UNIT[f[0]]||null:fs.sort===''?unitOf(f):null;
@@ -4993,13 +4997,23 @@ function gramsFor(a,f,last){const u=unitOf(f),serv=u?u[1]:null,base=last??serv??
   if(a.u===''&&a.mul!==1)return res((serv??base)*a.mul,noBase?none:''); // 大盛り
   if(a.u==='半分'){if(serv==null)return res(base*0.5,noBase?t('food.why.noAmount',{g:50}):'');
     return res(p&&p.n<=1&&'個本枚パック丁玉'.includes(p.u)?serv/p.n*0.5:serv*0.5)}
-  if(a.u===''){if(a.n>=20)return res(a.n,t('food.why.asGrams',{n:a.n}));return res((p?serv/p.n:serv??base)*a.n*a.mul,serv==null?t('food.why.noConvert'):'')}
+  if(a.u===''){if(a.n>=20)return res(a.n,t('food.why.asGrams',{n:a.n}));return res((p?serv/p.n:serv??base)*a.n*a.mul,serv==null||(a.n>=2&&u&&/^[\d./ ]*oz\b/.test(u[0]))?t('food.why.noConvert'):'')}
   if(p&&unitSame(a.u,p.u))return res(serv/p.n*a.n*a.mul);
   if(a.u==='つ'&&serv!=null)return res(serv/(p?p.n:1)*a.n*a.mul,!p||p.u==='個'?'':t('food.why.fromUnit',{n:a.n,unit:u[0]}));
   const am={amount:a.n+a.u};return res(serv??base,serv!=null?t('food.why.asServing',am):t('food.why.asThis',am))}
+/* 英語は、区切りの言葉で分け、言葉を空白で1語ずつにしない */
+const ENNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5};
+function splitEn(text){return String(text).toLowerCase().split(/[,;+\n]|\.(?!\d)|\b(?:and|with|plus)\b/).map(part=>{
+  let x=part.trim(),was,n=null,u='';
+  do{was=x;x=x.replace(/^(?:i|had|ate|drank|for (?:breakfast|lunch|dinner)|a|an|the|some|of)\b\s*/,'').replace(/\s*\bfor (?:breakfast|lunch|dinner)$/,'')}while(x!==was);
+  const m=x.match(/^(\d+\/\d+|\d+(?:\.\d+)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|half)\b)\s*(?:an?\b\s*)?(?:(fl\.? ?oz|oz|ounces?|lbs?|pounds?|g|grams?|ml|cups?|slices?|bowls?|glass(?:es)?|pieces?|packs?)\b)?\s*(?:of\b\s*)?/);
+  if(m){n=ENNUM[m[1]]||(m[1].includes('/')?m[1].split('/')[0]/m[1].split('/')[1]:+m[1]);u=(m[2]||'').replace(/(?:es|s)$/,'');x=x.slice(m[0].length)}
+  const a=n==null?null:/^(?:oz|ounce)$/.test(u)?{n:r0(n*OZ),u:'g',mul:1}:/^(?:lb|pound)$/.test(u)?{n:r0(n*16*OZ),u:'g',mul:1}:/^fl/.test(u)?{n:r0(n*29.57),u:'g',mul:1}:/^(?:g|gram|ml)$/.test(u)?{n,u:'g',mul:1}:{n,u:'',mul:1};
+  return {t:x.trim(),a}}).filter(p=>p.t)}
+function matchEn(tx,ctx){const w=tx.split(/\s+/);for(let i=0;i<w.length;i++){const s=w.slice(i).join(' '),h=rankFoods(s,ctx);if(h.length)return [{t:tx,hits:h}]}return [{t:tx,hits:[]}]}
 /* 文を、確かめる一覧の行にする */
 function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
-  splitSpoken(text).forEach(p=>{const ms=matchWords(p.t,ctx);
+  (LANG==='en'?splitEn(text):splitSpoken(text)).forEach(p=>{const ms=LANG==='en'?matchEn(p.t,ctx):matchWords(p.t,ctx);
     ms.forEach((x,j)=>{const a=j===(p.lead?0:ms.length-1)?p.a:null,h=x.hits[0]; // 量は、分けた最後の品(量が先の言い方なら最初の品)に付ける
       if(!h){lines.push({raw:x.t,a,f:null,cands:[],g:'',why:''});return}
       const got=gramsFor(a,h.f,lastGrams(rowKey(h.f),m));
@@ -5023,7 +5037,7 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
   if(!L.length){$('#blist').innerHTML=`<p class="empty" style="padding:14px 0">${t('food.bulk.none')}</p>`;return}
   const other=i=>`<div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" data-act="bulknfr" data-i="${i}">${t('food.nfRough')}</button><button class="chip" data-act="bulknfn" data-i="${i}">${t('food.nfNew')}</button></div>`;
   const row=(l,i)=>{const name=l.rough?l.rough.n:l.f?l.f[0]:l.raw;
-    const head=`<div class="bh"><span><small>「${esc(l.raw)}」</small><b>${esc(name)}</b></span><button class="x" data-act="bulkdel" data-i="${i}" aria-label="${t('food.bulk.remove',{name:esc(name)})}">×</button></div>`;
+    const head=`<div class="bh"><span><small>${t('food.bulk.raw',{t:esc(l.raw)})}</small><b>${esc(name)}</b></span><button class="x" data-act="bulkdel" data-i="${i}" aria-label="${t('food.bulk.remove',{name:esc(name)})}">×</button></div>`;
     if(l.rough)return `<div class="bline">${head}<p class="note">${t('food.bulk.kcalOnly')}${S.hideK?'':`${dot()}<span class="num">${r0(lineKcal(l))}</span>kcal`}</p></div>`;
     if(!l.f)return `<div class="bline chk">${head}<p class="note">${t('food.bulk.noMatch')}</p>${other(i)}</div>`;
     const why=[l.unsure?t('food.why.otherFood'):'',l.why].filter(Boolean).join(t('common.listSep'));
@@ -5138,7 +5152,9 @@ function exSheet(){xs={sel:null};
 const DIRECTK=['fitbike','zwift','fitboxing','ringfit','bike','pedometer'];
 const DIRECT=DIRECTK.map(k=>t('ex.'+k));
 /* 前の式(メッツをそのまま使う)で自動計算した記録は、今の式に直してから出す。自分で直した数字(前の式の値から体重3kg分より離れたもの)はそのまま。記録ずみの分は変えない */
-const fresh=e=>e.mets&&e.min&&Math.abs(e.kcal/(e.mets*e.min/60*LIMITS.exFactor)-S.weight)<=3?{...e,kcal:exKcal(e.mets,e.min)}:e;
+// 覚えている体重のどれかで計算したままの記録は、今の体重で計算し直す。手で直した数字は、そのまま
+const autoEx=e=>[S.weight,...Object.values(S.weights||{})].some(w=>r0(Math.max(0,e.mets-1)*w*e.min/60*LIMITS.exFactor)===e.kcal);
+const fresh=e=>e.mets&&e.min&&(autoEx(e)||Math.abs(e.kcal/(e.mets*e.min/60*LIMITS.exFactor)-S.weight)<=3)?{...e,kcal:exKcal(e.mets,e.min)}:e;
 function recentEx(){const seen={},out=[];
   Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{if(isHk(r))return; // ヘルスケアの分はその日だけの数字なので、よく使うには出さない
     const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
@@ -5353,7 +5369,7 @@ document.addEventListener('click',ev=>{
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
   else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
-  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e);
+  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e);
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
@@ -5402,7 +5418,7 @@ document.addEventListener('change',ev=>{const el=ev.target;
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
     if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;keysWhere(f=>f.keep).forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
-    const days=C?0:Object.keys(S.days).filter(k=>filled(S.days[k])&&!filled(nx.days[k])).length;
+    const days=C?0:Object.keys({...S.days,...S.weights}).filter(k=>(S.days[k]&&filled(S.days[k])&&!filled(nx.days[k]))||(S.weights&&S.weights[k]&&!(nx.weights||{})[k])).length;
     ask(lost?t('import.confirm.lost',{n:lost,count:lost}):days?t('import.confirm.days',{n:days,count:days}):t('import.confirm'),()=>{S=nx;migrate();hkSync();cmSee(cmAll());save();render()},{ok:t('dlg.replace'),del:lost+days>0})}
     catch(e){tell(t('import.failed'))}};fr.readAsText(el.files[0]);el.value=''}
 });

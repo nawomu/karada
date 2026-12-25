@@ -812,7 +812,7 @@ test('AIに渡す文: 目標・7日の記録・お願い・まとめが入る', 
   for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の80%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
     assert(t.includes(s), s);
   assert(!/NaN|undefined|Infinity|null/.test(t));
-  assert.strictEqual(t.split('\n').filter(l => /^2026-03-\d\d/.test(l)).length, 7);
+  assert.strictEqual(t.split('\n').filter(l => /^2026-03-(?:0\d|1[0-5])/.test(l)).length, 7);
   const e = load().run('aiText()');
   assert(e.includes('記録なし') && !e.includes('まとめ(アプリ'));
 });
@@ -2215,6 +2215,28 @@ test('ふり返り: 1日1食だけの記録が続くとき、次の一歩は運�
 test('1食の量の言い方: 「1食分」「小鉢1皿」「1鉢」を混ぜない(「1食」「小鉢1杯」にそろえる)', () => {
   assert.deepStrictEqual(load().json("Object.values(UNIT).flat(3).map(String).filter(u=>/^(1食分|小鉢1皿|1鉢)$/.test(u))"), []);
 });
+test('運動: 消したあとに同じ番号を入れ直してから「元に戻す」を押しても、1件だけ', () => {
+  const a = load({ guide: 1 });
+  a.run("S.hk={[TODAY()]:{kcal:412}}"); a.click('hkadd'); const id = a.run("getDay(TODAY()).ex[0].id");
+  a.click('delex', { id }); assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 0);
+  a.click('hkadd'); a.click('undo');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>[e.id,e.kcal])'), [[id, 412]]);
+});
+test('運動: 体重が変わったら、「よく使う」も今の体重の数字で入る。手で直した数字はそのまま', () => {
+  const a = load({ guide: 1 });
+  a.run("S.weights={[day(3)]:75};S.weight=75");
+  const k = a.run('exKcal(3.5,60)'); a.run("S.weights[TODAY()]=68;S.weight=68");
+  assert.strictEqual(a.run(`fresh({n:'x',mets:3.5,min:60,kcal:${k}}).kcal`), a.run('exKcal(3.5,60)'));
+  assert.strictEqual(a.run("fresh({n:'x',mets:3.5,min:60,kcal:500}).kcal"), 500);
+});
+test('はじめの日: 記録が2日分になるまでは、数日の平均を出さず、今日だけを見せる', () => {
+  const a = load({ guide: 1 }); a.run("S.span=2;food(0,vec({kcal:500}))"); assert.strictEqual(a.run('shownSpan()'), 1); assert.strictEqual(a.run('win().length'), 1);
+  a.run("food(1,vec({kcal:1500}))"); assert.strictEqual(a.run('shownSpan()'), 2);
+});
+test('AIに渡す文: これから多めに食べる予定が入る', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:500}));S.days[shift(TODAY(),2)]={foods:[],ex:[],notes:[{id:'p',plan:800}]}");
+  assert(a.run('aiText()').includes(a.run("shift(TODAY(),2)+t('export.ai.planMark',{n:planOf(shift(TODAY(),2))})")));
+});
 test('画像: 文の終わりの「。」だけが次の行に落ちない', () => {
   const a = load(), w = "(x,size)=>[...x].length*size";
   assert.deepStrictEqual(a.json(`cardWrap(${w},'あ'.repeat(10)+'。',10,100,3)`), ['あ'.repeat(10) + '。']);
@@ -2392,7 +2414,7 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
 test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.strictEqual((APPSRC.match(/\blo0?\s*\/\s*2\b|lo0?\*PARTLY|\*\s*PARTLY/g) || []).length, 1);
   assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 1, '割合の判定を呼ぶのは forgot の中だけ');
-  assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 6, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び');
+  assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 8, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び・一覧の行2つ');
   const a = load();
   assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
 });
