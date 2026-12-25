@@ -3361,6 +3361,116 @@ test('セットの量の欄: 数でない字を打ったまま作り直しても
   assert(html.includes('data-si="0"') && !html.includes('value="NaN"'));
 });
 
+/* ===== 押したときの動き(プルルン) ===== */
+/* 偽の画面に、さがし方ごとの部品を置く。rebuild() は「画面を作り直した」(部品が新しくなった)のまね。CSS の変数は index.html から読む */
+const CSSVAR = n => { const m = HTML.match(new RegExp(n + ':([^;]+);')); return m ? m[1].trim() : ''; };
+const JLDOM = `
+var EL = {}, mk = q => ({ q, style: {}, dataset: {}, setAttribute() {}, classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); }, toggle(c, on) { on ? this.s.add(c) : this.s.delete(c); } } });
+document.querySelectorAll = q => /^(nav button\\[|#view \\.sum\\[|#view \\.rem|#fclose$)/.test(q) ? [EL[q] || (EL[q] = mk(q))] : [];
+var rebuild = () => { EL = {}; };
+var moving = () => Object.keys(EL).filter(q => EL[q].classList.s.has('jl') || EL[q].classList.s.has('jr')).map(q => q + ' ' + [...EL[q].classList.s].join('.') + ' ' + EL[q].style.animationDelay);
+var VARS = ${JSON.stringify({ '--jl-t': CSSVAR('--jl-t'), '--jr-t': CSSVAR('--jr-t'), '--jl-late': CSSVAR('--jl-late') })};
+getComputedStyle = () => ({ getPropertyValue: n => VARS[n] || '' });
+`;
+test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大きさ・位置・透明度だけを動かし、くり返さない', () => {
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const sec = v => (/ms$/.test(v) ? parseFloat(v) / 1000 : parseFloat(v));
+  for (const n of ['--jl-t', '--jr-t', '--jl-late', '--up-t', '--press-t']) assert(sec(CSSVAR(n)) > 0 && sec(CSSVAR(n)) <= 0.6, n + '=' + CSSVAR(n));
+  assert(sec(CSSVAR('--jl-late')) + sec(CSSVAR('--jr-t')) <= 1, '待ちを入れても1秒以内');
+  for (const k of ['jl', 'jr', 'upin']) {
+    const frames = css.match(new RegExp('@keyframes ' + k + '\\{((?:[^{}]*\\{[^{}]*\\})+)\\}'));
+    assert(frames && css.split('@keyframes ' + k + '{').length === 2, k + ' は1つだけ');
+    const props = [...frames[1].matchAll(/\{([^{}]*)\}/g)].flatMap(m => m[1].split(';').filter(Boolean).map(d => d.split(':')[0].trim()));
+    assert(props.length && props.every(x => ['scale', 'translate', 'opacity'].includes(x)), k + ': ' + props.join(','));
+  }
+  assert(css.includes('.jl{animation:jl var(--jl-t) ease-out}') && css.includes('.jr{animation:jr var(--jr-t) ease-out}'));
+  assert(!/animation:[^;}]*\b(jl|jr|upin)\b[^;}]*(infinite|\d)/.test(css), '長さを別に書かない・くり返さない');
+  assert(/\.undo\{[^}]*animation:upin var\(--up-t\) var\(--spring\)\}/.test(css));
+  assert(css.includes('button:active{transform:scale(var(--press-s))}') && css.includes('.add:active,nav button:active svg{scale:var(--press)}'));
+  assert(/@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{transition:none!important;animation:none!important\}\}/.test(css), '動きを減らす設定では、全部止める');
+  // スクリプトには、動きの長さを書かない(class を付けるのは jlPut だけ)
+  assert.strictEqual(APPSRC.split("classList.add(j.c)").length, 2);
+  assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
+  // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、この5つのさがし方だけ
+  const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`nav button[data-v="${d.v}"] svg`']);
+});
+test('動き: 下のメニューは、押した絵だけが1回弾む。作り直しではくり返さず、途中なら新しい部品で続きから。日を移る・別の所から移るときは動かない', () => {
+  const a = load({ guide: 1 });
+  a.run(JLDOM);
+  a.click('tab', { v: 'history' });
+  assert.deepStrictEqual(a.json('moving()'), ['nav button[data-v="history"] svg jl 0ms']);
+  assert.strictEqual(a.run('tab'), 'history');
+  a.run("EL['nav button[data-v=\"history\"] svg'].classList.remove('jl'); jlNow[0].t-=200; rebuild(); render()"); // 0.2秒後に作り直された
+  assert.deepStrictEqual(a.json('moving()'), ['nav button[data-v="history"] svg jl -200ms'], '続きから');
+  a.run('render(); keepRender()');
+  assert.deepStrictEqual(a.json('moving()'), ['nav button[data-v="history"] svg jl -200ms'], '同じ部品に付け直さない');
+  a.run("jlNow[0].t-=400; rebuild(); render(); render()"); // 長さを過ぎた
+  assert.deepStrictEqual(a.json('moving()'), []);
+  assert.strictEqual(a.run('jlNow.length'), 0, '過ぎたら忘れる');
+  a.click('day', { n: '-1' }); a.click('goto', { k: a.run('TODAY()') }); a.run('render(); softRender()');
+  assert.deepStrictEqual(a.json('moving()'), []);
+  assert.strictEqual(a.run('jlNow.length'), 0);
+  // 終わったら印を外す
+  const el = { classList: { gone: [], remove(c) { this.gone.push(c); } }, style: { animationDelay: '-3ms' } };
+  a.handlers.animationend.forEach(f => { f({ animationName: 'jl', target: el }); f({ animationName: 'pop', target: el }); });
+  assert.deepStrictEqual(el.classList.gone, ['jl']); assert.strictEqual(el.style.animationDelay, '');
+  // おかしな値では、さがさない
+  a.click('tab', { v: 'x"] *,[y="' });
+  assert.strictEqual(a.run('jlNow.length'), 0);
+});
+test('動き: 「視差効果を減らす」では、何も付けない', () => {
+  const a = load({ guide: 1 });
+  a.run(JLDOM + 'matchMedia = q => ({ matches: /reduced-motion/.test(q) });');
+  a.click('tab', { v: 'history' });
+  a.run("foodSheet(1); addCopies([{n:'卵',g:100,v:vec({kcal:viewStats().lo+10})}],1); closeSheet()");
+  assert.deepStrictEqual(a.json('moving()'), []);
+  assert.strictEqual(a.run('jlNow.length'), 0);
+});
+test('動き: 食品を足すと「完了」が弾み、閉じると、その食事の合計が弱く動く。「少なめ → 範囲内」のときだけ大きい数字も動き、その日に1回まで', () => {
+  const a = load({ guide: 1 });
+  a.run(JLDOM);
+  const late = parseFloat(CSSVAR('--jl-late')) * 1000 + 'ms';
+  assert.strictEqual(a.run('heroState()'), 'under');
+  for (const m of [0, 1, 2, 3]) assert(a.view().includes(`class="sum num" data-ms="${m}"`), '食事の合計に目印');
+  a.run('foodSheet(1)');
+  assert.deepStrictEqual(a.json('moving()'), [], '開いただけでは動かない');
+  a.run("addCopies([{n:'卵',g:100,v:vec({kcal:50})}],1)");
+  assert.deepStrictEqual(a.json('moving()'), ['#fclose jl 0ms']);
+  a.run("EL['#fclose'].classList.s.clear(); unadd(0)"); // 戻すと、ボタンの形が書きかわる(動きの途中なら続ける)
+  assert.deepStrictEqual(a.json('moving()'), ['#fclose jl 0ms']);
+  a.run('rebuild(); jlNow=[]; closeSheet()');
+  assert.deepStrictEqual(a.json('moving()'), [], '全部戻して閉じたら、動かない');
+  // 少なめのまま
+  a.run("foodSheet(2); addCopies([{n:'卵',g:100,v:vec({kcal:50})}],2); rebuild(); jlNow=[]; closeSheet()");
+  assert.deepStrictEqual(a.json('moving()'), [`#view .sum[data-ms="2"] jr ${late}`]);
+  // 少なめ → 範囲内
+  a.run("rebuild(); jlNow=[]; foodSheet(1); addCopies([{n:'ごはん',g:100,v:vec({kcal:viewStats().lo})}],1); rebuild(); jlNow=[]; closeSheet()");
+  assert.strictEqual(a.run('heroState()'), 'ok');
+  assert.deepStrictEqual(a.json('moving()').sort(), [`#view .rem b jl ${late}`, `#view .sum[data-ms="1"] jr ${late}`]);
+  assert(a.view().includes('<p class="rem"><b class="num"'));
+  // 同じ日の2回目(消して、また入れた)は、大きい数字を動かさない
+  a.run("S.days[cur].foods=S.days[cur].foods.filter(e=>e.n!=='ごはん'); rebuild(); jlNow=[]; keepRender()");
+  assert.deepStrictEqual(a.json('moving()'), [], '消したとき・作り直しただけでは動かない');
+  a.run("foodSheet(1); addCopies([{n:'ごはん',g:100,v:vec({kcal:viewStats().lo})}],1); rebuild(); jlNow=[]; closeSheet()");
+  assert.deepStrictEqual(a.json('moving()'), [`#view .sum[data-ms="1"] jr ${late}`]);
+  // 「多め」になったときは、大きい数字を動かさない
+  const b = load({ guide: 1 });
+  b.run(JLDOM + "foodSheet(0); addCopies([{n:'ごちそう',g:100,v:vec({kcal:viewStats().hi+500})}],0); rebuild(); jlNow=[]; closeSheet()");
+  assert.strictEqual(b.run('heroState()'), 'over');
+  assert.deepStrictEqual(b.json('moving()'), [`#view .sum[data-ms="0"] jr ${late}`]);
+  // カロリーを隠している人は、言葉を弱く
+  const c = load({ guide: 1 });
+  c.run(JLDOM + "S.hideK=true; foodSheet(3); addCopies([{n:'ごはん',g:100,v:vec({kcal:viewStats().lo})}],3); rebuild(); jlNow=[]; closeSheet()");
+  assert.deepStrictEqual(c.json('moving()').sort(), [`#view .rem-word jr ${late}`, `#view .sum[data-ms="3"] jr ${late}`]);
+  // 直す・消す・運動の窓では動かない
+  const d = load({ guide: 1 });
+  d.run(JLDOM + "food(0,vec({kcal:100}),{m:0,id:'f1',n:'卵'}); render(); delRecs(TODAY(),[{key:'foods',id:'f1'}])");
+  d.click('undo'); d.click('ex'); d.click('close');
+  assert.deepStrictEqual(d.json('moving()'), []);
+  assert.strictEqual(d.run('jlNow.length'), 0);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

@@ -19,6 +19,14 @@
   --ok:#2FBFB0; --ok-soft:#123630; --warn:#FF5C6C; --warn-soft:#3F1A20;
   --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
+  /* 押したときの動き(プルルン)の数字は、ここと下の @keyframes jl / jr / upin だけに書く。形は BuyMemoZ の jl・jr と同じ */
+  --jl-t:.55s;      /* プルルン(絵・丸いボタン・大きい数字)の長さ */
+  --jr-t:.5s;       /* 弱め(横に長い字)の長さ */
+  --jl-late:.3s;    /* 下の窓が閉じてから動かすときの待ち */
+  --up-t:.3s;       /* 「元に戻す」の帯が出る長さ */
+  --press-t:.12s;   /* 押しこみの速さ */
+  --press-s:.95;    /* 押しこみ(ボタンぜんぶ) */
+  --press:.9;       /* 押しこみ(「+」と、下のメニューの絵) */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important} /* display を決めてある部品(.two・.chips など)も、hidden で消えるように */
@@ -27,8 +35,15 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-
   padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
 .num{font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-button{transition:transform .12s ease}
-button:active{transform:scale(.95)}
+button{transition:transform var(--press-t) ease}
+button:active{transform:scale(var(--press-s))}
+.add,nav button svg{transition:scale var(--press-t) ease}
+.add:active,nav button:active svg{scale:var(--press)}
+.jl{animation:jl var(--jl-t) ease-out}
+.jr{animation:jr var(--jr-t) ease-out}
+@keyframes jl{0%{scale:1}20%{scale:1.22 .78}42%{scale:.84 1.16}62%{scale:1.08 .93}82%{scale:.97 1.03}100%{scale:1}}
+@keyframes jr{0%{scale:1}22%{scale:1.025 .9}45%{scale:.99 1.05}68%{scale:1.006 .98}100%{scale:1}}
+@keyframes upin{from{translate:0 12px;opacity:0}}
 input,select{font:inherit;color:inherit}
 main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 
@@ -59,7 +74,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 /* 今日のまとめ。いちばん大きい数字は「あと何kcal」(超えたら、超えた分)。棒は1本で、青緑の帯と2本の線が目安の位置。
    食事の色=差し引き、しま模様の運動の色=運動で差し引いた分(食事と運動を同じ1本に出す) */
 .rem-head{margin:0;font-size:14px;color:var(--sub)}
-.rem{margin:0 0 4px;font-size:16px;line-height:1.3}.rem b{font-size:44px;margin-right:4px}
+.rem{margin:0 0 4px;font-size:16px;line-height:1.3}.rem b{display:inline-block;font-size:44px;margin-right:4px}
 .rem-word{margin:0 0 8px;font-size:22px;font-weight:700}
 .bar.main{height:20px;margin-top:8px}
 .bar.main i.cut{background:repeating-linear-gradient(-45deg,var(--move) 0 4px,var(--move-soft) 4px 7px);border-radius:0 99px 99px 0}
@@ -133,7 +148,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .trow.mine small.ref::before{content:var(--w-changed);background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-right:5px}
 .trow input,.field input,textarea{font-size:16px}
 .trow.th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--sub);font-size:12px;padding:8px 0 4px}
-.undo{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008}
+.undo{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008;animation:upin var(--up-t) var(--spring)}
 .undo.out{opacity:0;transition:opacity .5s}
 .undo button{color:var(--bg);font-weight:700;padding:8px 4px;min-width:40px;min-height:40px;text-decoration:underline}
 .trow small.ref{display:block;font-size:10px;color:var(--sub)}
@@ -3070,6 +3085,36 @@ function softRender(){const a=document.activeElement;if(held||document.body.clas
 // 開いている欄とスクロール位置を残して、作り直す
 function keepRender(){const y=scrollY,had=viewKey(),q='#view details:not([data-og])',op=[...document.querySelectorAll(q)].map(d=>d.open);render();document.querySelectorAll(q).forEach((d,i)=>{if(op[i]!=null)d.open=op[i]});if(had)focusKey('#view '+had);scrollTo(0,y)} // 閉じて描いた欄の中は、開き直してからフォーカスを戻す
 ['focusout','pointerup','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(pend)softRender()},80)));
+/* ===== 押したときの動き(プルルン) =====
+   長さと形は CSS(:root の --jl-t など、@keyframes jl / jr)だけに書く。ここには数字を書かない。
+   動かすのは jelly() だけ。相手は「さがし方(セレクター)」で覚えるので、画面を作り直しても、新しい同じ物で続きから動く。
+   作り直しただけでは動かない(jlNow に入るのは、押したときだけ。長さが過ぎたら忘れる)。
+   端末の「視差効果を減らす」では、何も付けない */
+const calm=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cssMs=n=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return (/ms$/.test(v)?parseFloat(v):parseFloat(v)*1000)||0}catch(e){return 0}};
+const jlAll=q=>{try{return [...document.querySelectorAll(q)]}catch(e){return []}};
+let jlNow=[]; // {q:さがし方, c:'jl'か'jr', t:動きはじめる時刻}
+const jlPut=(e,j,now)=>{e.style.animationDelay=(j.t-now)+'ms';e.classList.add(j.c)};
+// 作り直したあとに呼ぶ:動いている途中の物だけ、続きから動かす
+function jlRun(){if(!jlNow.length)return;const now=Date.now(),len=cssMs('--jl-t');jlNow=jlNow.filter(j=>now-j.t<len);
+  jlNow.forEach(j=>jlAll(j.q).forEach(e=>{if(!e.classList.contains(j.c))jlPut(e,j,now)}))}
+// late: 下の窓が閉じるのを待ってから動かすときの待ち(ミリ秒)
+function jelly(q,c='jl',late=0){if(calm())return;const now=Date.now(),j={q,c,t:now+late};
+  jlAll(q).forEach(e=>{e.classList.remove('jl');e.classList.remove('jr');if(e.getBoundingClientRect)e.getBoundingClientRect();jlPut(e,j,now)}); // 測ると、もう一度はじめから動く
+  jlNow=jlNow.filter(x=>x.q!==q);jlNow.push(j)}
+addEventListener('animationend',e=>{const n=e.animationName,el=e.target;if((n==='jl'||n==='jr')&&el&&el.classList){el.classList.remove(n);if(el.style)el.style.animationDelay='';
+  jlNow=jlNow.filter(j=>!(j.c===n&&el.matches&&el.matches(j.q)))}}); // 動き終わった物は忘れる(終わった直後の作り直しで、付け直さない)
+// 今日の画面の大きい表示の状態(多め・範囲内・少なめ)。元は1か所
+const stateOf=(net,lo,hi)=>net>hi?'over':net>=lo?'ok':'under';
+function heroState(){const s=viewStats();return s.rest?'rest':stateOf(netOf({t:s.t,ex:s.ex}),s.lo,s.hi)}
+/* 食品を足して窓を閉じたあと:足した食事の合計を弱く動かす。「少なめ → 範囲内」に変わったときだけ、大きい表示も動かす(その日に1回まで)。
+   「多め」になったときは、何も足さない(責める感じにしない) */
+let okDay='';
+function addedJelly(g){if(tab!=='today'||!g||!g.added)return;
+  const ms=[...new Set(g.added.filter(a=>!a.gone&&a.day===cur).map(a=>a.m))];if(!ms.length)return;
+  const late=cssMs('--jl-late');
+  ms.forEach(m=>jelly(`#view .sum[data-ms="${m}"]`,'jr',late));
+  if(g.st0==='under'&&g.day0===cur&&okDay!==cur&&heroState()==='ok'){okDay=cur;jelly(S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late)}}
 /* 消した記録は、数秒のあいだ「元に戻す」で戻せる */
 let undoIt=null,undoT=0;
 const UNDOMS=6000,UNDOFADE=700;
@@ -3103,6 +3148,7 @@ function render(){
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
   }));
+  jlRun(); // 押した物が動いている途中なら、作り直したあとの同じ物で続ける
 }
 /* 繰り越しの計算。1日に目安を動かすのは、真ん中の15%まで(10kcal刻み) */
 const carryCap=(lo0,hi0)=>(lo0+hi0)/2*LIMITS.carryDay;
@@ -3295,7 +3341,7 @@ function copyRow(){const c=dayCopy;
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=viewStats(),planned=planOf(cur);
   const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
-  const state=net>hi?'over':net>=lo?'ok':'under';
+  const state=stateOf(net,lo,hi);
   const col=rest?'var(--sub)':state==='over'?'var(--over)':state==='ok'?'var(--ok)':'var(--low)';
   const hk=S.hideK,word=WORD[state];
   const bn=x=>`<b class="num">${x}</b>`;
@@ -3351,7 +3397,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=copyRow();
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
-    h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${kc(k,' kcal')}</span>
+    h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num" data-ms="${mi}">${kc(k,' kcal')}</span>
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></span></div>`+
       (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}${e.rough?`<span class="rtag">${t('common.rough')}</span><small class="inl"></small>`:`<small>${e.g}g</small>`}</button><b class="num">${kc(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>`).join(''):mealEmpty(mi,m))+
@@ -3385,7 +3431,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let anyMiss=false;
   const row=i=>{const n=N[i];
     const [l,u]=i===IX.kcal?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=i===IX.kcal?net:avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
-    const st=i===IX.kcal?(rest?'':net>hi?'over':net>=lo?'ok':'under'):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under'; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
+    const st=i===IX.kcal?(rest?'':stateOf(net,lo,hi)):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under'; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
     const hid=i===IX.kcal&&S.hideK,txt=i===IX.kcal?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-v,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
     if(miss[i])anyMiss=true;
@@ -3634,7 +3680,7 @@ function cmPaint(){const u=cmNew(),days=new Set(u.map(x=>x.k)),ids=new Set(u.map
 function cmGo(k){cur=k;tab='today';render();
   const card=$('#view .card.diary'),c=$('#view .dcm[data-new]');if(!card||!card.scrollIntoView)return;
   const far=c&&c.getBoundingClientRect().bottom-card.getBoundingClientRect().top>innerHeight-160; // 日記が長くて新しいコメントが画面に入らないときは、その投稿まで
-  (far?c.closest('.dpost'):card).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  (far?c.closest('.dpost'):card).scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
 
 /* ===== 写真(この端末の中だけ) =====
    IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
@@ -4423,6 +4469,7 @@ function addCopies(its,m,label){if(!its.length)return;const ids=its.map(e=>copyF
   fs.dirty=true;drawAdded(true)}
 function drawAdded(fresh){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.filter(a=>!a.gone),n=live.reduce((s,a)=>s+a.count,0);
   if(x){x.textContent=n?t('common.done'):'×';x.className=n?'done':'round';x.setAttribute('aria-label',n?t('common.doneClose'):t('common.close'))}
+  if(fresh&&n)jelly('#fclose');else jlRun(); // 入れた瞬間に、行き先(完了)が動く。戻したときは、途中の動きを切らない
   box.hidden=!A.length;
   box.innerHTML=A.length?`<p role="status">${n?`${t('food.added.msg',{meal:MEALS[fs.m],n,count:n})}${S.hideK?'':'・'+t('food.added.total',{n:`<span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>`})}`:t('food.added.allUndone')}</p><ul>${A.map((a,i)=>{
     const sub=[a.g!=null?a.g+'g':a.count>1?t('common.dishes',{n:a.count,count:a.count}):'',S.hideK?'':`<span class="num">${a.kcal}</span>kcal`].filter(Boolean).join('・');
@@ -4464,14 +4511,14 @@ let backWant=null;
 ['touchstart','wheel'].forEach(e=>addEventListener(e,()=>{backWant=null},{passive:true}));
 function backY(y){const at=tab+cur,go=()=>{if(backWant===y&&at===tab+cur&&!document.body.classList.contains('open')&&scrollY!==y)scrollTo(0,y)};
   backWant=y;go();setTimeout(go,60);setTimeout(go,400)}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty);document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
-  dayCheck();if(dirty){pend=false;keepRender()}else if(pend)softRender()}
+  dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender()}
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
-function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[]};
+function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[],st0:heroState(),day0:cur};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.addTo',{name:MEALS[m]})}</h3><button class="round" id="fclose" data-act="close" aria-label="${t('common.close')}">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
@@ -4949,7 +4996,7 @@ function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0)$('#ek')
 /* ===== 操作 ===== */
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;lastBtn=b;
-  if(a==='tab'){tab=d.v;render();scrollTo(0,0)}
+  if(a==='tab'){tab=d.v;render();scrollTo(0,0);if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
   else if(a==='day'){cur=shift(cur,+d.n);render()}
   else if(a==='cmgo')cmGo(d.k);
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
