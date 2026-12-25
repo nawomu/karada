@@ -65,7 +65,7 @@ function stateWith(s) {
   const t = h.load().run('TODAY()');
   const v = [100, 5, 5, 10];
   return {
-    guide: 1, weights: { [t]: 60 }, goalW: 55, nick: s, pid: s,
+    guide: 1, firstHint: s, weights: { [t]: 60 }, goalW: 55, nick: s, pid: s,
     days: { [t]: {
       foods: [{ id: 'a1', n: s, g: 100, m: 0, v }, { id: 'ai2', n: s, g: 100, m: 1, v, rough: true, ai: true }],
       ex: [{ id: 'e1', n: s, mets: null, min: 30, kcal: 100 }],

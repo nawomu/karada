@@ -718,7 +718,7 @@ kcalask.need,国の基準では、{name}が体重を保つのに必要な量は�
 kcalask.now,いまの目安は {n}kcal です(差 {d}kcal)。,Your current target is {n}kcal (difference {d}kcal).,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.apply,この数字({n}kcal)にする,Use this number ({n}kcal),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.keep,いまのままにする,Keep it as it is,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
-kcalask.lose,体重を落としたい方には、この量はそのまま入れません。減らすときは、これより少ない数字を「目標・設定」のカロリーの欄で決めてください。,"You chose to lose weight, so this is not applied as is. Set a lower number in the calorie field under Targets & settings.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.lose,体重を落としたい方には、この量はそのまま入れません。減らすときは、目標体重を入れると出る「減らすペース」で決められます。,"You chose to lose weight, so this is not applied as is. Enter a target weight to choose a pace of weight loss.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.own,カロリーの目安は自分で直してある({range})ので、そのままにします。,"You have set your own calorie range ({range}), so it is kept.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.same,いまの目安と同じです。,Same as your current target.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 ref.title,目標値のもとにする性別と年齢,Sex and age for targets,目標・設定:性別と年齢。英語は未確認
@@ -778,7 +778,7 @@ settings.hide.note,数字の代わりに、向きや「{ok}・{over}・{under}�
 settings.body,からだ,Body,目標・設定の画面。英語は未確認
 settings.weight,体重(kg),Weight (kg),目標・設定の画面。英語は未確認
 settings.weightHelp,運動の消費カロリー計算に使います,Used to calculate exercise calories,目標・設定の画面。英語は未確認
-settings.goalWHelp,履歴の体重グラフに線が出ます。空欄で消せます,Shows a line on the weight chart in History. Leave blank to remove,目標・設定の画面。英語は未確認
+settings.goalWHelp,グラフの線と、減らすペースの計算に使います。空欄で消せます,Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove,目標・設定の画面。英語は未確認
 settings.exGoal,運動の目安(1日あたり kcal),Exercise goal (kcal per day),目標・設定の画面。英語は未確認
 settings.exGoalHelp,動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません,Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it,目標・設定の画面。英語は未確認
 settings.exRate,運動を差し引く割合,Share of exercise to subtract,目標・設定の画面。英語は未確認
@@ -886,7 +886,7 @@ ai.list.delDay,この日のAIの記録をまとめて消す,Delete all AI record
 ai.list.empty,この{n}日に、AIが書いた記録はありません。,No records written by AI in the last {n} days.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 cloud.copyFail,コピーできませんでした。上の欄を長押ししてください,Couldn’t copy. Press and hold the field above,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 ref.using,いまは「{name}」を使っています。,Now using “{name}”. ,目標・設定:性別と年齢。英語は未確認
-ref.basedOn,いまの目安は「{name}」をもとにしています。,Current targets are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
+ref.basedOn,いまのビタミン・ミネラルなどの目安は「{name}」をもとにしています。,Targets such as vitamins and minerals are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
 ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
 ref.changes,ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。,"Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.",目標・設定:性別と年齢。英語は未確認
 ref.notCovered,18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。,"There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
@@ -1068,3 +1068,27 @@ grp.energy,エネルギーと三大栄養素,Energy and macronutrients,栄養素
 grp.lipid,脂質の中身とお酒,Fats breakdown and alcohol,栄養素の分類の見出し。英語は未確認
 grp.vitamin,ビタミン,Vitamins,栄養素の分類の見出し。英語は未確認
 grp.mineral,ミネラル,Minerals,栄養素の分類の見出し。英語は未確認
+ref.basedOnKcal,カロリーの目安は別で、いまは {n}kcal です。,The calorie target is separate: currently {n}kcal. ,目標・設定:性別と年齢。英語は未確認
+welcome.why.ref,性別と年齢に近い国の基準で目安を出すために聞きます。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
+welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.weight,運動のカロリーの計算と、体重の変化を見るために聞きます。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.course,たんぱく質・脂質・炭水化物の割合を決めるために聞きます。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
+welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
+pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
+pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくします。","Your daily target is lowered, counting 1kg of body weight as about 7,200kcal.",減らすペースの欄。英語は未確認
+pace.none,決めない,Not set,減らすペースの欄。英語は未確認
+pace.chip,週に約{kg}kg(1日 約{n}kcal 少なめ),About {kg}kg a week ({n}kcal less a day),減らすペースの欄。英語は未確認
+pace.chipKg,週に約{kg}kg,About {kg}kg a week,減らすペースの欄。英語は未確認
+pace.chipKcal,1日 約{n}kcal 少なめ,About {n}kcal less a day,減らすペースの欄。英語は未確認
+pace.slow,ゆっくり,Gentle,減らすペースの欄。英語は未確認
+pace.fast,少し速め,A bit faster,減らすペースの欄。英語は未確認
+pace.needSex,「{title}」で性別を選ぶと、計算できます。,Choose your sex under “{title}” to calculate.,減らすペースの欄。英語は未確認
+pace.needAct,生活の動きを選ぶと、計算できます。,Choose your everyday activity to calculate.,減らすペースの欄。英語は未確認
+pace.from,「{name}」が体重を保つ量 {need}kcal から、{cut}kcal 少なくします。,{cut}kcal below the {need}kcal that keeps weight steady for “{name}”.,減らすペースの欄。英語は未確認
+pace.change,いまの目安 {from}kcal → 変えたあと {to}kcal,Now {from}kcal → after {to}kcal,減らすペースの欄。英語は未確認
+pace.more,体重を保つ量から引くので、いまの目安より多くなります。,"This is counted from the amount that keeps weight steady, so it is higher than your current target.",減らすペースの欄。英語は未確認
+pace.floor,下限の {n}kcal にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。,Set to the minimum of {n}kcal so it stays within weight-loss guidelines. The pace will be slower than the one you chose.,減らすペースの欄。英語は未確認
+pace.floorHidden,下限の量にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。,Set to the minimum so it stays within weight-loss guidelines. The pace will be slower than the one you chose.,減らすペースの欄。英語は未確認
+pace.applyHidden,このペースの目安にする,Use the target for this pace,減らすペースの欄。英語は未確認
+pace.ownHidden,カロリーの目安は自分で直してあるので、そのままにします。,"You have set your own calorie range, so it is kept.",減らすペースの欄。英語は未確認
+pace.elder,75歳以上の方は、減量の前に医師などに相談してください。,"If you are 75 or older, please talk to a doctor before trying to lose weight.",減らすペースの欄。英語は未確認

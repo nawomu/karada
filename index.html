@@ -149,6 +149,8 @@ body.welcome nav{display:none}
 .wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 10px;font-size:24px}
 .wl-name .logo{width:44px;height:44px}
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
+/* 減らすペース */
+.pres{border:1px solid var(--move);border-radius:14px;padding:2px 12px 10px;margin:10px 0}.pres-n{margin:8px 0 0;font-size:14px}.pres-n b{font-size:22px;margin:0 2px}
 .kask{border:1px solid var(--move);border-radius:14px;padding:10px 12px;margin:10px 0}
 .kask-t{margin:0;font-size:14px;font-weight:700}.kask-n{margin:6px 0 0;font-size:14px}.kask-n b{font-size:22px;margin:0 2px}
 .wl h2{margin:0;font-size:16px} .wl h3{margin:14px 0 8px;font-size:14px}
@@ -1156,7 +1158,7 @@ const WORDS={
 'kcalask.now':['いまの目安は {n}kcal です(差 {d}kcal)。','Your current target is {n}kcal (difference {d}kcal).'],
 'kcalask.apply':['この数字({n}kcal)にする','Use this number ({n}kcal)'],
 'kcalask.keep':['いまのままにする','Keep it as it is'],
-'kcalask.lose':['体重を落としたい方には、この量はそのまま入れません。減らすときは、これより少ない数字を「目標・設定」のカロリーの欄で決めてください。','You chose to lose weight, so this is not applied as is. Set a lower number in the calorie field under Targets & settings.'],
+'kcalask.lose':['体重を落としたい方には、この量はそのまま入れません。減らすときは、目標体重を入れると出る「減らすペース」で決められます。','You chose to lose weight, so this is not applied as is. Enter a target weight to choose a pace of weight loss.'],
 'kcalask.own':['カロリーの目安は自分で直してある({range})ので、そのままにします。','You have set your own calorie range ({range}), so it is kept.'],
 'kcalask.same':['いまの目安と同じです。','Same as your current target.'],
 'ref.title':['目標値のもとにする性別と年齢','Sex and age for targets'],
@@ -1216,7 +1218,7 @@ const WORDS={
 'settings.body':['からだ','Body'],
 'settings.weight':['体重(kg)','Weight (kg)'],
 'settings.weightHelp':['運動の消費カロリー計算に使います','Used to calculate exercise calories'],
-'settings.goalWHelp':['履歴の体重グラフに線が出ます。空欄で消せます','Shows a line on the weight chart in History. Leave blank to remove'],
+'settings.goalWHelp':['グラフの線と、減らすペースの計算に使います。空欄で消せます','Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove'],
 'settings.exGoal':['運動の目安(1日あたり kcal)','Exercise goal (kcal per day)'],
 'settings.exGoalHelp':['動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません','Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it'],
 'settings.exRate':['運動を差し引く割合','Share of exercise to subtract'],
@@ -1324,7 +1326,7 @@ const WORDS={
 'ai.list.empty':['この{n}日に、AIが書いた記録はありません。','No records written by AI in the last {n} days.'],
 'cloud.copyFail':['コピーできませんでした。上の欄を長押ししてください','Couldn’t copy. Press and hold the field above'],
 'ref.using':['いまは「{name}」を使っています。','Now using “{name}”. '],
-'ref.basedOn':['いまの目安は「{name}」をもとにしています。','Current targets are based on “{name}”. '],
+'ref.basedOn':['いまのビタミン・ミネラルなどの目安は「{name}」をもとにしています。','Targets such as vitamins and minerals are based on “{name}”. '],
 'ref.needSex':['性別を選ぶまで、年齢を選んでも数字は変わりません。','Choosing an age changes nothing until you choose a sex. '],
 'ref.changes':['ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。','Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.'],
 'ref.notCovered':['18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。','There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.'],
@@ -1506,6 +1508,30 @@ const WORDS={
 'grp.lipid':['脂質の中身とお酒','Fats breakdown and alcohol'],
 'grp.vitamin':['ビタミン','Vitamins'],
 'grp.mineral':['ミネラル','Minerals'],
+'ref.basedOnKcal':['カロリーの目安は別で、いまは {n}kcal です。','The calorie target is separate: currently {n}kcal. '],
+'welcome.why.ref':['性別と年齢に近い国の基準で目安を出すために聞きます。','We ask so targets can follow the national standard closest to your sex and age.'],
+'welcome.refDefault':['選ばないときは「{name}」の基準を使います。',' If you skip this, the “{name}” standard is used.'],
+'welcome.why.weight':['運動のカロリーの計算と、体重の変化を見るために聞きます。','Used to estimate exercise calories and to follow your weight.'],
+'welcome.why.course':['たんぱく質・脂質・炭水化物の割合を決めるために聞きます。','This sets the balance of protein, fat and carbs.'],
+'welcome.first':['まずは1品、記録してみましょう','Try logging your first food'],
+'pace.title':['減らすペース','Pace of weight loss'],
+'pace.note':['体重1kgを約7,200kcalとして、1日の目安を少なくします。','Your daily target is lowered, counting 1kg of body weight as about 7,200kcal.'],
+'pace.none':['決めない','Not set'],
+'pace.chip':['週に約{kg}kg(1日 約{n}kcal 少なめ)','About {kg}kg a week ({n}kcal less a day)'],
+'pace.chipKg':['週に約{kg}kg','About {kg}kg a week'],
+'pace.chipKcal':['1日 約{n}kcal 少なめ','About {n}kcal less a day'],
+'pace.slow':['ゆっくり','Gentle'],
+'pace.fast':['少し速め','A bit faster'],
+'pace.needSex':['「{title}」で性別を選ぶと、計算できます。','Choose your sex under “{title}” to calculate.'],
+'pace.needAct':['生活の動きを選ぶと、計算できます。','Choose your everyday activity to calculate.'],
+'pace.from':['「{name}」が体重を保つ量 {need}kcal から、{cut}kcal 少なくします。','{cut}kcal below the {need}kcal that keeps weight steady for “{name}”.'],
+'pace.change':['いまの目安 {from}kcal → 変えたあと {to}kcal','Now {from}kcal → after {to}kcal'],
+'pace.more':['体重を保つ量から引くので、いまの目安より多くなります。','This is counted from the amount that keeps weight steady, so it is higher than your current target.'],
+'pace.floor':['下限の {n}kcal にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。','Set to the minimum of {n}kcal so it stays within weight-loss guidelines. The pace will be slower than the one you chose.'],
+'pace.floorHidden':['下限の量にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。','Set to the minimum so it stays within weight-loss guidelines. The pace will be slower than the one you chose.'],
+'pace.applyHidden':['このペースの目安にする','Use the target for this pace'],
+'pace.ownHidden':['カロリーの目安は自分で直してあるので、そのままにします。','You have set your own calorie range, so it is kept.'],
+'pace.elder':['75歳以上の方は、減量の前に医師などに相談してください。','If you are 75 or older, please talk to a doctor before trying to lose weight.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1660,6 +1686,8 @@ const LIMITS={
   burnDays:28,      // 「記録から見た消費カロリー」に使う日数。理由の記録なし(体重の水分の上下より長くとるためと推測)
   burnMin:14,       // そのうち食事の記録が要る日数と、体重をあける日数。同上
   kcalPerKg:7200,   // 体重1kgの増減にあたるkcal。理由の記録なし(体脂肪1kgのふつうの換算と推測)
+  paces:[0.25,0.5], // 減らすペースの選び方(週に何kg)。1日に引くkcalは paceCut で kcalPerKg から出す(経緯 2026-12-25)
+  kcalFloor:{m:1500,f:1200}, // 減らすペースで出す目安の下限。2013 AHA/ACC/TOS の減量の指針の幅(女性1200〜1500、男性1500〜1800kcal/日)の下の端(経緯 2026-12-25)
   // 入力で受けつける幅(打ち間違いを止める。数の理由の記録なし)
   weight:[20,300],  // 体重kg。受け口と同じ
   gramsMax:5000,    // 1件の量g。受け口と同じ
@@ -2770,6 +2798,7 @@ const SETTINGS={
   nick:{on:'sync',added:true,keep:true,init:()=>'',clean:v=>v===undefined?undefined:cleanNick(v)}, // ニックネーム(呼び名)。本名は入れない
   // 人の番号:端末で1回だけ作る、変わらない内部の番号。画面に出さない。ニックネーム・引き継ぎコード・保存先の番号とは別。first=2台をつないだら、クラウドに先にあるほうにそろえる
   pid:{on:'sync',added:true,keep:true,first:true,init:()=>'',clean:v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,40}$/.test(v)?v:undefined},
+  firstHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「まずは1品」の1行。1=出す / 2=もう出さない
 };
 const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
 const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.randomUUID)return c.randomUUID();
@@ -2785,6 +2814,7 @@ let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗し�
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert(t('store.full')),0)}}
   if(was!==unsaved)setTimeout(()=>softRender(),0)}; // 作り直さない入力欄で変わったときも、上の1行を出し入れする
 const save=()=>{if(!S.pid)S.pid=newPid(); // 人の番号は、はじめて何かを保存するときに1回だけ作る
+  if(S.firstHint===1&&hasRec())S.firstHint=2; // 1件でも記録したら、あとで消しても「まずは1品」は出さない
   store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
@@ -3123,10 +3153,11 @@ function toggleType(k,v){const y=cleanType(S.type);
 /* 性別か年齢を選び直した直後だけ、カロリーの目安も見直すかを聞く(受けたときだけ変える。黙っては書きかえない)。
    数字は国の基準の推定エネルギー必要量(データ/元/jp/energy.csv)=体重を保つ量。減らしたい人(目的を「体重を落としたい」にした人)には、そのまま入れるボタンを出さない。
    たんぱく質・脂質・炭水化物はカロリーの割合なので、一緒に動く。手で直した目標(S.my)はそのまま */
-let kcalAsk=null; // {act:身体活動レベル 0低い 1ふつう 2高い}
+let kcalAsk=false,actPick=null; // actPick:身体活動レベル 0低い 1ふつう 2高い(選ぶまで null。画面の中だけで持つ)
+const actChips=(list,on,act)=>[t('kcalask.act.low'),t('kcalask.act.mid'),t('kcalask.act.high')].map((l,i)=>list[i]==null?'':`<button class="chip s${i===on?' on':''}" style="min-height:44px" data-act="${act}" data-v="${i}" aria-pressed="${i===on}">${i===on?'✓ ':''}${l}</button>`).join('');
 function kcalOffer(){const r=cleanRef(S.ref);if(!kcalAsk||!r.sex)return '';
-  const list=REF.kcal[r.sex][refAge(r)],act=list[kcalAsk.act]==null?1:kcalAsk.act,n=list[act],own=S.my[IX.kcal],lose=cleanType(S.type).goal==='lose',d=n-S.kcal;
-  const chips=[t('kcalask.act.low'),t('kcalask.act.mid'),t('kcalask.act.high')].map((l,i)=>list[i]==null?'':`<button class="chip s${i===act?' on':''}" style="min-height:44px" data-act="kact" data-v="${i}" aria-pressed="${i===act}">${i===act?'✓ ':''}${l}</button>`).join('');
+  const list=REF.kcal[r.sex][refAge(r)],act=list[actPick]==null?1:actPick,n=list[act],own=S.my[IX.kcal],lose=cleanType(S.type).goal==='lose',d=n-S.kcal;
+  const chips=actChips(list,act,'kact');
   const why=own?t('kcalask.own',{range:rangeTxt(own[0],own[1],0)}):lose?t('kcalask.lose'):d===0?t('kcalask.same'):'';
   return `<div class="kask" role="group" aria-label="${t('kcalask.title')}"><p class="kask-t">${t('kcalask.title')}</p>
     <p class="note">${t('kcalask.act')}</p><div class="chips" style="flex-wrap:wrap;padding-top:0">${chips}</div>
@@ -3140,9 +3171,36 @@ function refBody(){const r=cleanRef(S.ref);
     row('sex',t('ref.sex'),REFSEX)+row('age',t('ref.age'),REFAGE)+
     (ironAsk(r)?row('iron',t('ref.iron'),REFIRON)+`<p class="note">${t('ref.ironNote')}</p>`:'')+
     kcalOffer()+
-    `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
+    `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(S.hideK?'':t('ref.basedOnKcal',{n:S.kcal}))+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
+/* 減らすペース(「はじめに」と「目標・設定」で同じ部品)。引く元は、いつも性別・年齢・活動量から出した必要量(REF.kcal)。
+   いまの S.kcal からは引かないので、何回押しても二重に引かれない。変えるのはボタンを押したときだけ。選んだペースは画面の中だけで持つ */
+let paceKg=0;
+const paceCut=kg=>Math.round(kg*LIMITS.kcalPerKg/7/10)*10;
+const lastWeight=()=>{const W=S.weights||{},k=Object.keys(W).filter(d=>d<=TODAY()).sort().pop();return k?W[k]:null}; // 記録した体重だけ(S.weight の初めの値は使わない)
+const paceShown=()=>{const w=lastWeight();return !!S.goalW&&w!=null&&S.goalW<w};
+function paceCalc(){const r=cleanRef(S.ref);if(!paceShown()||!LIMITS.paces.includes(paceKg)||!r.sex)return null;
+  const need=REF.kcal[r.sex][refAge(r)][actPick];if(need==null)return null;
+  const cut=paceCut(paceKg),floor=LIMITS.kcalFloor[r.sex],floored=need-cut<floor;
+  return {need,cut,floor,floored,to:floored?Math.min(floor,need):need-cut}} // 必要量が下限より低いときに、増やさない
+const paceLabel=kg=>!kg?t('pace.none'):S.hideW&&S.hideK?[t('pace.slow'),t('pace.fast')][LIMITS.paces.indexOf(kg)]:S.hideK?t('pace.chipKg',{kg}):S.hideW?t('pace.chipKcal',{n:paceCut(kg)}):t('pace.chip',{kg,n:paceCut(kg)});
+function paceResult(){const r=cleanRef(S.ref);
+  if(!r.sex)return `<p class="note">${t('pace.needSex',{title:t('ref.title')})}</p>`;
+  const list=REF.kcal[r.sex][refAge(r)],c=paceCalc(),own=S.my[IX.kcal];
+  const act=`<p class="note">${t('kcalask.act')}</p><div class="chips" role="group" aria-label="${t('kcalask.act')}" style="flex-wrap:wrap;padding-top:0">${actChips(list,actPick,'pact')}</div>`;
+  const care=(refAge(r)===REFAGE.length-1?`<p class="note">${t('pace.elder')}</p>`:'')+`<p class="note">${t('ref.notCovered')}</p>`;
+  if(!c)return act+`<p class="note">${t('pace.needAct')}</p>`+care;
+  const hk=S.hideK,floor=c.floored?`<p class="note">${hk?t('pace.floorHidden'):t('pace.floor',{n:c.floor})}</p>`:'';
+  const body=own?`<p class="note">${hk?t('pace.ownHidden'):t('kcalask.own',{range:rangeTxt(own[0],own[1],0)})}</p>`:
+    (hk?'':`<p class="note">${t('pace.from',{name:refName(r),need:c.need,cut:c.cut})}</p><p class="pres-n">${t('pace.change',{from:S.kcal,to:`<b class="num">${c.to}</b>`})}</p>`)+floor+
+    (c.to===S.kcal?`<p class="note">${t('kcalask.same')}</p>`:(!hk&&c.to>S.kcal?`<p class="note">${t('pace.more')}</p>`:'')+`<button class="btn ghost" style="width:100%;min-height:44px;margin-top:8px" data-act="papply">${hk?t('pace.applyHidden'):t('kcalask.apply',{n:c.to})}</button>`);
+  return act+`<div class="pres" role="status">${body}</div>`+care}
+function paceBody(){if(!paceShown())return '';
+  return `<div class="pace"><p class="typeh">${t('pace.title')}</p><div class="chips" role="group" aria-label="${t('pace.title')}" style="flex-wrap:wrap;padding-top:0">${[0,...LIMITS.paces].map(kg=>`<button class="chip s${paceKg===kg?' on':''}" style="min-height:44px" data-act="pace" data-v="${kg}" aria-pressed="${paceKg===kg}">${paceKg===kg?'✓ ':''}${paceLabel(kg)}</button>`).join('')}</div>`+
+    (paceKg?paceResult():S.hideK||S.hideW?'':`<p class="note">${t('pace.note')}</p>`)+'</div>'}
+/* 目標体重の欄(「はじめに」と「目標・設定」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標・設定」は消せるように出す) */
+const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${hide?'':S.goalW??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
 /* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
 let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
 const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="nickname" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
@@ -3158,10 +3216,11 @@ function vWelcome(){
   const body=wstep===1?
     `<p class="wl-lead">${t('welcome.lead')}</p>
     <div class="card">${nickField()}</div>
-    <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}${refFold('gref','gtype',t('guide.optional'))}</div>`:
+    <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}<p class="note">${t('welcome.why.ref')}${cleanRef(S.ref).sex?'':t('welcome.refDefault',{name:refName(S.ref)})}</p>${refFold('gref','gtype',t('guide.optional'))}</div>`:
     (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
-    <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div>
-    <h3>${t('guide.course')}</h3><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
+    <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${t('welcome.why.weight')}</p>
+    ${goalWField(S.hideW)}${paceBody()}
+    <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${t('welcome.why.course')}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   return `<div class="wl"><h1 class="wl-name">${logoMark()}${APPNAME}</h1>
     <div class="wl-step${anim?' in':''}">${body}</div>
@@ -3170,9 +3229,11 @@ function vWelcome(){
       <button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>
       ${wstep===1?`<button class="link" data-act="cjoin">${t('welcome.join')}</button>`:`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
 function wGo(n){wstep=n;wanim=true;render();scrollTo(0,0)}
-function wDone(state){S.guide=state;save();wstep=1;wanim=true;render();scrollTo(0,0)}
+function wDone(state){S.guide=state;S.firstHint=S.firstHint||(hasRec()?2:1);save();wstep=1;wanim=true;render();scrollTo(0,0)}
 /* 飛ばした人に残す1行。タイプを選ぶか、×で消える */
 const typeLine=()=>S.guide===4&&cur===TODAY()&&!typeLines().length?`<div class="typeline"><button class="link" data-act="wtype">${t('welcome.typeLine')}</button><button class="x" data-act="wtypex" aria-label="${t('common.close')}">×</button></div>`:'';
+/* 「はじめに」を終えた(飛ばした)あと、記録がまだ無い人への1行。1件記録するか、×で消える。タイプの1行より先に出す */
+const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typeline"><button class="link" data-act="wfirst">${t('welcome.first')}</button><button class="x" data-act="wfirstx" aria-label="${t('common.close')}">×</button></div>`:'';
 function openType(){tab='settings';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
 /* 記録の無い食事の欄。「食べなかった」は、この決まったボタンを押したときだけ付く */
 function mealEmpty(mi,m){
@@ -3224,7 +3285,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1>${cur===TODAY()?'':`<button class="todaybtn" data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button>`}</div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
-  ${note}${cmLine()}${typeLine()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${firstLine()||typeLine()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>
@@ -4024,7 +4085,7 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2></div>${nickField()}</div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
     <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
-    <div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>
+    ${goalWField()}${paceBody()}
     <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
     <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
@@ -4149,7 +4210,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   const known={},now=localEntries();
   Object.keys(kept).forEach(id=>{if(C.known&&C.known[id])known[id]=C.known[id]}); // 残した古い記録の「送った内容」も持ち続ける(無いと、取りこむたびに送り直す)
   st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
-  if(merge)S.guide=1; // 引き継ぎコードでつないだ人には、はじめにの画面を出さない
+  if(merge){S.guide=1;S.firstHint=2} // 引き継ぎコードでつないだ人には、はじめにの画面も「まずは1品」も出さない
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
   const redo=ops=>{const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
     delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})};
@@ -4452,7 +4513,7 @@ const setKcal=()=>{const its=fs.set.items.map(e=>({...e,g:e.rough?e.g:pf(e.g)||0
 function setForm(){const st=fs.set;
   $('#fbody').innerHTML=setHead(st,'back')+`<p class="note">${t('food.set.note')}</p>`+setName(st,t('food.set.egFood'))+
     `<div style="margin-top:12px">${st.items.map((e,i)=>{const f=rowOf(e),u=f&&unitOf(f);
-      return `<div class="srow"><span class="nm">${esc(e.n)}<small>${e.rough?t('food.roughRecord'):u?`${esc(u[0])}=${u[1]}g`:''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${esc(e.g)}" aria-label="${t('common.gramsOf',{name:esc(e.n)})}"><span>g</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(e.n)})}">×</button></div>`}).join('')}</div>`+
+      return `<div class="srow"><span class="nm">${esc(e.n)}<small>${e.rough?t('food.roughRecord'):u?`${esc(u[0])}=${u[1]}g`:''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${isNaN(pf(e.g))?'':esc(e.g)}" aria-label="${t('common.gramsOf',{name:esc(e.n)})}"><span>g</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(e.n)})}">×</button></div>`}).join('')}</div>`+
     (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="setadd">＋ ${t('food.set.add')}</button>`:`<p class="note">${t('food.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+
     `<p class="note" id="stot">${setKcal()}</p>`+setFoot(st,'f','setsave','setdel')}
 function setOpen(set){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;
@@ -4846,12 +4907,17 @@ document.addEventListener('click',ev=>{
   else if(a==='wstart')wDone(1);
   else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
   else if(a==='wtype')openType();
+  else if(a==='wfirst')foodSheet(nowMeal());
+  else if(a==='wfirstx'){S.firstHint=2;save();keepRender()}
+  else if(a==='pace'||a==='pact'){const ae=document.activeElement;if(ae&&['gdw','gw','w'].includes(ae.id))ae.blur(); // 入力中の数字を先に確定する
+    if(a==='pace')paceKg=+d.v;else actPick=+d.v;keepRender()}
+  else if(a==='papply'){const c=paceCalc();if(c&&!S.my[IX.kcal]&&okKcal(c.to)){S.kcal=c.to;kcalAsk=false;save();keepRender()}}
   else if(a==='wtypex'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
-  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);if(d.k!=='iron')kcalAsk=cleanRef(S.ref).sex?{act:kcalAsk?kcalAsk.act:1}:null;keepRender()}
-  else if(a==='kact'){if(kcalAsk){kcalAsk.act=+d.v;keepRender()}}
-  else if(a==='kkeep'){kcalAsk=null;keepRender()}
-  else if(a==='kapply'){const n=+d.v;if(kcalAsk&&okKcal(n)){S.kcal=n;kcalAsk=null;save();keepRender()}}
+  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);if(d.k!=='iron')kcalAsk=!!cleanRef(S.ref).sex;keepRender()}
+  else if(a==='kact'){if(kcalAsk){actPick=+d.v;keepRender()}}
+  else if(a==='kkeep'){kcalAsk=false;keepRender()}
+  else if(a==='kapply'){const n=+d.v;if(kcalAsk&&okKcal(n)){S.kcal=n;kcalAsk=false;save();keepRender()}}
   else if(a==='ex')exSheet();
   else if(a==='post')postSheet(d.k);
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
@@ -5000,8 +5066,8 @@ document.addEventListener('change',ev=>{const el=ev.target;
     if(okW(w)){W[k]=w;if(last()===k)S.weight=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // いちばん新しい日の体重だけ、運動の計算に使う体重にする
     else if(el.id==='wt'&&!el.value.trim()&&W[k]!=null&&!S.hideW){delete W[k];const l=last();if(l)S.weight=W[l];save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // 空にすると、その日の体重を消す
     else{const typed=el.value.trim();el.value=S.hideW?'':W[k]??'';if(typed)refuse(el,badWeight(),true)}return}
-  if(el.id==='gw'){const raw=el.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(okW(w)){S.goalW=w;el.value=w;save()}else{el.value=S.goalW??'';refuse(el,badWeight(),true);return}if(tab!=='settings'){pend=true;setTimeout(()=>{if(pend)softRender()},0)}return} // グラフのあるカードでは、線をすぐ引き直す
-  if(el.id==='w'){const w=pf(el.value);if(okW(w)){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save()}else{const typed=el.value.trim();el.value=S.hideW?'':S.weight;if(typed)refuse(el,badWeight(),true)}}
+  if(el.id==='gw'){const raw=el.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(okW(w)){S.goalW=w;el.value=w;save()}else{el.value=S.hideW&&welcomeOn()?'':S.goalW??'';refuse(el,badWeight(),true);return}pend=true;setTimeout(()=>{if(pend)softRender()},0);return} // グラフの線と、減らすペースの欄をすぐ作り直す
+  if(el.id==='w'){const w=pf(el.value);if(okW(w)){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else{const typed=el.value.trim();el.value=S.hideW?'':S.weight;if(typed)refuse(el,badWeight(),true)}}
   else if(el.dataset.t){const i=+el.dataset.t,j=+el.dataset.j,r=targets()[i].slice(),raw=el.value.trim(),v=pf(raw),B=baseT()[i];
     if((raw&&isNaN(v))||v<0||(i===IX.kcal&&!(v>0))){el.value=r[j]??'';refuse(el,i===IX.kcal?t('range.targetKcal'):t('range.target'),true);return} // 読めない字と、カロリーの空欄は受け付けない
     r[j]=isNaN(v)||(j===0&&v===0)?null:v;el.value=r[j]??'';
