@@ -489,3 +489,169 @@ food.bulk.add.other,{n}品を{meal}に入れる,Add {n} items to {meal},話し�
 food.bulk.left.one,見つからない{n}件は入れずに、ここに残します。,{n} item not found stays here.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.left.other,見つからない{n}件は入れずに、ここに残します。,{n} items not found stay here.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.label,まとめて入れた分,Added at once,話した言葉をまとめて読み取る画面。英語は未確認
+common.orMore,{v}以上,{v} or more,どの画面でも使う言葉。英語は未確認
+common.orLess,{v}以下,{v} or less,どの画面でも使う言葉。英語は未確認
+common.other,ほか({n}品),Others ({n}),どの画面でも使う言葉。英語は未確認
+common.goodToEat,とるとよいもの,Good to eat,どの画面でも使う言葉。英語は未確認
+common.weight,体重,Weight,どの画面でも使う言葉。英語は未確認
+common.plan,予定,Plan,どの画面でも使う言葉。英語は未確認
+common.unset,未設定,Not set,どの画面でも使う言葉。英語は未確認
+common.diary,日記,Diary,どの画面でも使う言葉。英語は未確認
+common.history,履歴,History,どの画面でも使う言葉。英語は未確認
+common.or,や, or ,どの画面でも使う言葉。英語は未確認
+common.goalWeightLabel,目標体重(kg),Target weight (kg),どの画面でも使う言葉。英語は未確認
+date.ym,{y}年{m}月,{m}/{y},履歴の画面。英語は未確認
+date.yearPrefix,{y}年,{y} ,履歴の画面。英語は未確認
+hist.narashi.title,栄養素のならし,Nutrient averages,履歴の画面。英語は未確認
+hist.narashi.note,今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last 3, 7 and 30 days. Green is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
+hist.narashi.head,栄養素と目標,Nutrient and target,履歴の画面。英語は未確認
+hist.narashi.avgSr,{n}日の平均 ,{n}-day average ,履歴の画面。英語は未確認
+hist.narashi.days,平均に使った日 — {list},Days used — {list},履歴の画面。英語は未確認
+hist.narashi.daysItem,{days}日: {n}日分,{days}-day: {n},履歴の画面。英語は未確認
+hist.narashi.foot,食事の記録がない日、おやすみの日、付け忘れの日は入れません。今日は、目標の下限に届いてから入れます。「−」は、入れられる日がないか、数値の無い記録が多いところです。,"Days without meals, rest days and under-logged days are left out. Today counts once it reaches the lower target. “−” means no usable days or too many records without values.",履歴の画面。英語は未確認
+nutsheet.body.target0,{day}の目安(食べた分),Target for {day} (eaten),栄養素の内訳の窓。英語は未確認
+nutsheet.body.target1,{day}の目安(食べた−運動の半分),Target for {day} (eaten − half of exercise),栄養素の内訳の窓。英語は未確認
+nutsheet.body.target2,{day}の目安(食べた−運動),Target for {day} (eaten − exercise),栄養素の内訳の窓。英語は未確認
+nutsheet.body.daily,1日の目標,Daily target,栄養素の内訳の窓。英語は未確認
+nutsheet.body.dailyPlan,1日の目標(予定の分を含む平均),Daily target (average incl. plans),栄養素の内訳の窓。英語は未確認
+nutsheet.body.noTarget,目標はありません,No target,栄養素の内訳の窓。英語は未確認
+nutsheet.body.netAvg,差し引きの1日平均,Daily average net,栄養素の内訳の窓。英語は未確認
+nutsheet.body.netOf,{day}の差し引き,Net ({day}),栄養素の内訳の窓。英語は未確認
+nutsheet.body.spanAvg,直近{n}日({m}日分)の1日平均,"Daily average, last {n} days ({m} counted)",栄養素の内訳の窓。英語は未確認
+nutsheet.body.daysAvg,{n}日の1日平均,Daily average of {n} days,栄養素の内訳の窓。英語は未確認
+nutsheet.body.dayTotal,{day}の合計,Total ({day}),栄養素の内訳の窓。英語は未確認
+nutsheet.body.eatenMark,(食べた分),(eaten),栄養素の内訳の窓。英語は未確認
+nutsheet.body.unknown,数値の無い記録が多いので、平均は出していません。下は、数値のある分の内訳です。,Too many records lack values to show an average. Below is the breakdown of those that have them.,栄養素の内訳の窓。英語は未確認
+nutsheet.body.under1,1%未満,under 1%,栄養素の内訳の窓。英語は未確認
+nutsheet.body.noFoodHas,この栄養素がとれた食品はありません。,No food here had this nutrient.,栄養素の内訳の窓。英語は未確認
+nutsheet.body.noneInSpan,直近{n}日に、平均に入れられる食事の記録がありません。,No usable meal records in the last {n} days.,栄養素の内訳の窓。英語は未確認
+nutsheet.body.noRecord,食事の記録がありません。,No meal records.,栄養素の内訳の窓。英語は未確認
+nutsheet.body.noValue,数値のない食品: {list},Foods without a value: {list},栄養素の内訳の窓。英語は未確認
+nutsheet.body.noSugg,数値の無い食品が多い栄養素なので、おすすめは出していません。,"Many foods lack this nutrient, so no suggestions are shown.",栄養素の内訳の窓。英語は未確認
+hist.chart.thisWeek,今日までの7日間,Last 7 days to today,履歴の画面のグラフ。英語は未確認
+hist.chart.fromWeek,{date}からの7日間,7 days from {date},履歴の画面のグラフ。英語は未確認
+hist.chart.aria,1日あたりの差し引き。{list},Net per day. {list},履歴の画面のグラフ。英語は未確認
+hist.chart.exAria,運動の合計。{list},Exercise totals. {list},履歴の画面のグラフ。英語は未確認
+hist.chart.has,あり,yes,履歴の画面のグラフ。英語は未確認
+hist.chart.since,{date}〜,{date}–,履歴の画面のグラフ。英語は未確認
+hist.chart.now,今,Now,履歴の画面のグラフ。英語は未確認
+hist.chart.note,上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。,"Top: net per day (band = target). Green is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.",履歴の画面のグラフ。英語は未確認
+weight.trend.until,{date}までの2週間は {trend},In the 2 weeks to {date}: {trend},体重のカード。英語は未確認
+weight.trend.recent,この2週間は {trend},Last 2 weeks: {trend},体重のカード。英語は未確認
+weight.trend.downFast,下がっています(ペースが速めです),going down (rather fast),体重のカード。英語は未確認
+weight.trend.down,ゆるやかに下がっています,slowly going down,体重のカード。英語は未確認
+weight.trend.up,上がっています,going up,体重のカード。英語は未確認
+weight.trend.flat,横ばいです,holding steady,体重のカード。英語は未確認
+weight.smooth,ならした体重 {kg}kg(7日前より {d}kg),Smoothed weight {kg}kg ({d}kg vs. 7 days before),体重のカード。英語は未確認
+weight.smoothOld,{date}のならした体重 {kg}kg(その7日前より {d}kg),Smoothed weight on {date}: {kg}kg ({d}kg vs. 7 days before),体重のカード。英語は未確認
+weight.goalMark,目標 {g}kg,Target {g}kg,体重のカード。英語は未確認
+weight.goal.needMore,記録が増えるとペースを出します,A pace appears once there are more records,体重のカード。英語は未確認
+weight.goal.reached,目標に届いています,You’ve reached your target,体重のカード。英語は未確認
+weight.goal.reachedFast,目標に届いています。ペースが速めです,You’ve reached your target. The pace is rather fast,体重のカード。英語は未確認
+weight.goal.next,次の区切り {m}kg まで あと {left}kg,Next milestone {m}kg: {left}kg to go,体重のカード。英語は未確認
+weight.goal.rest,目標の {g}kg までは あと {left}kg。,{left}kg to the target of {g}kg. ,体重のカード。英語は未確認
+weight.goal.isGoal,これが目標の体重です。,This is your target weight. ,体重のカード。英語は未確認
+weight.goal.w2,2週間,2 weeks,体重のカード。英語は未確認
+weight.goal.w24,2〜4週間,2–4 weeks,体重のカード。英語は未確認
+weight.goal.w4,4週間,4 weeks,体重のカード。英語は未確認
+weight.goal.flat,この{n}週間は横ばいです。体重は1〜2週間止まることがよくあります,Steady over the last {n} weeks. Weight often stalls for 1–2 weeks,体重のカード。英語は未確認
+weight.goal.year,1年以上,over a year,体重のカード。英語は未確認
+weight.goal.toYear,約{n}週間〜1年以上,about {n} weeks to over a year,体重のカード。英語は未確認
+weight.goal.weeks,約{n}週間,about {n} weeks,体重のカード。英語は未確認
+weight.goal.range,約{a}〜{b}週間,about {a}–{b} weeks,体重のカード。英語は未確認
+weight.goal.pace,この{span}のペースだと、目標まで あと{range},"At the pace of the last {span}, {range} to your target",体重のカード。英語は未確認
+weight.goal.paceFast,この{span}のペースだと、目標まで あと{range}。ペースが速めです,"At the pace of the last {span}, {range} to your target. The pace is rather fast",体重のカード。英語は未確認
+weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
+weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
+weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
+weight.period,この期間で {df}kg(最小 {min}・最大 {max})。,"{df}kg over this period (min {min}, max {max}). ",体重のカード。英語は未確認
+weight.last90,直近90日ぶんを表示します。,Showing the last 90 days.,体重のカード。英語は未確認
+weight.count.one,{n}日ぶんの記録,{n} day recorded,体重のカード。英語は未確認
+weight.count.other,{n}日ぶんの記録,{n} days recorded,体重のカード。英語は未確認
+weight.graphNote,グラフに線が出ます。空欄で消せます,Shows a line on the graph. Leave blank to remove it,体重のカード。英語は未確認
+burn.title,記録から見た消費カロリー,"Calories burned, from your records",記録から見た消費カロリーのカード。英語は未確認
+burn.needFood.one,あと {n}日分の食事の記録,{n} more day of meals,記録から見た消費カロリーのカード。英語は未確認
+burn.needFood.other,あと {n}日分の食事の記録,{n} more days of meals,記録から見た消費カロリーのカード。英語は未確認
+burn.needWeight,2週間あけた体重,weights 2 weeks apart,記録から見た消費カロリーのカード。英語は未確認
+burn.needBoth,{a}と、{b}が要ります。,You need {a} and {b}.,記録から見た消費カロリーのカード。英語は未確認
+burn.needOne,{a}が要ります。,You need {a}.,記録から見た消費カロリーのカード。英語は未確認
+burn.howto,昨日までの{days}日のうち、食事を記録した日が{min}日以上あり、その{days}日と今日の中で体重を2週間以上あけて2回量ると出ます。,"Appears when at least {min} of the past {days} days have meals, and you weighed twice 2+ weeks apart within those {days} days or today.",記録から見た消費カロリーのカード。英語は未確認
+burn.tooBig,体重の変化が大きすぎて、計算できません。,Your weight changed too much to calculate.,記録から見た消費カロリーのカード。英語は未確認
+burn.checkTypo,体重の打ち間違いがないか確かめてください。,Please check for typos in your weights.,記録から見た消費カロリーのカード。英語は未確認
+burn.noBand,目安の幅がないので、比べられません。,"No target range, so it can’t be compared.",記録から見た消費カロリーのカード。英語は未確認
+burn.hidden.less,いまの目安は、体の変化から見た消費より少なめの設定です。,Your target is below what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
+burn.hidden.more,いまの目安は、体の変化から見た消費より多めの設定です。,Your target is above what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
+burn.hidden.same,いまの目安は、体の変化から見た消費よりほぼ同じ設定です。,Your target is about what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
+burn.basis,この4週間の食事と体重の記録から見ています。目安として見てください。,Based on 4 weeks of meals and weights. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
+burn.avg,この4週間の平均: 食べた {n}kcal/日、{weight},"4-week average: ate {n}kcal/day, {weight}",記録から見た消費カロリーのカード。英語は未確認
+burn.wDays,体重の記録は {n}日間,weights span {n} days,記録から見た消費カロリーのカード。英語は未確認
+burn.wSmooth,体重は ならして {kg}kg({n}日間),smoothed weight {kg}kg ({n} days),記録から見た消費カロリーのカード。英語は未確認
+burn.use,→ 消費は 約 {n}kcal/日(運動を含む),→ You burn about {n}kcal/day (incl. exercise),記録から見た消費カロリーのカード。英語は未確認
+burn.headEx,いまの目安({range})に、ふだん差し引いている運動の分(約{x}kcal/日)を足すと,"Adding the usually subtracted exercise (about {x}kcal/day), your target ({range})",記録から見た消費カロリーのカード。英語は未確認
+burn.head,いまの目安({range})は,Your target ({range}),記録から見た消費カロリーのカード。英語は未確認
+burn.less,消費より 約{n}kcal 少ない,is about {n}kcal below what you burn,記録から見た消費カロリーのカード。英語は未確認
+burn.more,消費より 約{n}kcal 多い,is about {n}kcal above what you burn,記録から見た消費カロリーのカード。英語は未確認
+burn.same,消費とほぼ同じ,is about what you burn,記録から見た消費カロリーのカード。英語は未確認
+burn.compare,{head}、{cmp}設定です。,{head} {cmp}.,記録から見た消費カロリーのカード。英語は未確認
+burn.change,目安を変えたいときは「{settings}」で直せます。,"To change your target, go to {settings}.",記録から見た消費カロリーのカード。英語は未確認
+burn.error,体重の水分の上下や付け忘れで ±数百kcal ずれます。目安として見てください。,Water weight and missed entries can shift this by a few hundred kcal. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
+hist.steps7,今日までの7日間の歩数,"Steps, last 7 days",履歴の画面。英語は未確認
+hist.stepsAvg,届いた{n}日の、1日の平均,Daily average of {n} received days,履歴の画面。英語は未確認
+hist.cal.miss,付け忘れ,Under-logged,履歴の画面。英語は未確認
+hist.cal.noFood,食事の記録なし,no meals logged,履歴の画面。英語は未確認
+hist.cal.hasEx,運動あり,exercise logged,履歴の画面。英語は未確認
+hist.cal.prev,前の月,Previous month,履歴の画面。英語は未確認
+hist.cal.next,次の月,Next month,履歴の画面。英語は未確認
+hist.cal.days,記録した日,Days logged,履歴の画面。英語は未確認
+hist.cal.avgNet,平均の差し引き,Average net,履歴の画面。英語は未確認
+hist.cal.exTotal,運動の合計,Exercise total,履歴の画面。英語は未確認
+hist.cal.wChange,体重の変化,Weight change,履歴の画面。英語は未確認
+hist.mets.title,今日までの7日間の運動,"Exercise, last 7 days",履歴の画面。英語は未確認
+hist.mets.value,{n}メッツ・時,{n} MET-h,履歴の画面。英語は未確認
+hist.mets.note,メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、3メッツ以上のものを週23メッツ・時以上です。{over3}メッツと時間が分かる記録だけを数えています。,"MET-hours are exercise intensity (METs) times hours. Japan’s health ministry suggests adults get at least 23 MET-hours a week of activity of 3 METs or more, including walking and housework. {over3}Only records with both METs and time are counted.",履歴の画面。英語は未確認
+hist.mets.over3,上のうち3メッツ以上は {n} です。,"Of the above, {n} is at 3 METs or more. ",履歴の画面。英語は未確認
+hist.noAvgDays,平均に入れられる日がまだありません,No days to average yet,履歴の画面。英語は未確認
+hist.week.avgOver,平均で {n} kcal {word},{n} kcal {word} on average,履歴の画面。英語は未確認
+hist.week.onTarget,{ok}に調整できました,Kept {ok},履歴の画面。英語は未確認
+hist.good.inRange.one,カロリーが範囲内の日が{n}日ありました,Calories were on target on {n} day,履歴の画面。英語は未確認
+hist.good.inRange.other,カロリーが範囲内の日が{n}日ありました,Calories were on target on {n} days,履歴の画面。英語は未確認
+hist.good.nut,{name}が7日平均で目安に届きました,{name} reached the target on 7-day average,履歴の画面。英語は未確認
+hist.good.ex,運動が目安に届きました,You reached your exercise goal,履歴の画面。英語は未確認
+hist.good.logged,記録が7日中{n}日つけられました,You logged {n} of 7 days,履歴の画面。英語は未確認
+hist.good.exLogged,運動を記録できました,You logged exercise,履歴の画面。英語は未確認
+hist.care.nut,{name}が、1日平均で目安より {amount} {word}です,{name}: {amount} {word} vs. target on daily average,履歴の画面。英語は未確認
+hist.care.cal,カロリーの差し引きが、平均で {amount} {word}です,Net calories: {amount} {word} on average,履歴の画面。英語は未確認
+hist.care.calHidden,カロリーの差し引きが、平均で {word}です,Net calories: {word} on average,履歴の画面。英語は未確認
+hist.care.none,大きな偏りはありません,Nothing far off,履歴の画面。英語は未確認
+hist.next.cut,{name}を少し控えめにしてみましょう,Try a little less {name},履歴の画面。英語は未確認
+hist.next.cutFood,食べる量を少し控えめにしてみましょう,Try eating a little less,履歴の画面。英語は未確認
+hist.next.addWith,{name}は、{foods}で足せます,Add {name} with {foods},履歴の画面。英語は未確認
+hist.next.eatMore,食事を少し足してみましょう,Try eating a little more,履歴の画面。英語は未確認
+hist.next.moveHidden,もう少し動くと追いつきます,Move a bit more to catch up,履歴の画面。英語は未確認
+hist.next.move,あと{n}kcal 動くと追いつきます,Burn {n}kcal more to catch up,履歴の画面。英語は未確認
+hist.next.oneDayHidden,まずは運動する日を1日つくってみましょう,Start with one day of exercise,履歴の画面。英語は未確認
+hist.next.oneDay,まずは1日 {n}kcal ぶん動く日を1日つくってみましょう,Start with one day of burning {n}kcal,履歴の画面。英語は未確認
+hist.next.keep,今の調子で続けてみましょう,Keep it up,履歴の画面。英語は未確認
+hist.next.needMeals,食事の記録が増えると、提案が出ます,Suggestions appear as you log more meals,履歴の画面。英語は未確認
+hist.sum.good,よかった点,What went well,履歴の画面。英語は未確認
+hist.sum.care,気をつける点,Watch out for,履歴の画面。英語は未確認
+hist.sum.next,次の2〜3日,Next 2–3 days,履歴の画面。英語は未確認
+hist.tapDay,日を押すと、その日を開きます,Tap a day to open it,履歴の画面。英語は未確認
+hist.tapDate,日付を押すと、その日を開きます,Tap a date to open it,履歴の画面。英語は未確認
+hist.week.title,7日間のふり返り,7-day review,履歴の画面。英語は未確認
+hist.week.empty,食事や運動を記録すると、7日ごとのまとめがここに出ます。,Log meals or exercise to see weekly summaries here.,履歴の画面。英語は未確認
+hist.week.perDay,1日あたりの差し引き,Net per day,履歴の画面。英語は未確認
+hist.week.prev,その前の7日間,The 7 days before,履歴の画面。英語は未確認
+hist.week.meals,食事の記録 {n}日,Meals on {n} days,履歴の画面。英語は未確認
+hist.week.ex,運動 {n} kcal,Exercise {n} kcal,履歴の画面。英語は未確認
+hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日は、付け忘れとみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target are treated as under-logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
+hist.week.target,目標は {lo}〜{hi} kcal。,Target: {lo}–{hi} kcal. ,履歴の画面。英語は未確認
+hist.rightNet,　右の数字は差し引きkcal,  Numbers on the right are net kcal,履歴の画面。英語は未確認
+diary.flow.empty,今日の画面で、食事や運動のカメラのボタンから写真やひとことを残すと、ここに新しい順で並びます。,"Add photos or notes with the camera buttons on the Today screen and they line up here, newest first.",日記の流れ。英語は未確認
+diary.flow.more,もっと前を見る,Show earlier,日記の流れ。英語は未確認
+diary.flow.eaten,食べた {n}kcal,Eaten {n}kcal,日記の流れ。英語は未確認
+diary.flow.ex,運動 {n}kcal,Exercise {n}kcal,日記の流れ。英語は未確認
+diary.flow.weight,体重 {n}kg,Weight {n}kg,日記の流れ。英語は未確認
+hist.view.aria,履歴の見方,History view,履歴の画面。英語は未確認
+hist.view.sum,まとめ,Summary,履歴の画面。英語は未確認
+hist.view.flow,日記の流れ,Diary timeline,履歴の画面。英語は未確認
