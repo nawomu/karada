@@ -55,6 +55,7 @@ function load(state, extra, script, lang) {
   app.click = (act, data = {}) => (handlers.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...data } }) } }));
   app.input = target => (handlers.input || []).forEach(f => f({ target: { dataset: {}, ...target } }));
   app.change = target => (handlers.change || []).forEach(f => f({ target: { dataset: {}, ...target } }));
+  app.focusin = target => (handlers.focusin || []).forEach(f => f({ target }));
   app.flush = () => { while (micro.length) micro.shift()(); };
   app.view = () => { app.run('render()'); return $el('#view').innerHTML; };
   app.sheet = () => $el('#sheet').innerHTML;
@@ -2670,6 +2671,17 @@ test('前の日の食事をまるごと: 食事の欄ごとに入り、元に戻
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(e=>e.m)'), [0]);
   a.run('cur=shift(TODAY(),1)');
   assert(!a.view().includes('data-act="copyday"'), '先の日には出ない');
+});
+
+/* ===== 量の欄は、入ったら全部選ぶ(経緯 2026-12-25) ===== */
+test('量の欄: 入ると前の数字を選ぶ。ほかの欄では選ばない', () => {
+  const a = load({ guide: 1 });
+  let n = 0;
+  const el = q => ({ matches: s => s.split(',').includes(q), select: () => n++, addEventListener() {}, removeEventListener() {} });
+  for (const q of ['#g', '#min', '[data-bg]', '[data-si]']) a.focusin(el(q));
+  assert.strictEqual(n, 4);
+  a.focusin(el('#q'));
+  assert.strictEqual(n, 4);
 });
 
 let failed = 0;

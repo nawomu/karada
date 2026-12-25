@@ -4842,6 +4842,11 @@ document.addEventListener('change',ev=>{const el=ev.target;
     if(confirm(lost?t('import.confirm.lost',{n:lost,count:lost}):t('import.confirm'))){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert(t('import.failed'))}};fr.readAsText(el.files[0]);el.value=''}
 });
+/* 量の欄に入ったら、前の数字を全部選ぶ(そのまま打てば置きかわる)。指を離したときに選びが外れないようにする(iPhone では未確認) */
+const AMOUNT='#g,#min,[data-bg],[data-si]';
+document.addEventListener('focusin',ev=>{const el=ev.target;if(!el.matches||!el.matches(AMOUNT))return;
+  const keep=e=>e.preventDefault();el.addEventListener('mouseup',keep,{once:true});el.select();
+  setTimeout(()=>{el.removeEventListener('mouseup',keep);if(document.activeElement===el)el.select()},300)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)userClose(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
    <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
