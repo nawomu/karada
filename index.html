@@ -841,6 +841,7 @@ const WORDS={
 'food.search':['食品名でさがす','Search foods by name'],
 'food.search.ph':['食品名でさがす(例:鮭、たまご、カレー)','Search foods (e.g. salmon, egg, curry)'],
 'food.bulk.title':['まとめて入れる','Add several at once'],
+'food.bulk.fromSearch':['まとめて入れる(打った言葉を持っていきます)','Add them all at once (keeps what you typed)'],
 'food.rough.title':['カロリーだけで入れる','Enter calories only'],
 'food.cat.aria':['食品の分類','Food categories'],
 'food.set.metaTap':['{meta}(押すとまとめて入れます)','{meta} (tap to add all)'],
@@ -4271,7 +4272,10 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
     <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?t('food.per.unit',{unit:UNIT[f[0]][0]}):t('food.per.g100')}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
-  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(recKey)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`))+
+  // 打った言葉に品がいくつも並んでいたら、まとめて入れる画面へ移れるようにする(読点・コンマで区切ったとき、または、そのままでは見つからないとき)
+  const several=splitSpoken(fs.q).length>1&&(/[、，,]/.test(fs.q)||(!L.length&&!top));
+  const offer=several?`<button class="btn ghost" style="width:100%;min-height:44px;margin-bottom:10px" data-act="bulkfrom">${t('food.bulk.fromSearch')}</button>`:'';
+  $('#flist').innerHTML=offer+top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(recKey)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`))+
     (!top&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ ${t('food.register')}</button>`);
 }
 /* 見つからないとき:打った言葉を持ったまま、次へ進めるようにする */
@@ -4506,6 +4510,7 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
 function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null})}
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:'',lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
+  else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+'、'+q:q;fs.bulk={text,lines:parseBulk(text,fs.m)};bulkDraw();setTop()}
   else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}

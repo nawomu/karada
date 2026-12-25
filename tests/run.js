@@ -2684,6 +2684,20 @@ test('量の欄: 入ると前の数字を選ぶ。ほかの欄では選ばない
   assert.strictEqual(n, 4);
 });
 
+/* ===== さがす欄の「まとめて入れる」(経緯 2026-12-25) ===== */
+test('さがす欄: 品がいくつも並んでいたら、言葉を持ったまま「まとめて入れる」へ。1品のときは出ない', () => {
+  const a = load({ guide: 1 });
+  a.click('food', { m: '0' });
+  const q = v => { a.input({ id: 'q', value: v }); return a.$('#flist').innerHTML; };
+  for (const v of ['ごはん', 'ごはん、', '鶏むね 皮なし', 'ないものないもの']) assert(!q(v).includes('data-act="bulkfrom"'), v);
+  for (const v of ['ごはん、納豆', 'ごはん,納豆,卵', 'ごはんと味噌汁それから納豆']) assert(q(v).includes('data-act="bulkfrom"'), v);
+  q('ごはん、納豆'); a.click('bulkfrom');
+  assert.strictEqual(a.run('fs.bulk.text'), 'ごはん、納豆');
+  assert.strictEqual(a.run('fs.bulk.lines.length'), 2);
+  assert.strictEqual(a.run('getDay(cur).foods.length'), 0, '押しただけでは記録しない');
+  assert.strictEqual(a.run('fs.q'), '');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
