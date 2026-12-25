@@ -7,6 +7,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const SCRIPT = new vm.Script(HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
+/* 手で書いた部分だけのスクリプト(▼表から作る〜▲ の生成ブロックを除く) */
+const APPSRC = HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace(/\/\/ ▼表から作る[\s\S]*?\/\/ ▲表から作る[^\n]*\n/g, '');
 const NOW = new Date(2026, 2, 15, 12, 0).getTime(); // 2026-03-15(日) 12:00
 class FixedDate extends Date {
   constructor(...a) { if (a.length) super(...a); else super(NOW); }
@@ -2146,6 +2148,13 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
   const before = JSON.parse(fs.readFileSync(COMPAT, 'utf8'));
   assert.deepStrictEqual(Object.keys(now), Object.keys(before));
   for (const k of Object.keys(before)) assert.strictEqual(now[k], before[k], k);
+});
+
+test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
+  assert.strictEqual((APPSRC.match(/\blo0?\s*\/\s*2\b|lo0?\*PARTLY|\*\s*PARTLY/g) || []).length, 1);
+  assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 6, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び');
+  const a = load();
+  assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
 });
 
 let failed = 0;

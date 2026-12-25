@@ -1653,11 +1653,15 @@ const netOf=x=>r0(x.t[0])-exCut(x.ex);
 function shift(k,n){const [y,m,d]=k.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
 function label(k){const [y,m,d]=k.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${m}月${d}日(${w})`}
 
+/* 付け忘れの日:食べた量が、目安の下限の半分に届かない日(朝食だけ付けた日などで、平均が下がらないように)。
+   この判定はここだけ。server/mcp.ts の数え方は同じ決まりを持つ(テストで比べる) */
+const PARTLY=0.5;
+const partial=(eaten,lo)=>eaten<lo*PARTLY;
 /* ===== 数日バランス =====
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
    記録のない日を「何も食べなかった日」として扱わないため。 */
 const SPANS=[[1,'今日だけ'],[2,'昨日と今日'],[3,'3日間'],[7,'1週間']];
-function win(){const n=S.span||1,ks=[cur],lo=targets()[0][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(d.foods.length&&!isRest(k)&&totals(d).t[0]>=lo/2)ks.push(k)}return ks} // 付け忘れの日(下限の半分未満)は、数日の平均に入れない
+function win(){const n=S.span||1,ks=[cur],lo=targets()[0][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(d.foods.length&&!isRest(k)&&!partial(totals(d).t[0],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
 const needOf=(i,T,sum,k,t)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*1.5-t[i],u==null?Infinity:u-t[i]))};
 /* 栄養素 i を補える食品(3つまで) */
@@ -1757,7 +1761,7 @@ function viewStats(){
   ks.forEach(d=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true})});
   // 繰り越しは、見ている日数とは別に、食事の記録がある日を古い順にたどって計算する(見る範囲を変えても目安がぶれないように)。
   // 30日より長く記録が空いたら、そこでいったん0に戻す。今日がまだ途中(下限に届いていない)なら、数えない
-  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,netOf(x),x.t[0],planUp(d)]}).filter(r=>r[2]>=lo0/2):[]; // 下限の半分に届かない日は「付け忘れ」とみて数えない
+  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,netOf(x),x.t[0],planUp(d)]}).filter(r=>!partial(r[2],lo0)):[]; // 付け忘れの日は数えない
   const avg=sum.map(v=>v/k);
   const {carry,steps,gap}=replayCarry(nets,lo0,hi0,cur,TODAY());
   const rest=isRest(cur),adj=rest?0:carryAdj(carry,lo0,hi0),plan=planUp(cur),lo=lo0-adj+plan,hi=hi0-adj+plan; // 前の日の過不足(1日15%まで)と予定を目安に反映
@@ -2279,7 +2283,7 @@ function togglePin(i,b){const p=S.pins,at=p.indexOf(i);
   if(at>=0)p.splice(at,1);else if(p.length<PINMAX)p.push(i);else return alert(`いつも見る項目は${PINMAX}個までです。先にどれかの★を外してください。`);
   save();const on=at<0;b.textContent=on?'★':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const n=$('#pinn');if(n)n.textContent=p.length}
 /* 平均に入れる日:食事の記録があり、おやすみでも付け忘れ(下限の半分に届かない)でもない日。今日は下限に届くまで入れない */
-const counted=(k,lo)=>{const d=getDay(k);if(!d.foods.length||isRest(k))return false;const x=totals(d);return x.t[0]>=lo/2&&(k!==TODAY()||netOf(x)>=lo+planUp(k))};
+const counted=(k,lo)=>{const d=getDay(k);if(!d.foods.length||isRest(k))return false;const x=totals(d);return !partial(x.t[0],lo)&&(k!==TODAY()||netOf(x)>=lo+planUp(k))};
 /* 今日までの n 日のうち、平均に入れる日の合計と1日平均。net はカロリーの差し引きの平均。lo・hi には予定の1日平均(pa)を足してある */
 function spanStats(n){
   const T=targets(),[lo,hi]=T[0],ks=[],sum=N.map(()=>0),miss=N.map(()=>false);let net=0;
@@ -2415,7 +2419,7 @@ const L7={full:'記録あり',part:'少しだけ記録',rest:'おやすみ','':'
 function last7(here){
   const t=TODAY(),lo=targets()[0][0],nw=cmDays();let n=0,h='';
   for(let i=6;i>=0;i--){const k=shift(t,-i),d=getDay(k),has=d.foods.length>0;if(has)n++;
-    const st=isRest(k)?'rest':!has?'':i&&totals(d).t[0]<lo/2?'part':'full';
+    const st=isRest(k)?'rest':!has?'':i&&partial(totals(d).t[0],lo)?'part':'full';
     h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${L7[st]}`)}<i class="${st}"></i>${i?'日月火水木金土'[new Date(k+'T00:00').getDay()]:'今日'}</button>`}
   return `<div class="last7"><div class="sq">${h}</div><p>直近7日のうち <b class="num">${n}日</b> 記録</p></div>`}
 /* iPhoneのヘルスケアから届いた歩数と消費。見るだけで、押したときだけ運動の記録にする(1日ぶんの動きなので、手で入れた運動と重なることがある) */
@@ -2452,7 +2456,7 @@ const relDay=k=>{const t=TODAY();return k===t?'今日':k===shift(t,-1)?'昨日':
 function dayStrip(here){
   const t=TODAY(),lo=targets()[0][0],from=here>=shift(t,-5)&&here<=shift(t,1)?shift(t,-5):shift(here,-3),nw=cmDays();let h='';
   for(let i=0;i<7;i++){const k=shift(from,i),d=getDay(k),has=d.foods.length>0;
-    const st=isRest(k)?'rest':!has?'':k!==t&&totals(d).t[0]<lo/2?'part':'full',cls=[k===here?'here':'',k===t?'tdy':'',k>t?'fut':''].filter(Boolean).join(' ');
+    const st=isRest(k)?'rest':!has?'':k!==t&&partial(totals(d).t[0],lo)?'part':'full',cls=[k===here?'here':'',k===t?'tdy':'',k>t?'fut':''].filter(Boolean).join(' ');
     h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${relDay(k)} ${L7[st]}`)}<i class="${st}">${st==='rest'?'':+k.slice(8)}</i>${relDay(k)||'日月火水木金土'[new Date(k+'T00:00').getDay()]}</button>`}
   return `<div class="last7 strip"><div class="sq">${h}</div></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
@@ -2469,7 +2473,7 @@ function calCard(){
     const d=getDay(k),x=totals(d),net=netOf(x);let st='';
     // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
     if(d.foods.length)fd++;
-    if(isRest(k))st='rest';else if(d.foods.length){const l=lo+planUp(k),h=hi+planUp(k);st=k===t&&net<l?'under':x.t[0]<lo/2?'miss':net>h?'over':net<l?'under':'ok';if(st!=='miss'&&(k<t||net>=l)){n++;sum+=net}}
+    if(isRest(k))st='rest';else if(d.foods.length){const l=lo+planUp(k),h=hi+planUp(k);st=k===t&&net<l?'under':partial(x.t[0],lo)?'miss':net>h?'over':net<l?'under':'ok';if(st!=='miss'&&(k<t||net>=l)){n++;sum+=net}}
     ex+=x.ex;if((S.weights||{})[k]>0)ws.push(S.weights[k]);
     cells+=`<button class="d num ${st}${k===t?' today':''}"${k===t?' aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)}${st?' '+names[st]:' 食事の記録なし'}${d.ex.length?' 運動あり':''}${pm?' 予定':''}">${i}<i></i>${d.ex.length?'<u></u>':''}${pm}</button>`}
   const avg=n?r0(sum/n):null,df=ws.length>1?r1(ws[ws.length-1]-ws[0]):null;
