@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/* データのつじつまの点検(継ぎ足しで、ずれていないか)。
+   node tests/run.js と node tools/build_foods.js --check が見ている所は、ここでは見ない
+   (言葉の鍵の欠け・余り、表と index.html の一致、番号の控え、言いかえの行き先、栄養素の並び)。
+   ここで見るのは:
+   ・受け口(server/mcp.ts)を偽のサーバーの上で実際に動かし、AI が書いた記録をアプリが変えずに読めるか、
+     アプリの記録を受け口が同じ合計で読めるか
+   ・資料に書いた数と場所が、いまもそのとおりか
+   ・ホーム画面とオフラインの控えが指すファイルがあるか
+   ・食品の表の、同じ物らしい行と、ありえなさそうな値(一覧にするだけ。直さない)
+   node tests/consistency.js          … 食い違いがあれば終了コード1
+   node tests/consistency.js --list   … 一覧にするだけの分も全部出す
+   何も書きかえない。通信しない。 */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), Module = require('module');
+const { makeHarness } = require('./harness.js');
+const build = require('../tools/build_foods.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const h = makeHarness();
+const errors = [], notes = [];
+const err = (area, msg) => errors.push(`[${area}] ${msg}`);
+const note = (area, msg) => notes.push(`[${area}] ${msg}`);
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x));
+
+/* ===== アプリ ↔ 受け口 ===== */
+async function contract() {
+  if (!Module.stripTypeScriptTypes) return note('受け口', 'この node では mcp.ts を動かせません(node 22.13 以上)');
+  const app = h.load({ guide: 1 });
+  // アプリの時計(固定)に合わせる。受け口は日本時間の今日を使う
+  const NOWMS = h.getNow();
+  const store = new Map();
+  let settings = {}, handler = null;
+  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOWMS); } static now() { return NOWMS; } }
+  const reply = x => Promise.resolve(new Response(JSON.stringify(x)));
+  const ctx = vm.createContext({
+    console, Date: D, URL, Response, Request, crypto: require('crypto').webcrypto,
+    Deno: { env: { get: () => 'x' }, serve: f => { handler = f; } },
+    fetch: (url, init) => {
+      const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
+      if (fn === '_kr_ai_put') { store.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); return reply({}); }
+      if (fn === '_kr_ai_pull') return reply({ entries: [...store.values()], settings });
+      return reply(null);
+    },
+  });
+  new vm.Script(Module.stripTypeScriptTypes(read('server/mcp.ts')), { filename: 'server/mcp.ts' }).runInContext(ctx);
+  const KEY = 'a'.repeat(48);
+  const call = async (name, args) => {
+    const res = await handler(new Request(`https://example.invalid/mcp/${KEY}`, { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) }));
+    const j = await res.json(), r = j.result;
+    if (!r || r.isError) throw new Error(`${name}: ${r ? r.content[0].text : JSON.stringify(j.error)}`);
+    return JSON.parse(r.content[0].text);
+  };
+  const today = app.run('TODAY()');
+  const long = '長'.repeat(60) + '🍣';
+  await call('add_food', { date: today, items: [{ meal: 'lunch', name: long, g: 250, kcal: 600, p: 30, f: 20, c: 70 }, { name: '量の無い品', kcal: 100 }] });
+  await call('add_exercise', { date: today, items: [{ name: long, minutes: 40, kcal: 220 }] });
+  await call('set_weight', { date: today, kg: 66.66 });
+  await call('leave_note', { date: today, text: 'めも'.repeat(200) });
+  const ex = [...store.values()].find(e => e.kind === 'ex');
+  await call('add_comment', { date: today, about: 'lunch', text: '😀'.repeat(400), by: 'あ'.repeat(30) });
+  await call('add_comment', { date: today, about: 'exercise', exercise_id: ex.id, text: 'いいね' });
+  // AI が書いた形を、アプリが取りこんでも中身が変わらない
+  for (const e of store.values()) {
+    app.run('globalThis').__e = JSON.stringify(e);
+    app.run('{const e=JSON.parse(__e);putLocal(e.id,e)}');
+    const back = app.json('localEntries()')[e.id];
+    if (!back) { err('受け口', `AI が書いた ${e.kind} が、アプリに入りません: ${JSON.stringify(e).slice(0, 100)}`); continue; }
+    if (canon(back.data) !== canon(e.data)) err('受け口', `AI が書いた ${e.kind} を、アプリが変えて読みます: 受け口 ${canon(e.data).slice(0, 120)} / アプリ ${canon(back.data).slice(0, 120)}`);
+  }
+  // アプリの記録と設定を、受け口が同じ合計で読む
+  const mix = h.load({ guide: 1 });
+  mix.run(h.mixed(20));
+  mix.run("S.exRate=50;S.type=cleanType({goal:'keep'})");
+  store.clear();
+  for (const [id, e] of Object.entries(mix.json('localEntries()'))) store.set(id, { id, ...e });
+  settings = mix.json('settingsOut()');
+  const got = await call('get_records', { days: 14 });
+  for (const d of got.days) {
+    if (!d.eaten_total) continue;
+    const x = mix.json(`totals(getDay('${d.date}'))`);
+    const kcal = Math.round(x.t[0] * 10) / 10;
+    if (Math.abs(kcal - d.eaten_total.kcal) > 0.11) err('受け口', `${d.date} の合計カロリーが違います: アプリ ${kcal} / 受け口 ${d.eaten_total.kcal}`);
+    if (x.ex !== d.burned_by_exercise_kcal) err('受け口', `${d.date} の運動が違います: アプリ ${x.ex} / 受け口 ${d.burned_by_exercise_kcal}`);
+  }
+  const T = mix.json('targets()');
+  if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
+}
+
+/* ===== 資料 ↔ いまの中身 ===== */
+function documents() {
+  const app = h.load();
+  const n = app.json('({FOODS:FOODS.length,UNIT:Object.keys(UNIT).length,ALIAS:ALIAS.length,N:N.length,EX:EX.length,US:0})');
+  const rules = read('データの決まり.md');
+  const row = key => (rules.split('\n').find(l => l.startsWith('|') && l.includes(`\`${key}\``)) || '').split('|').map(x => x.trim());
+  const num = s => Number((String(s).match(/[\d,]+/) || [''])[0].replace(/,/g, ''));
+  for (const [key, want] of [['FOODS', n.FOODS], ['UNIT', n.UNIT], ['ALIAS', n.ALIAS], ['EX', n.EX]]) {
+    const r = row(key);
+    if (r.length < 5) err('資料', `データの決まり.md に ${key} の行がありません`);
+    else if (num(r[3]) !== want) err('資料', `データの決まり.md の ${key} の数が古いです: 資料 ${r[3]} / いま ${want}`);
+  }
+  // 「どこに何があるか」の表に書いた場所が、いまもある
+  const src = read('index.html');
+  for (const line of rules.split('\n').filter(l => l.startsWith('| `'))) {
+    const cells = line.split('|');
+    for (const m of cells[1].matchAll(/`([A-Za-z_]\w*)`/g)) if (!new RegExp(`(const|let|var)\\s[^;]*?\\b${m[1]}\\b\\s*=|\\b${m[1]}=|function\\s+${m[1]}\\b`).test(src)) err('資料', `データの決まり.md の \`${m[1]}\` が index.html にありません`);
+  }
+  const mds = ['README.md', 'CLAUDE.md', 'データの決まり.md', '経緯.md', '確認事項.md', 'tools/README.md', 'テストのやり方.md', 'ヘルスケア連携.md'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  for (const f of mds) {
+    const text = read(f), dir = path.dirname(f);
+    for (const m of text.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
+      const to = m[1];
+      if (/^[a-z]+:/i.test(to)) continue;
+      if (!fs.existsSync(path.join(ROOT, dir, decodeURIComponent(to)))) err('資料', `${f} のリンク先がありません: ${to}`);
+    }
+    // 経緯と確認事項は書き足すだけの記録なので、昔の場所が書いてあってよい
+    if (!['経緯.md', '確認事項.md'].includes(f)) for (const m of text.matchAll(/`((?:tests|tools|server|データ)\/[^`\s*<>{}]+\.[a-z]{1,4})`/g)) if (!fs.existsSync(path.join(ROOT, m[1]))) err('資料', `${f} に書いたファイルがありません: ${m[1]}`);
+  }
+}
+
+/* ===== ホーム画面とオフライン ===== */
+function assets() {
+  const files = new Set();
+  const mf = JSON.parse(read('manifest.webmanifest'));
+  for (const i of mf.icons || []) files.add(i.src);
+  for (const m of read('index.html').matchAll(/<link[^>]+href="([^"$]+\.(png|svg|webmanifest))"/g)) files.add(m[1]);
+  for (const m of read('sw.js').matchAll(/['"](\.\/[^'"]*\.[a-z]+)['"]/g)) files.add(m[1]);
+  for (const f of files) if (!/^(data:|https?:)/.test(f) && !fs.existsSync(path.join(ROOT, f.replace(/^\.?\//, '')))) err('控え', `指しているファイルがありません: ${f}`);
+}
+
+/* ===== 食品の表:一覧にするだけ ===== */
+function foods() {
+  const r = build.generate();
+  const app = h.load();
+  const F = app.json('FOODS'), N = app.json('N'), U = app.json('UNIT');
+  const ix = Object.fromEntries(N.map((x, i) => [x[0], i + 2]));
+  const norm = s => s.normalize('NFKC').replace(/[\s・*]/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
+  const group = (keyOf) => { const m = new Map(); for (const f of F) { const k = keyOf(f); if (k) m.set(k, [...(m.get(k) || []), f[0]]); } return [...m.values()].filter(v => v.length > 1); };
+  for (const g of group(f => norm(f[0]))) note('食品', `書き方だけ違う名前: ${g.join(' / ')}`);
+  for (const g of group(f => (f.slice(2).filter(v => v).length > 8 ? JSON.stringify(f.slice(2)) : null))) note('食品', `数値が全部同じ: ${g.join(' / ')}`);
+  for (const f of F) {
+    const v = k => f[ix[k]] ?? 0;
+    const bad = [];
+    if (v('kcal') > 930) bad.push(`カロリー ${v('kcal')}`);
+    for (const k of ['p', 'f', 'c', 'fib', 'sat', 'salt', 'sug', 'alc']) if (v(k) > 110) bad.push(`${k} ${v(k)}g`);
+    if (v('sat') > v('f') + 0.5) bad.push(`飽和脂肪酸 ${v('sat')}g が脂質 ${v('f')}g より多い`);
+    if (v('sug') > v('c') * 1.15 + 1) bad.push(`糖質 ${v('sug')}g が炭水化物 ${v('c')}g より多い`);
+    if (v('fib') > v('c') + 1) bad.push(`食物繊維 ${v('fib')}g が炭水化物 ${v('c')}g より多い`);
+    if (bad.length) note('値', `${f[0]}: ${bad.join('、')}(100gあたり)`);
+  }
+  for (const [name, [label, g]] of Object.entries(U)) if (g < 1 || g > 1200) note('量', `${name}: ${label} = ${g}g`);
+  // 熱量の目安との違いは build_foods が数えている(知らせるだけ)
+  for (const e of (r.sanity && r.sanity.energy) || []) note('値', `${e.name}: カロリー ${e.kcal} / 目安 ${e.est}`);
+}
+
+(async () => {
+  for (const [name, fn] of [['受け口', contract], ['資料', documents], ['控え', assets], ['食品', foods]]) {
+    try { await fn(); } catch (e) { err(name, '点検が止まりました: ' + e.message); }
+  }
+  const all = process.argv.includes('--list');
+  if (notes.length) console.log(`一覧(直すかは人が決める): ${notes.length}件\n  ` + (all ? notes : notes.slice(0, 12)).join('\n  ') + (!all && notes.length > 12 ? `\n  …(--list で全部)` : ''));
+  console.log(errors.length ? `\n食い違い ${errors.length}件\n  ${errors.join('\n  ')}` : '\n食い違い 0');
+  process.exit(errors.length ? 1 : 0);
+})();

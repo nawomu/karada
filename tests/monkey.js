@@ -26,7 +26,7 @@ const WORDS = ['卵', 'ごはん', 'なっとう', '鮭と卵焼き 1杯', 'ラ�
 const NUMS = ['', '0', '1', '-5', '30', '100', '150.5', '１２０', '１．５', '1,200', '99999', '1e9', '0.0001', 'abc', '5000', '5001', '10000', '10001', '299.9', '20', '19.9', 'Infinity', 'NaN'];
 
 const canon = v => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
-  ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, canon(v[k])])) : v);
+  ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined && !(v[k] && typeof v[k] === 'object' && !Array.isArray(v[k]) && !Object.keys(v[k]).length)).map(k => [k, canon(v[k])])) : v);
 function firstDiff(a, b, at = 'S') {
   if (JSON.stringify(a) === JSON.stringify(b)) return null;
   if (a && b && typeof a === 'object' && typeof b === 'object') {
@@ -39,7 +39,8 @@ function firstDiff(a, b, at = 'S') {
 }
 
 /* ===== 1台の端末 ===== */
-function device(r, store, server) {
+let SERVER = null; // --sync の間は、開き直した端末もはじめから偽のサーバーにつなぐ
+function device(r, store, server = SERVER) {
   const app = h.load(store && store['karada.v1'], store);
   const g = app.run('globalThis');
   app.r = r;
@@ -267,6 +268,7 @@ function fail(seed, n, msg, log) {
 process.on('unhandledRejection', e => fail(-1, 0, '受け止めていない失敗: ' + (e && e.stack || e).toString().slice(0, 300), []));
 
 async function runSeed(seed) {
+  SERVER = null;
   const r = rng(seed);
   h.setNow(new Date(2026, 2, 15, 12, 0).getTime());
   const ctx = { app: device(r) };
@@ -298,6 +300,7 @@ async function syncSeed(seed, rounds) {
   const r = rng(seed * 7919);
   h.setNow(new Date(2026, 2, 15, 12, 0).getTime());
   const server = fakeServer(), token = 'ab'.repeat(24);
+  SERVER = server;
   const devs = [device(r, null, server), device(r, null, server)];
   const settle = async a => { for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); if (a) await a.run('cloudPull()'); for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); };
   for (const d of devs) { d.run(`cloudStart('${token}')`); await settle(d); }
@@ -315,8 +318,9 @@ async function syncSeed(seed, rounds) {
       if (n % 5) continue;
       for (const d of devs) if (d.run('!C')) { d.run(`cloudStart('${token}')`); await settle(d); }
       for (let i = 0; i < 4; i++) for (const d of devs) { d.run('cbusy=false'); await settle(d); }
-      const [a, b] = devs.map(d => canon(d.json('localEntries()')));
-      // サーバーは直近400日だけ返すので、時計を大きく動かした分は比べない
+      // 395日より前の日は、端末に残す決まり(applyServer。確認事項「残す範囲」)なので、2台で違ってよい
+      const limit = devs.map(d => d.run('shift(TODAY(),-CLOUDKEEP)')).sort()[1];
+      const [a, b] = devs.map(d => canon(Object.fromEntries(Object.entries(d.json('localEntries()')).filter(([, e]) => e.day > limit))));
       const d1 = firstDiff(a, b, '記録');
       if (d1) throw new Error(`2台の記録が合わない: ${d1}`);
       const [sa, sb] = devs.map(d => canon(d.json('settingsOut()')));

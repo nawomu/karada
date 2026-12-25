@@ -82,6 +82,8 @@ function makeHarness(htmlFile = HTMLFILE) {
   src = must(src, 'function element() {', 'function element0() {');
   src = must(src, 'els = {}, handlers', 'els = __dom.registry(), handlers');
   src = must(src, '({ dataset: { act, ...data } })', '(__btn({ act, ...data }))');
+  // 通信はしない。無いままだと、アプリは「サーバーが断った」と受けとるので、つながらないときと同じ失敗を返す
+  src = must(src, 'navigator: {}, location:', "fetch: () => Promise.reject(new Error('net')), navigator: {}, location:");
   const body = `const __dom = __domify(element0); const element = __dom.element;
     const __btn = d => Object.assign(element(), { dataset: d });
     return { load, mixed, SEED, clean, textOf, attrsOf, element, setNow: v => { NOW = v; }, getNow: () => NOW };`;

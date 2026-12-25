@@ -19,7 +19,7 @@ function open(state) {
   g.FileReader = class { readAsText(f) { this.result = f.text; this.onload(); } };
   g.Intl = Intl;
   g.crypto = { getRandomValues: x => nodeCrypto.webcrypto.getRandomValues(x) };
-  g.fetch = () => Promise.reject(new TypeError('テストでは通信しない'));
+  g.fetch = () => Promise.reject(new Error('net'));
   return a;
 }
 const importText = (a, text) => a.change({ id: 'imp', files: [{ text }], value: '' });
