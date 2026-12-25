@@ -18,7 +18,8 @@ const IX: Record<string, number> = Object.fromEntries(N.map((k, i) => [k, i]));
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
 // アプリ(index.html の LIMITS・EXRATES・PARTLY)と同じでないといけない数。違うとテスト(tests/run.js)が落ちる
 const LIMITS = { textMax: 400, nameMax: 40, byMax: 20, kcalMax: 10000, gramsMax: 5000, weight: [20, 300], feedbackDays: 30, partly: 0.5, planMax: 3000 };
-const EXRATES = [100, 75, 50, 0];
+const EXRATES = [100, 80, 50, 0];
+const EXREC = 80, EXOLD = 75;   // EXOLD は前の版のおすすめ。残っていたら EXREC として数える
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const str = (v: unknown, n: number) => (typeof v === "string" ? Array.from(v.trim().replace(/\p{Surrogate}/gu, "")).slice(0, n).join("") : "");
@@ -121,7 +122,7 @@ async function call(name: string, a: any, key: string) {
         foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[IX.kcal] ?? 0) * f.data.g / 100) })),
         exercise: ex.map((e) => ({ id: e.id, name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(hk ? { iphone_health: { ...(hk.data.steps ? { steps: hk.data.steps } : {}), ...(hk.data.kcal ? { active_energy_kcal: hk.data.kcal } : {}), note: "From the iPhone Health app for the whole day, everyday movement included. Not part of burned_by_exercise_kcal unless the user added it as exercise." } } : {}), ...(notes.length ? { notes } : {}), ...diaryOf(ns, ex) });
     }
-    const lo = T?.[IX.kcal]?.[0] ?? 0, exRate = EXRATES.includes(s.exRate) ? s.exRate : 100;
+    const lo = T?.[IX.kcal]?.[0] ?? 0, exRate = s.exRate === EXOLD ? EXREC : EXRATES.includes(s.exRate) ? s.exRate : 100;
     return { today: t, from, week_review: { last_7_days: week(st.entries as any[], t, 0, lo, exRate), the_7_days_before: week(st.entries as any[], t, 7, lo, exRate), note: "avg_* use the same days as the app (days_averaged): days with food recorded, without rest days and days below half of the lower kcal target (likely incomplete), and today only once it has reached the target." }, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, ...(typeof s.typeText === "string" && s.typeText.trim() ? { user_type: str(s.typeText, 200) } : {}), exercise_goal_kcal_per_day: s.exGoal || null, exercise_subtracted_percent: exRate,
       daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", ...feedback(st.entries as any[], t), days };
   }
@@ -209,7 +210,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.2" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.3" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {

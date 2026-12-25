@@ -980,7 +980,7 @@ const WORDS={
 'hist.narashi.foot':['食事の記録がない日、おやすみの日、付け忘れの日は入れません。今日は、目標の下限に届いてから入れます。「−」は、入れられる日がないか、数値の無い記録が多いところです。','Days without meals, rest days and under-logged days are left out. Today counts once it reaches the lower target. “−” means no usable days or too many records without values.'],
 'nutsheet.body.target0':['{day}の目安(食べた分)','Target for {day} (eaten)'],
 'nutsheet.body.target1':['{day}の目安(食べた−運動の半分)','Target for {day} (eaten − half of exercise)'],
-'nutsheet.body.target75':['{day}の目安(食べた−運動の75%)','Target for {day} (eaten − 75% of exercise)'],
+'nutsheet.body.targetRec':['{day}の目安(食べた−運動の{rate}%)','Target for {day} (eaten − {rate}% of exercise)'],
 'nutsheet.body.target2':['{day}の目安(食べた−運動)','Target for {day} (eaten − exercise)'],
 'nutsheet.body.daily':['1日の目標','Daily target'],
 'nutsheet.body.dailyPlan':['1日の目標(予定の分を含む平均)','Daily target (average incl. plans)'],
@@ -1227,7 +1227,7 @@ const WORDS={
 'settings.exRate.example':['例:運動で300kcal使った日は、{p}%なら{n}kcal分を、食べてよい分に足します。','Example: on a day with 300kcal of exercise, {p}% adds {n}kcal to what you may eat.'],
 'settings.exRate.exampleNone':['例:運動で300kcal使っても、食べてよい分には足しません。','Example: 300kcal of exercise adds nothing to what you may eat.'],
 'settings.exRate.recNote':['おすすめは{p}%です。','We recommend {p}%.'],
-'settings.exRateNote':['スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える75%をおすすめにしています。','Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: 75%.'],
+'settings.exRateNote':['スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える{rate}%をおすすめにしています。','Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: {rate}%.'],
 'settings.restNote':['旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。','For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.'],
 'ai.connect':['AIとつなぐ','Connect AI'],
 'ai.offline':['通信できていません','Offline'],
@@ -2693,9 +2693,11 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const EXRATES=[100,75,50,0];
-const EXREC=75; // おすすめ。はじめて使う人の初めの値もこれ(経緯 2026-12-25)
-const exLabel=v=>({100:t('settings.exRate.2'),75:t('settings.exRate.rec'),50:t('settings.exRate.1'),0:t('settings.exRate.0')})[v];
+const EXRATES=[100,80,50,0];
+const EXREC=80; // おすすめ。はじめて使う人の初めの値もこれ(経緯 2026-12-25)
+const EXOLD=75; // 前の版のおすすめ。端末・クラウド・ファイルに残っていたら EXREC に読みかえる
+const exMoved=v=>v===EXOLD?EXREC:v;
+const exLabel=v=>({100:t('settings.exRate.2'),[EXREC]:t('settings.exRate.rec'),50:t('settings.exRate.1'),0:t('settings.exRate.0')})[v];
 /* 割合が何をするかの例(300kcal の運動で) */
 const exExample=v=>v?t('settings.exRate.example',{p:v,n:r0(300*v/100)}):t('settings.exRate.exampleNone');
 /* 自分のタイプ(本人の申告。どれも任意で、選ばないのがふつうの状態)。AIに渡す文と書き出しに入れるだけで、目標・コース・計算には使わない */
@@ -2738,7 +2740,7 @@ const SETTINGS={
   course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
   exGoal:{on:'sync',init:()=>300,clean:cleanIn(n=>n>=0&&n<=LIMITS.exGoalMax)},
-  exRate:{on:'sync',added:true,init:()=>EXREC,legacy:100,clean:v=>EXRATES.includes(numOrNull(v))?numOrNull(v):undefined},
+  exRate:{on:'sync',added:true,init:()=>EXREC,legacy:100,clean:v=>{const n=exMoved(numOrNull(v));return EXRATES.includes(n)?n:undefined}},
   weight:{on:'sync',init:()=>67,clean:cleanIn(n=>okW(n))},
   goalW:{on:'sync',init:()=>null,out:v=>v??null,clean:v=>{const w=numOrNull(v);return okW(w)?w:undefined}}, // 目標体重。空なら null
   custom:{on:'old',init:()=>null,clean:v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?[numOrNull(r[0]),numOrNull(r[1])]:[null,null]):undefined},
@@ -2890,6 +2892,7 @@ function setRef(k,v){const was=baseT();S.ref=cleanRef({...cleanRef(S.ref),[k]:v}
 const fixRow=f=>{if(!Array.isArray(f)||(f.length!==33&&f.length!==34))return f;const a=f.slice(),sv=a.length===34?a.pop():null;while(a.length<N.length+1)a.push(null);return sv>0&&sv<=LIMITS.gramsMax?[...a,sv]:a};
 const fixV=x=>((x&&(x.items||x.foods))||[]).forEach(e=>{if(e&&Array.isArray(e.v)&&e.v.length===33)e.v.length=32});
 function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={};
+  S.exRate=exMoved(S.exRate); // 端末に保存してあった値は cleanState を通らないので、ここで読みかえる
   if(Array.isArray(S.myFoods))S.myFoods=S.myFoods.map(fixRow);
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
   if(!Array.isArray(S.exSets))S.exSets=[];
@@ -3701,7 +3704,7 @@ function nutSheet(i,span){
   const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),total=all.reduce((a,r)=>a+r[1],0),rest=all.slice(8);
   const L=all.slice(0,8);if(rest.length)L.push([t('common.other',{n:rest.length}),rest.reduce((a,r)=>a+r[1],0)]);
   const hid=i===IX.kcal&&S.hideK,range=hid?'':rangeTxt(l,u,i);
-  let h=(hid?'':`<p class="note" style="margin:0">${range?`${i===IX.kcal&&!span?{0:t('nutsheet.body.target0',{day:dw}),50:t('nutsheet.body.target1',{day:dw}),75:t('nutsheet.body.target75',{day:dw}),100:t('nutsheet.body.target2',{day:dw})}[exRate()]:i===IX.kcal&&V.pa?t('nutsheet.body.dailyPlan'):t('nutsheet.body.daily')} <b class="num">${range}</b>`:t('nutsheet.body.noTarget')}</p>`)+
+  let h=(hid?'':`<p class="note" style="margin:0">${range?`${i===IX.kcal&&!span?{0:t('nutsheet.body.target0',{day:dw}),50:t('nutsheet.body.target1',{day:dw}),[EXREC]:t('nutsheet.body.targetRec',{day:dw,rate:EXREC}),100:t('nutsheet.body.target2',{day:dw})}[exRate()]:i===IX.kcal&&V.pa?t('nutsheet.body.dailyPlan'):t('nutsheet.body.daily')} <b class="num">${range}</b>`:t('nutsheet.body.noTarget')}</p>`)+
     (i===IX.kcal&&!hid&&(!span||ks.length)?`<p class="note">${span?t('nutsheet.body.netAvg'):t('nutsheet.body.netOf',{day:dw})} <b class="num">${span?r0(V.net):netOf({t:tot,ex})}</b>kcal</p>`:'')+
     (span&&!ks.length?'':`<h4 class="xh">${span?t('nutsheet.body.spanAvg',{n:span,m:ks.length}):multi&&k>1?t('nutsheet.body.daysAvg',{n:k}):t('nutsheet.body.dayTotal',{day:dw})} <span class="num">${unk?'−':hid?kc(''):fmt(avg[i],i)}</span>${unk||hid?'':unit}${i===IX.kcal?t('nutsheet.body.eatenMark'):''}</h4>`)+
     (unk?`<p class="note">${t('nutsheet.body.unknown')}</p>`:'')+
@@ -4027,7 +4030,7 @@ function vSettings(){
     <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
     <p class="note" id="exex" aria-live="polite" style="margin:4px 0">${exExample(exRate())}</p>
     <p class="note" id="exrec" style="margin:4px 0"${exRate()===EXREC?' hidden':''}>${t('settings.exRate.recNote',{p:EXREC})}</p>
-    <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote')}</p>
+    <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote',{rate:EXREC})}</p>
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
     (!C?`<p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
@@ -4120,6 +4123,7 @@ function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEa
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
   SYNCKEYS.forEach(k=>{if(SETTINGS[k].added&&base[k]===undefined)base[k]=SETTINGS[k].legacy??SETTINGS[k].init()}); // その項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
+  base.exRate=exMoved(base.exRate);
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
   SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
   SYNCKEYS.forEach(k=>{if(SETTINGS[k].first&&c[k])S[k]=c[k]}); // 人の番号は、クラウドに先にあるほうを使う

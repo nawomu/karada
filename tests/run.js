@@ -322,7 +322,7 @@ test('運動: (メッツ−1)×体重×時間×1.05', () => {
 test('運動: 差し引きの割合 100・50・0%', () => {
   const a = load();
   a.run('flat(0,2000); exr(0,301)');
-  for (const [rate, net] of [[100, 1699], [75, 1774], [50, 1849], [0, 2000]]) {
+  for (const [rate, net] of [[100, 1699], [80, 1759], [50, 1849], [0, 2000]]) {
     a.run(`S.exRate=${rate}`);
     assert.strictEqual(a.run('netOf(totals(getDay(TODAY())))'), net, `${rate}%`);
     clean(a.view(), `今日 ${rate}%`);
@@ -763,7 +763,7 @@ test('AIに渡す文: 目標・7日の記録・お願い・まとめが入る', 
   const a = load();
   a.run(mixed(10) + 'S.hideK=true; S.hideW=true;');
   const t = a.run('aiText()');
-  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の75%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
+  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の80%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
     assert(t.includes(s), s);
   assert(!/NaN|undefined|Infinity|null/.test(t));
   assert.strictEqual(t.split('\n').filter(l => /^2026-03-\d\d/.test(l)).length, 7);
@@ -2849,31 +2849,85 @@ test('カロリーの見直し: はじめにの画面でも同じ部品が出る
   assert.strictEqual((APPSRC.match(/function kcalOffer\(/g) || []).length, 1);
 });
 
-/* ===== 運動を差し引く割合の75%(おすすめ。経緯 2026-12-25) ===== */
-test('割合: まっさらな端末だけ75%。前からある記録・ファイル・クラウドの設定に割合が無ければ100%のまま。選んだ値は変わらない', () => {
-  assert.strictEqual(load().run('S.exRate'), 75);
+/* ===== 運動を差し引く割合の80%(おすすめ。経緯 2026-12-25) ===== */
+test('割合: まっさらな端末だけ80%。前からある記録・ファイル・クラウドの設定に割合が無ければ100%のまま。選んだ値は変わらない', () => {
+  assert.strictEqual(load().run('S.exRate'), 80);
   assert.strictEqual(load({ guide: 1 }).run('S.exRate'), 100, '前からある保存に割合が無い');
   assert.strictEqual(load({ guide: 1, exRate: 50 }).run('S.exRate'), 50);
   const a = load();
   assert.strictEqual(a.run("cleanState({days:{}}).exRate"), 100);
   a.run("useSettings({course:'std',kcal:2000})");
   assert.strictEqual(a.run('S.exRate'), 100, '割合の無いクラウドの設定');
-  a.run('S.exRate=75; useSettings({})');
-  assert.strictEqual(a.run('S.exRate'), 75, '設定が空なら初めのまま');
+  a.run('S.exRate=80; useSettings({})');
+  assert.strictEqual(a.run('S.exRate'), 80, '設定が空なら初めのまま');
   const m = load({ guide: 1 }); m.run("C={sent:JSON.stringify({course:'std'})}; mergeSettings({course:'std',exRate:50})");
   assert.strictEqual(m.run('S.exRate'), 50, '割合が無い版で合わせた控え:この端末は変えていないので、クラウドの選び方を使う');
-  assert.strictEqual(load().json('settingsOut()').exRate, 75, 'クラウドと受け口には必ず値を送る');
+  assert.strictEqual(load().json('settingsOut()').exRate, 80, 'クラウドと受け口には必ず値を送る');
 });
-test('割合: 75%の計算と、おすすめの印、例の文。前から使っている人には「おすすめは75%です」', () => {
+test('割合: 80%の計算と、おすすめの印、例の文。前から使っている人には「おすすめは80%です」', () => {
   const a = load({ guide: 1, exRate: 100 }); a.run("tab='settings'");
   let v = plain(a.view());
-  assert(v.includes('おすすめ75%') && v.includes('おすすめは75%です') && v.includes('100%なら300kcal分'));
-  a.run('S.exRate=75'); v = plain(a.view());
-  assert(v.includes('75%なら225kcal分') && a.view().includes('style="margin:4px 0" hidden'));
+  assert(v.includes('おすすめ80%') && v.includes('おすすめは80%です') && v.includes('100%なら300kcal分'));
+  a.run('S.exRate=80'); v = plain(a.view());
+  assert(v.includes('80%なら240kcal分') && a.view().includes('style="margin:4px 0" hidden'));
   a.run('S.exRate=0');
   assert(plain(a.view()).includes('食べてよい分には足しません'));
-  assert.strictEqual(a.run('S.exRate=75; exCut(301)'), 226);
+  assert.strictEqual(a.run('S.exRate=80; exCut(301)'), 241);
   a.run("tab='today'; nutSheet(IX.kcal)");
+});
+
+/* 前の版のおすすめ 75 は、どこから来ても 80 として扱う(100 に落とさない) */
+test('割合: 75 は、端末の保存・別のタブ・クラウド・ファイルのどれから来ても 80', () => {
+  const a = load({ guide: 1, exRate: 75 });
+  assert.strictEqual(a.run('S.exRate'), 80, '端末の保存');
+  assert.strictEqual(a.json('settingsOut()').exRate, 80, '送る値');
+  assert.strictEqual(a.run("cleanState({days:{},exRate:75}).exRate"), 80, 'ファイル');
+  assert.strictEqual(a.run("cleanState({days:{},exRate:'75'}).exRate"), 80);
+  a.run("useSettings({course:'std',exRate:75})");
+  assert.strictEqual(a.run('S.exRate'), 80, 'クラウドから');
+  a.run('S.exRate=75; migrate()');
+  assert.strictEqual(a.run('S.exRate'), 80, '別のタブの保存を読んだあと');
+});
+test('割合: 75 から 80 への読みかえは、同期で1回送れば落ち着き、ほかの端末で選んだ値を消さない', () => {
+  // 前の版で合わせた控えは 75。端末の値は読みかえで 80
+  const start = () => { const a = load({ guide: 1, exRate: 75 }); a.run("C={token:'t',known:{},queue:[],sent:JSON.stringify({...settingsOut(),exRate:75})}"); return a; };
+  for (const [cloud, want] of [[50, 50], [0, 0], [100, 100], [75, 80], [80, 80]]) {
+    const a = start();
+    a.run(`mergeSettings({...settingsOut(),exRate:${cloud}})`);
+    assert.strictEqual(a.run('S.exRate'), want, `クラウドが ${cloud}`);
+    // 送ったあと、同じものが返ってきても、値も控えも動かない
+    a.run('C.sent=JSON.stringify(settingsOut())');
+    const before = a.run('C.sent');
+    a.run('mergeSettings(JSON.parse(C.sent))');
+    assert.strictEqual(a.run('C.sent'), before);
+    assert.strictEqual(a.run('JSON.stringify(settingsOut())'), before, '送り直しは起きない');
+  }
+  // 取りこむだけのときは、控えも 80 になり、送る理由が残らない
+  const b = start();
+  b.run('applyServer({entries:[],rev:2,ai:false,settings:{...settingsOut(),exRate:75}})');
+  assert.strictEqual(b.run('S.exRate'), 80);
+  assert.strictEqual(b.run('!C.sdirty && JSON.stringify(settingsOut())===C.sent'), true);
+});
+test('割合: 受け口も 75 を 80 として数え、知らない値は 100。文に前の数字が残っていない', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const ts = read('server/mcp.ts'), a = load();
+  const nums = ts.match(/const EXREC = (\d+), EXOLD = (\d+);/), line = ts.match(/exRate = (s\.exRate[^;]*);/)[1];
+  assert.deepStrictEqual([+nums[1], +nums[2]], a.json('[EXREC,EXOLD]'));
+  const server = v => vm.runInNewContext(line, { s: { exRate: v }, EXRATES: a.json('EXRATES'), EXREC: +nums[1], EXOLD: +nums[2] });
+  for (const v of [100, 80, 75, 50, 0, 33, undefined]) {
+    const app = load(); app.run(`S.exRate=${v}; migrate()`);
+    assert.strictEqual(server(v), app.run('exRate()'), `割合 ${v}`);
+  }
+  assert.strictEqual(server(75), 80);
+  for (const f of ['index.html', 'server/mcp.ts', 'データ/元/ui.csv', 'README.md']) assert(!/75\s*[%％]/.test(read(f)), f);
+  for (const lang of ['ja', 'en']) {
+    const b = load(undefined, {}, undefined, lang); b.run("tab='settings'");
+    const v = plain(b.view());
+    assert(v.includes('80%') && !v.includes('75%') && !v.includes('{rate}'), lang);
+    b.run("tab='today'; food(0,vec({kcal:500})); nutSheet(IX.kcal)");
+    const sheet = plain(b.$('#sheet').innerHTML);
+    assert(sheet.includes('80%') && !sheet.includes('{rate}'), lang);
+  }
 });
 
 test('表の道具: 列の数が見出しと違う行は、行の番号と鍵を出して止まる', () => {
