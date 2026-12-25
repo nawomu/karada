@@ -2915,6 +2915,19 @@ test('0 と空欄の道具: 成分表が「-」で表が 0 のマスだけを空
   assert.deepStrictEqual(C.judge(food({ sug: 0 }), one({ 'CHOAVLDF-': '-' }), fats()).blank, ['sug']);
 });
 
+test('アルコールの例外: 成分表が「-」でも 0 のまま(表でも 0。割った飲み物のアルコールが消えない)', () => {
+  const C = require('../tools/check_blanks.js'), L = require('../tools/foods_lib.js');
+  // ほかの列が全部合う1行で、アルコールとビオチンを「-」にする。空欄の候補はビオチンだけ
+  const main = new Map([['00001', { ...Object.fromEntries(Object.values(C.MAIN).map(id => [id, '1'])), ALC: '-', BIOT: '-' }]]);
+  const food = { ...Object.fromEntries(Object.keys(C.MAIN).map(k => [k, 1])), alc: 0, bio: 0 };
+  const j = C.judge(food, main, new Map());
+  assert.deepStrictEqual([j.blank, j.kept], [['bio'], []]);
+  // 道具を通さずに空欄にしても気づく: 成分表が「-」のよく食べる物は 0、お酒を割った飲み物は値がある
+  const t = L.readTable(L.FILES.foods), alc = t.head.find(h => h.startsWith('alc:')), of = n => t.rows.find(r => r['名前'] === n)[alc];
+  for (const n of ['ごはん(白米)', '卵', '牛乳', 'ウーロン茶', '緑茶']) assert.strictEqual(of(n), '0', n);
+  for (const n of ['ウーロンハイ', '緑茶ハイ', 'カシスオレンジ']) assert.ok(Number(of(n)) > 0, n);
+});
+
 test('0 と空欄の道具: Excel(xlsx)の1枚目を読む。ふりがなは数えない', () => {
   const C = require('../tools/check_blanks.js'), os = require('os'), zlib = require('zlib');
   // 目録(zip)を手で組む

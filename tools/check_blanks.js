@@ -9,6 +9,7 @@
 
    決まり:
    - 変えるのは「成分表が - で、表が 0」のマスだけ。0・Tr(微量)・(0)・(Tr)(推定)は変えない。
+   - 列ごとの例外(ZERO_OK): アルコール(alc)は「-」でも 0 のまま。成分表の「-」は、ここでは「入っていない」の意味として扱う。
    - 出どころが「成分表」の食品だけ。成分表の食品番号は表に無いので、本表の数値がすべて合う行を相手にする。
      相手が2行以上あるときは、すべての行が「-」のマスだけ変える。
    - カロリー・たんぱく質・脂質・炭水化物は、当たっても変えずに知らせる(目安の計算に直接ひびくため)。
@@ -23,6 +24,8 @@ const MAIN = { kcal: 'ENERC_KCAL', p: 'PROT-', f: 'FAT-', c: 'CHOCDF-', ca: 'CA'
 const FAT = { sat: 'FASAT', n3: 'FAPUN3', n6: 'FAPUN6' };
 const SUG = ['CHOAVLM', 'CHOAVLDF-']; // 単糖当量、差引き法
 const KEEP = ['kcal', 'p', 'f', 'c'];
+/* 列ごとの例外(元はここだけ)。成分表が「-」でも「入っていない」の意味なので、0 のままにする列 */
+const ZERO_OK = ['alc'];
 
 /* ===== xlsx を読む(追加のインストールなし) ===== */
 function unzip(buf) {
@@ -100,7 +103,7 @@ function judge(food, main, fat) {
   if (!rows.length) return { matched: [], blank: [], kept: [], noFat: [], marks: [] };
   const blank = [], kept = [], noFat = [];
   const put = (k, all, some) => {
-    if (food[k] !== 0) return;
+    if (food[k] !== 0 || ZERO_OK.includes(k)) return;
     if (all) (KEEP.includes(k) ? kept : blank).push(k);
     else if (some) kept.push(k);
   };
@@ -124,7 +127,7 @@ function judge(food, main, fat) {
   return { matched: rows.map(r => r.no), blank, kept, noFat, marks };
 }
 
-module.exports = { num, agrees, judge, readSheet, readBook, MAIN, FAT, SUG };
+module.exports = { num, agrees, judge, readSheet, readBook, MAIN, FAT, SUG, ZERO_OK };
 if (require.main !== module) return;
 
 const argv = process.argv.slice(2), at = argv.indexOf('--mext');
