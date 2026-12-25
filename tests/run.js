@@ -2394,17 +2394,23 @@ test('一本化: アプリと受け口で同じでないといけない決めご
   same(read.filter(k => !sent.includes(k)), [], '受け口が読むのに、送っていない設定');
 });
 
-test('色: 食事と運動の色はアイコンの元(build_icons.py)と同じで、画像カードは :root の変数だけを使う', () => {
-  const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_icons.py'), 'utf8');
+test('色: 画像カードは :root の変数だけを使う', () => {
   const rootCss = HTML.match(/:root\{([\s\S]*?)\n\}/)[1];
   const vars = Object.fromEntries([...rootCss.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
-  const rgb = name => '#' + py.match(new RegExp('^BG, TEAL, BLUE, WHITE = .*$', 'm'))[0].split('=')[1].match(/\([^)]*\)/g)[name].slice(1, -1).split(',').map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
-  assert.strictEqual(vars.bg, rgb(0)); assert.strictEqual(vars.move, rgb(1)); assert.strictEqual(vars.food, rgb(2));
   const a = load(); a.run(cardSeed); a.run('S.weights={[TODAY()]:66.6}');
   const used = a.json(`[...new Set(cardLayout(cardData(TODAY(),Object.assign(cardDefault(),{weight:true})),${measure},0).ops.map(o=>o.color).filter(Boolean))]`);
   assert(used.includes('food') && used.includes('move'), String(used));
   assert.strictEqual(used.filter(c => !vars[c]).join(), '', ':root に無い色');
   assert.strictEqual((APPSRC.match(/'#[0-9A-Fa-f]{6}'/g) || []).join(), '', 'プログラムに色を直接書かない');
+});
+
+test('アイコン: 試す道具(iconsim.html)と元(build_icons.py)の、体の決まった点が同じ', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', 'tools', f), 'utf8'), py = read('build_icons.py'), sim = read('iconsim.html');
+  const nums = x => (x.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const pick = (src, re) => { const m = src.match(re); assert(m, String(re)); return nums(m[1]); };
+  for (const [a, b] of [[/SHIFT = \[(.*?)\]/, /SHIFT, NECK = \((.*?)\), \(/], [/NECK = \[(.*?)\]/, /SHIFT, NECK = \(.*?\), \((.*?)\)/],
+    [/STEM = \[(.*?)\];/, /STEM = \[(.*?)\]\n/], [/FLO = \[(.*?)\], LOW/, /FLO = \[(.*?)\]\n/], [/LOW = \[(.*?)\];/, /LOW = \[(.*?)\]\n/]])
+    assert.deepStrictEqual(pick(py, b), pick(sim, a), String(a));
 });
 
 test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と同じ', () => {
@@ -2416,6 +2422,13 @@ test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と�
   a.run(cardSeed);
   assert.strictEqual(a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},0).ops.filter(o=>o.op==='logo').length`), 1);
   assert(!/<polygon/.test(APPSRC), 'ロゴの図形を手で書かない');
+  const root = path.join(__dirname, '..'), icons = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')).icons, sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  for (const i of icons) {
+    const png = fs.readFileSync(path.join(root, i.src));
+    assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, i.sizes, i.src);
+    assert(sw.includes(`'${i.src}'`), 'オフライン用の控えに ' + i.src);
+  }
+  assert(icons.filter(i => i.purpose === 'maskable').every(i => icons.every(o => o === i || o.src !== i.src)), '丸用は四角と別の画像');
 });
 
 test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () => {

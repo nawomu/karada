@@ -1,97 +1,234 @@
 #!/usr/bin/env python3
 """EatMoveZ のロゴとアイコンの元(ここ1か所)。
-  python3 tools/build_icons.py          … icon-512.png / icon-192.png / apple-touch-icon.png と logo.svg、
+  python3 tools/build_icons.py          … icon-512.png / icon-192.png / icon-mask-512.png / apple-touch-icon.png と logo.svg、
                                           index.html の中のロゴ(▼表から作る:LOGO と、タブの印 favicon)を作り直す
   python3 tools/build_icons.py --check  … logo.svg と index.html の中のロゴが、ここと同じかを比べる(書きかえない)
-形:黒い地に、青緑の輪(動いた分)と青の弧(食べた分)、まん中に白い Z。
-Z は姉妹アプリ BuyMemoZ のロゴと同じ図形(Inter Display ExtraBold の Z の輪郭+斜めの光)。
+  python3 tools/build_icons.py --set 貼った文.txt
+                                        … tools/iconsim.html の「数字をコピー」の文を読んで、下の数字を書きかえてから作る(- なら標準入力)
+形:右へ走る緑のブロッコリー(2頭身。茎が体)。頭に折れ線と点。決めた理由は 調査/アイコンの案.md。
+数字の意味と形の作り方は tools/iconsim.html と同じ(512 の枠)。線・点・すき間は、地の色で抜く。
+アプリの中のロゴは地なしで、抜いた所は透ける。
+四角と丸は同じ絵。丸(icon-mask-512.png。Android 用)は、まん中の8割の円に入らないときだけ縮める。
 外の道具は使わない(Python だけで PNG を書く)。"""
-import math, re, struct, sys, urllib.parse, zlib, os
-BG, TEAL, BLUE, WHITE = (12, 14, 13), (53, 184, 166), (79, 168, 232), (255, 255, 255)   # 緑=動いた分(--move)、青=食べた分(--food)。index.html の色と同じでないとテストが落ちる
-R, W = 152, 64                    # 輪の半径と太さ(512 の枠で)
-ARC = (-90, 30)                   # 青の弧の始まりと終わり(度。上が -90、時計回り)
-Z_SCALE = 4.2
-Z_PATH = "M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z"
-GLINT = [(-13.8, -12.9), (-0.3, -2.2), (15.8, 3.9), (2.3, -6.8)]
-Z_CENTER = (1.0, -4.5)
+import json, math, os, re, struct, sys, urllib.parse, zlib
 
-def z_points():
-    pts, cur = [], None
-    for cmd, body in re.findall(r"([MLC])([^MLCZ]*)", Z_PATH):
-        n = [float(x) for x in body.split()]
-        if cmd in "ML": cur = (n[0], n[1]); pts.append(cur)
-        else:
-            p0, p1, p2, p3 = cur, (n[0], n[1]), (n[2], n[3]), (n[4], n[5])
-            for i in range(1, 9):
-                t = i / 8; u = 1 - t
-                pts.append(tuple(u**3*p0[k] + 3*u*u*t*p1[k] + 3*u*t*t*p2[k] + t**3*p3[k] for k in (0, 1)))
-            cur = p3
+# ▼数字 (iconsim の「数字をコピー」の { } を、そのまま1行で入れる。直す所はここだけ)
+SHAPE = r'''
+{"k":0.92,"dx":0,"dy":0,"two":0,"c1":"#5fa83c","ch":"#4e9a32","cb":"#8cc653","bgc":"#ffffff","hk":1,"hw":1,"hh":1,"hx":0,"hy":0,"hd":6,"fr":1,"lo":1,"gap":0,"gw":4.6,"fl":1,"nw":1,"mt":"line","mx":-179.3,"my":-43.9,"mk":1,"mr":0,"mw":26,"a1":46.3,"l1":88.5,"w1":1.3,"a2":-65.4,"l2":66.9,"w2":1.3,"a3":24.7,"l3":67,"w3":1.3,"dn":2,"dr":19.9,"dg":55.8,"da":0,"eg":53.5,"ea":0,"df":0,"ba":-17.2,"bl":71.2,"bw":76,"bx":0,"by":0,"abx":-31.1,"aby":0.3,"aba":-102.4,"abl":47.6,"abb":72.6,"abm":49.3,"abw":40,"afx":7,"afy":10,"afa":71.4,"afl":64.5,"afb":68.4,"afm":48.6,"afw":40,"lbx":-8,"lby":0,"lba":-37,"lbl":65.8,"lbb":-81.9,"lbm":63.8,"lbw":40,"lfx":0.6,"lfy":16.9,"lfa":84,"lfl":62.4,"lfb":-72.2,"lfm":58.8,"lfw":40}
+'''
+# ▲数字
+
+# 体の決まった点(tools/iconsim.html と同じ)
+SHIFT, NECK = (-14, 4), (269, 312)
+STEM = [(132, 222), (232, 288), (233, 330), (304, 330), (315, 288), (382, 252), (410, 215), (140, 185)]
+FLO = [(122, 158, 46), (152, 104, 48), (208, 68, 50), (278, 60, 52), (342, 92, 50), (386, 150, 46)]
+LOW = [(184, 166, 40), (254, 176, 42), (326, 166, 40)]
+COLORS, CHOICES = ("c1", "ch", "cb", "bgc"), {"mt": ("line", "none"), "two": (0, 1), "gap": (0, 1), "dn": (0, 2), "df": (0, 1)}
+NUMBERS = ("k dx dy hk hw hh hx hy hd fr lo gw fl nw mx my mk mr mw a1 l1 w1 a2 l2 w2 a3 l3 w3 dr dg da eg ea ba bl bw bx by "
+           + " ".join(p + c for p in ("ab", "af", "lb", "lf") for c in "xyalbmw")).split()
+
+def parse(text):                  # 貼られた文から数字を取り出す。知らない項目・足りない項目・数でない値は止める
+    try: o = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    except ValueError: sys.exit("数字が読めません。iconsim の「数字をコピー」の文を、全部入れてください。")
+    known = [*NUMBERS, *COLORS, *CHOICES]
+    for what, keys in (("知らない項目があります", [k for k in o if k not in known]), ("足りない項目があります", [k for k in known if k not in o])):
+        if keys: sys.exit(what + ": " + "、".join(keys))
+    num = lambda v: type(v) in (int, float) and math.isfinite(v)
+    for k, v in o.items():
+        if k in COLORS: ok = isinstance(v, str) and re.fullmatch("#[0-9A-Fa-f]{6}", v)
+        elif k in CHOICES: ok = v in CHOICES[k] and type(v) is not bool
+        else: ok = num(v) and (k not in ("k", "hk", "hw", "hh") or v > 0)
+        if not ok: sys.exit(f"値が使えません: {k} = {v!r}")
+    return o
+
+# ---- 形を作る(iconsim.html の hip, markPts, dotPts, limbPts, stemPts, headArt, shapes, place, far と同じ) ----
+def step(p, length, deg):         # 横=0、下がるほうが＋
+    a = math.radians(deg); return (p[0] + length * math.cos(a), p[1] + length * math.sin(a))
+def swing(p, length, deg):        # 下=0、前(右)が＋
+    a = math.radians(deg); return (p[0] + length * math.sin(a), p[1] + length * math.cos(a))
+def neck(o): return (NECK[0] + o["bx"], NECK[1] + o["by"])
+def hip(o): return swing(neck(o), o["bl"], o["ba"])
+def limb_pts(o, k):
+    b = neck(o) if k[0] == "a" else hip(o); p = (b[0] + o[k + "x"], b[1] + o[k + "y"])
+    q = swing(p, o[k + "l"], o[k + "a"]); return [p, q, swing(q, o[k + "m"], o[k + "a"] + o[k + "b"])]
+def mark_pts(o):
+    pts = [(274.64 + o["hx"] + o["mx"], 170.37 + o["hy"] + o["my"])]
+    for i in "123": pts.append(step(pts[-1], o["l" + i] * o["mk"], o["a" + i] + o["mr"]))
     return pts
-def place(p): return (256 + Z_SCALE * (p[0] - Z_CENTER[0]), 256 + Z_SCALE * (p[1] - Z_CENTER[1]))
-ZP, GP = [place(p) for p in z_points()], [place(p) for p in GLINT]
-def inside(poly, x, y):
-    c = False; j = len(poly) - 1
-    for i in range(len(poly)):
-        (xi, yi), (xj, yj) = poly[i], poly[j]
-        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: c = not c
-        j = i
-    return c
-ZB = (min(p[0] for p in ZP + GP), min(p[1] for p in ZP + GP), max(p[0] for p in ZP + GP), max(p[1] for p in ZP + GP))
-CAPS = [(256 + R * math.cos(math.radians(a)), 256 + R * math.sin(math.radians(a))) for a in ARC]
-def color(x, y):                  # 512 の枠での1点の色
-    if ZB[0] <= x <= ZB[2] and ZB[1] <= y <= ZB[3] and (inside(ZP, x, y) or inside(GP, x, y)): return WHITE
-    dx, dy = x - 256, y - 256; r = math.hypot(dx, dy)
-    if abs(r - R) <= W / 2:
-        a = math.degrees(math.atan2(dy, dx))
-        if ARC[0] <= a <= ARC[1]: return BLUE
-    for cx, cy in CAPS:
-        if math.hypot(x - cx, y - cy) <= W / 2: return BLUE
-    return TEAL if abs(r - R) <= W / 2 else BG
-def render(size, ss=3):
-    rows = []
-    for py in range(size):
-        row = bytearray()
-        for px in range(size):
-            acc = [0, 0, 0]
-            for sy in range(ss):
-                for sx in range(ss):
-                    c = color((px + (sx + .5) / ss) * 512 / size, (py + (sy + .5) / ss) * 512 / size)
-                    acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2]
-            row += bytes(v // (ss * ss) for v in acc)
-        rows.append(b"\0" + bytes(row))
+def dot_pts(o):
+    go = lambda p, a, length: step(p, length * o["mk"], o["a3"] + o["mr"] + a)
+    p = go(mark_pts(o)[3], o["da"] if o["df"] else 0, o["dg"])
+    return [p, go(p, o["ea"] if o["df"] else 0, o["eg"])]
+def stem_pts(o):
+    pts = [(268 + (x - 268) * o["nw"] + o["bx"], y + o["by"]) if 0 < i < 5 else (268 + (x - 268) * o["fl"] + o["hx"], y + o["hy"])
+           for i, (x, y) in enumerate(STEM)]
+    out = []
+    for i, p in enumerate(pts):   # 首の角2つを丸める
+        if i not in (1, 4): out.append(p); continue
+        def near(q):
+            d = math.dist(p, q) or 1; t = min(20, d / 2) / d; return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+        a, b = near(pts[i - 1]), near(pts[i + 1])
+        out += [tuple((1-t)**2*a[k] + 2*t*(1-t)*p[k] + t*t*b[k] for k in (0, 1)) for t in (j / 8 for j in range(9))]
+    return out
+def head_scale(o): return (1.18 * o["hk"] * o["hw"], 1.18 * o["hk"] * o["hh"])
+def head_at(o, p):                # 頭の中の点 → 512 の枠。横・たての倍率のあとで回すので、丸は楕円になる
+    sx, sy = head_scale(o); x, y = (p[0] - 256) * sx, (p[1] - 130) * sy; a = math.radians(o["hd"])
+    return (276 + o["hx"] + x * math.cos(a) - y * math.sin(a), 180 + o["hy"] + x * math.sin(a) + y * math.cos(a))
+def head_parts(o):                # (四角の下の辺, 丸たち)。頭の中の座標
+    circles = [(x, y, r * o["fr"]) for x, y, r in FLO] + ([(x, y, r * o["lo"]) for x, y, r in LOW] if o["lo"] else [])
+    return (165 if o["lo"] else 170), circles
+def gap_width(o): return o["gw"] * 2 / (1.18 * o["hk"] * math.sqrt(o["hw"] * o["hh"]))   # 頭の中の座標での線の太さ
+def lines(o):                     # 地の色で抜く線と点:(線 [(太さ, a, b)], 点 [(中心, 半径)])
+    if o["mt"] != "line": return [], []
+    p = mark_pts(o)
+    return ([(o["mw"] * o["mk"] * o["w" + str(i)], p[i - 1], p[i]) for i in (1, 2, 3) if o["l" + str(i)]],
+            [(c, o["dr"] * o["mk"]) for c in dot_pts(o)] if o["dn"] else [])
+def body_strokes(o):              # (太さ, 通る点)。重なる順
+    return ([(o[k + "w"], limb_pts(o, k)) for k in ("ab", "lb", "lf")] + [(o["bw"], [neck(o), hip(o)]), (o["afw"], limb_pts(o, "af"))])
+def place(o, p): return (256 + o["dx"] + o["k"] * (p[0] + SHIFT[0] - 256), 256 + o["dy"] + o["k"] * (p[1] + SHIFT[1] - 256))
+def far(o):                       # まん中から、いちばん遠い所まで
+    hs = 1.18 * o["hk"] * max(o["hw"], o["hh"])
+    pts = [(head_at(o, (x, y)), r * o["fr"] * hs) for x, y, r in FLO]
+    pts += [(p, o[k + "w"] / 2) for k in ("ab", "af", "lb", "lf") for p in limb_pts(o, k)] + [(hip(o), o["bw"] / 2)]
+    return max(math.dist(place(o, p), (256, 256)) + r * o["k"] for p, r in pts)
+
+# ---- 多角形にする(PNG 用と、大きさを測る用) ----
+def ellipse(x, y, rx, ry, n=128): return [(x + rx * math.cos(2 * math.pi * i / n), y + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+def stroke(pts, w):               # はしと曲がり角が丸い線
+    out = [ellipse(x, y, w / 2, w / 2) for x, y in pts]
+    for a, b in zip(pts, pts[1:]):
+        d = math.dist(a, b)
+        if d:
+            nx, ny = (b[1] - a[1]) / d * w / 2, (a[0] - b[0]) / d * w / 2
+            out.append([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)])
+    return out
+def head_polys(o, grow=0):        # grow は、まわりを太らせる幅(すき間用)
+    bottom, circles = head_parts(o)
+    rect = [(140, 90), (370, 90), (370, bottom), (140, bottom)]
+    if grow:                      # 角を丸く太らせた四角
+        rect = [(x + grow * math.cos(math.radians(a + j * 90 / 16)), y + grow * math.sin(math.radians(a + j * 90 / 16)))
+                for (x, y), a in zip(rect, (180, 270, 0, 90)) for j in range(17)]
+    return [[head_at(o, p) for p in s] for s in [rect] + [ellipse(x, y, r + grow, r + grow) for x, y, r in circles]]
+def layers(o):                    # 下から順の (色, 多角形たち)。512 の枠の、置いたあとの座標
+    two = o["two"]; green, dark = o["cb" if two else "c1"], o["ch" if two else "c1"]
+    out = [(green, [s for w, ps in body_strokes(o) for s in stroke(ps, w)] + [stem_pts(o)])]
+    if o["gap"]: out.append((o["bgc"], head_polys(o, gap_width(o) / 2)))
+    out.append((dark, head_polys(o)))
+    segs, dots = lines(o)
+    out += [(o["bgc"], stroke([a, b], w)) for w, a, b in segs] + [(o["bgc"], [ellipse(*c, r, r)]) for c, r in dots]
+    return [(c, [[place(o, p) for p in s] for s in polys]) for c, polys in out]
+
+# ---- PNG:層を下から順に塗る。縁は、1マスを横の線4本に分けて、かかる割合を出す ----
+def cover(polys, size, ss=4):     # {行: 1マスごとの塗る割合(0〜1)}
+    rows = {}                     # 横の線 → 塗る区間
+    for poly in polys:
+        hits = {}
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            lo, hi = sorted((y1, y2))
+            for j in range(max(0, math.ceil(lo * ss - .5)), min(size * ss, math.ceil(hi * ss - .5))):
+                hits.setdefault(j, []).append((x1 + ((j + .5) / ss - y1) * (x2 - x1) / (y2 - y1), 1 if y2 > y1 else -1))
+        for j, xs in hits.items():
+            wind = 0
+            for x, d in sorted(xs):   # SVG と同じ「nonzero」の塗り方
+                if not wind: start = x
+                wind += d
+                if not wind: rows.setdefault(j, []).append((start, x))
+    out = {}
+    for j, spans in rows.items():
+        acc = out.setdefault(j // ss, [0.0] * size); end = 0
+        for a, b in sorted(spans):    # 重なった区間は1回だけ数える
+            a, b = max(a, end), min(b, size)
+            if b <= a: continue
+            end = b; i, k = int(a), int(b)
+            if i == k: acc[i] += (b - a) / ss; continue
+            acc[i] += (i + 1 - a) / ss
+            for px in range(i + 1, k): acc[px] += 1 / ss
+            if k < size: acc[k] += (b - k) / ss
+    return out
+rgb = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+def render(o, size, scale=1):
+    img = [list(rgb(o["bgc"])) * size for _ in range(size)]
+    for color, polys in layers(o):
+        fit = [[((256 + (x - 256) * scale) * size / 512, (256 + (y - 256) * scale) * size / 512) for x, y in s] for s in polys]
+        c = rgb(color)
+        for py, acc in cover(fit, size).items():
+            row = img[py]
+            for px, a in enumerate(acc):
+                if a >= .999: row[3 * px:3 * px + 3] = c
+                elif a > 0:
+                    for i in range(3): row[3 * px + i] += (c[i] - row[3 * px + i]) * a
+    raw = b"".join(b"\0" + bytes(map(round, row)) for row in img)
     def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b"")
-hexc = lambda c: "#%02X%02X%02X" % c
-def mark():                       # 輪と Z(地の色はのせない)
-    pt = lambda ps: " ".join("%.1f,%.1f" % p for p in ps)
-    return (f'<circle cx="256" cy="256" r="{R}" fill="none" stroke="{hexc(TEAL)}" stroke-width="{W}"/>'
-            f'<path d="M{CAPS[0][0]:.1f} {CAPS[0][1]:.1f}A{R} {R} 0 0 1 {CAPS[1][0]:.1f} {CAPS[1][1]:.1f}" fill="none" stroke="{hexc(BLUE)}" stroke-width="{W}" stroke-linecap="round"/>'
-            f'<polygon points="{pt(ZP)}" fill="{hexc(WHITE)}"/><polygon points="{pt(GP)}" fill="{hexc(WHITE)}"/>')
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+
+# ---- SVG ----
+F = lambda p: "%.1f %.1f" % tuple(p)
+def path(pts, w, color=None): return f'<path d="M{"L".join(map(F, pts))}"' + (f' stroke="{color}"' if color else "") + f' stroke-width="{w:.1f}"/>'
+ROUND_G = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+def head_svg(o):
+    bottom, circles = head_parts(o); sx, sy = head_scale(o)
+    return (f'<g transform="translate({276 + o["hx"]} {180 + o["hy"]}) rotate({o["hd"]}) scale({sx:.4f} {sy:.4f}) translate(-256 -130)"><path d="M140 90H370V{bottom}H140Z"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="{r:.1f}"/>' for x, y, r in circles) + "</g>")
+def mark(o, cut):                 # 地を除いた絵。cut なら抜く所を透かし、そうでなければ地の色で塗る
+    two = o["two"]; green, dark = o["cb" if two else "c1"], o["ch" if two else "c1"]
+    body = ROUND_G + "".join(path(ps, w, green) for w, ps in body_strokes(o)) + f'</g><path d="M{"L".join(map(F, stem_pts(o)))}Z" fill="{green}"/>'
+    gap = lambda c: f'<g fill="{c}" stroke="{c}" stroke-width="{gap_width(o):.1f}" stroke-linejoin="round">{head_svg(o)}</g>'
+    head = f'<g fill="{dark}">{head_svg(o)}</g>'
+    segs, dots = lines(o)
+    holes = lambda c: (ROUND_G + "".join(path([a, b], w, c) for w, a, b in segs) + "</g>"
+                       + "".join(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{r:.1f}" fill="{c}"/>' for p, r in dots)) if segs or dots else ""
+    if not cut: art = body + (gap(o["bgc"]) if o["gap"] else "") + head + holes(o["bgc"])
+    else:                         # 白=見える、黒=抜く。id は形ごとに変える(同じ絵が何度出ても中身は同じ)
+        mid = "emz%08x" % zlib.crc32(json.dumps(o, sort_keys=True).encode()); box = 'x="-1000" y="-1000" width="2512" height="2512"'
+        def masked(name, black, inner):
+            return (f'<mask id="{mid}{name}" maskUnits="userSpaceOnUse" {box}><rect {box} fill="#fff"/>{black}</mask>'
+                    f'<g mask="url(#{mid}{name})">{inner}</g>')
+        art = (masked("g", gap("#000"), body) if o["gap"] else body) + head
+        if holes("#000"): art = masked("l", holes("#000"), art)
+    return f'<g transform="translate({256 + o["dx"]} {256 + o["dy"]}) scale({o["k"]}) translate({-256 + SHIFT[0]} {-256 + SHIFT[1]})">{art}</g>'
 NS = 'xmlns="http://www.w3.org/2000/svg"'
-def svg(): return f'<svg {NS} viewBox="0 0 512 512"><rect width="512" height="512" fill="{hexc(BG)}"/>{mark()}</svg>\n'
-def app_svg():                    # アプリの中で使う形:地なしで、輪の外まで切りつめる
-    o = R + W // 2; n = 2 * o
-    return f'<svg {NS} viewBox="{256 - o} {256 - o} {n} {n}" width="{n}" height="{n}">{mark()}</svg>'
-def favicon():
-    s = f'<svg {NS} viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="{hexc(BG)}"/>{mark()}</svg>'
+def square(o, attrs=""): return f'<rect width="512" height="512"{attrs} fill="{o["bgc"]}"/>'
+def svg(o): return f'<svg {NS} viewBox="0 0 512 512">{square(o)}{mark(o, False)}</svg>\n'
+def app_svg(o):                   # アプリの中で使う形:地なしで、絵の外まで切りつめる(正方形)
+    n = math.ceil(max(max(abs(x - 256), abs(y - 256)) for _, polys in layers(o) for s in polys for x, y in s))
+    return f'<svg {NS} viewBox="{256 - n} {256 - n} {2 * n} {2 * n}" width="{2 * n}" height="{2 * n}">{mark(o, True)}</svg>'
+def favicon(o):
+    back = square(o, ' rx="112"')
+    s = f'<svg {NS} viewBox="0 0 512 512">{back}{mark(o, False)}</svg>'
     return '<link rel="icon" href="data:image/svg+xml,' + urllib.parse.quote(s, safe=" =:/,.-") + '">'
-def app_html(html):               # index.html の中のロゴを入れかえた文。印が無ければ止まる
+def app_html(o, html):            # index.html の中のロゴを入れかえた文。印が無ければ止まる
     block = ("// ▼表から作る:LOGO (ここは自動で作る。手で直さない。直すのは tools/build_icons.py。直したら python3 tools/build_icons.py)\n"
-             f"const LOGO='{app_svg()}';\n// ▲表から作る:LOGO")
-    for pat, new in ((r"// ▼表から作る:LOGO[\s\S]*?// ▲表から作る:LOGO", block), (r'<link rel="icon" href="[^"]*">', favicon())):
+             f"const LOGO='{app_svg(o)}';\n// ▲表から作る:LOGO")
+    for pat, new in ((r"// ▼表から作る:LOGO[\s\S]*?// ▲表から作る:LOGO", block), (r'<link rel="icon" href="[^"]*">', favicon(o))):
         html, n = re.subn(pat, lambda m: new, html)
         if n != 1: sys.exit(f"index.html に、ロゴを入れる所が {n} か所あります(1か所のはず): {pat}")
     return html
+
+def set_numbers(source):          # このファイルの ▼数字〜▲数字 を書きかえる
+    text = sys.stdin.read() if source == "-" else open(source, encoding="utf-8").read()
+    line = json.dumps(parse(text), separators=(",", ":"))
+    me = open(__file__, encoding="utf-8", newline="").read()
+    new, n = re.subn(r"(?m)^(SHAPE = r'''\n).*(\n''')$", lambda m: m[1] + line + m[2], me)
+    if n != 1: sys.exit(f"数字を入れる所が {n} か所あります(1か所のはず)")
+    open(__file__, "w", encoding="utf-8", newline="").write(new); print("数字を入れかえました")
+
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] == ["--set"] and len(args) == 2:
+        set_numbers(args[1]); sys.stdout.flush()
+        os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])   # 新しい数字で作り直す
+    if args not in ([], ["--check"]): sys.exit("使い方: build_icons.py [--check | --set <ファイル か ->]")
+    o = parse(SHAPE)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     read = lambda p: open(os.path.join(root, p), encoding="utf-8", newline="").read()
     write = lambda p, s: open(os.path.join(root, p), "w", encoding="utf-8", newline="").write(s)
-    html = app_html(read("index.html"))
-    if "--check" in sys.argv:
-        bad = [p for p, want in (("logo.svg", svg()), ("index.html", html)) if read(p) != want]
+    html = app_html(o, read("index.html"))
+    if args:
+        bad = [p for p, want in (("logo.svg", svg(o)), ("index.html", html)) if read(p) != want]
         if bad: sys.exit("ロゴが元と違います: " + "、".join(bad) + "(python3 tools/build_icons.py で作り直す)")
         print("ロゴは元と同じです"); sys.exit()
-    for name, size in (("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180)):
-        open(os.path.join(root, name), "wb").write(render(size)); print("wrote", name)
-    write("logo.svg", svg()); print("wrote logo.svg")
+    mask_scale = min(1, 512 * .4 / far(o))
+    for name, size, scale in (("icon-512.png", 512, 1), ("icon-192.png", 192, 1), ("icon-mask-512.png", 512, mask_scale), ("apple-touch-icon.png", 180, 1)):
+        open(os.path.join(root, name), "wb").write(render(o, size, scale)); print("wrote", name)
+    write("logo.svg", svg(o)); print("wrote logo.svg")
     write("index.html", html); print("wrote index.html(ロゴ)")
