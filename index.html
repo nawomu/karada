@@ -151,7 +151,7 @@ button.quick{display:block}
 .wkc .band{position:absolute;left:0;right:0;background:var(--band);border-radius:4px;opacity:.7}
 .wkc .col{position:relative;height:100%;display:flex;align-items:flex-end}
 .wkc .col i{display:block;width:100%;border-radius:5px 5px 0 0}
-.wkl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
+.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;overflow-wrap:anywhere;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
 .nut.key .lb::after{content:var(--w-focus);font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 .why{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:10px;text-align:left;font-size:12px;line-height:1.6;color:var(--sub)}
@@ -261,7 +261,7 @@ nav button.on{color:var(--food);font-weight:700}
 body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .sh-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
 .sh-h h3{margin:0;font-size:17px}
-.sh-b{flex:1;overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.sh-b{flex:1;overflow:auto;overflow-wrap:anywhere;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
 .sh-h .done{min-height:40px;min-width:64px;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
 /* 食品の追加で、いま入れた分。一覧の下に置く(上に置くと、増えるたびに一覧がずれて押しまちがえる) */
 .fadd{flex:none;padding:6px 16px 8px;border-top:1px solid var(--line);background:var(--field)}
@@ -2681,7 +2681,7 @@ const SETTINGS={
   hkDone:{on:'device',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(okDate(k)&&n>0&&n<1e6)o[k]=n});return o}},
   type:{on:'sync',added:true,keep:true,init:()=>cleanType(),clean:v=>cleanType(v)},
   ref:{on:'sync',added:true,keep:true,init:()=>cleanRef(),clean:v=>cleanRef(v)},
-  weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(okDate(k)&&w>0)o[k]=w});return o}},
+  weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(okDate(k)&&okW(w))o[k]=w});return o}},
 };
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
 const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
@@ -3910,7 +3910,7 @@ function localEntries(){const m={};
 const KINDS=['food','ex','note','weight'];
 function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(e.day)||!e.data||typeof e.data!=='object')return;
   const x=e.data;id=String(id);
-  if(e.kind==='weight'){const kg=numOrNull(x.kg);if(kg>0)(S.weights||(S.weights={}))[e.day]=kg;return}
+  if(e.kind==='weight'){const kg=numOrNull(x.kg);if(okW(kg))(S.weights||(S.weights={}))[e.day]=kg;return}
   if(e.kind==='ex'&&x.hk===true){const h=hkOf(x);if(h)(S.hk||(S.hk={}))[e.day]=h;return} // iPhoneのヘルスケアから届いた分は、運動の記録とは別に持つ
   const D=S.days[e.day]||(S.days[e.day]={foods:[],ex:[]});
   if(e.kind==='food')D.foods.push({id,...cleanFood(x)});

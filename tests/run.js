@@ -2552,6 +2552,13 @@ test('読み込み: 名前の無い自分の食品は入れず、カロリーの
   a.run("S.myFoods=cleanState({days:{},myFoods:[['a']]}).myFoods;foodSheet(0);fs.cat=CAT.mine;foodList()");
   clean(a.els['#flist'].innerHTML, 'マイ食品');
 });
+test('体重: サーバーと読み込みからも、20〜300kgの外は入れない', () => {
+  const a = load({ guide: 1 });
+  a.run("putLocal('w-2026-03-01',{day:'2026-03-01',kind:'weight',data:{kg:1e9}});putLocal('w-2026-03-02',{day:'2026-03-02',kind:'weight',data:{kg:64}})");
+  assert.deepStrictEqual(a.json('S.weights'), { '2026-03-02': 64 });
+  assert.deepStrictEqual(a.json("cleanState({days:{},weights:{'2026-03-01':5,'2026-03-02':301,'2026-03-03':20}}).weights"), { '2026-03-03': 20 });
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
