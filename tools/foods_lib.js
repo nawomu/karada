@@ -8,10 +8,10 @@ const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'データ', '元
 const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv') });
 const regions = () => fs.readdirSync(SRC, { withFileTypes: true }).filter(d => d.isDirectory() && /^[a-z]{2}$/.test(d.name)).map(d => d.name).sort();
 const APP_REGION = 'jp'; // いま index.html に入っている地域
-const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), ...regionFiles(APP_REGION) };
+const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), lock: path.join(SRC, 'ids.lock'), ...regionFiles(APP_REGION) };
 
 // foods.csv の、栄養素より前の列。栄養素の列は「記号:名前(単位)」で、nutrients.csv の順にならぶ
-const FIXED = ['番号', '名前', '読み', '分類', '1食の量', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', 'メモ'];
+const FIXED = ['番号', '名前', '前の名前', '読み', '分類', '1食の量', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', 'メモ'];
 const nutHeader = n => `${n[0]}:${n[1]}(${n[2]})`;
 
 /* ===== CSV ===== */
@@ -58,13 +58,13 @@ function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1];
   const ctx = vm.createContext({});
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
-  for (const h of ['const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const START=[', 'const UNIT={']) run(cut(src, h, ';'));
+  for (const h of ['const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const UNIT={']) run(cut(src, h, ';'));
   for (const h of ['const kana=', 'const ALIAS=[']) run(cut(src, h, ';'));
   run(cut(src, 'function qForms(', '}'));
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
   return {
-    N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
+    N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
     lengths: vm.runInContext('FOODS.map(f=>f.length)', ctx).slice(),
     kana: vm.runInContext('kana', ctx),
     // 渡した言いかえの表で、打った言葉の候補を作る(アプリの qForms そのもの)

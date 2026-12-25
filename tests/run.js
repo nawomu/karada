@@ -6,7 +6,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const SCRIPT = new vm.Script(HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
+const scriptOf = html => new vm.Script(html.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
+const SCRIPT = scriptOf(HTML);
 /* 手で書いた部分だけのスクリプト(▼表から作る〜▲ の生成ブロックを除く) */
 const APPSRC = HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace(/\/\/ ▼表から作る[\s\S]*?\/\/ ▲表から作る[^\n]*\n/g, '');
 const NOW = new Date(2026, 2, 15, 12, 0).getTime(); // 2026-03-15(日) 12:00
@@ -29,7 +30,7 @@ function element() {
   };
 }
 /* 読み込んだアプリを1つ返す。state を渡すと、前から保存されていた内容として読ませる */
-function load(state, extra) {
+function load(state, extra, script) {
   const store = Object.assign({}, extra), els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
   if (state !== undefined) store['karada.v1'] = typeof state === 'string' ? state : JSON.stringify(state);
   const $el = q => els[q] || (els[q] = element());
@@ -46,7 +47,7 @@ function load(state, extra) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  SCRIPT.runInContext(ctx);
+  (script || SCRIPT).runInContext(ctx);
   app.run = code => vm.runInContext(code, ctx);
   app.json = code => { const s = app.run(`JSON.stringify(${code})`); return s === undefined ? undefined : JSON.parse(s); };
   app.$ = $el;
@@ -67,6 +68,7 @@ var rec = k => S.days[day(k)] || (S.days[day(k)] = { foods: [], ex: [] });
 var vec = o => N.map((n, i) => (o && o[n[0]] != null ? o[n[0]] : null));
 var ideal = () => targets().map(([l, u]) => (l != null ? (u != null ? (l + u) / 2 : l * 1.1) : u != null ? u * 0.5 : 0));
 var seq = 0;
+var startNames = m => START[m].map(id => FOODS[FID.indexOf(id)][0]);   // 候補は番号で持つ
 var food = (k, v, more) => { const e = Object.assign({ id: 'f' + ++seq, n: '食品' + seq, g: 100, m: 1, v: v.slice() }, more); rec(k).foods.push(e); return e; };
 var exr = (k, kcal, more) => { const e = Object.assign({ id: 'x' + ++seq, n: '運動' + seq, mets: null, min: null, kcal }, more); rec(k).ex.push(e); return e; };
 var note = (k, o) => (rec(k).notes || (rec(k).notes = [])).push(o);
@@ -1782,12 +1784,12 @@ test('候補: 記録が無いと、食事ごとの候補が先に出て、その
   const a = load();
   for (const m of [0, 1, 2, 3]) {
     a.run(`foodSheet(${m})`);
-    const start = a.json(`START[${m}]`), names = listed(a);
+    const start = a.json(`startNames(${m})`), names = listed(a);
     assert.deepStrictEqual(names.slice(0, start.length), start, `食事 ${m}`);
-    assert.deepStrictEqual(names.slice(start.length), a.json(`FOODS.map(f=>f[0]).filter(n=>!START[${m}].includes(n))`));
+    assert.deepStrictEqual(names.slice(start.length), a.json(`FOODS.map(f=>f[0]).filter(n=>!startNames(${m}).includes(n))`));
     assert.strictEqual(heads(a).length, 2);
   }
-  assert(a.json('START[0]').includes('食パン') && !a.json('START[0]').includes('生鮭(白鮭)'));
+  assert(a.json('startNames(0)').includes('食パン') && !a.json('startNames(0)').includes('生鮭(白鮭)'));
   a.run("fs.q='鮭'; foodRows()");
   assert.deepStrictEqual(heads(a), [], 'さがすときは見出しを出さない');
 });
@@ -1810,7 +1812,7 @@ test('くせ: この食事で1回でも記録したものがボタンに出る�
   assert.deepStrictEqual(chipNames(a), ['コーヒー', '食パン', 'うどん(ゆで)']);
   assert(a.$('#fbody').innerHTML.includes('朝食でよく食べるもの') && a.$('#fbody').innerHTML.includes('ほかの食事でよく食べるもの'));
   const names = listed(a);
-  assert(names.indexOf('コーヒー') >= a.json('START[0]').length, 'ボタンに出した物は、候補でくり返さない');
+  assert(names.indexOf('コーヒー') >= a.json('startNames(0)').length, 'ボタンに出した物は、候補でくり返さない');
   assert.strictEqual(names.length, new Set(names).size);
   a.click('refood', { i: '0' });
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['コーヒー', 200, 0]]);
@@ -2094,6 +2096,96 @@ test('まとめて入れる: 見つからない行は、カロリーだけ・食
   assert.strictEqual(a.run('fs.bulk'), null);
 });
 
+/* ===== 食品は番号でつなぐ ===== */
+/* 表の名前を直した版のアプリを作る。edit で foods.csv の行を書きかえる */
+function renamedApp(edit) {
+  const B = require('../tools/build_foods.js'), L = require('../tools/foods_lib.js');
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'foods-'));
+  const [head, ...rows] = L.parseCsv(fs.readFileSync(L.FILES.foods, 'utf8'));
+  const list = rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+  edit(list);
+  L.writeCsv(path.join(dir, 'foods.csv'), [head, ...list.filter(r => !r.gone).map(r => head.map(h => r[h]))]);
+  const r = B.generate({ foods: path.join(dir, 'foods.csv') });
+  fs.rmSync(dir, { recursive: true, force: true });
+  return r;
+}
+const rowById = (list, id) => list.find(r => r['番号'] === id);
+const BANANA = () => { const a = load(); return a.json("[FID[FOODS.findIndex(f=>f[0]==='バナナ')],'バナナ']"); };
+
+test('番号: 表の名前を直しても、よく食べる物・前の量・セット・1食の量がつながる', () => {
+  const name = '素焼きアーモンド', renamed = '素焼きのアーモンド';
+  const id = load().run(`FID[FOODS.findIndex(f=>f[0]==='${name}')]`);
+  const r = renamedApp(list => Object.assign(rowById(list, id), { '名前': renamed, '前の名前': name }));
+  assert.deepStrictEqual(r.errors, []);
+  assert(r.blocks.OLDNAME.includes(`'${name}':'${id}'`), r.blocks.OLDNAME);
+  const B = require('../tools/build_foods.js');
+  const state = { guide: 1, days: {
+    '2026-03-13': { foods: [{ id: 'old1', n: name, g: 90, m: 3, v: [93] }], ex: [] },              // 番号の無い古い記録
+    '2026-03-14': { foods: [{ id: 'new1', n: name, g: 130, m: 3, v: [93], fid: id }], ex: [] },    // 番号のある記録
+  }, sets: [{ n: '朝', items: [{ n: name, g: 100, v: [93], fid: id }, { n: name, g: 80, v: [93] }] }] };
+  const a = load(state, undefined, scriptOf(B.apply(HTML, r.blocks)));
+  assert.strictEqual(a.run(`fidOf({n:${JSON.stringify(name)}})`), id);
+  assert.deepStrictEqual(a.json('habitFoods(3).map(e=>[e.n,e.g])'), [[name, 130]], '2つの記録が同じ食品にまとまる');
+  assert.strictEqual(a.run(`lastGrams(rowKey(FOODS[FID.indexOf('${id}')]),3)`), 130);
+  assert.deepStrictEqual(a.json('logOnly(3)'), [], '前の名前の記録を、表に無いものにしない');
+  assert.strictEqual(a.json('quickFoods(3).freq.length'), 1);
+  assert.deepStrictEqual(a.json('S.sets[0].items.map(e=>rowOf(e)[0])'), [renamed, renamed]);
+  assert(a.json('startNames(3)').includes(renamed), '候補は番号なので、新しい名前で出る');
+  // 記録は書きかえない
+  assert.deepStrictEqual(a.json("S.days['2026-03-13'].foods[0]"), { id: 'old1', n: name, g: 90, m: 3, v: [93] });
+});
+
+test('番号: 名前を直すのに「前の名前」が無い・行を消す・重なる前の名前は、道具が止める', () => {
+  const [id, name] = BANANA();
+  const bad = edit => renamedApp(edit).errors.join('\n');
+  assert(bad(list => { rowById(list, id)['名前'] = 'ばなな(生)'; }).includes('前の名前'), '前の名前が無い');
+  assert(bad(list => { rowById(list, id).gone = true; }).includes('消えています'), '行を消す');
+  assert(bad(list => { rowById(list, id)['前の名前'] = 'ごはん(白米)'; }).includes('重なって'), 'いまの名前と重なる');
+  const B = require('../tools/build_foods.js'), r = B.generate();
+  assert.strictEqual(r.lockText, fs.readFileSync(r.lockFile, 'utf8'), 'ids.lock は表と同じ');
+});
+
+test('番号: 新しい記録とセットに付き、自分の食品・カロリーだけには付かない', () => {
+  const a = load(), [id] = BANANA();
+  a.run("S.myFoods=[['うちのパン',...vec({kcal:200})]]; foodSheet(0); foodDetail(FOODS.findIndex(f=>f[0]==='バナナ'))");
+  a.$('#g').value = '100'; a.click('addfood');
+  a.run("foodDetail(FOODS.length)"); a.$('#g').value = '60'; a.click('addfood');
+  a.run("addCopies([{n:'外食',g:100,v:vec({kcal:700}),rough:true}],0)");
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.fid||null])'), [['バナナ', id], ['うちのパン', null], ['外食', null]]);
+  // 番号の無い古い記録をもう一度入れると、新しい記録には番号が付く(古い記録はそのまま)
+  a.run("food(1,vec({kcal:93}),{m:0,n:'バナナ'}); addCopies(S.days[day(1)].foods,0)");
+  assert.strictEqual(a.json('getDay(TODAY()).foods.slice(-1)[0].fid'), id);
+  assert.strictEqual(a.json('S.days[day(1)].foods[0].fid ?? null'), null);
+  // セット:足した食品には番号が付く
+  a.run("fs.set={orig:null,n:'朝',items:[]}; setTake(FOODS.findIndex(f=>f[0]==='バナナ')); setTake(FOODS.length); setSave()");
+  assert.deepStrictEqual(a.json('S.sets[0].items.map(e=>[e.n,e.fid||null])'), [['バナナ', id], ['うちのパン', null]]);
+});
+
+test('番号: 表に無い名前と、同じ名前の自分の食品は、名前でつなぐ', () => {
+  const a = load();
+  assert.strictEqual(a.run("fidOf({n:'なぞの定食'})"), null);
+  assert.strictEqual(a.run("recKey({n:'なぞの定食'})"), 'n:なぞの定食');
+  a.run("S.myFoods=[['バナナ',...vec({kcal:1})]]");   // あとから表に同じ名前の食品が増えた場合
+  assert.strictEqual(a.run("fidOf({n:'バナナ'})"), null);
+  assert(a.run("!!fidOf({n:'バナナ',fid:FID[FOODS.findIndex(f=>f[0]==='バナナ')]})"), '番号があれば番号を使う');
+});
+
+test('番号: 書き出して読み込んでも、クラウドと往復しても残る。番号を捨てる前の版を通っても名前で引ける', () => {
+  const a = load(), [id] = BANANA();
+  a.run(`food(0,vec({kcal:93}),{m:0,n:'バナナ',fid:'${id}'}); S.sets=[{n:'朝',items:[{n:'バナナ',g:100,v:vec({kcal:93}),fid:'${id}'}]}]`);
+  const back = a.json('cleanState(JSON.parse(JSON.stringify(S)))');
+  assert.strictEqual(back.days['2026-03-15'].foods[0].fid, id);
+  assert.strictEqual(back.sets[0].items[0].fid, id);
+  const sent = a.json('[localEntries(), settingsOut()]');
+  const b = load();
+  b.run(`Object.entries(${JSON.stringify(sent[0])}).forEach(([i,e])=>putLocal(i,e)); useSettings(${JSON.stringify(sent[1])},null)`);
+  assert.strictEqual(b.json('getDay(TODAY()).foods[0].fid'), id);
+  assert.strictEqual(b.json('S.sets[0].items[0].fid'), id);
+  b.run('delete S.days[TODAY()].foods[0].fid');   // 前の版の端末が直した記録
+  assert.strictEqual(b.run('fidOf(getDay(TODAY()).foods[0])'), id);
+  for (const bad of ['<b>', 'jp-1', 5, null]) assert.strictEqual(a.json(`cleanFood({n:'x',g:1,fid:${JSON.stringify(bad)}}).fid ?? null`), null, String(bad));
+});
+
 /* ===== 端末とクラウドの間の形(変える前の出力を tests/fixtures/sync-compat.json に控えてある) =====
    作り直すときは UPDATE_FIXTURE=1 node tests/run.js。クラウドとやりとりする形を、わざと変えたときだけ */
 const COMPAT = path.join(__dirname, 'fixtures', 'sync-compat.json');
@@ -2102,14 +2194,15 @@ const compatSample = () => {
   const dirtyText = 'あ'.repeat(450);
   const settings = {
     course: 'lowcarb', kcal: '1900', exGoal: 250, exRate: 50, weight: '71.5', goalW: '65', my: { 0: [1500, '1800'], 1: [null, 90], 99: [1, 2] },
-    myFoods: [['自分の食品', ...v], ['古い形'.repeat(20), ...Array(32).fill(1), 40]], sets: [{ n: '朝'.repeat(30), items: Array.from({ length: 14 }, (_, i) => ({ n: '品' + i, g: '50', v, rough: i === 1 })) }],
+    myFoods: [['自分の食品', ...v], ['古い形'.repeat(20), ...Array(32).fill(1), 40]], sets: [{ n: '朝'.repeat(30), items: Array.from({ length: 14 }, (_, i) => ({ n: '品' + i, g: '50', v, rough: i === 1, ...(i === 2 ? { fid: 'jp-0001' } : {}) })) }],   // fid は食品の番号(2026-12-25 に足した項目)
     exSets: [{ n: '筋トレ', items: [{ n: 'ヨガ', mets: 2.5, min: 30, kcal: 70.4, extra: 1 }] }], span: 3, pins: [3, 1, 1, 99], type: { goal: 'keep', tags: ['veg', 'none'] }, ref: { sex: 'f', age: '50', iron: 'zz' }, unknown: 1,
   };
   const file = { ...settings, hideW: true, hideK: 'yes', aiSeen: ['a1', '<b>'], reactHint: true, guide: 2, hkAuto: true, hk: { '2026-03-14': { steps: '8000.4', kcal: -1 } }, hkDone: { '2026-03-14': '300' }, weights: { '2026-03-14': '70.1', bad: 1 },
-    days: { '2026-03-14': { foods: [{ id: 'f<1>', n: dirtyText, g: '100', m: 7, v, rough: true, ai: true, junk: 1 }], ex: [{ id: 'x1', n: 'ジョギング', mets: '7', min: '', kcal: '200.6' }],
+    days: { '2026-03-14': { foods: [{ id: 'f<1>', n: dirtyText, g: '100', m: 7, v, rough: true, ai: true, junk: 1 }, { id: 'f2', n: 'バナナ', g: 100, m: 0, v, fid: 'jp-0382' }], ex: [{ id: 'x1', n: 'ジョギング', mets: '7', min: '', kcal: '200.6' }],
       notes: [{ id: 'n1', text: dirtyText, post: 'm0', ph: true, at: '08:00', ats: ['08:00', '09:00'] }, { id: 'n2', text: 'コメント', re: 'm0', ai: true, by: ' Claude ', gb: 1, em: 'love', at: '25:00' }, { id: 'rest-2026-03-14', text: 'おやすみの日', rest: true }, { id: 'plan-2026-03-14', text: '予定', plan: '500.4' }, { id: 'chat-2026-03-14-0', text: '雑談', chat: true, at: '10:00' }] } } };
   const entries = [
     { id: 'aiF', day: '2026-03-13', kind: 'food', data: { n: dirtyText, g: '80', m: -2, v, rough: false, ai: true, junk: 1 } },
+    { id: 'devF', day: '2026-03-13', kind: 'food', data: { n: 'バナナ', g: 100, m: 0, v, fid: 'jp-0382' } },
     { id: 'aiE', day: '2026-03-13', kind: 'ex', data: { n: 'Zwift', mets: null, min: '45', kcal: '400.5' } },
     { id: 'hk-2026-03-13', day: '2026-03-13', kind: 'ex', data: { n: 'ヘルスケア', hk: true, steps: 100, kcal: 20 } },
     { id: 'w-2026-03-13', day: '2026-03-13', kind: 'weight', data: { kg: '69.8' } },

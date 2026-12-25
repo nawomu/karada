@@ -124,11 +124,27 @@ function readStarters(foodRows, errors, file = FILES.starters) {
     const m = MEALNAMES.indexOf(r['食事']), name = names.get(r['番号']);
     if (m < 0) errors.push(`${where}: 食事は ${MEALNAMES.join('・')} のどれかです`);
     else if (!name) errors.push(`${where}: その番号の食品がありません(廃止も使えません)`);
-    else if (out[m].includes(name)) errors.push(`${where}: 同じ食品が2回あります`);
-    else out[m].push(name);
+    else if (out[m].includes(r['番号'])) errors.push(`${where}: 同じ食品が2回あります`);
+    else out[m].push(r['番号']); // アプリには番号で渡す(名前を直しても切れない)
   }
   out.forEach((a, m) => { if (!a.length || a.length > STARTMAX) errors.push(`starters.csv: ${MEALNAMES[m]}の候補は1〜${STARTMAX}個です`); });
   return out;
+}
+
+/* ===== 出した番号の控え(データ/元/ids.lock) =====
+   番号は記録とセットがおぼえるので、消えたり、別の食品に変わったりしてはいけない。1行は「番号<タブ>名前」。
+   名前を直すときは、表の「前の名前」に今までの名前を足す(足さないと、ここでエラーになる) */
+function checkLock(rows, text, errors) {
+  const byId = new Map(rows.map(r => [r['番号'], r]));
+  const locked = new Map((text || '').split('\n').filter(Boolean).map(l => l.split('\t')));
+  for (const [id, name] of locked) {
+    const r = byId.get(id);
+    if (!r) errors.push(`ids.lock: ${id}「${name}」が表から消えています(行は消さず、状態を「廃止」にします)`);
+    else if (r['状態'] !== '廃止' && r['名前'] !== name && !list(r['前の名前']).includes(name))
+      errors.push(`ids.lock: ${id} の名前が「${name}」から「${r['名前']}」に変わりました。同じ食品なら「前の名前」に「${name}」を足します。別の食品は新しい番号にします`);
+    if (r && r['状態'] === '廃止') byId.set(id, { ...r, '名前': name }); // 廃止した番号は、控えの名前のまま
+  }
+  return [...byId.keys()].sort().map(id => `${id}\t${byId.get(id)['名前']}\n`).join('');
 }
 
 /* ===== 1つの地域の食品の表を読んで点検する。どの地域も同じ形で、同じ決まり ===== */
@@ -141,7 +157,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [];
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [];
   let extraPortions = 0;
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -168,6 +184,8 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (v[N.findIndex(n => n[0] === 'kcal')] == null) errors.push(`${at}: カロリーがありません`);
     foods.push([name, r['分類'], ...v]);
     readings.push(r['読み']);
+    fids.push(id);
+    for (const o of list(r['前の名前'])) oldNames.push([o, id, at]);
     const ps = list(r['1食の量']).map(p => {
       const m = p.match(/^([^=]+)=([0-9]+(?:\.[0-9]+)?)$/);
       if (!m || !(Number(m[2]) > 0)) { errors.push(`${at}: 1食の量は「1個=80」の形で書きます「${p}」`); return null; }
@@ -181,8 +199,15 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (!r['打つ言葉'] || !r['言いかえ先']) errors.push(`${region}/words.csv ${r.line}行目: 空欄があります`);
     else alias.push([r['打つ言葉'], r['言いかえ先']]);
   }
+  // 前の名前は、番号の無い古い記録を引くためのもの。いまの名前や、ほかの食品の前の名前と重なると、どちらか分からなくなる
+  const current = new Set(foods.map(f => f[0])), oldName = {};
+  for (const [o, id, at] of oldNames) {
+    if (current.has(o)) errors.push(`${at}: 前の名前「${o}」は、いまの食品の名前と重なっています`);
+    else if (Object.hasOwn(oldName, o)) errors.push(`${at}: 前の名前「${o}」が2つの食品にあります`);
+    else oldName[o] = id;
+  }
   if (extraPortions) warns.push(`1食の量の2つめより後 ${extraPortions} 件は、まだアプリに渡していません`);
-  return { table, foods, unit, alias, readings };
+  return { table, foods, unit, alias, readings, fids, oldName };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -233,12 +258,15 @@ function generateRegion(region, foodsFile) {
 }
 
 /* ===== 表を読んで点検し、index.html に入れる中身を作る(何も書きこまない) ===== */
-function generate() {
+/* files は、試験で別の表と控えを読ませるため(ふつうは指定しない) */
+function generate(files = {}) {
 const errors = [], warns = [], stale = [];
+const lockFile = files.lock || FILES.lock;
 
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
-const { table, foods, unit, alias, readings } = readFoods(L.APP_REGION, N, errors, warns);
+const { table, foods, unit, alias, readings, fids, oldName } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
+const lockText = checkLock(table.rows, fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8') : '', errors);
 const ref = readTargets(N, nutrients.std, errors);
 const starters = readStarters(table.rows, errors);
 
@@ -294,6 +322,8 @@ const blocks = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)}};`,
   ...foodBlocks({ foods, unit, alias, readings }, app.kana),
+  FID: `const FID=[${fids.map(str).join(',')}];`,
+  OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
   START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
 };
 const summary = [
@@ -301,7 +331,7 @@ const summary = [
   `栄養素の並び: index.html と${word(nApp)}、server/mcp.ts と${word(!nServer.length)}`,
   dishSummary,
 ].filter(Boolean);
-return { errors, warns, stale, summary, blocks, N, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
+return { errors, warns, stale, summary, blocks, lockText, lockFile, N, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
 }
 
 /* ===== index.html の印の間を入れかえる ===== */
@@ -325,7 +355,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,UNIT,START,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,FID,OLDNAME,UNIT,START,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -339,7 +369,7 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'START']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
+  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
@@ -400,12 +430,14 @@ if (require.main === module) {
     const html = fs.readFileSync(INDEX, 'utf8'), next = apply(html, r.blocks);
     if (next === html) console.log('index.html は変わりません');
     else { fs.writeFileSync(INDEX, next); console.log(`index.html の印の間を書きかえました(${Buffer.byteLength(html)} → ${Buffer.byteLength(next)} バイト)`); }
+    if (!fs.existsSync(r.lockFile) || fs.readFileSync(r.lockFile, 'utf8') !== r.lockText) { fs.writeFileSync(r.lockFile, r.lockText); console.log('出した番号の控え(ids.lock)を書きました'); }
     require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'table.js')], { stdio: 'inherit' });
   }
   if (argv.includes('--check')) {
     const html = fs.readFileSync(INDEX, 'utf8');
     const bad = compare(r.blocks);
     if (apply(html, r.blocks) !== html) bad.push('index.html の印の間の文字が、表から作る中身と違います');
+    if (!fs.existsSync(r.lockFile) || fs.readFileSync(r.lockFile, 'utf8') !== r.lockText) bad.push('ids.lock(出した番号の控え)が表と違います。node tools/build_foods.js --write で作り直します');
     if (bad.length || r.stale.length) { console.log(`不一致(FAIL): ${bad.length + r.stale.length} 件\n  ${[...bad, ...r.stale].slice(0, 20).join('\n  ')}`); process.exitCode = 1; }
     else console.log('一致(PASS): index.html の中身は、表から作ったものと同じです');
   }
