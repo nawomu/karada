@@ -2897,7 +2897,7 @@
 
 - よかった点: 運動を記録できました
 - 気をつける点: 平均に入れられる日がまだありません
-- 次の2〜3日: あと100kcal 動くと追いつきます
+- 次の2〜3日: あと100kcal 動くと、目安に届きます
 
 ## 2026-03-13(金) 多めに食べる予定 +300kcal
 
@@ -2963,7 +2963,7 @@
 
 - よかった点: 運動を記録できました
 - 気をつける点: 平均に入れられる日がまだありません
-- 次の2〜3日: あと100kcal 動くと追いつきます
+- 次の2〜3日: あと100kcal 動くと、目安に届きます
 
 ## 2026-03-13(金) 多めに食べる予定 +300kcal
 
@@ -3029,7 +3029,7 @@
 
 - よかった点: 運動を記録できました
 - 気をつける点: 平均に入れられる日がまだありません
-- 次の2〜3日: あと100kcal 動くと追いつきます
+- 次の2〜3日: あと100kcal 動くと、目安に届きます
 
 ## 2026-03-13(金) 多めに食べる予定 +300kcal
 
@@ -3073,7 +3073,7 @@
 【この7日間のまとめ(アプリの計算)】
 よかった点: 運動を記録できました
 気をつける点: 平均に入れられる日がまだありません
-次の2〜3日: あと100kcal 動くと追いつきます
+次の2〜3日: あと100kcal 動くと、目安に届きます
 == 運動だけ JSON.stringify(settingsOut())
 {"course":"std","kcal":2144,"exGoal":300,"exRate":80,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == 取り込みの窓

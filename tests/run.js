@@ -430,10 +430,10 @@ test('まとめ3行: 気をつける点(超過→不足→食べる量→偏り�
 test('まとめ3行: 運動の提案(2日ぶんまではあと○kcal、超えたら1日ぶん)', () => {
   const near2 = 'S.exGoal=300; food(1,ideal().map((v,i)=>i?v:2300)); exr(1,200)';
   let r = sum3Of(near2); // 目安は今日と記録開始後の日 = 2日ぶん 600、残り 400
-  assert.strictEqual(r[2], 'あと400kcal 動くと追いつきます');
-  assert.strictEqual(r.a.run('sum3(true)[2][1]'), 'もう少し動くと追いつきます');
+  assert.strictEqual(r[2], 'あと400kcal 動くと、目安に届きます');
+  assert.strictEqual(r.a.run('sum3(true)[2][1]'), 'もう少し動くと、目安に届きます');
   r = sum3Of('S.exGoal=300; food(6,ideal().map((v,i)=>i?v:2200))');
-  assert.strictEqual(r[2], 'まずは1日 300kcal ぶん動く日を1日つくってみましょう');
+  assert.strictEqual(r[2], 'まずは、300kcal ぶん動く日を1日つくってみましょう');
   assert.strictEqual(r.a.run('sum3(true)[2][1]'), 'まずは運動する日を1日つくってみましょう');
 });
 
@@ -586,7 +586,7 @@ test('性別と年齢: 選ぶと表の値になり、糖質の目安は食物繊
   a.run("S.ref={sex:'f',age:'30',iron:''}; tab='settings'");
   assert(a.view().includes('data-k="iron"'));
   a.run("S.ref={sex:'m',age:'30',iron:''}");
-  const h = a.view(); assert(!h.includes('data-k="iron"') && h.includes('18歳未満・妊娠中・授乳中'));
+  const h = a.view(); assert(!h.includes('data-k="iron"') && h.includes('18歳未満の方と、妊娠中・授乳中の方向けの目安'));
   clean(h, '目標・設定');
 });
 test('性別と年齢: 手で直した数字は残り、前の初期値と同じ側だけが新しい基準に移る。戻すと元どおり', () => {
@@ -647,7 +647,7 @@ test('引き継ぎコードを入れる: 起きることを見せてから、確
   a.run(mixed(3));
   a.run(`var calls=[]; cloudStart=t=>calls.push(t); prompt=()=>' ${CODE.toUpperCase()} '`);
   a.click('cjoin');
-  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります') && a.sheet().includes('空の別の保存先'));
+  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります') && a.sheet().includes('空の新しい保存先'));
   assert.deepStrictEqual(a.json('calls'), []);
   a.click('cjoingo'); a.click('cjoingo');
   assert.deepStrictEqual(a.json('calls'), [CODE], '1回だけつなぐ');
@@ -2772,7 +2772,7 @@ test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変
   click("foodSheet(0);newFoodForm(null)", { '#nf-n': '' }, 'savefood', '名前を入れてください。');
   click('planSheet()', { '#plankc': '999999' }, 'saveplan', `カロリーは1〜${a.run('PLANMAX')}kcalで入れてください。`);
   assert.deepStrictEqual(a.json('[getDay(TODAY()).foods.length,getDay(TODAY()).ex.length,S.myFoods.length,planOf(TODAY())]'), [0, 0, 0, 0]);
-  for (const [t, want] of [[{ id: 'w', value: '5' }, '体重は20〜300kgで入れてください。'], [{ id: 'kc', value: '99' }, '1日の目安は800〜5000kcalで入れてください。'], [{ id: 'xg', value: '-1' }, '運動の目標は0〜5000kcalで入れてください。']]) {
+  for (const [t, want] of [[{ id: 'w', value: '5' }, '体重は20〜300kgで入れてください。'], [{ id: 'kc', value: '99' }, '1日の目安は800〜5000kcalで入れてください。'], [{ id: 'xg', value: '-1' }, '運動の目安は0〜5000kcalで入れてください。']]) {
     a.change(t); assert.strictEqual(why(), want);
   }
   assert.deepStrictEqual(a.json('[S.weight,S.kcal,S.exGoal]'), [67, 2144, 300]);

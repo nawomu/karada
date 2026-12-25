@@ -45,16 +45,16 @@ ex.radio1,ラジオ体操,Radio calisthenics,運動の名前(METs の一覧)。�
 ex.cleaning,掃除・家事,Cleaning & chores,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.walk_slow,ゆっくり歩き,Slow walking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.walk_commute,通勤・通学の歩き,Walking to work or school,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.walk_vbrisk,とても速歩(6.4km),Very brisk walking (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.walk_vbrisk,とても速歩(時速6.4km),Very brisk walking (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.dog_walk,犬の散歩,Dog walking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.hiking,ハイキング,Hiking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.stairs_down,階段を下りる,Going down stairs,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.stairs_fast,階段のぼり(速め),Climbing stairs (fast),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.run6,ランニング(6.4km),Running (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.run10,ランニング(9.7km),Running (9.7 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.run11,ランニング(10.8km),Running (10.8 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.run12,ランニング(12km),Running (12 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
-ex.cycling20,サイクリング(20km),Road cycling (20 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run6,ランニング(時速6.4km),Running (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run10,ランニング(時速9.7km),Running (9.7 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run11,ランニング(時速10.8km),Running (10.8 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run12,ランニング(時速12km),Running (12 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.cycling20,サイクリング(時速20km),Road cycling (20 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.ebike,電動自転車の移動,E-bike ride,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.crawl,クロール(ふつう),Front crawl (normal),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
 ex.breast,平泳ぎ(ゆっくり),Breaststroke (easy),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
@@ -130,7 +130,7 @@ cloud.join.prompt,引き継ぎコード(48桁)を貼り付けてください,Pas
 cloud.join.badCode,コードの形が違います。,That code doesn't look right.,引き継ぎコードの形が違うとき。英語は未確認
 ai.remake.confirm,作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?,The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?,AI用の住所を作り直す前。英語は未確認
 ai.make.failed,作れませんでした。通信できる所でもう一度お試しください。,Couldn't create it. Try again when you're online.,AI用の住所が作れないとき。英語は未確認
-ai.off.confirm,AIとの接続を切ります。AIからは読み書きできなくなります。,Disconnect AI? It will no longer be able to read or write your records.,AIとの接続を切る前。英語は未確認
+ai.off.confirm,AIとの接続を切ります。AIからは読み書きできなくなります。よろしいですか?,Disconnect AI? It will no longer be able to read or write your records.,AIとの接続を切る前。英語は未確認
 ai.off.failed,切れませんでした。,Couldn't disconnect.,接続が切れないとき。英語は未確認
 ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI record from {date}?,AIの記録をまとめて消す前(1件)。英語は未確認
 ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
@@ -168,7 +168,7 @@ range.kcal,カロリーは{lo}〜{max}kcalで入れてください。,Enter calo
 range.macro,0〜{max}の数を入れてください。,Enter a number from 0 to {max}.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.weight,体重は{lo}〜{hi}kgで入れてください。,Enter a weight from {lo} to {hi} kg.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.kcalGoal,1日の目安は{lo}〜{hi}kcalで入れてください。,Enter a daily target from {lo} to {hi} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
-range.exGoal,運動の目標は0〜{max}kcalで入れてください。,Enter an exercise goal from 0 to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.exGoal,運動の目安は0〜{max}kcalで入れてください。,Enter an exercise goal from 0 to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.target,0以上の数を入れてください。,"Enter a number, 0 or more.",幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.targetKcal,カロリーは0より大きい数を入れてください。,Enter a calorie number above 0.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.name,名前を入れてください。,Enter a name.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
@@ -232,7 +232,7 @@ store.unsaved,保存できていません。「{settings}」の「書き出す�
 why.title,目安の計算,How the target is set,目安の計算の窓。英語は未確認
 why.carry,「残り」は、{over}・{under}を足して、目安を動かしてならした分を引いた数です。,"“Left” adds up {over} and {under}, minus what has been evened out by moving the target.",目安の計算の窓。英語は未確認
 why.carryHidden,「残り」は、{over}・{under}を足して、目安を動かしてならしたあとの状態です。,"“Left” adds up {over} and {under}, after evening out by moving the target.",目安の計算の窓。英語は未確認
-why.older,下の日より前の分も入っています。,Days before those below are included too.,目安の計算の窓。英語は未確認
+why.older,下の日より前の分も入っています。, Days before those below are included too.,目安の計算の窓。英語は未確認
 why.gapHere,ここは{n}日以上あいたので、0から数え直しています。,"There was a gap of {n}+ days here, so counting restarted from 0.",目安の計算の窓。英語は未確認
 why.row.net,差し引き {n}kcal,Net {n}kcal,目安の計算の窓。英語は未確認
 why.row.target,目安 {range},Target {range},目安の計算の窓。英語は未確認
@@ -243,18 +243,18 @@ why.empty,まだ、数える日がありません。,No days to count yet.,目�
 today.targetOf,{day}の目安,{day}’s target,目安の計算の窓。英語は未確認
 why.lowered,目安を少し下げました。,Target lowered a little.,目安の計算の窓。英語は未確認
 why.raised,目安を少し上げました。,Target raised a little.,目安の計算の窓。英語は未確認
-why.planRaised,予定のぶん、目安を上げています。,Target raised for your plan.,目安の計算の窓。英語は未確認
+why.planRaised,予定のぶん、目安を上げています。, Target raised for your plan.,目安の計算の窓。英語は未確認
 why.same,もとの目安のままです。,Same as the base target.,目安の計算の窓。英語は未確認
-why.gap,{n}日以上記録があいたので、残りは0に戻りました。,"No records for {n}+ days, so the balance reset to 0.",目安の計算の窓。英語は未確認
-why.spread,残りは、このあとの日でならします。,The rest is evened out over the coming days.,目安の計算の窓。英語は未確認
+why.gap,{n}日以上記録があいたので、残りは0に戻りました。," No records for {n}+ days, so the balance reset to 0.",目安の計算の窓。英語は未確認
+why.spread,残りは、このあとの日でならします。, The rest is evened out over the coming days.,目安の計算の窓。英語は未確認
 why.from.down,もとの目安 {base} から {n}kcal 下げて、{now} です。,{n}kcal below the base {base}: {now}.,目安の計算の窓。英語は未確認
 why.from.up,もとの目安 {base} から {n}kcal 上げて、{now} です。,{n}kcal above the base {base}: {now}.,目安の計算の窓。英語は未確認
 why.from.plan,もとの目安 {base} から 予定の {plan}kcal を足して、{now} です。,Base {base} plus {plan}kcal planned: {now}.,目安の計算の窓。英語は未確認
 why.from.downPlan,もとの目安 {base} から {n}kcal 下げて、予定の {plan}kcal を足して、{now} です。,"Base {base}, lowered {n}kcal, plus {plan}kcal planned: {now}.",目安の計算の窓。英語は未確認
 why.from.upPlan,もとの目安 {base} から {n}kcal 上げて、予定の {plan}kcal を足して、{now} です。,"Base {base}, raised {n}kcal, plus {plan}kcal planned: {now}.",目安の計算の窓。英語は未確認
 why.fromSame,もとの目安 {base} のままです。,Same as the base {base}.,目安の計算の窓。英語は未確認
-why.spreadN,残りの {n}kcal は、このあとの日でならします。,The remaining {n}kcal is evened out over the coming days.,目安の計算の窓。英語は未確認
-why.rule,1日に動かすのは目安の{pct}%まで、たまるのは{days}日ぶんまでで、{gap}日あくと0に戻り、下限の半分に届かない日と「{rest}」の日は数えません。,"The target moves by up to {pct}% a day, the balance holds up to {days} days, and it resets after a {gap}-day gap. Days under half the minimum and “{rest}” days are not counted.",目安の計算の窓。英語は未確認
+why.spreadN,残りの {n}kcal は、このあとの日でならします。, The remaining {n}kcal is evened out over the coming days.,目安の計算の窓。英語は未確認
+why.rule,目安を動かすのは、1日に{pct}%までです。たまるのは{days}日ぶんまでで、{gap}日あくと0に戻ります。下限の半分に届かない日と「{rest}」の日は数えません。,"The target moves by up to {pct}% a day. The balance holds up to {days} days and resets after a {gap}-day gap. Days under half the minimum, and days marked “{rest}”, are not counted.",目安の計算の窓。英語は未確認
 today.trend.more,ふだんより多い ↑,More than usual ↑,目安の計算の窓。英語は未確認
 today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計算の窓。英語は未確認
 today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
@@ -269,7 +269,7 @@ welcome.body,体重とコース,Weight and course,はじめにの画面(初め�
 welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
-welcome.skip,あとでやる(飛ばす),Later (skip),はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.skip,あとで設定する,Skip for now,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.join,引き継ぎコードを持っている方はこちら,I have a transfer code,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.step,{n}歩目(全{max}歩),Step {n} of {max},はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.typeLine,自分のタイプを選ぶ,Choose your type,はじめにの画面(初めて開いたとき)。英語は未確認。飛ばした人の、今日の画面の1行
@@ -282,11 +282,11 @@ export.ai.nick,【呼び名】{name}(この名前で呼んでください),[Nick
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
 today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
 today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認
-today.hero.under,{word}です。{ok}まであと,{word}: amount left to reach “{ok}”,今日の画面。英語は未確認
+today.hero.under,{word}です。{ok}まであと,{word}: to reach “{ok}”,今日の画面。英語は未確認
 today.hero.ok,{word}です。上限まであと,{word}: left before the upper limit,今日の画面。英語は未確認
 today.hero.over,{word}です。上限より上に,{word}: over the upper limit by,今日の画面。英語は未確認
 today.hero.max,上限まで {n} kcal,{n} kcal to the upper limit,今日の画面。英語は未確認
-today.hero.spread,このあとの日でならせます,You can even it out over the coming days,今日の画面。英語は未確認
+today.hero.spread,このあとの日で、少しずつ調整できます,You can even it out over the coming days,今日の画面。英語は未確認
 today.bar.hidden,下の棒で、目安に対する位置が分かります。青緑の帯が目安です。,The bar shows where you are against your target. The teal band is the target.,今日の画面。英語は未確認
 today.why.lowered,目安を少し下げました,Target lowered a little,今日の画面。英語は未確認
 today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
@@ -308,13 +308,13 @@ today.rest.on,おやすみの日にする,Mark as rest day,今日の画面。英
 today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は未確認
 today.ex.add,運動を足す,Add exercise,今日の画面。英語は未確認
 today.ex.reached,目安に届いています。,Goal reached.,今日の画面。英語は未確認
-today.ex.moreHidden,{day}もう少し動くと追いつきます。,Move a bit more to catch up ({day}).,今日の画面。英語は未確認
+today.ex.moreHidden,{day}もう少し動くと、目安に届きます。,Move a bit more to catch up ({day}).,今日の画面。英語は未確認
 today.ex.someHidden,{day}は少し動いて、残りは次の日以降に回しましょう。,{day}: move a little and leave the rest for later days.,今日の画面。英語は未確認
 today.ex.enoughHidden,{day}は十分動きました。残りは次の日以降に。,{day}: you have moved enough. Leave the rest for later.,今日の画面。英語は未確認
 today.ex.sum,{sum}。,{sum}.,今日の画面。英語は未確認
 today.ex.sumDays.one,この{n}日間で {sum}。,{sum} in {n} day.,今日の画面。英語は未確認
 today.ex.sumDays.other,この{n}日間で {sum}。,{sum} in {n} days.,今日の画面。英語は未確認
-today.ex.more,{day}あと {n} kcal 動くと追いつきます。,Burn {n} kcal more to catch up ({day}).,今日の画面。英語は未確認
+today.ex.more,{day}あと {n} kcal 動くと、目安に届きます。,{day}: burn {n} kcal more to reach your goal.,今日の画面。英語は未確認
 today.ex.some,{day}はあと {n} kcal まで。残り {rest} kcal は次の日以降に回しましょう。,{day}: up to {n} kcal more. Leave the other {rest} kcal for later days.,今日の画面。英語は未確認
 today.ex.enough,{day}は十分動きました。残り {rest} kcal は次の日以降に。,{day}: you have moved enough. Leave the other {rest} kcal for later.,今日の画面。英語は未確認
 today.ex.inDays.one,この{n}日間で {sum},{sum} in {n} day,今日の画面。英語は未確認
@@ -323,21 +323,21 @@ today.trend.to,この日まで7日,7 days to this day,今日の画面。英語�
 today.trend.hidden,{span}を、ふだんの7日と比べています,{span} compared with your usual week,今日の画面。英語は未確認
 today.trend.shown,{span}で {now} kcal・ふだんは7日で {usual} kcal,{span}: {now} kcal · usual week: {usual} kcal,今日の画面。英語は未確認
 today.ex.byNumber,数字で入力,Entered as a number,今日の画面。英語は未確認
-today.saveSet.one,この{n}品をセットに保存,Save this {n} item as a set,今日の画面。英語は未確認
+today.saveSet.one,この{n}品をセットに保存,Save {n} item as a set,今日の画面。英語は未確認
 today.saveSet.other,この{n}品をセットに保存,Save these {n} items as a set,今日の画面。英語は未確認
-today.lastDays.one,この{n}日間,These {n} day,今日の画面。英語は未確認
+today.lastDays.one,この{n}日間,Last {n} day,今日の画面。英語は未確認
 today.lastDays.other,この{n}日間,These {n} days,今日の画面。英語は未確認
 today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は未確認
 today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日の画面。英語は未確認
-today.sugg.title,{day}とるとよいもの,Good to eat ({day}),今日の画面。英語は未確認
+today.sugg.title,{day}とるとよいもの,{day}: good to eat,今日の画面。英語は未確認
 today.sugg.fromDays.one,{n}日分から計算,Based on {n} day,今日の画面。英語は未確認
 today.sugg.fromDays.other,{n}日分から計算,Based on {n} days,今日の画面。英語は未確認
 today.sugg.fromDay,{day}の分から計算,Based on {day},今日の画面。英語は未確認
-today.sugg.empty,食事を記録すると、{under}の栄養素と、それを補える食べ物がここに出ます。,Log meals to see nutrients that are {under} and foods that help.,今日の画面。英語は未確認
-today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient is far {under}.,今日の画面。英語は未確認
+today.sugg.empty,食事を記録すると、{under}の栄養素と、それを補える食べ物がここに出ます。,Log meals to see nutrients marked “{under}” and foods that help.,今日の画面。英語は未確認
+today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient stands out as “{under}”.,今日の画面。英語は未確認
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
 today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
-today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little brings you closer to {ok},今日の画面。英語は未確認
+today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little helps you get to “{ok}”,今日の画面。英語は未確認
 today.note.delete,コメントを消す,Delete comment,今日の画面。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
@@ -438,7 +438,7 @@ food.freqMeal,{meal}でよく食べるもの(タップで前と同じ量を入�
 food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
 food.freq,よく食べるもの(タップで同じ量を入れます),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
-food.search.ph,食品名でさがす(例:鮭、たまご、カレー),"Search foods (e.g. salmon, egg, curry)",食品を足す画面。英語は未確認
+food.search.ph,食品名でさがす(例:鮭、たまご、カレー),Search foods (e.g. egg),食品を足す画面。英語は未確認
 food.bulk.title,まとめて入れる,Add several at once,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
@@ -447,13 +447,13 @@ food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add al
 food.relog,前と同じ {g}g を入れる,Add {g}g like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
 food.per.g100,100gあたり,per 100g,食品を足す画面。英語は未確認
-food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Register one below.,食品を足す画面。英語は未確認
-food.register,自分の食品を登録する,Register your own food,食品を足す画面。英語は未確認
+food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Add your own food below.,食品を足す画面。英語は未確認
+food.register,自分の食品を登録する,Add your own food,食品を足す画面。英語は未確認
 food.notFound,「{q}」は見つかりませんでした。,“{q}” was not found.,食品を足す画面。英語は未確認
 food.notFoundIn,「{q}」は「{cat}」には見つかりませんでした。,“{q}” was not found in {cat}.,食品を足す画面。英語は未確認
 food.searchAll,すべての分類でさがす,Search all categories,食品を足す画面。英語は未確認
 food.nfRough,この名前でカロリーだけ入れる,Enter calories only under this name,食品を足す画面。英語は未確認
-food.nfNew,自分の食品に登録する,Register as my food,食品を足す画面。英語は未確認
+food.nfNew,自分の食品に登録する,Add as my own food,食品を足す画面。英語は未確認
 food.set.editTitle,セットを直す,Edit set,セット(食事と運動)の画面。英語は未確認
 food.set.nameLabel,セットの名前,Set name,セット(食事と運動)の画面。英語は未確認
 food.set.delete,このセットを消す,Delete this set,セット(食事と運動)の画面。英語は未確認
@@ -467,7 +467,7 @@ food.set.max.other,1つのセットは{n}品までです。,A set holds up to {n
 food.set.back,‹ セットにもどる,‹ Back to set,セット(食事と運動)の画面。英語は未確認
 food.set.searchPh,食品名でさがす(自分の食品も出ます),Search foods (your own too),セット(食事と運動)の画面。英語は未確認
 food.set.searchAria,セットに足す食品をさがす,Search foods to add to the set,セット(食事と運動)の画面。英語は未確認
-food.set.noMatch,見つかりません。一覧にもどって、自分の食品を登録すると足せます。,Not found. Go back to the list and register your own food to add it.,セット(食事と運動)の画面。英語は未確認
+food.set.noMatch,見つかりません。一覧にもどって、自分の食品を登録すると足せます。,Not found. Go back to the list and add your own food first.,セット(食事と運動)の画面。英語は未確認
 food.set.needName,セットの名前を入れてください。,Enter a set name.,セット(食事と運動)の画面。英語は未確認
 food.set.needFood,食品を1つ以上足してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
 food.set.needAmount,「{name}」の量を入れてください({max}gまで)。,Enter the amount for “{name}” (up to {max} g).,セット(食事と運動)の画面。英語は未確認
@@ -483,14 +483,14 @@ food.rough.note,外食など、細かく分からないときに。だいたい�
 food.backToParsed,‹ 読み取りの一覧にもどる,‹ Back to the read list,カロリーだけの記録。英語は未確認
 food.toParsed,読み取りの一覧に入れる,Add to the read list,カロリーだけの記録。英語は未確認
 food.my.edit,自分の食品を直す,Edit my food,自分の食品の画面。英語は未確認
-food.my.new,自分の食品を登録,Register my food,自分の食品の画面。英語は未確認
+food.my.new,自分の食品を登録,Add my food,自分の食品の画面。英語は未確認
 food.my.note,パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。,Copy the numbers from the package nutrition label. Leave unknown fields blank.,自分の食品の画面。英語は未確認
 food.my.keep,直しても、これまでの記録は変わりません。,Editing does not change past records.,自分の食品の画面。英語は未確認
 food.my.egName,サラダチキン,Salad chicken,自分の食品の画面。英語は未確認
 food.my.per,下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g),Grams the numbers below are for (40 if the label says per serving (40g); blank = 100g),自分の食品の画面。英語は未確認
 food.my.more,ほかの栄養素も入れる,Add more nutrients,自分の食品の画面。英語は未確認
 food.my.saveEdit,変更を保存する,Save changes,自分の食品の画面。英語は未確認
-food.my.register,登録する,Register,自分の食品の画面。英語は未確認
+food.my.register,登録する,Save,自分の食品の画面。英語は未確認
 food.my.delete,この食品を消す,Delete this food,自分の食品の画面。英語は未確認
 food.my.duplicate,同じ名前の食品があります。別の名前にしてください。,A food with this name exists. Choose another name.,自分の食品の画面。英語は未確認
 food.why.noAmount,量が分からないので{g}gにしています,"Amount unknown, so set to {g}g",話した言葉をまとめて読み取る画面。英語は未確認
@@ -579,7 +579,7 @@ weight.smoothOld,{date}のならした体重 {kg}kg(その7日前より {d}kg),S
 weight.goalMark,目標 {g}kg,Target {g}kg,体重のカード。英語は未確認
 weight.goal.needMore,記録が増えるとペースを出します,A pace appears once there are more records,体重のカード。英語は未確認
 weight.goal.reached,目標に届いています,You’ve reached your target,体重のカード。英語は未確認
-weight.goal.reachedFast,目標に届いています。ペースが速めです,You’ve reached your target. The pace is rather fast,体重のカード。英語は未確認
+weight.goal.reachedFast,目標に届いています。下がり方が速めなので、ここからはゆっくりで大丈夫です,You’ve reached your target. The pace is rather fast,体重のカード。英語は未確認
 weight.goal.next,次の区切り {m}kg まで あと {left}kg,Next milestone {m}kg: {left}kg to go,体重のカード。英語は未確認
 weight.goal.rest,目標の {g}kg までは あと {left}kg。,{left}kg to the target of {g}kg. ,体重のカード。英語は未確認
 weight.goal.isGoal,これが目標の体重です。,This is your target weight. ,体重のカード。英語は未確認
@@ -613,17 +613,17 @@ burn.checkTypo,体重の打ち間違いがないか確かめてください。,P
 burn.noBand,目安の幅がないので、比べられません。,"No target range, so it can’t be compared.",記録から見た消費カロリーのカード。英語は未確認
 burn.hidden.less,いまの目安は、体の変化から見た消費より少なめの設定です。,Your target is below what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
 burn.hidden.more,いまの目安は、体の変化から見た消費より多めの設定です。,Your target is above what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
-burn.hidden.same,いまの目安は、体の変化から見た消費よりほぼ同じ設定です。,Your target is about what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
+burn.hidden.same,いまの目安は、体の変化から見た消費とほぼ同じ設定です。,Your target is about what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
 burn.basis,この4週間の食事と体重の記録から見ています。目安として見てください。,Based on 4 weeks of meals and weights. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
 burn.avg,この4週間の平均: 食べた {n}kcal/日、{weight},"4-week average: ate {n}kcal/day, {weight}",記録から見た消費カロリーのカード。英語は未確認
 burn.wDays,体重の記録は {n}日間,weights span {n} days,記録から見た消費カロリーのカード。英語は未確認
 burn.wSmooth,体重は ならして {kg}kg({n}日間),smoothed weight {kg}kg ({n} days),記録から見た消費カロリーのカード。英語は未確認
-burn.use,→ 消費は 約 {n}kcal/日(運動を含む),→ You burn about {n}kcal/day (incl. exercise),記録から見た消費カロリーのカード。英語は未確認
+burn.use,→ 消費は 約 {n}kcal/日(運動を含む),→ You seem to burn about {n}kcal/day (incl. exercise),記録から見た消費カロリーのカード。英語は未確認
 burn.headEx,いまの目安({range})に、ふだん差し引いている運動の分(約{x}kcal/日)を足すと,"Adding the usually subtracted exercise (about {x}kcal/day), your target ({range})",記録から見た消費カロリーのカード。英語は未確認
 burn.head,いまの目安({range})は,Your target ({range}),記録から見た消費カロリーのカード。英語は未確認
-burn.less,消費より 約{n}kcal 少ない,is about {n}kcal below what you burn,記録から見た消費カロリーのカード。英語は未確認
-burn.more,消費より 約{n}kcal 多い,is about {n}kcal above what you burn,記録から見た消費カロリーのカード。英語は未確認
-burn.same,消費とほぼ同じ,is about what you burn,記録から見た消費カロリーのカード。英語は未確認
+burn.less,消費より 約{n}kcal 少ない,is about {n}kcal below your estimated burn,記録から見た消費カロリーのカード。英語は未確認
+burn.more,消費より 約{n}kcal 多い,is about {n}kcal above your estimated burn,記録から見た消費カロリーのカード。英語は未確認
+burn.same,消費とほぼ同じ,is about the same as your estimated burn,記録から見た消費カロリーのカード。英語は未確認
 burn.compare,{head}、{cmp}設定です。,{head} {cmp}.,記録から見た消費カロリーのカード。英語は未確認
 burn.change,目安を変えたいときは「{settings}」で直せます。,"To change your target, go to {settings}.",記録から見た消費カロリーのカード。英語は未確認
 burn.error,体重の水分の上下や付け忘れで ±数百kcal ずれます。目安として見てください。,Water weight and missed entries can shift this by a few hundred kcal. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
@@ -643,26 +643,26 @@ hist.mets.value,{n}メッツ・時,{n} MET-h,履歴の画面。英語は未確�
 hist.mets.note,メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、3メッツ以上のものを週23メッツ・時以上です。{over3}メッツと時間が分かる記録だけを数えています。,"MET-hours are exercise intensity (METs) times hours. Japan’s health ministry suggests adults get at least 23 MET-hours a week of activity of 3 METs or more, including walking and housework. {over3}Only records with both METs and time are counted.",履歴の画面。英語は未確認
 hist.mets.over3,上のうち3メッツ以上は {n} です。,"Of the above, {n} is at 3 METs or more. ",履歴の画面。英語は未確認
 hist.noAvgDays,平均に入れられる日がまだありません,No days to average yet,履歴の画面。英語は未確認
-hist.week.avgOver,平均で {n} kcal {word},{word}: {n} kcal on average,履歴の画面。英語は未確認
+hist.week.avgOver,平均で {n} kcal {word},{word} by {n} kcal on average,履歴の画面。英語は未確認
 hist.week.onTarget,{ok}に調整できました,{ok}: well balanced,履歴の画面。英語は未確認
 hist.good.inRange.one,カロリーが範囲内の日が{n}日ありました,Calories were on target on {n} day,履歴の画面。英語は未確認
 hist.good.inRange.other,カロリーが範囲内の日が{n}日ありました,Calories were on target on {n} days,履歴の画面。英語は未確認
-hist.good.nut,{name}が7日平均で目安に届きました,{name} reached the target on 7-day average,履歴の画面。英語は未確認
+hist.good.nut,{name}が7日平均で目安に届きました,{name}: the 7-day average reached the target,履歴の画面。英語は未確認
 hist.good.ex,運動が目安に届きました,You reached your exercise goal,履歴の画面。英語は未確認
 hist.good.logged,記録が7日中{n}日つけられました,You logged {n} of 7 days,履歴の画面。英語は未確認
 hist.good.exLogged,運動を記録できました,You logged exercise,履歴の画面。英語は未確認
-hist.care.nut,{name}が、1日平均で目安より {amount} {word}です,{word} by {amount}: {name} (daily average),履歴の画面。英語は未確認
-hist.care.cal,カロリーの差し引きが、平均で {amount} {word}です,{word} by {amount}: net calories on average,履歴の画面。英語は未確認
+hist.care.nut,{name}が、1日平均で目安より {amount} {word}です,{name}: {word} by {amount} (daily average),履歴の画面。英語は未確認
+hist.care.cal,カロリーの差し引きが、平均で {amount} {word}です,Net calories: {word} by {amount} on average,履歴の画面。英語は未確認
 hist.care.calHidden,カロリーの差し引きが、平均で {word}です,{word}: net calories on average,履歴の画面。英語は未確認
 hist.care.none,大きな偏りはありません,Nothing far off,履歴の画面。英語は未確認
-hist.next.cut,{name}を少し控えめにしてみましょう,Try a little less {name},履歴の画面。英語は未確認
+hist.next.cut,{name}を少し控えめにしてみましょう,Try a little less: {name},履歴の画面。英語は未確認
 hist.next.cutFood,食べる量を少し控えめにしてみましょう,Try eating a little less,履歴の画面。英語は未確認
-hist.next.addWith,{name}は、{foods}で足せます,Add {name} with {foods},履歴の画面。英語は未確認
+hist.next.addWith,{name}は、{foods}で足せます,{name}: try adding {foods},履歴の画面。英語は未確認
 hist.next.eatMore,食事を少し足してみましょう,Try eating a little more,履歴の画面。英語は未確認
-hist.next.moveHidden,もう少し動くと追いつきます,Move a bit more to catch up,履歴の画面。英語は未確認
-hist.next.move,あと{n}kcal 動くと追いつきます,Burn {n}kcal more to catch up,履歴の画面。英語は未確認
+hist.next.moveHidden,もう少し動くと、目安に届きます,Move a bit more to catch up,履歴の画面。英語は未確認
+hist.next.move,あと{n}kcal 動くと、目安に届きます,Burn {n}kcal more to reach your goal,履歴の画面。英語は未確認
 hist.next.oneDayHidden,まずは運動する日を1日つくってみましょう,Start with one day of exercise,履歴の画面。英語は未確認
-hist.next.oneDay,まずは1日 {n}kcal ぶん動く日を1日つくってみましょう,Start with one day of burning {n}kcal,履歴の画面。英語は未確認
+hist.next.oneDay,まずは、{n}kcal ぶん動く日を1日つくってみましょう,Start with one day of burning {n}kcal,履歴の画面。英語は未確認
 hist.next.keep,今の調子で続けてみましょう,Keep it up,履歴の画面。英語は未確認
 hist.next.needMeals,食事の記録が増えると、提案が出ます,Suggestions appear as you log more meals,履歴の画面。英語は未確認
 hist.sum.good,よかった点,What went well,履歴の画面。英語は未確認
@@ -703,7 +703,7 @@ ref.age.75,75歳以上,75+,目標・設定:性別と年齢。英語は未確認
 ref.iron.yes,月経あり,Menstruating,目標・設定:性別と年齢。英語は未確認
 ref.iron.no,月経なし,Not menstruating,目標・設定:性別と年齢。英語は未確認
 ref.label,{name}の基準,{name} standard,目標・設定:性別と年齢。英語は未確認
-ref.dontChoose,選ばない,Don’t choose,目標・設定:性別と年齢。英語は未確認
+ref.dontChoose,選ばない,Prefer not to say,目標・設定:性別と年齢。英語は未確認
 ref.note,国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。,This only picks which row of the national standard table to use. You can also leave it unselected.,目標・設定:性別と年齢。英語は未確認
 ref.sex,性別,Sex,目標・設定:性別と年齢。英語は未確認
 ref.age,年齢,Age,目標・設定:性別と年齢。英語は未確認
@@ -727,7 +727,7 @@ course.std.desc,まんべんなく食べて、カロリーで減らす,Eat a bit
 course.lowcarb.name,ゆるく糖質ひかえめ,Moderately lower carb,目標・設定:コース。英語は未確認
 course.lowcarb.desc,主食を少し減らす。極端には抜かない,"Eat a bit less of staples, without cutting them out",目標・設定:コース。英語は未確認
 course.protein.name,たんぱく質しっかり,High protein,目標・設定:コース。英語は未確認
-course.protein.desc,筋肉を落とさずに減らしたいとき,For losing weight while keeping muscle,目標・設定:コース。英語は未確認
+course.protein.desc,筋肉をなるべく保ちながら減らしたいとき,For losing weight while keeping muscle,目標・設定:コース。英語は未確認
 course.adjusted,(一部を自分で調整), (partly adjusted),目標・設定:コース。英語は未確認
 type.goal.lose,体重を落としたい,Lose weight,目標・設定:自分のタイプ。英語は未確認
 type.goal.muscle,筋肉をつけたい,Build muscle,目標・設定:自分のタイプ。英語は未確認
@@ -735,7 +735,7 @@ type.goal.keep,体型を保ちたい,Keep my shape,目標・設定:自分のタ�
 type.goal.health,健康のために整えたい,Improve health,目標・設定:自分のタイプ。英語は未確認
 type.pace.easy,ゆるく続けたい,Take it easy,目標・設定:自分のタイプ。英語は未確認
 type.pace.normal,ふつう,Normal,目標・設定:自分のタイプ。英語は未確認
-type.pace.serious,本格的に,Seriously,目標・設定:自分のタイプ。英語は未確認
+type.pace.serious,本格的に,All in,目標・設定:自分のタイプ。英語は未確認
 type.tags.lowcarb,糖質ひかえめ,Lower carb,目標・設定:自分のタイプ。英語は未確認
 type.tags.protein,たんぱく質多め,Extra protein,目標・設定:自分のタイプ。英語は未確認
 type.tags.veg,野菜多め,Lots of vegetables,目標・設定:自分のタイプ。英語は未確認
@@ -754,7 +754,7 @@ settings.goals,自分の目標,My targets,目標・設定の画面。英語は�
 settings.changed.one,{n}項目を自分で変更,{n} item changed by you,目標・設定の画面。英語は未確認
 settings.changed.other,{n}項目を自分で変更,{n} items changed by you,目標・設定の画面。英語は未確認
 settings.allDefault,すべて初期値,All default,目標・設定の画面。英語は未確認
-settings.kcal,1日の目標カロリー(kcal),Daily calorie target (kcal),目標・設定の画面。英語は未確認
+settings.kcal,1日のカロリーの目安(kcal),Daily calorie target (kcal),目標・設定の画面。英語は未確認
 settings.kcalOwn,カロリーの目安は、下で自分で決めた {range} を使っています,Using the calorie range {range} you set below,目標・設定の画面。英語は未確認
 settings.kcalBand,目安の幅はこの数字の±200,The range is this number ±200,目標・設定の画面。英語は未確認
 settings.ranges,下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
@@ -847,7 +847,7 @@ hk.step5,{search} をもう1つ入れる。種類は {weight}、「開始日」�
 hk.step6,{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json},"Add {get} and paste the address above into URL. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step7,本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重,"Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, run this shortcut {run} when an app you open daily is opened",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, set this shortcut to {run} when you open an app you use every day",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.search,ヘルスケアサンプルを検索,Find Health Samples,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.steps,歩数,Steps,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.today,今日,Today,iPhoneのヘルスケア(目標・設定)。英語は未確認
@@ -876,7 +876,7 @@ cloud.join.weight,同じ日の体重と歩数は、クラウドの値になり�
 cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, targets, course, weight, target weight, nickname, type, sex and age etc. are replaced by the cloud’s",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.typo,コードが1字違うだけでも、形が合っていれば、空の別の保存先ができて、この端末の記録はそこへ送られます。コードが正しいか確かめてください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"Even one wrong character, if the format fits, creates a new empty storage and sends this device’s records there. Check the code. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.typo,コードが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。コードが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the code. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.go,この内容でつなぐ,Connect like this,クラウド保存をやめる・つなぐ窓。英語は未確認
 react.sum.title,コメントへの反応(直近{n}日),Reactions to comments (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 react.sum.none,まだ付けていません。,None yet.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
@@ -889,7 +889,7 @@ ref.using,いまは「{name}」を使っています。,Now using “{name}”. 
 ref.basedOn,いまのビタミン・ミネラルなどの目安は「{name}」をもとにしています。,Targets such as vitamins and minerals are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
 ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
 ref.changes,ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。,"Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.",目標・設定:性別と年齢。英語は未確認
-ref.notCovered,18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。,"There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
+ref.notCovered,18歳未満の方と、妊娠中・授乳中の方向けの目安は、このアプリにはありません。医師や管理栄養士にご相談ください。,"This app has no targets for people under 18, or for those who are pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
 common.kcalBurned,消費カロリー(kcal),Calories burned (kcal),どの画面でも使う言葉。英語は未確認
 common.minLabel,時間(分),Time (min),どの画面でも使う言葉。英語は未確認
 common.min,分,min,どの画面でも使う言葉。英語は未確認
@@ -1069,13 +1069,13 @@ grp.lipid,脂質の中身とお酒,Fats breakdown and alcohol,栄養素の分類
 grp.vitamin,ビタミン,Vitamins,栄養素の分類の見出し。英語は未確認
 grp.mineral,ミネラル,Minerals,栄養素の分類の見出し。英語は未確認
 ref.basedOnKcal,カロリーの目安は別で、いまは {n}kcal です。,The calorie target is separate: currently {n}kcal. ,目標・設定:性別と年齢。英語は未確認
-welcome.why.ref,性別と年齢に近い国の基準で目安を出すために聞きます。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.ref,性別と年齢に合った国の基準で目安を出すために、うかがいます。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.weight,運動のカロリーの計算と、体重の変化を見るために聞きます。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.course,たんぱく質・脂質・炭水化物の割合を決めるために聞きます。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
-pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくします。","Your daily target is lowered, counting 1kg of body weight as about 7,200kcal.",減らすペースの欄。英語は未確認
+pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1kg of body weight as about 7,200kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
 pace.none,決めない,Not set,減らすペースの欄。英語は未確認
 pace.chip,週に約{kg}kg(1日 約{n}kcal 少なめ),About {kg}kg a week ({n}kcal less a day),減らすペースの欄。英語は未確認
 pace.chipKg,週に約{kg}kg,About {kg}kg a week,減らすペースの欄。英語は未確認
@@ -1084,11 +1084,11 @@ pace.slow,ゆっくり,Gentle,減らすペースの欄。英語は未確認
 pace.fast,少し速め,A bit faster,減らすペースの欄。英語は未確認
 pace.needSex,「{title}」で性別を選ぶと、計算できます。,Choose your sex under “{title}” to calculate.,減らすペースの欄。英語は未確認
 pace.needAct,生活の動きを選ぶと、計算できます。,Choose your everyday activity to calculate.,減らすペースの欄。英語は未確認
-pace.from,「{name}」が体重を保つ量 {need}kcal から、{cut}kcal 少なくします。,{cut}kcal below the {need}kcal that keeps weight steady for “{name}”.,減らすペースの欄。英語は未確認
+pace.from,国の基準で「{name}」が体重を保つとされる量 {need}kcal から、{cut}kcal 少なくします。,"{cut}kcal below {need}kcal, the estimate for keeping weight steady (“{name}”).",減らすペースの欄。英語は未確認
 pace.change,いまの目安 {from}kcal → 変えたあと {to}kcal,Now {from}kcal → after {to}kcal,減らすペースの欄。英語は未確認
 pace.more,体重を保つ量から引くので、いまの目安より多くなります。,"This is counted from the amount that keeps weight steady, so it is higher than your current target.",減らすペースの欄。英語は未確認
-pace.floor,下限の {n}kcal にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。,Set to the minimum of {n}kcal so it stays within weight-loss guidelines. The pace will be slower than the one you chose.,減らすペースの欄。英語は未確認
-pace.floorHidden,下限の量にしました。減量の指針にある量より少なくしないためで、ペースは選んだものよりゆっくりになります。,Set to the minimum so it stays within weight-loss guidelines. The pace will be slower than the one you chose.,減らすペースの欄。英語は未確認
+pace.floor,下限の {n}kcal にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。,"Kept at a minimum of {n}kcal, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.",減らすペースの欄。英語は未確認
+pace.floorHidden,下限の量にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。,"Kept at a minimum, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.",減らすペースの欄。英語は未確認
 pace.applyHidden,このペースの目安にする,Use the target for this pace,減らすペースの欄。英語は未確認
 pace.ownHidden,カロリーの目安は自分で直してあるので、そのままにします。,"You have set your own calorie range, so it is kept.",減らすペースの欄。英語は未確認
-pace.elder,75歳以上の方は、減量の前に医師などに相談してください。,"If you are 75 or older, please talk to a doctor before trying to lose weight.",減らすペースの欄。英語は未確認
+pace.elder,75歳以上の方は、体重を減らす前に、医師などにご相談ください。,"If you are 75 or older, please talk to a doctor or other professional before trying to lose weight.",減らすペースの欄。英語は未確認
