@@ -2557,7 +2557,7 @@ const calMax=()=>[TODAY(),Object.keys(S.days).filter(k=>planOf(k)).sort().pop()|
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v===TODAY().slice(0,7)||v>calMax()?null:v};
 function calCard(){
   const t=TODAY(),ym=calM||t.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[IX.kcal];
-  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={...WORD,miss:'付け忘れ',rest:'おやすみ'};
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:WORD.ok,over:WORD.over,under:WORD.under,miss:'付け忘れ',rest:'おやすみ'};
   let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
   for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
     const pm=planOf(k)?'<s></s>':'';
