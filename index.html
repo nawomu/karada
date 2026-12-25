@@ -3189,7 +3189,7 @@ const fmtUnit=(n,unit)=>t('unit.'+unit,{n:fmtNum(n),count:n});
    この判定はここだけ。server/mcp.ts の数え方は同じ決まりを持つ(テストで比べる) */
 const PARTLY=LIMITS.partly;
 const partial=(eaten,lo)=>eaten<lo*PARTLY;
-/* その日が付け忘れか。「食べなかった」で3食がそろった日は、量が少なくても付け忘れにしない(受け口は、まだこの印を見ない。確認事項) */
+/* その日が付け忘れか。「食べなかった」で3食がそろった日は、量が少なくても付け忘れにしない(受け口も同じ決まり。テストで比べる) */
 const forgot=(k,eaten,lo)=>!skipDone(k)&&partial(eaten,lo);
 /* その日の様子。決めるのは、ここだけ(図と表は 流れの図.md の 7-1)。画面と平均は、この答えを読む。
    rest=おやすみ / none=記録なし / part=少しだけ(前の日の付け忘れ) / start=今日・はじめ / open=今日・途中 / ok=数える */

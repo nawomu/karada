@@ -2475,24 +2475,49 @@ function serverCounting() {
   const code = [line('const N = '), line('const IX'), line('const shift = '), line('const r1 = '), line('const LIMITS = '), ts.match(/\/\/ ▼数え方[\s\S]*?\/\/ ▲数え方/)[0]].join('\n')
     .replace(/: Record<string, number>/g, '').replace(/: (any|string|number)(?=\s*[,)=;])/g, '');
   const ctx = vm.createContext({});
-  vm.runInContext(code + '\nglobalThis.week = week; globalThis.counted = counted;', ctx);
+  vm.runInContext(code + '\nglobalThis.week = week; globalThis.counted = counted; globalThis.dayKind = dayKind;', ctx);
   return ctx;
 }
+const SKIPSEED = "var skip=(k,m)=>note(k,{id:'skip-'+day(k)+'-m'+m,text:'',skip:m});";
+test('一本化: その日の様子(dayKind)が、アプリと受け口で同じ。いろいろな日の組み合わせを全部', () => {
+  const server = serverCounting(), a = load(), seen = { past: {}, today: {} };
+  a.run(SKIPSEED);
+  const lo = a.json('targets()[0][0]');
+  // 食事ごとに:何もない・少し・下限の半分ちょうど・下限ちょうど・食べなかった・印のあとで食べ物を足した。間食は 無い・1000kcal
+  const meal = [null, 100, lo / 2, lo, 'skip', 'both'];
+  for (const today of [true, false]) for (const rest of [false, true]) for (const plan of [0, 500]) for (const burn of [0, 400]) for (const snack of [0, 1000])
+    for (const b of meal) for (const l of meal) for (const d of meal) {
+      const k = today ? 0 : 1;
+      a.run(`S.days={};S.exRate=80;[${JSON.stringify(b)},${JSON.stringify(l)},${JSON.stringify(d)}].forEach((x,m)=>{if(x==='skip'||x==='both')skip(${k},m);if(x==='both')food(${k},vec({kcal:50}),{m});else if(x>0)food(${k},vec({kcal:x}),{m})});`
+        + (snack ? `food(${k},vec({kcal:${snack}}),{m:3});` : '') + (burn ? `exr(${k},${burn});` : '') + (plan ? `plan(${k},${plan});` : '') + (rest ? `rest(${k});` : ''));
+      const [want, es] = a.json(`[dayKind(day(${k}),targets()[0][0]),Object.values(localEntries()).filter(e=>e.day===day(${k}))]`);
+      const got = server.dayKind(es, today, lo, 80);
+      if (got !== want) assert.fail(`${JSON.stringify({ today, rest, plan, burn, snack, b, l, d })}: アプリ ${want} / 受け口 ${got}`);
+      seen[today ? 'today' : 'past'][want] = 1;
+    }
+  assert.deepStrictEqual(Object.keys(seen.past).sort(), ['none', 'ok', 'part', 'rest']);
+  assert.deepStrictEqual(Object.keys(seen.today).sort(), ['none', 'ok', 'open', 'rest', 'start']);
+});
 test('一本化: 7日間の平均に入れる日と平均が、アプリと受け口で同じ', () => {
   const server = serverCounting();
   const variants = [
     '', 'S.exRate=100', 'S.exRate=50', 'S.exRate=0', 'S.kcal=3200', "getDay(TODAY()).foods.length=0", "food(0,vec({kcal:4000,p:10}))",
     "getDay(TODAY()).ex.length=0;exr(0,3000);food(0,vec({kcal:2500}))", "plan(0,3000)", "rest(0);rest(1)", "food(2,vec({p:1}),{id:'nokcal'});rec(2).foods.splice(0,rec(2).foods.length-1)",
+    // 食べなかった:3食とも(きのう・今日・前の週)、1つだけ、残りは記録あり、食べ物を足して印が効かない日、おやすみと重なる日
+    "[0,1,8].forEach(k=>{rec(k).foods=[];[0,1,2].forEach(m=>skip(k,m))})", "rec(0).foods=[];skip(0,0);rec(1).foods=[];skip(1,2)",
+    "[0,1,9].forEach(k=>{rec(k).foods=[];food(k,vec({kcal:300,p:9}),{m:2});skip(k,0);skip(k,1)})",
+    "rec(1).foods=[];food(1,vec({kcal:200}),{m:0});[0,1].forEach(m=>skip(1,m))", "rec(1).foods=[];[0,1,2].forEach(m=>skip(1,m));rest(1)",
   ];
   let sawToday = false, sawNotToday = false;
   for (const change of variants) {
     const a = load();
-    a.run(mixed(20));
+    a.run(SKIPSEED + mixed(20));
     a.run(change);
     const entries = a.json('Object.values(localEntries())'), [lo, rate, today] = a.json('[targets()[0][0],exRate(),TODAY()]');
     for (let i = 0; i < 14; i++) {
       const d = a.run(`day(${i})`), inApp = a.run(`counted(day(${i}),targets()[0][0])`);
       assert.strictEqual(server.counted(entries.filter(e => e.day === d), i === 0, lo, rate), inApp, `${change}: ${d}`);
+      assert.strictEqual(server.dayKind(entries.filter(e => e.day === d), i === 0, lo, rate), a.run(`dayKind(day(${i}),targets()[0][0])`), `${change}: ${d}`);
       if (i === 0) inApp ? (sawToday = true) : (sawNotToday = true);
     }
     for (const off of [0, 7]) {
@@ -2599,7 +2624,7 @@ test('一本化: アプリと受け口で同じでないといけない決めご
   for (const [k, v] of Object.entries(L)) same(a.json('LIMITS.' + k), v, 'LIMITS.' + k);
   same(a.json('EXRATES'), lit(ts, 'EXRATES'), '差し引く割合');
   const bare = ts.split('\n').filter(l => !/^const (LIMITS|EXRATES) =/.test(l)).join('\n');
-  assert(!/(kg|kc|k) [<>]=? (20|300|10000)\b|Math\.min\(5000|\.length > 400|maxLength: 400|(by|name), (20|40)\)/.test(bare), '受け口に数を直書きしない');
+  assert(!/(kg|kc|k|m) [<>]=? (20|300|1440|10000)\b|Math\.min\(5000|\.length > 400|maxLength: (20|400)\b|(by|name), (20|40)\)|maximum: (300|1440|5000|10000)\b|1 to 400/.test(bare), '受け口に数を直書きしない');
   // 記録の番号の頭
   for (const p of ['hk-', 'w-']) { assert(APPSRC.includes("m['" + p + "'+k]"), p); assert(ts.includes('"' + p + '" + d'), p); }
   // 受け口が読む設定は、アプリが送っている
@@ -2876,7 +2901,7 @@ test('食べなかった: 3食とも食べなかった日は、0kcalの日とし
   for (const code of ['aiText()', 'mdText(30)', 'csvText(30)']) assert(a.run(code).includes('食べなかった'), code);
   assert(!a.run('mdText(30)').includes('食べていません'), '同じことをメモとして2回出さない');
 });
-test('食べなかった: 同期と読み込みで残り、配置ずみの受け口は知らないメモとして扱う', () => {
+test('食べなかった: 同期と読み込みで残り、受け口も同じに数える(1食だけの印では、付け忘れのまま)', () => {
   const a = load({ guide: 1 });
   a.click('skip', { m: '1' });
   assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes'), a.json('S.days[TODAY()].notes'));

@@ -31,7 +31,7 @@ async function contract() {
   // アプリの時計(固定)に合わせる。受け口は日本時間の今日を使う
   const NOWMS = h.getNow();
   const store = new Map();
-  let settings = {}, handler = null;
+  let settings = {}, handler = null, pulls = 0, broken = null;   // broken: 読むときに起こす失敗('net'=つながらない、500=サーバーの失敗、'off'=鍵が切られた)
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOWMS); } static now() { return NOWMS; } }
   const reply = x => Promise.resolve(new Response(JSON.stringify(x)));
   const ctx = vm.createContext({
@@ -40,6 +40,7 @@ async function contract() {
     fetch: (url, init) => {
       const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
       if (fn === '_kr_ai_put') { store.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); return reply({}); }
+      if (fn === '_kr_ai_pull') { pulls++; if (broken === 'net') return Promise.reject(new TypeError('net')); if (broken === 500) return Promise.resolve(new Response('<html>', { status: 500 })); if (broken === 'off') return reply(null); }
       if (fn === '_kr_ai_pull') return reply({ entries: [...store.values()], settings });
       return reply(null);
     },
@@ -52,6 +53,7 @@ async function contract() {
     if (!r || r.isError) throw new Error(`${name}: ${r ? r.content[0].text : JSON.stringify(j.error)}`);
     return JSON.parse(r.content[0].text);
   };
+  const post = async (body, tail = '') => { const res = await handler(new Request(`https://example.invalid/mcp/${KEY}${tail}`, { method: 'POST', body: JSON.stringify(body) })); return { status: res.status, body: await res.json().catch(() => null) }; };
   const today = app.run('TODAY()');
   const long = '長'.repeat(60) + '🍣';
   await call('add_food', { date: today, items: [{ meal: 'lunch', name: long, g: 250, kcal: 600, p: 30, f: 20, c: 70 }, { name: '量の無い品', kcal: 100 }] });
@@ -86,6 +88,40 @@ async function contract() {
   }
   const T = mix.json('targets()');
   if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
+  await gate({ store, post, call, setSettings: v => { settings = v; }, setBroken: v => { broken = v; }, pullsOf: () => pulls });
+}
+
+/* 受け口の入口。読めなかったときと、鍵が切られたときの返し方・読む回数・「食べなかった」 */
+async function gate({ store, setSettings, setBroken, pullsOf, post, call }) {
+  const tool = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
+  const textOf = m => JSON.parse(m.result.content[0].text);
+  const want = (ok, msg) => { if (!ok) err('受け口', msg); };
+  for (const [how, status] of [['net', 502], [500, 502], ['off', 404]]) for (const tail of ['', '/health']) {
+    setBroken(how);
+    const r = await post(tail ? { steps: 1 } : tool(1, 'get_records'), tail);
+    want(r.status === status && r.body, `読めないとき(${how}${tail})の返事が ${status} でなく ${r.status}`);
+    if (status === 502) want(/Try again/.test(tail ? r.body.error : r.body.error.message), `読めないとき(${how}${tail})に、もう一度と伝えていません`);
+  }
+  setBroken(null);
+  const h = makeHarness(), a = h.load({ guide: 1 });
+  a.run("const F=(k,kcal,m)=>food(k,vec({kcal,p:10}),{m}); F(1,300,2); [0,1].forEach(m=>note(1,{id:'skip-'+day(1)+'-m'+m,text:'x',skip:m})); [0,1,2].forEach(m=>note(2,{id:'skip-'+day(2)+'-m'+m,text:'x',skip:m})); F(3,300,2); F(4,100,0); note(4,{id:'skip-'+day(4)+'-m0',text:'x',skip:0})");
+  store.clear();
+  for (const [id, e] of Object.entries(a.json('localEntries()'))) store.set(id, { id, ...e });
+  setSettings(a.json('settingsOut()'));
+  let n = pullsOf();
+  const got = await call('get_records', { days: 7 });
+  want(pullsOf() - n === 1, `get_records 1回で、記録を ${pullsOf() - n} 回読みます`);
+  const on = k => got.days.find(d => d.date === a.run(`day(${k})`)), w = got.week_review.last_7_days, s = a.json('spanStats(7)');
+  want(canon([on(1), on(2), on(3), on(4)].map(d => d.skipped_meals)) === canon([['breakfast', 'lunch'], ['breakfast', 'lunch', 'dinner'], undefined, undefined]), 'skipped_meals がアプリの印と違います');
+  want(w.days_averaged === 2 && w.days_averaged === s.ks.length && w.days_with_food === a.json('wkStat(0)').fd, `平均に入れる日がアプリと違います: ${canon(w)}`);
+  want(w.avg_eaten_kcal === Math.round(s.avg[0]) && w.avg_eaten_kcal === 150, `平均がアプリと違います: ${canon(w)}`);
+  // まとめて送る:前の書きこみが、同じまとまりの後ろの読み取りに見える
+  const r = await post([tool(1, 'add_exercise', { items: [{ name: 'まとめて', kcal: 77 }] }), tool(2, 'get_records', { days: 1 })]);
+  want(textOf(r.body[1]).days[0].burned_by_exercise_kcal === 77, 'まとめて送ると、直前に書いた記録が読めません');
+  const x = [...store.values()].find(e => e.kind === 'ex');
+  n = pullsOf();
+  await call('add_comment', { about: 'exercise', exercise_id: x.id, text: 'いいね' });
+  want(pullsOf() - n === 1, `add_comment 1回で、記録を ${pullsOf() - n} 回読みます`);
 }
 
 /* ===== 資料 ↔ いまの中身 ===== */
