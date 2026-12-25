@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EatMoveZ データの一覧</title>
+<!-- データを表で見るための画面(管理用)。データは持たない。データ/元/ の表を、開くたびに読んで並べるだけ。
+     表を足すときは、下の TABLES に1行足す。点検を足すときは CHECKS に1つ足す。 -->
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--card:#15171b;--line:#24272d;--ink:#e8eaed;--sub:#8b9199;--ok:#4fbfa8;--over:#e6c95a;--low:#b9a7e6;--food:#8fd16a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h1 small{font-weight:400;color:var(--sub);font-size:12px}
+.tabs,.bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.bar::-webkit-scrollbar{display:none}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid #333840;border-radius:10px;min-height:40px;padding:0 12px}
+button{white-space:nowrap;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+button .n{color:var(--sub);font-size:12px;margin-left:4px}
+button[aria-pressed=true] .n{color:#444}
+input[type=search]{width:100%;margin-bottom:6px}
+.info{color:var(--sub);font-size:12px;padding:2px 0 4px;min-height:20px}
+.info b{color:var(--ink);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 6px}
+.chips button{min-height:32px;font-size:12px;padding:0 10px}
+main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:13px}
+th,td{padding:5px 9px;border-right:1px solid #1d2025;border-bottom:1px solid #1d2025;text-align:left;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:#191c21;z-index:2;cursor:pointer;font-weight:600;height:40px}
+thead th.sel{color:var(--food)}
+thead th small{color:var(--sub);font-weight:400;margin-left:4px}
+tbody td:nth-child(2),thead th:nth-child(2){position:sticky;left:0;background:#111317;z-index:1;max-width:46vw}
+thead th:nth-child(2){z-index:3;background:#191c21}
+td.e{background:#2a2114}
+td.d{background:#22203a}
+td.rn{color:var(--sub)}
+tr.open td{white-space:normal;word-break:break-word;vertical-align:top}
+tbody tr:hover td{background:#1c2129}
+.more{margin:10px 12px 30px}
+#checks{padding:10px 12px 40px;max-width:900px}
+#checks h2{font-size:14px;margin:18px 0 6px;color:var(--sub);font-weight:600}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ck .c{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ck .c.zero{color:var(--ok)} .ck .c.some{color:var(--over)}
+.ck .t{flex:1} .ck .t small{display:block;color:var(--sub)}
+.err{color:var(--over);padding:20px 12px}
+</style></head><body>
+<header>
+<h1>データの一覧 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small></h1>
+<div class="tabs" id="tabs"></div>
+<div id="tools">
+<input type="search" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
+<div class="bar"><select id="col" aria-label="見る列"></select>
+<button id="fEmpty" aria-pressed="false">空欄だけ</button><button id="fDup" aria-pressed="false">同じ値が2つ以上</button><button id="clear">しぼり込みを外す</button></div>
+<div class="info" id="info"></div><div class="chips" id="chips"></div>
+</div>
+</header>
+<main id="main"><p class="err">読み込んでいます…</p></main>
+<script>
+'use strict';
+/* ===== 表の一覧。元は データ/元/ の CSV。ここに行を足せば、タブが増える ===== */
+const SRC='データ/元/';
+const TABLES=[
+ {id:'foods-jp',name:'食品(日本)',file:SRC+'jp/foods.csv',key:'名前'},
+ {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
+ {id:'ui',name:'画面の言葉',file:SRC+'ui.csv',key:'key',add:r=>({'画面':r.key.split('.')[0],'字数(日)':[...r.ja].length,'字数(英)':r.en.length})},
+ {id:'words-jp',name:'言いかえ(日本)',file:SRC+'jp/words.csv',key:'打つ言葉'},
+ {id:'words-us',name:'言いかえ(アメリカ)',file:SRC+'us/words.csv',key:'打つ言葉'},
+ {id:'nutrients',name:'栄養素',file:SRC+'nutrients.csv',key:'記号'},
+ {id:'targets',name:'目標値',file:SRC+'jp/targets.csv',key:'key'},
+ {id:'energy',name:'必要なエネルギー',file:SRC+'jp/energy.csv',key:'性別'},
+ {id:'cat-jp',name:'分類(日本)',file:SRC+'jp/categories.csv',key:'記号'},
+ {id:'cat-us',name:'分類(アメリカ)',file:SRC+'us/categories.csv',key:'記号'},
+ {id:'start-jp',name:'はじめの候補(日本)',file:SRC+'jp/starters.csv',key:'食事'},
+ {id:'start-us',name:'はじめの候補(アメリカ)',file:SRC+'us/starters.csv',key:'食事'},
+ {id:'ids',name:'番号の控え',file:SRC+'ids.lock',tsv:['番号','名前'],key:'番号'},
+ {id:'ex',name:'運動',file:'データ/運動一覧.csv',key:'名前',note:'運動の元は index.html の中。これは道具(tools/table.js)が書き出した一覧'},
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseCsv(text){ // "" で囲んだ中の , と改行も読む
+  const rows=[];let row=[],cell='',q=false;text=text.replace(/^\ufeff/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.length>1||r[0]!=='');
+}
+const DATA={}; // id → {head:[], rows:[{…}]}
+async function load(t){
+  const res=await fetch(encodeURI(t.file),{cache:'no-store'});if(!res.ok)throw new Error(t.file+' を読めません('+res.status+')');
+  const text=await res.text();let head,body;
+  if(t.tsv){head=t.tsv;body=text.split('\n').filter(Boolean).map(l=>l.split('\t'))}else{const all=parseCsv(text);head=all[0];body=all.slice(1)}
+  let rows=body.map(b=>Object.fromEntries(head.map((h,i)=>[h,b[i]??''])));
+  if(t.add){const ex=rows.map(t.add);head=[...head,...Object.keys(ex[0]||{})];rows=rows.map((r,i)=>({...r,...ex[i]}))}
+  DATA[t.id]={head,rows};
+}
+/* ===== 点検。表を見て、気になる行を返す。{表, 題, 説明, 行の番号[]} ===== */
+const nutCols=id=>DATA[id].head.filter(h=>/^\w+:/.test(h));
+const live=id=>DATA[id].rows.map((r,i)=>[r,i]).filter(([r])=>r['状態']!=='廃止');
+const groupBy=(list,f)=>{const m=new Map();for(const x of list){const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m};
+const dupRows=(list,f)=>[...groupBy(list,f).values()].filter(g=>g.length>1).flat().map(x=>x[1]);
+const ph=s=>[...new Set(String(s).match(/\{\w+\}/g)||[])].sort().join();
+const plural=k=>k.replace(/\.(one|other)$/,'');
+function foodChecks(id,label){
+  const L=live(id),nc=nutCols(id),num=(r,k)=>{const h=nc.find(h=>h.startsWith(k+':'));return h&&r[h]!==''?Number(r[h]):null};
+  return [
+   {t:id,h:label+':同じ名前が2つ以上',d:'同じ名前は、どちらが選ばれるか分からなくなります',rows:dupRows(L,x=>x[0]['名前'])},
+   {t:id,h:label+':数字が全部同じ食品',d:'わざと同じにした物(水と炭酸水など)と、取りちがえが混ざります',rows:dupRows(L,x=>nc.map(h=>x[0][h]).join())},
+   {t:id,h:label+':1食の量が無い',d:'「1個」「1杯」で入れられません',rows:L.filter(x=>!x[0]['1食の量']).map(x=>x[1])},
+   {t:id,h:label+':まだ確かめていない(未確認)',d:'出どころと数字を、人が見ていない行',rows:L.filter(x=>x[0]['確認']==='未確認').map(x=>x[1])},
+   {t:id,h:label+':カロリーが空',d:'',rows:L.filter(x=>num(x[0],'kcal')==null).map(x=>x[1])},
+   {t:id,h:label+':栄養素の半分より多くが空欄',d:'',rows:L.filter(x=>nc.filter(h=>x[0][h]==='').length>nc.length/2).map(x=>x[1])},
+   {t:id,h:label+':カロリーと、たんぱく質・脂質・炭水化物の計算が25%より違う',d:'野菜・きのこ・海藻は、成分表の決まりでずれます。それ以外は見たほうがよい行',rows:L.filter(x=>{const r=x[0],k=num(r,'kcal'),e=4*(num(r,'p')||0)+9*(num(r,'f')||0)+4*(num(r,'c')||0)+7*(num(r,'alc')||0);return k>20&&Math.abs(e-k)/k>0.25}).map(x=>x[1])},
+   {t:id,h:label+':内訳が親より多い',d:'飽和脂肪酸>脂質、食物繊維>炭水化物、糖質>炭水化物の1.1倍(糖質は「単糖にした量」なので、1割までは多くなります)',rows:L.filter(x=>{const r=x[0],g=k=>num(r,k)||0;return g('sat')>g('f')+0.5||g('fib')>g('c')+0.5||g('sug')>g('c')*1.11+0.5}).map(x=>x[1])},
+  ];
+}
+function CHECKS(){
+  const ui=DATA.ui.rows.map((r,i)=>[r,i]),W=DATA['words-jp'].rows.map((r,i)=>[r,i]),T=DATA.targets.rows.map((r,i)=>[r,i]);
+  const names=new Set(live('foods-jp').map(x=>x[0]['名前'])),said=new Set(W.map(x=>x[0]['打つ言葉']));
+  const jaGroups=[...groupBy(ui,x=>x[0].ja).values()].filter(g=>new Set(g.map(x=>plural(x[0].key))).size>1);
+  const lock=new Map(DATA.ids.rows.map(r=>[r['番号'],r['名前']])),inTable=new Set([...DATA['foods-jp'].rows,...DATA['foods-us'].rows].map(r=>r['番号']));
+  return [
+   ['食品',[...foodChecks('foods-jp','日本'),...foodChecks('foods-us','アメリカ'),
+     {t:'foods-jp',h:'日本:読み(ひらがな)が無い',d:'ひらがなで探せません',rows:live('foods-jp').filter(x=>!x[0]['読み']).map(x=>x[1])},
+     {t:'ids',h:'番号の控えにあるのに、表に無い番号',d:'前に使った番号の食品が、表から消えています',rows:DATA.ids.rows.map((r,i)=>[r,i]).filter(x=>!inTable.has(x[0]['番号'])).map(x=>x[1])},
+     {t:'foods-jp',h:'表にあるのに、番号の控えに無い',d:'',rows:DATA['foods-jp'].rows.map((r,i)=>[r,i]).filter(x=>!lock.has(x[0]['番号'])).map(x=>x[1])}]],
+   ['画面の言葉',[
+     {t:'ui',h:'キーが重なっている',d:'',rows:dupRows(ui,x=>x[0].key)},
+     {t:'ui',h:'日本語が空',d:'',rows:ui.filter(x=>!x[0].ja.trim()).map(x=>x[1])},
+     {t:'ui',h:'英語が空',d:'',rows:ui.filter(x=>!x[0].en.trim()).map(x=>x[1])},
+     {t:'ui',h:'{n} などの入れ物が、日本語と英語で違う',d:'数字や名前が入らなくなります',rows:ui.filter(x=>ph(x[0].ja)!==ph(x[0].en)).map(x=>x[1])},
+     {t:'ui',h:'同じ日本語を、別のキーで持っている',d:'同じ意味なら1つにまとめられます。意味が違うなら、そのままで正しい(「多め」など)',rows:jaGroups.flat().map(x=>x[1])},
+     {t:'ui',h:'英語が、日本語の3倍より長い(20字より長いもの)',d:'英語の画面で、はみ出しやすい言葉',rows:ui.filter(x=>x[0].en.length>20&&x[0].en.length>[...x[0].ja].length*3).map(x=>x[1])},
+     {t:'ui',h:'メモが空',d:'どの画面の何か、が分からない言葉',rows:ui.filter(x=>!x[0]['メモ'].trim()).map(x=>x[1])},
+     {t:'nutrients',h:'栄養素の英語の名前が未確認',d:'',rows:DATA.nutrients.rows.map((r,i)=>[r,i]).filter(x=>x[0]['英語の確認']!=='済').map(x=>x[1])}]],
+   ['言いかえ',[
+     {t:'words-jp',h:'同じ「打つ言葉」が2行ある',d:'2つの言葉に広げるための行と、消し忘れが混ざります',rows:dupRows(W,x=>x[0]['打つ言葉'])},
+     {t:'words-jp',h:'「打つ言葉」が、食品の名前と同じ',d:'その食品が、名前では出なくなることがあります',rows:W.filter(x=>names.has(x[0]['打つ言葉'])).map(x=>x[1])},
+     {t:'words-jp',h:'言いかえ先が、食品の名前そのものではない',d:'名前の一部(「鮭」「豚」など)に広げる行。まちがいではありません',rows:W.filter(x=>!names.has(x[0]['言いかえ先'])&&!said.has(x[0]['言いかえ先'])).map(x=>x[1])}]],
+   ['目標値',[
+     {t:'targets',h:'同じ栄養素・性別・年齢が2行ある',d:'鉄の「月経あり・なし」のように、わざと2行の物があります',rows:dupRows(T,x=>[x[0].key,x[0]['性別'],x[0]['年齢']].join())},
+     {t:'targets',h:'下限が上限より大きい',d:'',rows:T.filter(x=>x[0]['下限']!==''&&x[0]['上限']!==''&&Number(x[0]['下限'])>Number(x[0]['上限'])).map(x=>x[1])},
+     {t:'targets',h:'確認が「済」でない',d:'',rows:T.filter(x=>x[0]['確認']!=='済').map(x=>x[1])}]],
+  ];
+}
+/* ===== 画面 ===== */
+const S={tab:'check',q:'',col:'',empty:false,dup:false,sort:null,dir:1,only:null,onlyName:'',limit:300,open:new Set()};
+const $=id=>document.getElementById(id);
+const isNum=v=>v!==''&&!isNaN(v);
+function tabs(){
+  $('tabs').innerHTML=[['check','点検',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
+}
+function go(tab,only=null,onlyName=''){Object.assign(S,{tab,q:'',col:'',empty:false,dup:false,sort:null,dir:1,only,onlyName,limit:300,open:new Set()});$('q').value='';draw()}
+function draw(){
+  tabs();$('tools').hidden=S.tab==='check';
+  if(S.tab==='check')return drawChecks();
+  const t=TABLES.find(t=>t.id===S.tab),{rows}=DATA[t.id],head=[t.key,...DATA[t.id].head.filter(h=>h!==t.key)]; // 行の名前になる列を左に固定する
+  const col=S.col&&head.includes(S.col)?S.col:'';
+  $('col').innerHTML=`<option value="">列をえらぶ(中身の内訳を見る)</option>`+head.map(h=>`<option${h===col?' selected':''}>${esc(h)}</option>`).join('');
+  $('fEmpty').setAttribute('aria-pressed',S.empty);$('fDup').setAttribute('aria-pressed',S.dup);
+  $('fEmpty').disabled=$('fDup').disabled=!col;
+  let list=rows.map((r,i)=>[r,i]);
+  if(S.only)list=list.filter(x=>S.only.has(x[1]));
+  const count=col?groupBy(list,x=>x[0][col]):null; // しぼり込む前の内訳
+  if(S.q){const q=S.q.toLowerCase();list=list.filter(x=>head.some(h=>String(x[0][h]).toLowerCase().includes(q)))}
+  if(col&&S.empty)list=list.filter(x=>x[0][col]==='');
+  if(col&&S.dup)list=list.filter(x=>x[0][col]!==''&&count.get(x[0][col]).length>1);
+  if(S.sort){const h=S.sort,n=list.every(x=>x[0][h]===''||isNum(x[0][h]));
+    list.sort((a,b)=>{const x=a[0][h],y=b[0][h];if(x===''||y==='')return (x==='')-(y==='');return (n?x-y:String(x).localeCompare(String(y),'ja'))*S.dir})}
+  const numCol=Object.fromEntries(head.map(h=>[h,rows.some(r=>r[h]!=='')&&rows.every(r=>r[h]===''||isNum(r[h]))]));
+  $('info').innerHTML=`<b>${list.length}</b> 行(全部で ${rows.length} 行・${head.length} 列)`+(S.only?` ・ 点検「${esc(S.onlyName)}」の行だけ`:'')+(t.note?` ・ ${esc(t.note)}`:'')+
+    (col?` ・ 「${esc(col)}」は ${count.size} 種類、空欄 ${(count.get('')||[]).length}`:'');
+  $('chips').innerHTML=col&&count.size<=400?[...count].sort((a,b)=>b[1].length-a[1].length).slice(0,24).map(([v,g])=>`<button data-val="${esc(v)}">${v===''?'(空欄)':esc(v.length>18?v.slice(0,18)+'…':v)}<span class="n">${g.length}</span></button>`).join(''):'';
+  const shown=list.slice(0,S.limit);
+  $('main').innerHTML=`<table><thead><tr><th>#</th>${head.map(h=>`<th data-h="${esc(h)}" class="${h===col?'sel':''}">${esc(h.replace(/^\w+:/,''))}${S.sort===h?`<small>${S.dir>0?'▲':'▼'}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
+    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${numCol[h]?'num':''}${v===''?' e':''}${h===col&&v!==''&&count.get(v).length>1?' d':''}">${esc(v)}</td>`}).join('')}</tr>`).join('')+
+    `</tbody></table>`+(list.length>shown.length?`<button class="more" id="more">残りの ${list.length-shown.length} 行も出す</button>`:'');
+}
+function drawChecks(){
+  const all=CHECKS();
+  $('main').innerHTML=`<div id="checks"><p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+
+    all.map(([g,list])=>`<h2>${esc(g)}</h2>`+list.map((c,i)=>`<div class="ck"><span class="c ${c.rows.length?'some':'zero'}">${c.rows.length}</span><span class="t">${esc(c.h)}<small>${esc(c.d)}</small></span>${c.rows.length?`<button data-ck="${esc(g)}|${i}">見る</button>`:''}</div>`).join('')).join('')+`</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,th,tr');if(!b)return;
+  if(b.dataset.tab)return go(b.dataset.tab);
+  if(b.dataset.ck){const[g,i]=b.dataset.ck.split('|'),c=CHECKS().find(x=>x[0]===g)[1][i];return go(c.t,new Set(c.rows),c.h)}
+  if(b.id==='fEmpty'){S.empty=!S.empty;S.dup=false;return draw()}
+  if(b.id==='fDup'){S.dup=!S.dup;S.empty=false;return draw()}
+  if(b.id==='clear')return go(S.tab);
+  if(b.id==='more'){S.limit+=1000;return draw()}
+  if(b.dataset.val!=null){S.q=b.dataset.val;$('q').value=S.q;S.empty=b.dataset.val==='';return draw()}
+  if(b.dataset.h){if(S.sort===b.dataset.h)S.dir=-S.dir;else{S.sort=b.dataset.h;S.dir=1}S.col=b.dataset.h;return draw()}
+  if(b.dataset.i){const i=Number(b.dataset.i);S.open.has(i)?S.open.delete(i):S.open.add(i);b.classList.toggle('open')}
+});
+$('q').addEventListener('input',e=>{S.q=e.target.value;S.limit=300;draw()});
+$('col').addEventListener('change',e=>{S.col=e.target.value;S.empty=S.dup=false;draw()});
+Promise.all(TABLES.map(load)).then(draw).catch(e=>{$('main').innerHTML=`<p class="err">${esc(e.message)}<br>このページは、サーバーの上で開いてください(ファイルを直接開くと、表を読めません)。</p>`});
+</script></body></html>

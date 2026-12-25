@@ -1606,6 +1606,16 @@ test('自分のタイプ: 同期では、前の版の控えでもほかの端末
 
 /* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
 const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
+test('データの一覧(kanri.html): 元の表を全部ならべていて、写しを持たない', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const page = fs.readFileSync(path.join(root, 'kanri.html'), 'utf8');
+  const files = [...page.matchAll(/file:(SRC\+)?'([^']+)'/g)].map(m => (m[1] ? 'データ/元/' : '') + m[2]);
+  for (const f of files) assert(fs.existsSync(path.join(root, f)), `kanri.html が読む表が無い: ${f}`);
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const src = walk(path.join(root, 'データ/元')).map(f => path.relative(root, f).split(path.sep).join('/')).filter(f => !/\.DS_Store$/.test(f));
+  assert.deepStrictEqual(src.filter(f => !files.includes(f.normalize('NFC')) && !files.includes(f)), [], '元の表を足したら、kanri.html の TABLES にも足す');
+  assert(page.length < 30000, 'データを中に書きこんでいないこと(表は開くたびに読む)');
+});
 test('地域の表: 日本とアメリカは同じ列の形で、番号の頭はフォルダ名', () => {
   assert.deepStrictEqual(LIB.regions(), ['jp', 'us']);
   const jp = LIB.readTable(LIB.regionFiles('jp').foods), us = LIB.readTable(LIB.regionFiles('us').foods);
