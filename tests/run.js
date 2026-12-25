@@ -2121,8 +2121,9 @@ test('言葉と食品のつながり: 言いかえの言葉を1つだけ言っ�
   const words = fs.readFileSync(path.join(__dirname, '..', 'データ/元/jp/words.csv'), 'utf8').replace(/^\ufeff/, '').split(/\r?\n/).slice(1).filter(Boolean).map(l => l.split(',')[0]);
   const got = [...new Set(words)].map(w => w + '\t' + a.json(`parseBulk(${JSON.stringify(w)},0).map(x=>(x.f?x.f[0]:'(なし)')+(x.unsure?' ?':''))`).join(' / '));
   if (process.env.UPDATE_WORDS) fs.writeFileSync(file, got.join('\n') + '\n');
-  const want = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : [], diff = got.filter((l, i) => l !== want[i]);
-  assert(!diff.length && got.length === want.length - 1, `言葉が当たる食品が ${diff.length} 個変わりました:\n${diff.slice(0, 12).join('\n')}\n(これでよければ UPDATE_WORDS=1 node tests/run.js)`);
+  const want = new Map((fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : []).filter(Boolean).map(l => l.split('\t')));
+  const diff = got.filter(l => { const [w, f] = l.split('\t'); return want.get(w) !== f; }).map(l => l + '(前: ' + (want.get(l.split('\t')[0]) ?? '見本に無い') + ')'); // 言葉ごとにくらべる(行を足し引きしても、ずれない)
+  assert(!diff.length, `言葉が当たる食品が ${diff.length} 個変わりました:\n${diff.slice(0, 12).join('\n')}\n(これでよければ UPDATE_WORDS=1 node tests/run.js)`);
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
   const a = load();
