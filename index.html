@@ -2878,6 +2878,18 @@ function habitFoods(m){const h={},lim=shift(TODAY(),-60);Object.keys(S.days).sor
 /* 食事を問わず、直近60日に2回以上、同じ名前・同じ量で記録したもの(多い順)。上の「この食事の分」が少ないときの足しに使う */
 function freqFoods(){const m={},lim=shift(TODAY(),-60);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough)return;const key=e.n+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
   return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).map(o=>o.e)}
+/* その食品を最後に入れたときの量(g)。この食事の記録があればそれ、無ければほかの食事の分。無ければ null */
+function lastGrams(n,m){let same=null,any=null;Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(e.n!==n||e.rough||!(e.g>0))return;any=e.g;if(e.m===m)same=e.g}));return same??any}
+/* 表にも自分の食品にも無い名前の記録(AIが入れたものなど)。さがしたときは、前と同じ量で入れられるようにする */
+function logOnly(m){const known=new Set(allFoods().map(f=>f[0])),out=new Map();
+  Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(!e.rough&&e.g>0&&!known.has(e.n)){out.delete(e.n);out.set(e.n,{e,mine:e.m===m})}}));
+  return [...out.values()].reverse().sort((a,b)=>b.mine-a.mine).map(x=>x.e)}
+/* さがした結果の並べ替え:この食事でよく食べるもの(多い順)→自分の食品→ほかの食事で食べたもの→表。同じ組の中の順番は変えない */
+function habitFirst(L,m){const at=new Map(habitFoods(m).map((e,i)=>[e.n,i])),other=new Set([0,1,2,3].flatMap(x=>x===m?[]:habitFoods(x).map(e=>e.n)));
+  const rank=([f,i])=>at.has(f[0])?[0,at.get(f[0])]:i>=FOODS.length?[1,0]:other.has(f[0])?[2,0]:[3,0];
+  return L.map((x,j)=>[x,rank(x),j]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]||a[2]-b[2]).map(x=>x[0])}
+/* 打った言葉に名前が当たるもの(セット、記録だけの名前)。空白で区切った言葉がすべて入っていれば当たり */
+const nameHit=(n,qs)=>qs.length>0&&qs.every(al=>al.some(q=>kana(n).includes(q)));
 function lastMeal(m){const ks=Object.keys(S.days).filter(k=>k<cur).sort().reverse();for(const k of ks){const its=(S.days[k].foods||[]).filter(e=>e.m===m);if(its.length)return {k,its}}return null}
 const kcalOf=its=>r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
 /* 食事に足す。追加の窓は閉じないで、いま入れた分を窓の下に出す(「元に戻す」はまとめて入れた単位)。label は、まとめて入れたときの呼び名 */
@@ -2975,12 +2987,18 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
  
   const qs=qForms(fs.q);let L=findFoods(allFoods().map((f,i)=>[f,i]).filter(([f])=>fs.cat==='すべて'||f[1]===fs.cat),qs);
   if(fs.sort!==''){const col=fs.sort===0?2:fs.sort+2,v=x=>pu(x[0],col)??-1;L.sort((a,b)=>fs.sort===0?v(a)-v(b):v(b)-v(a))} // 表示している値で並べる
+  if(qs.length&&fs.sort==='')L=habitFirst(L,fs.m);
+  // さがしているときは、名前の当たるセットと、記録にだけある名前も、上に出す
+  const all=qs.length&&fs.cat==='すべて'&&fs.sort==='',sets=all?(S.sets||[]).filter(t=>nameHit(t.n,qs)):[];
+  fs.logs=all?logOnly(fs.m).filter(e=>nameHit(e.n,qs)).slice(0,8):[];
+  const top=sets.map(t=>`<div class="quick"><button data-act="useset" data-n="${esc(t.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(t.n)}</b><small>セット・${t.items.length}品${S.hideK?'':`・<span class="num">${kcalOf(t.items)}</span>kcal`}(押すとまとめて入れます)</small></button></div>`).join('')+
+    fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}前と同じ ${e.g}g を入れる</small></button>`).join('');
   const si=fs.sort===''||fs.sort===0?null:fs.sort;
   const mine=fs.cat==='マイ食品',row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を編集">編集</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
     <small><span class="num">${kc(pu(f,2))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+2)??'—'}</span>${f[si+2]!=null?N[si][2]:''}`:''}<br>${f[1]==='料理'&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!=='すべて'||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
-  $('#flist').innerHTML=((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.slice(0,fs.mine).map(e=>e.n).concat(fs.freq.slice(fs.mine).map(e=>e.n))).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>')+
+  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(e=>e.n)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>'))+
     `<button class="btn ghost" style="margin-top:14px;width:100%" data-act="newfood">＋ 自分の食品を登録する</button>`;
 }
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。名前で見分ける =====
@@ -3013,8 +3031,8 @@ function setPick(){fs.sq='';
     <input class="search" style="margin-top:12px" id="sq" type="search" placeholder="食品名でさがす(自分の食品も出ます)" aria-label="セットに足す食品をさがす"><div id="slist"></div>`;setRows();setTop()}
 function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([f,i])=>`<button class="pick" data-act="setpick" data-i="${i}"><span>${esc(f[0])}</span><small>${esc(f[1])}</small></button>`;
   $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||'<p class="empty" style="padding:14px 0">見つかりません。一覧にもどって、自分の食品を登録すると足せます。</p>'}
-function setTake(i){const f=allFoods()[i],t=fs.set;if(!f||!t||t.items.length>=SETITEMS)return;const u=unitOf(f),was=habitFoods(fs.m).find(e=>e.n===f[0]);
-  t.items.push({n:f[0],g:was&&was.g>0?was.g:u?u[1]:100,v:f.slice(2,N.length+2)});setForm()}
+function setTake(i){const f=allFoods()[i],t=fs.set;if(!f||!t||t.items.length>=SETITEMS)return;const u=unitOf(f),was=lastGrams(f[0],fs.m);
+  t.items.push({n:f[0],g:was??(u?u[1]:100),v:f.slice(2,N.length+2)});setForm()}
 function setSave(){const t=fs.set,n=cut(t.n.trim(),20).trim();
   if(!n)return setSay('セットの名前を入れてください。','#sn');
   if(!t.items.length)return setSay('食品を1つ以上足してください。');
@@ -3063,10 +3081,10 @@ function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" 
       ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
     <div class="prev" id="prev"></div>`}
 function foodDetail(i){
-  const f=allFoods()[i],u=unitOf(f),dish=f[1]==='料理'&&u;fs.food=f;const was=habitFoods(fs.m).find(e=>e.n===f[0]);
+  const f=allFoods()[i],u=unitOf(f),dish=f[1]==='料理'&&u;fs.food=f;const was=lastGrams(f[0],fs.m);
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
     <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
-    ${amountBox(u,dish,was&&was.g>0?was.g:u?u[1]:100)}
+    ${amountBox(u,dish,was??(u?u[1]:100))}
     <button class="go f" data-act="addfood">${MEALS[fs.m]}に追加する</button>`;
   prevFood();
 }
@@ -3244,6 +3262,7 @@ document.addEventListener('click',ev=>{
   else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,`前回の${MEALS[fs.m]}`);listAdded()}}
   else if(a==='useset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t){addCopies(t.items,fs.m,`セット「${t.n}」`);listAdded()}}
   else if(a==='unadd')unadd(+d.i);
+  else if(a==='relog'){const e=fs.logs[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
   else if(a==='delset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t&&confirm(`セット「${t.n}」を消します。記録は消えません。よろしいですか?`)){S.sets=S.sets.filter(x=>x.n!==t.n);save();foodList()}}
   else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
     const n=cut((prompt('セットの名前(次から、まとめて入れられます)'+(its.length>12?'\n※1つのセットは12品までです。はじめの12品を保存します。':''),MEALS[m]+'セット')||'').trim(),20);if(!n)return;

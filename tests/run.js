@@ -1942,6 +1942,39 @@ test('続けて入れる: 打ってさがして入れたあとは、検索の欄
   assert(!/kcal/.test(a.$('#fadd').innerHTML), a.$('#fadd').innerHTML);
 });
 
+/* ===== さがすときの並びと量 ===== */
+test('検索: この食事でよく食べるもの→自分の食品→ほかの食事の分→表の順', () => {
+  const a = load();
+  a.run("S.myFoods=[['じぶんのコーヒー',...vec({kcal:4})]]; food(1,vec({kcal:4}),{n:'缶コーヒー(無糖)',g:185,m:0}); food(1,vec({kcal:4}),{n:'コーヒー牛乳',g:210,m:2}); foodSheet(0)");
+  a.input({ id: 'q', value: 'コーヒー' });
+  assert.deepStrictEqual(listed(a).slice(0, 4), ['缶コーヒー(無糖)', 'じぶんのコーヒー', 'コーヒー牛乳', 'コーヒーゼリー']);
+  a.run("fs.sort=0; foodRows()");
+  assert.notStrictEqual(listed(a)[1], 'じぶんのコーヒー', '並べ替えを選んだときは、その順のまま');
+});
+test('検索: セットと、記録にだけある名前も出る', () => {
+  const a = load();
+  a.run("S.sets=[{n:'朝のドリンク',items:[{n:'a',g:1,v:vec({kcal:100})}]}]; food(1,vec({kcal:100}),{n:'特製スムージー',g:300,m:0}); foodSheet(0)");
+  a.input({ id: 'q', value: 'どりんく' });
+  assert(a.$('#flist').innerHTML.includes('data-act="useset" data-n="朝のドリンク"'));
+  assert(!a.$('#flist').innerHTML.includes('見つかりません'));
+  a.input({ id: 'q', value: 'スムージー' });
+  assert(a.$('#flist').innerHTML.includes('前と同じ 300g'));
+  a.click('relog', { i: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['特製スムージー', 300, 0]]);
+  assert.strictEqual(a.run('fs.q'), '');
+});
+test('量: 最後に入れた量がはじめに入る(この食事の分を先に)。60日より前でも使う', () => {
+  const a = load();
+  const g = () => +a.$('#fbody').innerHTML.match(/id="g" class="num" inputmode="decimal" value="([\d.]+)"/)[1];
+  const open = m => a.run(`foodSheet(${m}); foodDetail(FOODS.findIndex(f=>f[0]==='食パン'))`);
+  open(0); assert.strictEqual(g(), 60, '記録が無ければ1食の量');
+  a.run("food(90,vec({kcal:4}),{n:'食パン',g:45,m:2})");
+  open(0); assert.strictEqual(g(), 45);
+  a.run("food(5,vec({kcal:4}),{n:'食パン',g:120,m:0}); food(1,vec({kcal:4}),{n:'食パン',g:90,m:1})");
+  open(0); assert.strictEqual(g(), 120);
+  open(3); assert.strictEqual(g(), 90);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
