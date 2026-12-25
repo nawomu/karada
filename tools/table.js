@@ -50,20 +50,21 @@ function load() {
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
+    catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, noWeightNames: data.rows.filter(r => r['重さ'] === '不明').map(r => r['名前']), readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
     kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };
 }
 
 /* ===== 共通 ===== */
-const { catName, N, FOODS, UNIT, ALIAS, EX, origins, readings, kana, search, nameSearch, course, kcal, T } = load();
+const { catName, N, FOODS, UNIT, ALIAS, EX, origins, noWeightNames, readings, kana, search, nameSearch, course, kcal, T } = load();
 const col = Object.fromEntries(N.map((n, i) => [n[0], i]));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const HEAD = N.map(n => `${n[1]}(${n[2]})`);
 const names = new Set(FOODS.map(f => f[0]));
 
 // 出どころは表の列のとおり
+const noWeight = new Set(noWeightNames);
 const origin = f => origins.get(f[0]) || '不明';
 // 言いかえ: その言葉を打つと出る食品(名前にその言葉がそのまま入っているものは数えない)
 const aliasHits = ALIAS.map(([a]) => nameSearch(a));
@@ -72,7 +73,7 @@ ALIAS.forEach(([a], j) => aliasHits[j].forEach(i => { if (!kana(FOODS[i][0]).inc
 
 const rows = FOODS.map((f, i) => {
   const u = has(UNIT, f[0]) ? UNIT[f[0]] : null, v = N.map((_, j) => f[j + 2] ?? null);
-  return { no: i + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
+  return { no: i + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] + (noWeight.has(f[0]) ? '(重さは不明。1食分を100とする)' : '') : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
 });
 const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数', '読み'];
 const HEADER = [...FIXED, ...HEAD.map(h => h + '/100g'), '空欄の数'];

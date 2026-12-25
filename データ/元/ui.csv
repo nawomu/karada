@@ -164,6 +164,7 @@ common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確�
 common.count,{n}/{max}字,{n}/{max} characters,長さの上限がある欄の下の字数。英語は未確認
 common.tooLong,{max}字までです。少し短くすると保存できます。,Up to {max} characters. Shorten it a little to save.,長さの上限がある欄の下の字数。英語は未確認
 range.grams,量は、0より大きく{max}gまでの数を入れてください。,"Enter an amount above 0, up to {max} g.",幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.count,量は、0より大きく{max}{unit}までの数を入れてください。,"Enter an amount above 0, up to {max} {unit}.",個数で入れる食品の幅の外。英語は未確認
 range.minutes,時間は{max}分までの数を入れてください。,Enter a time up to {max} minutes.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.kcal,カロリーは{lo}〜{max}kcalで入れてください。,Enter calories from {lo} to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.macro,0〜{max}の数を入れてください。,Enter a number from 0 to {max}.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
@@ -415,15 +416,16 @@ health.recName,ヘルスケアの消費,Health app burn,ヘルスケアから運
 health.used,動いて使った {n}kcal,Active {n}kcal,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.stepsOnly,歩数だけ届いています,Only steps received,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.added,運動に入れてあります,Added to exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
-health.addedOverlap,運動に入れてあります。ほかの運動と重なる分があります,Added to exercise. It may overlap with other exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.diff,運動の記録は {a}kcal、届いた数字は {b}kcal です,"Exercise record {a}kcal, received {b}kcal",iPhoneのヘルスケアから届いた数字。英語は未確認
-health.diffOverlap,運動の記録は {a}kcal、届いた数字は {b}kcal です。ほかの運動と重なる分があります,"Exercise record {a}kcal, received {b}kcal. It may overlap with other exercise",iPhoneのヘルスケアから届いた数字。英語は未確認
 health.diffHidden,運動の記録と、届いた数字がちがいます,The exercise record differs from what was received,iPhoneのヘルスケアから届いた数字。英語は未確認
-health.diffHiddenOverlap,運動の記録と、届いた数字がちがいます。ほかの運動と重なる分があります,The exercise record differs from what was received. It may overlap with other exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.overlapBelow,最後に送った時点までの動きです。下の運動と重なる分があります,Activity up to the last sync. It may overlap with the exercise below,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.notCounted,最後に送った時点までの動きです。運動には、まだ数えていません,Activity up to the last sync. Not counted as exercise yet,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.useReceived,届いた数字にする,Use received number,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.addToEx,運動に入れる,Add to exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.twice,重複かも,Possible double count,ヘルスケアの分とほかの運動を両方数えている日の知らせ。英語は未確認
+health.twiceWhy,下の運動が、ヘルスケアの数字にも入っているかもしれません。,The exercise below may also be in the Health app number.,重複の知らせの説明。英語は未確認
+health.twiceDrop,ヘルスケアの分を外す,Remove Health app burn,重複の知らせのボタン。英語は未確認
+health.twiceKeep,重複していない,Not a double count,重複の知らせのボタン。英語は未確認
 common.back,‹ 一覧にもどる,‹ Back to list,どの画面でも使う言葉。英語は未確認
 common.save,保存する,Save,どの画面でも使う言葉。英語は未確認
 common.done,完了,Done,どの画面でも使う言葉。英語は未確認
@@ -433,6 +435,7 @@ common.removeFromSet,{name}をセットから外す,Remove {name} from set,ど�
 common.restoreNamed,{name}を元に戻す,Undo {name},どの画面でも使う言葉。英語は未確認
 common.eg,例:{text},e.g. {text},どの画面でも使う言葉。英語は未確認
 common.gramsOf,{name}の量(グラム),Amount of {name} (g),どの画面でも使う言葉。英語は未確認
+common.countOf,{name}の数,Number of {name},どの画面でも使う言葉。英語は未確認
 common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
 common.name,名前,Name,どの画面でも使う言葉。英語は未確認
 common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
@@ -471,6 +474,7 @@ food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は�
 food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
 food.relog,前と同じ {g}g を入れる,Add {g}g like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
+food.per.official,{unit}あたり(公表値),per {unit} (official),重さが公表されていない会社の商品。英語は未確認
 food.per.serving,{unit}({g}g),{unit} ({g} g),食品を足す画面。英語は未確認
 food.per.g100,100gあたり,per 100g,食品を足す画面。英語は未確認
 food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Add your own food below.,食品を足す画面。英語は未確認
@@ -497,7 +501,9 @@ food.set.noMatch,見つかりません。一覧にもどって、自分の食品
 food.set.needName,セットの名前を入れてください。,Enter a set name.,セット(食事と運動)の画面。英語は未確認
 food.set.needFood,食品を1つ以上追加してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
 food.set.needAmount,「{name}」の量を入れてください({max}gまで)。,Enter the amount for “{name}” (up to {max} g).,セット(食事と運動)の画面。英語は未確認
+food.set.needCount,「{name}」の数を入れてください({max}{unit}まで)。,Enter the number of “{name}” (up to {max} {unit}).,セットの画面。個数で数える食品。英語は未確認
 food.grams,量(グラム),Amount (g),食品の量を決める画面。英語は未確認
+food.count,数,Number,食品の量を決める画面。個数で数える食品。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
 food.double,2倍,2x,食品の量を決める画面。英語は未確認
@@ -526,6 +532,7 @@ food.why.noConvert,数を量に直せないので、確かめてください,Cou
 food.why.fromUnit,「{n}つ」は「{unit}」をもとにしています,“{n}” is based on “{unit}”,話した言葉をまとめて読み取る画面。英語は未確認
 food.why.asServing,「{amount}」はグラムに直せないので、1食分にしています,"Can’t turn “{amount}” into grams, so 1 serving",話した言葉をまとめて読み取る画面。英語は未確認
 food.why.asThis,「{amount}」はグラムに直せないので、この量にしています,"Can’t turn “{amount}” into grams, so this amount",話した言葉をまとめて読み取る画面。英語は未確認
+food.why.noWeight,重さが公表されていない商品なので、数で確かめてください,The maker does not publish the weight; please check the number,話した言葉をまとめて読み取る画面。英語は未確認
 food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認

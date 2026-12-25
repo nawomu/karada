@@ -1146,6 +1146,19 @@ test('ヘルスケア: 自動で運動に入れる(オンのときだけ・増�
   const d = load({ guide: 1, hkAuto: true, hk: { [today]: { steps: 1, kcal: 90 } }, days: {} });
   assert.deepStrictEqual(d.json('getDay(TODAY()).ex.map(e=>e.kcal)'), [90], '開いたときにも入る');
 });
+test('ヘルスケア: ほかの運動と両方を数えている日は「重複かも」を出し、人が選ぶ。勝手には外さない', () => {
+  const a = load({ guide: 1 }), shown = () => a.view().includes('class="hktwice"');
+  a.run(HK + 'hkIn(0,8000,300);exr(0,100)'); const n = () => a.run('getDay(TODAY()).ex.length');
+  assert(!shown(), '運動に入れていなければ、重複していない');
+  a.click('hkadd'); assert(shown()); assert.strictEqual(n(), 2, '出すだけで、外さない');
+  a.click('hkseen'); assert(!shown() && n() === 2, '重複していない、と答えたら消える');
+  const c = load(JSON.parse(a.run('JSON.stringify(cleanState(S))'))); assert(!c.view().includes('class="hktwice"'), '開き直しても、もう聞かない');
+  assert.strictEqual(a.run('JSON.stringify(settingsOut()).includes("hkSeen")'), false, 'この端末だけ');
+  a.run("mutDay().ex.push({id:'later',n:'散歩',mets:null,min:null,kcal:50});save()"); assert(shown(), '運動を足したら、また聞く');
+  a.click('delex', { id: a.run('hkId(TODAY())') }); assert(!shown() && n() === 2, 'ヘルスケアの分だけ外れる');
+  a.run('S.hkAuto=true;hkSync()'); assert.strictEqual(n(), 2, '外した分は戻らない');
+  const b = load({ guide: 1 }); b.run(HK + 'hkIn(0,8000,300)'); b.click('hkadd'); assert(!b.view().includes('class="hktwice"'), 'ヘルスケアの分だけなら出ない');
+});
 test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出さない', () => {
   const a = load();
   a.run("S.guide=1; C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]}; tab='settings'");
@@ -2585,6 +2598,35 @@ test('さがす: 記録にだけある名前・セット・自分の食品は、
   for (const q of ['豚', '豚骨']) shows(q, '豚骨ラーメン家系');
   // 読みは、書き方をそろえる前の言葉でくらべる
   assert.deepStrictEqual(a.json("findFoods(FOODS.map((f,i)=>[f,i]),qForms('蛸')).map(x=>x[0][0]).filter(n=>/豚/.test(n))"), []);
+});
+test('食品を決める: 「豚」「牛」「とり」だけなら肉の仲間を先に見せて確かめる。料理の名前と、ほかの1字の言葉は変わらない', () => {
+  const a = load();
+  for (const [x, want] of [['豚', '豚こま(かた) ?'], ['ぶた', '豚こま(かた) ?'], ['牛', '牛こま(かた) ?'], ['ぎゅう', '牛こま(かた) ?'], ['鶏', '鶏むね(皮なし) ?'], ['鳥', '鶏むね(皮なし) ?'], ['とり', '鶏むね(皮なし) ?'],
+    ['牛丼', '牛丼(並)'], ['ぎゅうにゅう', '牛乳'], ['水', '水'], ['豚のしょうが焼き', '豚の生姜焼き'], ['マックのポテト', 'マックフライポテトM ?'], ['ハンバーガー', 'ハンバーガー'], ['アイス', 'アイス(普通脂肪)']]) assert.strictEqual(saidAs(a, x), want, x);
+});
+test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
+  const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
+  assert.strictEqual(a.run('NOWT.length'), 21); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[FOODS[FID.indexOf(id)][0]][1]!==100||!cntOf(id).u)'), []);
+  // まとめて入れる
+  assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
+  // 食品を選んで、個数を直して入れる
+  a.run('foodSheet(1)'); a.click('pick', { id: big }); const box = () => +a.$('#fbody').innerHTML.match(/id="g"[^>]*value="([^"]*)"/)[1]; assert.strictEqual(box(), 1); assert(!/>g</.test(a.$('#fbody').innerHTML));
+  a.run("$('#g').value='1.5';prevFood()"); assert(a.$('#prev').innerHTML.includes('788')); a.click('addfood');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(e=>[e.n,e.g,amtE(e)])'), [['ビッグマック', 150, '1.5個']]);
+  a.click('editfood', { id: a.run('getDay(TODAY()).foods[0].id') }); assert(/id="g"[^>]*value="1.5"/.test(a.$('#sheet').innerHTML));
+  a.run("$('#g').value='0'"); a.click('upfood'); assert.strictEqual(a.run('getDay(TODAY()).foods[0].g'), 150, '0個は入らない');
+  a.run("$('#g').value='1'"); a.click('upfood'); assert.strictEqual(a.run('totals(getDay(TODAY())).t[IX.kcal]'), 525);
+  const v = plain(a.view()), out = [v, a.run('mdText(30)'), a.run('aiText()')]; out.forEach(x => assert(/ビッグマック ?1個/.test(x) && !/ビッグマック ?100/.test(x), x.slice(0, 200)));
+  // セット
+  a.run("S.sets=[{id:'st-000000000001',n:'マック',items:[{n:'からあげクン レギュラー',g:100,v:rowV(FOODS[FID.indexOf('" + kara + "')]),fid:'" + kara + "'}]}];foodSheet(1);setOpen(S.sets[0])");
+  assert(/value="5"[^>]*><span>個</.test(a.$('#fbody').innerHTML)); a.run("fs.set.items[0].g=cntRead(cntOf(recKey(fs.set.items[0])),'10')"); a.click('setsave'); assert.strictEqual(a.run('S.sets[0].items[0].g'), 200);
+  // おすすめには出さない。自分の食品が同じ名前でも、g のまま
+  assert.deepStrictEqual(a.json('N.flatMap((_,i)=>suggFor(i,targets(),FOODS.filter(f=>cntOf(rowKey(f)))))'), []);
+  a.run("S.myFoods=[['ファミチキ',...vec({kcal:200})]];giveIds(S)"); assert.strictEqual(a.run('amtOf(rowKey(allFoods()[FOODS.length]),80)'), '80g');
+});
+test('重さが公表されていない食品: 表の書きまちがいは、道具が止める', () => {
+  const bad = (col, v) => renamedApp(list => { list.find(r => r['名前'] === 'ビッグマック')[col] = v; }).errors.join('\n');
+  assert.strictEqual(bad('重さ', '不明'), ''); assert(bad('重さ', '200').includes('重さは空欄か')); assert(bad('1食の量', '1個=200').includes('重さが「不明」')); assert(bad('1食の量', 'Mサイズ=100').includes('重さが「不明」'));
 });
 test('食品を決める: 代表の番号の書きまちがいと、当たらなくなる「書き方」は、道具が止める', () => {
   const bad = (name, col, v) => renamedApp(list => { list.find(r => r['名前'] === name)[col] = v; }).errors.join('\n');
