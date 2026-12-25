@@ -284,8 +284,9 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .course b{display:block} .course small{color:var(--sub)}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
 .field input{width:96px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
-.trow{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 72px;gap:4px;align-items:center;padding:4px 0;font-size:13px}
-.trow input{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:right}
+.trow{display:grid;grid-template-columns:40px minmax(0,1fr) var(--tw) var(--tw);gap:4px;align-items:center;padding:4px 0;font-size:13px}
+.trow{--tw:72px} @media (max-width:350px){.trow{--tw:60px;--tp:4px}} /* 細い画面では、長い名前(Molybdenum など)が欄にかからないように、欄を細くする */
+.trow input{width:100%;min-height:40px;padding:6px var(--tp,8px);border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:right}
 /* 確認・お知らせの小さい窓(ask・tell・askText)。下から出る窓の上にも出る */
 .dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);overflow:auto;overscroll-behavior:contain}
 .dlg[hidden]{display:none}

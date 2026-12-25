@@ -305,7 +305,8 @@ async function syncSeed(seed, rounds) {
   const devs = [device(r, null, server), device(r, null, server)];
   const settle = async a => { for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); if (a) await a.run('cloudPull()'); for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); };
   for (const d of devs) { d.run(`cloudStart('${token}')`); await settle(d); }
-  let log = [];
+  let log = [], past = ''; // past = これまでに「395日より前」になったことのある、いちばん新しい日(時計は前にも後ろにも動く)
+  const limitNow = () => devs.map(d => d.run('shift(TODAY(),-CLOUDKEEP)')).sort()[1];
   for (let n = 1; n <= rounds; n++) {
     const who = r.int(2), ctx = { app: devs[who] };
     try {
@@ -313,6 +314,7 @@ async function syncSeed(seed, rounds) {
         const did = step(ctx.app, ctx);
         ctx.app.flush();
         log.push(`${n}.${who}: ${did}`);
+        if (limitNow() > past) past = limitNow();
         if (ctx.app !== devs[who]) { ctx.app.run('globalThis').fetch = server.fetch; devs[who] = ctx.app; }
       }
       if (devs[who].run('!!C')) await settle(devs[who]);
@@ -320,10 +322,15 @@ async function syncSeed(seed, rounds) {
       for (const d of devs) if (d.run('!C')) { d.run(`cloudStart('${token}')`); await settle(d); }
       for (let i = 0; i < 4; i++) for (const d of devs) { d.run('cbusy=false'); await settle(d); }
       // 395日より前の日は、端末に残す決まり(applyServer。確認事項「残す範囲」)なので、2台で違ってよい
-      const limit = devs.map(d => d.run('shift(TODAY(),-CLOUDKEEP)')).sort()[1];
-      const [a, b] = devs.map(d => canon(Object.fromEntries(Object.entries(d.json('localEntries()')).filter(([, e]) => e.day > limit))));
-      const d1 = firstDiff(a, b, '記録');
-      if (d1) throw new Error(`2台の記録が合わない: ${d1}`);
+      // 時計が進んでいる間に残した日は、時計が戻ると範囲の中に入る。サーバーの版が同じままだと取り直さないので、その日だけは、取り直させてからくらべる
+      const same = (from, what) => {
+        const [a, b] = devs.map(d => canon(Object.fromEntries(Object.entries(d.json('localEntries()')).filter(([, e]) => e.day > from))));
+        const d1 = firstDiff(a, b, '記録');
+        if (d1) throw new Error(`2台の記録が合わない${what}: ${d1}`);
+      };
+      const limit = limitNow();
+      same(past > limit ? past : limit, '');
+      if (past > limit) { for (let i = 0; i < 2; i++) for (const d of devs) { d.run('C.rev=-1'); await settle(d); } same(limit, '(取り直した後)'); }
       const [sa, sb] = devs.map(d => canon(d.json('settingsOut()')));
       // いまの体重は「いちばん新しい体重の記録」から決まる。その記録が395日より前なら、端末ごとに違ってよい
       if (devs.some(d => d.run("(Object.keys(S.weights||{}).sort().pop()||'')<=shift(TODAY(),-CLOUDKEEP)"))) { delete sa.weight; delete sb.weight; }
