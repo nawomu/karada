@@ -99,6 +99,8 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .ailist .item b small{font-size:10px;font-weight:400;color:var(--sub)}
 .rtag{display:inline-block;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .empty{color:var(--sub);font-size:13px;padding:4px 0}
+.count{text-align:right;margin:4px 0 0}.count.over{color:var(--warn)}
+.bad{flex-basis:100%;width:100%;margin:4px 0 8px;font-size:13px;color:var(--warn);overflow-wrap:anywhere}
 .copyday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 button.copyday{width:100%;min-height:48px;text-align:left;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;padding:8px 14px}
 button.copyday small{color:var(--sub);white-space:nowrap}
@@ -543,6 +545,7 @@ const WORDS={
 'bulk.close.confirm':['まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?','What you typed in bulk entry isn\'t added to the meal yet. Close anyway?'],
 'myfood.delete.confirm':['「{name}」を消します。これまでの記録は消えません。よろしいですか?','Delete “{name}”? Past records stay.'],
 'set.name.prompt':['セットの名前(次から、まとめて入れられます)','Name this set (add it all at once next time)'],
+'set.name.title':['セットに保存','Save as a set'],
 'set.name.over':['※1つのセットは{n}品までです。はじめの{n}品を保存します。','A set holds up to {n} items. The first {n} will be saved.'],
 'set.name.default':['{meal}セット','{meal} set'],
 'set.name.saved':['「{name}」を保存しました。食事の＋を押すと出てきます。','Saved “{name}”. Find it under the meal’s + button.'],
@@ -580,6 +583,9 @@ const WORDS={
 'common.chat':['雑談','Note'],
 'common.edit':['直す','Edit'],
 'common.undo':['元に戻す','Undo'],
+'common.count':['{n}/{max}字','{n}/{max} characters'],
+'common.count.over':['{n}/{max}字。{max}字までです','{n}/{max} characters. Up to {max}'],
+'common.tooLong':['{max}字までです。少し短くすると保存できます。','Up to {max} characters. Shorten it a little to save.'],
 'skip.label':['食べなかった','Skipped'],
 'skip.help':['朝・昼・夕がそろった日は、少なくても付け忘れと数えません','When breakfast, lunch and dinner are all accounted for, a small total is not treated as forgotten'],
 'skip.note':['{meal}は食べていません','{meal}: not eaten'],
@@ -908,6 +914,8 @@ const WORDS={
 'food.bulk.read':['読み取る','Read'],
 'food.bulk.sum':['合わせて {n}kcal','{n}kcal in total'],
 'food.bulk.none':['食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。','Couldn’t find a food name. Try separating items with commas.'],
+'food.bulk.more.one':['いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。','Up to {max} items are read at a time. The other {n} item appears after you add these.'],
+'food.bulk.more.other':['いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。','Up to {max} items are read at a time. The other {n} items appear after you add these.'],
 'food.bulk.remove':['{name}をこの一覧から外す','Remove {name} from this list'],
 'food.bulk.kcalOnly':['カロリーだけ','Calories only'],
 'food.bulk.noMatch':['この名前の食品が見つかりませんでした。このままでは入りません。','No food with this name. It will not be added as is.'],
@@ -1442,6 +1450,7 @@ const WORDS={
 'import.ai.title':['{date}に記録する内容','To be recorded on {date}'],
 'import.ai.far':['今日から1週間以上はなれた日付です。日付が合っているか確かめてください。','This date is more than a week from today. Please check it.'],
 'import.ai.note':['AIの見積もりなので、数字は目安です。','These are AI estimates, so treat numbers as a guide.'],
+'import.ai.short':['長い名前は、{n}字までに短くしました。','Long names were shortened to {n} characters.'],
 'import.ai.go':['この内容で記録する','Record this'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
@@ -2839,6 +2848,17 @@ const linkOf=e=>e.rough?{}:fidProp(e.fid||fidOf(e)); // 新しく作る記録・
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
 const cut=(x,n)=>Array.from(String(x??'').replace(/\p{Surrogate}/gu,'')).slice(0,n).join(''); // 絵文字の途中で切らない
+/* 長さの上限がある欄は、打つ手を止めない(黙って切らない)。何字かと上限を欄の下に出し、こえたまま保存しようとしたら理由を言う */
+const lenOf=v=>Array.from(String(v??'').trim()).length;
+const countTx=(n,max)=>n>max?t('common.count.over',{n,max}):t('common.count',{n,max});
+const countBox=(id,max,v)=>`<p class="note count${lenOf(v)>max?' over':''}" id="${id}-c" aria-live="polite">${countTx(lenOf(v),max)}</p>`;
+/* 入れられないときは、その欄のすぐ下に理由を出して false を返す(打ち直すと消える) */
+function refuse(el,text,quiet){if(!el)return false;let p=el._bad;if(!p){p=el._bad=document.createElement('p');p.className='bad';p.setAttribute('role','alert')}
+  p.textContent=text;const box=el.closest&&el.closest('.field,.big,.bq,.trow,.srow,label');
+  if(box&&box.classList&&box.classList.contains('srow'))box.appendChild(p);else{const at=box||el;if(at.after)at.after(p)}
+  if(el.setAttribute)el.setAttribute('aria-invalid','true');if(!quiet&&el.focus)el.focus();return false}
+function unrefuse(el){if(!el._bad)return;el._bad.remove();el._bad=null;if(el.removeAttribute)el.removeAttribute('aria-invalid')}
+const tooLong=(el,v,max)=>lenOf(v)>max&&!refuse(el,t('common.tooLong',{max}));
 /* 「数字を隠す」:画面に出すカロリー・体重の数字は、ここを通す(計算と「AIに渡す文」は変えない) */
 const kc=(n,u='')=>S.hideK?'—':(n??'—')+u;
 const kword=(v,l,h)=>h!=null&&v>h?WORD.over:l==null||v>=l?WORD.ok:WORD.under;
@@ -3450,8 +3470,8 @@ let pd=null; // 書いている投稿。nw: undefined=写真はそのまま / nu
 function postSheet(key){const n=postOf(cur,key);
   if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
   const had=n?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
-  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add};
-  const full=`<textarea id="ptx" rows="4" maxlength="${TEXTMAX}"${had.length?` aria-label="${t('diary.old')}"`:''}>${esc(n?n.text:'')}</textarea>
+  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add,rem};
+  const full=`<textarea id="ptx" rows="4"${had.length?` aria-label="${t('diary.old')}"`:''}>${esc(n?n.text:'')}</textarea>
     <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`・${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}</p>
@@ -3460,7 +3480,7 @@ function postSheet(key){const n=postOf(cur,key);
     <p class="note" style="margin:6px 0 10px">${t('diary.photo.local')}</p>
     <p class="msg err" id="pmsg" role="status" style="margin:0 0 10px" hidden></p>
     ${had.length?`<div class="plist">${had.map(x=>`<p class="dtx">${x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}</div>
-    ${add?`<label for="padd" style="font-size:13px">${t('diary.add')}</label><textarea id="padd" rows="2" maxlength="${rem}"></textarea>
+    ${add?`<label for="padd" style="font-size:13px">${t('diary.add')}</label><textarea id="padd" rows="2"></textarea>
     <p class="note pcount" id="acnt">${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?t('diary.full.text',{n:TEXTMAX}):t('diary.full.times',{n:LINEMAX})}${t('diary.full.how',{edit:t('diary.editOld')})}</p>`}
     <details class="pedit"><summary>${t('diary.editOld')}</summary>${full}</details>`:`<label for="ptx" style="font-size:13px">${t('diary.note')}</label>
     ${full}`}
@@ -3476,14 +3496,15 @@ function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.chat')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}・${t('diary.chat.limit',{n:CHATMAX})}</p>
     <label for="ctx" style="font-size:13px">${t('diary.note')}</label>
-    <textarea id="ctx" rows="4" maxlength="${TEXTMAX}">${esc(v)}</textarea>
+    <textarea id="ctx" rows="4">${esc(v)}</textarea>
     <p class="note pcount" id="ccnt">${lenGuide(v.length)}</p>
     <p class="note" id="pnote" role="status" hidden></p>
     <button class="go f" data-act="csave">${t('common.save')}</button>
     ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="cdel">${t('diary.chat.delete')}</button>`:''}</div>`;
   openSheet()}
-function saveChat(){const me=cd;if(!me)return;const text=cut($('#ctx').value.trim(),TEXTMAX);
+function saveChat(){const me=cd;if(!me)return;const raw=$('#ctx').value.trim(),text=cut(raw,raw.length);
   if(!text)return pnote(t('diary.chat.needText'));
+  if(lenOf(text)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
   const D=S.days[me.day]||(S.days[me.day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
   let n=me.id&&ns.find(n=>n.id===me.id);
   if(!n){const id=Array.from({length:CHATMAX},(_,i)=>`chat-${me.day}-${i}`).find(id=>!ns.some(n=>n.id===id));
@@ -3506,10 +3527,12 @@ function putPost(day,key,text,ph,ats){const D=S.days[day]||(S.days[day]={foods:[
   let n=ns.find(n=>n.post===key);if(!n){n={id:postId(day,key),text:'',post:key,at:nowHM()};ns.push(n)}
   n.text=text;if(ph)n.ph=true;else delete n.ph;if(ats&&ats.filter(Boolean).length>1)n.ats=ats;else delete n.ats;popId=n.id;save()}
 function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph.preparing'));
-  const now=postOf(me.day,me.key),raw=cut($('#ptx').value.trim(),TEXTMAX),edited=raw!==cut(me.orig.trim(),TEXTMAX);
+  const now=postOf(me.day,me.key),typed=$('#ptx').value.trim(),raw=cut(typed,typed.length),edited=raw!==me.orig.trim();
   let text=edited||!now?raw:now.text,ats=now?(edited?remapAts(now,text):atsOf(now)):null; // 直していなければ、いまの文(ほかの端末で足した分も)に足す
   const more=me.add?$('#padd').value.trim():'';
+  if(edited&&lenOf(raw)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
   if(more){
+    if(lenOf(more)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
     if(!text){text=cut(more,TEXTMAX);ats=null}else{
       const had=ats||text.split('\n').map((_,i)=>i?'':(now&&now.at)||nowHM()),joined=text+'\n'+more;
       if(had.filter(Boolean).length>=LINEMAX)return pnote(t('diary.full.times',{n:LINEMAX}));
@@ -4122,14 +4145,28 @@ async function aiCopy(btn){const txt=aiText();let ok=false;
 let ai=null;
 function aiParse(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw new Error('none');
   let o;try{o=JSON.parse(txt.slice(a,b+1))}catch(e){o=JSON.parse(txt.slice(a,b+1).replace(/[\u201c\u201d]/g,'"'))} // まずそのまま読み、だめなら曲がった引用符を直して読む
+  let short=false;const aiName=v=>{const x=String(v||'').trim();if(lenOf(x)>LIMITS.nameMax)short=true;return cut(x,LIMITS.nameMax)};
   const num=x=>{const v=typeof x==='number'?x:parseFloat(x);return isFinite(v)&&v>=0?v:null};
   const date=typeof o.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&shift(o.date,0)===o.date?o.date:cur;
-  const foods=(Array.isArray(o.foods)?o.foods:[]).map(f=>{if(!f||typeof f!=='object')return null;const n=cut(String(f.name||'').trim(),LIMITS.nameMax),kc=num(f.kcal);if(!n||kc==null||kc>LIMITS.kcalMax)return null;
+  const foods=(Array.isArray(o.foods)?o.foods:[]).map(f=>{if(!f||typeof f!=='object')return null;const n=aiName(f.name),kc=num(f.kcal);if(!n||kc==null||kc>LIMITS.kcalMax)return null;
     const g=num(f.g)||100,mi=MEALS.indexOf(f.meal);
     return {n,g,m:mi<0?3:mi,v:N.map(x=>{const y=num(f[x[0]]??(x[0]==='fib'?f.fiber:undefined));return y==null?null:y*100/g})}}).filter(Boolean);
-  const ex=(Array.isArray(o.ex)?o.ex:[]).map(e=>{if(!e||typeof e!=='object')return null;const n=cut(String(e.name||'').trim(),LIMITS.nameMax),k=num(e.kcal);if(!n||!(k>0)||k>LIMITS.kcalMax)return null;
+  const ex=(Array.isArray(o.ex)?o.ex:[]).map(e=>{if(!e||typeof e!=='object')return null;const n=aiName(e.name),k=num(e.kcal);if(!n||!(k>0)||k>LIMITS.kcalMax)return null;
     const m=num(e.min);return {n,mets:null,min:m>0?m:null,kcal:Math.round(k)}}).filter(Boolean);
-  if(!foods.length&&!ex.length)throw new Error('empty');return {date,foods,ex}}
+  if(!foods.length&&!ex.length)throw new Error('empty');return {date,foods,ex,...(short?{short}:{})}}
+/* 食事の欄の記録を、そのままセットにする */
+let ss=null; // {day,m}
+const mealItems=()=>getDay(ss.day).foods.filter(e=>e.m===ss.m);
+function saveSetSheet(m){ss={day:cur,m};const its=mealItems();if(!its.length)return;const n=t('set.name.default',{meal:MEALS[m]});
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('set.name.title')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+    <div class="form"><label for="ssn">${t('set.name.prompt')}</label><input id="ssn" data-max="${SETNAMEMAX}" value="${esc(n)}"></div>${countBox('ssn',SETNAMEMAX,n)}
+    ${its.length>SETITEMS?`<p class="note">${t('set.name.over',{n:SETITEMS})}</p>`:''}
+    <button class="go f" data-act="savesetgo">${t('common.save')}</button></div>`;openSheet()}
+function saveSetGo(){if(!ss)return;const el=$('#ssn'),n=cut(el.value,el.value.length).trim(),its=mealItems();
+  if(!n)return refuse(el,t('food.set.needName'));
+  if(tooLong(el,n,SETNAMEMAX))return;
+  if(!its.length||!putSet(S.sets||(S.sets=[]),null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;
+  ss=null;save();closeSheet();render();alert(t('set.name.saved',{name:n}))}
 function aiSheet(){ai=null;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ai.importBtn')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${t('import.ai.how',{braces:'{ }'})}</p>
@@ -4141,7 +4178,7 @@ function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#a
     (Math.abs(d-new Date(TODAY()+'T00:00'))>7*864e5?`<p class="msg err" style="margin:8px 0">${t('import.ai.far')}</p>`:'')+
     r.foods.map(f=>`<div class="item"><span class="nm">${esc(f.n)}<small>${MEALS[f.m]}・${r0(f.g)}g</small></span><b class="num">${kc(r0(f.v[IX.kcal]*f.g/100))}</b></div>`).join('')+
     r.ex.map(e=>`<div class="item"><span class="nm">${esc(e.n)}<small>${t('common.move')}${e.min?'・'+t('common.minutes',{n:e.min}):''}</small></span><b class="num" style="color:var(--move)">${kc(e.kcal)}</b></div>`).join('')+
-    `<p class="note">${t('import.ai.note')}</p><button class="go m" data-act="aiadd">${t('import.ai.go')}</button>`}
+    (r.short?`<p class="note" style="color:var(--warn)">${t('import.ai.short',{n:LIMITS.nameMax})}</p>`:'')+`<p class="note">${t('import.ai.note')}</p><button class="go m" data-act="aiadd">${t('import.ai.go')}</button>`}
 
 /* ===== シート ===== */
 let fs=null,xs=null;
@@ -4176,7 +4213,7 @@ function drawAdded(fresh){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.
   box.hidden=!A.length;
   box.innerHTML=A.length?`<p role="status">${n?`${t('food.added.msg',{meal:MEALS[fs.m],n,count:n})}${S.hideK?'':'・'+t('food.added.total',{n:`<span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>`})}`:t('food.added.allUndone')}</p><ul>${A.map((a,i)=>{
     const sub=[a.g!=null?a.g+'g':a.count>1?t('common.dishes',{n:a.count,count:a.count}):'',S.hideK?'':`<span class="num">${a.kcal}</span>kcal`].filter(Boolean).join('・');
-    return `<li class="${a.gone?'undone':fresh&&i===A.length-1?'in':''}"><span>${esc(a.n)}<small>${sub}${a.names?' '+esc(cut(a.names,40)):''}</small></span>${a.gone?`<em>${t('food.added.undone')}</em>`:`<button data-act="unadd" data-i="${i}" aria-label="${t('common.restoreNamed',{name:esc(a.n)})}">${t('common.undo')}</button>`}</li>`}).reverse().join('')}</ul>`:'';
+    return `<li class="${a.gone?'undone':fresh&&i===A.length-1?'in':''}"><span>${esc(a.n)}<small>${sub}${a.names?' '+esc(lenOf(a.names)>40?cut(a.names,40)+'…':a.names):''}</small></span>${a.gone?`<em>${t('food.added.undone')}</em>`:`<button data-act="unadd" data-i="${i}" aria-label="${t('common.restoreNamed',{name:esc(a.n)})}">${t('common.undo')}</button>`}</li>`}).reverse().join('')}</ul>`:'';
   const ul=box.querySelector&&box.querySelector('ul');if(ul&&fresh)ul.scrollTop=0}
 // 戻した行は消さずに残す(詰めると、続けて押したときに次の品まで戻してしまう)
 function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.gone=true;save();fs.dirty=true;drawAdded()}
@@ -4292,7 +4329,7 @@ function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===or
   else{if(list.length>=SETMAX){if(!confirm(t('set.limit.confirm',{n:SETMAX,name:list[0].n})))return false;list.shift()}list.push(set)}
   return true}
 const setHead=(st,back)=>`<button class="chip" data-act="${back}">${t('common.back')}</button><h3 style="margin:14px 0 0">${st.orig==null?t('food.set.new'):t('food.set.editTitle')}</h3>`;
-const setName=(st,eg)=>`<div class="form"><label for="sn">${t('food.set.nameLabel')}</label><input id="sn" maxlength="${SETNAMEMAX}" placeholder="${t('common.eg',{text:eg})}" value="${esc(st.n)}"></div>`;
+const setName=(st,eg)=>`<div class="form"><label for="sn">${t('food.set.nameLabel')}</label><input id="sn" data-max="${SETNAMEMAX}" placeholder="${t('common.eg',{text:eg})}" value="${esc(st.n)}"></div>${countBox('sn',SETNAMEMAX,st.n)}`;
 const setFoot=(st,cls,save,del)=>`<p class="note" id="smsg" style="color:var(--warn)" role="alert" hidden></p>
   <button class="go ${cls}" style="margin-top:12px" data-act="${save}">${t('common.save')}</button>
   ${st.orig!=null?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="${del}">${t('food.set.delete')}</button>`:''}`;
@@ -4314,8 +4351,9 @@ function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([
   $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||`<p class="empty" style="padding:14px 0">${t('food.set.noMatch')}</p>`}
 function setTake(i){const f=allFoods()[i],st=fs.set;if(!f||!st||st.items.length>=SETITEMS)return;const u=unitOf(f),was=lastGrams(rowKey(f),fs.m);
   st.items.push({n:f[0],g:was??(u?u[1]:100),v:f.slice(FV,N.length+FV),...fidProp(ROWFID.get(f))});setForm()}
-function setSave(){const st=fs.set,n=cut(st.n.trim(),20).trim();
+function setSave(){const st=fs.set,n=cut(st.n.trim(),st.n.length).trim();
   if(!n)return setSay(t('food.set.needName'),'#sn');
+  if(lenOf(n)>SETNAMEMAX)return setSay(t('common.tooLong',{max:SETNAMEMAX}),'#sn');
   if(!st.items.length)return setSay(t('food.set.needFood'));
   const bad=st.items.findIndex(e=>!e.rough&&!(pf(e.g)>0&&pf(e.g)<=LIMITS.gramsMax));if(bad>=0)return setSay(t('food.set.needAmount',{name:st.items[bad].n}),`[data-si="${bad}"]`);
   if(!putSet(S.sets||(S.sets=[]),st.orig,{n,items:st.items.map(e=>({n:e.n,g:e.rough?e.g:pf(e.g),v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;
@@ -4330,7 +4368,7 @@ function exsForm(){const st=xs.set;
     `<div style="margin-top:12px">${st.items.map((e,i)=>{const nm=e.n||t('common.move'),min=`<input class="n" data-xi="${i}" data-f="min" inputmode="decimal" value="${esc(e.min??'')}" aria-label="${t('common.ariaMinutes',{name:esc(nm)})}"><span>${t('common.min')}</span>`,
       x=`<button class="x" data-act="exsrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(nm)})}">×</button>`;
       return e.mets?`<div class="srow"><span class="nm">${esc(e.n)}<small id="xsk-${i}">${S.hideK?'':t('common.approxKcal',{n:exsKcal(e)})}</small></span>${min}${x}</div>`:
-        `<div class="srow"><input class="full" data-xi="${i}" data-f="n" maxlength="30" placeholder="${t('ex.set.name')}" value="${esc(e.n)}" aria-label="${t('ex.set.name')}"><span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${t('ex.set.kcalAria',{name:esc(nm)})}"><span>kcal</span>${x}</div>`}).join('')}</div>`+
+        `<div class="srow"><input class="full" id="xn${i}" data-xi="${i}" data-f="n" data-max="${LIMITS.nameMax}" placeholder="${t('ex.set.name')}" value="${esc(e.n)}" aria-label="${t('ex.set.name')}">${countBox('xn'+i,LIMITS.nameMax,e.n)}<span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${t('ex.set.kcalAria',{name:esc(nm)})}"><span>kcal</span>${x}</div>`}).join('')}</div>`+
     (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="exsadd">${t('ex.addPlus',{label:t('ex.add')})}</button>`:`<p class="note">${t('ex.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+setFoot(st,'m','exssave','exsdel')}
 function exsOpen(set){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;
   xs.set=set?{orig:set.n,n:set.n,items:set.items.map(e=>({...e}))}:{orig:null,n:'',items:[]};exsForm();setTop()}
@@ -4346,12 +4384,13 @@ function exsTake(k,j){const st=xs.set;if(!st||st.items.length>=SETITEMS)return;l
   // 時間から計算した数字と違う記録(手で直したもの)は、その数字のまま持つ
   if(e.mets&&!(e.min&&Math.abs(e.kcal-exKcal(e.mets,e.min))<=1))e.mets=null;
   st.items.push(e);exsForm()}
-function exsSave(){const st=xs.set,n=cut(st.n.trim(),20).trim();
+function exsSave(){const st=xs.set,n=cut(st.n.trim(),st.n.length).trim();
   if(!n)return setSay(t('food.set.needName'),'#sn');
+  if(lenOf(n)>SETNAMEMAX)return setSay(t('common.tooLong',{max:SETNAMEMAX}),'#sn');
   if(!st.items.length)return setSay(t('ex.set.needOne'));
   for(let i=0;i<st.items.length;i++){const e=st.items[i],m=pf(e.min),k=Math.round(pf(e.kcal));
     if(e.mets){if(!(m>0&&m<=LIMITS.minutesMax))return setSay(t('ex.set.needMin',{name:e.n}),`[data-xi="${i}"][data-f="min"]`)}
-    else{if(!e.n.trim())return setSay(t('ex.needName'),`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(t('ex.set.needKcal',{name:e.n}),`[data-xi="${i}"][data-f="kcal"]`)}}
+    else{if(!e.n.trim())return setSay(t('ex.needName'),`[data-xi="${i}"][data-f="n"]`);if(lenOf(e.n)>LIMITS.nameMax)return setSay(t('common.tooLong',{max:LIMITS.nameMax}),`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(t('ex.set.needKcal',{name:e.n}),`[data-xi="${i}"][data-f="kcal"]`)}}
   const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=LIMITS.minutesMax?m:null,kcal:exsKcal(e)}});
   if(!putSet(S.exSets,st.orig,{n,items}))return;save();exList();setTop()}
 function exsUse(st){const D=mutDay();st.items.forEach(e=>{popId=uid();D.ex.push({id:popId,n:e.n,mets:e.mets,min:e.min,kcal:e.mets&&e.min?exKcal(e.mets,e.min):e.kcal})});save();closeSheet();render()}
@@ -4483,12 +4522,13 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
       const got=gramsFor(a,h.f,lastGrams(rowKey(h.f),m));
       const sure=h.tier===0||h.hab!=null&&h.hab<1000||x.hits.length===1;
       lines.push({raw:x.t,a,f:h.f,cands:x.hits.slice(0,LIMITS.bulkCands).map(c=>c.f),g:got.g,why:got.why||(sure?'':t('food.why.otherFood'))})})});
-  return lines.slice(0,LIMITS.bulkLines)}
+  const out=lines.slice(0,LIMITS.bulkLines);if(lines.length>out.length)out.rest=lines.slice(LIMITS.bulkLines); // こえた品は捨てずに持ち、入れたあとに出す
+  return out}
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
 function bulkDraw(){fs.nf=null;const b=fs.bulk;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3>
-    <textarea id="bulk" rows="3" maxlength="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>
+    <textarea id="bulk" rows="3" data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>${countBox('bulk',LIMITS.bulkText,b.text)}
     <p class="note">${t('food.bulk.note')}</p>
     <button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button><div id="blist"></div></div>`;
   bulkList()}
@@ -4506,23 +4546,24 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
   const ready=bulkReady(),left=L.length-ready.length;
   $('#blist').innerHTML=L.map(row).join('')+`<p class="note" id="btot">${ready.length?bulkSum(ready):''}</p>`+
     (ready.length?`<button class="go f" data-act="bulkadd">${t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
-    (left&&ready.length?`<p class="note">${t('food.bulk.left',{n:left,count:left})}</p>`:'')}
+    (left&&ready.length?`<p class="note">${t('food.bulk.left',{n:left,count:left})}</p>`:'')+
+    (L.rest?`<p class="note" style="color:var(--warn)">${t('food.bulk.more',{max:LIMITS.bulkLines,n:L.rest.length,count:L.rest.length})}</p>`:'')}
 function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null})}
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:'',lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
   else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+'、'+q:q;fs.bulk={text,lines:parseBulk(text,fs.m)};bulkDraw();setTop()}
-  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);bulkList();
+  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}
   else if(a==='bulkpick'){if(l&&l.cands[+d.j]){bulkSet(i,l.cands[+d.j]);bulkList()}}
-  else if(a==='bulkdel'){if(l){b.lines.splice(i,1);b.text=b.lines.map(x=>x.raw).join('、');if(!b.lines.length){b.lines=null}bulkDraw()}}
+  else if(a==='bulkdel'){if(l){b.lines.splice(i,1);b.text=b.lines.concat(b.lines.rest||[]).map(x=>x.raw).join('、');if(!b.lines.length&&!b.lines.rest){b.lines=null}bulkDraw()}}
   else if(a==='bulknfr'){if(l){roughForm(l.raw,i)}}
   else if(a==='bulknfn'){if(l){newFoodForm(null,l.raw,i)}}
   else if(a==='bulkadd'){const ready=bulkReady();if(!ready.length)return;
     const bad=b.lines.findIndex(x=>x.f&&!x.rough&&!(pf(x.g)>0&&pf(x.g)<=LIMITS.gramsMax));if(bad>=0)return $(`[data-bg="${bad}"]`).focus();
     addCopies(ready.map(x=>x.rough?{n:x.rough.n,g:100,v:x.rough.v,rough:true}:{n:x.f[0],g:pf(x.g),v:x.f.slice(FV,N.length+FV),...fidProp(ROWFID.get(x.f))}),fs.m,ready.length>1?t('food.bulk.label'):undefined);
-    b.lines=b.lines.filter(x=>!x.f&&!x.rough);
-    if(b.lines.length){b.text=b.lines.map(x=>x.raw).join('、');bulkDraw();setTop()}else{fs.bulk=null;fs.q='';foodList();setTop()}}}
+    const all=b.lines.filter(x=>!x.f&&!x.rough).concat(b.lines.rest||[]);b.lines=all.slice(0,LIMITS.bulkLines);if(all.length>b.lines.length)b.lines.rest=all.slice(LIMITS.bulkLines);
+    if(b.lines.length){b.text=all.map(x=>x.raw).join('、');bulkDraw();setTop()}else{fs.bulk=null;fs.q='';foodList();setTop()}}}
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim())&&!confirm(t('bulk.close.confirm')))return;closeSheet()}
 function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="${t('food.grams')}"><span>g</span></div>
@@ -4545,13 +4586,14 @@ function prevFood(){
 /* ざっくり記録:外食などを、カロリー(と分かれば PFC)だけで入れる。追加と直すときで同じ欄を使う */
 const RG=[IX.kcal,IX.p,IX.f,IX.c].map(i=>[i,(l=>i!==IX.kcal?l:t('food.rough.required',{name:l}))(`${N[i][1]} ${N[i][2]}`)]);
 function roughFields(n,v){const inp=([i,l])=>`<label>${l}<input id="rg-${i}" inputmode="decimal" value="${v[i]??''}"></label>`;
-  return `<label>${t('common.name')}<input id="rg-n" maxlength="${LIMITS.nameMax}" placeholder="${t('food.rough.namePh',{name:t('food.rough.default')})}" value="${esc(n)}"></label>${inp(RG[0])}
+  return `<label>${t('common.name')}<input id="rg-n" data-max="${LIMITS.nameMax}" placeholder="${t('food.rough.namePh',{name:t('food.rough.default')})}" value="${esc(n)}"></label>${countBox('rg-n',LIMITS.nameMax,n)}${inp(RG[0])}
     <p class="note">${t('food.rough.below')}</p><div class="grid2">${RG.slice(1).map(inp).join('')}</div>`}
 // 欄を読む。おかしい欄があれば、そこにカーソルを置いて null を返す
 function roughRead(){const v=N.map(()=>null);
   for(const [i] of RG){const el=$('#rg-'+i),raw=el.value.trim();if(!raw&&i!==IX.kcal)continue;const x=pf(raw);
     if(!(i!==IX.kcal?x>=0&&x<=2000:x>0&&x<=LIMITS.kcalMax)){el.focus();return null}v[i]=x}
-  return {n:cut($('#rg-n').value.trim(),LIMITS.nameMax).trim()||t('food.rough.default'),v}}
+  const name=$('#rg-n');if(tooLong(name,name.value,LIMITS.nameMax))return null;
+  return {n:cut(name.value.trim(),LIMITS.nameMax).trim()||t('food.rough.default'),v}}
 function roughForm(name='',line=null){fs.nf=line;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
     <div class="form"><h3 style="margin:14px 0 0">${t('food.rough.title')}</h3><p class="note">${t('food.rough.note')}</p>
@@ -4570,7 +4612,7 @@ function newFoodForm(at,name='',line=null){fs.nf=line;
   const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
   <div class="form"><h3 style="margin:14px 0 0">${r?t('food.my.edit'):t('food.my.new')}</h3><p class="note">${t('food.my.note')}${r?t('food.my.keep'):''}</p>
-    <label>${t('common.name')}<input id="nf-n" placeholder="${t('common.eg',{text:t('food.my.egName')})}" value="${esc(r?r[0]:name)}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
+    <label>${t('common.name')}<input id="nf-n" data-max="${LIMITS.nameMax}" placeholder="${t('common.eg',{text:t('food.my.egName')})}" value="${esc(r?r[0]:name)}"></label>${countBox('nf-n',LIMITS.nameMax,r?r[0]:name)}<p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
     <label>${t('food.my.per')}<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
     <div class="grid2">${NF_MAIN.map(inp).join('')}</div>
     <details><summary>${t('food.my.more')}</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
@@ -4583,7 +4625,7 @@ const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findInd
 function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 function saveFood(){
   const ed=fs.edit,n=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),k=pf($('#nf-'+IX.kcal).value);
-  if(!n)return $('#nf-n').focus();if(!(k>=0&&k<=LIMITS.kcalMax))return $('#nf-'+IX.kcal).focus();
+  if(!n)return $('#nf-n').focus();if(tooLong($('#nf-n'),$('#nf-n').value,LIMITS.nameMax))return;if(!(k>=0&&k<=LIMITS.kcalMax))return $('#nf-'+IX.kcal).focus();
   let per=pf($('#nf-per').value);if(isNaN(per))per=100;if(!(per>0&&per<=LIMITS.gramsMax))return $('#nf-per').focus();
   const at=ed?myAt(ed):-1;
   // 名前を変えないで直すときは調べない(前からある同じ名前のものも直せるように)
@@ -4620,7 +4662,7 @@ function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
   (xs.rec.length?`<h4 class="xh">${t('ex.recent.head')}</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+t('common.minutes',{n:e.min}):''} <small style="color:var(--move);font-weight:700">${S.hideK?'':e.kcal+'kcal'}</small></button>`).join('')}</div>`:'')+
   `<h4 class="xh">${t('ex.direct.head')}</h4><p class="note" style="margin:0 0 8px">${t('ex.direct.note')}</p>
   <div class="chips" style="flex-wrap:wrap;padding:0 0 8px">${DIRECT.map(n=>`<button class="chip" data-act="dn" data-n="${n}">${n}</button>`).join('')}</div>
-  <div class="field"><label for="dn">${t('common.name')}</label><input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" maxlength="30"></div>
+  <div class="field"><label for="dn">${t('common.name')}</label><input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" data-max="${LIMITS.nameMax}"></div>${countBox('dn',LIMITS.nameMax,'')}
   <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
   <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
   <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>
@@ -4719,9 +4761,8 @@ document.addEventListener('click',ev=>{
   else if(a==='unadd')unadd(+d.i);
   else if(a==='relog'){const e=fs.logs[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
   else if(a==='delset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st&&confirm(t('set.delete.confirm',{name:st.n}))){S.sets=S.sets.filter(x=>x.n!==st.n);save();foodList()}}
-  else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
-    const n=cut((prompt(t('set.name.prompt')+(its.length>SETITEMS?'\n'+t('set.name.over',{n:SETITEMS}):''),t('set.name.default',{meal:MEALS[m]}))||'').trim(),20);if(!n)return;
-    if(!putSet(S.sets||(S.sets=[]),null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;save();alert(t('set.name.saved',{name:n}))}
+  else if(a==='saveset')saveSetSheet(+d.m);
+  else if(a==='savesetgo')saveSetGo();
   else if(a==='react')setReact(d.k,d.id,d.f,d.v);
   else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender()}
   else if(a==='rhint'){S.reactHint=true;save();keepRender()}
@@ -4749,8 +4790,8 @@ document.addEventListener('click',ev=>{
   else if(a==='addfood'){const g=pf($('#g').value);if(!(g>0&&g<=LIMITS.gramsMax))return $('#g').focus();
     const f=fs.food;addCopies([{n:f[0],g,v:f.slice(FV),...fidProp(ROWFID.get(f))}],fs.m);detailAdded()}
   else if(a==='rough'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;roughForm()}
-  else if(a==='nfrough'){fs.y=0;roughForm(cut(fs.q.trim(),LIMITS.nameMax))}
-  else if(a==='nfnew'){fs.y=0;newFoodForm(null,cut(fs.q.trim(),LIMITS.nameMax))}
+  else if(a==='nfrough'){fs.y=0;roughForm(fs.q.trim())}
+  else if(a==='nfnew'){fs.y=0;newFoodForm(null,fs.q.trim())}
   else if(a==='allcat'){fs.cat=CAT.all;foodList()}
   else if(a==='addrough'){const r=roughRead();if(!r)return;if(fs.nf!=null){Object.assign(fs.bulk.lines[fs.nf],{rough:r,f:null,why:'',open:false});bulkDraw();return}addCopies([{n:r.n,g:100,v:r.v,rough:true}],fs.m);detailAdded()}
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
@@ -4764,7 +4805,7 @@ document.addEventListener('click',ev=>{
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return $('#em').focus();if(!(k>0&&k<LIMITS.kcalMax))return $('#ek').focus();
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
-  else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,cut((fs.q||'').trim(),LIMITS.nameMax))}
+  else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
   else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
   else if(a==='savefood')saveFood();
   else if(a==='delmy')delMyFood();
@@ -4791,7 +4832,7 @@ document.addEventListener('click',ev=>{
   else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();const ids=[],add=(a,x)=>{const id=uid();ids.push(id);a.push({id,...x,ai:true})};ai.foods.forEach(f=>add(dy.foods,f));ai.ex.forEach(e=>add(dy.ex,e));markSeen(ids);ai=null;tab='today';save();closeSheet();render();scrollTo(0,0)}
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
   else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
-  else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return $('#dk').focus();if(m>LIMITS.minutesMax)return $('#dm').focus();
+  else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return $('#dk').focus();if(m>LIMITS.minutesMax)return $('#dm').focus();if(tooLong($('#dn'),$('#dn').value,LIMITS.nameMax))return;
     popId=uid();mutDay().ex.push({id:popId,n:cut($('#dn').value.trim(),LIMITS.nameMax)||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=pf($('#min').value);if(!(min>0&&min<=LIMITS.minutesMax))return $('#min').focus();
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
@@ -4813,6 +4854,8 @@ document.addEventListener('click',ev=>{
 // シートの中身が入れ替わって押したボタンが消えたときは、シートにフォーカスを戻す
 document.addEventListener('click',()=>{if(document.body.classList.contains('open'))intoSheet()});
 document.addEventListener('input',ev=>{const el=ev.target;
+  unrefuse(el);
+  if(el.dataset&&el.dataset.max){const c=$('#'+el.id+'-c'),n=lenOf(el.value),max=+el.dataset.max;c.textContent=countTx(n,max);c.classList.toggle('over',n>max)}
   if(el.id==='q'){fs.q=el.value;foodRows()}
   else if(el.id==='bulk'){if(fs&&fs.bulk)fs.bulk.text=el.value}
   else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=el.value;const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));$('#btot').innerHTML=bulkSum(bulkReady())}
@@ -4823,9 +4866,9 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='g')prevFood();
   else if(el.id==='min')prevEx();
   else if(el.id==='em')editMin();
-  else if(el.id==='ptx'){$('#pcnt').textContent=el.value.length;pmsg('');pnote('')}
-  else if(el.id==='padd'){$('#acnt').textContent=lenGuide(el.value.length);pnote('')}
-  else if(el.id==='ctx'){$('#ccnt').textContent=lenGuide(el.value.length);pnote('')}
+  else if(el.id==='ptx'){const n=lenOf(el.value);$('#pcnt').textContent=n;pmsg('');pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'')}
+  else if(el.id==='padd'){const n=lenOf(el.value);$('#acnt').textContent=lenGuide(n);pnote(pd&&n>pd.rem?t('diary.tooLong',{n:TEXTMAX}):'')}
+  else if(el.id==='ctx'){const n=lenOf(el.value);$('#ccnt').textContent=lenGuide(n);pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'')}
 });
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}

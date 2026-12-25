@@ -120,8 +120,9 @@ set.limit.confirm,セットは{n}個までです。いちばん古い「{name}�
 set.delete.confirm,セット「{name}」を消します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
 bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?,What you typed in bulk entry isn't added to the meal yet. Close anyway?,まとめて入れる欄を閉じるとき。英語は未確認
 myfood.delete.confirm,「{name}」を消します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
-set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときの入力の窓。英語は未確認
-set.name.over,※1つのセットは{n}品までです。はじめの{n}品を保存します。,A set holds up to {n} items. The first {n} will be saved.,同じ窓の2行目(品数が多いとき)。英語は未確認
+set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときのシート。英語は未確認
+set.name.title,セットに保存,Save as a set,食事の欄の記録をセットにするシート。英語は未確認
+set.name.over,※1つのセットは{n}品までです。はじめの{n}品を保存します。,A set holds up to {n} items. The first {n} will be saved.,同じシート(品数が多いとき)。英語は未確認
 set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認
 set.name.saved,「{name}」を保存しました。食事の＋を押すと出てきます。,Saved “{name}”. Find it under the meal’s + button.,セットを保存したあと。英語は未確認
 cloud.start.confirm,この端末の記録をクラウドにも保存します。よろしいですか?,Also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
@@ -158,6 +159,9 @@ common.restDay,おやすみの日,Rest day,どの画面でも使う言葉。英�
 common.chat,雑談,Note,どの画面でも使う言葉。英語は未確認
 common.edit,直す,Edit,どの画面でも使う言葉。英語は未確認
 common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確認
+common.count,{n}/{max}字,{n}/{max} characters,長さの上限がある欄の下の字数。英語は未確認
+common.count.over,{n}/{max}字。{max}字までです,{n}/{max} characters. Up to {max},長さの上限がある欄の下の字数。英語は未確認
+common.tooLong,{max}字までです。少し短くすると保存できます。,Up to {max} characters. Shorten it a little to save.,長さの上限がある欄の下の字数。英語は未確認
 skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
 skip.help,朝・昼・夕がそろった日は、少なくても付け忘れと数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as forgotten",「食べなかった」の印(食事の欄)。英語は未確認
 skip.note,{meal}は食べていません,{meal}: not eaten,「食べなかった」の印(食事の欄)。英語は未確認。記録に持つ文。受け口のAIはこの文を読む
@@ -486,6 +490,8 @@ food.bulk.note,iPhone のキーボードのマイクで、話して入れるこ�
 food.bulk.read,読み取る,Read,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.sum,合わせて {n}kcal,{n}kcal in total,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.none,食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。,Couldn’t find a food name. Try separating items with commas.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.more.one,いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。,Up to {max} items are read at a time. The other {n} item appears after you add these.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.more.other,いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。,Up to {max} items are read at a time. The other {n} items appear after you add these.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.remove,{name}をこの一覧から外す,Remove {name} from this list,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.kcalOnly,カロリーだけ,Calories only,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.noMatch,この名前の食品が見つかりませんでした。このままでは入りません。,No food with this name. It will not be added as is.,話した言葉をまとめて読み取る画面。英語は未確認
@@ -1020,4 +1026,5 @@ import.ai.unreadable,読み取れませんでした。AIの答えの {open} か�
 import.ai.title,{date}に記録する内容,To be recorded on {date},AIに渡す・取り込む窓。英語は未確認
 import.ai.far,今日から1週間以上はなれた日付です。日付が合っているか確かめてください。,This date is more than a week from today. Please check it.,AIに渡す・取り込む窓。英語は未確認
 import.ai.note,AIの見積もりなので、数字は目安です。,"These are AI estimates, so treat numbers as a guide.",AIに渡す・取り込む窓。英語は未確認
+import.ai.short,長い名前は、{n}字までに短くしました。,Long names were shortened to {n} characters.,AIの返事を取り込む前の確認。英語は未確認
 import.ai.go,この内容で記録する,Record this,AIに渡す・取り込む窓。英語は未確認

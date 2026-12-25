@@ -1992,7 +1992,7 @@ test('見つからないとき: 打った言葉を持ったまま、カロリー
   assert(a.$('#fbody').innerHTML.includes('value="なぞの&lt;汁&gt;"'));
   a.click('back');
   a.click('nfnew');
-  assert(a.$('#fbody').innerHTML.includes('id="nf-n" placeholder="例:サラダチキン" value="なぞの&lt;汁&gt;"'));
+  assert(a.$('#fbody').innerHTML.includes('id="nf-n" data-max="40" placeholder="例:サラダチキン" value="なぞの&lt;汁&gt;"'));
   a.run("fs.cat='fish'; fs.q='納豆'; foodList()");
   assert(list().includes('data-act="allcat"'));
   a.click('allcat');
@@ -2534,6 +2534,7 @@ test('入力: 運動の時間は1日ぶんまで。自分で打った運動の�
   a.$('#dk').value = '100'; a.$('#dm').value = '99999'; a.click('adddirect');
   assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 0);
   a.run('closeSheet();exSheet()'); a.$('#dk').value = '100'; a.$('#dm').value = '1440'; a.$('#dn').value = 'あ'.repeat(99); a.click('adddirect');
+  assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 0, '長すぎる名前は切らずに、理由を出して止める'); a.$('#dn').value = 'あ'.repeat(40); a.click('adddirect');
   assert.strictEqual(a.run('getDay(TODAY()).ex[0].n.length'), 40);
   a.run('editEx(getDay(TODAY()).ex[0].id)'); a.$('#em').value = '2000'; a.$('#ek').value = '50'; a.click('upex');
   assert.strictEqual(a.run('getDay(TODAY()).ex[0].min'), 1440);
@@ -2696,6 +2697,50 @@ test('さがす欄: 品がいくつも並んでいたら、言葉を持ったま
   assert.strictEqual(a.run('fs.bulk.lines.length'), 2);
   assert.strictEqual(a.run('getDay(cur).foods.length'), 0, '押しただけでは記録しない');
   assert.strictEqual(a.run('fs.q'), '');
+});
+
+/* ===== 長い名前を黙って切らない(経緯 2026-12-25) ===== */
+test('長さの上限: 欄は打つ手を止めず、こえたまま保存すると理由を出して、保存しない(黙って切らない)', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  for (const id of ['sn', 'bulk', 'ptx', 'padd', 'ctx', 'rg-n', 'dn']) assert(!new RegExp(`id="${id}"[^>]*maxlength`).test(html), id);
+  const a = load({ guide: 1 }), long = 'あ'.repeat(21);
+  a.run("food(0,vec({kcal:100}),{m:0,id:'f1'}); S.sets=[]");
+  a.click('saveset', { m: '0' });
+  assert(a.sheet().includes('data-max="20"'));
+  a.$('#ssn').value = long; a.click('savesetgo');
+  assert.strictEqual(a.run('S.sets.length'), 0);
+  assert.strictEqual(a.lastCreated.textContent, '20字までです。少し短くすると保存できます。');
+  a.$('#ssn').value = 'い'.repeat(20); a.click('savesetgo');
+  assert.deepStrictEqual(a.json('S.sets.map(s=>s.n)'), ['い'.repeat(20)]);
+  a.run(`foodSheet(0); setOpen(null); fs.set.n='${long}'; fs.set.items=[{n:'卵',g:50,v:vec({kcal:1})}]; setSave()`);
+  assert.strictEqual(a.run('S.sets.length'), 1);
+  assert(a.$('#smsg').textContent.startsWith('20字までです'));
+  a.run(`exSheet(); exsOpen(null); xs.set.n='x'; xs.set.items=[{n:'${'う'.repeat(41)}',mets:null,min:null,kcal:5}]; exsSave()`);
+  assert(a.$('#smsg').textContent.startsWith('40字までです'));
+  a.run("foodSheet(0); roughForm()");
+  a.$('#rg-n').value = 'え'.repeat(41); a.$('#rg-0').value = '100';
+  assert.strictEqual(a.run('roughRead()'), null);
+  a.input({ id: 'rg-n', value: 'え'.repeat(41), dataset: { max: '40' } });
+  assert.strictEqual(a.$('#rg-n-c').textContent, '41/40字。40字までです');
+});
+test('長さの上限: 日記とひとことは、こえた文を切って保存せず、残したまま知らせる', () => {
+  const a = load({ guide: 1 });
+  a.run('chatSheet()'); a.$('#ctx').value = 'あ'.repeat(a.run('TEXTMAX') + 1); a.run('saveChat()');
+  assert.strictEqual(a.run('chatsOf(TODAY()).length'), 0);
+  assert(a.$('#pnote').textContent.includes('字までです'));
+  a.run("closeSheet(); postSheet('m0')"); a.$('#ptx').value = 'あ'.repeat(a.run('TEXTMAX') + 1); a.run('savePost()');
+  assert(!a.run("postOf(TODAY(),'m0')"));
+});
+test('長さの上限: まとめて入れるは、こえた品を捨てずに次に出す。AIの返事の長い名前は、短くしたと言う', () => {
+  const a = load({ guide: 1 }), max = a.run('LIMITS.bulkLines');
+  a.run(`foodSheet(0); fs.bulk={text:'',lines:parseBulk(Array(${max + 3}).fill('ごはん 100g').join('、'),0)}`);
+  a.run('bulkDraw()');
+  assert(plain(a.$('#blist').innerHTML).includes('残りの3品は'));
+  a.click('bulkadd');
+  assert.strictEqual(a.run('fs.bulk.lines.length'), 3);
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), max);
+  assert.strictEqual(a.run(`aiParse('{"foods":[{"name":"${'お'.repeat(41)}","kcal":1}]}').short`), true);
+  assert.strictEqual(a.run(`aiParse('{"foods":[{"name":"そば","kcal":1}]}').short`), undefined);
 });
 
 let failed = 0;

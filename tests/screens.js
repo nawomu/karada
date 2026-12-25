@@ -226,10 +226,8 @@ function dialogs(a, out) {
   run("foodSheet(0); newFoodForm(0); delMyFood(); closeSheet()");
   a.click('delset', { n: '朝のセット' });
   run("for(let i=0;i<13;i++)food(0,vec({kcal:10}),{m:3})");
-  a.click('saveset', { m: '3' });
-  a.click('saveset', { m: '0' });
-  run("prompt=(m,d)=>'新しいセット'");
-  a.click('saveset', { m: '0' });
+  a.click('saveset', { m: '3' }); out.push('== セットに保存\n' + plainText(a.sheet()));
+  run("$('#ssn').value='新しいセット'"); a.click('savesetgo');
   a.click('cstart');
   run("prompt=(m,d)=>{__d.push('prompt: '+m);return ''}"); a.click('cjoin');
   run("prompt=()=>'xyz'"); a.click('cjoin');

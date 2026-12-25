@@ -111,6 +111,7 @@ const SHEETS = [
   ['食事を足す', a => `foodSheet(${a.r.int(4)})`], ['運動を足す', () => 'exSheet()'], ['予定', () => 'planSheet()'],
   ['投稿', a => `postSheet('m${a.r.int(4)}')`], ['雑談', () => 'chatSheet()'], ['理由', () => 'whySheet()'],
   ['栄養の内訳', a => `nutSheet(${a.r.int(37)},${a.r.pick([0, 3, 7, 30])})`], ['画像カード', () => 'cardSheet(cur)'],
+  ['セットに保存', a => `saveSetSheet(${a.r.int(4)})`],
   ['AIの取り込み', () => 'aiSheet()'], ['記録を直す', () => '{const d=getDay(cur),e=d.foods[0];if(e)editFood(e.id)}'],
   ['運動を直す', () => '{const d=getDay(cur),e=d.ex[0];if(e)editEx(e.id)}'],
   ['投稿(運動)', () => "{const e=getDay(cur).ex[0];if(e)postSheet('x:'+e.id)}"],
