@@ -2869,7 +2869,7 @@ test('割合: 75%の計算と、おすすめの印、例の文。前から使っ
   let v = plain(a.view());
   assert(v.includes('おすすめ75%') && v.includes('おすすめは75%です') && v.includes('100%なら300kcal分'));
   a.run('S.exRate=75'); v = plain(a.view());
-  assert(v.includes('75%なら225kcal分') && !v.includes('おすすめは75%です'));
+  assert(v.includes('75%なら225kcal分') && a.view().includes('style="margin:4px 0" hidden'));
   a.run('S.exRate=0');
   assert(plain(a.view()).includes('食べてよい分には足しません'));
   assert.strictEqual(a.run('S.exRate=75; exCut(301)'), 226);

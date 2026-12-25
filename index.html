@@ -4014,9 +4014,9 @@ function vSettings(){
     <div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>
     <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
-    <div class="chips" role="group" aria-label="${t('settings.exRate')}">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
     <p class="note" id="exex" aria-live="polite" style="margin:4px 0">${exExample(exRate())}</p>
-    ${exRate()===EXREC?'':`<p class="note" id="exrec" style="margin:4px 0">${t('settings.exRate.recNote',{p:EXREC})}</p>`}
+    <p class="note" id="exrec" style="margin:4px 0"${exRate()===EXREC?' hidden':''}>${t('settings.exRate.recNote',{p:EXREC})}</p>
     <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote')}</p>
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
