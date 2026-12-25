@@ -3539,6 +3539,7 @@ function render(){
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
   const un=unsaved?`<p class="note" role="status" style="color:var(--warn)">${t('store.unsaved',{settings:t('common.settings')})}</p>`:'';
   const first=tab==='today'&&welcomeOn();document.body.classList.toggle('welcome',first);
+  if(first&&!S.guide)S.guide=2; // 「出している」の印。画面を作る関数(vWelcome)は、記録を変えない
   $('#view').innerHTML=first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
   photoShow();cmMark();cmWatch();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
@@ -3697,7 +3698,6 @@ const welcomeOn=()=>S.guide!==1&&S.guide!==4&&(!C||wid);
 let wid=false; // 「はじめに」の3歩目でIDを作っているところ・作ったところ(作ったあとも、IDを保存してもらうまで画面を続ける)
 let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコ Z が走ってくる
 function vWelcome(){
-  if(!S.guide)S.guide=2;
   const anim=wanim,run=wrun;wanim=wrun=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
   const body=wstep===3?`<div class="card">${C&&cstat==='ok'?idBody(true):`<h2 class="idh">${t('id.ask.title')}</h2><p class="idp">${phr(t('id.ask.body'))}</p><p class="idp">${phr(t('id.ask.cloud'))}</p>`}</div>`:wstep===1?
@@ -4934,7 +4934,7 @@ function aiParse(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<
   const date=typeof o.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&shift(o.date,0)===o.date?o.date:cur;
   const foods=(Array.isArray(o.foods)?o.foods:[]).map(f=>{if(!f||typeof f!=='object')return null;const n=aiName(f.name),kc=num(f.kcal);if(!n||kc==null||kc>LIMITS.kcalMax)return null;
     const g=num(f.g)||100,mi=MEALS.indexOf(f.meal);
-    return {n,g,m:mi<0?3:mi,v:N.map(x=>{const y=num(f[x[0]]??(x[0]==='fib'?f.fiber:undefined));return y==null?null:y*100/g})}}).filter(Boolean);
+    return {n,g,m:mi<0?3:mi,v:N.map(x=>{const y=num(f[x[0]]??(x[0]==='fib'?f.fiber:undefined));return y==null?null:Math.round(y*100/g*100)/100})}}).filter(Boolean); // 丸め方は、受け口(server/mcp.ts)と同じ
   const ex=(Array.isArray(o.ex)?o.ex:[]).map(e=>{if(!e||typeof e!=='object')return null;const n=aiName(e.name),k=num(e.kcal);if(!n||!(k>0)||k>LIMITS.kcalMax)return null;
     const m=num(e.min);return {n,mets:null,min:m>0?m:null,kcal:Math.round(k)}}).filter(Boolean);
   if(!foods.length&&!ex.length)throw new Error('empty');return {date,foods,ex,...(short?{short}:{})}}

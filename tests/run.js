@@ -3053,6 +3053,13 @@ test('一本化: アプリと受け口で同じでないといけない決めご
   const read = [...new Set([...ts.matchAll(/(?<![\w.$])s\.([a-zA-Z]\w*)\b(?!\()/g)].map(m => m[1]))];
   assert(read.includes('targets') && read.length >= 5, String(read));
   same(read.filter(k => !sent.includes(k)), [], '受け口が読むのに、送っていない設定');
+  // 食べた量の数を100gあたりに直す丸め方。AIの答えを貼っても、AIが書きこんでも、同じ数になる
+  const per = ts.match(/x == null \? null : (Math\.round\(x \* 100 \/ g \* 100\) \/ 100)/); assert(per, '受け口の丸め方');
+  for (const [x, g] of [[123, 37], [7.7, 210], [0.05, 460], [400, 180]]) same(a.json(`aiParse('{"foods":[{"name":"そば","g":${g},"kcal":${x}}]}').foods[0].v[IX.kcal]`), vm.runInNewContext(per[1], { x, g }), `${x}/${g}`);
+});
+test('はじめに: 画面を作る関数は、記録を変えない。「出している」の印は render が付ける', () => {
+  const a = load(); a.run('S.guide=0'); const was = a.run('JSON.stringify(S)');
+  a.run('vWelcome()'); assert.strictEqual(a.run('JSON.stringify(S)'), was); a.run('render()'); assert.strictEqual(a.run('S.guide'), 2);
 });
 
 test('色: 画像カードは :root の変数だけを使う', () => {
