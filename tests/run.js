@@ -2461,6 +2461,14 @@ test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と�
   a.run(cardSeed);
   assert.strictEqual(a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},0).ops.filter(o=>o.op==='logo').length`), 1);
   assert(!/<polygon/.test(APPSRC), 'ロゴの図形を手で書かない');
+  // 名前の Z は、いつも光の入った図形。元は build_icons.py の1か所
+  const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_icons.py'), 'utf8'), z = ['Z_PATH', 'Z_GLINT'].map(n => py.match(new RegExp('^' + n + ' = "(.*)"', 'm'))[1]).join('');
+  assert.strictEqual(a.json('LOGOZ').d, z);
+  assert.strictEqual(HTML.split(z).length, 2, 'Z の図形は1か所');
+  a.run("tab='settings'"); assert(a.view().includes('<path d="' + z + '"'), '目標・設定の名前の Z');
+  assert(load().view().includes('<path d="' + z + '"'), 'はじめの案内の名前の Z');
+  assert.strictEqual(a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},0).ops.filter(o=>o.wm).length`), 1);
+  assert(!fs.readFileSync(path.join(__dirname, '..', 'tools', 'broccoli.html'), 'utf8').includes(z.slice(0, 20)), 'アニメーションに図形の写しを置かない');
   const root = path.join(__dirname, '..'), icons = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')).icons, sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   for (const i of icons) {
     const png = fs.readFileSync(path.join(root, i.src));
@@ -3418,6 +3426,13 @@ test('動き: 下のメニューは、押した絵だけが1回弾む。作り�
   // おかしな値では、さがさない
   a.click('tab', { v: 'x"] *,[y="' });
   assert.strictEqual(a.run('jlNow.length'), 0);
+});
+test('色: 選んだ印と体重の線に、運動の色(--move)を使わない', () => {
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const on = css.match(/(?:\.chip(?:\.s)?\.on|\.course\.on|\.rb\[aria-pressed="true"\])\{[^}]*\}/g);
+  assert(on.length >= 3, String(on));
+  assert.deepStrictEqual(on.filter(r => /--move/.test(r)), []);
+  assert(!/<polyline[^>]*--move/.test(APPSRC));
 });
 test('動き: 「視差効果を減らす」では、何も付けない', () => {
   const a = load({ guide: 1 });

@@ -18,6 +18,12 @@ SHAPE = r'''
 '''
 # ▲数字
 
+# 名前「EatMoveZ」の Z。いつもこの形(姉妹アプリ BuyMemoZ のロゴと同じ図形。Z の輪郭+まん中の斜めの光)。色はブロッコリーの緑(c1)
+# アプリの名前と画像カードは index.html の LOGOZ(下で作る)、アニメーションは tools/broccoli.html がこの2行を読む
+Z_PATH = "M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z"
+Z_GLINT = "M-13.8 -12.9L-0.3 -2.2L15.8 3.9L2.3 -6.8Z"
+Z_BOX = (-14.2, -23.1, 30.2, 37.1)   # 左、上、幅、高さ
+
 # 体の決まった点(tools/iconsim.html と同じ)
 SHIFT, NECK = (-14, 4), (269, 312)
 STEM = [(132, 222), (232, 288), (233, 330), (304, 330), (315, 288), (382, 252), (410, 215), (140, 185)]
@@ -198,7 +204,8 @@ def favicon(o):
     return '<link rel="icon" href="data:image/svg+xml,' + urllib.parse.quote(s, safe=" =:/,.-") + '">'
 def app_html(o, html):            # index.html の中のロゴを入れかえた文。印が無ければ止まる
     block = ("// ▼表から作る:LOGO (ここは自動で作る。手で直さない。直すのは tools/build_icons.py。直したら python3 tools/build_icons.py)\n"
-             f"const LOGO='{app_svg(o)}';\n// ▲表から作る:LOGO")
+             f"const LOGO='{app_svg(o)}';\n"
+             f"const LOGOZ={{d:'{Z_PATH}{Z_GLINT}',box:{list(Z_BOX)},c:'{o['c1']}'}};\n// ▲表から作る:LOGO")
     for pat, new in ((r"// ▼表から作る:LOGO[\s\S]*?// ▲表から作る:LOGO", block), (r'<link rel="icon" href="[^"]*">', favicon(o))):
         html, n = re.subn(pat, lambda m: new, html)
         if n != 1: sys.exit(f"index.html に、ロゴを入れる所が {n} か所あります(1か所のはず): {pat}")

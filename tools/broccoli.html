@@ -67,13 +67,18 @@ const BG = '#070a08', SOIL = '#110c07', CAPE = '#b3262e', LIGHT = '#f4ffc4';
 const S0 = .3, S1 = .78, FY1 = 388, FYE = 376;          // 遠くの大きさ、目の前の大きさ、目の前での足もとの高さ
 
 /* ---- 形の元を読む(数字は build_icons.py、計算は iconsim.html。ここに写しを持たない) ---- */
-let SH, K, AX, AY, FIELD = '';
+let SH, K, AX, AY, FIELD = '', ZM, LOGO_W;
+const LOGO_FONT = '800 46px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
+const ZK = 46 * .715 / 37.1;                   // 名前の Z の大きさ(大文字の高さにそろえる)
 async function load() {
   const get = async f => { const r = await fetch(f, {cache: 'no-store'}); if (!r.ok) throw new Error(f + ' が読めません(' + r.status + ')'); return r.text(); };
   const [py, sim] = await Promise.all([get('build_icons.py'), get('iconsim.html')]);
   const m = py.match(/^SHAPE = r'''\r?\n(.*)\r?\n'''/m);
   if (!m) throw new Error('build_icons.py の中に SHAPE の行が見つかりません');
   SH = JSON.parse(m[1]);
+  const z = ['Z_PATH', 'Z_GLINT'].map(n => (py.match(new RegExp('^' + n + ' = "(.*)"', 'm')) || [])[1]);   // 名前の Z(光の入った図形)
+  if (!z[0] || !z[1]) throw new Error('build_icons.py の中に、名前の Z の形が見つかりません');
+  ZM = z; const cx = document.createElement('canvas').getContext('2d'); cx.font = LOGO_FONT; LOGO_W = cx.measureText('EatMove').width - 3.5;   // 3.5=字の間をつめた分(-.5 × 7字)
   // iconsim.html の、はじめの定義から「形を作る」の終わりまで(画面にさわらない所)を、そのまま動かして借りる
   const a = sim.indexOf("'use strict';"), b = sim.indexOf('/* ---- つまむ点');
   if (a < 0 || b < a) throw new Error('iconsim.html の「形を作る」の所が見つかりません');
@@ -325,6 +330,12 @@ function say(n) {                            // 下の文字の場所は、は�
   if (n >= 0) { el.append(LINES[li].slice(0, n)); const r = document.createElement('i'); r.textContent = LINES[li].slice(n); el.append(r); }
   if (n < 0) $('sr').textContent = ''; else if ($('sr').textContent !== LINES[li]) $('sr').textContent = LINES[li];
 }
+function logoArt(lg, u) {                    // 名前。Z が出たあと、まん中の光が左上から右下へシュッと入る
+  const x = 180 - (LOGO_W + 2 + 30.2 * ZK) / 2, y = 338 + 10 * (1 - outCubic(lg)), g = outCubic(prog(u, .35, .3));
+  return `<g opacity="${lg.toFixed(2)}"><text x="${f1(x)}" y="${f1(y)}" style="font:${LOGO_FONT.replace(/"/g, "'")}" letter-spacing="-.5" fill="#eef1ee">EatMove</text>`
+    + `<g transform="translate(${f1(x + LOGO_W + 2 + 14.2 * ZK)} ${f1(y - 14 * ZK)}) scale(${ZK.toFixed(4)})" fill="${SH.c1}"><path d="${ZM[0]}"/>`
+    + (g ? `<path d="${ZM[1]}" transform="translate(-13.8 -12.9) scale(${g.toFixed(3)}) translate(13.8 12.9)"/>` : '') + '</g></g>';
+}
 function draw(t) {
   const T = times();
   if (t < T.off) {                           // はじめの一言:黒い画面に、白い文字だけ
@@ -442,7 +453,7 @@ function draw(t) {
   const sh = [shake * Math.sin(t * 83), shake * Math.sin(t * 97 + 1)], lg = prog(t, T.logo + .35, .6);
   $('sv').innerHTML = `<defs><radialGradient id="halo"><stop offset="0" stop-color="${LIGHT}" stop-opacity=".75"/><stop offset=".4" stop-color="#b9f27a" stop-opacity=".28"/><stop offset="1" stop-color="#b9f27a" stop-opacity="0"/></radialGradient><clipPath id="gc"><rect width="${W}" height="${G + 1}"/></clipPath></defs>`
     + `<rect width="${W}" height="${H}" fill="${BG}"/><g transform="translate(${f1(sh[0])} ${f1(sh[1])}) translate(180 ${G - 14}) scale(${zoom.toFixed(3)}) translate(-180 ${-(G - 14)})">${back}${ch}${front}</g>`
-    + (lg ? `<text x="180" y="${f1(338 + 10 * (1 - outCubic(lg)))}" text-anchor="middle" font-size="46" font-weight="800" letter-spacing="-.5" fill="#eef1ee" opacity="${lg.toFixed(2)}">EatMove<tspan fill="${SH.c1}">Z</tspan></text>` : '');
+    + (lg ? logoArt(lg, t - T.logo - .35) : '');
   if (R) { say.key = 'r'; $('say').className = 'big'; $('say').textContent = SPEEDS[speed][0]; return; }   // 走るだけ:セリフの所に、速さの名前
   say(t < T.line ? -1 : Math.min(LINES[li].length, Math.floor((t - T.line) * 30) + 1));
 }
