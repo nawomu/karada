@@ -40,7 +40,7 @@ function load(state, extra, script, lang) {
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     document: { querySelector: $el, querySelectorAll: () => [], addEventListener: on, createElement: () => (app.lastCreated = element()), body: element(), activeElement: null, hidden: false },
     addEventListener: on, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, queueMicrotask: f => micro.push(f),
-    requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:' },
+    requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:', origin: 'https://example.test', pathname: '/karada/' },
     alert: m => app.alerts.push(m), confirm: () => true, prompt: () => '',
     Blob: class { constructor(parts) { this.text = parts.join(''); } },
     URL: { createObjectURL: b => { app.files.push(b.text); return 'blob:x'; }, revokeObjectURL() {} },
@@ -655,7 +655,7 @@ test('ID: 「はじめに」の3歩目で作ると、そのまま見せて、メ
   a.click('wid'); v = a.view();
   assert(isWelcome(v) && v.includes('EMZ-' + CODE) && v.includes('data-act="idmail"') && v.includes('data-act="wstart"') && !v.includes('data-act="wback"'));
   const href = v.match(/href="(mailto:[^"]+)"/)[1], body = decodeURIComponent(href.split('body=')[1]);
-  assert(href.startsWith('mailto:?subject=') && body.includes('ID: EMZ-' + CODE) && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
+  assert(href.startsWith('mailto:?subject=') && body.includes('ID: EMZ-' + CODE) && body.includes('https://example.test/karada/') && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
   assert.strictEqual(a.run(`idRead(${JSON.stringify(body)})`), CODE, 'メールの文ごと貼っても通る');
   a.click('wstart'); v = a.view();
   assert(!isWelcome(v) && a.run('S.guide') === 1);
