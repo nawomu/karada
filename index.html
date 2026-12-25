@@ -121,7 +121,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .ngrp summary span{min-width:0;flex:1}
 .ngrp summary small{font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap} .ngrp summary small b{font-weight:400;color:var(--over)} .ngrp summary small i{font-style:normal;color:var(--low)}
 .pin{width:40px;min-height:44px;font-size:20px;color:var(--sub)} .pin.on{color:var(--move)}
-.trow.mine small.ref::before{content:"変更ずみ";background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-right:5px}
+.trow.mine small.ref::before{content:var(--w-changed);background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-right:5px}
 .trow input,.field input,textarea{font-size:16px}
 .trow.th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--sub);font-size:12px;padding:8px 0 4px}
 .undo{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008}
@@ -152,7 +152,7 @@ button.quick{display:block}
 .wkc .col{position:relative;height:100%;display:flex;align-items:flex-end}
 .wkc .col i{display:block;width:100%;border-radius:5px 5px 0 0}
 .wkl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
-.nut.key .lb::after{content:"重点";font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
+.nut.key .lb::after{content:var(--w-focus);font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 .why{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:10px;text-align:left;font-size:12px;line-height:1.6;color:var(--sub)}
 .why .tx{flex:1;min-width:0}.why .tx>span{display:block}.why .nw{white-space:nowrap}.why b{color:var(--ink)}
@@ -405,9 +405,9 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <body>
 <main id="view"></main>
 <nav>
-  <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>今日</button>
-  <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>履歴</button>
-  <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>目標・設定</button>
+  <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></button>
+  <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 </nav>
 <div class="scrim" data-act="close"></div>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
@@ -1361,6 +1361,9 @@ const WORDS={
 'cm.line.other':['AIから新しいコメントが{n}件あります','{n} new comments from AI'],
 'cm.lineDay':['{day}の日記','Diary for {day}'],
 'cm.todayAria':['今日(AIの新しいコメントがあります)','Today (new AI comments)'],
+'app.title':['EatMoveZ — 食事と運動の記録','EatMoveZ — food and exercise log'],
+'mark.changed':['変更ずみ','Changed'],
+'mark.focus':['重点','Focus'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4719,8 +4722,16 @@ document.addEventListener('change',ev=>{const el=ev.target;
     catch(e){alert(t('import.failed'))}};fr.readAsText(el.files[0]);el.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)userClose(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
+/* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
+   <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
+function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),settings:t('common.settings')};
+  document.querySelectorAll('nav button[data-v]').forEach(b=>b.append(nav[b.dataset.v]));
+  const st=document.documentElement&&document.documentElement.style;
+  if(st&&st.setProperty){st.setProperty('--w-changed',JSON.stringify(t('mark.changed')));st.setProperty('--w-focus',JSON.stringify(t('mark.focus')))}
+  document.title=t('app.title')}
 if(!C&&hkSync())save();
 cmLoad();
+fixedWords();
 render();
 // 裏に回ったら、見せた分は「見た」にする。戻ったら、また見張る
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cmFlush(true);cmPaint()}else cmWatch()});

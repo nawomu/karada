@@ -2470,6 +2470,11 @@ test('言葉: 数え方は、注記と生成ブロックを数えず、文字列
   const html = '<style>/* 注 */ a::after{content:"印"}</style><nav>今日</nav><script>\n// 注\n/* 注 */\n// ▼表から作る:X\nconst X="表";\n// ▲表から作る:X\nconst a=`<b title="題">${x?\'中\':/[注]/}字</b>`,b="one"/2;\n</script>';
   assert.deepStrictEqual(count(html).map(x => x[2]).sort(), ['中', '今日', '印', '字', '題'].sort());
 });
+test('言葉: HTML に直接書いた題名は、辞書の app.title と同じ。下の切り替えは、HTML に言葉を持たない', () => {
+  const row = fs.readFileSync(path.join(__dirname, '..', 'データ', '元', 'ui.csv'), 'utf8').split(/\r?\n/).find(l => l.startsWith('app.title,'));
+  assert.strictEqual(HTML.match(/<title>(.*?)<\/title>/)[1], row.split(',')[1]);
+  assert(!/[\u3041-\u30ff\u4e00-\u9fff]/.test(HTML.match(/<nav>([\s\S]*?)<\/nav>/)[1]));
+});
 test('言葉: t は差しこみ、数の形、英語が空なら日本語、知らない鍵は鍵のまま', () => {
   const a = load();
   a.run("WORDS['x.a']=['{n}と{n}と{m}','']; WORDS['x.p.one']=['{n}個','{n} item']; WORDS['x.p.other']=['{n}個','{n} items']");

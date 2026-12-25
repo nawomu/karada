@@ -943,3 +943,6 @@ cm.line.one,AIから新しいコメントが{n}件あります,{n} new comment f
 cm.line.other,AIから新しいコメントが{n}件あります,{n} new comments from AI,AIの新しいコメントの印。英語は未確認
 cm.lineDay,{day}の日記,Diary for {day},AIの新しいコメントの印。英語は未確認
 cm.todayAria,今日(AIの新しいコメントがあります),Today (new AI comments),AIの新しいコメントの印。英語は未確認
+app.title,EatMoveZ — 食事と運動の記録,EatMoveZ — food and exercise log,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+mark.changed,変更ずみ,Changed,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+mark.focus,重点,Focus,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
