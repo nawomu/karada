@@ -89,6 +89,14 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 
 使い方は `調査/料理の数値の作り方.md` にあります。
 
+## check_blanks.js(0 と空欄の点検)
+
+成分表が「-」(測っていない)の所に、食品の表で 0 が入っているマスを数えます。`--write` を付けると空欄にします。使い方と決まりは [データの決まり.md](../データの決まり.md) の「0 と空欄の点検」です。
+
+```sh
+node tools/check_blanks.js --mext <成分表の Excel を置いたフォルダ> [--list] [--write]
+```
+
 ## 画面の言葉の辞書(データ/元/ui.csv)と、数える道具
 
 `ui.csv`(鍵, ja, en, メモ。UTF-8 の BOM つき)が画面の言葉の元です。`build_foods.js --write` が `index.html` の `▼表から作る:WORDS` を作り、`--check` が表と同じかを比べます。栄養素の名前は `nutrients.csv` の「名前」「名前(英語)」から作ります(`ui.csv` には書きません)。食品の分類の記号は `jp/categories.csv` です。
