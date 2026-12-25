@@ -268,6 +268,55 @@ test('保存がいっぱい: 止まらず、画面に出し続け、空けば消
   assert.strictEqual(a.run('unsaved'), false);
 });
 
+/* 端末の保存がこわれている(流れの図.md の 8) */
+const parkedOf = a => Object.entries(a.store).filter(([k]) => k.startsWith('karada.v1.broken-')).map(([, v]) => v);
+test('保存がこわれている: 途中で切れた中身は、消さずに別の名前で残し、開けて、1回だけ知らせる', () => {
+  const src = open(); importText(src, JSON.stringify(stateWith('卵')));
+  const full = src.store['karada.v1'], bad = full.slice(0, full.length >> 1);
+  const a = open(bad);
+  assert.deepStrictEqual(parkedOf(a), [bad], '元の中身が残っていない');
+  a.run('brokenSay()');
+  assert.strictEqual(a.alerts.length + a.files.length, 1, '知らせは1つ');
+  assert.strictEqual(a.files[0], bad, '元の中身を書き出せる');
+  a.run('S.guide=1'); visitAll(a, '途中切れ');
+  a.run("food(0,ideal());save()");
+  const b = open(a.store['karada.v1']);
+  b.run('brokenSay()');
+  assert.strictEqual(b.files.length + b.alerts.length, 0, '次に開いたときは知らせない');
+  assert.strictEqual(b.run('S.days[TODAY()].foods.length'), 1);
+});
+test('保存がこわれている: 1か所だけ形がちがうときは、ほかの記録を使って開く', () => {
+  const src = open(); importText(src, JSON.stringify(stateWith('卵')));
+  const good = JSON.parse(src.store['karada.v1']), t = src.run('TODAY()');
+  const broke = JSON.stringify({ ...good, days: { ...good.days, '2026-03-01': null } });
+  const a = open(broke);
+  assert.deepStrictEqual(parkedOf(a), [broke]);
+  assert.deepStrictEqual(a.json(`S.days['${t}']`), good.days[t], 'こわれていない日は、そのまま');
+  assert.deepStrictEqual(a.json('S.myFoods'), good.myFoods);
+  assert.deepStrictEqual(JSON.parse(a.store['karada.v1']).days[t], good.days[t], '読めた分は、すぐ端末に保存する');
+  assert.deepStrictEqual(parkedOf(open(JSON.stringify(good))), [], 'こわれていない保存には、さわらない');
+});
+test('保存がこわれている: どの項目がどんな形でも、開けて、どの画面も止まらない', () => {
+  const src = open(); importText(src, JSON.stringify(stateWith('卵')));
+  const good = JSON.parse(src.store['karada.v1']), t = src.run('TODAY()'), odd = [null, 5, 'x', true, [], {}, [null], [5], [{}], { a: null }, { a: 5 }];
+  const states = ['null', '5', '"x"', '[]', '[1]', '{'].concat(odd.map(v => JSON.stringify({ ...good, days: { ...good.days, [t]: v } })));
+  for (const k of src.json('Object.keys(SETTINGS)')) for (const v of odd) states.push(JSON.stringify({ ...good, [k]: v }));
+  for (const k of ['foods', 'ex', 'notes']) for (const v of odd) states.push(JSON.stringify({ ...good, days: { [t]: { ...good.days[t], [k]: v } } }));
+  for (const st of states) {
+    let a; try { a = open(st); a.run('S.guide=1'); } catch (e) { throw new Error(`開けない ${e.message}: ${st.slice(0, 60)}`); }
+    for (const code of SCREENS.slice(0, 8)) try { a.run(code); } catch (e) { const g = JSON.parse(st); throw new Error(`${code} ${e.message}: ${Object.keys(good).filter(k => JSON.stringify(g[k]) !== JSON.stringify(good[k])).map(k => k + '=' + JSON.stringify(g[k]).slice(0, 80))}`); }
+  }
+});
+test('保存がこわれている: 別の名前に移せないときは、元の場所の中身に上書きしない', () => {
+  const store = { 'karada.v1': '{"days":{"2026' };
+  const a = open({ guide: 1 }), g = a.run('globalThis');
+  g.__s = store;
+  a.run("localStorage.getItem=k=>k in __s?__s[k]:null;localStorage.removeItem=k=>{delete __s[k]};localStorage.setItem=(k,v)=>{if(k.includes('.broken-'))throw new Error('QuotaExceededError');__s[k]=String(v)}");
+  a.run('readStored(KEY,okState);food(0,ideal());save()');
+  assert.strictEqual(store['karada.v1'], '{"days":{"2026');
+  assert.strictEqual(a.run('unsaved'), true, '保存できていないことを出す');
+});
+
 test('画像カード: 長い名前と文でも、字が画像の幅からはみ出さない', () => {
   const a = open();
   const wide = 'W'.repeat(80) + 'あ'.repeat(80);

@@ -170,8 +170,6 @@ range.macro,0〜{max}の数を入れてください。,Enter a number from 0 to 
 range.weight,体重は{lo}〜{hi}{wu}で入れてください。,Enter a weight from {lo} to {hi} {wu}.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.kcalGoal,1日の目安は{lo}〜{hi}kcalで入れてください。,Enter a daily target from {lo} to {hi} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.exGoal,運動の目安は0〜{max}kcalで入れてください。,Enter an exercise goal from 0 to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
-range.target,0以上の数を入れてください。,"Enter a number, 0 or more.",幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
-range.targetKcal,カロリーは0より大きい数を入れてください。,Enter a calorie number above 0.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.name,名前を入れてください。,Enter a name.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
 skip.help,朝・昼・夕がそろった日は、少なくても「少しだけ記録」の日に数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as partly logged",「食べなかった」の印(食事の欄)。英語は未確認
@@ -233,6 +231,9 @@ plan.hint.manySome,{date}に +{up}kcal の予定があります。それまで�
 today.undo.ai,AIの記録 {n}件を消しました,Deleted {n} AI records,今日の画面。英語は未確認
 today.undo.one,「{name}」を消しました,Deleted “{name}”,今日の画面。英語は未確認
 store.unsaved,保存できていません。「{settings}」の「書き出す」で控えを取ってください。,Not saved. Use Export in {settings} to keep a backup.,保存できていないときの一言。英語は未確認
+store.broken,前の記録の一部か全部が、読めませんでした。元の中身は残してあります。ファイルに書き出しますか?,Some or all of your saved records couldn't be read. The original data is kept. Export it to a file?,端末の保存がこわれていたとき、1回だけ出す窓。英語は未確認
+store.brokenCloud,この端末の記録が読めませんでした。クラウドから読みなおします。元の中身を、ファイルに書き出しますか?,This device's records couldn't be read. They will be loaded again from the cloud. Export the original data to a file?,同じ。クラウドを使っているとき。英語は未確認
+store.brokenId,クラウドにつなぐIDを読めませんでした。「{settings}」で、もう一度IDを入れてください。,Couldn't read your cloud ID. Enter it again in {settings}.,クラウドの控えがこわれていて、IDも読めないとき。英語は未確認
 why.title,目安の計算,How the target is set,目安の計算の窓。英語は未確認
 why.carry,「残り」は、{over}・{under}を足して、目安を動かしてならした分を引いた数です。,"“Left” adds up {over} and {under}, minus what has been evened out by moving the target.",目安の計算の窓。英語は未確認
 why.carryHidden,「残り」は、{over}・{under}を足して、目安を動かしてならしたあとの状態です。,"“Left” adds up {over} and {under}, after evening out by moving the target.",目安の計算の窓。英語は未確認
@@ -559,7 +560,7 @@ common.goalWeightLabel,目標体重({wu}),Target weight ({wu}),どの画面で�
 date.ym,{y}年{m}月,{m}/{y},履歴の画面。英語は未確認
 date.withYear,{y}年{d},{d}/{y},履歴の画面。英語は未確認
 hist.narashi.title,栄養素のならし,Nutrient averages,履歴の画面。英語は未確認
-hist.narashi.note,今日までの3日・7日・30日の、1日あたりの平均です。青緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last 3, 7 and 30 days. Teal is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
+hist.narashi.note,今日までの{a}日・{b}日・{c}日の、1日あたりの平均です。青緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last {a}, {b} and {c} days. Teal is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
 hist.narashi.head,栄養素と目標,Nutrient and target,履歴の画面。英語は未確認
 hist.narashi.avgSr,{n}日の平均 ,{n}-day average ,履歴の画面。英語は未確認
 hist.narashi.days,平均に使った日 — {list},Days used — {list},履歴の画面。英語は未確認
@@ -622,25 +623,25 @@ weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter 
 weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
 weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
 weight.period,この期間で {df}{wu}(最小 {min}・最大 {max})。,"{df}{wu} over this period (min {min}, max {max}). ",体重のカード。英語は未確認
-weight.last90,直近90日ぶんを表示します。,Showing the last 90 days.,体重のカード。英語は未確認
+weight.lastDays,直近{n}日ぶんを表示します。,Showing the last {n} days.,体重のカード。英語は未確認
 weight.count.one,{n}日ぶんの記録,{n} day recorded,体重のカード。英語は未確認
 weight.count.other,{n}日ぶんの記録,{n} days recorded,体重のカード。英語は未確認
 weight.graphNote,グラフの線。空欄で消せます,Shows a line on the graph. Leave blank to remove it,体重のカード。英語は未確認
 burn.title,記録から見た消費カロリー,"Calories burned, from your records",記録から見た消費カロリーのカード。英語は未確認
 burn.needFood.one,あと {n}日分の食事の記録,{n} more day of meals,記録から見た消費カロリーのカード。英語は未確認
 burn.needFood.other,あと {n}日分の食事の記録,{n} more days of meals,記録から見た消費カロリーのカード。英語は未確認
-burn.needWeight,2週間あけた体重,weights 2 weeks apart,記録から見た消費カロリーのカード。英語は未確認
+burn.needWeight,{n}週間あけた体重,weights {n} weeks apart,記録から見た消費カロリーのカード。英語は未確認
 burn.needBoth,{a}と、{b}が要ります。,You need {a} and {b}.,記録から見た消費カロリーのカード。英語は未確認
 burn.needOne,{a}が要ります。,You need {a}.,記録から見た消費カロリーのカード。英語は未確認
-burn.howto,昨日までの{days}日のうち、食事を記録した日が{min}日以上あり、その{days}日と今日の中で体重を2週間以上あけて2回量ると出ます。,"Appears when at least {min} of the past {days} days have meals, and you weighed twice 2+ weeks apart within those {days} days or today.",記録から見た消費カロリーのカード。英語は未確認
+burn.howto,昨日までの{days}日のうち、食事を記録した日が{min}日以上あり、その{days}日と今日の中で体重を{weeks}週間以上あけて2回量ると出ます。,"Appears when at least {min} of the past {days} days have meals, and you weighed twice {weeks}+ weeks apart within those {days} days or today.",記録から見た消費カロリーのカード。英語は未確認
 burn.tooBig,体重の変化が大きすぎて、計算できません。,Your weight changed too much to calculate.,記録から見た消費カロリーのカード。英語は未確認
 burn.checkTypo,体重の打ち間違いがないか確かめてください。,Please check for typos in your weights.,記録から見た消費カロリーのカード。英語は未確認
 burn.noBand,目安の幅がないので、比べられません。,"No target range, so it can’t be compared.",記録から見た消費カロリーのカード。英語は未確認
 burn.hidden.less,いまの目安は、体の変化から見た消費より少なめの設定です。,Your target is below what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
 burn.hidden.more,いまの目安は、体の変化から見た消費より多めの設定です。,Your target is above what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
 burn.hidden.same,いまの目安は、体の変化から見た消費とほぼ同じ設定です。,Your target is about what your body seems to burn.,記録から見た消費カロリーのカード。英語は未確認
-burn.basis,この4週間の食事と体重の記録から見ています。目安として見てください。,Based on 4 weeks of meals and weights. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
-burn.avg,この4週間の平均: 食べた {n}kcal/日、{weight},"4-week average: ate {n}kcal/day, {weight}",記録から見た消費カロリーのカード。英語は未確認
+burn.basis,この{n}週間の食事と体重の記録から見ています。目安として見てください。,Based on {n} weeks of meals and weights. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
+burn.avg,この{weeks}週間の平均: 食べた {n}kcal/日、{weight},"{weeks}-week average: ate {n}kcal/day, {weight}",記録から見た消費カロリーのカード。英語は未確認
 burn.wDays,体重の記録は {n}日間,weights span {n} days,記録から見た消費カロリーのカード。英語は未確認
 burn.wSmooth,体重は ならして {kg}{wu}({n}日間),smoothed weight {kg}{wu} ({n} days),記録から見た消費カロリーのカード。英語は未確認
 burn.use,→ 消費は 約 {n}kcal/日(運動を含む),→ You seem to burn about {n}kcal/day (incl. exercise),記録から見た消費カロリーのカード。英語は未確認
@@ -664,8 +665,8 @@ hist.cal.exTotal,運動の合計,Exercise total,履歴の画面。英語は未�
 hist.cal.wChange,月の最初と最後の体重の差,"Weight, first to last this month",履歴の画面。英語は未確認
 hist.mets.title,今日までの7日間の運動,"Exercise, last 7 days",履歴の画面。英語は未確認
 hist.mets.value,{n}メッツ・時,{n} MET-h,履歴の画面。英語は未確認
-hist.mets.note,メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、3メッツ以上のものを週23メッツ・時以上です。{over3}メッツと時間が分かる記録だけを数えています。,"MET-hours are exercise intensity (METs) times hours. Japan’s health ministry suggests adults get at least 23 MET-hours a week of activity of 3 METs or more, including walking and housework. {over3}Only records with both METs and time are counted.",履歴の画面。英語は未確認
-hist.mets.over3,上のうち3メッツ以上は {n} です。,"Of the above, {n} is at 3 METs or more. ",履歴の画面。英語は未確認
+hist.mets.note,メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、{min}メッツ以上のものを週23メッツ・時以上です。{over3}メッツと時間が分かる記録だけを数えています。,"MET-hours are exercise intensity (METs) times hours. Japan’s health ministry suggests adults get at least 23 MET-hours a week of activity of {min} METs or more, including walking and housework. {over3}Only records with both METs and time are counted.",履歴の画面。英語は未確認
+hist.mets.over3,上のうち{min}メッツ以上は {n} です。,"Of the above, {n} is at {min} METs or more. ",履歴の画面。英語は未確認
 hist.noAvgDays,平均に入れられる日がまだありません,No days to average yet,履歴の画面。英語は未確認
 hist.week.avgOver,平均で {n} kcal {word},{word} by {n} kcal on average,履歴の画面。英語は未確認
 hist.week.onTarget,{ok}に調整できました,{ok}: well balanced,履歴の画面。英語は未確認
@@ -781,7 +782,7 @@ settings.changed.other,{n}項目を自分で変更,{n} items changed by you,目�
 settings.allDefault,すべて初期値,All default,目標・設定の画面。英語は未確認
 settings.kcal,1日のカロリーの目安(kcal),Daily calorie target (kcal),目標・設定の画面。英語は未確認
 settings.kcalOwn,カロリーの目安は、下で自分で決めた {range} を使っています,Using the calorie range {range} you set below,目標・設定の画面。英語は未確認
-settings.kcalBand,目安の幅はこの数字の±200,The range is this number ±200,目標・設定の画面。英語は未確認
+settings.kcalBand,目安の幅はこの数字の±{n},The range is this number ±{n},目標・設定の画面。英語は未確認
 settings.ranges,下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
 settings.lower,下限,Min,目標・設定の画面。英語は未確認
 settings.upper,上限,Max,目標・設定の画面。英語は未確認
@@ -811,8 +812,8 @@ settings.exRate.0,引かない,None,目標・設定の画面。英語は未確�
 settings.exRate.1,半分,Half,目標・設定の画面。英語は未確認
 settings.exRate.2,全部,All,目標・設定の画面。英語は未確認
 settings.exRate.rec,おすすめ,Recommended,目標・設定の画面。英語は未確認
-settings.exRate.example,例:運動で300kcal使った日は、{p}%なら{n}kcal分を、食べてよい分に足します。,"Example: on a day with 300kcal of exercise, {p}% adds {n}kcal to what you may eat.",目標・設定の画面。英語は未確認
-settings.exRate.exampleNone,例:運動で300kcal使っても、食べてよい分には足しません。,Example: 300kcal of exercise adds nothing to what you may eat.,目標・設定の画面。英語は未確認
+settings.exRate.example,例:運動で{ex}kcal使った日は、{p}%なら{n}kcal分を、食べてよい分に足します。,"Example: on a day with {ex}kcal of exercise, {p}% adds {n}kcal to what you may eat.",目標・設定の画面。英語は未確認
+settings.exRate.exampleNone,例:運動で{ex}kcal使っても、食べてよい分には足しません。,Example: {ex}kcal of exercise adds nothing to what you may eat.,目標・設定の画面。英語は未確認
 settings.exRate.recNote,おすすめは{p}%です。,We recommend {p}%.,目標・設定の画面。英語は未確認
 settings.exRateNote,スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える{rate}%をおすすめにしています。,"Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: {rate}%.",目標・設定の画面。英語は未確認
 settings.restNote,旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。,"For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.",目標・設定の画面。英語は未確認
@@ -844,8 +845,7 @@ settings.export,書き出す,Export,AIとつなぐ(目標・設定)。英語は�
 settings.import,読み込む,Import,AIとつなぐ(目標・設定)。英語は未確認
 settings.sheetExport,表計算やAIで読むための書き出し,Export for spreadsheets and AI,AIとつなぐ(目標・設定)。英語は未確認
 settings.exportSpan,書き出す期間,Export period,AIとつなぐ(目標・設定)。英語は未確認
-settings.span.30,直近30日,Last 30 days,AIとつなぐ(目標・設定)。英語は未確認
-settings.span.90,直近90日,Last 90 days,AIとつなぐ(目標・設定)。英語は未確認
+settings.span.days,直近{n}日,Last {n} days,AIとつなぐ(目標・設定)。英語は未確認
 settings.csv,表計算用(CSV),For spreadsheets (CSV),AIとつなぐ(目標・設定)。英語は未確認
 settings.md,読みもの用(Markdown),For reading (Markdown),AIとつなぐ(目標・設定)。英語は未確認
 settings.hiddenExport,「{hide}」を選んでいても、書き出すファイルには数字が入ります。,Exported files contain numbers even with “{hide}” on.,AIとつなぐ(目標・設定)。英語は未確認
@@ -1103,7 +1103,7 @@ welcome.why.weight,運動の計算と、体重の変化を見るのに使いま�
 welcome.why.course,三大栄養素の割合を決めるのに使います。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
-pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1 lb of body weight as about 3,300kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
+pace.note,"体重1{wu}を約{n}kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1 {wu} of body weight as about {n}kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
 pace.none,決めない,Not set,減らすペースの欄。英語は未確認
 pace.chip,週に約{kg}{wu}(1日 約{n}kcal 少なめ),About {kg}{wu} a week ({n}kcal less a day),減らすペースの欄。英語は未確認
 pace.chipKg,週に約{kg}{wu},About {kg}{wu} a week,減らすペースの欄。英語は未確認

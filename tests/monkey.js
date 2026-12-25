@@ -320,7 +320,7 @@ async function syncSeed(seed, rounds) {
       if (devs[who].run('!!C')) await settle(devs[who]);
       if (n % 5) continue;
       for (const d of devs) if (d.run('!C')) { d.run(`cloudStart('${token}')`); await settle(d); }
-      for (let i = 0; i < 4; i++) for (const d of devs) { d.run('cbusy=false'); await settle(d); }
+      for (let i = 0; i < 4; i++) for (const d of devs) { d.run('comm.clear()'); await settle(d); }
       // 395日より前の日は、端末に残す決まり(applyServer。確認事項「残す範囲」)なので、2台で違ってよい
       // 時計が進んでいる間に残した日は、時計が戻ると範囲の中に入る。サーバーの版が同じままだと取り直さないので、その日だけは、取り直させてからくらべる
       const same = (from, what) => {

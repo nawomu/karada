@@ -25,7 +25,7 @@ note(0,{id:'c2',text:'一日の言葉',re:'day',ai:true,at:'21:00'}); note(0,{id
 S.myFoods=[['じぶんの食品',...vec({kcal:120,p:5}),45]];
 S.sets=[{n:'朝のセット',items:[{n:'卵',g:50,v:vec({kcal:140,p:12})},{n:'外食',g:100,v:vec({kcal:300}),rough:true}]}];
 S.exSets=[{n:'筋トレの日',items:[{n:'ストレッチ',mets:2.3,min:10,kcal:14},{n:'自由',mets:null,min:null,kcal:80}]}];
-S.goalW=62;
+S.goalW=62; giveIds(S);
 S.hk={[day(0)]:{steps:8234,kcal:412},[day(1)]:{steps:5000,kcal:200},[day(2)]:{steps:7000,kcal:300}};
 `;
 
@@ -218,13 +218,13 @@ function dialogs(a, out) {
   run("S.pins=N.map((_,i)=>i).slice(0,PINMAX); togglePin(PINMAX,{classList:{toggle(){}},setAttribute(){}})");
   run("cur=TODAY(); chatSheet('chat-'+day(0)+'-0'); delChat(); closeSheet()");
   run("postSheet('m0'); delPost(); closeSheet()");
-  run("putSet(S.sets,null,{n:S.sets[0].n,items:[]},()=>{})");
-  run("putSet(Array.from({length:SETMAX},(_,i)=>({n:'s'+i,items:[]})),null,{n:'new',items:[]},()=>{})");
+  run("giveIds(S);putSet('sets',null,{n:S.sets[0].n,items:[]},()=>{})");
+  run("{const was=S.sets;S.sets=Array.from({length:SETMAX},(_,i)=>({n:'s'+i,items:[]}));giveIds(S);putSet('sets',null,{n:'new',items:[]},()=>{});S.sets=was}");
   run("foodSheet(0); setOpen(S.sets[0]); setDel(); closeSheet()");
-  run("exsDrop('筋トレの日')");
+  run("setDrop('exSets',S.exSets.find(x=>x.n==='筋トレの日').id,()=>{})");
   run("foodSheet(0); fs.bulk={text:'卵',lines:null}; userClose(); closeSheet()");
   run("foodSheet(0); newFoodForm(0); delMyFood(); closeSheet()");
-  a.click('delset', { n: '朝のセット' });
+  a.click('delset', { id: a.run('giveIds(S);S.sets.find(x=>x.n==="朝のセット").id') });
   run("for(let i=0;i<13;i++)food(0,vec({kcal:10}),{m:3})");
   a.click('saveset', { m: '3' }); out.push('== セットに保存\n' + plainText(a.sheet()));
   run("$('#ssn').value='新しいセット'"); a.click('savesetgo');
