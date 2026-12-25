@@ -1993,6 +1993,105 @@ test('見つからないとき: 打った言葉を持ったまま、カロリー
   assert(listed(a).includes('納豆'));
 });
 
+/* ===== まとめて入れる ===== */
+const parsed = (a, t, m = 0) => a.json(`parseBulk(${JSON.stringify(t)},${m}).map(l=>[l.f?l.f[0]:null,l.f?l.g:null])`);
+const BULK = [
+  ['ごはん150グラム、納豆1パック、コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
+  ['コーヒー1杯とバナナ1本', [['コーヒー', 150], ['バナナ', 100]]],
+  ['ごはん150グラム納豆1パックコーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]], // 区切り無し
+  ['ごはん納豆コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
+  ['ごはん 納豆 コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
+  ['ホエイプロテイン 30g', [['ホエイプロテイン*', 30]]],
+  ['ごはん１５０ｇ，納豆２パック', [['ごはん(白米)', 150], ['納豆', 90]]],
+  ['150gのごはん', [['ごはん(白米)', 150]]],
+  ['コップ1杯の牛乳', [['牛乳', 200]]],
+  ['2個の卵と食パン2枚', [['卵', 100], ['食パン', 120]]],
+  ['ゆで卵一個半', [['ゆで卵', 75]]],
+  ['ごはん半分', [['ごはん(白米)', 75]]],
+  ['お茶碗半分のごはん', [['ごはん(白米)', 75]]],
+  ['ごはん大盛り', [['ごはん(白米)', 225]]],
+  ['ごはん茶碗1杯180グラム', [['ごはん(白米)', 180]]],
+  ['りんご半分', [['りんご', 120]]],
+  ['豆乳200ml、MCTオイル大さじ1', [['豆乳', 200], ['MCTオイル', 14]]],
+  ['卵2', [['卵', 100]]],
+  ['おにぎり二つ', [['おにぎり', 200]]],
+  ['コーヒー2杯と牛乳コップ半分', [['コーヒー', 300], ['牛乳', 100]]],
+  ['バナナ一本　と　コーヒーいっぱい', [['バナナ', 100], ['コーヒー', 150]]],
+  ['ご飯茶碗1杯と味噌汁と焼き鮭', [['ごはん(白米)', 150], ['味噌汁(豆腐とわかめ)', 218], ['鮭(焼き)', 60]]],
+  ['ご飯と味噌汁と納豆', [['ごはん(白米)', 150], ['味噌汁(豆腐とわかめ)', 218], ['納豆', 45]]],
+  ['豆腐とわかめの味噌汁', [['味噌汁(豆腐とわかめ)', 218]]],
+  ['とんかつととうもろこし', [['とんかつ(ロース)', 120], ['とうもろこし(ゆで)', 80]]],
+  ['えーとコーヒー飲みました。', [['コーヒー', 150]]],
+  ['今日の朝ごはんは、バナナは1本を食べました', [['バナナ', 100]]],
+  ['6枚切り食パン1枚', [['食パン', 60]]],
+  ['ビール500ml', [['ビール', 500]]],
+  ['なぞの料理とコーヒー', [[null, null], ['コーヒー', 150]]],
+  ['ふしぎな物体', [[null, null]]],
+  ['十六茶', [[null, null]]],
+  ['ヨーグルトとオリゴ糖', [['プレーンヨーグルト', 100], [null, null]]],
+  ['', []],
+  ['、、。', []],
+];
+test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
+  const a = load();
+  const bad = BULK.map(([t, want]) => [t, parsed(a, t), want]).filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
+  assert.deepStrictEqual(bad.map(([t, got]) => `${t} => ${JSON.stringify(got)}`), []);
+});
+test('まとめて読み取り: よく食べる物と自分の食品を先に。量が無ければ最後の量。直せない単位は1食分で印を付ける', () => {
+  const a = load();
+  a.run("S.myFoods=[['朝のプロテイン',...vec({kcal:400}),30]]; food(1,vec({kcal:4}),{n:'ホエイプロテイン*',g:25,m:0}); food(1,vec({kcal:4}),{n:'塩鮭',g:70,m:0}); food(1,vec({kcal:4}),{n:'手作りだれ',g:40,m:2})");
+  assert.deepStrictEqual(parsed(a, 'プロテインと鮭と朝のプロテインと手作りだれ'), [['ホエイプロテイン*', 25], ['塩鮭', 70], ['朝のプロテイン', 30], ['手作りだれ', 40]]);
+  const l = a.json("parseBulk('納豆2杯',0)")[0];
+  assert.strictEqual(l.g, 45);
+  assert(l.why.includes('1食分'), l.why);
+  assert(a.json("parseBulk('ごはん少なめ',0)")[0].why);
+  assert(a.json("parseBulk('パン',0)")[0].why, '当たりがはっきりしないものは、確かめてもらう');
+  assert.strictEqual(a.json("parseBulk('コーヒー',0)")[0].why, '');
+  assert.strictEqual(a.run("parseBulk(Array(50).fill('納豆').join('、'),0).length"), 30);
+});
+test('まとめて入れる: 押すまで記録しない。候補を選び直し、まとめて入れて、まとめて戻せる', () => {
+  const a = load();
+  a.run('foodSheet(0)');
+  a.click('bulk');
+  a.$('#bulk').value = 'ごはん100グラム、納豆1パック、ふしぎ<物>';
+  a.click('bulkread');
+  const list = () => a.$('#blist').innerHTML;
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+  assert(list().includes('2品を朝食に入れる') && list().includes('ふしぎ&lt;物&gt;') && list().includes('data-act="bulknfr"'));
+  clean(list(), '読み取りの一覧');
+  a.click('bulkalt', { i: '1' });
+  const j = a.run("fs.bulk.lines[1].cands.findIndex(f=>f[0]==='ひきわり納豆')");
+  a.click('bulkpick', { i: '1', j: String(j) });
+  assert.deepStrictEqual(a.json('[fs.bulk.lines[1].f[0],fs.bulk.lines[1].g]'), ['ひきわり納豆', 40]);
+  a.input({ dataset: { bg: '0' }, value: '１２０' });
+  a.click('bulkadd');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['ごはん(白米)', 120, 0], ['ひきわり納豆', 40, 0]]);
+  assert.strictEqual(a.run('fs.bulk.lines.length'), 1, '見つからない行は残る');
+  assert.strictEqual(a.run('fs.bulk.text'), 'ふしぎ<物>', '入れた分は文から外れる');
+  a.click('unadd', { i: '0' });
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+});
+test('まとめて入れる: 見つからない行は、カロリーだけ・食品の登録で埋められる(まだ記録しない)', () => {
+  const a = load();
+  a.run('foodSheet(2)');
+  a.click('bulk');
+  a.$('#bulk').value = 'なぞの定食、ふしぎな物体2個';
+  a.click('bulkread');
+  a.click('bulknfr', { i: '0' });
+  assert(a.$('#fbody').innerHTML.includes('value="なぞの定食"') && a.$('#fbody').innerHTML.includes('読み取りの一覧に入れる'));
+  a.$('#rg-n').value = 'なぞの定食'; a.$('#rg-0').value = '700';
+  a.click('addrough');
+  a.click('bulknfn', { i: '1' });
+  assert(a.$('#fbody').innerHTML.includes('value="ふしぎな物体"'));
+  a.$('#nf-n').value = 'ふしぎな物体'; a.$('#nf-0').value = '100'; a.$('#nf-per').value = '50';
+  a.click('savefood');
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+  assert.deepStrictEqual(a.json('[S.myFoods.length,fs.bulk.lines[1].f[0],fs.bulk.lines[1].g]'), [1, 'ふしぎな物体', 50]);
+  a.click('bulkadd');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,!!f.rough,f.m])'), [['なぞの定食', 100, true, 2], ['ふしぎな物体', 50, false, 2]]);
+  assert.strictEqual(a.run('fs.bulk'), null);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
