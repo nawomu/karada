@@ -463,6 +463,7 @@ food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は�
 food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
 food.relog,前と同じ {g}g を入れる,Add {g}g like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
+food.per.serving,{unit}({g}g),{unit} ({g} g),食品を足す画面。英語は未確認
 food.per.g100,100gあたり,per 100g,食品を足す画面。英語は未確認
 food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Add your own food below.,食品を足す画面。英語は未確認
 food.register,自分の食品を登録する,Add your own food,食品を足す画面。英語は未確認
@@ -1116,7 +1117,7 @@ pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなけ�
 pace.todo,減らすペースは、まだ目安に入っていません。{settings}で仕上げる,Your pace of weight loss isn’t in your target yet. Finish in {settings},今日の画面の1行(ペースを選んだまま、目安に入れずに始めた人)。英語は未確認
 pace.todoHere,ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。,"Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.",減らすペースの欄(目標・設定)。ペースを選んだまま、目安に入れずに始めた人に出す。英語は未確認
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
-today.span.oneDay,記録が2日分になると、まとめた数字に変わります。いまは、どれを選んでも同じです。,"Once you have two days of records, these show combined numbers. For now they all look the same.",今日の画面。日数の切りかえの下(記録のある日が1日だけのとき)。英語は未確認
+today.span.oneDay,記録が2日分になると、数日をまとめて見られます。,"Once you have two days of records, you can see several days together.",今日の画面。日数の切りかえの代わり(記録のある日が1日だけのとき)。英語は未確認
 home.line,ホーム画面に置くと、記録が消えにくくなります,Add to your Home Screen to help keep your records,今日の画面の1行(iPhone・iPad のブラウザで開いていて、記録がある人)。押すと「目標・設定」のデータの欄へ。英語は未確認
 home.title,記録を消えにくくする,Help keep your records,「目標・設定」のデータの欄。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
 home.body,ブラウザのままだと、しばらく開かないときに、記録が消えることがあります。共有ボタンの「ホーム画面に追加」で置いて、そちらを使うと安心です。,"In the browser, records can be cleared if you don’t open the app for a while. Use the Share button, then “Add to Home Screen”, and open the app from there.",同じ欄の説明。「必ず消えない」とは書かない。英語は未確認

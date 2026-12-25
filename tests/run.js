@@ -675,6 +675,12 @@ test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない
   for (const x of [CODE, 'EMZ-' + CODE, ' emz-' + CODE.toUpperCase() + '\n']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), CODE);
   for (const x of ['', 'EMZ-', CODE.slice(1), CODE + 'a']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), '');
 });
+test('食品の一覧: ふだんは1食の量のカロリー、栄養素で並べ替えたときは100gあたり。1食の量が無い食品は100gあたり', () => {
+  const a = load(); a.run('foodSheet(1)'); const egg = "allFoods().find(f=>f[0]==='卵')", none = "allFoods().find(f=>f[1]!==CAT.dish&&!unitOf(f))";
+  const show = f => plain(a.run(`pu(${f},IX.kcal+FV)+'/'+perText(${f})`));
+  a.run("fs.sort=''"); assert.strictEqual(show(egg), '71/1個(50g)'); assert(show(none).endsWith('100gあたり'));
+  a.run('fs.sort=IX.d'); assert.strictEqual(show(egg), '142/100gあたり');
+});
 test('IDを入れる: 記録がまだ無い端末では短い文。1件でもあれば、合わさり方を全部見せる', () => {
   const a = load(); a.run(`joinSheet('${CODE}')`);
   assert(!a.sheet().includes('<li>') && plain(a.sheet()).includes('まだ記録がありません') && a.sheet().includes('data-act="cjoingo"'));
@@ -3299,16 +3305,16 @@ test('性別と年齢: 性別だけ選んだときは、どの年齢で計算し
   a.click('kact', { v: '0' }); assert.deepStrictEqual(marks(), ['kact0', 'pact0']);
   assert.strictEqual((APPSRC.match(/list\[actPick\]/g) || []).length, 1, '印の元は actNow の1か所');
 });
-test('日数の切りかえ: 何を切りかえるかの見出しが見え、記録が1日分のときは「どれでも同じ」と1行出る', () => {
+test('日数の切りかえ: 記録が1日分のうちは、ボタンの代わりに1行。2日分になると、見出しとボタンが出る', () => {
   const a = load({ guide: 1 });
-  assert(!plain(a.view()).includes('まとめて見る日数'), '記録が無いときは、切りかえごと出さない');
+  assert(!plain(a.view()).includes('まとめて見'), '記録が無いときは、どちらも出さない');
   a.run('food(0,vec({kcal:500}),{m:0})');
   let v = a.view();
-  assert(/<p class="note" aria-hidden="true"[^>]*>まとめて見る日数<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
-  assert(plain(v).includes('記録が2日分になると、まとめた数字に変わります。いまは、どれを選んでも同じです。'));
+  assert(plain(v).includes('記録が2日分になると、数日をまとめて見られます。') && !v.includes('data-act="span"'));
   a.run('food(1,vec({kcal:500}),{m:0})');
-  v = plain(a.view());
-  assert(v.includes('まとめて見る日数') && !v.includes('どれを選んでも同じ'), '2日分あれば、1行は出さない');
+  v = a.view();
+  assert(/<p class="note" aria-hidden="true"[^>]*>まとめて見る日数<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
+  assert(v.includes('data-act="span"') && !v.includes('記録が2日分になると'), '2日分あれば、1行は出さない');
   assert.strictEqual((APPSRC.match(/t\('today\.span\.aria'\)/g) || []).length, 2, '見出しと読み上げの名前は、同じ言葉');
 });
 test('窓を閉じたら、開く前の位置に戻る(雑談を保存しても、いちばん上に飛ばない)。指でさわったら・別の画面へ移ったら戻さない', () => {

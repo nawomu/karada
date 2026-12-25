@@ -959,6 +959,7 @@ const WORDS={
 'food.set.metaTap':['{meta}(押すとまとめて入れます)','{meta} (tap to add all)'],
 'food.relog':['前と同じ {g}g を入れる','Add {g}g like last time'],
 'food.per.unit':['{unit}あたり(目安)','per {unit} (approx.)'],
+'food.per.serving':['{unit}({g}g)','{unit} ({g} g)'],
 'food.per.g100':['100gあたり','per 100g'],
 'food.empty':['ここにはまだありません。下から登録できます。','Nothing here yet. Add your own food below.'],
 'food.register':['自分の食品を登録する','Add your own food'],
@@ -1612,7 +1613,7 @@ const WORDS={
 'pace.todo':['減らすペースは、まだ目安に入っていません。{settings}で仕上げる','Your pace of weight loss isn’t in your target yet. Finish in {settings}'],
 'pace.todoHere':['ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。','Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.'],
 'hist.care.wait':['まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます)','Not yet (it appears as meal records build up; today counts once it reaches the lower target)'],
-'today.span.oneDay':['記録が2日分になると、まとめた数字に変わります。いまは、どれを選んでも同じです。','Once you have two days of records, these show combined numbers. For now they all look the same.'],
+'today.span.oneDay':['記録が2日分になると、数日をまとめて見られます。','Once you have two days of records, you can see several days together.'],
 'home.line':['ホーム画面に置くと、記録が消えにくくなります','Add to your Home Screen to help keep your records'],
 'home.title':['記録を消えにくくする','Help keep your records'],
 'home.body':['ブラウザのままだと、しばらく開かないときに、記録が消えることがあります。共有ボタンの「ホーム画面に追加」で置いて、そちらを使うと安心です。','In the browser, records can be cleared if you don’t open the app for a while. Use the Share button, then “Add to Home Screen”, and open the app from there.'],
@@ -3490,7 +3491,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
-  ${any?`<p class="note" aria-hidden="true" style="margin:0 2px 4px">${t('today.span.aria')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px ${recDays()<2?4:12}px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>${recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:''}`:''}
+  ${any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" aria-hidden="true" style="margin:0 2px 4px">${t('today.span.aria')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="${rest}">${rest?t('today.rest.off'):t('today.rest.on')}</button>${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:cur>=TODAY()&&!rest?`<button class="chip" data-act="plan">${t('plan.title')}</button>`:''}</div>`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
@@ -4731,8 +4732,10 @@ function findFoods(list,qs){if(!qs.length)return list;const cat=qs.length===1&&q
     else{const y=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];if(y.length&&qs.every(al=>name(al)||y.some(r=>r.includes(al[0]))))byYomi.push(x)}}
   if(LANG==='en'){const q=qs[0][0],at=x=>{const n=kana(x[0][0]),i=n.search(new RegExp('\\b'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));return i>=0?0:1};byName.sort((a,b)=>at(a)-at(b))} // 英語は、言葉の頭に当たるものを先に
   return byName.concat(byYomi)}
-// 料理は1杯・1皿あたりで見せる(100gあたりでは分かりにくいため)。ほかは100gあたり
-const pu=(f,i)=>{const u=f[1]===CAT.dish&&UNIT[f[0]];return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
+// 一覧の数字は1食の量で見せる(100gあたりでは、食べる量のカロリーが分からないため)。料理のほかは、並べ替えたときだけ、くらべやすい100gあたりに戻す
+const listUnit=f=>f[1]===CAT.dish?UNIT[f[0]]||null:fs.sort===''?unitOf(f):null;
+const pu=(f,i)=>{const u=listUnit(f);return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
+const perText=f=>{const u=listUnit(f);return !u?t('food.per.g100'):f[1]===CAT.dish?t('food.per.unit',{unit:u[0]}):t('food.per.serving',{unit:u[0],g:u[1]})};
 function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''); // さがしている間は、前回の食事・セット・よく食べるものを隠す
   // 字を打っている間は、上のボタン2つと並べ替えの列もたたむ(キーボードの上に、結果が1件半しか見えなかったため)。並べ替えを選んでいるときは、外せるように残す
   const typing=!!fs.q.trim(),fold=(q,on)=>{const el=$(q);if(el)el.hidden=on};fold('#ftwo',typing);fold('#fsort',typing&&fs.sort==='');
@@ -4748,7 +4751,7 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
   const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${t('common.editNamed',{name:esc(f[0])})}">${t('common.edit')}</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
-    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?t('food.per.unit',{unit:UNIT[f[0]][0]}):t('food.per.g100')}</small></button>`,f,i);
+    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${perText(f)}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
   // 打った言葉に品がいくつも並んでいたら、まとめて入れる画面へ移れるようにする(読点・コンマで区切ったとき、または、そのままでは見つからないとき)
   const several=splitSpoken(fs.q).length>1&&(/[、，,]/.test(fs.q)||(!L.length&&!top));
