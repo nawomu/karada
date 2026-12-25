@@ -1,5 +1,16 @@
 # tools の道具
 
+## build_icons.py(ロゴとアイコン)
+
+ロゴの元は、この道具の中の1か所です(Z の形、光、輪、色)。直したら次の1つを動かすと、アイコンの PNG、`logo.svg`、`index.html` の中のロゴ(`▼表から作る:LOGO` の間と、タブの印)が作り直されます。
+
+```sh
+python3 tools/build_icons.py           # 作り直す
+python3 tools/build_icons.py --check   # logo.svg と index.html が元と同じかを比べる(tests/run.js も動かす。python3 が要る)
+```
+
+ロゴはアプリの中では、はじめの案内の見出し、目標・設定の下、1日のカードの画像に出します。アイコンを変えたときは、`sw.js` の版を上げます。
+
 ## table.js(一覧表と穴の点検)
 
 食品と栄養素のデータを、Excel のような表にして見くらべるための道具です。

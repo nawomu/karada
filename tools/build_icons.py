@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """EatMoveZ のロゴとアイコンの元(ここ1か所)。
-  python3 tools/build_icons.py        … icon-512.png / icon-192.png / apple-touch-icon.png と logo.svg を作り直す
+  python3 tools/build_icons.py          … icon-512.png / icon-192.png / apple-touch-icon.png と logo.svg、
+                                          index.html の中のロゴ(▼表から作る:LOGO と、タブの印 favicon)を作り直す
+  python3 tools/build_icons.py --check  … logo.svg と index.html の中のロゴが、ここと同じかを比べる(書きかえない)
 形:黒い地に、青緑の輪(動いた分)と青の弧(食べた分)、まん中に白い Z。
 Z は姉妹アプリ BuyMemoZ のロゴと同じ図形(Inter Display ExtraBold の Z の輪郭+斜めの光)。
 外の道具は使わない(Python だけで PNG を書く)。"""
-import math, struct, zlib, os
+import math, re, struct, sys, urllib.parse, zlib, os
 BG, TEAL, BLUE, WHITE = (12, 14, 13), (53, 184, 166), (79, 168, 232), (255, 255, 255)   # 緑=動いた分(--move)、青=食べた分(--food)。index.html の色と同じでないとテストが落ちる
 R, W = 152, 64                    # 輪の半径と太さ(512 の枠で)
 ARC = (-90, 30)                   # 青の弧の始まりと終わり(度。上が -90、時計回り)
@@ -14,7 +16,6 @@ GLINT = [(-13.8, -12.9), (-0.3, -2.2), (15.8, 3.9), (2.3, -6.8)]
 Z_CENTER = (1.0, -4.5)
 
 def z_points():
-    import re
     pts, cur = [], None
     for cmd, body in re.findall(r"([MLC])([^MLCZ]*)", Z_PATH):
         n = [float(x) for x in body.split()]
@@ -60,15 +61,37 @@ def render(size, ss=3):
         rows.append(b"\0" + bytes(row))
     def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b"")
-def svg():
-    hexc = lambda c: "#%02X%02X%02X" % c
+hexc = lambda c: "#%02X%02X%02X" % c
+def mark():                       # 輪と Z(地の色はのせない)
     pt = lambda ps: " ".join("%.1f,%.1f" % p for p in ps)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{hexc(BG)}"/>'
-            f'<circle cx="256" cy="256" r="{R}" fill="none" stroke="{hexc(TEAL)}" stroke-width="{W}"/>'
+    return (f'<circle cx="256" cy="256" r="{R}" fill="none" stroke="{hexc(TEAL)}" stroke-width="{W}"/>'
             f'<path d="M{CAPS[0][0]:.1f} {CAPS[0][1]:.1f}A{R} {R} 0 0 1 {CAPS[1][0]:.1f} {CAPS[1][1]:.1f}" fill="none" stroke="{hexc(BLUE)}" stroke-width="{W}" stroke-linecap="round"/>'
-            f'<polygon points="{pt(ZP)}" fill="#fff"/><polygon points="{pt(GP)}" fill="#fff"/></svg>\n')
+            f'<polygon points="{pt(ZP)}" fill="{hexc(WHITE)}"/><polygon points="{pt(GP)}" fill="{hexc(WHITE)}"/>')
+NS = 'xmlns="http://www.w3.org/2000/svg"'
+def svg(): return f'<svg {NS} viewBox="0 0 512 512"><rect width="512" height="512" fill="{hexc(BG)}"/>{mark()}</svg>\n'
+def app_svg():                    # アプリの中で使う形:地なしで、輪の外まで切りつめる
+    o = R + W // 2; n = 2 * o
+    return f'<svg {NS} viewBox="{256 - o} {256 - o} {n} {n}" width="{n}" height="{n}">{mark()}</svg>'
+def favicon():
+    s = f'<svg {NS} viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="{hexc(BG)}"/>{mark()}</svg>'
+    return '<link rel="icon" href="data:image/svg+xml,' + urllib.parse.quote(s, safe=" =:/,.-") + '">'
+def app_html(html):               # index.html の中のロゴを入れかえた文。印が無ければ止まる
+    block = ("// ▼表から作る:LOGO (ここは自動で作る。手で直さない。直すのは tools/build_icons.py。直したら python3 tools/build_icons.py)\n"
+             f"const LOGO='{app_svg()}';\n// ▲表から作る:LOGO")
+    for pat, new in ((r"// ▼表から作る:LOGO[\s\S]*?// ▲表から作る:LOGO", block), (r'<link rel="icon" href="[^"]*">', favicon())):
+        html, n = re.subn(pat, lambda m: new, html)
+        if n != 1: sys.exit(f"index.html に、ロゴを入れる所が {n} か所あります(1か所のはず): {pat}")
+    return html
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    read = lambda p: open(os.path.join(root, p), encoding="utf-8", newline="").read()
+    write = lambda p, s: open(os.path.join(root, p), "w", encoding="utf-8", newline="").write(s)
+    html = app_html(read("index.html"))
+    if "--check" in sys.argv:
+        bad = [p for p, want in (("logo.svg", svg()), ("index.html", html)) if read(p) != want]
+        if bad: sys.exit("ロゴが元と違います: " + "、".join(bad) + "(python3 tools/build_icons.py で作り直す)")
+        print("ロゴは元と同じです"); sys.exit()
     for name, size in (("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180)):
         open(os.path.join(root, name), "wb").write(render(size)); print("wrote", name)
-    open(os.path.join(root, "logo.svg"), "w").write(svg()); print("wrote logo.svg")
+    write("logo.svg", svg()); print("wrote logo.svg")
+    write("index.html", html); print("wrote index.html(ロゴ)")

@@ -2313,6 +2313,17 @@ test('色: 食事と運動の色はアイコンの元(build_icons.py)と同じ�
   assert.strictEqual((APPSRC.match(/'#[0-9A-Fa-f]{6}'/g) || []).join(), '', 'プログラムに色を直接書かない');
 });
 
+test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と同じ', () => {
+  require('child_process').execFileSync('python3', [path.join(__dirname, '..', 'tools', 'build_icons.py'), '--check'], { stdio: 'pipe' });
+  const a = load();
+  assert(a.view().includes('<svg class="logo"'), 'はじめの案内にロゴ');
+  a.run("tab='settings'");
+  assert(/class="about"><svg class="logo"/.test(a.view()), '目標・設定にロゴ');
+  a.run(cardSeed);
+  assert.strictEqual(a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},0).ops.filter(o=>o.op==='logo').length`), 1);
+  assert(!/<polygon/.test(APPSRC), 'ロゴの図形を手で書かない');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
