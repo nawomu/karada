@@ -3400,7 +3400,7 @@ function paceBody(withRef){if(!paceShown())return '';
   return `<div class="pace"><p class="typeh">${t('pace.title')}</p>${!withRef&&paceTodo()?`<p class="note" role="status">${t('pace.todoHere')}</p>`:''}<div class="chips" role="group" aria-label="${t('pace.title')}" style="flex-wrap:wrap;padding-top:0">${[0,...LIMITS.paces].map(kg=>`<button class="chip s${paceKg===kg?' on':''}" style="min-height:44px" data-act="pace" data-v="${kg}" aria-pressed="${paceKg===kg}">${paceKg===kg?'✓ ':''}${paceLabel(kg)}</button>`).join('')}</div>`+
     (paceKg?paceResult(withRef):S.hideK||S.hideW?'':`<p class="note">${t('pace.note')}</p>`)+'</div>'}
 /* 目標体重の欄(「はじめに」と「目標・設定」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標・設定」は消せるように出す) */
-const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
+const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${phr(t('settings.goalWHelp'))}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
 /* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
 let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
 const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="off" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
@@ -5026,7 +5026,7 @@ function bulkDraw(){fs.nf=null;const b=fs.bulk;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3>
     <textarea id="bulk" rows="3" data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>${countBox('bulk',LIMITS.bulkText,b.text)}
-    <p class="note">${t('food.bulk.note')}</p>
+    <p class="note">${phr(t('food.bulk.note'))}</p>
     <button class="btn ghost kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button><div id="blist"></div></div>`;
   bulkList()}
 const lineKcal=l=>l.rough?l.rough.v[IX.kcal]||0:l.f?(l.f[IX.kcal+FV]||0)*(pf(l.g)||0)/100:0;
@@ -5045,7 +5045,7 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
   const ready=bulkReady(),left=L.length-ready.length;
   $('#blist').innerHTML=L.map(row).join('')+`<p class="note" id="btot">${ready.length?bulkSum(ready):''}</p>`+
     (ready.length?`<button class="go f" data-act="bulkadd">${t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
-    (left&&ready.length?`<p class="note">${t('food.bulk.left',{n:left,count:left})}</p>`:'')+
+    (left&&ready.length?`<p class="note">${phr(t('food.bulk.left',{n:left,count:left}))}</p>`:'')+
     (L.rest?`<p class="note" style="color:var(--warn)">${t('food.bulk.more',{max:LIMITS.bulkLines,n:L.rest.length,count:L.rest.length})}</p>`:'')}
 function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null,unsure:false})} // 自分で選んだ食品は、確かめずみ
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
