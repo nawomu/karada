@@ -2650,6 +2650,28 @@ test('食べなかった: 同期と読み込みで残り、配置ずみの受け
   assert.strictEqual(server.counted(Object.values(a.json('localEntries()')), true, 1944, 100), false);
 });
 
+/* ===== 前の日の食事をまるごと(経緯 2026-12-25) ===== */
+test('前の日の食事をまるごと: 食事の欄ごとに入り、元に戻せる。記録のある日には出ず、「食べなかった」の欄には入れない', () => {
+  const a = load({ guide: 1 });
+  assert(!a.view().includes('data-act="copyday"'), '前の日に記録が無ければ出ない');
+  a.run("food(1,vec({kcal:400}),{m:0,id:'y0'}); food(1,vec({kcal:600}),{m:2,id:'y2',rough:true})");
+  let v = a.view();
+  assert(plain(v).includes('昨日の食事をまとめて入れる2品・1000kcal'), plain(v).slice(0, 400));
+  a.click('copyday');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(e=>[e.m,e.rough===true])'), [[0, false], [2, true]]);
+  assert.strictEqual(a.run('getDay(day(1)).foods.length'), 2);
+  v = a.view();
+  assert(plain(v).includes('2品を入れました元に戻す') && !v.includes('data-act="copyday"'));
+  a.click('copyday');
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2, '二重に入らない');
+  a.click('uncopyday');
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+  a.click('skip', { m: '2' }); a.click('copyday');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(e=>e.m)'), [0]);
+  a.run('cur=shift(TODAY(),1)');
+  assert(!a.view().includes('data-act="copyday"'), '先の日には出ない');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
