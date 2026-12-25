@@ -1989,6 +1989,7 @@ test('セットの番号: 2台で別々に直しても、だまって消えな�
     assert.deepStrictEqual(go(A, fix(k, '朝', '朝A'), fix(k, '朝', '朝', '納豆')), [['朝A', '納豆']], '名前の直しと、中身の直しが、両方残る');
     assert.strictEqual(go(A, fix(k, '朝', '朝A'), fix(k, '朝', '朝B')).length, 1, '両方が名前を変えても、増えない');
     assert.deepStrictEqual(go(A, fix(k, '朝', '夜'), one(k, '夜', '魚')).map(x => x[0]).sort(), ['夜', '夜 2'], '変えた名前が、別の端末の新しいセットと同じ');
+    assert.deepStrictEqual(go(A, fix(k, '朝', '夜'), one(k, '夜', '魚')), flip ? [['夜 2', '卵'], ['夜', '魚']] : [['夜 2', '魚'], ['夜', '卵']], '先にクラウドにある側の名前は、変えない');
     assert.deepStrictEqual(go(A, `S.${k}=[]`, 'S.kcal=1900'), [], '消した物は、戻らない');
   }
 });
