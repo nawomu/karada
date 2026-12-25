@@ -88,3 +88,11 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 ## dishes.js(料理の数値を作る)
 
 使い方は `調査/料理の数値の作り方.md` にあります。
+
+## 画面の言葉の見本(tests/screens.js)
+
+`node tests/run.js` は、おもな画面と確認の窓に出る文字を `tests/fixtures/screens.txt` と比べます。言葉や並びをわざと変えたときは、次で作り直し、差を読んでからコミットします。
+
+```sh
+UPDATE_SCREENS=1 node tests/run.js && git diff tests/fixtures/screens.txt
+```

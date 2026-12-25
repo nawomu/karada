@@ -2417,6 +2417,19 @@ test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と�
   assert(!/<polygon/.test(APPSRC), 'ロゴの図形を手で書かない');
 });
 
+test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () => {
+  const file = path.join(__dirname, 'fixtures', 'screens.txt');
+  const now = require('./screens.js').snapshot(load);
+  assert(!/^error: /m.test(now), (now.match(/^error: .*$/m) || [])[0]);
+  if (process.env.UPDATE_SCREENS) fs.writeFileSync(file, now);
+  const want = fs.readFileSync(file, 'utf8').split('\n'), got = now.split('\n'), i = got.findIndex((l, j) => l !== want[j]);
+  if (i < 0 && got.length === want.length) return;
+  const l = got[i] || '', w = want[i] || '';
+  let at = 0;
+  while (at < l.length && l[at] === w[at]) at++;
+  assert.fail(`${i + 1}行目が見本と違います\n見本: …${w.slice(Math.max(0, at - 40), at + 80)}\n今  : …${l.slice(Math.max(0, at - 40), at + 80)}\n(わざと変えたときは UPDATE_SCREENS=1 node tests/run.js)`);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
