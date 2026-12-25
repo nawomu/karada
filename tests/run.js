@@ -2563,7 +2563,7 @@ test('見た目: 切れ目の無い長い名前や細い画面でも、横には
   // 実際の幅は内蔵ブラウザで測る(テストのやり方.md)。ここでは消されないことだけを見る
   const css = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert(/\.sh-b\{[^}]*overflow-wrap:anywhere/.test(css), 'シートの中の長い名前');
-  assert(/\.wkl\{[^}]*minmax\(0,1fr\)[^}]*overflow-wrap:anywhere/.test(css), '週の目もり');
+  assert(/\.wkl\{[^}]*minmax\(0,1fr\)[^}]*white-space:nowrap/.test(css) && /max-width:359px\)\{\.wkl span:nth-child\(odd\)\{visibility:hidden/.test(css), '週の目もり');
   assert(/\n\.link\{[^}]*min-width:40px/.test(css), '短い言葉の押す所');
 });
 
