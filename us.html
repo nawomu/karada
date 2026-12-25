@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>EatMoveZ (US trial)</title>
+<style>body{margin:0;background:#0b0d0c;color:#e8ede6;font:16px/1.6 -apple-system,sans-serif;padding:40px 20px;text-align:center}</style>
+</head>
+<body><p id="m">Loading…</p>
+<script>
+/* アメリカ向けの画面を試す入口。画面の元は index.html の1つだけで、ここには写しを置かない。
+   開くたびに index.html を読み、「▼表から作る」の間の食品を foods-us.js(表から自動で作る)と入れかえ、言葉を英語、単位をポンドにして開く。
+   記録の置き場所は別(karada-us.…)。ふだんの記録には、さわらない。 */
+(async()=>{
+  try{
+    const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(u+' '+r.status);return r.text()};
+    const [page,foods]=await Promise.all([get('index.html'),get('foods-us.js')]);
+    let html=page,n=0;
+    for(const [,tag,body] of foods.matchAll(/^\/\/ ▼(\w+)\n([\s\S]*?)\n\/\/ ▲\1$/gm)){
+      const a=html.indexOf('// ▼表から作る:'+tag),b=html.indexOf('// ▲表から作る:'+tag);
+      if(a<0||b<a)throw Error('no block '+tag);
+      html=html.slice(0,html.indexOf('\n',a)+1)+body+'\n'+html.slice(b);n++}
+    if(n<7)throw Error('blocks '+n);
+    html=html.replaceAll("'karada.","'karada-us.").replaceAll("'karada-photos'","'karada-us-photos'").replace('<head>',()=>"<head><script>window.KARADA_LANG='en';window.KARADA_REGION='us'<\/script>");
+    document.open();document.write(html);document.close();
+  }catch(e){document.getElementById('m').textContent='Could not open. Please check your connection and reload.';console.error(e)}
+})();
+</script>
+</body>
+</html>

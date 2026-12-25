@@ -8,15 +8,16 @@ const { spawnSync } = require('child_process');
 const L = require('../tools/foods_lib.js');
 
 const ROOT = L.ROOT, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karada-us-'));
-for (const p of ['index.html', 'server', 'tools', path.join('データ', '元')])
+for (const p of ['index.html', 'foods-us.js', 'server', 'tools', path.join('データ', '元')])
   fs.cpSync(path.join(ROOT, p), path.join(dir, p), { recursive: true, filter: s => path.basename(s) !== 'out' });
 
 const at = (...p) => path.join(dir, ...p);
 const CSV = at('データ', '元', 'us', 'foods.csv'), LOCK = at('データ', '元', 'ids.lock'), INPUT = at('input.json');
 const read = f => fs.readFileSync(f, 'utf8');
-const real = { csv: read(CSV), lock: read(LOCK), html: read(at('index.html')) };
+const START = at('データ', '元', 'us', 'starters.csv'), PAGE = at('foods-us.js');
+const real = { start: read(START), page: read(PAGE), csv: read(CSV), lock: read(LOCK), html: read(at('index.html')) };
 const core = JSON.parse(read(at('tools', 'us', 'us_foods_core.json')));
-const reset = () => { fs.writeFileSync(CSV, real.csv); fs.writeFileSync(LOCK, real.lock); };
+const reset = () => { fs.writeFileSync(CSV, real.csv); fs.writeFileSync(LOCK, real.lock); fs.writeFileSync(START, real.start); fs.writeFileSync(PAGE, real.page); };
 const node = (...args) => { const r = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
 const clone = x => JSON.parse(JSON.stringify(x));
 const run = foods => { fs.writeFileSync(INPUT, JSON.stringify({ ...core, foods })); return node('tools/us/import_us.js', '--in', INPUT, '--overwrite'); };
@@ -57,6 +58,9 @@ test('追加・削除・名前の変更: 番号は動かず、消えた食品は
   foods.splice(foods.findIndex(f => f.id === core.foods[1].id), 1);
   foods.unshift(fresh(1, 'Test food A'));
   good(foods);
+  const gone = node('tools/build_foods.js', '--write');
+  assert(!gone.ok && gone.out.includes('us-0002): その番号の食品がありません'), 'はじめの候補にある食品を廃止にしたら、止まる');
+  fs.writeFileSync(START, real.start.replace(/^[^,\r\n]+,us-0002\r\n/m, ''));
   assert.strictEqual(row('us-0001')['名前'], 'Banana, ripe');
   assert.strictEqual(row('us-0001')['前の名前'], 'Banana');
   assert.strictEqual(row('us-0002')['状態'], '廃止');
@@ -167,7 +171,7 @@ test('番人: 番号を変える・消す・使い回すと、--check が落ち�
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log('ok  ' + name); }
-  catch (e) { failed++; console.log(`NG  ${name}\n    ${e.message.slice(0, 1500)}`); }
+  catch (e) { failed++; console.log(`NG  ${name}\n    ${e.message.slice(-1200)}`); }
 }
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(`${tests.length - failed} / ${tests.length} 通りました`);

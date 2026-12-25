@@ -3481,6 +3481,32 @@ test('記録が消えにくくする知らせ: iPhone・iPad のブラウザで�
   assert.strictEqual(p.run('n'), 0, '記録が無いうちは頼まない'); p.run('flat(0,500); keepStorage()'); assert.strictEqual(p.run('n'), 1);
   p.run("navigator.userAgent='Firefox/130'; keepStorage()"); assert.strictEqual(p.run('n'), 1);
 });
+/* us.html(アメリカ向けを試す入口)を、本物の部品で動かし、できあがった画面を返す */
+async function usPage() {
+  const code = fs.readFileSync(path.join(__dirname, '..', 'us.html'), 'utf8').match(/<script>\n([\s\S]*)<\/script>/)[1]; let html = '';
+  const ctx = { console: { error: e => { throw e; } }, fetch: async u => ({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', u), 'utf8') }),
+    document: { open() {}, close() {}, write: x => { html += x; }, getElementById: () => ({}) } };
+  await vm.runInNewContext(code, ctx);
+  return html;
+}
+test('アメリカ向けの入口: 食品・言葉・単位が替わり、ふだんの記録の置き場所は使わない。日本の画面は変わらない', async () => {
+  const html = await usPage(); let flags = '';
+  assert(!/'karada[.-](?!us)/.test(html.replaceAll("'karada-us", '')), 'ふだんの置き場所の名前が残っていない');
+  assert.strictEqual((html.match(/'karada-us/g) || []).length, (HTML.match(/'karada[.-]/g) || []).length);
+  const ctx = load(undefined, { 'karada.v1': 'さわらない' }, scriptOf(html.replace(/<head><script>(.*?)<\/script>/, (m, set) => { flags = set; return '<head>'; }).replace('<script>', () => '<script>' + flags + ';')));
+  assert(flags); assert.deepStrictEqual(ctx.json('[REGION,LANG,WU.u,FID[0].slice(0,3),START.length]'), ['us', 'en', 'lb', 'us-', 4]);
+  assert.strictEqual(ctx.run('FOODS.length'), ctx.run('FID.length'));
+  assert(ctx.json('START.flat()').every(id => ctx.json('FID').includes(id)));
+  assert.deepStrictEqual(ctx.json('[...new Set(FOODS.map(f=>f[1]))].filter(c=>!CATS.includes(c))'), []);
+  // ポンドで入れて、kg で持ち、ポンドで見せる
+  ctx.run('S.guide=1'); ctx.change({ id: 'w', value: '150' });
+  assert.strictEqual(ctx.run('S.weight'), 68.039); assert(ctx.run('vSettings()').includes('value="150"'));
+  for (let lb = 60; lb < 600; lb += 0.7) assert.strictEqual(ctx.run(`wShow(wRead(${lb.toFixed(1)}))`), +lb.toFixed(1));
+  const find = q => ctx.json(`findFoods(FOODS.map((f,i)=>[f,i]),qForms('${q}')).slice(0,5).map(([f])=>f[0])`);
+  assert(find('eggs').every(n => /\begg/i.test(n)) && find('egg').every(n => !/eggplant/i.test(n)));
+  assert.strictEqual(ctx.store['karada.v1'], 'さわらない'); assert(ctx.store['karada-us.v1']);
+  const jp = load(); assert.deepStrictEqual(jp.json('[REGION,WU.u,wShow(68.03),wRead(68.03)]'), ['jp', 'kg', 68.03, 68.03]);
+});
 test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
   const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = a.json('ZLINES');
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 30), '短い言葉');
@@ -3545,8 +3571,9 @@ test('動き: 食品を足すと「完了」が弾み、閉じると、その食
 });
 
 let failed = 0;
+(async () => {
 for (const [name, fn] of cases) {
-  try { fn(); console.log('ok   ' + name); }
+  try { await fn(); console.log('ok   ' + name); }
   catch (e) {
     failed++;
     console.log('FAIL ' + name);
@@ -3555,3 +3582,4 @@ for (const [name, fn] of cases) {
 }
 console.log(`\n${cases.length - failed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
+})();

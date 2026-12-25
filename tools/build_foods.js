@@ -306,6 +306,16 @@ function foodBlocks({ foods, unit, alias, readings }, kana, cat = x => x) {
   };
 }
 
+const idBlocks = ({ fids, oldName, starters }) => ({
+  FID: `const FID=[${fids.map(str).join(',')}];`,
+  OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
+  START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
+});
+/* 地域の食品のファイル(foods-us.js)。<地域>.html が開くときに読み、index.html の同じ印の間と入れかえる */
+const regionFile = region => path.join(ROOT, `foods-${region}.js`);
+const regionText = (region, blocks) => `/* 自動で作る。手で直さない。直すのは データ/元/${region}/ の表。直したら node tools/build_foods.js --write */\n` +
+  Object.entries(blocks).map(([k, body]) => `// ▼${k}\n${body}\n// ▲${k}\n`).join('');
+
 /* ===== アプリに入っていない地域(いまは us)の表を点検し、JS を作る ===== */
 function generateRegion(region, foodsFile) {
   const errors = [], warns = [];
@@ -315,7 +325,9 @@ function generateRegion(region, foodsFile) {
   for (const [a, b] of d.alias) if (!names.some(n => n.includes(b.toLowerCase()))) errors.push(`言いかえの行き先に食品がありません: ${a} → ${b}`);
   const coverage = Object.fromEntries(N.map((n, j) => [n[0], d.foods.filter(f => f[j + 2] != null).length]));
   const rows = d.table.rows.filter(r => r['状態'] !== '廃止');
-  const blocks = errors.length ? {} : foodBlocks(d, x => x.toLowerCase());
+  // 食品のほかに、番号・前の名前・はじめの候補も作る。分類は、アプリの記号にまとめる
+  const cats = readCategories(d.table.rows, readWords(N, errors), errors, L.regionFiles(region).categories), starters = foodsFile ? [] : readStarters(d.table.rows, errors, L.regionFiles(region).starters); // foodsFile は、試験で別の表を読むとき
+  const blocks = errors.length ? {} : { ...foodBlocks(d, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters }) };
   return { errors, warns, N, ...d, rows, coverage, sanity: sanity(N, d.foods), blocks };
 }
 
@@ -392,9 +404,7 @@ const blocks = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
   ...foodBlocks({ foods, unit, alias, readings }, app.kana, catOf),
-  FID: `const FID=[${fids.map(str).join(',')}];`,
-  OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
-  START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
+  ...idBlocks({ fids, oldName, starters }),
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,
@@ -513,5 +523,11 @@ if (require.main === module) {
     else console.log('一致(PASS): index.html の中身は、表から作ったものと同じです');
   }
   // ほかの地域も同じ決まりで点検する(--region jp のときは日本だけ)
-  if (!only && !print) for (const id of L.regions()) if (id !== L.APP_REGION) printRegion(id, generateRegion(id));
+  if (!only && !print) for (const id of L.regions()) if (id !== L.APP_REGION) {
+    const o = generateRegion(id), file = regionFile(id), text = regionText(id, o.blocks), now = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    printRegion(id, o);
+    if (o.errors.length || now === text) continue;
+    if (write) { fs.writeFileSync(file, text); console.log(`foods-${id}.js を書きました(${Buffer.byteLength(text)} バイト)`); }
+    else if (argv.includes('--check')) { console.error(`不一致(FAIL): foods-${id}.js が表と違います。node tools/build_foods.js --write で作り直します`); process.exitCode = 1; }
+  }
 }

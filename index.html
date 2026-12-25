@@ -647,7 +647,7 @@ const WORDS={
 'range.minutes':['時間は{max}分までの数を入れてください。','Enter a time up to {max} minutes.'],
 'range.kcal':['カロリーは{lo}〜{max}kcalで入れてください。','Enter calories from {lo} to {max} kcal.'],
 'range.macro':['0〜{max}の数を入れてください。','Enter a number from 0 to {max}.'],
-'range.weight':['体重は{lo}〜{hi}kgで入れてください。','Enter a weight from {lo} to {hi} kg.'],
+'range.weight':['体重は{lo}〜{hi}{wu}で入れてください。','Enter a weight from {lo} to {hi} {wu}.'],
 'range.kcalGoal':['1日の目安は{lo}〜{hi}kcalで入れてください。','Enter a daily target from {lo} to {hi} kcal.'],
 'range.exGoal':['運動の目安は0〜{max}kcalで入れてください。','Enter an exercise goal from 0 to {max} kcal.'],
 'range.target':['0以上の数を入れてください。','Enter a number, 0 or more.'],
@@ -677,7 +677,7 @@ const WORDS={
 'common.settings':['目標・設定','Settings'],
 'common.listSep':['、',', '],
 'common.minutes':['{n}分','{n} min'],
-'common.weightOf':['{day}の体重(kg)','Weight, {day} (kg)'],
+'common.weightOf':['{day}の体重({wu})','Weight, {day} ({wu})'],
 'common.prevDay':['前の日','Previous day'],
 'common.nextDay':['次の日','Next day'],
 'common.goToday':['今日へ','Go to today'],
@@ -1011,7 +1011,7 @@ const WORDS={
 'common.diary':['日記','Diary'],
 'common.history':['履歴','History'],
 'common.or':['や',' or '],
-'common.goalWeightLabel':['目標体重(kg)','Target weight (kg)'],
+'common.goalWeightLabel':['目標体重({wu})','Target weight ({wu})'],
 'date.ym':['{y}年{m}月','{m}/{y}'],
 'date.yearPrefix':['{y}年','{y} '],
 'hist.narashi.title':['栄養素のならし','Nutrient averages'],
@@ -1055,14 +1055,14 @@ const WORDS={
 'weight.trend.down':['ゆるやかに下がっています','slowly going down'],
 'weight.trend.up':['上がっています','going up'],
 'weight.trend.flat':['横ばいです','holding steady'],
-'weight.smooth':['ならした体重 {kg}kg(7日前より {d}kg)','Smoothed weight {kg}kg ({d}kg vs. 7 days before)'],
-'weight.smoothOld':['{date}のならした体重 {kg}kg(その7日前より {d}kg)','Smoothed weight on {date}: {kg}kg ({d}kg vs. 7 days before)'],
-'weight.goalMark':['目標 {g}kg','Target {g}kg'],
+'weight.smooth':['ならした体重 {kg}{wu}(7日前より {d}{wu})','Smoothed weight {kg}{wu} ({d}{wu} vs. 7 days before)'],
+'weight.smoothOld':['{date}のならした体重 {kg}{wu}(その7日前より {d}{wu})','Smoothed weight on {date}: {kg}{wu} ({d}{wu} vs. 7 days before)'],
+'weight.goalMark':['目標 {g}{wu}','Target {g}{wu}'],
 'weight.goal.needMore':['記録が増えるとペースを出します','A pace appears once there are more records'],
 'weight.goal.reached':['目標に届いています','You’ve reached your target'],
 'weight.goal.reachedFast':['目標に届いています。下がり方が速めなので、ここからはゆっくりで大丈夫です','You’ve reached your target. The pace is rather fast'],
-'weight.goal.next':['次の区切り {m}kg まで あと {left}kg','Next milestone {m}kg: {left}kg to go'],
-'weight.goal.rest':['目標の {g}kg までは あと {left}kg。','{left}kg to the target of {g}kg. '],
+'weight.goal.next':['次の区切り {m}{wu} まで あと {left}{wu}','Next milestone {m}{wu}: {left}{wu} to go'],
+'weight.goal.rest':['目標の {g}{wu} までは あと {left}{wu}。','{left}{wu} to the target of {g}{wu}. '],
 'weight.goal.isGoal':['これが目標の体重です。','This is your target weight. '],
 'weight.goal.w2':['2週間','2 weeks'],
 'weight.goal.w24':['2〜4週間','2–4 weeks'],
@@ -1077,7 +1077,7 @@ const WORDS={
 'weight.needTwo':['体重を2日分入れると、ここに線が出ます。','Enter your weight on 2 days to see a line here.'],
 'weight.chartAria':['体重の推移','Weight over time'],
 'weight.smoothNote':['太い線は、日々の上下をならしたものです。','The thick line smooths out daily ups and downs.'],
-'weight.period':['この期間で {df}kg(最小 {min}・最大 {max})。','{df}kg over this period (min {min}, max {max}). '],
+'weight.period':['この期間で {df}{wu}(最小 {min}・最大 {max})。','{df}{wu} over this period (min {min}, max {max}). '],
 'weight.last90':['直近90日ぶんを表示します。','Showing the last 90 days.'],
 'weight.count.one':['{n}日ぶんの記録','{n} day recorded'],
 'weight.count.other':['{n}日ぶんの記録','{n} days recorded'],
@@ -1098,7 +1098,7 @@ const WORDS={
 'burn.basis':['この4週間の食事と体重の記録から見ています。目安として見てください。','Based on 4 weeks of meals and weights. Treat it as a guide.'],
 'burn.avg':['この4週間の平均: 食べた {n}kcal/日、{weight}','4-week average: ate {n}kcal/day, {weight}'],
 'burn.wDays':['体重の記録は {n}日間','weights span {n} days'],
-'burn.wSmooth':['体重は ならして {kg}kg({n}日間)','smoothed weight {kg}kg ({n} days)'],
+'burn.wSmooth':['体重は ならして {kg}{wu}({n}日間)','smoothed weight {kg}{wu} ({n} days)'],
 'burn.use':['→ 消費は 約 {n}kcal/日(運動を含む)','→ You seem to burn about {n}kcal/day (incl. exercise)'],
 'burn.headEx':['いまの目安({range})に、ふだん差し引いている運動の分(約{x}kcal/日)を足すと','Adding the usually subtracted exercise (about {x}kcal/day), your target ({range})'],
 'burn.head':['いまの目安({range})は','Your target ({range})'],
@@ -1163,7 +1163,7 @@ const WORDS={
 'diary.flow.more':['もっと前を見る','Show earlier'],
 'diary.flow.eaten':['食べた {n}kcal','Eaten {n}kcal'],
 'diary.flow.ex':['運動 {n}kcal','Exercise {n}kcal'],
-'diary.flow.weight':['体重 {n}kg','Weight {n}kg'],
+'diary.flow.weight':['体重 {n}{wu}','Weight {n}{wu}'],
 'hist.view.aria':['履歴の見方','History view'],
 'hist.view.sum':['まとめ','Summary'],
 'hist.view.flow':['日記の流れ','Diary timeline'],
@@ -1256,7 +1256,7 @@ const WORDS={
 'settings.hide.kcal':['カロリーの数字を隠す','Hide calorie numbers'],
 'settings.hide.note':['数字の代わりに、向きや「{ok}・{over}・{under}」で出します。記録と計算はそのままで、この端末だけの設定です。入力欄と目標の設定、AIに渡す文には、数字が出ることがあります。','Shows direction or “{ok} / {over} / {under}” instead of numbers. Records and calculations don’t change; this setting is for this device only. Numbers may still appear in input fields, target settings and the text for AI.'],
 'settings.body':['からだ','Body'],
-'settings.weight':['体重(kg)','Weight (kg)'],
+'settings.weight':['体重({wu})','Weight ({wu})'],
 'settings.weightHelp':['運動の消費カロリー計算に使います','Used to calculate exercise calories'],
 'settings.goalWHelp':['グラフの線と、減らすペースの計算に使います。空欄で消せます','Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove'],
 'settings.exGoal':['運動の目安(1日あたり kcal)','Exercise goal (kcal per day)'],
@@ -1402,7 +1402,7 @@ const WORDS={
 'ex.direct.go':['この数字で記録する','Log this number'],
 'ex.calc.head':['時間から計算する','Calculate from time'],
 'ex.calc.noteHidden':['記録した体重で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated from your recorded weight (change in settings). Resting energy is subtracted'],
-'ex.calc.note':['体重 {kg}kg で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated with body weight {kg}kg (change in settings). Resting energy is subtracted'],
+'ex.calc.note':['体重 {kg}{wu} で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated with body weight {kg}{wu} (change in settings). Resting energy is subtracted'],
 'ex.per30':['30分で {n}kcal','{n}kcal per 30 min'],
 'ex.detail.kcal':['消費 kcal','kcal burned'],
 'ex.detail.mets':['メッツ(運動の強さ)','METs (intensity)'],
@@ -1449,7 +1449,7 @@ const WORDS={
 'card.net':['差し引き {n}kcal','Net {n}kcal'],
 'card.band':['青緑の帯は目安({lo}〜{hi}kcal)','Teal band = target ({lo}–{hi}kcal)'],
 'card.bandOnly':['青緑の帯は目安です','Teal band = target'],
-'card.weight':['体重 {n}kg','Weight {n}kg'],
+'card.weight':['体重 {n}{wu}','Weight {n}{wu}'],
 'card.moreFood.one':['ほか{n}品','{n} more item'],
 'card.moreFood.other':['ほか{n}品','{n} more items'],
 'card.more.one':['ほか{n}件','{n} more'],
@@ -1491,7 +1491,7 @@ const WORDS={
 'export.md.goals':['1日の目標','Daily targets'],
 'export.md.target':['目標値: {name}','Target basis: {name}'],
 'export.md.exGoal':['運動の目安: {n}kcal','Exercise goal: {n}kcal'],
-'export.md.goalW':['目標体重: {n}kg','Target weight: {n}kg'],
+'export.md.goalW':['目標体重: {n}{wu}','Target weight: {n}{wu}'],
 'export.md.rate':['カロリーの目標とは「食事 − 運動の{n}%」を比べます','The calorie target is compared with “food − {n}% of exercise”'],
 'export.md.week':['今日までの7日間のまとめ','Summary of the last 7 days'],
 'export.md.noWeek':['この7日間の記録はありません','No records in these 7 days'],
@@ -1500,7 +1500,7 @@ const WORDS={
 'export.md.totalNet':['合計: 差し引き {net}kcal(食事 {eat}kcal)・{p}・{f}・{c}・運動 {ex}kcal','Total: net {net}kcal (food {eat}kcal) · {p} · {f} · {c} · exercise {ex}kcal'],
 'export.md.totalEx':['合計: 食事の記録なし・運動 {ex}kcal','Total: no meals logged · exercise {ex}kcal'],
 'export.md.nutrient':['{name} {v}','{name} {v}'],
-'export.md.weight':['体重: {n}kg','Weight: {n}kg'],
+'export.md.weight':['体重: {n}{wu}','Weight: {n}{wu}'],
 'export.md.memo':['メモ: {text}','Memo: {text}'],
 'export.md.health':['{name}: {value}','{name}: {value}'],
 'export.roughMark':['(ざっくり)','(rough)'],
@@ -1512,7 +1512,7 @@ const WORDS={
 'export.ai.diet':['減量中で、','I am losing weight and '],
 'export.ai.typeHead':['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)','[My type] (chosen by me. Please advise accordingly. The target numbers below are not changed by this)'],
 'export.ai.goalsHead':['【1日の目標】','[Daily targets]'],
-'export.ai.weight':['体重 {n}kg','Weight {n}kg'],
+'export.ai.weight':['体重 {n}{wu}','Weight {n}{wu}'],
 'export.ai.rate':['カロリーの目標とは「食事 − 運動の{n}%」を比べます。','The calorie target is compared with “food − {n}% of exercise”.'],
 'export.ai.recordsHead':['【直近7日の記録】(今日は {today})','[Records of the last 7 days] (today is {today})'],
 'export.ai.diary':['日記({slot}): {text}','Diary ({slot}): {text}'],
@@ -1557,8 +1557,8 @@ const WORDS={
 'pace.title':['減らすペース','Pace of weight loss'],
 'pace.note':['体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。','Your daily target is lowered, counting 1kg of body weight as about 7,200kcal. Actual change varies from person to person.'],
 'pace.none':['決めない','Not set'],
-'pace.chip':['週に約{kg}kg(1日 約{n}kcal 少なめ)','About {kg}kg a week ({n}kcal less a day)'],
-'pace.chipKg':['週に約{kg}kg','About {kg}kg a week'],
+'pace.chip':['週に約{kg}{wu}(1日 約{n}kcal 少なめ)','About {kg}{wu} a week ({n}kcal less a day)'],
+'pace.chipKg':['週に約{kg}{wu}','About {kg}{wu} a week'],
 'pace.chipKcal':['1日 約{n}kcal 少なめ','About {n}kcal less a day'],
 'pace.slow':['ゆっくり','Gentle'],
 'pace.fast':['少し速め','A bit faster'],
@@ -1609,6 +1609,7 @@ const WORDS={
 'z.rare.1':['当たりだ。今日はいい日になるぞ。茎の勘だ。','Lucky one. Today’s going to be good. Stem’s intuition.'],
 'z.aria':['ブロッコ Z のひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.hide':['ブロッコ Z のひとことを隠す','Hide Brocco Z’s one-liners'],
+'settings.sourceUs':['食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。','Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1651,16 +1652,20 @@ const WORDS={
    出す言葉は、t 関数に鍵を渡して呼ぶ。元は データ/元/ui.csv(栄養素の名前は nutrients.csv)。鍵は 場所.部品.意味。差しこみは {name} で、文は切ってつながない。
    数で形が変わる言葉は、鍵の後ろに .one と .other を付け、count を渡す。英語が空なら日本語を出す。
    t という名前は、この関数だけに使う(ほかの変数に使うと、その中で言葉が呼べなくなる。テストで確かめる)。
-   画面に言葉の切りかえは、まだ無い。en は、テストが訳し残しを数えるためだけ(window.KARADA_LANG) */
+   ふだんの画面に言葉の切りかえは、まだ無い。en は、テストと、アメリカ向けを試す us.html だけ(window.KARADA_LANG) */
 const LANG=typeof window!=='undefined'&&window.KARADA_LANG==='en'?'en':'ja';
 if(typeof document!=='undefined'&&document.documentElement)document.documentElement.lang=LANG; // CSS の :lang() と読み上げが、表示の言葉に合うように
 const LOCALE={ja:'ja-JP',en:'en-US'};
+/* 食品の地域と、体重の単位。保存と計算はいつも kg とグラムで、出すときと入れるときだけ直す。言葉の表の {wu} には、単位の字が入る。
+   ふだんは日本。us は、アメリカ向けを試す us.html だけが使う */
+const REGION=typeof window!=='undefined'&&window.KARADA_REGION==='us'?'us':'jp',WU=REGION==='us'?{u:'lb',k:2.20462}:{u:'kg',k:1},OZ=28.35;
+const wShow=kg=>kg==null||kg===''||WU.k===1?kg:Math.round(kg*WU.k*10)/10,wRead=v=>WU.k===1?v:Math.round(v/WU.k*1000)/1000;
 function t(key,p,lang=LANG){
   let row=WORDS[key];
   if(!row&&p&&p.count!=null)row=WORDS[key+'.'+new Intl.PluralRules(LOCALE[lang]).select(p.count)]||WORDS[key+'.other'];
   if(!row)return key;
   const s=lang==='en'&&row[1]?row[1]:row[0];
-  return p?s.replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(p,k)?p[k]:m):s}
+  return s.includes('{')?s.replace(/\{(\w+)\}/g,(m,k)=>k==='wu'?WU.u:p&&Object.hasOwn(p,k)?p[k]:m):s}
 // ▼表から作る:N (ここは自動で作る。手で直さない。直すのは データ/元/nutrients.csv。直したら node tools/build_foods.js --write)
 const N=[['kcal','カロリー','kcal'],
   ['p','たんぱく質','g'],
@@ -3047,7 +3052,7 @@ function unrefuse(el){if(!el._bad)return;el._bad.remove();el._bad=null;if(el.rem
 const tooLong=(el,v,max)=>lenOf(v)>max&&!refuse(el,t('common.tooLong',{max}));
 /* 幅の外の数を断るときの言葉(量・時間・カロリー・体重・目標)。幅の数は LIMITS から出す */
 const badGrams=()=>t('range.grams',{max:LIMITS.gramsMax}),badMin=()=>t('range.minutes',{max:LIMITS.minutesMax}),badKcal=(lo,max)=>t('range.kcal',{lo,max}),
-  badWeight=()=>t('range.weight',{lo:LIMITS.weight[0],hi:LIMITS.weight[1]});
+  badWeight=()=>t('range.weight',{lo:wShow(LIMITS.weight[0]),hi:wShow(LIMITS.weight[1])});
 /* 「数字を隠す」:画面に出すカロリー・体重の数字は、ここを通す(計算と「AIに渡す文」は変えない) */
 const kc=(n,u='')=>S.hideK?'—':(n??'—')+u;
 const kword=(v,l,h)=>h!=null&&v>h?WORD.over:l==null||v>=l?WORD.ok:WORD.under;
@@ -3305,7 +3310,7 @@ function paceCalc(){const r=cleanRef(S.ref);if(!paceShown()||!LIMITS.paces.inclu
   const list=REF.kcal[r.sex][refAge(r)],need=list[actNow(list)];if(need==null)return null;
   const cut=paceCut(paceKg),floor=LIMITS.kcalFloor[r.sex],floored=need-cut<floor;
   return {need,cut,floor,floored,to:floored?Math.min(floor,need):need-cut}} // 必要量が下限より低いときに、増やさない
-const paceLabel=kg=>!kg?t('pace.none'):S.hideW&&S.hideK?[t('pace.slow'),t('pace.fast')][LIMITS.paces.indexOf(kg)]:S.hideK?t('pace.chipKg',{kg}):S.hideW?t('pace.chipKcal',{n:paceCut(kg)}):t('pace.chip',{kg,n:paceCut(kg)});
+const paceLabel=kg=>!kg?t('pace.none'):S.hideW&&S.hideK?[t('pace.slow'),t('pace.fast')][LIMITS.paces.indexOf(kg)]:S.hideK?t('pace.chipKg',{kg:wShow(kg)}):S.hideW?t('pace.chipKcal',{n:paceCut(kg)}):t('pace.chip',{kg:wShow(kg),n:paceCut(kg)});
 /* withRef:性別と年齢を、その場で選べるようにする(「はじめに」の2歩目。選ぶ欄が前の画面にあって、見つけられないため)。
    「目標・設定」は、同じ画面の上に選ぶ欄があるので、場所を伝えるだけ */
 function paceResult(withRef){const r=cleanRef(S.ref),pick=withRef?refRow('sex')+refRow('age'):'';
@@ -3329,7 +3334,7 @@ function paceBody(withRef){if(!paceShown())return '';
   return `<div class="pace"><p class="typeh">${t('pace.title')}</p>${!withRef&&paceTodo()?`<p class="note" role="status">${t('pace.todoHere')}</p>`:''}<div class="chips" role="group" aria-label="${t('pace.title')}" style="flex-wrap:wrap;padding-top:0">${[0,...LIMITS.paces].map(kg=>`<button class="chip s${paceKg===kg?' on':''}" style="min-height:44px" data-act="pace" data-v="${kg}" aria-pressed="${paceKg===kg}">${paceKg===kg?'✓ ':''}${paceLabel(kg)}</button>`).join('')}</div>`+
     (paceKg?paceResult(withRef):S.hideK||S.hideW?'':`<p class="note">${t('pace.note')}</p>`)+'</div>'}
 /* 目標体重の欄(「はじめに」と「目標・設定」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標・設定」は消せるように出す) */
-const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${hide?'':S.goalW??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
+const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
 /* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
 let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
 const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="off" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
@@ -3347,7 +3352,7 @@ function vWelcome(){
     <div class="card">${nickField()}</div>
     <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}<p class="note">${t('welcome.why.ref')}${cleanRef(S.ref).sex?'':t('welcome.refDefault',{name:refName(S.ref)})}</p>${refFold('gref','gtype',t('guide.optional'))}</div>`:
     (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
-    <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${t('welcome.why.weight')}</p>
+    <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':wShow(w)??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${t('welcome.why.weight')}</p>
     ${goalWField(S.hideW)}${paceBody(true)}
     <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${t('welcome.why.course')}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
@@ -3575,7 +3580,7 @@ const FLOWN=LIMITS.flowDays;
 let hview='sum',flowN=FLOWN,flowFrom=0; // flowFrom: いま足した日の始まり(そこから先だけ、ふわっと出す)
 const flowDays=()=>{const today=TODAY();return Object.keys(S.days).filter(k=>k<=today&&diaryNotes(k).length).sort().reverse()};
 function flowLine(k){const d=getDay(k),x=totals(d),w=(S.weights||{})[k];
-  return [!S.hideK&&d.foods.length?t('diary.flow.eaten',{n:r0(x.t[IX.kcal])}):'',!S.hideK&&d.ex.length?t('diary.flow.ex',{n:x.ex}):'',!S.hideW&&w>0?t('diary.flow.weight',{n:w}):''].filter(Boolean).map(tx=>`<span class="nw">${tx}</span>`).join('・')}
+  return [!S.hideK&&d.foods.length?t('diary.flow.eaten',{n:r0(x.t[IX.kcal])}):'',!S.hideK&&d.ex.length?t('diary.flow.ex',{n:x.ex}):'',!S.hideW&&w>0?t('diary.flow.weight',{n:wShow(w)}):''].filter(Boolean).map(tx=>`<span class="nw">${tx}</span>`).join('・')}
 function flowPost(k,{key,p,c}){const name=key==='chat'?t('common.chat'):slotName(k,key);
   return `<div class="dpost"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3></div>`+
     postText(p)+
@@ -3639,7 +3644,7 @@ function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=
       if(a)lines(a,36,'ink');
       if(sum.food!=null&&sum.lo!=null&&sum.hi!=null)lines(t('card.band',{lo:sum.lo,hi:sum.hi}),30,'sub');
       else if(sum.food!=null&&sum.band)lines(t('card.bandOnly'),30,'sub')}
-    if(data.weight!=null)lines(t('card.weight',{n:data.weight}),36,'ink')});
+    if(data.weight!=null)lines(t('card.weight',{n:wShow(data.weight)}),36,'ink')});
   data.meals.forEach(m=>card('',()=>{text(m.name,x0,y+40,40,'food',{bold:true});if(m.kcal!=null)text(`${m.kcal}kcal`,x1,y+40,36,'ink',{right:true,bold:true});y+=68;
     m.items.slice(0,CITEMS).forEach(e=>row(e.n,e.kcal!=null?`${e.kcal}kcal`:'',36,'ink'));
     if(m.items.length>CITEMS)lines(t('card.moreFood',{n:m.items.length-CITEMS,count:m.items.length-CITEMS}),32,'sub')}));
@@ -3950,22 +3955,22 @@ function trend(val){const W=S.weights||{},today=TODAY(),T={};let v,p;
 function trendLine(){const T=trend(),all=Object.keys(T),last=all[all.length-1];if(!last)return '';
   const hw=S.hideW,from=shift(last,hw?-14:-7); // 数字を隠すときは、2週間の向きだけ(週0.05kgまでは横ばい、週1kgを超えて減ると速め)
   if(all[0]>from)return '';
-  let i=0;while(all[i+1]<=from)i++;const a=all[i],b=all[i+1],P=Date.parse,d=r1(T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a)))),old=last<shift(TODAY(),-7);
+  let i=0;while(all[i+1]<=from)i++;const a=all[i],b=all[i+1],P=Date.parse,d=r1((T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a))))*WU.k),old=last<shift(TODAY(),-7);
   if(hw){const wk=(T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a))))/2;
     const tr={trend:`<b>${wk<-1.0001?t('weight.trend.downFast'):wk<-0.05?t('weight.trend.down'):wk>0.05?t('weight.trend.up'):t('weight.trend.flat')}</b>`};
     return `<p class="note">${old?t('weight.trend.until',{date:fmtDate(last,'md'),...tr}):t('weight.trend.recent',tr)}</p>`}
-  const v={kg:`<b class="num">${T[last].toFixed(1)}</b>`,d:`<b class="num">${d>0?'+':d<0?'−':'±'}${Math.abs(d).toFixed(1)}</b>`};
+  const v={kg:`<b class="num">${(T[last]*WU.k).toFixed(1)}</b>`,d:`<b class="num">${d>0?'+':d<0?'−':'±'}${Math.abs(d).toFixed(1)}</b>`};
   return `<p class="note">${old?t('weight.smoothOld',{date:fmtDate(last,'md'),...v}):t('weight.smooth',v)}</p>`}
 /* 目標体重の線の文字は、点や線と重ならない角(右上・右下・左上・左下)に置く。pts はグラフ上の座標 */
 function goalLabel(y,line,dots,goal){const at=x=>{let i=1;while(i<line.length-1&&line[i][0]<x)i++;const [x0,y0]=line[i-1],[x1,y1]=line[i];return y0+(y1-y0)*Math.min(1,Math.max(0,(x-x0)/(x1-x0||1)))};
   const all=dots.slice();for(let x=10;x<=310;x+=5)all.push([x,at(x)]);
   const c=[[310,-4],[310,12],[10,-4],[10,12]].map(([x,dy])=>({x,dy,n:all.filter(p=>Math.abs(p[0]-x)<80&&p[1]>y+dy-12&&p[1]<y+dy+5).length})).reduce((a,b)=>b.n<a.n?b:a);
-  return `<text x="${c.x}" y="${(y+c.dy).toFixed(1)}" text-anchor="${c.x>10?'end':'start'}" font-size="11" fill="var(--ok)">${t('weight.goalMark',{g:goal})}</text>`}
+  return `<text x="${c.x}" y="${(y+c.dy).toFixed(1)}" text-anchor="${c.x>10?'end':'start'}" font-size="11" fill="var(--ok)">${t('weight.goalMark',{g:wShow(goal)})}</text>`}
 /* 目標体重までの一言。ならした体重を使う。次の区切り=いまの体重(小数1桁)より下の整数kg(目標の方が近ければ目標)。
    ペースは直近14日と28日の記録の日の、ならした値に直線を当てて出す(3日ぶん以上、5日以上の幅が必要)。2つのペースから週数に幅を持たせる。目標は「減らす」向き */
-function goalLine(){const g=S.goalW,W=trend(),today=TODAY(),all=Object.keys(W);if(!g)return '';
+function goalLine(){const g=wShow(S.goalW),W=trend(),today=TODAY(),all=Object.keys(W);if(!g)return '';
   if(!all.length)return S.hideW?'':t('weight.goal.needMore');
-  const cur=W[all[all.length-1]],left=r1(cur-g);
+  const cur=W[all[all.length-1]]*WU.k,left=r1(cur-g); // ここから下は、出す単位(kg か ポンド)
   const slope=n=>{const ks=all.filter(k=>k>=shift(today,1-n)),day=k=>(Date.parse(k)-Date.parse(ks[0]))/864e5;if(ks.length<3||day(ks[ks.length-1])<5)return null;
     const mx=ks.reduce((a,k)=>a+day(k),0)/ks.length,my=ks.reduce((a,k)=>a+W[k],0)/ks.length;
     return {n:ks.length,w:ks.reduce((a,k)=>a+(day(k)-mx)*(W[k]-my),0)/ks.reduce((a,k)=>a+(day(k)-mx)**2,0)*7}};
@@ -3977,21 +3982,21 @@ function goalLine(){const g=S.goalW,W=trend(),today=TODAY(),all=Object.keys(W);i
   if(!ps.length)return head+t('weight.goal.needMore');
   const span=!s4||(s2&&s2.n===s4.n)?t('weight.goal.w2'):s2?t('weight.goal.w24'):t('weight.goal.w4');
   if(ps.every(p=>p.w>=-0.05))return head+t('weight.goal.flat',{n:s2?2:4});
-  const wk=ps.map(p=>p.w<-0.05?Math.max(1,Math.round(left/-p.w)):Infinity),lo=Math.min(...wk),hi=Math.max(...wk);
+  const wk=ps.map(p=>p.w<-0.05?Math.max(1,Math.round(left/-(p.w*WU.k))):Infinity),lo=Math.min(...wk),hi=Math.max(...wk);
   const range=lo>=52?t('weight.goal.year'):hi>=52?t('weight.goal.toYear',{n:lo}):lo===hi?t('weight.goal.weeks',{n:lo}):t('weight.goal.range',{a:lo,b:hi});
   return head+(fast?t('weight.goal.paceFast',{span,range}):t('weight.goal.pace',{span,range}))}
 function weightCard(day){const W=S.weights||{},today=TODAY(),wd=day&&day<today?day:today,ks=Object.keys(W).filter(k=>k>=shift(today,-89)&&k<=today).sort();
   let g=`<p class="note" style="margin:8px 0 0">${t('weight.needTwo')}</p>`;
   if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
-    const T=trend(),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(v-a)/(b-a)*100],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),df=r1(vs[vs.length-1]-vs[0]),sd=k=>fmtDate(k,'slash');
+    const T=trend(),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(v-a)/(b-a)*100],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),df=r1((vs[vs.length-1]-vs[0])*WU.k),sd=k=>fmtDate(k,'slash');
     g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="${t('weight.chartAria')}">${goal?(y=>`<line x1="10" x2="310" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`)(+(110-(goal-a)/(b-a)*100).toFixed(1)):''}${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:2.5}" fill="var(--sub)"/>`).join('')}<polyline points="${tr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${goal&&!S.hideW?goalLabel(110-(goal-a)/(b-a)*100,tr,pt,goal):''}</svg>
-    ${S.hideW?'':`<div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${vs[0]}</b>kg</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${vs[vs.length-1]}</b>kg</span></div>`}
+    ${S.hideW?'':`<div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${wShow(vs[0])}</b>${WU.u}</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${wShow(vs[vs.length-1])}</b>${WU.u}</span></div>`}
     ${trendLine()}<p class="note">${t('weight.smoothNote')}</p>
-    <p class="note">${S.hideW?'':t('weight.period',{df:`<b class="num">${df>0?'+':''}${df}</b>`,min:mn,max:mx})}${t('weight.last90')}</p>`}
+    <p class="note">${S.hideW?'':t('weight.period',{df:`<b class="num">${df>0?'+':''}${df}</b>`,min:wShow(mn),max:wShow(mx)})}${t('weight.last90')}</p>`}
   const gl=S.goalW?goalLine():'';
   return `<div class="card"><div class="sec-h"><h2>${t('common.weight')}</h2><span class="sum">${ks.length?t('weight.count',{n:ks.length,count:ks.length}):''}</span></div>
-    <div class="field"><label for="wt">${t('common.weightOf',{day:wd===today?t('common.today'):fmtDate(wd,'md')})}</label><input id="wt" data-k="${wd}" inputmode="decimal" value="${S.hideW?'':W[wd]??''}" placeholder="${S.hideW?(W[wd]?t('common.recorded'):''):S.weight}"></div>
-    ${S.hideW?'':`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('weight.graphNote')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>`}${g}${gl?`<p class="note">${gl}</p>`:''}</div>`}
+    <div class="field"><label for="wt">${t('common.weightOf',{day:wd===today?t('common.today'):fmtDate(wd,'md')})}</label><input id="wt" data-k="${wd}" inputmode="decimal" value="${S.hideW?'':wShow(W[wd])??''}" placeholder="${S.hideW?(W[wd]?t('common.recorded'):''):wShow(S.weight)}"></div>
+    ${S.hideW?'':`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('weight.graphNote')}</small></label><input id="gw" inputmode="decimal" value="${wShow(S.goalW)??''}" placeholder="${t('common.unset')}"></div>`}${g}${gl?`<p class="note">${gl}</p>`:''}</div>`}
 /* 記録から見た消費カロリー = 食べた量の平均 − 体重の変化×7200kcal÷日数。食事は昨日までの28日のうち平均に入れる日(今日は途中なので入れない)、体重は今朝の分まで。
    ならした線は実際より遅れて動くので、日付にも同じならしをかけて「線の値がいつ頃のものか」を出し、その間の日数で割る */
 function burnStats(){const today=TODAY(),from=shift(today,-LIMITS.burnDays),[lo,hi]=targets()[IX.kcal];
@@ -4011,7 +4016,7 @@ function burnCard(){if(!hasFood())return '';const B=burnStats(),r10=x=>Math.roun
   const d=lo!=null&&hi!=null?r10((lo+hi)/2+exa-use):null; // 目安は「食事 − 運動」と比べるものなので、運動の分を足してから消費と比べる
   if(S.hideK)return head+`<p style="margin:0;font-size:14px">${d==null?t('burn.noBand'):d<0?t('burn.hidden.less'):d>0?t('burn.hidden.more'):t('burn.hidden.same')}</p>
     <p class="note">${t('burn.basis')}</p></div>`;
-  const weight=S.hideW?t('burn.wDays',{n:span}):t('burn.wSmooth',{kg:`<b class="num">${kg>0?'+':kg<0?'−':'±'}${Math.abs(kg).toFixed(1)}</b>`,n:span});
+  const weight=S.hideW?t('burn.wDays',{n:span}):t('burn.wSmooth',{kg:`<b class="num">${kg>0?'+':kg<0?'−':'±'}${Math.abs(kg*WU.k).toFixed(1)}</b>`,n:span});
   return head+`<p style="margin:0;font-size:14px">${t('burn.avg',{n:`<b class="num">${r10(eat)}</b>`,weight})}<br>${t('burn.use',{n:`<b class="num" style="font-size:22px">${u}</b>`})}</p>`+
     (d==null?'':`<p style="margin:8px 0 0;font-size:14px">${(v=>t('burn.compare',v))({head:x?t('burn.headEx',{range:`<span class="num">${lo}〜${hi}</span>`,x:`<b class="num">${x}</b>`}):t('burn.head',{range:`<span class="num">${lo}〜${hi}</span>`}),cmp:d?(d<0?t('burn.less',{n:`<b class="num">${Math.abs(d)}</b>`}):t('burn.more',{n:`<b class="num">${Math.abs(d)}</b>`})):t('burn.same')})}</p>
     <p class="note">${t('burn.change',{settings:t('common.settings')})}</p>`)+
@@ -4177,7 +4182,7 @@ function csvText(n){
     [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,t('common.meal'),MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
     SKIPMEALS.filter(m=>skipped(k,m)).forEach(m=>rows.push([k,t('common.meal'),MEALS[m],t('skip.label'),'',...none,'','',flags(),'']));
     d.ex.forEach(e=>rows.push([k,t('common.move'),'',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
-    if(w>0)rows.push([k,t('common.weight'),'','','',...none,'','',flags(),w]);
+    if(w>0)rows.push([k,t('common.weight'),'','','',...none,'','',flags(),wShow(w)]);
     const h=(S.hk||{})[k];if(h)rows.push([k,t('common.health'),'','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
     diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?t('common.diary'):aiName(n)+t('common.comment'),key[0]==='m'?MEALS[+key[1]]:'',n.chat?t('common.chat'):key==='day'?t('common.oneDay'):key[0]==='x'?(e?e.n:t('common.move')):'','',...none,'','',flags(),''];
       while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
@@ -4192,14 +4197,14 @@ function mdText(n){
   const me=typeLines();
   const L=[`# ${t('export.md.title',{app:APPNAME})}`,'',t('export.md.date',{date:today,span:XSPANS.find(x=>x[0]===n)[1]}),'',...(me.length?[`## ${t('type.title')}`,'',...me.map(x=>'- '+x),'']:[]),`## ${t('export.md.goals')}`,'',...(cleanRef(S.ref).sex?[`- ${t('export.md.target',{name:refLabel(S.ref)})}`]:[]),
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
-    `- ${t('export.md.exGoal',{n:S.exGoal||0})}`,...(S.goalW?[`- ${t('export.md.goalW',{n:S.goalW})}`]:[]),`- ${t('export.md.rate',{n:exRate()})}`,
+    `- ${t('export.md.exGoal',{n:S.exGoal||0})}`,...(S.goalW?[`- ${t('export.md.goalW',{n:wShow(S.goalW)})}`]:[]),`- ${t('export.md.rate',{n:exRate()})}`,
     '',`## ${t('export.md.week')}`,'',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):[`- ${t('export.md.noWeek')}`])];
   xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&e.skip==null&&!isDiary(e)&&e.text);
     L.push('',`## ${k}(${fmtDate(k,'w')})${isRest(k)?t('export.md.rest'):''}${planOf(k)?t('export.md.plan',{n:planOf(k)}):''}`,'');
     const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?t('common.orMore',{v:r1(x.t[i])+'g'}):t('common.unknown');
     if(d.foods.length){const nn=i=>t('export.md.nutrient',{name:N[i][1],v:nv(i)});L.push(`- ${t('export.md.totalNet',{net:netOf(x),eat:r0(x.t[IX.kcal]),p:nn(IX.p),f:nn(IX.f),c:nn(IX.c),ex:x.ex})}`)}
     else if(d.ex.length)L.push(`- ${t('export.md.totalEx',{ex:x.ex})}`);
-    if(W[k]>0)L.push(`- ${t('export.md.weight',{n:W[k]})}`);
+    if(W[k]>0)L.push(`- ${t('export.md.weight',{n:wShow(W[k])})}`);
     if((S.hk||{})[k])L.push(`- ${t('export.md.health',{name:t('common.health'),value:hkFull(k)})}`);
     notes.forEach(e=>L.push(`- ${t('export.md.memo',{text:mdLine(e.text)})}`));
     MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?t('export.roughMark'):e.g+'g'} ${r0((e.v[IX.kcal]||0)*e.g/100)}kcal${isAI(e)?t('export.aiMark'):''}`));else if(skipped(k,mi))L.push('',`### ${m}`,'',`- ${t('skip.label')}`)});
@@ -4240,7 +4245,7 @@ function vSettings(){
     <div class="chips" style="padding:10px 0 0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div>
   <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2></div>${nickField()}</div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
-    <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
+    <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(S.weight)}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
     ${goalWField()}${paceBody()}
     <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
@@ -4273,7 +4278,7 @@ function vSettings(){
     <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xcsv">${t('settings.csv')}</button> <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xmd">${t('settings.md')}</button>
     <p class="note" style="margin:8px 0 0">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p>${homeBox()}</div>
   <p class="about">${logoMark()}<b>${wordMark()}</b></p>
-  <p class="note" style="padding:0 6px">${t('settings.source')}</p>`;
+  <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>`;
 }
 
 /* ===== クラウド保存(Supabase) =====
@@ -4445,7 +4450,7 @@ function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).lengt
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
 function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; // 目的が「体重を落としたい」以外なら「減量中」とは書かない
   const L=[t('export.ai.intro',{app:APPNAME,diet:goal&&goal!=='lose'?'':t('export.ai.diet')}),'',...(S.nick?[t('export.ai.nick',{name:S.nick}),'']:[]),...(me.length?[t('export.ai.typeHead'),...me,'']:[]),t('export.ai.goalsHead'),...(cleanRef(S.ref).sex?[t('export.md.target',{name:refLabel(S.ref)})]:[]),
-  N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),t('export.ai.weight',{n:S.weight}),t('export.ai.rate',{n:exRate()}),'',t('export.ai.recordsHead',{today:TODAY()})];
+  N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),t('export.ai.weight',{n:wShow(S.weight)}),t('export.ai.rate',{n:exRate()}),'',t('export.ai.recordsHead',{today:TODAY()})];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  '+t('export.md.health',{name:t('common.health'),value:hkFull(k)}))}};
     const dia=()=>diaryNotes(k).filter(n=>(n.post||n.chat)&&n.text).forEach(n=>L.push('  '+t('export.ai.diary',{slot:n.chat?t('common.chat'):slotName(k,n.post),text:n.text.replace(/\s+/g,' ')}))); // 自分で書いた文だけ(AIのコメントは入れない)
@@ -4629,7 +4634,7 @@ function foodList(){fs.set=null;fs.nf=null;
     (fs.freq.length>n?`<p class="note" style="margin:8px 0 0">${n?t('food.freqOther'):t('food.freq')}</p>${chips(fs.freq.slice(n),n)}`:'');
   $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">
     <div class="two" id="ftwo"><button class="btn ghost" data-act="bulk">${t('food.bulk.title')}</button><button class="btn ghost" data-act="rough">${t('food.rough.title')}</button></div>
-    <div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div>
     <div class="chips" id="fsort" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
     <div id="fquick" style="margin-top:12px">${quick}</div>
     <div id="flist"></div>`;
@@ -4647,6 +4652,7 @@ const YOMI='なまざけしろざけ/なまさけしろさけ|しおざけ/し�
 const CATW=['魚','肉','きのこ','野菜','主食','果物'];
 // 空白で区切った言葉ごとに、言いかえの候補をならべる。すべての言葉が当たった食品を出す
 function qForms(q){return String(q).trim().split(/[\s\u3000]+/).filter(Boolean).map(w=>{w=kana(w);const out=[w],add=v=>{if(!out.includes(v))out.push(v)},meat=w.includes('肉');
+  if(/^[a-z]{2,}[^s]s$/.test(w))add(w.slice(0,-1)); // eggs → egg
   add(w.replace(/鳥/g,'鶏')); // 「鳥肉」「鳥むね」→「鶏」
   [...out].forEach(x=>
 add(x.replace(/胸/g,'むね').replace(/(むね|もも|ばら|ろーす|ささみ|ひれ)肉/g,'$1'))); // 「鶏むね肉」「鶏胸肉」→「鶏むね」
@@ -4659,6 +4665,7 @@ function findFoods(list,qs){if(!qs.length)return list;const cat=qs.length===1&&q
   for(const x of list){const [f,i]=x,n=kana(f[0]),name=al=>al.some(q=>qHit(n,q));
     if(qs.every(name)||(cat&&catName(f[1]).includes(cat)))byName.push(x);
     else{const y=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];if(y.length&&qs.every(al=>name(al)||y.some(r=>r.includes(al[0]))))byYomi.push(x)}}
+  if(LANG==='en'){const q=qs[0][0],at=x=>{const n=kana(x[0][0]),i=n.search(new RegExp('\\b'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));return i>=0?0:1};byName.sort((a,b)=>at(a)-at(b))} // 英語は、言葉の頭に当たるものを先に
   return byName.concat(byYomi)}
 // 料理は1杯・1皿あたりで見せる(100gあたりでは分かりにくいため)。ほかは100gあたり
 const pu=(f,i)=>{const u=f[1]===CAT.dish&&UNIT[f[0]];return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
@@ -4942,8 +4949,8 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim()))return ask(t('bulk.close.confirm'),closeSheet,{ok:t('common.close')});closeSheet()}
 function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="${t('food.grams')}"><span>g</span></div>
-    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">${t('food.half')}</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">${t('food.big',{n:LIMITS.bigServing})}</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">${t('food.double')}</button>`:''}
-      ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
+    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}${t('common.open')}${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">${t('food.half')}</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">${t('food.big',{n:LIMITS.bigServing})}</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">${t('food.double')}</button>`:''}
+      ${(dish?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
     <div class="prev" id="prev"></div>`}
 function foodDetail(i){
   const f=allFoods()[i],u=unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;const was=lastGrams(rowKey(f),fs.m);
@@ -5042,7 +5049,7 @@ function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
   <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
   <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
   <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>
-  <h4 class="xh">${t('ex.calc.head')}</h4><p class="note" style="margin:0 0 6px">${S.hideW?t('ex.calc.noteHidden'):t('ex.calc.note',{kg:S.weight})}</p>`+
+  <h4 class="xh">${t('ex.calc.head')}</h4><p class="note" style="margin:0 0 6px">${S.hideW?t('ex.calc.noteHidden'):t('ex.calc.note',{kg:wShow(S.weight)})}</p>`+
   EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${EX[i][0]}</span>${S.hideK?'':`<small>${t('ex.per30',{n:`<span class="num">${exKcal(EX[i][1],30)}</span>`})}</small>`}</button>`).join('')).join('')}
 function exDetail(i){xs.sel=i;const e=EX[i];
   $('#xbody').innerHTML=`<button class="chip" data-act="backex">${t('common.back')}</button><h3 style="margin:14px 0 0">${e[0]}</h3>
@@ -5272,12 +5279,12 @@ document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
   if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else{el.value=S.kcal;refuse(el,t('range.kcalGoal',{lo:LIMITS.kcalGoal[0],hi:LIMITS.kcalGoal[1]}),true)}return}
-  if(el.id==='wt'||el.id==='gdw'){const w=pf(el.value),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();
+  if(el.id==='wt'||el.id==='gdw'){const w=wRead(pf(el.value)),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();
     if(okW(w)){W[k]=w;if(last()===k)S.weight=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // いちばん新しい日の体重だけ、運動の計算に使う体重にする
     else if(el.id==='wt'&&!el.value.trim()&&W[k]!=null&&!S.hideW){delete W[k];const l=last();if(l)S.weight=W[l];save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // 空にすると、その日の体重を消す
     else{const typed=el.value.trim();el.value=S.hideW?'':W[k]??'';if(typed)refuse(el,badWeight(),true)}return}
-  if(el.id==='gw'){const raw=el.value.trim(),w=pf(raw);if(!raw){S.goalW=null;save()}else if(okW(w)){S.goalW=w;el.value=w;save()}else{el.value=S.hideW&&welcomeOn()?'':S.goalW??'';refuse(el,badWeight(),true);return}pend=true;setTimeout(()=>{if(pend)softRender()},0);return} // グラフの線と、減らすペースの欄をすぐ作り直す
-  if(el.id==='w'){const w=pf(el.value);if(okW(w)){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else{const typed=el.value.trim();el.value=S.hideW?'':S.weight;if(typed)refuse(el,badWeight(),true)}}
+  if(el.id==='gw'){const raw=el.value.trim(),w=wRead(pf(raw));if(!raw){S.goalW=null;save()}else if(okW(w)){S.goalW=w;el.value=wShow(w);save()}else{el.value=S.hideW&&welcomeOn()?'':wShow(S.goalW)??'';refuse(el,badWeight(),true);return}pend=true;setTimeout(()=>{if(pend)softRender()},0);return} // グラフの線と、減らすペースの欄をすぐ作り直す
+  if(el.id==='w'){const w=wRead(pf(el.value));if(okW(w)){S.weight=w;(S.weights||(S.weights={}))[TODAY()]=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else{const typed=el.value.trim();el.value=S.hideW?'':wShow(S.weight);if(typed)refuse(el,badWeight(),true)}}
   else if(el.dataset.t){const i=+el.dataset.t,j=+el.dataset.j,r=targets()[i].slice(),raw=el.value.trim(),v=pf(raw),B=baseT()[i];
     if((raw&&isNaN(v))||v<0||(i===IX.kcal&&!(v>0))){el.value=r[j]??'';refuse(el,i===IX.kcal?t('range.targetKcal'):t('range.target'),true);return} // 読めない字と、カロリーの空欄は受け付けない
     r[j]=isNaN(v)||(j===0&&v===0)?null:v;el.value=r[j]??'';

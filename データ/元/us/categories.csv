@@ -1,0 +1,170 @@
+﻿記号,表の分類
+fruit,Bananas
+fruit,Apples
+fruit,Citrus fruits
+fruit,Strawberries
+fruit,Blueberries and other berries
+fruit,Grapes
+fruit,Melons
+fruit,Pineapple
+fruit,Peaches and nectarines
+fruit,Pears
+fruit,Mango and papaya
+veg,Other vegetables and combinations
+fruit,Dried fruits
+staple,Rice
+dish,Fried rice and lo/chow mein
+staple,"Pasta, noodles, cooked grains"
+staple,Oatmeal
+staple,"Ready-to-eat cereal, lower sugar (=<21.2g/100g)"
+staple,"Ready-to-eat cereal, higher sugar (>21.2g/100g)"
+staple,Yeast breads
+bean,Soy and meat-alternative products
+staple,Bagels and English muffins
+snack,"Doughnuts, sweet rolls, pastries"
+staple,Tortillas
+staple,Rolls and buns
+staple,"Biscuits, muffins, quick breads"
+staple,"Pancakes, waffles, French toast"
+meat,Eggs and omelets
+bean,"Milk, whole"
+bean,"Milk, reduced fat"
+bean,"Milk, lowfat"
+bean,"Milk, nonfat"
+bean,"Flavored milk, lowfat"
+bean,Plant-based milk
+bean,"Yogurt, Greek"
+bean,"Yogurt, regular"
+bean,Cheese
+bean,Cottage/ricotta cheese
+bean,"Cream cheese, sour cream, whipped cream"
+bean,Cream and cream substitutes
+snack,Butter and animal fats
+snack,Margarine
+snack,Salad dressings and vegetable oils
+snack,Mayonnaise
+snack,Tomato-based condiments
+snack,Mustard and other condiments
+snack,Soy-based condiments
+snack,"Dips, gravies, other sauces"
+fruit,Nuts and seeds
+snack,"Jams, syrups, toppings"
+snack,Sugars and honey
+meat,"Chicken, whole pieces"
+meat,"Chicken patties, nuggets and tenders"
+meat,Ground beef
+meat,"Beef, excludes ground"
+meat,Pork
+meat,Bacon
+meat,Sausages
+meat,"Turkey, duck, other poultry"
+meat,Cold cuts and cured meats
+fish,Fish
+fish,Shellfish
+bean,"Beans, peas, legumes"
+veg,Broccoli
+veg,Carrots
+veg,Spinach
+veg,Lettuce and lettuce salads
+veg,Tomatoes
+veg,Onions
+veg,Corn
+veg,String beans
+veg,Other red and orange vegetables
+veg,"White potatoes, baked or boiled"
+veg,Mashed potatoes and white potato mixtures
+veg,French fries and other fried white potatoes
+dish,Burgers
+dish,Frankfurter sandwiches
+dish,Pizza
+dish,Chicken fillet sandwiches
+dish,Deli and cured meat sandwiches
+dish,Cheese sandwiches
+dish,Peanut butter and jelly sandwiches
+dish,Seafood sandwiches
+dish,Burritos and tacos
+dish,Other Mexican mixed dishes
+dish,Nachos
+dish,Macaroni and cheese
+dish,"Pasta mixed dishes, excludes macaroni and cheese"
+dish,Poultry mixed dishes
+dish,Seafood mixed dishes
+dish,"Soups, broth-based"
+dish,Meat mixed dishes
+dish,Ramen and Asian broth-based soups
+dish,"Egg rolls, dumplings, sushi"
+dish,Stir-fry and soy-based sauce mixtures
+snack,Potato chips
+snack,"Tortilla, corn, other chips"
+snack,Pretzels/snack mix
+snack,Popcorn
+snack,"Crackers, excludes saltines"
+snack,Cereal bars
+snack,Nutrition bars
+drink,Nutritional beverages
+bean,Protein and nutritional powders
+snack,Cookies and brownies
+snack,Cakes and pies
+snack,Ice cream and frozen dairy desserts
+snack,Candy containing chocolate
+drink,Coffee
+drink,Tea
+drink,Tap water
+drink,Soft drinks
+drink,Diet soft drinks
+drink,Citrus juice
+drink,Apple juice
+drink,Sport and energy drinks
+drink,Smoothies and grain drinks
+drink,Beer
+drink,Wine
+drink,Liquor and cocktails
+staple,Baby food: cereals
+fruit,Baby food: fruit
+dish,Baby food: meat and dinners
+dish,Baby food: mixtures
+snack,Baby food: snacks and sweets
+veg,Baby food: vegetables
+bean,Baby food: yogurt
+drink,Baby juice
+drink,Baby water
+dish,"Bean, pea, legume dishes"
+drink,Bottled water
+veg,Cabbage
+snack,Candy not containing chocolate
+dish,"Coleslaw, non-lettuce salads"
+drink,Diet sport and energy drinks
+dish,Egg/breakfast sandwiches
+drink,Enhanced water
+bean,"Flavored milk, nonfat"
+bean,"Flavored milk, reduced fat"
+bean,"Flavored milk, whole"
+drink,Flavored or carbonated water
+drink,"Formula, prepared from powder"
+drink,"Formula, ready-to-feed"
+meat,Frankfurters
+veg,Fried vegetables
+drink,Fruit drinks
+snack,"Gelatins, ices, sorbets"
+staple,Grits and other cooked cereals
+meat,"Lamb, goat, game"
+meat,Liver and organ meats
+dish,Meat and BBQ sandwiches
+drink,Milk shakes and other dairy drinks
+snack,"Olives, pickles, pickled vegetables"
+veg,Other dark green vegetables
+drink,Other diet drinks
+drink,Other fruit juice
+fruit,Other fruits and fruit salads
+veg,Other starchy vegetables
+snack,"Pasta sauces, tomato-based"
+bean,Plant-based yogurt
+snack,Pudding
+dish,Rice mixed dishes
+snack,Saltine crackers
+dish,"Soups, cream-based"
+snack,Sugar substitutes
+staple,Turnovers and other grain-based items
+dish,Vegetable dishes
+drink,Vegetable juice
+dish,Vegetable sandwiches/burgers

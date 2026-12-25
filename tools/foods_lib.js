@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'データ', '元
 
 // 国(地域)ごとの表は データ/元/<地域>/ に置く。フォルダ名がそのまま番号の頭(jp-0001、us-0001)になる。
 // 栄養素の表 nutrients.csv は全部の地域で1つ
-const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv') });
+const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv'), starters: path.join(SRC, id, 'starters.csv'), categories: path.join(SRC, id, 'categories.csv') });
 const regions = () => fs.readdirSync(SRC, { withFileTypes: true }).filter(d => d.isDirectory() && /^[a-z]{2}$/.test(d.name)).map(d => d.name).sort();
 const APP_REGION = 'jp'; // いま index.html に入っている地域
 const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), lock: path.join(SRC, 'ids.lock'), ui: path.join(SRC, 'ui.csv'), categories: path.join(SRC, APP_REGION, 'categories.csv'), ...regionFiles(APP_REGION) };
