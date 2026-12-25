@@ -2998,9 +2998,13 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
     <small><span class="num">${kc(pu(f,2))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+2)??'—'}</span>${f[si+2]!=null?N[si][2]:''}`:''}<br>${f[1]==='料理'&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!=='すべて'||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
-  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(e=>e.n)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':'<p class="empty" style="padding:14px 0">見つかりません。下から登録できます。</p>'))+
-    `<button class="btn ghost" style="margin-top:14px;width:100%" data-act="newfood">＋ 自分の食品を登録する</button>`;
+  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(e=>e.n)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():'<p class="empty" style="padding:14px 0">ここにはまだありません。下から登録できます。</p>'))+
+    (!top&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ 自分の食品を登録する</button>`);
 }
+/* 見つからないとき:打った言葉を持ったまま、次へ進めるようにする */
+function notFound(){const q=cut(fs.q.trim(),40),b=(act,text)=>`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px;overflow-wrap:anywhere" data-act="${act}">${text}</button>`;
+  return `<p class="empty" style="padding:14px 0 6px;overflow-wrap:anywhere">「${esc(q)}」は${fs.cat==='すべて'?'':`「${esc(fs.cat)}」には`}見つかりませんでした。</p>`+
+    (fs.cat==='すべて'?'':b('allcat','すべての分類でさがす'))+b('nfrough','この名前でカロリーだけ入れる')+b('nfnew','自分の食品に登録する')}
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。名前で見分ける =====
    食事 {n,items:[{n,g,v,rough?}]}、運動 {n,items:[{n,mets,min,kcal}]}。どちらも12個まで・1つに12件まで(設定としてクラウドに送るので、大きさを抑える) */
 const SETMAX=12,SETITEMS=12;
@@ -3103,10 +3107,10 @@ function roughRead(){const v=N.map(()=>null);
   for(const [i] of RG){const el=$('#rg-'+i),raw=el.value.trim();if(!raw&&i)continue;const x=pf(raw);
     if(!(i?x>=0&&x<=2000:x>0&&x<=10000)){el.focus();return null}v[i]=x}
   return {n:cut($('#rg-n').value.trim(),40).trim()||'外食',v}}
-function roughForm(){
+function roughForm(name=''){
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
     <div class="form"><h3 style="margin:14px 0 0">カロリーだけで入れる</h3><p class="note">外食など、細かく分からないときに。だいたいの数字で大丈夫です。</p>
-    ${roughFields('',[])}
+    ${roughFields(name,[])}
     <button class="go f" style="margin-top:16px" data-act="addrough">${MEALS[fs.m]}に追加する</button></div>`;
   const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
@@ -3115,13 +3119,13 @@ const NF_MAIN=[0,1,2,3,8,9,14,16];
 // 100gあたりの値を、何gあたりかの表示に戻す。保存し直すと同じ値になる、いちばん短い数字にする
 const shownVal=(v,per)=>{if(v==null)return '';const x=v*per/100;for(let d=0;d<2;d++){const y=+x.toFixed(d);if(Math.round(y*100/per*100)/100===v)return String(y)}return String(Math.round(x*100)/100)};
 /* at を渡すと、その自分の食品(S.myFoods の何番目か)を直す画面になる */
-function newFoodForm(at){
+function newFoodForm(at,name=''){
   const r=at==null?null:S.myFoods[at],per=r&&r[SVI]>0?r[SVI]:100,shown=N.map((_x,i)=>r?shownVal(r[i+1],per):'');
   fs.edit=r?{at,n:r[0],row:JSON.stringify(r),per,shown}:null;
   const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
   <div class="form"><h3 style="margin:14px 0 0">${r?'自分の食品を直す':'自分の食品を登録'}</h3><p class="note">パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。${r?'直しても、これまでの記録は変わりません。':''}</p>
-    <label>名前<input id="nf-n" placeholder="例:サラダチキン" value="${r?esc(r[0]):''}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
+    <label>名前<input id="nf-n" placeholder="例:サラダチキン" value="${esc(r?r[0]:name)}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
     <label>下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g)<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
     <div class="grid2">${NF_MAIN.map(inp).join('')}</div>
     <details><summary>ほかの栄養素も入れる</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
@@ -3293,6 +3297,9 @@ document.addEventListener('click',ev=>{
   else if(a==='addfood'){const g=pf($('#g').value);if(!(g>0))return $('#g').focus();
     const f=fs.food;addCopies([{n:f[0],g,v:f.slice(2)}],fs.m);detailAdded()}
   else if(a==='rough'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;roughForm()}
+  else if(a==='nfrough'){fs.y=0;roughForm(cut(fs.q.trim(),40))}
+  else if(a==='nfnew'){fs.y=0;newFoodForm(null,cut(fs.q.trim(),40))}
+  else if(a==='allcat'){fs.cat='すべて';foodList()}
   else if(a==='addrough'){const r=roughRead();if(!r)return;addCopies([{n:r.n,g:100,v:r.v,rough:true}],fs.m);detailAdded()}
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
     if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;save()}closeSheet();render()}
@@ -3305,7 +3312,7 @@ document.addEventListener('click',ev=>{
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if(xs.mets&&!(m>0))return $('#em').focus();if(!(k>0&&k<10000))return $('#ek').focus();
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
-  else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm()}
+  else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,cut((fs.q||'').trim(),40))}
   else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
   else if(a==='savefood')saveFood();
   else if(a==='delmy')delMyFood();
@@ -3386,7 +3393,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&e.target.id==='gdw')e.target.blur()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)closeSheet(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
 if(!C&&hkSync())save();
 cmLoad();
 render();

@@ -1975,6 +1975,24 @@ test('量: 最後に入れた量がはじめに入る(この食事の分を先�
   open(3); assert.strictEqual(g(), 90);
 });
 
+test('見つからないとき: 打った言葉を持ったまま、カロリーだけ・食品の登録に進める', () => {
+  const a = load();
+  a.run('foodSheet(0)');
+  a.input({ id: 'q', value: 'なぞの<汁>' });
+  const list = () => a.$('#flist').innerHTML;
+  assert(list().includes('「なぞの&lt;汁&gt;」は見つかりませんでした'));
+  assert(list().includes('data-act="nfrough"') && list().includes('data-act="nfnew"') && !list().includes('data-act="newfood"'));
+  a.click('nfrough');
+  assert(a.$('#fbody').innerHTML.includes('value="なぞの&lt;汁&gt;"'));
+  a.click('back');
+  a.click('nfnew');
+  assert(a.$('#fbody').innerHTML.includes('id="nf-n" placeholder="例:サラダチキン" value="なぞの&lt;汁&gt;"'));
+  a.run("fs.cat='魚'; fs.q='納豆'; foodList()");
+  assert(list().includes('data-act="allcat"'));
+  a.click('allcat');
+  assert(listed(a).includes('納豆'));
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
