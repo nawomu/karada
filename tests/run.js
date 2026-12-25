@@ -2193,6 +2193,23 @@ test('体重: ただ1件の体重を消したら、計算に使う体重も初�
   a.change({ id: 'wt', value: '95', dataset: { k: a.run('TODAY()') } }); assert.strictEqual(a.run('S.weight'), 95);
   a.change({ id: 'wt', value: '', dataset: { k: a.run('TODAY()') } }); assert.strictEqual(a.run('S.weight'), w0);
 });
+test('まとめて入れる: 「なし」「飲んでない」「食べてから」「おやつで」を取り違えない', () => {
+  const a = load(), read = (x, m = 1) => a.json(`parseBulk(${JSON.stringify(x)},${m}).map(l=>l.f&&l.f[0])`);
+  for (const x of ['おやつはなし', '夕食はなし', '昼なし', '間食はなしでした']) assert.deepStrictEqual(read(x), [], x);
+  const want = { 'おやつは梨': ['梨'], '夕ご飯はなし、ビール2本': ['ビール'], 'コーヒーは飲んでない': [null], 'ビールを飲んでしまいました': ['ビール'], 'ラーメン食べてきた': ['しょうゆラーメン'],
+    'ご飯を食べてから納豆': ['ごはん(白米)', '納豆'], 'ご飯を食べてから揚げ2個': ['ごはん(白米)', 'とりから揚げ'], 'パンにバター': ['食パン', 'バター'], 'おやつでプリン': ['プリン'], 'おやつプリン': ['プリン'], 'こめ': ['ごはん(白米)'] };
+  for (const [x, w] of Object.entries(want)) assert.deepStrictEqual(read(x), w, x);
+});
+test('よく食べるもの: 自分の食品を直したら、ボタンで入るのは直したあとの値。前の記録は変えない', () => {
+  const a = load({ guide: 1 });
+  a.run("S.myFoods=[['ぼくのバー',...vec({kcal:450})]];food(1,vec({kcal:4500}),{n:'ぼくのバー',g:40,m:3})");
+  const e = a.json("quickFoods(3).freq.find(e=>e.n==='ぼくのバー').v[IX.kcal]"); assert.strictEqual(e, 450);
+  assert.strictEqual(a.run("S.days[day(1)].foods[0].v[IX.kcal]"), 4500);
+});
+test('画像: 文の終わりの「。」だけが次の行に落ちない', () => {
+  const a = load(), w = "(x,size)=>[...x].length*size";
+  assert.deepStrictEqual(a.json(`cardWrap(${w},'あ'.repeat(10)+'。',10,100,3)`), ['あ'.repeat(10) + '。']);
+});
 test('まとめて入れる: 見つからない行は、カロリーだけ・食品の登録で埋められる(まだ記録しない)', () => {
   const a = load();
   a.run('foodSheet(2)');
