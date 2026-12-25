@@ -13,6 +13,8 @@ async function rpc(fn: string, args: unknown) {
 // 栄養素の並びはアプリ(index.html の N)と同じ
 const N = ["kcal", "p", "f", "c", "ca", "mg", "fe", "zn", "a", "d", "b1", "b2", "b6", "vc", "fib", "sat", "salt", "nia", "pa", "bio", "fol", "b12", "ve", "vk", "pot", "phos", "iod", "se", "cu", "mn", "cr", "mo", "sug", "chol", "alc", "n3", "n6"];
 const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat", c: "g carbohydrate", ca: "mg calcium", mg: "mg magnesium", fe: "mg iron", zn: "mg zinc", a: "µg vitamin A", d: "µg vitamin D", b1: "mg vitamin B1", b2: "mg vitamin B2", b6: "mg vitamin B6", vc: "mg vitamin C", fib: "g fibre", sat: "g saturated fat", salt: "g salt", nia: "mg niacin equivalents", pa: "mg pantothenic acid", bio: "µg biotin", fol: "µg folate", b12: "µg vitamin B12", ve: "mg vitamin E (alpha-tocopherol)", vk: "µg vitamin K", pot: "mg potassium", phos: "mg phosphorus", iod: "µg iodine", se: "µg selenium", cu: "mg copper", mn: "mg manganese", cr: "µg chromium", mo: "µg molybdenum", sug: "g sugars and starch (available carbohydrate, excluding fibre)", chol: "mg cholesterol", alc: "g pure alcohol", n3: "g omega-3 fatty acids", n6: "g omega-6 fatty acids" };
+// 栄養素は「何番目か」でなく記号で指す
+const IX: Record<string, number> = Object.fromEntries(N.map((k, i) => [k, i]));
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -56,13 +58,30 @@ function feedback(es: any[], t: string) {
   return cms.length ? { comment_feedback: { last_days: 30, by, recent_good: recent(1), recent_not_for_me: recent(-1) } } : {};
 }
 
-// 7日間のまとめ(off 日前までの7日)。食事の平均は、食事の記録がある日だけで出す
-function week(es: any[], t: string, off: number) {
-  const to = shift(t, -off), from = shift(to, -6), inR = (e: any) => e.day >= from && e.day <= to, kc: Record<string, number> = {}, pr: Record<string, number> = {};
-  for (const f of es.filter((e) => e.kind === "food" && inR(e))) { kc[f.day] = (kc[f.day] || 0) + (f.data.v?.[0] ?? 0) * f.data.g / 100; pr[f.day] = (pr[f.day] || 0) + (f.data.v?.[1] ?? 0) * f.data.g / 100; }
-  const ds = Object.keys(kc), ex = es.filter((e) => e.kind === "ex" && !e.data.hk && inR(e)), ws = es.filter((e) => e.kind === "weight" && inR(e)).sort((a, b) => (a.day < b.day ? -1 : 1));
-  return { from, to, days_with_food: ds.length, ...(ds.length ? { avg_eaten_kcal: Math.round(ds.reduce((x, d) => x + kc[d], 0) / ds.length), avg_protein_g: r1(ds.reduce((x, d) => x + pr[d], 0) / ds.length) } : {}), exercise_kcal_total: ex.reduce((x, e) => x + (e.data.kcal || 0), 0), exercise_days: new Set(ex.map((e) => e.day)).size, ...(ws.length ? { weight_first_kg: ws[0].data.kg, weight_last_kg: ws[ws.length - 1].data.kg } : {}) };
+// ▼数え方(アプリの index.html の partial・counted と同じ決まり。テストがここから ▲ までを読んで、同じ見本を両方に通す。型は : any だけにする)
+// 平均に入れる日:食事の記録があり、おやすみでも付け忘れ(目安の下限の半分に届かない)でもない日。今日は、差し引きが下限(予定があれば足した量)に届いてから
+const PARTLY = 0.5, PLANMAX = 3000;
+const partial = (eaten: any, lo: any) => eaten < lo * PARTLY;
+function counted(es: any, isToday: any, lo: any, exRate: any) {
+  const foods = es.filter((e: any) => e.kind === "food"), notes = es.filter((e: any) => e.kind === "note");
+  if (!foods.length || notes.some((e: any) => e.data.rest === true)) return false;
+  const eaten = foods.reduce((a: any, f: any) => a + (f.data.v?.[IX.kcal] ?? 0) * f.data.g / 100, 0);
+  if (partial(eaten, lo)) return false;
+  if (!isToday) return true;
+  const burned = es.filter((e: any) => e.kind === "ex" && !e.data.hk).reduce((a: any, e: any) => a + (e.data.kcal || 0), 0);
+  const planned = notes.map((e: any) => Math.round(+e.data.plan)).find((p: any) => p > 0 && p <= PLANMAX) || 0;
+  return Math.round(eaten) - Math.round(burned * exRate / 100) >= lo + planned;
 }
+// 7日間のまとめ(off 日前までの7日)。食事の平均は、平均に入れる日だけで出す
+function week(es: any, t: any, off: any, lo: any, exRate: any) {
+  const to = shift(t, -off), from = shift(to, -6), inR = (e: any) => e.day >= from && e.day <= to, kc: any = {}, pr: any = {};
+  const foods = es.filter((e: any) => e.kind === "food" && inR(e));
+  for (const f of foods) { kc[f.day] = (kc[f.day] || 0) + (f.data.v?.[IX.kcal] ?? 0) * f.data.g / 100; pr[f.day] = (pr[f.day] || 0) + (f.data.v?.[IX.p] ?? 0) * f.data.g / 100; }
+  const ds = Object.keys(kc).sort().filter((d: any) => counted(es.filter((e: any) => e.day === d), d === t, lo, exRate));
+  const ex = es.filter((e: any) => e.kind === "ex" && !e.data.hk && inR(e)), ws = es.filter((e: any) => e.kind === "weight" && inR(e)).sort((a: any, b: any) => (a.day < b.day ? -1 : 1));
+  return { from, to, days_with_food: Object.keys(kc).length, days_averaged: ds.length, ...(ds.length ? { avg_eaten_kcal: Math.round(ds.reduce((x: any, d: any) => x + kc[d], 0) / ds.length), avg_protein_g: r1(ds.reduce((x: any, d: any) => x + pr[d], 0) / ds.length) } : {}), exercise_kcal_total: ex.reduce((x: any, e: any) => x + (e.data.kcal || 0), 0), exercise_days: new Set(ex.map((e: any) => e.day)).size, ...(ws.length ? { weight_first_kg: ws[0].data.kg, weight_last_kg: ws[ws.length - 1].data.kg } : {}) };
+}
+// ▲数え方
 
 const date = { type: "string", description: "Day the record belongs to, YYYY-MM-DD in the user's local time (Japan). Omit for today." };
 const nut = Object.fromEntries(N.slice(1).map((k) => [k, { type: "number", minimum: 0, description: `${UNIT[k]} in the whole amount eaten` }]));
@@ -96,10 +115,11 @@ async function call(name: string, a: any, key: string) {
       const tot: Record<string, number> = {}, unknown: string[] = [];
       N.forEach((k, j) => { let sum = 0, miss = false; for (const f of foods) { const v = f.data.v?.[j]; if (v == null) miss = true; else sum += v * f.data.g / 100; } tot[k] = r1(sum); if (miss && foods.length) unknown.push(k); });
       days.push({ date: d, ...(foods.length ? { eaten_total: tot } : { food_recorded: false }), ...(unknown.length ? { some_foods_lack_values_for: unknown } : {}), burned_by_exercise_kcal: ex.reduce((x, e) => x + (e.data.kcal || 0), 0),
-        foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[0] ?? 0) * f.data.g / 100) })),
+        foods: foods.map((f) => ({ meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[IX.kcal] ?? 0) * f.data.g / 100) })),
         exercise: ex.map((e) => ({ id: e.id, name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(hk ? { iphone_health: { ...(hk.data.steps ? { steps: hk.data.steps } : {}), ...(hk.data.kcal ? { active_energy_kcal: hk.data.kcal } : {}), note: "From the iPhone Health app for the whole day, everyday movement included. Not part of burned_by_exercise_kcal unless the user added it as exercise." } } : {}), ...(notes.length ? { notes } : {}), ...diaryOf(ns, ex) });
     }
-    return { today: t, from, week_review: { last_7_days: week(st.entries as any[], t, 0), the_7_days_before: week(st.entries as any[], t, 7), note: "Today may still be incomplete. Averages use only days that have food recorded." }, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, ...(typeof s.typeText === "string" && s.typeText.trim() ? { user_type: str(s.typeText, 200) } : {}), exercise_goal_kcal_per_day: s.exGoal || null, exercise_subtracted_percent: [100, 50, 0].includes(s.exRate) ? s.exRate : 100,
+    const lo = T?.[IX.kcal]?.[0] ?? 0, exRate = [100, 50, 0].includes(s.exRate) ? s.exRate : 100;
+    return { today: t, from, week_review: { last_7_days: week(st.entries as any[], t, 0, lo, exRate), the_7_days_before: week(st.entries as any[], t, 7, lo, exRate), note: "avg_* use the same days as the app (days_averaged): days with food recorded, without rest days and days below half of the lower kcal target (likely incomplete), and today only once it has reached the target." }, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, ...(typeof s.typeText === "string" && s.typeText.trim() ? { user_type: str(s.typeText, 200) } : {}), exercise_goal_kcal_per_day: s.exGoal || null, exercise_subtracted_percent: exRate,
       daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", ...feedback(st.entries as any[], t), days };
   }
   if (name === "add_food") {
@@ -186,7 +206,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.0" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.1" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {

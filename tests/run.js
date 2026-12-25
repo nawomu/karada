@@ -2157,6 +2157,52 @@ test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
 });
 
+/* server/mcp.ts の「数え方」の部分を、型を落としてそのまま動かす */
+function serverCounting() {
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
+  const line = head => ts.match(new RegExp('^' + head + '.*$', 'm'))[0];
+  const code = [line('const N = '), line('const IX'), line('const shift = '), line('const r1 = '), ts.match(/\/\/ ▼数え方[\s\S]*?\/\/ ▲数え方/)[0]].join('\n')
+    .replace(/: Record<string, number>/g, '').replace(/: (any|string|number)(?=\s*[,)=;])/g, '');
+  const ctx = vm.createContext({});
+  vm.runInContext(code + '\nglobalThis.week = week; globalThis.counted = counted;', ctx);
+  return ctx;
+}
+test('一本化: 7日間の平均に入れる日と平均が、アプリと受け口で同じ', () => {
+  const server = serverCounting();
+  const variants = [
+    '', 'S.exRate=50', 'S.exRate=0', 'S.kcal=3200', "getDay(TODAY()).foods.length=0", "food(0,vec({kcal:4000,p:10}))",
+    "getDay(TODAY()).ex.length=0;exr(0,3000);food(0,vec({kcal:2500}))", "plan(0,3000)", "rest(0);rest(1)", "food(2,vec({p:1}),{id:'nokcal'});rec(2).foods.splice(0,rec(2).foods.length-1)",
+  ];
+  let sawToday = false, sawNotToday = false;
+  for (const change of variants) {
+    const a = load();
+    a.run(mixed(20));
+    a.run(change);
+    const entries = a.json('Object.values(localEntries())'), [lo, rate, today] = a.json('[targets()[0][0],exRate(),TODAY()]');
+    for (let i = 0; i < 14; i++) {
+      const d = a.run(`day(${i})`), inApp = a.run(`counted(day(${i}),targets()[0][0])`);
+      assert.strictEqual(server.counted(entries.filter(e => e.day === d), i === 0, lo, rate), inApp, `${change}: ${d}`);
+      if (i === 0) inApp ? (sawToday = true) : (sawNotToday = true);
+    }
+    for (const off of [0, 7]) {
+      const w = server.week(entries, today, off, lo, rate), app = a.json(`wkStat(${off})`);
+      assert.strictEqual(w.days_averaged, app.n, `${change} off=${off}`);
+      assert.strictEqual(w.days_with_food, app.fd, `${change} off=${off}`);
+    }
+    const s = a.json('spanStats(7)'), w = server.week(entries, today, 0, lo, rate);
+    if (s.ks.length) {
+      assert.strictEqual(w.avg_eaten_kcal, Math.round(s.avg[0]), change);
+      assert.strictEqual(w.avg_protein_g, Math.round(s.avg[1] * 10) / 10, change);
+    }
+  }
+  assert(sawToday && sawNotToday, '今日を入れる場合と入れない場合の両方を通す');
+  // 境目(下限のちょうど半分)も同じ
+  for (const kcal of [999, 1000, 1001]) {
+    const es = [{ kind: 'food', day: 'd', data: { g: 100, v: [kcal] } }];
+    assert.strictEqual(server.counted(es, false, 2000, 100), !load().run(`partial(${kcal},2000)`), String(kcal));
+  }
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
