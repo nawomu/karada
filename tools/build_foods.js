@@ -114,6 +114,27 @@ function readTargets(N, std, errors, file = FILES.targets) {
   return out;
 }
 
+/* ===== 性別と年齢ごとの推定エネルギー必要量(energy.csv。身体活動レベル 低い・ふつう・高い。無い区分は空欄) =====
+   アプリには REF.kcal={m:年齢区分ごとの[低い,ふつう,高い], f:同じ} の形で入れる。見直すかを聞くときだけ使う */
+function readEnergy(errors, file = path.join(path.dirname(FILES.targets), 'energy.csv')) {
+  const at = new Map();
+  for (const r of L.readTable(file).rows) {
+    const where = `energy.csv ${r.line}行目(${r['性別']} ${r['年齢']})`;
+    if (!REF_SEX.some(s => s[1] === r['性別']) || !REF_AGE.includes(r['年齢'])) errors.push(`${where}: 性別か年齢の区分が違います`);
+    const key = `${r['性別']}|${r['年齢']}`;
+    if (at.has(key)) errors.push(`${where}: 同じ行が2つあります`);
+    at.set(key, ['低い', 'ふつう', '高い'].map(h => {
+      const s = r[h].trim(), x = Number(s);
+      if (s === '') return null;
+      if (!Number.isInteger(x) || x < 800 || x > 5000) errors.push(`${where}: ${h}は800〜5000の整数か空欄です「${s}」`);
+      return x;
+    }));
+  }
+  const out = {};
+  for (const [k, sex] of REF_SEX) out[k] = REF_AGE.map(age => at.get(`${sex}|${age}`) || (errors.push(`energy.csv: 行がありません(${sex} ${age})`), [null, null, null]));
+  return out;
+}
+
 /* ===== 食事ごとの候補(starters.csv。記録が無い人にも、はじめに出す食品。番号で指す) ===== */
 /* ===== 画面の言葉(ui.csv) =====
    鍵,日本語,英語,メモ。栄養素の名前だけは nutrients.csv が元で、鍵 nut.記号 として WORDS に足す。
@@ -307,6 +328,7 @@ const { N, extras: nutrients } = readNutrients(errors);
 const { table, foods, unit, alias, readings, fids, oldName } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
 const lockText = checkLock(table.rows, fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8') : '', errors);
 const ref = readTargets(N, nutrients.std, errors);
+ref.kcal = readEnergy(errors);
 const starters = readStarters(table.rows, errors);
 const words = readWords(N, errors);
 const cats = readCategories(table.rows, words, errors);
@@ -363,7 +385,7 @@ const blocks = {
     '/* いつも見る項目(今日の画面の上に出す栄養素の番号)のはじめの選び方 */',
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
-  REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)}};`,
+  REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
   ...foodBlocks({ foods, unit, alias, readings }, app.kana, catOf),
   FID: `const FID=[${fids.map(str).join(',')}];`,
   OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,

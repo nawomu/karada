@@ -148,6 +148,8 @@ body.welcome nav{display:none}
 .wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 10px;font-size:24px}
 .wl-name .logo{width:44px;height:44px}
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
+.kask{border:1px solid var(--move);border-radius:14px;padding:10px 12px;margin:10px 0}
+.kask-t{margin:0;font-size:14px;font-weight:700}.kask-n{margin:6px 0 0;font-size:14px}.kask-n b{font-size:22px;margin:0 2px}
 .wl h2{margin:0;font-size:16px} .wl h3{margin:14px 0 8px;font-size:14px}
 .wl .chip,.wl .field input{min-height:44px}
 .wl-step.in{animation:fadein .3s ease}
@@ -1141,6 +1143,18 @@ const WORDS={
 'ref.age':['年齢','Age'],
 'ref.iron':['鉄の目安','Iron target'],
 'ref.ironNote':['国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。','The national iron values differ by menstruation. If unselected, ages 18–49 use “menstruating” and 50–64 use “not menstruating”.'],
+'kcalask.title':['カロリーの目安も、この性別と年齢に合わせて見直しますか','Review your calorie target for this sex and age too?'],
+'kcalask.act':['ふだんの生活の動き(ここに記録する運動は、数えずに選んでください)','Everyday activity (not counting the exercise you log here)'],
+'kcalask.act.low':['低い(座っていることが多い)','Low (mostly sitting)'],
+'kcalask.act.mid':['ふつう','Moderate'],
+'kcalask.act.high':['高い(立ち仕事や体を使う)','High (on your feet or physical work)'],
+'kcalask.need':['国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。','By the Japanese standard, {name} needs about {n} kcal a day to keep their weight.'],
+'kcalask.now':['いまの目安は {n}kcal です(差 {d}kcal)。','Your current target is {n}kcal (difference {d}kcal).'],
+'kcalask.apply':['この数字({n}kcal)にする','Use this number ({n}kcal)'],
+'kcalask.keep':['いまのままにする','Keep it as it is'],
+'kcalask.lose':['体重を落としたい方には、この量はそのまま入れません。減らすときは、これより少ない数字を「目標・設定」のカロリーの欄で決めてください。','You chose to lose weight, so this is not applied as is. Set a lower number in the calorie field under Targets & settings.'],
+'kcalask.own':['カロリーの目安は自分で直してある({range})ので、そのままにします。','You have set your own calorie range ({range}), so it is kept.'],
+'kcalask.same':['いまの目安と同じです。','Same as your current target.'],
 'ref.title':['目標値のもとにする性別と年齢','Sex and age for targets'],
 'course.std.name':['バランス(基本)','Balanced (basic)'],
 'course.std.desc':['まんべんなく食べて、カロリーで減らす','Eat a bit of everything and cut calories'],
@@ -1304,7 +1318,7 @@ const WORDS={
 'ref.using':['いまは「{name}」を使っています。','Now using “{name}”. '],
 'ref.basedOn':['いまの目安は「{name}」をもとにしています。','Current targets are based on “{name}”. '],
 'ref.needSex':['性別を選ぶまで、年齢を選んでも数字は変わりません。','Choosing an age changes nothing until you choose a sex. '],
-'ref.changes':['変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。','This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.'],
+'ref.changes':['ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。','Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.'],
 'ref.notCovered':['18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。','There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.'],
 'common.kcalBurned':['消費カロリー(kcal)','Calories burned (kcal)'],
 'common.minLabel':['時間(分)','Time (min)'],
@@ -2637,7 +2651,8 @@ const REF={ids:[4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,2
     [[650,2500],[290,_],[6,_],[8,35],[700,2700],[9,100],[0.8,_],[1.2,_],[1.2,45],[100,_],[18,_],[_,6.5],[11,_],[5,_],[50,_],[240,_],[4,_],[6,700],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[1.9,_],[9,_]],
     [[650,2500],[280,_],[6,_],[7.5,35],[700,2700],[9,100],[0.8,_],[1.1,_],[1.2,45],[100,_],[18,_],[_,6.5],[11,_],[5,_],[50,_],[240,_],[4,_],[7,700],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[2,_],[9,_]],
     [[600,2500],[270,_],[5.5,_],[7,35],[650,2700],[9,100],[0.7,_],[1.1,_],[1.2,40],[100,_],[17,_],[_,6.5],[10,_],[5,_],[50,_],[240,_],[4,_],[6,650],[150,_],[2000,_],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[2,_],[8,_]]],
-  fe:[10,10.5,10.5]};
+  fe:[10,10.5,10.5],
+  kcal:{"m":[[2250,2600,3000],[2350,2750,3150],[2250,2650,3000],[2100,2350,2650],[1850,2250,null]],"f":[[1700,1950,2250],[1750,2050,2350],[1700,1950,2250],[1650,1850,2050],[1450,1750,null]]}};
 // ▲表から作る:REF
 /* 目標値のもとにする性別と年齢(任意)。国の基準の表の、どの行を使うかの選択。性別を選ばないときは STD のまま(年齢を選んでも変えない)。
    年齢を選ばないときは30〜49歳。鉄の月経の有無は女性の18〜64歳だけで、選ばないときは18〜49歳は「あり」、50〜64歳は「なし」の値 */
@@ -3079,11 +3094,26 @@ function toggleType(k,v){const y=cleanType(S.type);
   document.querySelectorAll('[data-act="mytype"]').forEach(b=>{const on=typeOn(S.type,b.dataset.k,b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+b.dataset.l});
   const s=$('#typesum');if(s)s.textContent=typeSum()}
 /* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標・設定」で同じもの */
+/* 性別か年齢を選び直した直後だけ、カロリーの目安も見直すかを聞く(受けたときだけ変える。黙っては書きかえない)。
+   数字は国の基準の推定エネルギー必要量(データ/元/jp/energy.csv)=体重を保つ量。減らしたい人(目的を「体重を落としたい」にした人)には、そのまま入れるボタンを出さない。
+   たんぱく質・脂質・炭水化物はカロリーの割合なので、一緒に動く。手で直した目標(S.my)はそのまま */
+let kcalAsk=null; // {act:身体活動レベル 0低い 1ふつう 2高い}
+function kcalOffer(){const r=cleanRef(S.ref);if(!kcalAsk||!r.sex)return '';
+  const list=REF.kcal[r.sex][refAge(r)],act=list[kcalAsk.act]==null?1:kcalAsk.act,n=list[act],own=S.my[IX.kcal],lose=cleanType(S.type).goal==='lose',d=n-S.kcal;
+  const chips=[t('kcalask.act.low'),t('kcalask.act.mid'),t('kcalask.act.high')].map((l,i)=>list[i]==null?'':`<button class="chip s${i===act?' on':''}" style="min-height:44px" data-act="kact" data-v="${i}" aria-pressed="${i===act}">${i===act?'✓ ':''}${l}</button>`).join('');
+  const why=own?t('kcalask.own',{range:rangeTxt(own[0],own[1],0)}):lose?t('kcalask.lose'):d===0?t('kcalask.same'):'';
+  return `<div class="kask" role="group" aria-label="${t('kcalask.title')}"><p class="kask-t">${t('kcalask.title')}</p>
+    <p class="note">${t('kcalask.act')}</p><div class="chips" style="flex-wrap:wrap;padding-top:0">${chips}</div>
+    <p class="kask-n">${t('kcalask.need',{name:refName(r),n:`<b class="num">${n}</b>`})}</p>
+    <p class="note">${t('kcalask.now',{n:S.kcal,d:(d>0?'+':d<0?'−':'±')+Math.abs(d)})}</p>
+    ${why?`<p class="note">${why}</p>`:`<button class="btn ghost" style="width:100%;min-height:44px" data-act="kapply" data-v="${n}">${t('kcalask.apply',{n})}</button>`}
+    <button class="btn ghost" style="width:100%;min-height:44px;margin-top:8px" data-act="kkeep">${t('kcalask.keep')}</button></div>`}
 function refBody(){const r=cleanRef(S.ref);
   const row=(k,h,list)=>`<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['',t('ref.dontChoose')]].map(([v,st])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`;
   return `<p class="note">${t('ref.note')}</p>`+
     row('sex',t('ref.sex'),REFSEX)+row('age',t('ref.age'),REFAGE)+
     (ironAsk(r)?row('iron',t('ref.iron'),REFIRON)+`<p class="note">${t('ref.ironNote')}</p>`:'')+
+    kcalOffer()+
     `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
@@ -4789,7 +4819,10 @@ document.addEventListener('click',ev=>{
   else if(a==='wtype')openType();
   else if(a==='wtypex'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
-  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);keepRender()}
+  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);if(d.k!=='iron')kcalAsk=cleanRef(S.ref).sex?{act:kcalAsk?kcalAsk.act:1}:null;keepRender()}
+  else if(a==='kact'){if(kcalAsk){kcalAsk.act=+d.v;keepRender()}}
+  else if(a==='kkeep'){kcalAsk=null;keepRender()}
+  else if(a==='kapply'){const n=+d.v;if(kcalAsk&&okKcal(n)){S.kcal=n;kcalAsk=null;save();keepRender()}}
   else if(a==='ex')exSheet();
   else if(a==='post')postSheet(d.k);
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);

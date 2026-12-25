@@ -708,6 +708,18 @@ ref.sex,性別,Sex,目標・設定:性別と年齢。英語は未確認
 ref.age,年齢,Age,目標・設定:性別と年齢。英語は未確認
 ref.iron,鉄の目安,Iron target,目標・設定:性別と年齢。英語は未確認
 ref.ironNote,国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。,"The national iron values differ by menstruation. If unselected, ages 18–49 use “menstruating” and 50–64 use “not menstruating”.",目標・設定:性別と年齢。英語は未確認
+kcalask.title,カロリーの目安も、この性別と年齢に合わせて見直しますか,Review your calorie target for this sex and age too?,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.act,ふだんの生活の動き(ここに記録する運動は、数えずに選んでください),Everyday activity (not counting the exercise you log here),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.act.low,低い(座っていることが多い),Low (mostly sitting),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.act.mid,ふつう,Moderate,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.act.high,高い(立ち仕事や体を使う),High (on your feet or physical work),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.need,国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。,"By the Japanese standard, {name} needs about {n} kcal a day to keep their weight.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.now,いまの目安は {n}kcal です(差 {d}kcal)。,Your current target is {n}kcal (difference {d}kcal).,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.apply,この数字({n}kcal)にする,Use this number ({n}kcal),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.keep,いまのままにする,Keep it as it is,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.lose,体重を落としたい方には、この量はそのまま入れません。減らすときは、これより少ない数字を「目標・設定」のカロリーの欄で決めてください。,"You chose to lose weight, so this is not applied as is. Set a lower number in the calorie field under Targets & settings.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.own,カロリーの目安は自分で直してある({range})ので、そのままにします。,"You have set your own calorie range ({range}), so it is kept.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.same,いまの目安と同じです。,Same as your current target.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 ref.title,目標値のもとにする性別と年齢,Sex and age for targets,目標・設定:性別と年齢。英語は未確認
 course.std.name,バランス(基本),Balanced (basic),目標・設定:コース。英語は未確認
 course.std.desc,まんべんなく食べて、カロリーで減らす,Eat a bit of everything and cut calories,目標・設定:コース。英語は未確認
@@ -871,7 +883,7 @@ cloud.copyFail,コピーできませんでした。上の欄を長押しして�
 ref.using,いまは「{name}」を使っています。,Now using “{name}”. ,目標・設定:性別と年齢。英語は未確認
 ref.basedOn,いまの目安は「{name}」をもとにしています。,Current targets are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
 ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
-ref.changes,変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。,"This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.",目標・設定:性別と年齢。英語は未確認
+ref.changes,ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。,"Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.",目標・設定:性別と年齢。英語は未確認
 ref.notCovered,18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。,"There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
 common.kcalBurned,消費カロリー(kcal),Calories burned (kcal),どの画面でも使う言葉。英語は未確認
 common.minLabel,時間(分),Time (min),どの画面でも使う言葉。英語は未確認

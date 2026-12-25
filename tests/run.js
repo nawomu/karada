@@ -2812,6 +2812,43 @@ test('人の番号: 2台をつないでも1つになる(クラウドに先にあ
   assert.strictEqual(b.run('S.pid'), 'aaaaaaaa-first');
 });
 
+/* ===== 性別と年齢を選んだら、カロリーの目安の見直しを聞く(経緯 2026-12-25) ===== */
+test('カロリーの見直し: 選んだだけでは変わらない。受けると変わり、三大栄養素も動く。断ると変わらない。手で直した目標は残る', () => {
+  const a = load({ guide: 1 }); a.run("tab='settings'; S.my={3:[10,20]}");
+  const p = () => a.json('[S.kcal,targets()[IX.kcal],targets()[IX.p]]'), before = p();
+  a.click('myref', { k: 'age', v: '50' });
+  assert(!a.view().includes('class="kask"'), '年齢だけでは聞かない(数字の行は性別を選ぶまで変わらない)');
+  a.click('myref', { k: 'sex', v: 'm' });
+  assert.deepStrictEqual(p(), before);
+  assert(plain(a.view()).includes('2650') && a.view().includes('data-act="kapply" data-v="2650"'));
+  a.click('kact', { v: '0' });
+  assert(a.view().includes('data-v="2250"'));
+  a.click('kkeep');
+  assert.deepStrictEqual(p(), before);
+  assert(!a.view().includes('class="kask"'));
+  a.click('myref', { k: 'sex', v: 'f' }); a.click('kapply', { v: '1950' });
+  assert.deepStrictEqual(a.json('[S.kcal,targets()[IX.kcal],S.my[3]]'), [1950, [1750, 2150], [10, 20]]);
+  assert(a.run('targets()[IX.p][0]') < before[2][0], 'たんぱく質はカロリーの割合で動く');
+});
+test('カロリーの見直し: 性別だけなら30〜49歳。75歳以上は「高い」が無い。減量が目的・自分で直したカロリーには、入れるボタンを出さない', () => {
+  const a = load({ guide: 1 }); a.run("tab='settings'");
+  a.click('myref', { k: 'sex', v: 'f' });
+  assert(a.view().includes('data-v="2050"'));
+  a.click('myref', { k: 'age', v: '75' });
+  assert.strictEqual((a.view().match(/data-act="kact"/g) || []).length, 2);
+  a.run("S.type=cleanType({goal:'lose'})");
+  assert(a.view().includes('class="kask"') && !a.view().includes('data-act="kapply"'));
+  a.run("S.type=cleanType({}); S.my={0:[1500,1700]}");
+  assert(!a.view().includes('data-act="kapply"'));
+});
+test('カロリーの見直し: はじめにの画面でも同じ部品が出る。表は energy.csv から作る', () => {
+  const a = load(); a.view();
+  a.click('myref', { k: 'sex', v: 'm' });
+  assert(a.view().includes('class="kask"'));
+  assert.deepStrictEqual(a.json('[REF.kcal.m[1],REF.kcal.f[4]]'), [[2350, 2750, 3150], [1450, 1750, null]]);
+  assert.strictEqual((APPSRC.match(/function kcalOffer\(/g) || []).length, 1);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
