@@ -2147,7 +2147,9 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
   if (process.env.UPDATE_FIXTURE) { fs.mkdirSync(path.dirname(COMPAT), { recursive: true }); fs.writeFileSync(COMPAT, JSON.stringify(now, null, 1) + '\n'); }
   const before = JSON.parse(fs.readFileSync(COMPAT, 'utf8'));
   assert.deepStrictEqual(Object.keys(now), Object.keys(before));
-  for (const k of Object.keys(before)) assert.strictEqual(now[k], before[k], k);
+  for (const k of Object.keys(before))
+    if (k === 'mergeSent') assert.deepStrictEqual(JSON.parse(now[k]), JSON.parse(before[k]), k); // 端末の中の控え。項目の順は意味を持たない
+    else assert.strictEqual(now[k], before[k], k);
 });
 
 test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
@@ -2201,6 +2203,26 @@ test('一本化: 7日間の平均に入れる日と平均が、アプリと受�
     const es = [{ kind: 'food', day: 'd', data: { g: 100, v: [kcal] } }];
     assert.strictEqual(server.counted(es, false, 2000, 100), !load().run(`partial(${kcal},2000)`), String(kcal));
   }
+});
+
+test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () => {
+  const a = load(), keys = a.json('Object.keys(SETTINGS)');
+  const used = [...new Set([...APPSRC.matchAll(/(?<![\w$.'-])S\.([A-Za-z_]\w*)/g)].map(m => m[1]))];
+  assert(used.length > 20);
+  assert.deepStrictEqual(used.filter(k => !keys.includes(k)), [], 'S に足した項目は、SETTINGS にも1行足す');
+  a.run(mixed(5));
+  a.run('migrate();hkSync();useSettings(settingsOut(),null)');
+  assert.deepStrictEqual(a.json('Object.keys(S)').filter(k => !keys.includes(k)), []);
+  assert.deepStrictEqual(a.json("Object.keys(SETTINGS).filter(k=>!['sync','device','data','old'].includes(SETTINGS[k].on)||typeof SETTINGS[k].clean!=='function')"), []);
+});
+test('一本化: 同期する項目は、全部が別の端末に届く', () => {
+  const a = load();
+  a.run(mixed(3));
+  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}]");
+  const out = a.json('settingsOut()'), b = load();
+  assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
+  b.run(`useSettings(${JSON.stringify(out)},null)`);
+  assert.deepStrictEqual(b.json('settingsOut()'), out);
 });
 
 let failed = 0;

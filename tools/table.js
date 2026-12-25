@@ -34,7 +34,7 @@ function load() {
   for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
   // def() と build() がアプリの中で使う道具の代わり。表の一覧では「何も選んでいない」状態の目標を使う
   run('var cleanType=()=>({}),cleanRef=()=>({}),refStd=()=>STD.map(r=>r.slice()),FIB=N.findIndex(n=>n[0]===\'fib\')');
-  for (const h of ['const EX=[', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
+  for (const h of ['const EX=[', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'const qHit=', ';'));

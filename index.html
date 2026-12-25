@@ -1478,7 +1478,58 @@ const TYPES=[['goal','目的',[['lose','体重を落としたい'],['muscle','�
 const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);o[k]=k==='tags'?on:on[0]||''});return o};
 const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
 const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join('、')}`:''}).filter(Boolean)};
-const def=()=>({course:'std',kcal:2144,exGoal:300,exRate:100,weight:67,goalW:null,custom:null,my:{},days:{},myFoods:[],sets:[],exSets:[],span:2,pins:PINS.slice(),aiSeen:[],hideW:false,hideK:false,guide:0,reactHint:false,hk:{},hkAuto:false,hkDone:{},type:cleanType(),ref:cleanRef()});
+/* 読んだ値をそろえる道具:数でないものは null。栄養素の値の並びは N の数まで */
+const numOrNull=x=>x==null?null:(isFinite(+x)?+x:null);
+const cleanV=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(numOrNull);
+const DATEKEY=/^\d{4}-\d{2}-\d{2}$/;
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+/* 状態 S の項目の表。ここが元:初期値(def)・読み込み(cleanState)・クラウドに送る設定(settingsOut)・合わせ方(useSettings・mergeSettings)・ファイルの読み込みは、全部この表から回す。
+   S に項目を足すときは、ここに1行足す(足し忘れるとテストが落ちる)。並び順は、保存する形とクラウドに送る形の順なので、途中を入れかえない。
+   on    'sync' 端末どうしで合わせる設定 / 'device' この端末だけ / 'data' 記録(設定とは別に送る) / 'old' 前の版の形
+   init  初期値(無い項目は、はじめは持たない)
+   clean 読んだ値を決まった型にそろえる(壊れた値や、画面に入りこむ文字を持ちこまない)。undefined なら初期値のまま
+   out   クラウドに送るときの形(無ければそのまま)
+   byName 名前で1件ずつ合わせる一覧。値は名前の取り出し方 / byKey 栄養素の行ごとに合わせる
+   added あとから足した項目:前に合わせた控えに無ければ、初期値だったとみなす / skipAbsent サーバーの設定に無ければ合わせない(知らない版が送った)
+   keep  読み込むファイルに無ければ、いまの値を残す */
+const cleanNum=v=>v===undefined?undefined:numOrNull(v)??undefined;
+const cleanSets=(v,item)=>(Array.isArray(v)?v:[]).slice(0,SETLOAD).filter(t=>t&&Array.isArray(t.items)).map(t=>({n:cut(t.n,SETNAMEMAX),items:t.items.slice(0,SETITEMS).map(item)}));
+const SETTINGS={
+  course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
+  kcal:{on:'sync',init:()=>2144,clean:v=>cleanNum(v)},
+  exGoal:{on:'sync',init:()=>300,clean:v=>cleanNum(v)},
+  exRate:{on:'sync',added:true,init:()=>100,clean:v=>EXRATES.includes(numOrNull(v))?numOrNull(v):undefined},
+  weight:{on:'sync',init:()=>67,clean:v=>cleanNum(v)},
+  goalW:{on:'sync',init:()=>null,out:v=>v??null,clean:v=>{const w=numOrNull(v);return w>=20&&w<=300?w:undefined}}, // 目標体重。空なら null
+  custom:{on:'old',init:()=>null,clean:v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?[numOrNull(r[0]),numOrNull(r[1])]:[null,null]):undefined},
+  my:{on:'sync',byKey:true,init:()=>({}),clean:v=>{const my={};if(isObj(v))Object.keys(v).forEach(i=>{const r=v[i];if(N[i]&&Array.isArray(r))my[i]=[numOrNull(r[0]),numOrNull(r[1])]});return my}},
+  days:{on:'data',init:()=>({}),clean:v=>{const days={};Object.keys(v).forEach(k=>{const D=v[k];if(!DATEKEY.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
+    const list=a=>(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==='object'),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid();
+    days[k]={foods:list(D.foods).map(e=>({id:id(e.id),n:cut(e.n,40),g:numOrNull(e.g)||0,m:Math.min(3,Math.max(0,Math.round(numOrNull(e.m)||0))),v:cleanV(e.v),...roughOf(e),...aiOf(e)})),
+      ex:list(D.ex).map(e=>({id:id(e.id),n:cut(e.n,40),mets:numOrNull(e.mets),min:numOrNull(e.min),kcal:Math.round(numOrNull(e.kcal)||0),...aiOf(e)}))};
+    if(Array.isArray(D.notes))days[k].notes=list(D.notes).map(e=>{const x=noteX(e);return {id:x.post?postId(k,x.post):id(e.id),text:cut(e.text,400),...x}})});return days}},
+  myFoods:{on:'sync',byName:f=>f[0],init:()=>[],clean:v=>(Array.isArray(v)?v:[]).filter(Array.isArray).slice(0,MYFOODLOAD).map(f=>{const a=f.slice(1);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
+    const x=cleanV(a);while(x.length<N.length)x.push(null);return [cut(f[0],40),...x,...(typeof sv==='number'&&sv>0&&sv<=5000?[sv]:[])]})},
+  sets:{on:'sync',byName:t=>t.n,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,40),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e)}))},
+  exSets:{on:'sync',byName:t=>t.n,skipAbsent:true,keep:true,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>{const m=numOrNull(e&&e.mets),min=numOrNull(e&&e.min),k=Math.round(numOrNull(e&&e.kcal)||0);
+    return {n:cut(e&&e.n,40),mets:m>0&&m<=30?m:null,min:min>0&&min<=1440?min:null,kcal:k>0&&k<10000?k:0}})},
+  span:{on:'sync',init:()=>2,clean:v=>cleanNum(v)},
+  pins:{on:'sync',added:true,init:()=>PINS.slice(),clean:v=>cleanPins(v)},
+  aiSeen:{on:'device',init:()=>[],clean:v=>cleanSeen(v)},
+  hideW:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 数字を隠す表示
+  hideK:{on:'device',keep:true,init:()=>false,clean:v=>v===true},
+  guide:{on:'device',init:()=>0,clean:v=>[1,2,3].includes(v)?v:undefined}, // はじめての案内
+  reactHint:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 反応の説明を閉じたか
+  hk:{on:'data',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(DATEKEY.test(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
+  hkAuto:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 届いたカロリーを運動に自動で入れる
+  hkDone:{on:'device',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(DATEKEY.test(k)&&n>0&&n<1e6)o[k]=n});return o}},
+  type:{on:'sync',added:true,keep:true,init:()=>cleanType(),clean:v=>cleanType(v)},
+  ref:{on:'sync',added:true,keep:true,init:()=>cleanRef(),clean:v=>cleanRef(v)},
+  weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(DATEKEY.test(k)&&w>0)o[k]=w});return o}},
+};
+const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
+const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
+const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),ROWKEYS=keysWhere(f=>f.byKey);
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
@@ -1538,6 +1589,7 @@ const postX=x=>{const o={};
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
 const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
+const SETITEMS=12,SETLOAD=60,SETNAMEMAX=20,MYFOODLOAD=300;
 const TEXTMAX=400,GUIDELEN=140,LINEMAX=5,CHATMAX=2; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
 const isDiary=n=>!!(n.post||n.re||n.chat);
 const chatsOf=k=>(getDay(k).notes||[]).filter(n=>n.chat);
@@ -1611,34 +1663,9 @@ const cleanSeen=a=>(Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Za-z0
 const markSeen=ids=>{S.aiSeen=cleanSeen([...cleanSeen(S.aiSeen).filter(x=>!ids.includes(x)),...ids])};
 const aiNew=k=>{const d=getDay(k),seen=new Set(cleanSeen(S.aiSeen));return [...d.foods,...d.ex].filter(e=>isAI(e)&&!seen.has(e.id)).map(e=>e.id)};
 const aiTag=e=>isAI(e)?'<span class="rtag">AI推定</span>':'';
-/* 読み込んだファイルの中身を、決まった形と型にそろえる(壊れた値や、画面に入りこむ文字を持ちこまない) */
-function cleanState(o){const d=def(),nn=x=>x==null?null:(isFinite(+x)?+x:null),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid(),str=cut;
-  const vv=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(nn);
-  if(EXRATES.includes(nn(o.exRate)))d.exRate=nn(o.exRate);
-  ['course','kcal','exGoal','weight','span'].forEach(k=>{if(o[k]!==undefined)d[k]=k==='course'?str(o[k],20):(nn(o[k])??d[k])});
-  const gw=nn(o.goalW);if(gw>=20&&gw<=300)d.goalW=gw; // 目標体重。空なら null
-  if(o.my&&typeof o.my==='object'&&!Array.isArray(o.my))Object.keys(o.my).forEach(i=>{const r=o.my[i];if(N[i]&&Array.isArray(r))d.my[i]=[nn(r[0]),nn(r[1])]});
-  d.pins=cleanPins(o.pins);
-  d.type=cleanType(o.type);
-  d.ref=cleanRef(o.ref);
-  d.hideW=o.hideW===true;d.hideK=o.hideK===true; // 数字を隠す表示(端末ごと。settingsOut には入れない)
-  d.aiSeen=cleanSeen(o.aiSeen);
-  d.reactHint=o.reactHint===true; // 反応の説明を閉じたか(端末ごと)
-  if([1,2,3].includes(o.guide))d.guide=o.guide; // はじめての案内(端末ごと)
-  if(Array.isArray(o.custom))d.custom=o.custom.map(r=>Array.isArray(r)?[nn(r[0]),nn(r[1])]:[null,null]);
-  d.myFoods=(Array.isArray(o.myFoods)?o.myFoods:[]).filter(Array.isArray).slice(0,300).map(f=>{const a=f.slice(1);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
-    const v=vv(a);while(v.length<N.length)v.push(null);return [str(f[0],40),...v,...(typeof sv==='number'&&sv>0&&sv<=5000?[sv]:[])]});
-  d.sets=(Array.isArray(o.sets)?o.sets:[]).slice(0,60).filter(t=>t&&Array.isArray(t.items)).map(t=>({n:str(t.n,20),items:t.items.slice(0,12).map(e=>({n:str(e&&e.n,40),g:nn(e&&e.g)||0,v:vv(e&&e.v),...roughOf(e)}))}));
-  d.exSets=(Array.isArray(o.exSets)?o.exSets:[]).slice(0,60).filter(t=>t&&Array.isArray(t.items)).map(t=>({n:str(t.n,20),items:t.items.slice(0,12).map(e=>{const m=nn(e&&e.mets),min=nn(e&&e.min),k=Math.round(nn(e&&e.kcal)||0);
-    return {n:str(e&&e.n,40),mets:m>0&&m<=30?m:null,min:min>0&&min<=1440?min:null,kcal:k>0&&k<10000?k:0}})}));
-  Object.keys(o.days).forEach(k=>{const D=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
-    d.days[k]={foods:(Array.isArray(D.foods)?D.foods:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),g:nn(e.g)||0,m:Math.min(3,Math.max(0,Math.round(nn(e.m)||0))),v:vv(e.v),...roughOf(e),...aiOf(e)})),
-      ex:(Array.isArray(D.ex)?D.ex:[]).filter(e=>e&&typeof e==='object').map(e=>({id:id(e.id),n:str(e.n,40),mets:nn(e.mets),min:nn(e.min),kcal:Math.round(nn(e.kcal)||0),...aiOf(e)}))};
-    if(Array.isArray(D.notes))d.days[k].notes=D.notes.filter(e=>e&&typeof e==='object').map(e=>{const x=noteX(e);return {id:x.post?postId(k,x.post):id(e.id),text:str(e.text,400),...x}})});
-  if(o.hk&&typeof o.hk==='object'&&!Array.isArray(o.hk))Object.keys(o.hk).forEach(k=>{const h=hkOf(o.hk[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&h)d.hk[k]=h}); // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
-  d.hkAuto=o.hkAuto===true; // 届いたカロリーを運動に自動で入れる(端末ごと。settingsOut には入れない)
-  if(o.hkDone&&typeof o.hkDone==='object'&&!Array.isArray(o.hkDone))Object.keys(o.hkDone).forEach(k=>{const v=Math.round(+o.hkDone[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v>0&&v<1e6)d.hkDone[k]=v});
-  if(o.weights&&typeof o.weights==='object'){d.weights={};Object.keys(o.weights).forEach(k=>{const w=nn(o.weights[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&w>0)d.weights[k]=w})}
+/* 読み込んだファイルやサーバーの設定を、決まった形と型にそろえる。項目ごとのそろえ方は SETTINGS */
+function cleanState(o){const d=def();
+  Object.entries(SETTINGS).forEach(([k,f])=>{const v=f.clean(o[k]);if(v!==undefined)d[k]=v});
   return d}
 function totals(day){
   const t=N.map(()=>0),miss=N.map(()=>false);
@@ -2720,34 +2747,32 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
         <li>「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを <b>すぐに実行</b> する</li>
       </ol>
       <p class="note">iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。</p></details></div>`}
-const settingsOut=()=>({course:S.course,kcal:S.kcal,exGoal:S.exGoal,exRate:S.exRate,weight:S.weight,goalW:S.goalW??null,my:S.my,myFoods:S.myFoods,sets:S.sets||[],exSets:S.exSets||[],span:S.span,pins:S.pins,type:S.type,ref:S.ref,typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')});
+const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
+  typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')}); // 後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','exSets','span','pins','type','ref'].forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
-  if(mine){mine.f.forEach(f=>{if(!S.myFoods.some(x=>x[0]===f[0])){S.myFoods.push(f);add=true}});[['sets',mine.s],['exSets',mine.x]].forEach(([k,a])=>(a||[]).forEach(t=>{if(!(S[k]||(S[k]=[])).some(x=>x.n===t.n)){S[k].push(t);add=true}}))}return add}
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+  if(mine)LISTKEYS.forEach(k=>{const name=SETTINGS[k].byName;(mine[k]||[]).forEach(t=>{if(!(S[k]||(S[k]=[])).some(x=>name(x)===name(t))){S[k].push(t);add=true}})});return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
-  if(base.pins===undefined)base.pins=PINS; // いつも見る項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
-  if(base.exRate===undefined)base.exRate=100;
-  if(base.type===undefined)base.type=cleanType();
-  if(base.ref===undefined)base.ref=cleanRef();
+  SYNCKEYS.forEach(k=>{if(SETTINGS[k].added&&base[k]===undefined)base[k]=SETTINGS[k].init()}); // その項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
-  ['course','kcal','exGoal','exRate','weight','goalW','span','pins','type','ref'].forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
-  if(sv.my!==undefined){const b=base.my||{},l=loc.my||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c.my)]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c.my[i];if(v)m[i]=v});S.my=m} // 目標は栄養素ごとに合わせる
-  [['myFoods',f=>f[0]],['sets',t=>t.n],['exSets',t=>t.n]].forEach(([k,key])=>{if(k==='exSets'&&sv[k]===undefined)return; // 運動のセットを知らない版が送った設定。この端末の分は消さない
+  SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  ROWKEYS.forEach(k=>{if(sv[k]===undefined)return;const b=base[k]||{},l=loc[k]||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c[k])]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c[k][i];if(v)m[i]=v});S[k]=m}); // 目標は栄養素ごとに合わせる
+  LISTKEYS.forEach(k=>{const key=SETTINGS[k].byName;if(SETTINGS[k].skipAbsent&&sv[k]===undefined)return; // 運動のセットを知らない版が送った設定。この端末の分は消さない
     const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>{const lx=l.get(key(x));return lx&&J(lx)!==b.get(key(x))?lx:x});
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});S[k]=out});
   migrate();store(KEY,JSON.stringify(S));
-  const seen={...base};['course','kcal','exGoal','exRate','weight','goalW','my','myFoods','sets','exSets','span','pins','type','ref'].forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
+  const seen={...base};SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)seen[k]=c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
    時差や端末の時計のずれに備えて、5日手前の日から残す(この範囲でも、サーバーから来た記録はサーバーの内容にそろえる) */
 const CLOUDKEEP=395;
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
-  const mine=merge?{f:S.myFoods||[],s:S.sets||[],x:S.exSets||[]}:null;
+  const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null;
   let kept={};
   if(!merge){const to=shift(TODAY(),-CLOUDKEEP),old=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>k<=to));
     S.days=old(S.days);S.weights=old(S.weights);S.hk=old(S.hk);kept=localEntries()}
@@ -3021,7 +3046,7 @@ function notFound(){const q=cut(fs.q.trim(),40),b=(act,text)=>`<button class="bt
     (fs.cat==='すべて'?'':b('allcat','すべての分類でさがす'))+b('nfrough','この名前でカロリーだけ入れる')+b('nfnew','自分の食品に登録する')}
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。名前で見分ける =====
    食事 {n,items:[{n,g,v,rough?}]}、運動 {n,items:[{n,mets,min,kcal}]}。どちらも12個まで・1つに12件まで(設定としてクラウドに送るので、大きさを抑える) */
-const SETMAX=12,SETITEMS=12;
+const SETMAX=12;
 /* 同じ名前は置きかえ、直したものは同じ場所に。やめたときは false */
 function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===orig),dup=list.findIndex((x,i)=>i!==at&&x.n===set.n);
   if(dup>=0){if(!confirm(`同じ名前のセット「${set.n}」があります。置きかえますか?`))return false;list[dup]=set;if(at>=0)list.splice(at,1)}
@@ -3575,7 +3600,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===0?Math.max(1,r[j]+(j?-400:400)):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(t.id==='imp'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;['hideW','hideK','hk','hkAuto','hkDone','type','ref','exSets','reactHint'].forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;keysWhere(f=>f.keep).forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
     catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(t.files[0]);t.value=''}
 });
