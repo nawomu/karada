@@ -107,7 +107,7 @@ const kept = old.map(o => {
   const n = byOld.get(o);
   if (!n) return { ...o, '状態': '廃止' };
   const before = [...list(o['前の名前']), ...(o['名前'] !== n['名前'] ? [o['名前']] : [])];
-  return { ...n, '番号': o['番号'], '前の名前': [...new Set(before)].filter(x => x !== n['名前']).join('|') };
+  return { ...n, '番号': o['番号'], '言いかえ': o['言いかえ'], '前の名前': [...new Set(before)].filter(x => x !== n['名前']).join('|') };
 });
 let last = Math.max(0, ...[...oldIds, ...locked].map(id => Number(id.slice(3))));
 const added = fresh.filter(n => !match.has(n)).map(n => ({ ...n, '番号': `us-${String(++last).padStart(4, '0')}` }));

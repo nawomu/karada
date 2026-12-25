@@ -22,10 +22,11 @@ differently; see データの決まり.md.
 ## Rebuilding the CSV
 `node tools/us/import_us.js --overwrite`, then `node tools/build_foods.js --write` (records the numbers in `データ/元/ids.lock`).
 
-Hand edits to the CSV (names, portions, aliases, values, `確認` and so on) are discarded. What is kept:
+Hand edits to the CSV (names, portions, values, `確認` and so on) are discarded. What is kept:
 
 - **Numbers (`us-0001`)**, because food logs refer to them. Foods are matched by `成分表番号` (the FDC id);
   the FNDDS description in `メモ` is used when ids are duplicated or the id has changed.
+- **Search aliases (`言いかえ`)**, such as `coke` for Cola. They are only in the CSV.
 - A new food gets the number after the highest one in the CSV and `ids.lock`. Numbers are never reused.
 - A food that is gone from the JSON keeps its row, with `状態` = `廃止`. If it comes back it gets the same number.
 - `前の名前`. When a name changes, the previous one is added (also when the previous one was a hand edit).
