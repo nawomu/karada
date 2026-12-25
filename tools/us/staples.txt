@@ -228,3 +228,42 @@ Wine, white|White wine|1 glass
 Whiskey|Whiskey|1 shot
 Vodka|Vodka|1 shot
 Margarita|Margarita|
+# 2026-12-26: often-eaten foods that the first pick missed
+Cherries, raw|Cherries|1 cup
+Cherries, dried|Dried cherries|
+Asparagus, fresh, cooked, no added fat|Asparagus, cooked|1 cup
+Edamame, cooked|Edamame|1 cup
+Beef jerky|Beef jerky|
+Kiwi fruit, raw|Kiwi|1 fruit
+Plum, raw|Plum|1
+Apricot, raw|Apricot|1
+Apricot, dried|Dried apricots|
+Fig, raw|Fig|1
+Pomegranate, raw|Pomegranate|
+Raspberries, raw|Raspberries|1 cup
+Blackberries, raw|Blackberries|1 cup
+Cantaloupe, raw|Cantaloupe|1 cup
+Tangerine, raw|Tangerine|1
+Artichoke|Artichoke|
+Brussels sprouts, fresh, cooked, no added fat|Brussels sprouts, cooked|1 cup
+Turnip, cooked|Turnip, cooked|1 cup
+Summer squash, green, raw|Zucchini, raw|1 cup
+Summer squash, yellow or green, fresh, cooked, no added fat|Zucchini or summer squash, cooked|1 cup
+Couscous, plain, cooked|Couscous, cooked|1 cup
+Lobster|Lobster|
+Oysters, raw|Oysters, raw|
+Fish, trout, baked or broiled|Trout, baked|
+Fish, halibut|Halibut|
+Fish, sardines, canned|Sardines, canned|
+Lamb, chop|Lamb chop|
+Macadamia nuts|Macadamia nuts|
+Coffee, espresso|Espresso|
+Cheese, Mozzarella, part skim|Mozzarella, part skim|
+Mozzarella sticks, breaded, baked, or fried|Mozzarella sticks|
+Pie, cherry|Cherry pie|
+Pie, pecan|Pecan pie|
+Bread, zucchini|Zucchini bread|
+Horseradish|Horseradish|
+Cashew butter|Cashew butter|
+Spinach and artichoke dip|Spinach artichoke dip|
+Pomegranate juice, 100%|Pomegranate juice|

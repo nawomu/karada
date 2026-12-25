@@ -5,7 +5,7 @@ Status 2026-12-25: built from the real USDA files. Prototype: the app does not l
 | File | Foods | Bytes | Gzipped |
 |---|---|---|---|
 | `us_foods.json` (all FNDDS foods) | 5,432 | 2,024,159 | 349,594 |
-| `us_foods_core.json` (diary subset) | 1,200 | 416,747 | 101,054 |
+| `us_foods_core.json` (diary subset) | 1,238 | 429,469 | 106,358 |
 
 Check: `python3 tools/us/check.py`
 
@@ -73,6 +73,9 @@ Options: `--core-size 1200`, `--sug net|total`.
 ## Core list
 - First the 228 hand-picked foods in `staples.txt` (short name and default portion). This is a judgement, not usage data.
 - Then each WWEIA category is filled up by a heuristic to 1,200. These names and choices have not been reviewed one by one.
+- 2026-12-26: 38 often-eaten foods the first pick missed (cherries, asparagus, zucchini, edamame, beef jerky, kiwi ...) were copied by hand
+  from `us_foods.json` into `us_foods_core.json` (values unchanged) and appended to `staples.txt`. A full rebuild with
+  `--core-size 1200` would keep them as staples but drop 38 heuristic picks instead, so rebuild with `--core-size 1238`.
 - Left out: human milk (no nutrient values), "Not included in a food category" and other survey-only ingredient rows
   (this also empties "Vegetables on a sandwich").
 

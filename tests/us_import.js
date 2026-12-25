@@ -65,7 +65,7 @@ test('追加・削除・名前の変更: 番号は動かず、消えた食品は
   assert.strictEqual(row('us-0001')['前の名前'], 'Banana');
   assert.strictEqual(row('us-0002')['状態'], '廃止');
   assert.strictEqual(row('us-0002')['名前'], 'Apple', '廃止した行の中身は残る');
-  assert.strictEqual(row('us-1201')['名前'], 'Test food A');
+  assert.strictEqual(row('us-1239')['名前'], 'Test food A');
   assert.strictEqual(row('us-0003')['成分表番号'], String(core.foods[2].id));
   assert(!check().ok, '控えを書く前は、--check が気づく');
   write();
@@ -89,12 +89,12 @@ test('削除したあとの追加: 使った番号は使い回さない。戻っ
   good(base); write();
   good(core.foods);                              // 一番大きい番号の食品が消える
   good([...core.foods, fresh(2, 'Test food B')]);
-  assert.strictEqual(row('us-1201')['状態'], '廃止');
-  assert.strictEqual(row('us-1202')['名前'], 'Test food B');
+  assert.strictEqual(row('us-1239')['状態'], '廃止');
+  assert.strictEqual(row('us-1240')['名前'], 'Test food B');
   write();
   good([...base, fresh(2, 'Test food B')]);
-  assert.strictEqual(row('us-1201')['状態'], '');
-  assert.strictEqual(rows().length, 1202);
+  assert.strictEqual(row('us-1239')['状態'], '');
+  assert.strictEqual(rows().length, 1240);
   write();
   assert(check().ok, check().out);
 });
@@ -105,7 +105,7 @@ test('成分表番号が変わっても、FNDDS 名が同じなら同じ番号',
   foods[4].id = 9999999;
   good(foods);
   assert.strictEqual(row('us-0005')['成分表番号'], '9999999');
-  assert.strictEqual(rows().length, 1200);
+  assert.strictEqual(rows().length, 1238);
 });
 
 test('FNDDS 名が直っても、成分表番号が同じなら同じ番号', () => {
@@ -116,13 +116,13 @@ test('FNDDS 名が直っても、成分表番号が同じなら同じ番号', ()
   good(foods);
   assert.strictEqual(row('us-0005')['名前'], 'Renamed food');
   assert.strictEqual(row('us-0005')['前の名前'], core.foods[4].n);
-  assert.strictEqual(rows().length, 1200);
+  assert.strictEqual(rows().length, 1238);
 });
 
 test('重複: 同じ番号は FNDDS 名で分け、決められないときは止まる', () => {
   reset();
   good([...core.foods, { ...fresh(core.foods[0].id, 'Test food A') }]); // 同じ番号、違う FNDDS 名 = 新しい食品
-  assert.strictEqual(row('us-1201')['名前'], 'Test food A');
+  assert.strictEqual(row('us-1239')['名前'], 'Test food A');
   assert.strictEqual(row('us-0001')['名前'], 'Banana');
   const before = numbers();
   good([...core.foods, fresh(core.foods[0].id, 'Test food A')].reverse());

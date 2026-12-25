@@ -1615,7 +1615,7 @@ test('地域の表: 日本とアメリカは同じ列の形で、番号の頭は
 test('アメリカの表: 点検を通る。FDC の番号は1品に1つで、重ならない', () => {
   const r = BUILD.generateRegion('us');
   assert.deepStrictEqual(r.errors, []);
-  assert.strictEqual(r.foods.length, 1200);
+  assert.strictEqual(r.foods.length, 1238);
   const fdc = r.rows.map(x => x['成分表番号']);
   assert(fdc.every(x => /^\d+$/.test(x)) && new Set(fdc).size === fdc.length);
   assert(r.rows.every(x => x['出どころ'].startsWith('USDA FNDDS')));
@@ -1623,15 +1623,15 @@ test('アメリカの表: 点検を通る。FDC の番号は1品に1つで、重
 test('アメリカの表: 定義が違う値と、元に無い値は空欄(0にしない)', () => {
   const r = BUILD.generateRegion('us');
   for (const k of ['nia', 'sug', 'bio', 'iod', 'cr', 'mo']) assert.strictEqual(r.coverage[k], 0, k);
-  for (const k of ['kcal', 'p', 'f', 'c', 'fib', 'salt', 'a', 'd', 'vk']) assert.strictEqual(r.coverage[k], 1200, k);
+  for (const k of ['kcal', 'p', 'f', 'c', 'fib', 'salt', 'a', 'd', 'vk']) assert.strictEqual(r.coverage[k], 1238, k);
 });
 test('アメリカの表: 作る JS の塊は、アプリと同じ形で読める', () => {
   const r = BUILD.generateRegion('us'), ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(r.blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  assert.strictEqual(ctx.FOODS.length, 1200);
+  assert.strictEqual(ctx.FOODS.length, 1238);
   assert(ctx.FOODS.every(f => f.length === 39));
-  assert.strictEqual(Object.keys(ctx.UNIT).length, 1200);
-  assert.strictEqual(ctx.YOMI.length, 1200);
+  assert.strictEqual(Object.keys(ctx.UNIT).length, 1238);
+  assert.strictEqual(ctx.YOMI.length, 1238);
 });
 test('地域の表の点検: 名前や番号の重なり、マイナス、カロリーの空欄を見つける。熱量のずれは知らせるだけ', () => {
   const src = LIB.readTable(LIB.regionFiles('us').foods), col = k => src.head.find(h => h.split(':')[0] === k);
