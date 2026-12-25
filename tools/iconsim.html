@@ -99,16 +99,19 @@ const TABS = [['line','折れ線'],['arm','うで'],['leg','足'],['head','頭']
 const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、線ごと動きます。先の点は1つずつ動かせます。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
   head:'頭の点を引っぱると、頭が動きます(折れ線もついてきます)。', gap:'上の点を引くと体ごと、下の点を引くと腰が動きます(足もついてきます)。', all:'点を引くと、絵の全体が動きます。'};
 // [数字の名前, 見出し, 説明, 最小, 最大, 刻み]。文字だけなら見出し、{sw} は切りかえ、{col} は色
-const LN = i => [`${['左','まん中','右'][i-1]}の線(${i}本め)`, ['a'+i,'角度','下がる＋ 上がる−',-90,90,1], ['l'+i,'長さ','',0,160,1], ['w'+i,'太さ','何倍',.3,2,.05]];
-const LB = k => [LIMBS[k], [k+'a', k[0]==='a'?'うでの角度':'ももの角度','前＋ 後ろ−',-180,180,1], [k+'l','上の長さ','付け根から曲がる所',0,120,1], [k+'b',k[0]==='a'?'ひじの曲げ':'ひざの曲げ','前へ＋ 後ろへ−',-180,180,1], [k+'m','先の長さ','曲がる所から先',0,120,1], [k+'w','太さ','',10,90,1], [k+'x','付け根 左右','右へ＋',-60,60,1], [k+'y','付け根 上下','下へ＋',-60,60,1]];
+const LN = i => [`${['左','まん中','右'][i-1]}の線(${i}本め)`, ['a'+i,'角度','下がる＋ 上がる−',-180,180,1], ['l'+i,'長さ','',0,200,1], ['w'+i,'太さ','何倍',.3,2,.05]];
+const LB = k => [LIMBS[k], [k+'a', k[0]==='a'?'うでの角度':'ももの角度','前＋ 後ろ−',-180,180,1], [k+'l','上の長さ','付け根から曲がる所',0,160,1], [k+'b',k[0]==='a'?'ひじの曲げ':'ひざの曲げ','前へ＋ 後ろへ−',-180,180,1], [k+'m','先の長さ','曲がる所から先',0,160,1], [k+'w','太さ','',10,90,1], [k+'x','付け根 左右','右へ＋',-100,100,1], [k+'y','付け根 上下','下へ＋',-100,100,1]];
 const ROWS = {
-  line: ['頭の印', {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-160,120,1], ['my','上下','下へ＋',-120,120,1],
-    ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',10,160,1], ['da','1つめ 向き','0 で線の続き',-180,180,1], ['eg','2つめ 間','1つめから',10,160,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1]],
+  line: ['頭の印', {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-300,300,1], ['my','上下','下へ＋',-300,400,1],
+    ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',0,200,1], ['da','1つめ 向き','0 で線の続き',-180,180,1], ['eg','2つめ 間','1つめから',0,200,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1]],
   arm: [...LB('af'), ...LB('ab')], leg: [...LB('lf'), ...LB('lb')],
-  head: ['頭(ブロッコリーの房)', ['hk','大きさ','何倍',.6,1.4,.01], ['hw','横の幅','何倍',.6,1.4,.01], ['hh','たての高さ','何倍',.6,1.4,.01], ['hd','かたむき','右下がり＋',-30,30,1], ['hx','左右','右へ＋',-80,80,1], ['hy','上下','下へ＋',-80,80,1], ['fr','もこもこ','丸の大きさ 何倍',.6,1.4,.01], ['lo','下のもこもこ','0 で消える',0,1.5,.05]],
-  gap: ['頭の下のすき間', {sw:'gap', n:'すき間', o:[[1,'あり'],[0,'なし']]}, ['gw','すき間の太さ','',2,40,1], '首と体', ['fl','首の広がり','小さいと、とがりが減る',0,1.5,.05], ['nw','首の太さ','何倍',.4,1.8,.05], ['bw','体の太さ','',20,140,1], ['bl','体の長さ','',10,140,1], ['ba','体のかたむき','前＋ 後ろ−',-60,60,1], ['bx','体 左右','手足もいっしょ',-80,80,1], ['by','体 上下','手足もいっしょ',-80,80,1]],
-  all: ['大きさと場所', ['k','全体','何倍',.5,1.3,.01], ['dx','左右','右へ＋',-100,100,1], ['dy','上下','下へ＋',-100,100,1], '色', {sw:'two', n:'緑の数', o:[[0,'1色'],[1,'2色']]}, {col:'c1', n:'1色の緑', two:0}, {col:'ch', n:'頭の緑', two:1}, {col:'cb', n:'体の緑', two:1}, {col:'bgc', n:'地の色'}]};
+  head: ['頭(ブロッコリーの房)', ['hk','大きさ','何倍',.6,1.4,.01], ['hw','横の幅','何倍',.6,1.4,.01], ['hh','たての高さ','何倍',.6,1.4,.01], ['hd','かたむき','右下がり＋',-30,30,1], ['hx','左右','右へ＋',-150,150,1], ['hy','上下','下へ＋',-150,150,1], ['fr','もこもこ','丸の大きさ 何倍',.6,1.4,.01], ['lo','下のもこもこ','0 で消える',0,1.5,.05]],
+  gap: ['頭の下のすき間', {sw:'gap', n:'すき間', o:[[1,'あり'],[0,'なし']]}, ['gw','すき間の太さ','',2,40,1], '首と体', ['fl','首の広がり','小さいと、とがりが減る',0,1.5,.05], ['nw','首の太さ','何倍',.4,1.8,.05], ['bw','体の太さ','',20,140,1], ['bl','体の長さ','',0,160,1], ['ba','体のかたむき','前＋ 後ろ−',-180,180,1], ['bx','体 左右','手足もいっしょ',-150,150,1], ['by','体 上下','手足もいっしょ',-150,150,1]],
+  all: ['大きさと場所', ['k','全体','何倍',.5,1.3,.01], ['dx','左右','右へ＋',-150,150,1], ['dy','上下','下へ＋',-150,150,1], '色', {sw:'two', n:'緑の数', o:[[0,'1色'],[1,'2色']]}, {col:'c1', n:'1色の緑', two:0}, {col:'ch', n:'頭の緑', two:1}, {col:'cb', n:'体の緑', two:1}, {col:'bgc', n:'地の色'}]};
 const NUM = {}, NAMES = {};
+// 場所と長さは、つまみの幅より外へも動かせる(指で引く・数字を打つ・−/＋)。つまみは細かく動かすための幅
+const FREE = /^(mx|my|l[123]|dg|eg|[al][bf][xylm]|h[xy]|b[xyl]|d[xy])$/;
+const lim = (k, v) => FREE.test(k) ? clamp(v, NUM[k][3] < 0 ? -700 : 0, 700) : clamp(v, NUM[k][3], NUM[k][4]);
 for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 'string') g = r; else if (Array.isArray(r)) { NUM[r[0]] = r; NAMES[r[0]] = g + ' ' + r[1]; } } }
 
 // 基準線(縦3本・横3本で4等分)と中心線。見るためだけの線で、アイコンの絵には入らない
@@ -167,7 +170,7 @@ function handles() {
   if (tab === 'gap') return [{p: [NECK[0] + S.bx, NECK[1] + S.by], t:'xy', a:'bx', b:'by'}, {p: hip(), t:'hip', i:1}];
   return [{p: [256 - SHIFT[0], 256 - SHIFT[1]], t:'all'}];
 }
-const put = (k, v) => { const r = NUM[k]; S[k] = clamp(r1(v), r[3], r[4]); };
+const put = (k, v) => { S[k] = lim(k, r1(v)); };
 function drag(h, p) {
   if (h.t === 'line') {
     const P = markPts(S), c = markC(S);
@@ -244,11 +247,11 @@ const say = t => { $('msg').textContent = t; };
 // 「丸なし」は丸を全部消す(下の数字はそのまま使える)。部品を選ぶと、その丸が出る
 $('tabs').onclick = e => { if (e.target.closest('[data-off]')) { grips = !grips; e.target.classList.toggle('on', !grips); draw(); return; } const b = e.target.closest('[data-t]'); if (b) { commit(); grips = true; tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
 $('rows').addEventListener('input', e => { const d = e.target.dataset;
-  if (d.r) S[d.r] = r2(+e.target.value); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; S[d.n] = clamp(v, NUM[d.n][3], NUM[d.n][4]); } else if (d.col) S[d.col] = e.target.value; else return;
+  if (d.r) S[d.r] = r2(+e.target.value); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; S[d.n] = lim(d.n, v); } else if (d.col) S[d.col] = e.target.value; else return;
   draw(); later(); });
 $('rows').addEventListener('focusout', e => { if (e.target.dataset.n) setTimeout(sync); });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.k) { const r = NUM[d.k]; S[d.k] = clamp(r2(S[d.k] + r[5] * d.d), r[3], r[4]); later(); }
+  if (d.k) { const r = NUM[d.k]; S[d.k] = lim(d.k, r2(S[d.k] + r[5] * d.d)); later(); }
   else if (d.sw) { S[d.sw] = d.sw === 'mt' ? d.v : +d.v; commit(); }
   draw(); });
 $('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); const d = b.dataset;
@@ -261,7 +264,7 @@ $('grid').onclick = e => { grid = !grid; e.target.classList.toggle('on', grid); 
 $('bg').onclick = e => { dark = !dark; e.target.classList.toggle('on', dark); draw(); };
 $('keep').onclick = () => { commit(); if (mine.length >= 12) { say('残せるのは12個までです。下の ✕ で減らしてください。'); return; } mine.push(copyOf(S)); store(); presets(); $('keep').textContent = `残しました(${mine.length})`; setTimeout(() => { $('keep').textContent = 'この形を残す'; }, 1500); };
 $('copy').onclick = () => { commit(); const t = 'EatMoveZ アイコン ' + JSON.stringify(S); $('out').value = t; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say('コピーしました。Claude に貼ってください。'), () => { $('out').select(); say('下の字を全部コピーして、Claude に貼ってください。'); }); };
-$('load').onclick = () => { try { const t = $('out').value, v = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!('a1' in v)) throw 0; commit(); S = valid(v); for (const k in NUM) S[k] = clamp(S[k], NUM[k][3], NUM[k][4]); commit(); draw(); say('読みました。'); } catch (e) { say('読めませんでした。上の枠に、数字を全部貼ってから押してください。'); } };
+$('load').onclick = () => { try { const t = $('out').value, v = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!('a1' in v)) throw 0; commit(); S = valid(v); for (const k in NUM) S[k] = lim(k, S[k]); commit(); draw(); say('読みました。'); } catch (e) { say('読めませんでした。上の枠に、数字を全部貼ってから押してください。'); } };
 $('svg').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${art(S, false)}</svg>`], {type:'image/svg+xml'})); a.download = 'eatmovez-icon.svg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { if (photo) URL.revokeObjectURL(photo.url); photo = {url, w: im.naturalWidth, h: im.naturalHeight}; $('nophoto').hidden = false; home(); }; im.onerror = () => say('写真を開けませんでした。'); im.src = url; e.target.value = ''; };
 $('nophoto').onclick = () => { URL.revokeObjectURL(photo.url); photo = null; $('nophoto').hidden = true; home(); };
