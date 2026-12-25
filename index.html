@@ -3409,7 +3409,9 @@ const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key
    いまの S.kcal からは引かないので、何回押しても二重に引かれない。変えるのはボタンを押したときだけ。選んだペースは画面の中だけで持つ */
 let paceKg=0;
 const paceCut=kg=>Math.round(kg*LIMITS.kcalPerKg/7/10)*10;
-const lastWeight=()=>{const W=S.weights||{},k=Object.keys(W).filter(d=>d<=TODAY()).sort().pop();return k?W[k]:null}; // 記録した体重だけ(S.weight の初めの値は使わない)
+/* いちばん新しい体重の日(今日までで、記録した日のうち最後)。決めるのは、ここだけ(欄・クラウドの取りこみ・減らすペースが読む。図は 流れの図.md の 2) */
+const lastWeightDay=(W=S.weights||{})=>Object.keys(W).filter(d=>d<=TODAY()).sort().pop();
+const lastWeight=(W=S.weights||{})=>{const k=lastWeightDay(W);return k?W[k]:null}; // 記録した体重だけ(S.weight の初めの値は使わない)
 const paceShown=()=>{const w=lastWeight();return !!S.goalW&&w!=null&&S.goalW<w};
 function paceCalc(){const r=cleanRef(S.ref);if(!paceShown()||!LIMITS.paces.includes(paceKg)||!r.sex)return null;
   const list=REF.kcal[r.sex][refAge(r)],need=list[actNow(list)];if(need==null)return null;
@@ -4495,7 +4497,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   (C.rej||[]).forEach(q=>{known[q.id]=sig({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
   const sv=st.settings||{};
   if(sv.course!==undefined&&(merge||!C.sdirty)){useSettings(sv,null);C.sent=JSON.stringify(settingsOut());if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
-  const ws=Object.keys(sw).sort();if(ws.length&&!C.sdirty)S.weight=sw[ws[ws.length-1]];
+  {const lw=lastWeight(sw);if(lw!=null&&!C.sdirty)S.weight=lw} // sw=サーバーに断られた分をのせる前の体重。 // 先の日付の体重は、計算に使わない(欄と同じ決まり)
   hkSync(); // 記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   if(merge)cmSee(cmAll()); // はじめてつないだ端末では、それまでのコメントに印を付けない
   store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
@@ -5454,7 +5456,7 @@ document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
   if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else{el.value=S.kcal;refuse(el,t('range.kcalGoal',{lo:LIMITS.kcalGoal[0],hi:LIMITS.kcalGoal[1]}),true)}return}
-  if(el.id==='wt'||el.id==='gdw'){const w=wRead(pf(el.value)),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T,last=()=>Object.keys(W).filter(d=>d<=T).sort().pop();
+  if(el.id==='wt'||el.id==='gdw'){const w=wRead(pf(el.value)),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T,last=()=>lastWeightDay();
     if(okW(w)){W[k]=w;if(last()===k)S.weight=w;save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // いちばん新しい日の体重だけ、運動の計算に使う体重にする
     else if(el.id==='wt'&&!el.value.trim()&&W[k]!=null&&!S.hideW){delete W[k];const l=last();S.weight=l?W[l]:SETTINGS.weight.init();save();pend=true;setTimeout(()=>{if(pend)softRender()},0)} // 空にすると、その日の体重を消す
     else{const typed=el.value.trim();el.value=S.hideW?'':W[k]??'';if(typed)refuse(el,badWeight(),true)}return}

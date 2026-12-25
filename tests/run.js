@@ -2431,6 +2431,12 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
     else assert.strictEqual(now[k], before[k], k);
 });
 
+test('一本化: いちばん新しい体重を決めるのは lastWeightDay の1か所だけ(先の日付は使わない)', () => {
+  assert.strictEqual((APPSRC.match(/filter\(d=>d<=T(ODAY\(\))?\)\.sort\(\)\.pop\(\)/g) || []).length, 1, '「今日までで最後の日」の式は1つ');
+  const a = load();
+  assert.deepStrictEqual(a.json("(()=>{const T=TODAY();S.weights={[shift(T,-3)]:70,[shift(T,-1)]:69,[shift(T,2)]:60};return [lastWeightDay()===shift(T,-1),lastWeight(),lastWeight({})]})()"), [true, 69, null]);
+});
+
 test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.strictEqual((APPSRC.match(/\blo0?\s*\/\s*2\b|lo0?\*PARTLY|\*\s*PARTLY/g) || []).length, 1);
   assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 1, '割合の判定を呼ぶのは forgot の中だけ');
