@@ -421,7 +421,8 @@ img[data-ph]:not([src]){visibility:hidden}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
 .idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px}
-.duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .idbody h2,.idh{margin-bottom:8px}
+.duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
+.ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
 .how summary{min-height:40px;font-size:13px;font-weight:400;color:var(--sub)} .how .note{margin:0 0 8px}
 .chatfull{margin:4px 4px 12px}
@@ -621,7 +622,7 @@ const WORDS={
 'set.name.default':['{meal}セット','{meal} set'],
 'set.name.saved':['「{name}」を保存しました。食事の＋を押すと出てきます。','Saved “{name}”. Find it under the meal’s + button.'],
 'cloud.start.confirm':['IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?','Create an ID and also save the records on this device to the cloud?'],
-'cloud.join.prompt':['ID(EMZ- で始まる文字)を貼り付けてください','Paste your ID (it starts with EMZ-)'],
+'cloud.join.prompt':['EMZ- で始まるIDを貼り付けてください','Paste your ID (it starts with EMZ-)'],
 'cloud.join.badCode':['IDの形が違います。','That ID doesn\'t look right.'],
 'ai.remake.confirm':['作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?','The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?'],
 'ai.make.failed':['作れませんでした。通信できる所でもう一度お試しください。','Couldn\'t create it. Try again when you\'re online.'],
@@ -1388,6 +1389,8 @@ const WORDS={
 'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
 'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
 'cloud.join.typo':['IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。','If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.'],
+'cloud.join.empty':['この端末には、まだ記録がありません。つなぐと、このIDの記録と設定を、この端末で開けます。','Nothing is logged on this device yet. Connect to open the records and settings saved under this ID.'],
+'cloud.join.emptyTypo':['つないだあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。','If nothing shows up after connecting, the ID may be off by one character. Please check it again.'],
 'cloud.join.go':['この内容でつなぐ','Connect like this'],
 'react.sum.title':['コメントへの反応(直近{n}日)','Reactions to comments (last {n} days)'],
 'react.sum.none':['まだ付けていません。','None yet.'],
@@ -3385,8 +3388,8 @@ function vWelcome(){
   if(!S.guide)S.guide=2;
   const anim=wanim,run=wrun;wanim=wrun=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
-  const body=wstep===3?`<div class="card">${C&&cstat==='ok'?idBody(true):`<h2 class="idh">${t('id.ask.title')}</h2><p class="idp">${t('id.ask.body')}</p><p class="idp">${t('id.ask.cloud')}</p>`}</div>`:wstep===1?
-    `<p class="wl-lead">${t('welcome.lead')}</p>${inBrowserIOS()?`<p class="note" style="margin:0 0 12px;text-align:center">${t('home.first')}</p>`:''}
+  const body=wstep===3?`<div class="card">${C&&cstat==='ok'?idBody(true):`<h2 class="idh">${t('id.ask.title')}</h2><p class="idp">${phr(t('id.ask.body'))}</p><p class="idp">${phr(t('id.ask.cloud'))}</p>`}</div>`:wstep===1?
+    `<p class="wl-lead">${phr(t('welcome.lead'))}</p>${inBrowserIOS()?`<p class="note" style="margin:0 0 12px;text-align:center">${t('home.first')}</p>`:''}
     <div class="card">${nickField()}</div>
     <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}<p class="note">${t('welcome.why.ref')}${cleanRef(S.ref).sex?'':t('welcome.refDefault',{name:refName(S.ref)})}</p>${refFold('gref','gtype',t('guide.optional'))}</div>`:
     (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
@@ -3401,6 +3404,8 @@ function vWelcome(){
         C?`<button class="go f" data-act="wstart">${t('welcome.start')}</button>`:`<button class="go f" data-act="wid">${t('id.make')}</button><button class="btn ghost" data-act="wstart">${t('id.local')}</button>`}
       ${wstep===3&&C?'':wstep===1?`<button class="link" data-act="cjoin">${t('welcome.join')}</button>`:`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
 function wGo(n){wstep=n;wanim=true;render();scrollTo(0,0)}
+/* 大きく見せる文を、言葉の途中で折り返さない。「。」で行を替え、「、」でまとまりを作る。どちらも無い文(英語など)はそのまま */
+const phr=x=>/[。、]/.test(x)?x.match(/[^。]+。?/g).map(l=>`<span class="ph">${l.match(/[^、]+、?/g).map(c=>`<span>${c}</span>`).join('')}</span>`).join(''):x;
 function wDone(state){wid=false;S.guide=state;S.firstHint=S.firstHint||(hasRec()?2:1);if(paceOpen())S.paceHint=1;save();wstep=1;wanim=true;render();scrollTo(0,0)}
 /* 飛ばした人に残す1行。タイプを選ぶか、×で消える */
 const typeLine=()=>S.guide===4&&cur===TODAY()&&!typeLines().length?`<div class="typeline"><button class="link" data-act="wtype">${t('welcome.typeLine')}</button><button class="x" data-act="wtypex" aria-label="${t('common.close')}">×</button></div>`:'';
@@ -4487,6 +4492,9 @@ function stopSheet(){const n=(C.queue||[]).length;
     ${sheetBtn('btn ghost','cstopgo',t('cloud.stop.go'))}${sheetBtn('btn ghost','close',t('cloud.stop.back'))}</div>`;openSheet()}
 /* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
 function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).length;
+  const go=sheetBtn('btn','cjoingo',t('cloud.join.go'))+sheetBtn('btn ghost','close',t('common.cancel'));
+  if(!n&&!S.myFoods.length&&!S.sets.length&&!S.exSets.length){ // 新しい端末。合わさる記録が無いので、短く
+    $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.join.empty')}</p><p class="note">${t('cloud.join.emptyTypo')}</p>${go}</div>`;return openSheet()}
   $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">
     <p style="margin:0 0 8px;font-size:14px">${t('cloud.join.lead')}</p>
     <ul style="margin:0;padding-left:1.2em;font-size:14px">
@@ -4498,7 +4506,7 @@ function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).lengt
       <li>${t('cloud.join.local',{hide:t('settings.hide.aria')})}</li>
     </ul>
     <p class="note">${t('cloud.join.typo')}</p>
-    ${sheetBtn('btn','cjoingo',t('cloud.join.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet()}
+    ${go}</div>`;openSheet()}
 
 /* ===== AI連携 =====
    渡す:直近7日の記録と目標を文章にしてコピーする。

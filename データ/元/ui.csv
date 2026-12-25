@@ -126,7 +126,7 @@ set.name.over,※1つのセットは{n}品までです。はじめの{n}品を�
 set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認
 set.name.saved,「{name}」を保存しました。食事の＋を押すと出てきます。,Saved “{name}”. Find it under the meal’s + button.,セットを保存したあと。英語は未確認
 cloud.start.confirm,IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?,Create an ID and also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
-cloud.join.prompt,ID(EMZ- で始まる文字)を貼り付けてください,Paste your ID (it starts with EMZ-),IDを入れる窓。英語は未確認
+cloud.join.prompt,EMZ- で始まるIDを貼り付けてください,Paste your ID (it starts with EMZ-),IDを入れる窓。英語は未確認
 cloud.join.badCode,IDの形が違います。,That ID doesn't look right.,IDの形が違うとき。英語は未確認
 ai.remake.confirm,作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?,The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?,AI用の住所を作り直す前。英語は未確認
 ai.make.failed,作れませんでした。通信できる所でもう一度お試しください。,Couldn't create it. Try again when you're online.,AI用の住所が作れないとき。英語は未確認
@@ -893,6 +893,8 @@ cloud.join.settings,クラウドに設定があれば、目標・コース・体
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.typo,IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.empty,この端末には、まだ記録がありません。つなぐと、このIDの記録と設定を、この端末で開けます。,Nothing is logged on this device yet. Connect to open the records and settings saved under this ID.,クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
+cloud.join.emptyTypo,つないだあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。,"If nothing shows up after connecting, the ID may be off by one character. Please check it again.",クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
 cloud.join.go,この内容でつなぐ,Connect like this,クラウド保存をやめる・つなぐ窓。英語は未確認
 react.sum.title,コメントへの反応(直近{n}日),Reactions to comments (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 react.sum.none,まだ付けていません。,None yet.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認

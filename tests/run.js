@@ -675,6 +675,13 @@ test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない
   for (const x of [CODE, 'EMZ-' + CODE, ' emz-' + CODE.toUpperCase() + '\n']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), CODE);
   for (const x of ['', 'EMZ-', CODE.slice(1), CODE + 'a']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), '');
 });
+test('IDを入れる: 記録がまだ無い端末では短い文。1件でもあれば、合わさり方を全部見せる', () => {
+  const a = load(); a.run(`joinSheet('${CODE}')`);
+  assert(!a.sheet().includes('<li>') && plain(a.sheet()).includes('まだ記録がありません') && a.sheet().includes('data-act="cjoingo"'));
+  for (const st of [{ days: { '2026-03-01': { foods: [{ id: 'f1', n: '卵', g: 50, m: 0, v: [70] }], ex: [] } } }, { weights: { '2026-03-01': 60 } }]) {
+    const b = load(st); b.run(`joinSheet('${CODE}')`); assert.strictEqual((b.sheet().match(/<li>/g) || []).length, 6);
+  }
+});
 test('IDを入れる: 起きることを見せてから、確かめたあとでだけつなぐ', () => {
   const a = load();
   a.run(mixed(3));
@@ -3506,7 +3513,7 @@ test('確認の窓: IDは、形が違うと窓を閉じずに知らせる', () =
   a.$('#dlgi').value = 'short'; a.click('dlgok');
   assert(!a.$('#dlg').hidden && a.$('#dlge').textContent.includes('形が違います') && a.$('#dlge').hidden === false);
   a.$('#dlgi').value = ' ' + CODE.toUpperCase() + ' '; a.click('dlgok');
-  assert(a.$('#dlg').hidden && a.sheet().includes('空の新しい保存先'));
+  assert(a.$('#dlg').hidden && a.sheet().includes('data-act="cjoingo"'));
 });
 test('記録が消えにくくする知らせ: iPhone・iPad のブラウザで、記録がある人にだけ1行出し、×で消える', () => {
   const nav = { iphone: "navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)'", ipad: "navigator.platform='MacIntel'; navigator.maxTouchPoints=5", mac: "navigator.platform='MacIntel'; navigator.maxTouchPoints=0", android: "navigator.userAgent='Mozilla/5.0 (Linux; Android 15)'", home: "navigator.userAgent='iPhone'; navigator.standalone=true" };
