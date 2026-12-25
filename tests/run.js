@@ -4236,8 +4236,11 @@ test('動き: 食品を足すと「完了」が弾み、閉じると、その食
 });
 
 let failed = 0;
+const all = [];
 (async () => {
-for (const [name, fn] of cases) {
+// node tests/run.js 1/3 のように渡すと、3つに分けた1つめだけを回す(3つを同時に回せば、全部を見たことになる)
+const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
+for (const [name, fn] of cases.splice(0).filter((c, i) => i % parts === part - 1 && all.push(c))) {
   try { await fn(); console.log('ok   ' + name); }
   catch (e) {
     failed++;
@@ -4245,6 +4248,6 @@ for (const [name, fn] of cases) {
     console.log('     ' + String((e && e.message) || e).split('\n').slice(0, 12).join('\n     '));
   }
 }
-console.log(`\n${cases.length - failed} passed, ${failed} failed`);
+console.log(`\n${all.length - failed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
 })();
