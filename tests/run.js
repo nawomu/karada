@@ -2434,9 +2434,15 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
 test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.strictEqual((APPSRC.match(/\blo0?\s*\/\s*2\b|lo0?\*PARTLY|\*\s*PARTLY/g) || []).length, 1);
   assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 1, '割合の判定を呼ぶのは forgot の中だけ');
-  assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 8, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び・一覧の行2つ');
+  assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 1, '付け忘れを見るのは dayKind の中だけ');
+  // その日の様子(おやすみ・記録なし・少しだけ・今日のはじめ・途中・数える)を決めるのは dayKind の1か所。画面は答えを読むだけ
+  assert.ok((APPSRC.match(/\bdayKind\(/g) || []).length >= 6, 'win・繰り越し・counted・カレンダー・7日・帯・行2つが dayKind を読む');
   const a = load();
   assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
+  // 様子の6つを、1日ずつ作って確かめる(下限 2000 とみる)
+  const kinds = a.json(`(()=>{const T=TODAY(),f=(k,kcal,o={})=>{S.days[k]={foods:kcal?[{id:'t'+k,m:0,n:'x',g:100,v:Object.assign(Array(N.length).fill(0),{[IX.kcal]:kcal})}]:[],ex:[],notes:o.rest?[{id:'rest-'+k,text:'',rest:true}]:[]}};
+    const d=n=>shift(T,-n);f(d(5),0);f(d(4),1800,{rest:1});f(d(3),600);f(d(2),1800);f(T,300);const r=[5,4,3,2,0].map(n=>dayKind(d(n),2000));f(T,1500);r.push(dayKind(T,2000));f(T,2100);r.push(dayKind(T,2000));return r})()`);
+  assert.deepStrictEqual(kinds, ['none', 'rest', 'part', 'ok', 'start', 'open', 'ok']);
 });
 
 /* server/mcp.ts の「数え方」の部分を、型を落としてそのまま動かす */
