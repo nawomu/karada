@@ -138,13 +138,13 @@ const N = (...o) => Object.assign({}, BASE, ...o);
 const PRE = [['82 1色', N()], ['81 2色', N({two:1})], ['83 すき間あり', N({gap:1})], ['84 動きひかえめ', N({gap:1}, MID)],
   ['85 点2つ', N({mx:-100, a2:-44.6, l2:53.7, l3:28.3, dn:2})], ['89 点が目', N({mx:-96, my:-66, l1:52, a1:42, a2:-42, l2:42, a3:38, l3:96, dn:2, df:1, dr:17, da:97, dg:104, ea:-38, eg:84})], ['80 線なし', N({two:1, mt:'none'})], ['63 前の1色', N({lo:0}, WALK)]];
 const TABS = [['line','折れ線'],['arm','うで'],['leg','足'],['head','頭'],['gap','すき間・体'],['all','全体・色']];
-const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、線ごと動きます。先の点は、線の続きの上をすべります。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
+const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、1本目の角度だけが変わります(「動かさない所」を「左上」にすると、線ごと動きます)。先の点は、線の続きの上をすべります。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
   head:'頭の点を引っぱると、頭が動きます(折れ線もついてきます)。', gap:'上の点を引くと体ごと、下の点を引くと腰が動きます(足もついてきます)。', all:'点を引くと、絵の全体が動きます。'};
 // [数字の名前, 見出し, 説明, 最小, 最大, 刻み]。文字だけなら見出し、{sw} は切りかえ、{col} は色
 const LN = i => [`${['左','まん中','右'][i-1]}の線(${i}本め)`, ['a'+i,'角度','下がる＋ 上がる−',-180,180,1], ['l'+i,'長さ','',0,200,1], ['w'+i,'太さ','何倍',.3,2,.05]];
 const LB = k => [LIMBS[k], [k+'a', k[0]==='a'?'うでの角度':'ももの角度','前＋ 後ろ−',-180,180,1], [k+'l','上の長さ','付け根から曲がる所',0,160,1], [k+'b',k[0]==='a'?'ひじの曲げ':'ひざの曲げ','前へ＋ 後ろへ−',-180,180,1], [k+'m','先の長さ','曲がる所から先',0,160,1], [k+'w','太さ','',10,90,1], [k+'x','付け根 左右','右へ＋',-100,100,1], [k+'y','付け根 上下','下へ＋',-100,100,1]];
 const ROWS = {
-  line: ['頭の印', {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-300,300,1], ['my','上下','下へ＋',-300,400,1],
+  line: ['頭の印', {ui:'root', n:'動かさない所', o:[['eye','目(左上だけ動く)'],['tip','左上(全体が動く)']]}, {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-300,300,1], ['my','上下','下へ＋',-300,400,1],
     ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, {sw:'df', n:'点の動き', o:[[0,'線の上だけ'],[1,'自由(目など)']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',0,200,1], ['da','1つめ 向き','0 で線の続き',-180,180,1,'free'], ['eg','2つめ 間','1つめから',0,200,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1,'free']],
   arm: [...LB('af'), ...LB('ab')], leg: [...LB('lf'), ...LB('lb')],
   head: ['頭(ブロッコリーの房)', ['hk','大きさ','何倍',.6,1.4,.01], ['hw','横の幅','何倍',.6,1.4,.01], ['hh','たての高さ','何倍',.6,1.4,.01], ['hd','かたむき','右下がり＋',-30,30,1], ['hx','左右','右へ＋',-150,150,1], ['hy','上下','下へ＋',-150,150,1], ['fr','もこもこ','丸の大きさ 何倍',.6,1.4,.01], ['lo','下のもこもこ','0 で消える',0,1.5,.05]],
@@ -159,6 +159,7 @@ for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 
 // 基準線(縦3本・横3本で4等分)と中心線。見るためだけの線で、アイコンの絵には入らない
 const GRID = '<path d="M128 0V512M256 0V512M384 0V512M0 128H512M0 256H512M0 384H512" stroke="#8a8f94" stroke-width="2" fill="none"/>', CEN = '<path d="M256 0V512M0 256H512" stroke="#3d8bff" stroke-width="3" fill="none"/>';
 let cen = false, grid = false;
+const UI = {root: 'eye'};                  // 折れ線の、動かさない所。eye=目(と、その手前の線)はそのままで、左上の先が動く。tip=前からの動き(左上から順につながる)
 let mot = false, M = null, icoS = null;   // 動きを作っているか、その動き、そのあいだ預かっているアイコンの形
 let S = N(), tab = 'line', dark = false, grips = true, mine = [], hist = [], photo = null, slot = [3, 4];
 const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'df') s[k] = +o[k] ? 1 : 0; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } if (o && !('df' in o) && Math.max(Math.abs(s.da), Math.abs(s.ea)) > 30) s.df = 1; return s; };   // 前に残した「目」の形は、自由のまま
@@ -315,13 +316,18 @@ function handles() {
   return [{p: [256 - SHIFT[0], 256 - SHIFT[1]], t:'all'}];
 }
 const put = (k, v) => { S[k] = lim(k, r1(v)); };
+// 数字で折れ線を変えるとき、目を動かさないなら、変えたあとに全体をずらして、目を元の場所へ戻す
+function setNum(k, v) {
+  const keep = UI.root === 'eye' && /^([al][123]|mr|mk)$/.test(k), eye = () => S.dn ? dotPts(S)[0] : markPts(S)[3], a = keep && eye();
+  S[k] = v; if (!keep) return; const b = eye(); S.mx = lim('mx', r2(S.mx + a[0] - b[0])); S.my = lim('my', r2(S.my + a[1] - b[1]));
+}
 function drag(h, p) {
   if (h.t === 'fx') return fxDrag(h, p);
   if (h.t === 'line') {
     const P = markPts(S), c = markC(S);
-    if (h.i === 0) { put('mx', p[0] - c[0]); put('my', p[1] - c[1]); return; }
+    if (h.i === 0) { put('mx', p[0] - c[0]); put('my', p[1] - c[1]); if (UI.root === 'tip') return; }   // 目を動かさないときは、1本目の先だけを動かす(下の計算で、1本目の角度と長さが変わる)
     P[h.i] = p;
-    for (const i of [h.i, h.i + 1]) if (i < 4) { const q = P[i-1], t = P[i], l = Math.hypot(t[0] - q[0], t[1] - q[1]); put('l'+i, l / S.mk); if (l > 1) put('a'+i, norm(Math.atan2(t[1] - q[1], t[0] - q[0]) / D - S.mr)); }
+    for (const i of [h.i, h.i + 1]) if (i > 0 && i < 4) { const q = P[i-1], t = P[i], l = Math.hypot(t[0] - q[0], t[1] - q[1]); put('l'+i, l / S.mk); if (l > 1) put('a'+i, norm(Math.atan2(t[1] - q[1], t[0] - q[0]) / D - S.mr)); }
   } else if (h.t === 'limb') {
     const P = limbPts(S, h.k), b = anchor(h.k), k = h.k;
     if (h.i === 0) { put(k+'x', p[0] - b[0]); put(k+'y', p[1] - b[1]); return; }   // 付け根を引くと、手足ごと動く
@@ -358,6 +364,7 @@ svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', d
 /* ---- 画面 ---- */
 function rows() {
   $('rows').innerHTML = tab === 'fx' ? fxRows() : ROWS[tab].map(r => typeof r === 'string' ? `<h2>${r}</h2>`
+    : r.ui ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-ui="${r.ui}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
     : `<div class="row"${r[6] ? ' data-free="1"' : ''}><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
@@ -367,6 +374,7 @@ function sync() {
   document.querySelectorAll('[data-r]').forEach(i => { i.value = S[i.dataset.r]; });
   document.querySelectorAll('[data-n]').forEach(i => { if (i !== document.activeElement) i.value = S[i.dataset.n]; });
   document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', String(S[b.dataset.sw]) === b.dataset.v));
+  document.querySelectorAll('[data-ui]').forEach(b => b.classList.toggle('on', UI[b.dataset.ui] === b.dataset.v));
   document.querySelectorAll('[data-col]').forEach(i => { i.value = S[i.dataset.col]; });
   document.querySelectorAll('[data-two]').forEach(d => { d.hidden = +d.dataset.two !== S.two; });
   document.querySelectorAll('[data-free]').forEach(d => { d.hidden = !S.df; });
@@ -402,11 +410,12 @@ const say = t => { $('msg').textContent = t; document.querySelectorAll('.say').f
 // 「丸なし」は丸を全部消す(下の数字はそのまま使える)。部品を選ぶと、その丸が出る
 $('tabs').onclick = e => { if (e.target.closest('[data-off]')) { grips = !grips; e.target.classList.toggle('on', !grips); draw(); return; } const b = e.target.closest('[data-t]'); if (b) { commit(); grips = true; tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
 $('rows').addEventListener('input', e => { const d = e.target.dataset;
-  if (d.r) S[d.r] = r2(+e.target.value); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; S[d.n] = lim(d.n, v); } else if (d.col) S[d.col] = e.target.value; else return;
+  if (d.r) setNum(d.r, r2(+e.target.value)); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; setNum(d.n, lim(d.n, v)); } else if (d.col) S[d.col] = e.target.value; else return;
   draw(); later(); });
 $('rows').addEventListener('focusout', e => { if (e.target.dataset.n) setTimeout(sync); });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.k) { const r = NUM[d.k]; S[d.k] = lim(d.k, r2(S[d.k] + r[5] * d.d)); later(); }
+  if (d.k) { const r = NUM[d.k]; setNum(d.k, lim(d.k, r2(S[d.k] + r[5] * d.d))); later(); }
+  else if (d.ui) UI[d.ui] = d.v;
   else if (d.sw) { S[d.sw] = d.sw === 'mt' ? d.v : +d.v; commit(); }
   draw(); });
 $('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); const d = b.dataset;
@@ -571,4 +580,10 @@ $('mvid').onclick = async () => {   // 動画:絵を1枚ずつ canvas に描い�
 };
 addEventListener('resize', draw); addEventListener('pagehide', commit);
 presets(); all(); commit();
+/* 見本の先頭に、いまのアイコンの形と、1本目をゆるやかにした形を足す。元は build_icons.py の SHAPE の1行(ここに写しを持たない)。
+   左上の先と目はそのままで、谷だけを浅くする */
+const gentle = (o, deg) => { const s = copyOf(o), P = markPts(s), x = P[1][0] - P[0][0], q = [P[1][0], P[0][1] + x * Math.tan((deg + s.mr) * D)], t = P[2], r = (a, b) => [r1(Math.hypot(b[0] - a[0], b[1] - a[1]) / s.mk), r1(Math.atan2(b[1] - a[1], b[0] - a[0]) / D - s.mr)];
+  [s.l1, s.a1] = r(P[0], q); [s.l2, s.a2] = r(q, t); return s; };
+fetch('build_icons.py', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(py => { const m = py.match(/^SHAPE = r'''\r?\n(.*)\r?\n'''/m); if (!m) return; const o = valid(JSON.parse(m[1]));
+  PRE.unshift(['いまのアイコン', o], ['1本目 38°', gentle(o, 38)], ['1本目 31°', gentle(o, 31)], ['3本目と平行', gentle(o, o.a3)]); presets(); }).catch(() => {});   // ファイルを直接開いたときは、足さないだけ
 </script></body></html>
