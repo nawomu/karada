@@ -225,6 +225,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .cal .d.rest{border:2px dashed var(--line)}
 .cal .d.today{border-color:var(--ink)}
 .cal .d:disabled{opacity:.35;cursor:default;transform:none}
+@media (max-width:359px){.cal{margin-inline:-12px;gap:0} .cal .d{background-clip:padding-box!important}} /* 320px の画面でも日の押す所を40pxにする。360px 以上は変えない */
 .cal i,.calk i{display:inline-block;width:8px;height:8px;border-radius:50%}
 .ok>i,i.ok{background:var(--ok)} .over>i,i.over{background:var(--over)} .under>i,i.under{background:var(--low)}
 .cal .over>i,.calk i.over{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)} /* 色だけに頼らない:範囲内=丸・多め=上向き三角・少なめ=下向き三角 */
