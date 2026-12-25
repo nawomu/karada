@@ -2889,6 +2889,58 @@ test('表の道具: 列の数が見出しと違う行は、行の番号と鍵を
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('0 と空欄の道具: 成分表が「-」で表が 0 のマスだけを空欄の候補にする', () => {
+  const C = require('../tools/check_blanks.js');
+  const ids = m => Object.fromEntries(Object.entries(m).map(([k, id]) => [id, '1']));
+  const row = o => ({ ...ids(C.MAIN), CHOAVLM: '-', 'CHOAVLDF-': '1', ...o });
+  const food = o => ({ ...Object.fromEntries(Object.keys({ ...C.MAIN, ...C.FAT }).map(k => [k, 1])), sug: 1, ...o });
+  const fats = o => new Map([['00001', { FASAT: '1', FAPUN3: '1', FAPUN6: '1', ...o }]]);
+  const one = m => new Map([['00001', row(m)]]);
+  // 「-」は空欄の候補。0・Tr・(0) は変えない
+  const j = C.judge(food({ bio: 0, iod: 0, se: 0, cr: 0, sat: 0, sug: 1 }), one({ BIOT: '-', ID: '0', SE: 'Tr', CR: '(0)' }), fats({ FASAT: '-' }));
+  assert.deepStrictEqual([j.blank, j.kept, j.noFat], [['bio', 'sat'], [], []]);
+  assert.deepStrictEqual(j.marks.sort(), ['(0)', 'Tr']);
+  // 目安に使う値は変えない
+  assert.deepStrictEqual(C.judge(food({ f: 0 }), one({ 'FAT-': '-' }), fats()).kept, ['f']);
+  // 値のある所が「-」や別の数なら、同じ食品と見ない
+  for (const m of [{ CA: '-' }, { CA: '2' }]) assert.deepStrictEqual(C.judge(food({}), one(m), fats()).matched, []);
+  // 相手が2行あって割れるマスは変えない
+  const two = new Map([['00001', row({ BIOT: '-' })], ['00002', row({ BIOT: '0' })]]);
+  const k = C.judge(food({ bio: 0 }), two, new Map([...fats(), ['00002', fats().get('00001')]]));
+  assert.deepStrictEqual([k.blank, k.kept], [[], ['bio']]);
+  // 脂肪酸編に行が無ければ、数だけ知らせる
+  assert.deepStrictEqual(C.judge(food({ sat: 0 }), one({}), new Map()).noFat, ['sat']);
+  // 糖質は、単糖当量と差引き法の両方が「-」のときだけ
+  assert.deepStrictEqual(C.judge(food({ sug: 0 }), one({}), fats()).blank, []);
+  assert.deepStrictEqual(C.judge(food({ sug: 0 }), one({ 'CHOAVLDF-': '-' }), fats()).blank, ['sug']);
+});
+
+test('0 と空欄の道具: Excel(xlsx)の1枚目を読む。ふりがなは数えない', () => {
+  const C = require('../tools/check_blanks.js'), os = require('os'), zlib = require('zlib');
+  // 目録(zip)を手で組む
+  const zip = files => {
+    const head = [], tail = []; let at = 0;
+    for (const [name, text] of files) {
+      const n = Buffer.from(name), d = zlib.deflateRawSync(Buffer.from(text)), l = Buffer.alloc(30), c = Buffer.alloc(46);
+      l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(8, 8); l.writeUInt32LE(d.length, 18); l.writeUInt16LE(n.length, 26);
+      c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(d.length, 20); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
+      head.push(l, n, d); tail.push(c, n); at += 30 + n.length + d.length;
+    }
+    const e = Buffer.alloc(22), size = tail.reduce((t, b) => t + b.length, 0);
+    e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(size, 12); e.writeUInt32LE(at, 16);
+    return Buffer.concat([...head, ...tail, e]);
+  };
+  const file = path.join(os.tmpdir(), `mext-${process.pid}.xlsx`);
+  fs.writeFileSync(file, zip([
+    ['xl/sharedStrings.xml', '<sst><si><t>成分識別子</t><rPh><t>セイブン</t></rPh></si><si><r><t>CA</t></r></si><si><t>-</t></si></sst>'],
+    ['xl/worksheets/sheet1.xml', '<worksheet><sheetData><row r="1"><c r="D1" t="s"><v>0</v></c><c r="E1" t="s"><v>1</v></c></row><row r="2"><c r="B2"><v>01001</v></c><c r="C2" s="1"/><c r="E2" t="s"><v>2</v></c></row></sheetData></worksheet>'],
+  ]));
+  try {
+    const b = C.readBook(C.readSheet(file));
+    assert.deepStrictEqual([...b.foods], [['01001', { 成分識別子: '', CA: '-' }]]);
+  } finally { fs.rmSync(file, { force: true }); }
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
