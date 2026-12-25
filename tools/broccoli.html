@@ -192,7 +192,7 @@ function boardArt(o, cyc, rise) {            // まな板と、にんじん。�
    逆立ちは無し(手が短い)。食べ物は、ここで描いた簡単な形(絵文字や画像は使わない)。 */
 const BITES = [0];                           // 食べ物が飛んでくる時間(T.eat から)。はじめは1つずつ、だんだん速く、最後はバーッと
 for (let i = 0; i < 15; i++) BITES.push(BITES[i] + Math.max(.13, .5 * .86 ** i));
-const FAT = 1.7;                             // いちばん太ったときの太りぐあい(0=いつもの形)
+const FAT = 2.4;                             // いちばん太ったときの太りぐあい(0=いつもの形)
 const FOODS = [                              // まん中が (0,0)。体と同じ座標の大きさ
   '<path d="M-74 0H74" stroke="#f3efe2" stroke-width="13" stroke-linecap="round"/><g fill="#f3efe2"><circle cx="-76" cy="-8" r="10"/><circle cx="-76" cy="8" r="10"/><circle cx="76" cy="-8" r="10"/><circle cx="76" cy="8" r="10"/></g><ellipse rx="46" ry="33" fill="#a8552e"/><ellipse cx="-12" cy="-12" rx="20" ry="9" fill="#c9764a"/>',   // 骨つき肉
   '<path d="M0 -46Q14 -46 44 22Q50 40 30 40H-30Q-50 40 -44 22Q-14 -46 0 -46Z" fill="#f6f4ea"/><rect x="-18" y="8" width="36" height="32" rx="3" fill="#1d241f"/>',   // おにぎり
@@ -204,7 +204,7 @@ const LIMB = ['ab', 'af', 'lb', 'lf'];
 function fatAt(t, T) {                       // 太りぐあい。食べるたびに、ぶくっ。動いても、まだ太い。走りぬいて、最後にキュッ(いちど細くなりすぎて、戻る)
   if (t < T.push) return FAT * BITES.reduce((v, b) => v + outBack(prog(t, T.eat + b + .5, .25)), 0) / BITES.length;
   if (t >= T.stop) return -.32 * ring(t - T.stop, 5, 2.5);
-  const pts = [[T.push, FAT], [T.sit, 1.45], [T.rope, 1.3], [T.run, 1.15], [T.stop - .3, .7], [T.stop, 0]];
+  const pts = [[T.push, FAT], [T.sit, 2], [T.rope, 1.8], [T.run, 1.6], [T.stop - .3, 1], [T.stop, 0]];
   for (let i = 1; i < pts.length; i++) if (t < pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]));
   return 0;
 }
