@@ -65,7 +65,7 @@ function stateWith(s) {
   const t = h.load().run('TODAY()');
   const v = [100, 5, 5, 10];
   return {
-    guide: 1, weights: { [t]: 60 }, goalW: 55,
+    guide: 1, weights: { [t]: 60 }, goalW: 55, nick: s, pid: s,
     days: { [t]: {
       foods: [{ id: 'a1', n: s, g: 100, m: 0, v }, { id: 'ai2', n: s, g: 100, m: 1, v, rough: true, ai: true }],
       ex: [{ id: 'e1', n: s, mets: null, min: 30, kcal: 100 }],
@@ -85,6 +85,8 @@ for (const [name, s] of [['HTML の形', XSS], ['1万字をこえる文', LONG],
     for (const e of [...d.foods, ...d.ex]) assert(Array.from(e.n).length <= lim.nameMax, `名前が ${Array.from(e.n).length} 字`);
     for (const e of d.notes) assert(Array.from(e.text).length <= lim.textMax && Array.from(e.by || '').length <= lim.byMax, '文か書いた人が長すぎる');
     assert(a.json('S.sets').every(x => Array.from(x.n).length <= lim.setName), 'セットの名前が長すぎる');
+    assert(a.run('Array.from(S.nick).length') <= 20 && !a.run('/[\\u0000-\\u001f]/.test(S.nick)'), 'ニックネーム');
+    assert(a.run("S.pid===''||/^[A-Za-z0-9-]{8,40}$/.test(S.pid)"), '人の番号は決まった形だけ');
     if (s.includes('{n}')) {
       // {…} は人が打った字なので、画面に出てよい。逃がし忘れと例外だけ見る
       for (const code of SCREENS) a.run(code);
@@ -106,23 +108,28 @@ test('サーバーから届く: 名前・文・AIのコメントが HTML の形�
   visitAll(a, 'サーバー');
 });
 
-test('画面の欄: 長い文と HTML の形を打っても、決まりの長さで保存する(食品・運動・日記・雑談・セット)', () => {
+test('画面の欄: 長い文と HTML の形を打つと、切らずに断る。決まりの長さなら保存して、逃がして出す(食品・運動・日記・雑談・セット)', () => {
   const a = open({ guide: 1 });
-  const s = XSS + LONG;
-  a.run('foodSheet(0)'); a.run('newFoodForm(null)');
-  set(a, '#nf-n', s); set(a, '#nf-0', '100'); set(a, '#nf-per', '');
-  a.click('savefood');
-  assert.strictEqual(a.run('S.myFoods.length'), 1);
-  assert(a.run('Array.from(S.myFoods[0][0]).length') <= 40, '自分の食品の名前');
-  a.run('closeSheet();foodSheet(0);roughForm()');
-  set(a, '#rg-n', s); set(a, '#rg-0', '100'); a.click('addrough');
-  a.run('closeSheet();exSheet()');
-  set(a, '#dn', s); set(a, '#dk', '100'); set(a, '#dm', '10'); a.click('adddirect');
-  a.run("closeSheet();postSheet('m0')"); set(a, '#ptx', s); a.click('psave');
-  a.run('chatSheet()'); set(a, '#ctx', s); a.click('csave');
+  const long = XSS + LONG;
+  const put = s => {
+    a.run('closeSheet();foodSheet(0)'); a.run('newFoodForm(null)');
+    set(a, '#nf-n', s(40)); set(a, '#nf-0', '100'); set(a, '#nf-per', ''); a.click('savefood');
+    a.run('closeSheet();foodSheet(0);roughForm()'); set(a, '#rg-n', s(40)); set(a, '#rg-0', '100'); a.click('addrough');
+    a.run('closeSheet();exSheet()'); set(a, '#dn', s(40)); set(a, '#dk', '100'); set(a, '#dm', '10'); a.click('adddirect');
+    a.run("closeSheet();postSheet('m0')"); set(a, '#ptx', s(400)); a.click('psave');
+    a.run('closeSheet();chatSheet()'); set(a, '#ctx', s(400)); a.click('csave');
+    a.run("closeSheet();tab='settings';render()"); a.change({ id: 'nick', value: s(20) });
+  };
+  const count = () => a.json('[S.myFoods.length,(S.days[TODAY()]||{foods:[]}).foods.length,(S.days[TODAY()]||{ex:[]}).ex.length,((S.days[TODAY()]||{}).notes||[]).length,S.nick.length>0]');
+  const before = count();
+  put(() => long);
+  assert.deepStrictEqual(count(), before, '長すぎる入力は何も保存しない');
+  put(n => Array.from(long).slice(0, n).join(''));
   a.flush();
   visitAll(a, '欄');
+  assert.strictEqual(a.run('S.myFoods.length'), 1);
   const d = a.json('S.days[TODAY()]');
+  assert(d.ex.length && d.notes.length >= 2 && a.run('S.nick'), '決まりの長さなら保存する');
   for (const e of [...d.foods, ...d.ex]) assert(Array.from(e.n).length <= 40, `記録の名前が ${Array.from(e.n).length} 字(${e.kcal != null ? '運動' : '食事'})`);
   for (const e of d.notes) assert(Array.from(e.text).length <= 400, '日記の文');
 });

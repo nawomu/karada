@@ -2312,7 +2312,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}]");
+  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}]");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);
@@ -2761,6 +2761,55 @@ test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変
   }
   assert.deepStrictEqual(a.json('[S.weight,S.kcal,S.exGoal]'), [67, 2144, 300]);
   assert.strictEqual(a.alerts.length, 0);
+});
+
+/* ===== ニックネームと、内部の人の番号(経緯 2026-12-25) ===== */
+test('ニックネーム: はじめにの画面と設定で同じ欄。空でも進め、長すぎると切らずに理由を出す。AIに渡す文に入る', () => {
+  const a = load();
+  assert(a.view().includes('id="nick"'));
+  a.input({ id: 'nick', value: 'あ'.repeat(21), dataset: { max: '20' } }); a.click('wnext');
+  assert.strictEqual(a.run('wstep'), 1, '長すぎるときは進まずに知らせる');
+  assert.strictEqual(a.run('S.nick'), '');
+  a.input({ id: 'nick', value: ' たろ\n' }); a.click('wnext');
+  assert.deepStrictEqual(a.json('[S.nick,wstep]'), ['たろ', 2]);
+  assert(a.view().includes('たろさん'));
+  a.click('wstart'); a.run("tab='settings'");
+  assert(a.view().includes('value="たろ"'));
+  assert(a.run('aiText()').includes('【呼び名】たろ'));
+  a.change({ id: 'nick', value: '' });
+  assert.strictEqual(a.run('S.nick'), '');
+  assert(!a.run('aiText()').includes('呼び名'));
+  assert.strictEqual((APPSRC.match(/id="nick"/g) || []).length, 1, '欄の部品は1つ');
+});
+test('人の番号: 1回だけ作り、ニックネームを変えても同じ。画面にもAIに渡す文にも出ず、引き継ぎコードとは別', () => {
+  const a = load({ guide: 1 });
+  assert.strictEqual(a.run('S.pid'), '');
+  a.run('save()');
+  const id = a.run('S.pid');
+  assert(/^[A-Za-z0-9-]{8,40}$/.test(id));
+  a.change({ id: 'nick', value: 'はな' });
+  assert.strictEqual(load(a.store['karada.v1']).run('S.pid'), id);
+  assert.strictEqual(a.run('S.pid'), id);
+  a.run("tab='settings'");
+  for (const out of [a.view(), a.run('aiText()'), a.run('mdText(30)'), a.run('csvText(0)')]) assert(!out.includes(id));
+  const b = load({ guide: 1 }); b.run('save()');
+  assert.notStrictEqual(b.run('S.pid'), id);
+});
+test('人の番号: 2台をつないでも1つになる(クラウドに先にあるほうを使う)。知らない版が送った設定では消えない', () => {
+  const a = load({ guide: 1, pid: 'aaaaaaaa-first', nick: 'はな' });
+  const b = load({ guide: 1, pid: 'bbbbbbbb-second' });
+  a.run('globalThis').__sv = JSON.stringify(a.json('settingsOut()'));
+  b.run(`C={token:'t',known:{},queue:[]}; applyServer({entries:[],settings:${a.run('__sv')},rev:1},true)`);
+  assert.deepStrictEqual(b.json('[S.pid,S.nick]'), ['aaaaaaaa-first', 'はな']);
+  // つないだ後の合わせ方でも、手元で違う番号よりクラウドの番号
+  b.run("S.pid='cccccccc-local'; C.sent='{}'"); b.run(`mergeSettings(${a.run('__sv')})`);
+  assert.strictEqual(b.run('S.pid'), 'aaaaaaaa-first');
+  // 前の版が送った設定(番号もニックネームも無い)
+  b.run('var old=settingsOut(); delete old.pid; delete old.nick; C.sent=JSON.stringify(settingsOut()); mergeSettings(old); useSettings(old,null)');
+  assert.deepStrictEqual(b.json('[S.pid,S.nick]'), ['aaaaaaaa-first', 'はな']);
+  // 前の版の読み方:知らない項目は落とすだけ
+  b.run(`var x=${a.run('__sv')}; x.pid='<bad>'; useSettings(x,null)`);
+  assert.strictEqual(b.run('S.pid'), 'aaaaaaaa-first');
 });
 
 let failed = 0;

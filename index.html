@@ -706,6 +706,12 @@ const WORDS={
 'welcome.join':['引き継ぎコードを持っている方はこちら','I have a transfer code'],
 'welcome.step':['{n}歩目(全{max}歩)','Step {n} of {max}'],
 'welcome.typeLine':['自分のタイプを選ぶ','Choose your type'],
+'nick.title':['呼び名','Your name in the app'],
+'nick.label':['ニックネーム','Nickname'],
+'nick.placeholder':['呼ばれたい名前','What should we call you?'],
+'nick.note':['本名は入れないでください。空のままでも使えます。AIに渡す文にも入ります。','Please don’t use your real name. You can leave it empty. It is included in the text for AI.'],
+'welcome.hello':['{name}さん、あと少しです。','Almost there, {name}.'],
+'export.ai.nick':['【呼び名】{name}(この名前で呼んでください)','[Nickname] {name} (please call me this)'],
 'today.msg.rest':['おやすみの日です。目安の計算には入れません','Rest day. Not counted toward the target'],
 'today.msg.hkThan':['目安より{word}です','{word} vs. your target'],
 'today.msg.hkWithin':['目安の{word}です','{word}'],
@@ -1283,7 +1289,7 @@ const WORDS={
 'cloud.join.now':['(いま{n}件)',' (now {n})'],
 'cloud.join.send':['この端末にだけある記録はクラウドに送られ、同じコードを使うほかの端末にも出ます','Records only on this device are sent to the cloud and appear on other devices using the same code'],
 'cloud.join.weight':['同じ日の体重と歩数は、クラウドの値になります','For the same day, weight and steps take the cloud values'],
-'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, targets, course, weight, target weight, type, sex and age etc. are replaced by the cloud’s'],
+'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, targets, course, weight, target weight, nickname, type, sex and age etc. are replaced by the cloud’s'],
 'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
 'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
 'cloud.join.typo':['コードが1字違うだけでも、形が合っていれば、空の別の保存先ができて、この端末の記録はそこへ送られます。コードが正しいか確かめてください。この端末の記録を混ぜたくない場合は、ここでやめてください。','Even one wrong character, if the format fits, creates a new empty storage and sends this device’s records there. Check the code. If you don’t want to mix records, stop here.'],
@@ -1586,6 +1592,7 @@ const LIMITS={
   setMax:12,        // セットの数。セットはクラウドの設定に入り、サーバーの設定は80KBまで(確認事項「続けて入れる・まとめて入れる」)
   setItems:12,      // 1つのセットの品数。同上
   setLoad:60,       // 読み込みで受けつけるセットの数。理由の記録なし(上限より多い古いデータを捨てないためと推測)
+  nickname:20,      // ニックネーム(呼び名)の字数。一覧や文の1行に収まる長さ(経緯 2026-12-25)
   setName:20,       // セットの名前の字数。理由の記録なし(一覧の1行に収めるためと推測)
   myFoodLoad:300,   // 読み込みで受けつける自分の食品の数。1つ約200バイト(確認事項「続けて入れる・まとめて入れる」)
   aiSeen:300,       // AIの記録を「確かめた」と覚える件数。理由の記録なし(端末の保存が増え続けないためと推測)
@@ -2723,7 +2730,13 @@ const SETTINGS={
   type:{on:'sync',added:true,keep:true,init:()=>cleanType(),clean:v=>cleanType(v)},
   ref:{on:'sync',added:true,keep:true,init:()=>cleanRef(),clean:v=>cleanRef(v)},
   weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(okDate(k)&&okW(w))o[k]=w});return o}},
+  nick:{on:'sync',added:true,keep:true,init:()=>'',clean:v=>v===undefined?undefined:cleanNick(v)}, // ニックネーム(呼び名)。本名は入れない
+  // 人の番号:端末で1回だけ作る、変わらない内部の番号。画面に出さない。ニックネーム・引き継ぎコード・保存先の番号とは別。first=2台をつないだら、クラウドに先にあるほうにそろえる
+  pid:{on:'sync',added:true,keep:true,first:true,init:()=>'',clean:v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,40}$/.test(v)?v:undefined},
 };
+const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
+const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.randomUUID)return c.randomUUID();
+  return Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('')};
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
 const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
 const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),ROWKEYS=keysWhere(f=>f.byKey);
@@ -2731,7 +2744,8 @@ let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}cat
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert(t('store.full')),0)}}
   if(was!==unsaved)setTimeout(()=>softRender(),0)}; // 作り直さない入力欄で変わったときも、上の1行を出し入れする
-const save=()=>{store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
+const save=()=>{if(!S.pid)S.pid=newPid(); // 人の番号は、はじめて何かを保存するときに1回だけ作る
+  store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=()=>iso(new Date());
 let cur=TODAY(),tab='today',popId=null;
@@ -3073,6 +3087,10 @@ function refBody(){const r=cleanRef(S.ref);
     `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
+/* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
+let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
+const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="nickname" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
+function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LIMITS.nickname))return false;S.nick=cleanNick(nickDraft);nickDraft=null;save();return true}
 /* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
    タイプと性別・年齢の選ぶ欄は「目標・設定」と同じ部品(typeBody・refBody) */
 const welcomeOn=()=>S.guide!==1&&S.guide!==4&&!C;
@@ -3083,8 +3101,9 @@ function vWelcome(){
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
   const body=wstep===1?
     `<p class="wl-lead">${t('welcome.lead')}</p>
+    <div class="card">${nickField()}</div>
     <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}${refFold('gref','gtype',t('guide.optional'))}</div>`:
-    `<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
+    (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
     <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div>
     <h3>${t('guide.course')}</h3><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
@@ -3946,6 +3965,7 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div>
     <div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
     <p class="note" style="margin:4px 0 0">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
+  <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2></div>${nickField()}</div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
     <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
     <div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>
@@ -4038,7 +4058,7 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
   typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // 後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine)LISTKEYS.forEach(k=>{const name=SETTINGS[k].byName;(mine[k]||[]).forEach(st=>{if(!(S[k]||(S[k]=[])).some(x=>name(x)===name(st))){S[k].push(st);add=true}})});return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
@@ -4047,6 +4067,7 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
   SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  SYNCKEYS.forEach(k=>{if(SETTINGS[k].first&&c[k])S[k]=c[k]}); // 人の番号は、クラウドに先にあるほうを使う
   ROWKEYS.forEach(k=>{if(sv[k]===undefined)return;const b=base[k]||{},l=loc[k]||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c[k])]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c[k][i];if(v)m[i]=v});S[k]=m}); // 目標は栄養素ごとに合わせる
   LISTKEYS.forEach(k=>{const key=SETTINGS[k].byName;if(SETTINGS[k].skipAbsent&&sv[k]===undefined)return; // 運動のセットを知らない版が送った設定。この端末の分は消さない
     const b=new Map((base[k]||[]).map(x=>[key(x),J(x)])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
@@ -4147,7 +4168,7 @@ function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).lengt
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
 function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; // 目的が「体重を落としたい」以外なら「減量中」とは書かない
-  const L=[t('export.ai.intro',{app:APPNAME,diet:goal&&goal!=='lose'?'':t('export.ai.diet')}),'',...(me.length?[t('export.ai.typeHead'),...me,'']:[]),t('export.ai.goalsHead'),...(cleanRef(S.ref).sex?[t('export.md.target',{name:refLabel(S.ref)})]:[]),
+  const L=[t('export.ai.intro',{app:APPNAME,diet:goal&&goal!=='lose'?'':t('export.ai.diet')}),'',...(S.nick?[t('export.ai.nick',{name:S.nick}),'']:[]),...(me.length?[t('export.ai.typeHead'),...me,'']:[]),t('export.ai.goalsHead'),...(cleanRef(S.ref).sex?[t('export.md.target',{name:refLabel(S.ref)})]:[]),
   N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),t('export.ai.weight',{n:S.weight}),t('export.ai.rate',{n:exRate()}),'',t('export.ai.recordsHead',{today:TODAY()})];
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  '+t('export.md.health',{name:t('common.health'),value:hkFull(k)}))}};
@@ -4761,10 +4782,10 @@ document.addEventListener('click',ev=>{
   else if(a==='span'){S.span=+d.n;save();render()}
   else if(a==='calm'){calShift(+d.n);render()}
   else if(a==='sugg'){foodSheet(nowMeal());foodDetail(+d.i)}
-  else if(a==='wnext')wGo(2);
+  else if(a==='wnext'){if(saveNick($('#nick')))wGo(2)}
   else if(a==='wback')wGo(1);
   else if(a==='wstart')wDone(1);
-  else if(a==='wskip')wDone(4);
+  else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
   else if(a==='wtype')openType();
   else if(a==='wtypex'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
@@ -4892,6 +4913,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('click',()=>{if(document.body.classList.contains('open'))intoSheet()});
 document.addEventListener('input',ev=>{const el=ev.target;
   unrefuse(el);
+  if(el.id==='nick')nickDraft=el.value;
   if(el.dataset&&el.dataset.max){const c=$('#'+el.id+'-c'),n=lenOf(el.value),max=+el.dataset.max;c.textContent=countTx(n,max);c.classList.toggle('over',n>max)}
   if(el.id==='q'){fs.q=el.value;foodRows()}
   else if(el.id==='bulk'){if(fs&&fs.bulk)fs.bulk.text=el.value}
@@ -4908,6 +4930,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='ctx'){const n=lenOf(el.value);$('#ccnt').textContent=lenGuide(n);pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'')}
 });
 document.addEventListener('change',ev=>{const el=ev.target;
+  if(el.id==='nick'){nickDraft=el.value;saveNick(el);return}
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
   if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else{el.value=S.kcal;refuse(el,t('range.kcalGoal',{lo:LIMITS.kcalGoal[0],hi:LIMITS.kcalGoal[1]}),true)}return}
