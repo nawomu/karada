@@ -3100,7 +3100,8 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(Array.isArray(S.custom)){if(S.course==='custom'){S.course='std';const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
   // 前の版ではカロリーの目安を空欄にできた。空欄のままだと「0kcal まで」の扱いになるので、片方があれば±400で補い、両方空なら初期値に戻す(今の入力欄と同じ決まり)
   const c=S.my[IX.kcal];if(Array.isArray(c)&&!(c[0]>0&&c[1]>0)){if(c[0]>0)c[1]=c[0]+400;else if(c[1]>0)c[0]=Math.max(1,c[1]-400);else delete S.my[IX.kcal]}
-  if(!COURSES[S.course])S.course='std'}
+  if(!COURSES[S.course])S.course='std';
+  {const W=S.weights||{},k=Object.keys(W).filter(d=>d<=TODAY()).sort().pop();if(k&&okW(W[k]))S.weight=W[k]}} // 体重の元は日ごとの記録。運動の計算に使う体重を、開くたびに、いちばん新しい記録に合わせる
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
 const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?[t('common.serving'),f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
@@ -4183,7 +4184,7 @@ function calCard(){
     const d=getDay(k),x=totals(d),net=netOf(x);let st='';
     // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
     if(logged(k))fd++;
-    if(isRest(k))st='rest';else if(logged(k)){const l=lo+planUp(k),h=hi+planUp(k);st=k===today2&&net<l?'under':forgot(k,x.t[IX.kcal],lo)?'miss':net>h?'over':net<l?'under':'ok';if(st!=='miss'&&(k<today2||net>=l)){n++;sum+=net}}
+    if(isRest(k))st='rest';else if(logged(k)){const l=lo+planUp(k),h=hi+planUp(k);st=k===today2&&net<l?'under':forgot(k,x.t[IX.kcal],lo)?'miss':net>h?'over':net<l?'under':'ok';if(counted(k,lo)){n++;sum+=net}}
     ex+=x.ex;if((S.weights||{})[k]>0)ws.push(S.weights[k]);
     cells+=`<button class="d num ${st}${k===today2?' today':''}"${k===today2?' aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${st?names[st]:t('hist.cal.noFood')}${d.ex.length?' '+t('hist.cal.hasEx'):''}${pm?' '+t('common.plan'):''}">${i}<i></i>${d.ex.length?'<u></u>':''}${pm}</button>`}
   const avg=n?r0(sum/n):null,df=ws.length>1?r1(ws[ws.length-1]-ws[0]):null;

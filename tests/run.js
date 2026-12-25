@@ -2115,6 +2115,15 @@ const BULK = [
   ['かんぱち', [['かんぱち(刺身)', 75]]], // 名前の頭が数え方と同じでも、食品として読む
   ['ぽん酢', [['ぽん酢しょうゆ', 18]]],
 ];
+test('言葉と食品のつながり: 言いかえの言葉を1つだけ言ったとき、どの食品になるかが、見本(tests/fixtures/words-to-food.txt)と同じ', () => {
+  // 食品を足すと、同じ言葉が別の食品に当たることがある(「豆腐」が肉豆腐になった)。変わったら、ここで気づく
+  const file = path.join(__dirname, 'fixtures', 'words-to-food.txt'), a = load();
+  const words = fs.readFileSync(path.join(__dirname, '..', 'データ/元/jp/words.csv'), 'utf8').replace(/^\ufeff/, '').split(/\r?\n/).slice(1).filter(Boolean).map(l => l.split(',')[0]);
+  const got = [...new Set(words)].map(w => w + '\t' + a.json(`parseBulk(${JSON.stringify(w)},0).map(x=>(x.f?x.f[0]:'(なし)')+(x.unsure?' ?':''))`).join(' / '));
+  if (process.env.UPDATE_WORDS) fs.writeFileSync(file, got.join('\n') + '\n');
+  const want = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : [], diff = got.filter((l, i) => l !== want[i]);
+  assert(!diff.length && got.length === want.length - 1, `言葉が当たる食品が ${diff.length} 個変わりました:\n${diff.slice(0, 12).join('\n')}\n(これでよければ UPDATE_WORDS=1 node tests/run.js)`);
+});
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
   const a = load();
   const bad = BULK.map(([t, want]) => [t, parsed(a, t), want]).filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
