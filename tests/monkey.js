@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+/* でたらめ操作(モンキーテスト)。画面に出ているボタンと欄を、種を決めた乱数で押し続ける。
+   node tests/monkey.js                         … 種1〜3、各3000手
+   node tests/monkey.js --seed 7 --steps 5000   … 種7だけ。同じ種なら同じ操作
+   node tests/monkey.js --seeds 20              … 種1〜20
+   --every N   N手ごとに確かめる(はじめは 10)
+   --sync      偽のサーバーを使い、2台の端末の操作と同期も試す
+   --trace     手を1つずつ出す
+   失敗すると、種・何手目・直前の15手を出し、終了コード1。同じ中身の失敗は1回だけ数える。
+   本物のクラウドにはつながない(通信は全部、この中の偽物)。 */
+'use strict';
+const nodeCrypto = require('crypto');
+const { makeHarness, rng, tags, datasetOf, shownHTML } = require('./harness.js');
+
+const argv = process.argv.slice(2);
+const opt = (name, def) => { const i = argv.indexOf('--' + name); return i < 0 ? def : argv[i + 1]; };
+const has = name => argv.includes('--' + name);
+const STEPS = +opt('steps', 3000), EVERY = +opt('every', 10);
+const SEEDS = opt('seed') != null ? [+opt('seed')] : Array.from({ length: +opt('seeds', 3) }, (_, i) => i + 1);
+
+const h = makeHarness();
+
+/* 欄に入れる言葉と数。印 <xss と "onxss=" が画面の HTML にそのまま出たら、逃がし忘れ */
+const WORDS = ['卵', 'ごはん', 'なっとう', '鮭と卵焼き 1杯', 'ラーメン2杯とビール', 'とても長い名前の食べ物'.repeat(6),
+  '<xss1 onerror=1>', '"onxss="1', "' onxss='1", '</textarea><xss2>', '🍣👨‍👩‍👧‍👦', 'مرحبا', '１２３', '&amp;', '$& $1 %s', '　', '', 'a\nb\nc', '納豆、ごはん大盛り、味噌汁'];
+const NUMS = ['', '0', '1', '-5', '30', '100', '150.5', '１２０', '１．５', '1,200', '99999', '1e9', '0.0001', 'abc', '5000', '5001', '10000', '10001', '299.9', '20', '19.9', 'Infinity', 'NaN'];
+
+const canon = v => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, canon(v[k])])) : v);
+function firstDiff(a, b, at = 'S') {
+  if (JSON.stringify(a) === JSON.stringify(b)) return null;
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const d = firstDiff(a[k], b[k], `${at}.${k}`);
+      if (d) return d;
+    }
+  }
+  return `${at}: いま ${JSON.stringify(a)?.slice(0, 80)} / 読み直すと ${JSON.stringify(b)?.slice(0, 80)}`;
+}
+
+/* ===== 1台の端末 ===== */
+function device(r, store, server) {
+  const app = h.load(store && store['karada.v1'], store);
+  const g = app.run('globalThis');
+  app.r = r;
+  app.exported = null;
+  app.run('Math').random = () => r();
+  g.confirm = () => r.chance(0.8);
+  g.prompt = () => (r.chance(0.15) ? null : r.pick(WORDS));
+  g.alert = m => app.alerts.push(String(m));
+  g.crypto = { getRandomValues: a => { for (let i = 0; i < a.length; i++) a[i] = r.int(256); return a; } };
+  g.FileReader = class { readAsText(f) { this.result = f.text; this.onload(); } };
+  g.Intl = Intl;
+  if (server) g.fetch = server.fetch;
+  return app;
+}
+/* 偽のサーバー(アプリの crpc が呼ぶ関数だけ) */
+function fakeServer() {
+  const s = { entries: new Map(), settings: {}, rev: 1, calls: 0 };
+  const reply = body => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+  s.fetch = (url, init) => {
+    s.calls++;
+    const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
+    if (fn === 'kr_put') { s.entries.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); s.rev++; return reply(null); }
+    if (fn === 'kr_del') { s.entries.delete(a.p_id); s.rev++; return reply(null); }
+    if (fn === 'kr_settings') { s.settings = a.p_settings; s.rev++; return reply(null); }
+    if (fn === 'kr_join' || fn === 'kr_pull') {
+      if (fn === 'kr_pull' && a.p_rev === s.rev) return reply({ same: true, ai: false, rev: s.rev, settings: s.settings });
+      return reply({ rev: s.rev, ai: false, settings: JSON.parse(JSON.stringify(s.settings)), entries: JSON.parse(JSON.stringify([...s.entries.values()])) });
+    }
+    return reply(null);
+  };
+  return s;
+}
+
+/* ===== 画面に出ている物 ===== */
+function controls(app) {
+  const html = shownHTML(app), open = app.run('document.body.classList.contains("open")');
+  const acts = [], fields = [];
+  for (const t of tags(html)) {
+    if (t.attrs['data-act']) acts.push({ ...datasetOf(t.attrs) });
+    if (t.tag === 'input' || t.tag === 'textarea') fields.push({ id: t.attrs.id || '', data: datasetOf(t.attrs), type: t.attrs.type || t.tag, value: t.attrs.value, max: +t.attrs.maxlength || 0 });
+  }
+  if (!open) for (const v of ['today', 'history', 'settings']) acts.push({ act: 'tab', v });
+  return { acts, fields, open };
+}
+// クラウドと AI の住所は --sync で別に試す。ファイルを選ぶ欄は、ここでは開けない
+const SKIP = new Set(['cstart', 'cjoin', 'cjoingo', 'cstopgo', 'aimake', 'aioff']);
+
+function type(app, f) {
+  const r = app.r;
+  if (f.type === 'file') return '';
+  const numeric = /^(g|min|kc|xg|wt|gw|gdw|w|dk|dm|em|ek|plankc|nf-per|nf-\d+|rg-\d+)$/.test(f.id) || f.data.t != null || f.data.si != null || f.data.bg != null || (f.data.xi != null && f.data.f !== 'n');
+  let value = numeric ? (r.chance(0.75) ? r.pick(NUMS) : String(r.int(600))) : r.pick(WORDS);
+  if (f.max) value = value.slice(0, f.max); // ブラウザは maxlength より長くは打てない(長すぎる値は tests/hostile.js で試す)
+  let el;
+  if (f.id) el = app.$('#' + f.id);
+  else if (f.data.si != null) el = app.$(`[data-si="${f.data.si}"]`);
+  else el = app.$(`[data-t="${f.data.t}"][data-j="${f.data.j}"][data-xi="${f.data.xi}"]`);
+  el.value = value;
+  el.dataset = { ...f.data };
+  el.id = f.id;
+  // 欄そのものを渡す(アプリが el.value を書き直すため)
+  app.input(el);
+  if (r.chance(0.8)) app.change(el);
+  return `入力 ${f.id || JSON.stringify(f.data)} = ${JSON.stringify(value).slice(0, 30)}`;
+}
+
+const SHEETS = [
+  ['食事を足す', a => `foodSheet(${a.r.int(4)})`], ['運動を足す', () => 'exSheet()'], ['予定', () => 'planSheet()'],
+  ['投稿', a => `postSheet('m${a.r.int(4)}')`], ['雑談', () => 'chatSheet()'], ['理由', () => 'whySheet()'],
+  ['栄養の内訳', a => `nutSheet(${a.r.int(37)},${a.r.pick([0, 3, 7, 30])})`], ['画像カード', () => 'cardSheet(cur)'],
+  ['AIの取り込み', () => 'aiSheet()'], ['記録を直す', () => '{const d=getDay(cur),e=d.foods[0];if(e)editFood(e.id)}'],
+  ['運動を直す', () => '{const d=getDay(cur),e=d.ex[0];if(e)editEx(e.id)}'],
+  ['投稿(運動)', () => "{const e=getDay(cur).ex[0];if(e)postSheet('x:'+e.id)}"],
+];
+const AIJSON = [
+  '{"foods":[{"meal":"朝食","name":"<xss3>","g":100,"kcal":200,"p":5}],"ex":[{"name":"歩く","kcal":100,"min":30}]}',
+  '前置き {“foods”:[{“name”:“卵”,“kcal”:80}]} 後ろ', '{"date":"2020-01-01","foods":[{"name":"卵","kcal":1e99}]}',
+  '{"foods":[{"name":"卵","kcal":-1,"g":-5}]}', '{broken', '[]', '{"foods":"x","ex":null}',
+];
+const SERVER_ENTRIES = (r, day) => [
+  ['ai' + r.int(1e9), { day, kind: 'food', data: { n: r.pick(WORDS) || 'x', g: r.pick([0, 100, '50', -1, null]), m: r.pick([0, 1, 9, -1, '2']), v: [r.pick([0, 500, null, '120', 'x'])] } }],
+  ['ai' + r.int(1e9), { day, kind: 'ex', data: { n: r.pick(WORDS), kcal: r.pick([100, -50, '200', null]), min: r.pick([30, null, -1]) } }],
+  ['ai' + r.int(1e9), { day, kind: 'note', data: { text: r.pick(WORDS), re: r.pick(['m0', 'day', 'm9', '<xss>']), ai: true, at: r.pick(['09:00', '99:99']), by: r.pick(['', 'Claude', '<xss4>', 'x'.repeat(50)]) } }],
+  ['ai' + r.int(1e9), { day, kind: 'note', data: { text: r.pick(WORDS) } }],
+  ['w-' + day, { day, kind: 'weight', data: { kg: r.pick([60, 0, -1, '70', 1e9]) } }],
+  ['hk-' + day, { day, kind: 'ex', data: { hk: true, steps: r.pick([8000, -1, '100', null]), kcal: r.pick([300, null, 1e9]) } }],
+];
+
+/* 1手。何をしたかを文で返す */
+function step(app, ctx) {
+  const r = app.r, x = r();
+  h.setNow(h.getNow() + 1000 + r.int(60000));
+  const { acts, fields, open } = controls(app);
+  if (x < 0.55 && acts.length) {
+    let list = acts.filter(a => !SKIP.has(a.act));
+    // 閉じる・戻るばかりにならないように、押す回数を減らす
+    if (r.chance(0.8)) { const inner = list.filter(a => !['close', 'back', 'tab'].includes(a.act)); if (inner.length) list = inner; }
+    const byAct = [...new Set(list.map(a => a.act))];
+    if (!byAct.length) return '(押す物なし)';
+    const name = r.pick(byAct), a = r.pick(list.filter(y => y.act === name));
+    const { act, ...data } = a;
+    app.click(act, data);
+    return `押す ${act} ${JSON.stringify(data).slice(0, 60)}`;
+  }
+  if (x < 0.75 && fields.length) return type(app, r.pick(fields));
+  if (x < 0.86) {
+    if (open && r.chance(0.6)) { app.run('userClose()'); return '閉じる'; }
+    const [name, code] = r.pick(SHEETS);
+    if (open) app.run('closeSheet()');
+    app.run(code(app));
+    return `開く ${name}`;
+  }
+  if (x < 0.90) { // 記録をまとめて足す(はじめの画面ばかりにならないように)
+    const n = 1 + r.int(5);
+    app.run(`{const k=${r.int(20)};for(let i=0;i<${n};i++)food(k,FOODS[${r.int(900)}+i].slice(2),{id:uid(),n:FOODS[${r.int(900)}+i][0],m:${r.int(4)}});if(${r.chance(0.5)})exr(k,${r.int(500)},{id:uid()});if(${r.chance(0.4)})(S.weights||(S.weights={}))[day(k)]=${50 + r.int(30)};save()}`);
+    return `記録を足す ${n}件`;
+  }
+  if (x < 0.92) {
+    const d = r.pick([-400, -31, -8, -2, -1, 1, 2, 8, 400]);
+    h.setNow(h.getNow() + d * 864e5); app.run('dayCheck()');
+    return `時計を${d}日動かす`;
+  }
+  if (x < 0.93) { app.run(`cur=shift(TODAY(),${r.pick([-500, -30, -7, -1, 0, 1, 7, 60])});if(document.body.classList.contains("open"))closeSheet();render()`); return '日を移る'; }
+  if (x < 0.945) {
+    const list = SERVER_ENTRIES(r, app.run(`shift(TODAY(),-${r.int(5)})`));
+    const [id, e] = r.pick(list);
+    app.run('globalThis').__e = JSON.stringify(e);
+    app.run(`{const id=${JSON.stringify(id)};delLocals(new Set([id]));putLocal(id,JSON.parse(__e));hkSync();save()}`); // アプリの取りこみと同じで、ヘルスケアの分も運動に反映する
+    return `サーバーから届く ${id} ${JSON.stringify(e).slice(0, 80)}`;
+  }
+  if (x < 0.955) { // AI の答えを貼る
+    if (open) app.run('closeSheet()');
+    app.run('aiSheet()');
+    const t = r.pick(AIJSON);
+    app.$('#aiin').value = t;
+    app.click('aiparse');
+    if (r.chance(0.7)) app.click('aiadd');
+    return `AIの答え ${t.slice(0, 40)}`;
+  }
+  if (x < 0.97) { // 書き出して、読み込みなおす
+    const n = app.files.length;
+    app.click('export');
+    if (app.files.length === n) return '書き出し(なし)';
+    let text = app.files[app.files.length - 1];
+    app.files.length = 0;
+    const broken = r.chance(0.25);
+    if (broken) text = r.pick([text.slice(0, r.int(text.length)), '{"days":[]}', 'null', '{}', '{"days":{"2026-01-01":null},"sets":"x","myFoods":[1,2]}', text.replace(/"days":\{/, '"days":{"zzz":{},'), '{"days":{},"kcal":"abc","my":{"0":"x"},"pins":[999,-1],"weights":{"2026-01-01":"x"}}']);
+    app.run('globalThis').confirm = () => true;
+    const before = JSON.parse(text === app.run(`localStorage.getItem(KEY)`) ? text : app.run('JSON.stringify(S)'));
+    app.change({ id: 'imp', files: [{ text }], value: '' });
+    app.run('globalThis').confirm = () => r.chance(0.8);
+    if (!broken) {
+      const after = app.json('S');
+      for (const k of ['days', 'myFoods', 'sets', 'exSets', 'weights', 'my']) {
+        const d = firstDiff(canon(before[k]), canon(after[k]), k);
+        if (d) throw new Error(`書き出して読み込むと変わる: ${d}`);
+      }
+    }
+    return broken ? `壊れたファイルを読み込む ${text.slice(0, 40)}` : '書き出して読み込む';
+  }
+  if (x < 0.985) { // 開き直す
+    // 案内の段階(guide)は、画面を描くと進むので比べない
+    const before = canon({ ...app.json('S'), guide: 0 });
+    const next = device(r, { ...app.store });
+    const d = firstDiff(before, canon({ ...next.json('S'), guide: 0 }));
+    ctx.app = next;
+    if (d) throw new Error(`開き直すと変わる: ${d}`);
+    return '開き直す';
+  }
+  // 別の端末へ送る形にして戻す
+  const other = h.load();
+  other.run('globalThis').__in = JSON.stringify({ e: app.json('localEntries()'), s: app.json('settingsOut()') });
+  other.run('{const {e,s}=JSON.parse(__in);useSettings(s,null);Object.entries(e).forEach(([id,x])=>putLocal(id,x))}');
+  const d1 = firstDiff(canon(app.json('localEntries()')), canon(other.json('localEntries()')), '記録');
+  if (d1) throw new Error(`送る形にして戻すと変わる: ${d1}`);
+  const d2 = firstDiff(canon(app.json('settingsOut()')), canon(other.json('settingsOut()')), '設定');
+  if (d2) throw new Error(`送る形にして戻すと変わる: ${d2}`);
+  return '送って戻す';
+}
+
+/* ===== 確かめること ===== */
+function check(app) {
+  const bad = [];
+  const state = app.json('S');
+  const cleaned = canon(app.json('cleanState(JSON.parse(JSON.stringify(S)))'));
+  const d = firstDiff(canon(state), cleaned);
+  if (d) bad.push(`自分の読み込みの決まりを通らない値がある: ${d}`);
+  const nonfinite = app.run(`(()=>{const out=[];Object.keys(S.days).forEach(k=>{const x=totals(S.days[k]);if(![...x.t,x.ex].every(Number.isFinite))out.push(k)});
+    const walk=(v,p)=>{if(typeof v==='number'&&!Number.isFinite(v))out.push(p+'='+v);else if(v&&typeof v==='object')Object.keys(v).forEach(k=>walk(v[k],p+'.'+k))};walk(S,'S');return out.slice(0,3).join(',')})()`);
+  if (nonfinite) bad.push(`数でない値: ${nonfinite}`);
+  const dup = app.run(`(()=>{const seen=new Set(),out=[];Object.values(S.days).forEach(d=>[...d.foods,...d.ex,...(d.notes||[])].forEach(e=>{if(seen.has(e.id))out.push(e.id);seen.add(e.id)}));return out.slice(0,3).join(',')})()`);
+  if (dup) bad.push(`同じ id が2つ: ${dup}`);
+  let size = 0;
+  for (const [k, v] of Object.entries(app.store)) {
+    size += k.length + String(v).length;
+    try { JSON.parse(v); } catch (e) { bad.push(`保存の中身が JSON でない: ${k}`); }
+  }
+  if (size > 4.5e6) bad.push(`保存が大きすぎる: ${size}字`);
+  // 画面:いま出ている物と、3つの画面
+  const screens = [['いまの画面', shownHTML(app)]];
+  const tab = app.run('tab');
+  for (const v of ['today', 'history', 'settings']) { app.run(`tab='${v}'`); screens.push([v, app.view()]); }
+  app.run(`tab='${tab}';render()`);
+  for (const [where, html] of screens) {
+    try { h.clean(html, where); } catch (e) { bad.push(`画面に出てはいけない字: ${e.message.slice(0, 160)}`); }
+    const xss = html.match(/.{0,50}(<xss|"onxss="|' onxss=').{0,30}/);
+    if (xss) bad.push(`逃がし忘れ(${where}): ${xss[0]}`);
+    // 言葉の差しこみ忘れ。入力した言葉に {…} は入れていない
+    const ph = h.textOf(html).match(/.{0,30}\{[a-zA-Z_]+\}.{0,20}/);
+    if (ph) bad.push(`{…} がそのまま(${where}): ${ph[0].trim()}`);
+  }
+  for (const a of app.alerts.splice(0)) if (/NaN|undefined|\[object |\{[a-z]+\}/.test(a)) bad.push(`お知らせの文がおかしい: ${a}`);
+  const out = app.run("csvText(0)+mdText(XSPANS[0][0])+aiText()").match(/.{0,40}(NaN|undefined|\[object ).{0,40}/);
+  if (out) bad.push(`書き出しの文がおかしい: ${out[0]}`);
+  return bad;
+}
+
+const failures = new Map();
+function fail(seed, n, msg, log) {
+  // 数や id の違いだけの失敗は、同じものとして数える
+  const key = msg.replace(/(ai)?\d+|[a-z0-9]{8,}/g, '#').slice(0, 70);
+  if (failures.has(key)) { failures.get(key).count++; return; }
+  failures.set(key, { seed, n, msg, log: log.slice(-15), count: 1 });
+}
+process.on('unhandledRejection', e => fail(-1, 0, '受け止めていない失敗: ' + (e && e.stack || e).toString().slice(0, 300), []));
+
+async function runSeed(seed) {
+  const r = rng(seed);
+  h.setNow(new Date(2026, 2, 15, 12, 0).getTime());
+  const ctx = { app: device(r) };
+  let log = [];
+  for (let n = 1; n <= STEPS; n++) {
+    let did = '';
+    try {
+      did = step(ctx.app, ctx);
+      ctx.app.flush();
+      log.push(`${n}: ${did}`);
+      if (has('trace')) console.log(`${n}: ${did}`);
+      if (n % EVERY === 0 || n === STEPS) {
+        const bad = check(ctx.app);
+        if (bad.length) { bad.forEach(b => fail(seed, n, b, log)); ctx.app = device(r); log = []; }
+      }
+    } catch (e) {
+      const where = String(e.stack || '').match(/index\.html<script>:\d+:\d+/);
+      fail(seed, n, `${e.message}${where ? ' @ ' + where[0] : ''}`, log.concat(`${n}: (この手で失敗) ${did}`));
+      ctx.app = device(r); log = [];
+    }
+    if (n % 200 === 0) await new Promise(ok => setImmediate(ok));
+    // 記録が増えすぎると遅いので、ときどき新しい端末に
+    if (n % 1500 === 0) { ctx.app = device(r); log = []; }
+  }
+}
+
+/* ===== 2台の端末と偽のサーバー ===== */
+async function syncSeed(seed, rounds) {
+  const r = rng(seed * 7919);
+  h.setNow(new Date(2026, 2, 15, 12, 0).getTime());
+  const server = fakeServer(), token = 'ab'.repeat(24);
+  const devs = [device(r, null, server), device(r, null, server)];
+  const settle = async a => { for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); if (a) await a.run('cloudPull()'); for (let i = 0; i < 40; i++) await new Promise(ok => setImmediate(ok)); };
+  for (const d of devs) { d.run(`cloudStart('${token}')`); await settle(d); }
+  let log = [];
+  for (let n = 1; n <= rounds; n++) {
+    const who = r.int(2), ctx = { app: devs[who] };
+    try {
+      for (let i = 0, m = 1 + r.int(8); i < m; i++) {
+        const did = step(ctx.app, ctx);
+        ctx.app.flush();
+        log.push(`${n}.${who}: ${did}`);
+        if (ctx.app !== devs[who]) { ctx.app.run('globalThis').fetch = server.fetch; devs[who] = ctx.app; }
+      }
+      if (devs[who].run('!!C')) await settle(devs[who]);
+      if (n % 5) continue;
+      for (const d of devs) if (d.run('!C')) { d.run(`cloudStart('${token}')`); await settle(d); }
+      for (let i = 0; i < 4; i++) for (const d of devs) { d.run('cbusy=false'); await settle(d); }
+      const [a, b] = devs.map(d => canon(d.json('localEntries()')));
+      // サーバーは直近400日だけ返すので、時計を大きく動かした分は比べない
+      const d1 = firstDiff(a, b, '記録');
+      if (d1) throw new Error(`2台の記録が合わない: ${d1}`);
+      const [sa, sb] = devs.map(d => canon(d.json('settingsOut()')));
+      const d2 = firstDiff(sa, sb, '設定');
+      if (d2) throw new Error(`2台の設定が合わない: ${d2}`);
+    } catch (e) {
+      fail(seed, n, '[同期] ' + e.message, log);
+      return;
+    }
+  }
+}
+
+(async () => {
+  const t0 = Date.now();
+  for (const seed of SEEDS) await runSeed(seed);
+  if (has('sync')) for (const seed of SEEDS) await syncSeed(seed, +opt('rounds', 60));
+  console.log(`でたらめ操作: 種 ${SEEDS.join(',')} × ${STEPS}手${has('sync') ? ' + 2台の同期' : ''}(${Math.round((Date.now() - t0) / 1000)}秒、${h.htmlFile})`);
+  for (const f of failures.values()) console.log(`\nNG 種${f.seed} ${f.n}手目(同じ失敗 ${f.count}回)\n   ${f.msg}\n   直前の手:\n     ${f.log.join('\n     ')}`);
+  console.log(failures.size ? `\n失敗 ${failures.size}種類` : '失敗 0');
+  process.exit(failures.size ? 1 : 0);
+})();

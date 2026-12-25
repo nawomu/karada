@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+/* 意地悪な入力の点検。とても長い文・絵文字・右から左の言葉・HTML の形・とんでもない数・
+   ずっと前や先の日付・壊れたファイル・保存がいっぱい、を、画面の欄・読み込み・サーバーからの形で入れる。
+   node tests/hostile.js            … 全部
+   node tests/hostile.js 読み込み    … 名前に「読み込み」を含むものだけ
+   本物のクラウドにはつながない。 */
+'use strict';
+const assert = require('assert');
+const nodeCrypto = require('crypto');
+const { makeHarness, tags, datasetOf } = require('./harness.js');
+
+const h = makeHarness();
+const cases = [];
+const test = (name, fn) => cases.push([name, fn]);
+
+function open(state) {
+  const a = h.load(state);
+  const g = a.run('globalThis');
+  g.FileReader = class { readAsText(f) { this.result = f.text; this.onload(); } };
+  g.Intl = Intl;
+  g.crypto = { getRandomValues: x => nodeCrypto.webcrypto.getRandomValues(x) };
+  g.fetch = () => Promise.reject(new TypeError('テストでは通信しない'));
+  return a;
+}
+const importText = (a, text) => a.change({ id: 'imp', files: [{ text }], value: '' });
+const set = (a, sel, value) => { a.$(sel).value = value; };
+
+/* 名前や文に入れる、意地悪な文字 */
+const XSS = '<xss a="1">"onxss="1\' onxss=\'2</textarea><xss b>';
+const LONG = 'あ'.repeat(12000);
+const EMOJI = '👨‍👩‍👧‍👦'.repeat(300);
+const RTL = 'مرحبا بالعالم שלום‮'.repeat(20);
+const raw = /<xss|"onxss="|' onxss='/;
+
+/* どの画面にも、NaN・Infinity・[object・{…} が出ないこと */
+function cleanScreen(a, where) {
+  const all = Object.entries(a.els).map(([, e]) => e.innerHTML).filter(Boolean).concat(a.lastCreated ? a.lastCreated.innerHTML : '');
+  for (const html of all) {
+    h.clean(html, where);
+    const x = html.match(raw);
+    assert(!x, `${where}: HTML が逃がされていない: ${html.slice(Math.max(0, x && x.index - 60), x && x.index + 60)}`);
+  }
+}
+/* いまの記録で、開ける画面とシートを全部開く */
+const SCREENS = [
+  "tab='today';cur=TODAY();render()", "S.span=7;render()", "cur=day(1);render()", "cur=TODAY();tab='history';hview='sum';render()", "hview='flow';render()", "hview='sum';tab='settings';openG.add('type');openG.add('ref');openG.add('ailist');render()",
+  'whySheet()', 'planSheet()', 'nutSheet(IX.kcal)', 'nutSheet(IX.p,7)', 'foodSheet(0)', "foodSheet(1);fs.q='xss';foodRows()", "foodSheet(0);fs.q=S.myFoods[0]?S.myFoods[0][0]:'';foodRows()",
+  "foodSheet(0);fs.cat=CAT.mine;foodList()", 'foodSheet(0);foodDetail(S.myFoods.length?FOODS.length:0)', 'foodSheet(0);newFoodForm(S.myFoods.length?0:null)', "foodSheet(0);setOpen(S.sets[0])", "foodSheet(0);roughForm(S.sets[0]?S.sets[0].items[0].n:'')",
+  "foodSheet(0);fs.bulk={text:S.myFoods[0]?S.myFoods[0][0]:'',lines:null};bulkDraw();fs.bulk.lines=parseBulk(fs.bulk.text,0);bulkList()",
+  'exSheet()', 'exSheet();exsOpen(S.exSets[0])', "{const e=getDay(TODAY()).foods[0];if(e)editFood(e.id)}", "{const e=getDay(TODAY()).foods.find(x=>x.rough);if(e)editFood(e.id)}", "{const e=getDay(TODAY()).ex[0];if(e)editEx(e.id)}",
+  "postSheet('m0')", "{const e=getDay(TODAY()).ex[0];if(e)postSheet('x:'+e.id)}", "{const n=chatsOf(TODAY())[0];if(n)chatSheet(n.id)}", "{const n=diaryNotes(TODAY()).find(n=>n.post);if(n)zoomSheet(n.id)}", 'cardSheet(TODAY())', 'aiSheet()',
+  "delRecs(TODAY(),getDay(TODAY()).foods.slice(0,1).map(e=>({key:'foods',id:e.id})))",
+];
+function visitAll(a, where) {
+  for (const code of SCREENS) {
+    a.run('if(document.body.classList.contains("open"))closeSheet()');
+    for (const e of Object.values(a.els)) e.innerHTML = '';
+    a.lastCreated = null;
+    try { a.run(code); } catch (e) { throw new Error(`${where} ${code}: ${e.message}`); }
+    cleanScreen(a, `${where} ${code.slice(0, 50)}`);
+  }
+}
+/* 1件ずつの全部の場所に、同じ文字を入れた記録(読み込むファイルの形) */
+function stateWith(s) {
+  const t = h.load().run('TODAY()');
+  const v = [100, 5, 5, 10];
+  return {
+    guide: 1, weights: { [t]: 60 }, goalW: 55,
+    days: { [t]: {
+      foods: [{ id: 'a1', n: s, g: 100, m: 0, v }, { id: 'ai2', n: s, g: 100, m: 1, v, rough: true, ai: true }],
+      ex: [{ id: 'e1', n: s, mets: null, min: 30, kcal: 100 }],
+      notes: [{ id: 'n1', text: s }, { id: 'p1', text: s, post: 'm0', at: '08:00' }, { id: 'c1', text: s, re: 'm0', ai: true, at: '09:00', by: s }, { id: 'c2', text: s, re: 'day', ai: true, by: s }, { id: 'h1', text: s, chat: true, at: '10:00' }, { id: 'p2', text: s, post: 'x:e1', at: '11:00' }],
+    } },
+    myFoods: [[s, 100, 1, 1, 1]], sets: [{ n: s, items: [{ n: s, g: 10, v }, { n: s, g: 100, v, rough: true }] }], exSets: [{ n: s, items: [{ n: s, mets: null, min: 10, kcal: 10 }] }],
+  };
+}
+
+for (const [name, s] of [['HTML の形', XSS], ['1万字をこえる文', LONG], ['絵文字', EMOJI], ['右から左の言葉', RTL], ['置き換えの記号', "$& $1 $$ %s {n} {name} \\n"]]) {
+  test(`読み込み: 全部の名前と文が${name}でも、どの画面も崩れず、長さの決まりを守る`, () => {
+    const a = open();
+    importText(a, JSON.stringify(stateWith(s)));
+    const lim = a.json('({nameMax:LIMITS.nameMax,textMax:LIMITS.textMax,byMax:LIMITS.byMax,setName:LIMITS.setName})');
+    const d = a.json('S.days[TODAY()]');
+    assert(d, '読み込めていない');
+    for (const e of [...d.foods, ...d.ex]) assert(Array.from(e.n).length <= lim.nameMax, `名前が ${Array.from(e.n).length} 字`);
+    for (const e of d.notes) assert(Array.from(e.text).length <= lim.textMax && Array.from(e.by || '').length <= lim.byMax, '文か書いた人が長すぎる');
+    assert(a.json('S.sets').every(x => Array.from(x.n).length <= lim.setName), 'セットの名前が長すぎる');
+    if (s.includes('{n}')) {
+      // {…} は人が打った字なので、画面に出てよい。逃がし忘れと例外だけ見る
+      for (const code of SCREENS) a.run(code);
+      return;
+    }
+    visitAll(a, name);
+    for (const out of [a.run('csvText(0)'), a.run('mdText(90)'), a.run('aiText()')]) assert(!/NaN|undefined|\[object /.test(out));
+  });
+}
+
+test('サーバーから届く: 名前・文・AIのコメントが HTML の形でも、逃がして出す', () => {
+  const a = open({ guide: 1 });
+  const t = a.run('TODAY()'), s = stateWith(XSS), d = s.days[Object.keys(s.days)[0]];
+  const entries = [...d.foods.map(x => ['food', x]), ...d.ex.map(x => ['ex', x]), ...d.notes.map(x => ['note', x])];
+  a.run('globalThis').__in = JSON.stringify(entries);
+  a.run(`JSON.parse(__in).forEach(([kind,{id,...data}])=>putLocal(id,{day:'${t}',kind,data}))`);
+  a.run('globalThis').__set = JSON.stringify({ myFoods: s.myFoods, sets: s.sets, exSets: s.exSets, course: XSS, ref: { sex: XSS }, type: { goal: XSS }, pins: [XSS] });
+  a.run('useSettings(JSON.parse(__set),null)');
+  visitAll(a, 'サーバー');
+});
+
+test('画面の欄: 長い文と HTML の形を打っても、決まりの長さで保存する(食品・運動・日記・雑談・セット)', () => {
+  const a = open({ guide: 1 });
+  const s = XSS + LONG;
+  a.run('foodSheet(0)'); a.run('newFoodForm(null)');
+  set(a, '#nf-n', s); set(a, '#nf-0', '100'); set(a, '#nf-per', '');
+  a.click('savefood');
+  assert.strictEqual(a.run('S.myFoods.length'), 1);
+  assert(a.run('Array.from(S.myFoods[0][0]).length') <= 40, '自分の食品の名前');
+  a.run('closeSheet();foodSheet(0);roughForm()');
+  set(a, '#rg-n', s); set(a, '#rg-0', '100'); a.click('addrough');
+  a.run('closeSheet();exSheet()');
+  set(a, '#dn', s); set(a, '#dk', '100'); set(a, '#dm', '10'); a.click('adddirect');
+  a.run("closeSheet();postSheet('m0')"); set(a, '#ptx', s); a.click('psave');
+  a.run('chatSheet()'); set(a, '#ctx', s); a.click('csave');
+  a.flush();
+  visitAll(a, '欄');
+  const d = a.json('S.days[TODAY()]');
+  for (const e of [...d.foods, ...d.ex]) assert(Array.from(e.n).length <= 40, `記録の名前が ${Array.from(e.n).length} 字(${e.kcal != null ? '運動' : '食事'})`);
+  for (const e of d.notes) assert(Array.from(e.text).length <= 400, '日記の文');
+});
+
+test('画面の欄: まとめて入れるに1万字を超える文を入れても、5秒以内で止まらない', () => {
+  const a = open({ guide: 1 });
+  for (const text of [LONG, '納豆、'.repeat(4000), 'ごはん納豆コーヒー'.repeat(1200), 'と'.repeat(3000), XSS.repeat(100), '1'.repeat(10000)]) {
+    a.run('foodSheet(0)');
+    a.run('globalThis').__t = text;
+    a.run('fs.bulk={text:__t,lines:null};bulkDraw()');
+    set(a, '#bulk', text);
+    const t0 = Date.now();
+    a.click('bulkread');
+    const ms = Date.now() - t0;
+    assert(ms < 5000, `${text.slice(0, 8)}…(${text.length}字) の読み取りに ${ms}ms`);
+    cleanScreen(a, 'まとめて');
+    a.run('closeSheet()');
+  }
+});
+
+/* 量の欄に打てる、おかしい数。貼り付けと、パソコンのキーボードでは何でも入る */
+const BIG = ['0', '-1', 'abc', '', '1e999', 'Infinity', '99999999', '1e308', '１０００００００'];
+function assertFinite(a, where) {
+  const bad = a.run(`(()=>{const out=[];const walk=(v,p)=>{if(typeof v==='number'&&!Number.isFinite(v))out.push(p+'='+v);else if(v&&typeof v==='object')Object.keys(v).forEach(k=>walk(v[k],p+'.'+k))};walk(S,'S');return out.slice(0,3).join()})()`);
+  assert.strictEqual(bad, '', `${where}: ${bad}`);
+}
+test('数: 食品の量(g)は、受けつける幅(5000gまで)の外を入れない', () => {
+  for (const x of BIG) {
+    const a = open({ guide: 1 });
+    a.run('foodSheet(0);foodDetail(0)'); set(a, '#g', x); a.click('addfood');
+    const g = a.json('(S.days[TODAY()]||{foods:[]}).foods.map(e=>e.g)');
+    assert(g.every(v => v > 0 && v <= 5000), `「${x}」で ${g} g が入る`);
+    assertFinite(a, x); a.run('closeSheet()'); visitAll(a, `量 ${x}`);
+    a.run("if(document.body.classList.contains('open'))closeSheet();food(0,ideal(),{id:'q1',g:100})");
+    a.run("editFood('q1')"); set(a, '#g', x); a.click('upfood');
+    const g2 = a.run("findRec('foods','q1')?findRec('foods','q1').g:100");
+    assert(g2 > 0 && g2 <= 5000, `直す画面で「${x}」が ${g2} g になる`);
+  }
+});
+test('数: 運動の時間とカロリーは、ありえない値を入れない', () => {
+  for (const x of BIG) {
+    const a = open({ guide: 1 });
+    a.run('exSheet();exDetail(0)'); set(a, '#min', x); a.click('addex');
+    a.run('closeSheet();exSheet()'); set(a, '#dk', x); set(a, '#dm', x); a.click('adddirect');
+    a.run('closeSheet();exSheet()'); set(a, '#dk', '100'); set(a, '#dm', x); set(a, '#dn', 'a'); a.click('adddirect');
+    for (const e of a.json('(S.days[TODAY()]||{ex:[]}).ex')) {
+      assert(e.kcal >= 0 && e.kcal < 10000 && (e.min == null || (e.min > 0 && e.min <= 1440)), `「${x}」で ${e.min}分 ${e.kcal}kcal が入る`);
+    }
+    assertFinite(a, x); a.run('closeSheet()'); visitAll(a, `運動 ${x}`);
+  }
+});
+test('数: 目標・目安・体重・予定・ざっくり・自分の食品の欄', () => {
+  for (const x of BIG) {
+    const a = open({ guide: 1 });
+    a.run('foodSheet(0);foodDetail(0)'); set(a, '#g', '100'); a.click('addfood'); a.run('closeSheet()');
+    const change = (id, value, dataset) => a.change({ id, value, dataset: dataset || {} });
+    for (const id of ['kc', 'xg', 'wt', 'w', 'gw', 'gdw']) change(id, x);
+    for (const i of [0, 1, 13]) for (const j of [0, 1]) change('', x, { t: String(i), j: String(j) });
+    a.run('planSheet()'); set(a, '#plankc', x); a.click('saveplan'); a.run('closeSheet()');
+    a.run('foodSheet(0);roughForm()'); set(a, '#rg-0', x); a.click('addrough'); a.run('closeSheet()');
+    a.run('foodSheet(0);newFoodForm(null)'); set(a, '#nf-n', 'x'); set(a, '#nf-0', x); set(a, '#nf-per', ''); a.click('savefood'); a.run('closeSheet()');
+    a.run('foodSheet(0);newFoodForm(null)'); set(a, '#nf-n', 'y'); set(a, '#nf-0', '100'); set(a, '#nf-per', x); a.click('savefood'); a.run('closeSheet()');
+    assertFinite(a, `「${x}」`);
+    visitAll(a, `欄に ${x}`);
+  }
+});
+test('数: とても小さい1食の重さと大きい値で、自分の食品が無限大にならない', () => {
+  const a = open({ guide: 1 });
+  a.run('foodSheet(0);newFoodForm(null)'); set(a, '#nf-n', 'z'); set(a, '#nf-0', '1e307'); set(a, '#nf-per', '0.001'); a.click('savefood');
+  assertFinite(a, '1食 0.001g');
+});
+test('数: AIの答えに大きすぎる数があっても、無限大にならない', () => {
+  const a = open({ guide: 1 });
+  a.run('aiSheet()'); set(a, '#aiin', '{"foods":[{"name":"x","g":1,"kcal":100,"p":1e308,"f":"1e999"}],"ex":[{"name":"y","kcal":100,"min":1e308}]}');
+  a.click('aiparse'); a.click('aiadd');
+  assertFinite(a, 'AI');
+  visitAll(a, 'AI の大きい数');
+});
+
+test('日付: ずっと前・先の日や、無い日付のファイルを読み込んでも崩れない', () => {
+  const a = open();
+  const keys = ['0001-01-01', '1900-01-01', '1970-01-01', '2999-12-31', '9999-12-31', '2026-13-45', '2026-02-30'];
+  const rec = { foods: [{ id: 'z1', n: '卵', g: 50, m: 0, v: [100] }], ex: [] };
+  importText(a, JSON.stringify({
+    guide: 1, goalW: 50,
+    days: Object.fromEntries(keys.map((k, i) => [k, { foods: [{ ...rec.foods[0], id: 'z' + i }], ex: [] }])),
+    weights: Object.fromEntries(keys.map(k => [k, 60])), hk: Object.fromEntries(keys.map(k => [k, { steps: 100, kcal: 100 }])),
+  }));
+  const bad = a.json('[...Object.keys(S.days),...Object.keys(S.weights),...Object.keys(S.hk)].filter(k=>shift(k,0)!==k)');
+  visitAll(a, '日付');
+  for (const code of ["cur='9999-12-31';tab='today';render()", "cur='1900-01-01';render()", 'mdText(0)', 'csvText(0)']) { a.run(code); cleanScreen(a, code); }
+  assert.deepStrictEqual(bad, [], '無い日付が残る');
+});
+test('読み込み: 設定の数がおかしいファイルで、固まらない・おかしな目安にならない', () => {
+  const a = open({ guide: 1 });
+  a.run('food(0,ideal(),{m:0})');
+  const base = a.json('S');
+  // 直す前は span の数だけ日をさかのぼり、画面が固まった。描く前に値を確かめる
+  a.run('render=()=>{}');
+  importText(a, JSON.stringify({ ...base, span: 100000000, kcal: -5000, exGoal: -1, weight: -3 }));
+  const s = a.json('({span:S.span,kcal:S.kcal,exGoal:S.exGoal,weight:S.weight})');
+  assert([1, 2, 3, 7].includes(s.span) && s.kcal >= 800 && s.kcal <= 5000 && s.exGoal >= 0 && s.exGoal <= 5000 && s.weight >= 20 && s.weight <= 300, JSON.stringify(s));
+});
+test('読み込み: 壊れたファイルは断って、いまの記録を変えない', () => {
+  const a = open({ guide: 1 });
+  a.run('food(0,ideal(),{m:0});save()');
+  const before = a.run('JSON.stringify(S)');
+  for (const text of ['', '{', 'null', '[]', '{}', '"x"', '{"days":[]}', '{"days":null}', '{"days":"x"}', 'こんにちは', '{"days":{}', '﻿{"days":{}}x']) {
+    const n = a.alerts.length;
+    importText(a, text);
+    assert.strictEqual(a.run('JSON.stringify(S)'), before, `「${text}」で記録が変わる`);
+    assert(a.alerts.length > n, `「${text}」で知らせが出ない`);
+  }
+});
+test('読み込み: 形のおかしい中身でも開ける', () => {
+  const a = open();
+  for (const o of [{ days: {}, sets: 'x', myFoods: [1, [null], ['a']], exSets: [null, { n: 1, items: 'x' }], my: { 0: 'x', 99: [1, 2] }, pins: [999, -1, 'x'], weights: 'x', hk: 5, custom: 'x', type: 3, ref: 'x', course: {} },
+    { days: { '2026-01-01': null, '2026-01-02': { foods: 'x', ex: [null, 1, 'x'], notes: {} } } },
+    { days: { '2026-03-15': { foods: [{}], ex: [{}], notes: [{}] } } }]) {
+    importText(a, JSON.stringify(o));
+    visitAll(a, JSON.stringify(o).slice(0, 40));
+  }
+});
+
+test('保存がいっぱい: 止まらず、画面に出し続け、空けば消える', () => {
+  const a = open({ guide: 1 });
+  const ls = a.run('localStorage'), real = ls.setItem;
+  ls.setItem = () => { throw new Error('QuotaExceededError'); };
+  a.run('foodSheet(0);foodDetail(0)'); set(a, '#g', '100'); a.click('addfood'); a.run('closeSheet()');
+  assert.strictEqual(a.run('unsaved'), true);
+  assert.strictEqual(a.run('S.days[TODAY()].foods.length'), 1, '画面の記録は残る');
+  assert(a.view().includes('role="status"'), '知らせの行が出ない');
+  visitAll(a, '保存できない');
+  ls.setItem = real;
+  a.run("if(document.body.classList.contains('open'))closeSheet();save()");
+  assert.strictEqual(a.run('unsaved'), false);
+});
+
+test('画像カード: 長い名前と文でも、字が画像の幅からはみ出さない', () => {
+  const a = open();
+  const wide = 'W'.repeat(80) + 'あ'.repeat(80);
+  importText(a, JSON.stringify(stateWith(wide)));
+  a.run('globalThis').__measure = (s, size) => Array.from(s).reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.62 : 1) * size, 0);
+  const out = a.json("(()=>{const d=cardData(TODAY(),{weight:true,nums:true,photo:false,words:true});return cardLayout(d,__measure,0).ops.filter(o=>o.op==='text').filter(o=>{const w=__measure(o.t,o.size);return o.right?o.x-w<0||o.x>CW:o.x+w>CW||o.x<0}).map(o=>o.t.slice(0,20))})()");
+  assert.deepStrictEqual(out, []);
+});
+
+let pass = 0, failed = 0;
+const only = process.argv[2];
+for (const [name, fn] of cases) {
+  if (only && !name.includes(only)) continue;
+  try { fn(); console.log('ok   ' + name); pass++; }
+  catch (e) { console.log('NG   ' + name + '\n     ' + String(e.message).split('\n')[0].slice(0, 300)); failed++; }
+}
+console.log(`\n${pass} passed, ${failed} failed(${h.htmlFile})`);
+process.exit(failed ? 1 : 0);
