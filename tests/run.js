@@ -1118,6 +1118,18 @@ test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出�
   assert(!a.view().includes('newkey'), 'C.ai が false なら出さない');
 });
 
+test('色: あんず色は運動だけ(★・重点・新しいコメントの印・枠には使わない)', () => {
+  const css = HTML.slice(HTML.indexOf('<style>'), HTML.indexOf('</style>'));
+  const bad = css.split(/[\n}]/).filter(l => l.includes('var(--move)') && !/\.cut|\.trio \.m|\.add\.m|\.go\.m|\.hkrow|\.cal u|\.move-card/.test(l));
+  assert.deepStrictEqual(bad, []);
+});
+test('目標: 栄養素の分類は、はじめの1つだけ開き、ほかはたたむ。たたんだ中で変えた数を見出しに出す', () => {
+  const a = load(); a.run("tab='settings';render()");
+  assert.strictEqual((a.view().match(/data-og="tgt\d"/g) || []).length, a.json('GROUPS.length') - 1);
+  assert(!/data-og="tgt\d" open/.test(a.view()));
+  a.run("S.my[GROUPS[2][1][0]]=[1,2];render()");
+  assert(/data-og="tgt2"><summary>.*?<small>[^<]*1/.test(a.view()));
+});
 test('体重: 今日の画面のカードから、前の日の体重と目標体重を入れられる。空にするとその日の分を消す', () => {
   const a = load();
   a.run("S.guide=1; S.weights={[day(3)]:70}; S.weight=70; cur=day(1)");
@@ -1457,7 +1469,7 @@ test('AIの名前: 20字までの by は、日記・流れ・書き出しで「A
   assert.strictEqual(a.run('localEntries().c1.data.by'), 'Claude');
   assert.strictEqual(a.run('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes[0].by'), 'Claude');
   const tag = '<span class="rtag">Claude</span>';
-  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを消す"'));
+  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを削除"'));
   assert(flowView(a).includes(tag));
   assert(a.run('mdText(30)').includes('- Claudeのコメント(1日): いち'));
   assert(parseCsv(a.run('csvText(30)').slice(1)).some(r => r[1] === 'Claudeコメント'));
@@ -1624,7 +1636,7 @@ test('継ぎ足し: 1件に5回まで、400字まで。こえる分は落ち着�
   for (const x of ['2', '3', '4', '5']) typeAdd(a, x);
   assert.strictEqual(m0(a).text, '1\n2\n3\n4\n5');
   a.click('post', { k: 'm0' });
-  assert(!a.sheet().includes('id="padd"') && a.sheet().includes('5回ぶん書きました') && a.sheet().includes('これまでの文を直す'));
+  assert(!a.sheet().includes('id="padd"') && a.sheet().includes('5回ぶん書きました') && a.sheet().includes('これまでの文を修正'));
   const b = load();
   b.click('post', { k: 'm0' }); b.$('#ptx').value = 'あ'.repeat(390); b.click('psave');
   typeAdd(b, 'い'.repeat(20));
@@ -2628,7 +2640,7 @@ test('見た目: 切れ目の無い長い名前や細い画面でも、横には
   // 実際の幅は内蔵ブラウザで測る(テストのやり方.md)。ここでは消されないことだけを見る
   const css = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert(/\.sh-b\{[^}]*overflow-wrap:anywhere/.test(css), 'シートの中の長い名前');
-  assert(/\.wkl\{[^}]*minmax\(0,1fr\)[^}]*white-space:nowrap/.test(css) && /max-width:359px\)\{\.wkl span:nth-child\(odd\)\{visibility:hidden/.test(css), '週の目もり');
+  assert(/\.wkl\{[^}]*minmax\(0,1fr\)[^}]*white-space:nowrap/.test(css) && /max-width:359px\)\{\.wkl:not\(\[style\]\) span:nth-child\(odd\)\{visibility:hidden/.test(css), '週の目もり');
   assert(/\n\.link\{[^}]*min-width:40px/.test(css), '短い言葉の押す所');
 });
 

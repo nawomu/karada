@@ -108,8 +108,8 @@ date.w.6,土,Sat,曜日(0が日曜)。英語は未確認
 unit.steps.one,{n}歩,{n} step,歩数(fmtUnit。1のとき)。英語は未確認
 unit.steps.other,{n}歩,{n} steps,歩数(fmtUnit)。英語は未確認
 store.full,この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。,Couldn't save: this device is out of storage. Use Export to keep a backup.,保存できないときの窓。英語は未確認
-diary.chat.confirmDelete,この雑談を消します。よろしいですか?,Delete this note?,雑談を消す前の確認。英語は未確認
-diary.post.confirmDelete,この日記を消します。写真と、AIのコメントも消えます。よろしいですか?,Delete this diary entry? Its photo and AI comments go too.,日記を消す前の確認。英語は未確認
+diary.chat.confirmDelete,この雑談を削除します。よろしいですか?,Delete this note?,雑談を消す前の確認。英語は未確認
+diary.post.confirmDelete,この日記を削除します。写真と、AIのコメントも削除されます。よろしいですか?,Delete this diary entry? Its photo and AI comments go too.,日記を消す前の確認。英語は未確認
 settings.pin.limit,いつも見る項目は{n}個までです。先にどれかの★を外してください。,You can pin up to {n} items. Remove a star first.,★が上限のとき。英語は未確認
 export.empty,この期間の記録がありません。,No records in this period.,書き出す記録が無いとき。英語は未確認
 cloud.settingsFailed,設定をクラウドに保存できませんでした。この端末には残っています。,Couldn't save your settings to the cloud. They are still on this device.,クラウドが設定を断ったとき。英語は未確認
@@ -117,9 +117,9 @@ cloud.entryRejected,一部の記録をクラウドに保存できませんでし
 cloud.connectFailed,つなげませんでした。通信できる所でもう一度お試しください。,Couldn't connect. Try again when you're online.,クラウドにつなげないとき。英語は未確認
 set.replace.confirm,同じ名前のセット「{name}」があります。置きかえますか?,A set named “{name}” already exists. Replace it?,同じ名前のセットを保存するとき。英語は未確認
 set.limit.confirm,セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?,"You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?",セットが上限のとき。英語は未確認
-set.delete.confirm,セット「{name}」を消します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
+set.delete.confirm,セット「{name}」を削除します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
 bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?,What you typed in bulk entry isn't added to the meal yet. Close anyway?,まとめて入れる欄を閉じるとき。英語は未確認
-myfood.delete.confirm,「{name}」を消します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
+myfood.delete.confirm,「{name}」を削除します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
 set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときのシート。英語は未確認
 set.name.title,セットに保存,Save as a set,食事の欄の記録をセットにするシート。英語は未確認
 set.name.over,※1つのセットは{n}品までです。はじめの{n}品を保存します。,A set holds up to {n} items. The first {n} will be saved.,同じシート(品数が多いとき)。英語は未確認
@@ -132,8 +132,8 @@ ai.remake.confirm,作り直すと、前の住所は使えなくなります。Cl
 ai.make.failed,作れませんでした。通信できる所でもう一度お試しください。,Couldn't create it. Try again when you're online.,AI用の住所が作れないとき。英語は未確認
 ai.off.confirm,AIとの接続を切ります。AIからは読み書きできなくなります。よろしいですか?,Disconnect AI? It will no longer be able to read or write your records.,AIとの接続を切る前。英語は未確認
 ai.off.failed,切れませんでした。,Couldn't disconnect.,接続が切れないとき。英語は未確認
-ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI record from {date}?,AIの記録をまとめて消す前(1件)。英語は未確認
-ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
+ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を削除します。よろしいですか?,Delete {n} AI record from {date}?,AIの記録をまとめて消す前(1件)。英語は未確認
+ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を削除します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
 settings.targets.resetConfirm,自分で変えた目標を、すべて初期値に戻します。よろしいですか?,Reset all the targets you changed back to the defaults?,目標を初期値に戻す前。英語は未確認
 import.confirm,いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?,Replace your current records with the ones in this file?,ファイルを読み込む前。英語は未確認
 import.confirm.lost.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} record that isn't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき・1件)。英語は未確認
@@ -157,7 +157,7 @@ common.noTarget,目標なし,No target,どの画面でも使う言葉。英語�
 common.rest,おやすみ,Rest,どの画面でも使う言葉。英語は未確認
 common.restDay,おやすみの日,Rest day,どの画面でも使う言葉。英語は未確認
 common.chat,雑談,Note,どの画面でも使う言葉。英語は未確認
-common.edit,直す,Edit,どの画面でも使う言葉。英語は未確認
+common.edit,修正,Edit,どの画面でも使う言葉。英語は未確認
 common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確認
 common.count,{n}/{max}字,{n}/{max} characters,長さの上限がある欄の下の字数。英語は未確認
 common.tooLong,{max}字までです。少し短くすると保存できます。,Up to {max} characters. Shorten it a little to save.,長さの上限がある欄の下の字数。英語は未確認
@@ -180,8 +180,8 @@ copy.yesterday,昨日の食事をまとめて入れる,Add all of yesterday’s 
 copy.prevDay,前の日の食事をまとめて入れる,Add all meals from the day before,前の日の食事をまるごと入れる(今日の画面)。英語は未確認
 copy.done.one,{n}品を入れました,Added {n} item,前の日の食事をまるごと入れる(今日の画面)。英語は未確認
 copy.done.other,{n}品を入れました,Added {n} items,前の日の食事をまるごと入れる(今日の画面)。英語は未確認
-common.deleteNamed,{name}を消す,Delete {name},どの画面でも使う言葉。英語は未確認
-common.addTo,{name}に足す,Add to {name},どの画面でも使う言葉。英語は未確認
+common.deleteNamed,{name}を削除,Delete {name},どの画面でも使う言葉。英語は未確認
+common.addTo,{name}に追加,Add to {name},どの画面でも使う言葉。英語は未確認
 common.noRecords,まだ記録がありません,Nothing logged yet,どの画面でも使う言葉。英語は未確認
 common.noEntry,記録なし,No entry,どの画面でも使う言葉。英語は未確認
 common.noFood,食事なし,No food,どの画面でも使う言葉。英語は未確認
@@ -216,7 +216,7 @@ plan.step.mid,多め,More,多めに食べる予定。英語は未確認
 plan.step.big,かなり多め,A lot more,多めに食べる予定。英語は未確認
 plan.other,ほかの量(kcal・{max}まで),"Other amount (kcal, up to {max})",多めに食べる予定。英語は未確認
 plan.save,この量にする,Use this amount,多めに食べる予定。英語は未確認
-plan.delete,予定を消す,Remove plan,多めに食べる予定。英語は未確認
+plan.delete,予定を削除,Remove plan,多めに食べる予定。英語は未確認
 plan.chip.has,予定あり,Planned,多めに食べる予定。英語は未確認
 plan.chip.kcal,予定 +{n}kcal,Planned +{n}kcal,多めに食べる予定。英語は未確認
 plan.hint.hidden.one,{date}に多めに食べる予定があります。それまでの{n}日は少し控えめにすると、ならせます,Bigger day planned on {date}. Eating a bit less for the {n} day before evens it out,多めに食べる予定。英語は未確認
@@ -305,7 +305,7 @@ today.span.thisDay,この日だけ,This day,今日の画面。英語は未確認
 today.span.prevThis,前の日とこの日,2 days,今日の画面。英語は未確認
 today.rest.on,おやすみの日にする,Mark as rest day,今日の画面。英語は未確認
 today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は未確認
-today.ex.add,運動を足す,Add exercise,今日の画面。英語は未確認
+today.ex.add,運動を追加,Add exercise,今日の画面。英語は未確認
 today.ex.reached,目安に届いています。,Goal reached.,今日の画面。英語は未確認
 today.ex.moreHidden,{day}もう少し動くと、目安に届きます。,Move a bit more to reach your goal ({day}).,今日の画面。英語は未確認
 today.ex.someHidden,{day}は少し動いて、残りは次の日以降に回しましょう。,{day}: move a little and leave the rest for later days.,今日の画面。英語は未確認
@@ -337,7 +337,7 @@ today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
 today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
 today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little helps you get to “{ok}”,今日の画面。英語は未確認
-today.note.delete,コメントを消す,Delete comment,今日の画面。英語は未確認
+today.note.delete,コメントを削除,Delete comment,今日の画面。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
 today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の画面。英語は未確認
@@ -348,7 +348,7 @@ today.nut.pinHint,「{settings}」の☆を押すと、ここに出ます。,Tap
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
 today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.,今日の画面。英語は未確認
 diary.btn.write,{name}の写真とひとことを書く,Add a photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
-diary.btn.edit,{name}の写真とひとことを直す,Edit photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
+diary.btn.edit,{name}の写真とひとことを修正,Edit photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.sr,日記: ,Diary: ,日記(今日の画面と日記の流れ)。英語は未確認
 diary.aiCommentSr,のコメント, comments,日記(今日の画面と日記の流れ)。英語は未確認
 diary.slot.ex,運動: {name},Exercise: {name},日記(今日の画面と日記の流れ)。英語は未確認
@@ -366,7 +366,7 @@ react.feelSr,気持ち: ,Feeling: ,日記(今日の画面と日記の流れ)。�
 react.hint,コメントには反応を付けられます。{good}は「こういうコメントは自分に合う」、{bad}は「合わない」で、次から合うコメントになるように、つないだAIに伝えます。絵文字はそのときの気持ちで、好みとは別です。{bad}を付けても、コメントは消えません。,"You can react to comments. {good} means this kind of comment suits you and {bad} means it does not; the connected AI is told so it can do better. Emoji show how you felt, separate from preference. {bad} does not delete the comment.",日記(今日の画面と日記の流れ)。英語は未確認
 react.ok,わかった,Got it,日記(今日の画面と日記の流れ)。英語は未確認
 diary.cm.new,新着,New,日記(今日の画面と日記の流れ)。英語は未確認
-diary.cm.delete,{name}のコメントを消す,Delete {name}’s comment,日記(今日の画面と日記の流れ)。英語は未確認
+diary.cm.delete,{name}のコメントを削除,Delete {name}’s comment,日記(今日の画面と日記の流れ)。英語は未確認
 diary.rec.noEx,運動の記録はありません,No exercise logged,日記(今日の画面と日記の流れ)。英語は未確認
 diary.rec.noFood,食事の記録はありません,No meals logged,日記(今日の画面と日記の流れ)。英語は未確認
 diary.rec.burned,消費 {n}kcal,Burned {n}kcal,日記(今日の画面と日記の流れ)。英語は未確認
@@ -403,14 +403,14 @@ common.back,‹ 一覧にもどる,‹ Back to list,どの画面でも使う言�
 common.save,保存する,Save,どの画面でも使う言葉。英語は未確認
 common.done,完了,Done,どの画面でも使う言葉。英語は未確認
 common.doneClose,完了して閉じる,"Done, close",どの画面でも使う言葉。英語は未確認
-common.editNamed,{name}を直す,Edit {name},どの画面でも使う言葉。英語は未確認
+common.editNamed,{name}を修正,Edit {name},どの画面でも使う言葉。英語は未確認
 common.removeFromSet,{name}をセットから外す,Remove {name} from set,どの画面でも使う言葉。英語は未確認
 common.restoreNamed,{name}を元に戻す,Undo {name},どの画面でも使う言葉。英語は未確認
 common.eg,例:{text},e.g. {text},どの画面でも使う言葉。英語は未確認
 common.gramsOf,{name}の量(グラム),Amount of {name} (g),どの画面でも使う言葉。英語は未確認
 common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
 common.name,名前,Name,どの画面でも使う言葉。英語は未確認
-common.editRecord,記録を直す,Edit record,どの画面でも使う言葉。英語は未確認
+common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
 common.apply,この内容に変更する,Save changes,どの画面でも使う言葉。英語は未確認
 common.dishes.one,{n}品,{n} item,どの画面でも使う言葉。英語は未確認
 common.dishes.other,{n}品,{n} items,どの画面でも使う言葉。英語は未確認
@@ -430,8 +430,8 @@ food.section.all,すべての食品,All foods,食品を足す画面。英語は�
 food.last,前回({date})の{meal}をまとめて入れる,Add all of last {meal} ({date}),食品を足す画面。英語は未確認
 food.set.meta.one,セット・{n}品,Set · {n} item,食品を足す画面。英語は未確認
 food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。英語は未確認
-food.set.editAria,セット「{name}」を直す,Edit set “{name}”,食品を足す画面。英語は未確認
-food.set.deleteAria,セット「{name}」を消す,Delete set “{name}”,食品を足す画面。英語は未確認
+food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
+food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
 food.freqMeal,{meal}でよく食べるもの(タップで前と同じ量を入れます),Often eaten at {meal} (tap to add the same amount as before),食品を足す画面。英語は未確認
 food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
@@ -453,22 +453,22 @@ food.notFoundIn,「{q}」は「{cat}」には見つかりませんでした。,�
 food.searchAll,すべての分類でさがす,Search all categories,食品を足す画面。英語は未確認
 food.nfRough,この名前でカロリーだけ入れる,Enter calories only under this name,食品を足す画面。英語は未確認
 food.nfNew,自分の食品に登録する,Add as my own food,食品を足す画面。英語は未確認
-food.set.editTitle,セットを直す,Edit set,セット(食事と運動)の画面。英語は未確認
+food.set.editTitle,セットを修正,Edit set,セット(食事と運動)の画面。英語は未確認
 food.set.nameLabel,セットの名前,Set name,セット(食事と運動)の画面。英語は未確認
-food.set.delete,このセットを消す,Delete this set,セット(食事と運動)の画面。英語は未確認
+food.set.delete,このセットを削除,Delete this set,セット(食事と運動)の画面。英語は未確認
 food.set.total,合計 約{n}kcal,Total about {n}kcal,セット(食事と運動)の画面。英語は未確認
 food.set.note,よく一緒に食べるもの・飲むものをまとめておくと、次から1回で入れられます。作るだけでは、記録には入りません。,Group things you often eat or drink together to add them in one go. Creating a set does not add a record.,セット(食事と運動)の画面。英語は未確認
 food.set.egFood,朝のドリンク,Morning drinks,セット(食事と運動)の画面。英語は未確認
 food.roughRecord,ざっくり記録,Rough entry,セット(食事と運動)の画面。英語は未確認
-food.set.add,食品を足す,Add food,セット(食事と運動)の画面。英語は未確認
+food.set.add,食品を追加,Add food,セット(食事と運動)の画面。英語は未確認
 food.set.max.one,1つのセットは{n}品までです。,A set holds up to {n} item.,セット(食事と運動)の画面。英語は未確認
 food.set.max.other,1つのセットは{n}品までです。,A set holds up to {n} items.,セット(食事と運動)の画面。英語は未確認
 food.set.back,‹ セットにもどる,‹ Back to set,セット(食事と運動)の画面。英語は未確認
 food.set.searchPh,食品名でさがす(自分の食品も出ます),Search foods (your own too),セット(食事と運動)の画面。英語は未確認
-food.set.searchAria,セットに足す食品をさがす,Search foods to add to the set,セット(食事と運動)の画面。英語は未確認
+food.set.searchAria,セットに追加する食品をさがす,Search foods to add to the set,セット(食事と運動)の画面。英語は未確認
 food.set.noMatch,見つかりません。一覧にもどって、自分の食品を登録すると足せます。,Not found. Go back to the list and add your own food first.,セット(食事と運動)の画面。英語は未確認
 food.set.needName,セットの名前を入れてください。,Enter a set name.,セット(食事と運動)の画面。英語は未確認
-food.set.needFood,食品を1つ以上足してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
+food.set.needFood,食品を1つ以上追加してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
 food.set.needAmount,「{name}」の量を入れてください({max}gまで)。,Enter the amount for “{name}” (up to {max} g).,セット(食事と運動)の画面。英語は未確認
 food.grams,量(グラム),Amount (g),食品の量を決める画面。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
@@ -481,7 +481,7 @@ food.rough.below,下の3つは、分かれば入れます。空のままで大�
 food.rough.note,外食など、細かく分からないときに。だいたいの数字で大丈夫です。,For eating out and other times you don’t know details. A rough number is fine.,カロリーだけの記録。英語は未確認
 food.backToParsed,‹ 読み取りの一覧にもどる,‹ Back to the read list,カロリーだけの記録。英語は未確認
 food.toParsed,読み取りの一覧に入れる,Add to the read list,カロリーだけの記録。英語は未確認
-food.my.edit,自分の食品を直す,Edit my food,自分の食品の画面。英語は未確認
+food.my.edit,自分の食品を修正,Edit my food,自分の食品の画面。英語は未確認
 food.my.new,自分の食品を登録,Add my food,自分の食品の画面。英語は未確認
 food.my.note,パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。,Copy the numbers from the package nutrition label. Leave unknown fields blank.,自分の食品の画面。英語は未確認
 food.my.keep,直しても、これまでの記録は変わりません。,Editing does not change past records.,自分の食品の画面。英語は未確認
@@ -490,7 +490,7 @@ food.my.per,下の数字は何gあたり?(表示が「1食(40g)あたり」な�
 food.my.more,ほかの栄養素も入れる,Add more nutrients,自分の食品の画面。英語は未確認
 food.my.saveEdit,変更を保存する,Save changes,自分の食品の画面。英語は未確認
 food.my.register,登録する,Save,自分の食品の画面。英語は未確認
-food.my.delete,この食品を消す,Delete this food,自分の食品の画面。英語は未確認
+food.my.delete,この食品を削除,Delete this food,自分の食品の画面。英語は未確認
 food.my.duplicate,同じ名前の食品があります。別の名前にしてください。,A food with this name exists. Choose another name.,自分の食品の画面。英語は未確認
 food.why.noAmount,量が分からないので{g}gにしています,"Amount unknown, so set to {g}g",話した言葉をまとめて読み取る画面。英語は未確認
 food.why.less,少なめの量は分からないので、直してください,Can’t tell how much “less” is; please adjust,話した言葉をまとめて読み取る画面。英語は未確認
@@ -564,7 +564,7 @@ hist.chart.fromWeek,{date}からの7日間,7 days from {date},履歴の画面の
 hist.chart.aria,1日あたりの差し引き。{list},Net per day. {list},履歴の画面のグラフ。英語は未確認
 hist.chart.exAria,運動の合計。{list},Exercise totals. {list},履歴の画面のグラフ。英語は未確認
 hist.chart.has,あり,yes,履歴の画面のグラフ。英語は未確認
-hist.chart.since,{date}〜,{date}–,履歴の画面のグラフ。英語は未確認
+hist.chart.since,{date},{date},履歴の画面のグラフ。英語は未確認
 hist.chart.now,今,Now,履歴の画面のグラフ。英語は未確認
 hist.chart.note,上:1日あたりの差し引き(帯が目標)。青緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。,"Top: net per day (band = target). Teal is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.",履歴の画面のグラフ。英語は未確認
 weight.trend.until,{date}までの2週間は {trend},In the 2 weeks to {date}: {trend},体重のカード。英語は未確認
@@ -599,7 +599,7 @@ weight.period,この期間で {df}{wu}(最小 {min}・最大 {max})。,"{df}{wu}
 weight.last90,直近90日ぶんを表示します。,Showing the last 90 days.,体重のカード。英語は未確認
 weight.count.one,{n}日ぶんの記録,{n} day recorded,体重のカード。英語は未確認
 weight.count.other,{n}日ぶんの記録,{n} days recorded,体重のカード。英語は未確認
-weight.graphNote,グラフに線が出ます。空欄で消せます,Shows a line on the graph. Leave blank to remove it,体重のカード。英語は未確認
+weight.graphNote,グラフの線。空欄で消せます,Shows a line on the graph. Leave blank to remove it,体重のカード。英語は未確認
 burn.title,記録から見た消費カロリー,"Calories burned, from your records",記録から見た消費カロリーのカード。英語は未確認
 burn.needFood.one,あと {n}日分の食事の記録,{n} more day of meals,記録から見た消費カロリーのカード。英語は未確認
 burn.needFood.other,あと {n}日分の食事の記録,{n} more days of meals,記録から見た消費カロリーのカード。英語は未確認
@@ -686,7 +686,7 @@ hist.view.aria,履歴の見方,History view,履歴の画面。英語は未確認
 hist.view.sum,まとめ,Summary,履歴の画面。英語は未確認
 hist.view.flow,日記の流れ,Diary timeline,履歴の画面。英語は未確認
 common.cancel,やめる,Cancel,どの画面でも使う言葉。英語は未確認
-common.delete,消す,Delete,どの画面でも使う言葉。英語は未確認
+common.delete,削除,Delete,どの画面でも使う言葉。英語は未確認
 common.notSelected,選んでいません,Not selected,どの画面でも使う言葉。英語は未確認
 common.copied,コピーしました,Copied,どの画面でも使う言葉。英語は未確認
 common.transferCode,引き継ぎコード,Transfer code,どの画面でも使う言葉。英語は未確認
@@ -880,7 +880,7 @@ react.sum.title,コメントへの反応(直近{n}日),Reactions to comments (la
 react.sum.none,まだ付けていません。,None yet.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 react.sum.note,日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。,Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 ai.list.title,AIが書いた記録(直近{n}日),Records written by AI (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
-ai.list.delDay,この日のAIの記録をまとめて消す,Delete all AI records of this day,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+ai.list.delDay,この日のAIの記録をまとめて削除,Delete all AI records of this day,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 ai.list.empty,この{n}日に、AIが書いた記録はありません。,No records written by AI in the last {n} days.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 cloud.copyFail,コピーできませんでした。上の欄を長押ししてください,Couldn’t copy. Press and hold the field above,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 ref.using,いまは「{name}」を使っています。,Now using “{name}”. ,目標・設定:性別と年齢。英語は未確認
@@ -900,14 +900,14 @@ ex.set.note,いつもの運動の組み合わせを、次から1回で記録で�
 ex.set.eg,筋トレの日,Strength day,運動の画面。英語は未確認
 ex.set.name,運動の名前,Exercise name,運動の画面。英語は未確認
 ex.set.kcalAria,{name}の消費カロリー(kcal),Calories burned by {name} (kcal),運動の画面。英語は未確認
-ex.add,運動を足す,Add exercise,運動の画面。英語は未確認
+ex.add,運動を追加,Add exercise,運動の画面。英語は未確認
 ex.addPlus,＋ {label},+ {label},運動の画面。英語は未確認
 ex.set.max.one,1つのセットは{n}件までです。,A set holds up to {n} item.,運動の画面。英語は未確認
 ex.set.max.other,1つのセットは{n}件までです。,A set holds up to {n} items.,運動の画面。英語は未確認
 ex.recent,よく使う,Frequently used,運動の画面。英語は未確認
 ex.ownKcal,消費カロリーの数字を自分で入れる,Enter calories burned yourself,運動の画面。英語は未確認
 ex.otherName,ほかの名前,Other name,運動の画面。英語は未確認
-ex.set.needOne,運動を1つ以上足してください。,Add at least one exercise.,運動の画面。英語は未確認
+ex.set.needOne,運動を1つ以上追加してください。,Add at least one exercise.,運動の画面。英語は未確認
 ex.set.needMin,「{name}」の時間(分)を入れてください({max}分まで)。,Enter the time (min) for “{name}” (up to {max}).,運動の画面。英語は未確認
 ex.needName,運動の名前を入れてください。,Enter the exercise name.,運動の画面。英語は未確認
 ex.set.needKcal,「{name}」の消費カロリーを入れてください({max}kcalまで)。,Enter calories burned for “{name}” (up to {max}).,運動の画面。英語は未確認
@@ -934,15 +934,15 @@ diary.len.guide,{max}字くらいがめやす,about {max} characters recommended
 diary.old,これまでの文,Earlier text,日記を書く窓。英語は未確認
 diary.sheet.title,{name}の日記,Diary: {name},日記を書く窓。英語は未確認
 diary.photo.local,写真はこの端末の中だけに保存します。ほかの端末には送りません,Photos are saved only on this device and not sent to other devices,日記を書く窓。英語は未確認
-diary.add,ひとことを足す,Add a note,日記を書く窓。英語は未確認
+diary.add,ひとことを追加,Add a note,日記を書く窓。英語は未確認
 diary.full.text,この記録の文は{n}字まで入りました。,This record has reached {n} characters. ,日記を書く窓。英語は未確認
 diary.full.times,この記録には{n}回ぶん書きました。,You’ve written {n} times for this record. ,日記を書く窓。英語は未確認
 diary.full.how,直したいときは、下の「{edit}」からどうぞ。,"To change it, use “{edit}” below.",日記を書く窓。英語は未確認
-diary.editOld,これまでの文を直す,Edit earlier text,日記を書く窓。英語は未確認
+diary.editOld,これまでの文を修正,Edit earlier text,日記を書く窓。英語は未確認
 diary.note,ひとこと,Note,日記を書く窓。英語は未確認
-diary.delete,この日記を消す,Delete this diary entry,日記を書く窓。英語は未確認
+diary.delete,この日記を削除,Delete this diary entry,日記を書く窓。英語は未確認
 diary.chat.limit,1日{n}回まで,up to {n} a day,雑談の窓。英語は未確認
-diary.chat.delete,この雑談を消す,Delete this note,雑談の窓。英語は未確認
+diary.chat.delete,この雑談を削除,Delete this note,雑談の窓。英語は未確認
 diary.chat.needText,ひとことを入れてください。,Enter a note.,雑談の窓。英語は未確認
 diary.chat.over,雑談は1日{n}回までです。,Up to {n} notes a day.,雑談の窓。英語は未確認
 diary.ph.chosen,選んだ写真,Chosen photo,写真と日記の保存。英語は未確認
@@ -1128,3 +1128,6 @@ z.rare.1,当たりだ。今日はいい日になるぞ。茎の勘だ。,Lucky o
 z.aria,ブロッコ Z のひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.hide,ブロッコ Z のひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
+common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
+hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
+hist.chart.headEx,7日間ごとの「運動の合計」(日付は、はじまりの日),Exercise total in each 7 days (dates = first day),履歴のグラフの見出し。英語は未確認

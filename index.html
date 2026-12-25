@@ -148,8 +148,8 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .ngrp summary::before{content:"▸";color:var(--sub)} .ngrp[open] summary::before{content:"▾"}
 .ngrp summary span{min-width:0;flex:1}
 .ngrp summary small{font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap} .ngrp summary small b{font-weight:400;color:var(--over)} .ngrp summary small i{font-style:normal;color:var(--low)}
-.pin{width:40px;min-height:44px;font-size:20px;color:var(--sub)} .pin.on{color:var(--move)}
-.trow.mine small.ref::before{content:var(--w-changed);background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-right:5px}
+.pin{width:40px;min-height:44px;font-size:20px;color:var(--sub)} .pin.on{color:var(--ink)}
+.trow.mine small.ref::before{content:var(--w-changed);background:var(--line);color:var(--ink);border-radius:6px;padding:1px 5px;margin-right:5px}
 .trow input,.field input,textarea{font-size:16px}
 .trow.th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--sub);font-size:12px;padding:8px 0 4px}
 .undo{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008;animation:upin var(--up-t) var(--spring)}
@@ -174,8 +174,8 @@ body.welcome nav{display:none}
 .wl-name.run .logo{animation:runin var(--run-t) ease-out} .wl-name.run .wm{animation:namein var(--jl-t) ease-out var(--jl-late) backwards}
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
 /* 減らすペース */
-.pres{border:1px solid var(--move);border-radius:14px;padding:2px 12px 10px;margin:10px 0}.pres-n{margin:8px 0 0;font-size:14px}.pres-n b{font-size:22px;margin:0 2px}
-.kask{border:1px solid var(--move);border-radius:14px;padding:10px 12px;margin:10px 0}
+.pres{border:1px solid var(--sub);border-radius:14px;padding:2px 12px 10px;margin:10px 0}.pres-n{margin:8px 0 0;font-size:14px}.pres-n b{font-size:22px;margin:0 2px}
+.kask{border:1px solid var(--sub);border-radius:14px;padding:10px 12px;margin:10px 0}
 .kask-t{margin:0;font-size:14px;font-weight:700}.kask-n{margin:6px 0 0;font-size:14px}.kask-n b{font-size:22px;margin:0 2px}
 .wl h2{margin:0;font-size:16px} .wl h3{margin:14px 0 8px;font-size:14px}
 .wl .chip,.wl .field input{min-height:44px}
@@ -196,9 +196,10 @@ body.welcome nav{display:none}
 .wkc .band{position:absolute;left:0;right:0;background:var(--band);border-radius:4px;opacity:.7}
 .wkc .col{position:relative;height:100%;display:flex;align-items:flex-end}
 .wkc .col i{display:block;width:100%;border-radius:5px 5px 0 0}
+.wkh{margin:12px 0 0}
 .wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;white-space:nowrap;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
-@media (max-width:359px){.wkl span:nth-child(odd){visibility:hidden}} /* 320px の画面では日付が隣と重なるので、1つおきに出す(右端の「今」は残る) */
-.nut.key .lb::after{content:var(--w-focus);font-size:10px;background:var(--move-soft);color:var(--move);border-radius:6px;padding:1px 5px;margin-left:4px}
+@media (max-width:359px){.wkl:not([style]) span:nth-child(odd){visibility:hidden}} /* 320px の画面では日付が隣と重なるので、1つおきに出す(体重のグラフの両はしの日付は消さない。右端の「今」は残る) */
+.nut.key .lb::after{content:var(--w-focus);font-size:10px;background:var(--line);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 .why{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:10px;text-align:left;font-size:12px;line-height:1.6;color:var(--sub)}
 .why .tx{flex:1;min-width:0}.why .tx>span{display:block}.why .nw{white-space:nowrap}.why b{color:var(--ink)}
@@ -209,8 +210,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .src div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
 .src span{min-width:0;overflow-wrap:anywhere} .src b{white-space:nowrap} .src small{color:var(--sub);font-weight:400;margin-left:6px}
 .src .bar{height:5px} .src .bar i{background:var(--food)}
-.adv .chips{padding:7px 0 2px;flex-wrap:wrap;overflow:visible}
-.adv .chip small{color:var(--move);font-weight:700}
+.adv .chips{padding:7px 0 2px}
+.adv .chip small{color:var(--food);font-weight:700}
 
 /* 履歴 */
 .hrow{display:grid;grid-template-columns:70px 1fr 74px;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);width:100%;min-height:40px;text-align:left}
@@ -343,7 +344,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-size:16px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips[style*="flex-wrap:wrap"] .chip,.adv .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.chips[style*="flex-wrap:wrap"] .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .chip{white-space:nowrap;padding:10px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--field)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pick{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
@@ -365,7 +366,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .form details{margin-top:12px} .form details summary{padding:12px 0;font-size:13px} .form details .grid2{align-items:end}
-:focus-visible{outline:2px solid var(--move);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sheet:focus,.sheet:focus-visible{outline:none}
 ::placeholder{color:var(--sub);opacity:1}
 /* セット */
@@ -402,7 +403,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .drec div{display:flex;justify-content:space-between;gap:10px}
 .drec span{min-width:0;overflow-wrap:anywhere} .drec b{white-space:nowrap}
 .drec .dsum{justify-content:flex-end;flex-wrap:wrap;color:var(--ink)}
-.dcm{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0 8px;padding-left:10px;border-left:3px solid var(--move);font-size:14px}
+.dcm{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0 8px;padding-left:10px;border-left:3px solid var(--sub);font-size:14px}
 .dcm .rtag{flex:none;max-width:7.5em;margin:10px 0 0;white-space:normal;overflow-wrap:anywhere}
 .dcm .tx{flex:1;min-width:0;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
@@ -415,6 +416,8 @@ img[data-ph]:not([src]){visibility:hidden}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
+.duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
+.how summary{min-height:40px;font-size:13px;font-weight:400;color:var(--sub)} .how .note{margin:0 0 8px}
 .chatfull{margin:4px 4px 12px}
 .csw{min-height:44px}
 a.csave{display:block;text-align:center;text-decoration:none}
@@ -428,18 +431,18 @@ a.csave{display:block;text-align:center;text-decoration:none}
 .pcount{margin:2px 0 0;text-align:right}
 .zoomimg{display:block;width:100%;max-height:70vh;object-fit:contain}
 /* AIの新しいコメントの印(この端末でまだ見ていない分) */
-.newline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:6px 14px;border:1px solid var(--move);border-radius:14px;background:var(--move-soft);text-align:left;font-size:13px}
+.newline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:6px 14px;border:1px solid var(--ink);border-radius:14px;background:var(--card);text-align:left;font-size:13px}
 .newline .tx{flex:1;min-width:0;overflow-wrap:anywhere} .newline small{display:block;font-size:11px;color:var(--sub)}
 .newline.in{animation:fadein .4s ease}
 @keyframes fadein{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}}
-.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--move)}
+.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .last7 button{position:relative}
 .last7 button .ndot{position:absolute;top:0;right:3px;width:10px;height:10px;border:2px solid var(--bg)}
 .hrow{position:relative}
 .hrow>span>.ndot{position:absolute;left:-11px;top:15px}
-.newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--move);color:#14100E;font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px}
+.newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px}
 nav button.has-new{position:relative}
-nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--move)}
+nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .newline,.ndot,.newtag{transition:opacity .3s,transform .12s} .gone{opacity:0}
 /* 日記の流れ(履歴) */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
@@ -594,8 +597,8 @@ const WORDS={
 'unit.steps.one':['{n}歩','{n} step'],
 'unit.steps.other':['{n}歩','{n} steps'],
 'store.full':['この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。','Couldn\'t save: this device is out of storage. Use Export to keep a backup.'],
-'diary.chat.confirmDelete':['この雑談を消します。よろしいですか?','Delete this note?'],
-'diary.post.confirmDelete':['この日記を消します。写真と、AIのコメントも消えます。よろしいですか?','Delete this diary entry? Its photo and AI comments go too.'],
+'diary.chat.confirmDelete':['この雑談を削除します。よろしいですか?','Delete this note?'],
+'diary.post.confirmDelete':['この日記を削除します。写真と、AIのコメントも削除されます。よろしいですか?','Delete this diary entry? Its photo and AI comments go too.'],
 'settings.pin.limit':['いつも見る項目は{n}個までです。先にどれかの★を外してください。','You can pin up to {n} items. Remove a star first.'],
 'export.empty':['この期間の記録がありません。','No records in this period.'],
 'cloud.settingsFailed':['設定をクラウドに保存できませんでした。この端末には残っています。','Couldn\'t save your settings to the cloud. They are still on this device.'],
@@ -603,9 +606,9 @@ const WORDS={
 'cloud.connectFailed':['つなげませんでした。通信できる所でもう一度お試しください。','Couldn\'t connect. Try again when you\'re online.'],
 'set.replace.confirm':['同じ名前のセット「{name}」があります。置きかえますか?','A set named “{name}” already exists. Replace it?'],
 'set.limit.confirm':['セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?','You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?'],
-'set.delete.confirm':['セット「{name}」を消します。記録は消えません。よろしいですか?','Delete the set “{name}”? Your records stay.'],
+'set.delete.confirm':['セット「{name}」を削除します。記録は消えません。よろしいですか?','Delete the set “{name}”? Your records stay.'],
 'bulk.close.confirm':['まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?','What you typed in bulk entry isn\'t added to the meal yet. Close anyway?'],
-'myfood.delete.confirm':['「{name}」を消します。これまでの記録は消えません。よろしいですか?','Delete “{name}”? Past records stay.'],
+'myfood.delete.confirm':['「{name}」を削除します。これまでの記録は消えません。よろしいですか?','Delete “{name}”? Past records stay.'],
 'set.name.prompt':['セットの名前(次から、まとめて入れられます)','Name this set (add it all at once next time)'],
 'set.name.title':['セットに保存','Save as a set'],
 'set.name.over':['※1つのセットは{n}品までです。はじめの{n}品を保存します。','A set holds up to {n} items. The first {n} will be saved.'],
@@ -618,8 +621,8 @@ const WORDS={
 'ai.make.failed':['作れませんでした。通信できる所でもう一度お試しください。','Couldn\'t create it. Try again when you\'re online.'],
 'ai.off.confirm':['AIとの接続を切ります。AIからは読み書きできなくなります。よろしいですか?','Disconnect AI? It will no longer be able to read or write your records.'],
 'ai.off.failed':['切れませんでした。','Couldn\'t disconnect.'],
-'ai.deleteDay.confirm.one':['{date}のAIの記録 {n}件を消します。よろしいですか?','Delete {n} AI record from {date}?'],
-'ai.deleteDay.confirm.other':['{date}のAIの記録 {n}件を消します。よろしいですか?','Delete {n} AI records from {date}?'],
+'ai.deleteDay.confirm.one':['{date}のAIの記録 {n}件を削除します。よろしいですか?','Delete {n} AI record from {date}?'],
+'ai.deleteDay.confirm.other':['{date}のAIの記録 {n}件を削除します。よろしいですか?','Delete {n} AI records from {date}?'],
 'settings.targets.resetConfirm':['自分で変えた目標を、すべて初期値に戻します。よろしいですか?','Reset all the targets you changed back to the defaults?'],
 'import.confirm':['いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?','Replace your current records with the ones in this file?'],
 'import.confirm.lost.one':['いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?','Replace your current records with the ones in this file? {n} record that isn\'t in the file will also be deleted from the cloud and your other devices. This can\'t be undone.'],
@@ -643,7 +646,7 @@ const WORDS={
 'common.rest':['おやすみ','Rest'],
 'common.restDay':['おやすみの日','Rest day'],
 'common.chat':['雑談','Note'],
-'common.edit':['直す','Edit'],
+'common.edit':['修正','Edit'],
 'common.undo':['元に戻す','Undo'],
 'common.count':['{n}/{max}字','{n}/{max} characters'],
 'common.tooLong':['{max}字までです。少し短くすると保存できます。','Up to {max} characters. Shorten it a little to save.'],
@@ -666,8 +669,8 @@ const WORDS={
 'copy.prevDay':['前の日の食事をまとめて入れる','Add all meals from the day before'],
 'copy.done.one':['{n}品を入れました','Added {n} item'],
 'copy.done.other':['{n}品を入れました','Added {n} items'],
-'common.deleteNamed':['{name}を消す','Delete {name}'],
-'common.addTo':['{name}に足す','Add to {name}'],
+'common.deleteNamed':['{name}を削除','Delete {name}'],
+'common.addTo':['{name}に追加','Add to {name}'],
 'common.noRecords':['まだ記録がありません','Nothing logged yet'],
 'common.noEntry':['記録なし','No entry'],
 'common.noFood':['食事なし','No food'],
@@ -702,7 +705,7 @@ const WORDS={
 'plan.step.big':['かなり多め','A lot more'],
 'plan.other':['ほかの量(kcal・{max}まで)','Other amount (kcal, up to {max})'],
 'plan.save':['この量にする','Use this amount'],
-'plan.delete':['予定を消す','Remove plan'],
+'plan.delete':['予定を削除','Remove plan'],
 'plan.chip.has':['予定あり','Planned'],
 'plan.chip.kcal':['予定 +{n}kcal','Planned +{n}kcal'],
 'plan.hint.hidden.one':['{date}に多めに食べる予定があります。それまでの{n}日は少し控えめにすると、ならせます','Bigger day planned on {date}. Eating a bit less for the {n} day before evens it out'],
@@ -791,7 +794,7 @@ const WORDS={
 'today.span.prevThis':['前の日とこの日','2 days'],
 'today.rest.on':['おやすみの日にする','Mark as rest day'],
 'today.rest.off':['おやすみを解除','Unmark rest day'],
-'today.ex.add':['運動を足す','Add exercise'],
+'today.ex.add':['運動を追加','Add exercise'],
 'today.ex.reached':['目安に届いています。','Goal reached.'],
 'today.ex.moreHidden':['{day}もう少し動くと、目安に届きます。','Move a bit more to reach your goal ({day}).'],
 'today.ex.someHidden':['{day}は少し動いて、残りは次の日以降に回しましょう。','{day}: move a little and leave the rest for later days.'],
@@ -823,7 +826,7 @@ const WORDS={
 'today.sugg.unknown':['数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。','Many records have no values (such as rough entries), so some nutrients are unknown and left out.'],
 'today.sugg.overItem':['{name}(1日あたり+{n})','{name} (+{n} a day)'],
 'today.sugg.over':['{list}。少し控えると{ok}に近づきます','{list}. Cutting back a little helps you get to “{ok}”'],
-'today.note.delete':['コメントを消す','Delete comment'],
+'today.note.delete':['コメントを削除','Delete comment'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
 'today.nut.avg':['{day}を含む{n}日の1日平均','Daily average of {n} days incl. {day}'],
 'today.nut.band':['青緑の帯が目標の範囲','Teal band = target range'],
@@ -834,7 +837,7 @@ const WORDS={
 'today.nut.missing':['※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。','※ Some foods or records have no value for that nutrient, so the real amount may be higher.'],
 'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.'],
 'diary.btn.write':['{name}の写真とひとことを書く','Add a photo and note: {name}'],
-'diary.btn.edit':['{name}の写真とひとことを直す','Edit photo and note: {name}'],
+'diary.btn.edit':['{name}の写真とひとことを修正','Edit photo and note: {name}'],
 'diary.sr':['日記: ','Diary: '],
 'diary.aiCommentSr':['のコメント',' comments'],
 'diary.slot.ex':['運動: {name}','Exercise: {name}'],
@@ -852,7 +855,7 @@ const WORDS={
 'react.hint':['コメントには反応を付けられます。{good}は「こういうコメントは自分に合う」、{bad}は「合わない」で、次から合うコメントになるように、つないだAIに伝えます。絵文字はそのときの気持ちで、好みとは別です。{bad}を付けても、コメントは消えません。','You can react to comments. {good} means this kind of comment suits you and {bad} means it does not; the connected AI is told so it can do better. Emoji show how you felt, separate from preference. {bad} does not delete the comment.'],
 'react.ok':['わかった','Got it'],
 'diary.cm.new':['新着','New'],
-'diary.cm.delete':['{name}のコメントを消す','Delete {name}’s comment'],
+'diary.cm.delete':['{name}のコメントを削除','Delete {name}’s comment'],
 'diary.rec.noEx':['運動の記録はありません','No exercise logged'],
 'diary.rec.noFood':['食事の記録はありません','No meals logged'],
 'diary.rec.burned':['消費 {n}kcal','Burned {n}kcal'],
@@ -889,14 +892,14 @@ const WORDS={
 'common.save':['保存する','Save'],
 'common.done':['完了','Done'],
 'common.doneClose':['完了して閉じる','Done, close'],
-'common.editNamed':['{name}を直す','Edit {name}'],
+'common.editNamed':['{name}を修正','Edit {name}'],
 'common.removeFromSet':['{name}をセットから外す','Remove {name} from set'],
 'common.restoreNamed':['{name}を元に戻す','Undo {name}'],
 'common.eg':['例:{text}','e.g. {text}'],
 'common.gramsOf':['{name}の量(グラム)','Amount of {name} (g)'],
 'common.serving':['1食','1 serving'],
 'common.name':['名前','Name'],
-'common.editRecord':['記録を直す','Edit record'],
+'common.editRecord':['記録を修正','Edit record'],
 'common.apply':['この内容に変更する','Save changes'],
 'common.dishes.one':['{n}品','{n} item'],
 'common.dishes.other':['{n}品','{n} items'],
@@ -916,8 +919,8 @@ const WORDS={
 'food.last':['前回({date})の{meal}をまとめて入れる','Add all of last {meal} ({date})'],
 'food.set.meta.one':['セット・{n}品','Set · {n} item'],
 'food.set.meta.other':['セット・{n}品','Set · {n} items'],
-'food.set.editAria':['セット「{name}」を直す','Edit set “{name}”'],
-'food.set.deleteAria':['セット「{name}」を消す','Delete set “{name}”'],
+'food.set.editAria':['セット「{name}」を修正','Edit set “{name}”'],
+'food.set.deleteAria':['セット「{name}」を削除','Delete set “{name}”'],
 'food.set.new':['セットを作る','Create a set'],
 'food.freqMeal':['{meal}でよく食べるもの(タップで前と同じ量を入れます)','Often eaten at {meal} (tap to add the same amount as before)'],
 'food.freqOther':['ほかの食事でよく食べるもの','Often eaten at other meals'],
@@ -939,22 +942,22 @@ const WORDS={
 'food.searchAll':['すべての分類でさがす','Search all categories'],
 'food.nfRough':['この名前でカロリーだけ入れる','Enter calories only under this name'],
 'food.nfNew':['自分の食品に登録する','Add as my own food'],
-'food.set.editTitle':['セットを直す','Edit set'],
+'food.set.editTitle':['セットを修正','Edit set'],
 'food.set.nameLabel':['セットの名前','Set name'],
-'food.set.delete':['このセットを消す','Delete this set'],
+'food.set.delete':['このセットを削除','Delete this set'],
 'food.set.total':['合計 約{n}kcal','Total about {n}kcal'],
 'food.set.note':['よく一緒に食べるもの・飲むものをまとめておくと、次から1回で入れられます。作るだけでは、記録には入りません。','Group things you often eat or drink together to add them in one go. Creating a set does not add a record.'],
 'food.set.egFood':['朝のドリンク','Morning drinks'],
 'food.roughRecord':['ざっくり記録','Rough entry'],
-'food.set.add':['食品を足す','Add food'],
+'food.set.add':['食品を追加','Add food'],
 'food.set.max.one':['1つのセットは{n}品までです。','A set holds up to {n} item.'],
 'food.set.max.other':['1つのセットは{n}品までです。','A set holds up to {n} items.'],
 'food.set.back':['‹ セットにもどる','‹ Back to set'],
 'food.set.searchPh':['食品名でさがす(自分の食品も出ます)','Search foods (your own too)'],
-'food.set.searchAria':['セットに足す食品をさがす','Search foods to add to the set'],
+'food.set.searchAria':['セットに追加する食品をさがす','Search foods to add to the set'],
 'food.set.noMatch':['見つかりません。一覧にもどって、自分の食品を登録すると足せます。','Not found. Go back to the list and add your own food first.'],
 'food.set.needName':['セットの名前を入れてください。','Enter a set name.'],
-'food.set.needFood':['食品を1つ以上足してください。','Add at least one food.'],
+'food.set.needFood':['食品を1つ以上追加してください。','Add at least one food.'],
 'food.set.needAmount':['「{name}」の量を入れてください({max}gまで)。','Enter the amount for “{name}” (up to {max} g).'],
 'food.grams':['量(グラム)','Amount (g)'],
 'food.half':['半分','Half'],
@@ -967,7 +970,7 @@ const WORDS={
 'food.rough.note':['外食など、細かく分からないときに。だいたいの数字で大丈夫です。','For eating out and other times you don’t know details. A rough number is fine.'],
 'food.backToParsed':['‹ 読み取りの一覧にもどる','‹ Back to the read list'],
 'food.toParsed':['読み取りの一覧に入れる','Add to the read list'],
-'food.my.edit':['自分の食品を直す','Edit my food'],
+'food.my.edit':['自分の食品を修正','Edit my food'],
 'food.my.new':['自分の食品を登録','Add my food'],
 'food.my.note':['パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。','Copy the numbers from the package nutrition label. Leave unknown fields blank.'],
 'food.my.keep':['直しても、これまでの記録は変わりません。','Editing does not change past records.'],
@@ -976,7 +979,7 @@ const WORDS={
 'food.my.more':['ほかの栄養素も入れる','Add more nutrients'],
 'food.my.saveEdit':['変更を保存する','Save changes'],
 'food.my.register':['登録する','Save'],
-'food.my.delete':['この食品を消す','Delete this food'],
+'food.my.delete':['この食品を削除','Delete this food'],
 'food.my.duplicate':['同じ名前の食品があります。別の名前にしてください。','A food with this name exists. Choose another name.'],
 'food.why.noAmount':['量が分からないので{g}gにしています','Amount unknown, so set to {g}g'],
 'food.why.less':['少なめの量は分からないので、直してください','Can’t tell how much “less” is; please adjust'],
@@ -1050,7 +1053,7 @@ const WORDS={
 'hist.chart.aria':['1日あたりの差し引き。{list}','Net per day. {list}'],
 'hist.chart.exAria':['運動の合計。{list}','Exercise totals. {list}'],
 'hist.chart.has':['あり','yes'],
-'hist.chart.since':['{date}〜','{date}–'],
+'hist.chart.since':['{date}','{date}'],
 'hist.chart.now':['今','Now'],
 'hist.chart.note':['上:1日あたりの差し引き(帯が目標)。青緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。','Top: net per day (band = target). Teal is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.'],
 'weight.trend.until':['{date}までの2週間は {trend}','In the 2 weeks to {date}: {trend}'],
@@ -1085,7 +1088,7 @@ const WORDS={
 'weight.last90':['直近90日ぶんを表示します。','Showing the last 90 days.'],
 'weight.count.one':['{n}日ぶんの記録','{n} day recorded'],
 'weight.count.other':['{n}日ぶんの記録','{n} days recorded'],
-'weight.graphNote':['グラフに線が出ます。空欄で消せます','Shows a line on the graph. Leave blank to remove it'],
+'weight.graphNote':['グラフの線。空欄で消せます','Shows a line on the graph. Leave blank to remove it'],
 'burn.title':['記録から見た消費カロリー','Calories burned, from your records'],
 'burn.needFood.one':['あと {n}日分の食事の記録','{n} more day of meals'],
 'burn.needFood.other':['あと {n}日分の食事の記録','{n} more days of meals'],
@@ -1172,7 +1175,7 @@ const WORDS={
 'hist.view.sum':['まとめ','Summary'],
 'hist.view.flow':['日記の流れ','Diary timeline'],
 'common.cancel':['やめる','Cancel'],
-'common.delete':['消す','Delete'],
+'common.delete':['削除','Delete'],
 'common.notSelected':['選んでいません','Not selected'],
 'common.copied':['コピーしました','Copied'],
 'common.transferCode':['引き継ぎコード','Transfer code'],
@@ -1366,7 +1369,7 @@ const WORDS={
 'react.sum.none':['まだ付けていません。','None yet.'],
 'react.sum.note':['日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。','Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.'],
 'ai.list.title':['AIが書いた記録(直近{n}日)','Records written by AI (last {n} days)'],
-'ai.list.delDay':['この日のAIの記録をまとめて消す','Delete all AI records of this day'],
+'ai.list.delDay':['この日のAIの記録をまとめて削除','Delete all AI records of this day'],
 'ai.list.empty':['この{n}日に、AIが書いた記録はありません。','No records written by AI in the last {n} days.'],
 'cloud.copyFail':['コピーできませんでした。上の欄を長押ししてください','Couldn’t copy. Press and hold the field above'],
 'ref.using':['いまは「{name}」を使っています。','Now using “{name}”. '],
@@ -1386,14 +1389,14 @@ const WORDS={
 'ex.set.eg':['筋トレの日','Strength day'],
 'ex.set.name':['運動の名前','Exercise name'],
 'ex.set.kcalAria':['{name}の消費カロリー(kcal)','Calories burned by {name} (kcal)'],
-'ex.add':['運動を足す','Add exercise'],
+'ex.add':['運動を追加','Add exercise'],
 'ex.addPlus':['＋ {label}','+ {label}'],
 'ex.set.max.one':['1つのセットは{n}件までです。','A set holds up to {n} item.'],
 'ex.set.max.other':['1つのセットは{n}件までです。','A set holds up to {n} items.'],
 'ex.recent':['よく使う','Frequently used'],
 'ex.ownKcal':['消費カロリーの数字を自分で入れる','Enter calories burned yourself'],
 'ex.otherName':['ほかの名前','Other name'],
-'ex.set.needOne':['運動を1つ以上足してください。','Add at least one exercise.'],
+'ex.set.needOne':['運動を1つ以上追加してください。','Add at least one exercise.'],
 'ex.set.needMin':['「{name}」の時間(分)を入れてください({max}分まで)。','Enter the time (min) for “{name}” (up to {max}).'],
 'ex.needName':['運動の名前を入れてください。','Enter the exercise name.'],
 'ex.set.needKcal':['「{name}」の消費カロリーを入れてください({max}kcalまで)。','Enter calories burned for “{name}” (up to {max}).'],
@@ -1420,15 +1423,15 @@ const WORDS={
 'diary.old':['これまでの文','Earlier text'],
 'diary.sheet.title':['{name}の日記','Diary: {name}'],
 'diary.photo.local':['写真はこの端末の中だけに保存します。ほかの端末には送りません','Photos are saved only on this device and not sent to other devices'],
-'diary.add':['ひとことを足す','Add a note'],
+'diary.add':['ひとことを追加','Add a note'],
 'diary.full.text':['この記録の文は{n}字まで入りました。','This record has reached {n} characters. '],
 'diary.full.times':['この記録には{n}回ぶん書きました。','You’ve written {n} times for this record. '],
 'diary.full.how':['直したいときは、下の「{edit}」からどうぞ。','To change it, use “{edit}” below.'],
-'diary.editOld':['これまでの文を直す','Edit earlier text'],
+'diary.editOld':['これまでの文を修正','Edit earlier text'],
 'diary.note':['ひとこと','Note'],
-'diary.delete':['この日記を消す','Delete this diary entry'],
+'diary.delete':['この日記を削除','Delete this diary entry'],
 'diary.chat.limit':['1日{n}回まで','up to {n} a day'],
-'diary.chat.delete':['この雑談を消す','Delete this note'],
+'diary.chat.delete':['この雑談を削除','Delete this note'],
 'diary.chat.needText':['ひとことを入れてください。','Enter a note.'],
 'diary.chat.over':['雑談は1日{n}回までです。','Up to {n} notes a day.'],
 'diary.ph.chosen':['選んだ写真','Chosen photo'],
@@ -1614,6 +1617,9 @@ const WORDS={
 'z.aria':['ブロッコ Z のひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.hide':['ブロッコ Z のひとことを隠す','Hide Brocco Z’s one-liners'],
 'settings.sourceUs':['食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。','Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.'],
+'common.how':['くわしく','Details'],
+'hist.chart.headNet':['7日間ごとの「1日あたりの差し引き」','Net per day in each 7 days'],
+'hist.chart.headEx':['7日間ごとの「運動の合計」(日付は、はじまりの日)','Exercise total in each 7 days (dates = first day)'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -3189,6 +3195,8 @@ function dropDiary(day,slot){const D=S.days[day],gone=((D&&D.notes)||[]).filter(
   return {notes:gone,photos:Promise.all(gone.filter(n=>n.post&&n.ph).map(n=>photoTake(n.id)))}}
 /* 栄養素の分類の開き具合は、画面を作り直しても残す(toggle は上に伝わらないので、途中で受ける) */
 const openG=new Set();
+/* 長い説明は「くわしく」にたたむ(見出しの言葉と形は、ここ1か所) */
+const howBox=(key,body)=>`<details class="how" data-og="${key}"${openG.has(key)?' open':''}><summary>${t('common.how')}</summary>${body}</details>`;
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
 function render(){
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
@@ -3477,14 +3485,14 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>`).join(''):mealEmpty(mi,m))+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });
-  h+=diaryCard(cur)+cardBtn(cur); // 日記は食事の欄のすぐ下
+  h+=diaryCard(cur); // 日記は食事の欄のすぐ下
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r[2],r[3],(hi0+r[7]+exCut(r[3]))*1.1)));
     h2+=`<div class="card"><div class="sec-h"><h2>${t('today.lastDays',{n:nd,count:nd})}</h2><span class="sum">${hk?t('today.legend.2'):t('today.legend.3')}</span></div>`+
     dl.map(([dk,i,e,x,fc,xc,r,p])=>{const n=e-exCut(x),c=!fc||r?'var(--sub)':n>hi0+p?'var(--over)':n>=lo0+p?'var(--ok)':'var(--low)';
       return `<button class="hrow" data-act="goto" data-k="${dk}"><span>${i===0?(cur===TODAY()?t('common.today'):t('common.thisDay')):i===1&&cur===TODAY()?t('common.yesterday'):fmtDate(dk,'slash')}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo0+p+exCut(x))/mxd*100}%;width:${(hi0-lo0)/mxd*100}%"></span><i style="background:var(--food);width:${e/mxd*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mxd*100}%"></i></span></span>
-      <span style="text-align:right">${fc&&!r?(hk?`<b style="font-size:12px;color:${c}">${kword(n,lo0+p,hi0+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${c}"><span class="sr">${t('common.net')}</span>${kword(n,lo0+p,hi0+p)}</small>`):''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):fc?'':t('common.noFood')}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${fc?e:t('common.noFood')}${exRate()<100?'<br>'+t('common.move')+' ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
+      <span style="text-align:right">${fc&&!r?(hk?`<b style="font-size:12px;color:${c}">${kword(n,lo0+p,hi0+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${c}"><span class="sr">${t('common.net')}</span>${kword(n,lo0+p,hi0+p)}</small>`):''}${hk?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):fc?'':t('common.noFood')}</small>`:`<b class="num" style="color:${c}">${fc?n:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${fc?`${t('common.eaten')} ${e}`:t('common.noFood')}${exRate()<100?'<br>'+t('common.move')+' ':' − '}<b style="color:var(--move)">${x}</b></small>`}</span></button>`}).join('')+'</div>'}
   // おすすめ
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss,tot):null;
   const unk=N.some((_n,i)=>!NOSUG.includes(i)&&i<FINE&&T[i][0]!=null&&unknownNut(i,miss,ks));
@@ -3561,9 +3569,10 @@ const slotsOf=k=>[...new Set(diaryNotes(k).map(n=>n.post||n.re).filter(x=>x&&x!=
 /* 本文。足した分には、その時刻を付ける */
 const postText=p=>p?piecesOf(p).map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join(''):'';
 function chatBtn(k){return chatsOf(k).length<CHATMAX?`<button class="btn ghost chatbtn" data-act="chat">${t('diary.chat.write')}</button>`:`<p class="note chatfull">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`}
-function diaryCard(k){if(k>TODAY())return '';
+const dayBtns=k=>`<div class="duobtn">${chatBtn(k)}${cardBtn(k)}</div>`;
+function diaryCard(k){if(k>TODAY())return cardBtn(k);
   const ns=diaryNotes(k),title=k===TODAY()?t('diary.title.today'):t('diary.title.day');
-  if(!ns.length)return `<p class="note dempty">${t('diary.empty',{title})}</p>${chatBtn(k)}`;
+  if(!ns.length)return `<p class="note dempty">${t('diary.empty',{title})}</p>${dayBtns(k)}`;
   const slots=slotsOf(k);
   const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
   return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+(ns.some(n=>n.re)?reactHint():'')+
@@ -3575,7 +3584,7 @@ function diaryCard(k){if(k>TODAY())return '';
         postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x,false,k)).join('')+'</div>'}).join('')+
     (dc.length?`<div class="dpost"><div class="dh"><h3>${t('diary.dayComments')}</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
     (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${t('diary.totalOf',{day:k===TODAY()?t('common.today'):t('common.thisDay')})}</h3></div><div class="drec"><div><span>${t('common.eaten')}</span><b class="num">${r0(x.t[IX.kcal])}kcal</b></div><div><span>${t('common.burned')}</span><b class="num">${x.ex}kcal</b></div><div><span>${exRate()<100?t('diary.netPart',{n:exRate()}):t('common.net')}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
-    chatBtn(k)+'</div>'}
+    dayBtns(k)+'</div>'}
 
 /* ===== 日記の流れ(履歴の中の見方) =====
    日記のある日を新しい順に並べ、日の中も新しい順。はじめは14日ぶんで、「もっと前を見る」で14日ずつ足す。
@@ -3948,10 +3957,9 @@ function nutSheet(i,span){
 function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)]);if(ws.filter(w=>w[1].n).length<2)return '';
   const mx=Math.max(hi*1.2,...ws.map(w=>w[1].a||0)),xm=Math.max(G*7,1,...ws.map(w=>w[1].xs)),sd=k=>fmtDate(k,'slash');
   const when=i=>i?t('hist.chart.fromWeek',{date:sd(shift(TODAY(),-(i*7+6)))}):t('hist.chart.thisWeek'),state=w=>w.a==null?t('common.noEntry'):kword(w.a,w.lo,w.hi);
-  return `<div class="wkc" role="img" aria-label="${t('hist.chart.aria',{list:ws.map(([i,w])=>when(i)+' '+state(w)).join(t('common.listSep'))})}"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}"></i></div>`).join('')+`</div>
-  <div class="wkc x" role="img" aria-label="${t('hist.chart.exAria',{list:ws.map(([i,w])=>when(i)+' '+(S.hideK?(w.xs?t('hist.chart.has'):t('common.none')):w.xs+'kcal')).join(t('common.listSep'))})}">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
-  <div class="wkl">`+ws.map(([i])=>`<span>${i?t('hist.chart.since',{date:sd(shift(TODAY(),-(i*7+6)))}):t('hist.chart.now')}</span>`).join('')+`</div>
-  <p class="note">${t('hist.chart.note')}</p>`}
+  return `<p class="note wkh" aria-hidden="true">${t('hist.chart.headNet')}</p><div class="wkc" role="img" aria-label="${t('hist.chart.aria',{list:ws.map(([i,w])=>when(i)+' '+state(w)).join(t('common.listSep'))})}"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}"></i></div>`).join('')+`</div>
+  <p class="note wkh" aria-hidden="true">${t('hist.chart.headEx')}</p><div class="wkc x" role="img" aria-label="${t('hist.chart.exAria',{list:ws.map(([i,w])=>when(i)+' '+(S.hideK?(w.xs?t('hist.chart.has'):t('common.none')):w.xs+'kcal')).join(t('common.listSep'))})}">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
+  <div class="wkl">`+ws.map(([i])=>`<span>${i?t('hist.chart.since',{date:sd(shift(TODAY(),-(i*7+6)))}):t('hist.chart.now')}</span>`).join('')+`</div>`}
 /* ならした体重:記録のある日ごとの指数平滑。間が dt 日あいたら alpha=1−exp(−dt/7) */
 function trend(val){const W=S.weights||{},today=TODAY(),T={};let v,p;
   Object.keys(W).filter(k=>k<=today).sort().forEach(k=>{const d=Date.parse(k),x=val?val(k):W[k];v=p==null?x:v+(1-Math.exp(-(d-p)/864e5/7))*(x-v);p=d;T[k]=v});return T}
@@ -3990,17 +3998,17 @@ function goalLine(){const g=wShow(S.goalW),W=trend(),today=TODAY(),all=Object.ke
   const range=lo>=52?t('weight.goal.year'):hi>=52?t('weight.goal.toYear',{n:lo}):lo===hi?t('weight.goal.weeks',{n:lo}):t('weight.goal.range',{a:lo,b:hi});
   return head+(fast?t('weight.goal.paceFast',{span,range}):t('weight.goal.pace',{span,range}))}
 function weightCard(day){const W=S.weights||{},today=TODAY(),wd=day&&day<today?day:today,ks=Object.keys(W).filter(k=>k>=shift(today,-89)&&k<=today).sort();
-  let g=`<p class="note" style="margin:8px 0 0">${t('weight.needTwo')}</p>`;
+  let g=`<p class="note" style="margin:8px 0 0">${t('weight.needTwo')}</p>`,how='';
   if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
     const T=trend(),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(v-a)/(b-a)*100],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),df=r1((vs[vs.length-1]-vs[0])*WU.k),sd=k=>fmtDate(k,'slash');
     g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="${t('weight.chartAria')}">${goal?(y=>`<line x1="10" x2="310" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`)(+(110-(goal-a)/(b-a)*100).toFixed(1)):''}${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:2.5}" fill="var(--sub)"/>`).join('')}<polyline points="${tr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${goal&&!S.hideW?goalLabel(110-(goal-a)/(b-a)*100,tr,pt,goal):''}</svg>
     ${S.hideW?'':`<div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${wShow(vs[0])}</b>${WU.u}</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${wShow(vs[vs.length-1])}</b>${WU.u}</span></div>`}
-    ${trendLine()}<p class="note">${t('weight.smoothNote')}</p>
-    <p class="note">${S.hideW?'':t('weight.period',{df:`<b class="num">${df>0?'+':''}${df}</b>`,min:wShow(mn),max:wShow(mx)})}${t('weight.last90')}</p>`}
+    ${trendLine()}`;how=howBox('howw',`<p class="note">${t('weight.smoothNote')}</p>
+    <p class="note">${S.hideW?'':t('weight.period',{df:`<b class="num">${df>0?'+':''}${df}</b>`,min:wShow(mn),max:wShow(mx)})}${t('weight.last90')}</p>`)}
   const gl=S.goalW?goalLine():'';
   return `<div class="card"><div class="sec-h"><h2>${t('common.weight')}</h2><span class="sum">${ks.length?t('weight.count',{n:ks.length,count:ks.length}):''}</span></div>
     <div class="field"><label for="wt">${t('common.weightOf',{day:wd===today?t('common.today'):fmtDate(wd,'md')})}</label><input id="wt" data-k="${wd}" inputmode="decimal" value="${S.hideW?'':wShow(W[wd])??''}" placeholder="${S.hideW?(W[wd]?t('common.recorded'):''):wShow(S.weight)}"></div>
-    ${S.hideW?'':`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('weight.graphNote')}</small></label><input id="gw" inputmode="decimal" value="${wShow(S.goalW)??''}" placeholder="${t('common.unset')}"></div>`}${g}${gl?`<p class="note">${gl}</p>`:''}</div>`}
+    ${S.hideW?'':`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('weight.graphNote')}</small></label><input id="gw" inputmode="decimal" value="${wShow(S.goalW)??''}" placeholder="${t('common.unset')}"></div>`}${g}${gl?`<p class="note">${gl}</p>`:''}${how}</div>`}
 /* 記録から見た消費カロリー = 食べた量の平均 − 体重の変化×7200kcal÷日数。食事は昨日までの28日のうち平均に入れる日(今日は途中なので入れない)、体重は今朝の分まで。
    ならした線は実際より遅れて動くので、日付にも同じならしをかけて「線の値がいつ頃のものか」を出し、その間の日数で割る */
 function burnStats(){const today=TODAY(),from=shift(today,-LIMITS.burnDays),[lo,hi]=targets()[IX.kcal];
@@ -4098,14 +4106,14 @@ function calCard(){
     <button class="round" data-act="calm" data-n="1" aria-label="${t('hist.cal.next')}"${ym<calMax()?'':' disabled'}>›</button></div>
     <div class="cal">${[1,2,3,4,5,6,0].map(w=>`<span>${t('date.w.'+w)}</span>`).join('')}${cells}</div>
     <p class="note calk">${Object.entries(names).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span><u></u>${t('common.move')}</span><span><s></s>${t('common.plan')}</span></p>
-    ${hasRec()||ws.length?`<p class="calsum"><span>${t('hist.cal.days')}<b class="num">${t('common.days',{n:fd,count:fd})}</b></span>${S.hideK?'':`<span>${t('hist.cal.avgNet')}<b class="num">${avg==null?'—':avg+' kcal'}</b></span><span>${t('hist.cal.exTotal')}<b class="num">${ex} kcal</b></span>`}${df==null||S.hideW?'':`<span>${t('hist.cal.wChange')}<b class="num">${df>0?'+':''}${df} kg</b></span>`}</p>`:''}</div>`}
+    ${hasRec()||ws.length?`<p class="calsum"><span>${t('hist.cal.days')}<b class="num">${t('common.days',{n:fd,count:fd})}</b></span>${S.hideK?'':`<span>${t('hist.cal.avgNet')}<b class="num">${avg==null?'—':avg+' kcal'}</b></span><span>${t('hist.cal.exTotal')}<b class="num">${ex} kcal</b></span>`}${df==null||S.hideW?'':`<span>${t('hist.cal.wChange')}<b class="num">${df>0?'+':''}${r1(df*WU.k)} ${WU.u}</b></span>`}</p>`:''}</div>`}
 /* 今日までの7日の運動を、分とメッツ・時(メッツ×時間)で。メッツと時間の両方がある記録だけ数える */
+/* 行と、その数え方の説明 */
 function exMetsRow(){
   let min=0,all=0,mid=0;
   for(let i=0;i<7;i++)getDay(shift(TODAY(),-i)).ex.forEach(e=>{if(e.mets>0&&e.min>0){const v=e.mets*e.min/60;min+=e.min;all+=v;if(e.mets>=3)mid+=v}});
-  if(!min)return '';
-  return `<div class="item"><span class="nm">${t('hist.mets.title')}</span><b class="num" style="color:var(--move);white-space:nowrap">${t('common.minutes',{n:r0(min)})}・${t('hist.mets.value',{n:all.toFixed(1)})}</b></div>
-    <p class="note">${t('hist.mets.note',{over3:all.toFixed(1)===mid.toFixed(1)?'':t('hist.mets.over3',{n:mid.toFixed(1)})})}</p>`;
+  if(!min)return ['',''];
+  return [`<div class="item"><span class="nm">${t('hist.mets.title')}</span><b class="num" style="color:var(--move);white-space:nowrap">${t('common.minutes',{n:r0(min)})}・${t('hist.mets.value',{n:all.toFixed(1)})}</b></div>`,t('hist.mets.note',{over3:all.toFixed(1)===mid.toFixed(1)?'':t('hist.mets.over3',{n:mid.toFixed(1)})})];
 }
 /* o 日前までの7日間:平均に入れる日の差し引き(a)と、運動の合計(xs)・目安を数える日数(gd)・食事の記録がある日数(fd) */
 function wkStat(o){const [lo,hi]=targets()[IX.kcal],first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0];
@@ -4142,12 +4150,12 @@ function vHistory(){
   for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[IX.kcal]),x.ex,+logged(k),d.ex.length,isRest(k),planUp(k)]);mx=Math.max(mx,x.t[IX.kcal],x.ex,(hi+planUp(k)+exCut(x.ex))*1.1)}
   const G=S.exGoal||0,wk=wkStat;
   const w0=wk(0),w1=wk(7),wrow=(tx,w)=>`<div class="item"><span class="nm">${tx}<small>${t('hist.week.meals',{n:w.fd})}${S.hideK?'':'・'+t('hist.week.ex',{n:`${w.xs}${G&&w.gd?' / '+G*w.gd:''}`})}</small></span><span style="text-align:right;font-size:13px">${S.hideK?'':`<b class="num">${w.a??'—'}</b>`}<small style="display:block;color:${w.a==null?'var(--sub)':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}">${S.hideK&&w.a!=null?kword(w.a,w.lo,w.hi):w.v}</small></span></div>`;
-  const any=hasRec(),nw=cmDays();
+  const any=hasRec(),nw=cmDays(),[mets,metsNote]=exMetsRow(),chart=wkChart(wk,lo,hi,G);
   return histHead()+`
   ${last7()}
   <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</p>
-  ${!any?`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2></div><div class="empty">${t('hist.week.empty')}</div>`+weekSteps()+'</div>':`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2><span class="sum">${t('hist.week.perDay')}</span></div>${sum3(S.hideK).map(([h,tx])=>`<div class="sum3"><small>${h}</small>${esc(tx)}</div>`).join('')}${wrow(t('hist.chart.thisWeek'),w0)}${wrow(t('hist.week.prev'),w1)}${exMetsRow()}${weekSteps()}
-    <p class="note">${t('hist.week.note',{target:S.hideK?'':t('hist.week.target',{lo,hi})})}</p>${wkChart(wk,lo,hi,G)}</div>`}
+  ${!any?`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2></div><div class="empty">${t('hist.week.empty')}</div>`+weekSteps()+'</div>':`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2><span class="sum">${t('hist.week.perDay')}</span></div>${sum3(S.hideK).map(([h,tx])=>`<div class="sum3"><small>${h}</small>${esc(tx)}</div>`).join('')}${wrow(t('hist.chart.thisWeek'),w0)}${wrow(t('hist.week.prev'),w1)}${mets}${weekSteps()}${chart}
+    ${howBox('howk',[t('hist.week.note',{target:S.hideK?'':t('hist.week.target',{lo,hi})}),chart&&t('hist.chart.note'),metsNote].filter(Boolean).map(x=>`<p class="note">${x}</p>`).join(''))}</div>`}
   ${calCard()}
   ${narashiCard()}
   ${weightCard()}
@@ -4157,7 +4165,7 @@ function vHistory(){
       return `<button class="hrow" data-act="goto" data-k="${k}"><span>${fmtDate(k,'slashw')}${nw.has(k)?`<span class="ndot" data-d="${k}"><span class="sr">${t('common.aiNewComments')}</span></span>`:''}${hasPost(k)?`<small class="dmark">${t('common.diary')}</small>`:''}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(lo+p+exCut(x))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${x/mx*100}%"></i></span></span>
-      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):c?'':xc?t('common.noFood'):t('common.noEntry')}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${exRate()<100?(c?`${e}<br>${t('common.move')} ${x}`:xc?`${t('common.noFood')}<br>${t('common.move')} ${x}`:t('common.noEntry')):c?`${e} − ${x}`:xc?`${t('common.noFood')} − ${x}`:t('common.noEntry')}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
+      <span style="text-align:right">${c&&!r?(S.hideK?`<b style="font-size:12px;color:${col}">${kword(net,lo+p,hi+p)}</b>`:`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${kword(net,lo+p,hi+p)}</small>`):''}${S.hideK?`<small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest'):c?'':xc?t('common.noFood'):t('common.noEntry')}</small>`:`<b class="num" style="color:${col}">${c?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r?t('common.rest')+'<br>':''}${exRate()<100?(c?`${t('common.eaten')} ${e}<br>${t('common.move')} ${x}`:xc?`${t('common.noFood')}<br>${t('common.move')} ${x}`:t('common.noEntry')):c?`${t('common.eaten')} ${e} − ${x}`:xc?`${t('common.noFood')} − ${x}`:t('common.noEntry')}</small>`}</span>${hkBrief(k)?`<small class="hkx">${hkBrief(k)}</small>`:''}</button>`}).join('')+
     `</div><p class="note" style="padding:0 6px"><i class="dot" style="background:var(--food)"></i>${t('common.eaten')}　<i class="dot" style="background:var(--move)"></i>${t('common.burned')}${S.hideK?'':t('hist.rightNet')}</p>`);
 }
 /* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
@@ -4234,13 +4242,13 @@ function vSettings(){
   <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
     <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand')}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
     <p class="note" style="margin:0 0 6px">${t('settings.ranges',{n:`<b class="num" id="pinn">${S.pins.length}</b>`,max:PINMAX})}</p>`+
-    GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${t('grp.'+gn)}</h3><div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
+    GROUPS.map(([gn,ids],gi)=>{const key='tgt'+gi,ch=ids.filter(i=>my[i]).length;return (gi?`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${t('grp.'+gn)}${t('common.open')}${ids.length})</span><small>${ch?t('settings.changed',{n:ch,count:ch}):''}</small></summary>`:`<div><h3 class="grp g0">${t('grp.'+gn)}</h3>`)+`<div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
       ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${t('settings.pinAria',{name:n[1]})}">${on?'★':'☆'}</button><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">${t('settings.initial',{range:rng(B[i])})}</small>`:''}</span>
       <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${t('settings.lowerAria',{name:n[1]})}">
-      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>`}).join('')+'</div>').join('')+
+      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>`}).join('')+(gi?'</details>':'</div>')}).join('')+
     (nMy?`<p style="margin:12px 0 0"><button class="btn ghost" data-act="myreset">${t('settings.reset',{n:nMy,count:nMy})}</button></p>`:'')+
     `<p class="note">${t('settings.defaultNote',{ref:refName(S.ref),title:t('ref.title')})}</p>
-    <details${nMy?'':' open'}><summary>${t('settings.courses')}</summary>`+
+    <details data-og="course"${openG.has('course')?' open':''}><summary>${t('settings.courses')}</summary>`+
     Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>${t('settings.pct',{name:N[IX.p][1],pct:pct(c.p,S.kcal)})}・${t('settings.pct',{name:N[IX.f][1],pct:pct(c.f,S.kcal)})}・${t('settings.pct',{name:N[IX.c][1],pct:pct(c.c,S.kcal)})}</small></button>`).join('')+
     `<p class="note">${t('settings.courseKeep')}</p></details></div>
   <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div>
@@ -4260,7 +4268,7 @@ function vSettings(){
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
     (!C?`<p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
-      <button class="btn" data-act="cstart">${t('ai.start')}</button> <button class="btn ghost" data-act="cjoin">${t('ai.join')}</button>`:
+      <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`:
     `<p class="note" style="margin:0 0 10px">${C.ai?t('ai.issued'):t('ai.notIssued')}${t('ai.secret')}</p>
       <button class="btn" data-act="aimake">${C.ai?t('ai.remake'):t('ai.make')}</button> ${C.ai?`<button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button>`:''}
       ${aiUrl?`<textarea id="aiurl" rows="3" readonly style="margin-top:10px" aria-label="${t('ai.url')}">${aiUrl}</textarea>
