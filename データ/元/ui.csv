@@ -946,3 +946,70 @@ cm.todayAria,今日(AIの新しいコメントがあります),Today (new AI com
 app.title,EatMoveZ — 食事と運動の記録,EatMoveZ — food and exercise log,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.changed,変更ずみ,Changed,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.focus,重点,Focus,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+common.unknown,不明,unknown,書き出し(CSV・Markdown)。英語は未確認
+common.comment,コメント,Comment,書き出し(CSV・Markdown)。英語は未確認
+export.col.date,日付,Date,書き出し(CSV・Markdown)。英語は未確認
+export.col.kind,種類,Type,書き出し(CSV・Markdown)。英語は未確認
+export.col.amount,量(g),Amount (g),書き出し(CSV・Markdown)。英語は未確認
+export.col.mets,メッツ,METs,書き出し(CSV・Markdown)。英語は未確認
+export.col.mark,印,Marks,書き出し(CSV・Markdown)。英語は未確認
+export.col.steps,歩数,Steps,書き出し(CSV・Markdown)。英語は未確認
+export.col.hkKcal,ヘルスケアの消費(kcal),Health app burn (kcal),書き出し(CSV・Markdown)。英語は未確認
+export.col.diary,日記の文,Diary text,書き出し(CSV・Markdown)。英語は未確認
+export.planMark,予定+{n},plan+{n},書き出し(CSV・Markdown)。英語は未確認
+export.hk.steps,歩数 {n},Steps {n},書き出し(CSV・Markdown)。英語は未確認
+export.md.title,{app} の記録,{app} records,書き出し(CSV・Markdown)。英語は未確認
+export.md.date,書き出した日: {date}(期間: {span}),Exported: {date} (period: {span}),書き出し(CSV・Markdown)。英語は未確認
+export.md.goals,1日の目標,Daily targets,書き出し(CSV・Markdown)。英語は未確認
+export.md.target,目標値: {name},Target basis: {name},書き出し(CSV・Markdown)。英語は未確認
+export.md.exGoal,運動の目安: {n}kcal,Exercise goal: {n}kcal,書き出し(CSV・Markdown)。英語は未確認
+export.md.goalW,目標体重: {n}kg,Target weight: {n}kg,書き出し(CSV・Markdown)。英語は未確認
+export.md.rate,カロリーの目標とは「食事 − 運動の{n}%」を比べます,The calorie target is compared with “food − {n}% of exercise”,書き出し(CSV・Markdown)。英語は未確認
+export.md.week,今日までの7日間のまとめ,Summary of the last 7 days,書き出し(CSV・Markdown)。英語は未確認
+export.md.noWeek,この7日間の記録はありません,No records in these 7 days,書き出し(CSV・Markdown)。英語は未確認
+export.md.rest, おやすみの日, Rest day,書き出し(CSV・Markdown)。英語は未確認
+export.md.plan, 多めに食べる予定 +{n}kcal, Planned to eat more +{n}kcal,書き出し(CSV・Markdown)。英語は未確認
+export.md.totalNet,合計: 差し引き {net}kcal(食事 {eat}kcal)・{p}・{f}・{c}・運動 {ex}kcal,Total: net {net}kcal (food {eat}kcal) · {p} · {f} · {c} · exercise {ex}kcal,書き出し(CSV・Markdown)。英語は未確認
+export.md.totalEx,合計: 食事の記録なし・運動 {ex}kcal,Total: no meals logged · exercise {ex}kcal,書き出し(CSV・Markdown)。英語は未確認
+export.md.nutrient,{name} {v},{name} {v},書き出し(CSV・Markdown)。英語は未確認
+export.md.weight,体重: {n}kg,Weight: {n}kg,書き出し(CSV・Markdown)。英語は未確認
+export.md.memo,メモ: {text},Memo: {text},書き出し(CSV・Markdown)。英語は未確認
+export.md.health,{name}: {value},{name}: {value},書き出し(CSV・Markdown)。英語は未確認
+export.roughMark,(ざっくり),(rough),書き出し(CSV・Markdown)。英語は未確認
+export.aiMark,(AI推定),(AI estimate),書き出し(CSV・Markdown)。英語は未確認
+export.md.photo,(写真あり。このファイルには入りません),"(has a photo, not included in this file)",書き出し(CSV・Markdown)。英語は未確認
+export.md.comment,{who}のコメント({name}): {text},{who}’s comment ({name}): {text},書き出し(CSV・Markdown)。英語は未確認
+export.md.chat,雑談{at}: {text},Note{at}: {text},書き出し(CSV・Markdown)。英語は未確認
+export.ai.intro,食事と運動の記録アプリ「{app}」のデータです。{diet}1日ごとではなく数日単位でバランスを調整したいと考えています。,"This is data from the food and exercise log app “{app}”. {diet}I want to balance over several days, not day by day.",AIに渡す文。英語は未確認
+export.ai.diet,減量中で、,I am losing weight and ,AIに渡す文。英語は未確認
+export.ai.typeHead,【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません),[My type] (chosen by me. Please advise accordingly. The target numbers below are not changed by this),AIに渡す文。英語は未確認
+export.ai.goalsHead,【1日の目標】,[Daily targets],AIに渡す文。英語は未確認
+export.ai.weight,体重 {n}kg,Weight {n}kg,AIに渡す文。英語は未確認
+export.ai.rate,カロリーの目標とは「食事 − 運動の{n}%」を比べます。,The calorie target is compared with “food − {n}% of exercise”.,AIに渡す文。英語は未確認
+export.ai.recordsHead,【直近7日の記録】(今日は {today}),[Records of the last 7 days] (today is {today}),AIに渡す文。英語は未確認
+export.ai.diary,日記({slot}): {text},Diary ({slot}): {text},AIに渡す文。英語は未確認
+export.ai.noRecord,{date} 記録なし{rest}{plan},{date} No records{rest}{plan},AIに渡す文。英語は未確認
+export.ai.restMark,(おやすみの日),(rest day),AIに渡す文。英語は未確認
+export.ai.planMark,(多めに食べる予定 +{n}kcal),(planned to eat more +{n}kcal),AIに渡す文。英語は未確認
+export.ai.partial,{v}以上(一部の記録に数値なし),{v} or more (some records lack values),AIに渡す文。英語は未確認
+export.ai.day,{date}{rest}{plan} 食事 {eat}kcal({p} {f} {c} {fib} {salt}) / 運動 {ex}kcal,{date}{rest}{plan} Food {eat}kcal ({p} {f} {c} {fib} {salt}) / Exercise {ex}kcal,AIに渡す文。英語は未確認
+export.ai.nutrient,{name}{v},{name} {v},AIに渡す文。英語は未確認
+export.ai.rough,{name}(ざっくり {n}kcal),{name} (rough {n}kcal),AIに渡す文。英語は未確認
+export.ai.healthNote,(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「{move}」には、そこに書いてある分だけを数えています),(Health app numbers cover the whole day’s activity including commuting and housework. “{move}” counts only what is written there),AIに渡す文。英語は未確認
+export.ai.askHead,【お願い】,[Request],AIに渡す文。英語は未確認
+export.ai.ask,上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。,"Based on the records above, please help me decide what and how to eat today and tomorrow.",AIに渡す文。英語は未確認
+export.ai.json,また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。,"Also, when I tell you what I ate or did (photos too), estimate amounts and nutrition and end with exactly one JSON of the form below in a code block. I will paste it into the app.",AIに渡す文。英語は未確認
+export.ai.egFood,牛丼 並盛,"Beef bowl, regular",AIに渡す文。英語は未確認
+export.ai.mealRule,・meal は {list} のどれか。数値は食べた量全体の値(100gあたりではない)。,- meal is one of {list}. Values are for the whole amount eaten (not per 100g).,AIに渡す文。英語は未確認
+export.ai.fields,・使える項目: {list}。分からない項目は省いてください。,- Available fields: {list}. Omit fields you don’t know.,AIに渡す文。英語は未確認
+export.ai.weekHead,【この7日間のまとめ(アプリの計算)】,[Summary of these 7 days (calculated by the app)],AIに渡す文。英語は未確認
+export.ai.sheet,AIに渡す文,Text for AI,AIに渡す・取り込む窓。英語は未確認
+export.ai.copyFail,自動でコピーできませんでした。下の文を全部選んでコピーしてください。,Couldn’t copy automatically. Select all the text below and copy it.,AIに渡す・取り込む窓。英語は未確認
+import.ai.how,AIが出した {braces} で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。,Copy the part of the AI’s answer that starts with {braces} and paste it below. Extra text around it is fine.,AIに渡す・取り込む窓。英語は未確認
+import.ai.aria,AIの答え,AI’s answer,AIに渡す・取り込む窓。英語は未確認
+import.ai.check,内容を確かめる,Check contents,AIに渡す・取り込む窓。英語は未確認
+import.ai.unreadable,読み取れませんでした。AIの答えの {open} から {close} までを貼り付けてください。,Couldn’t read it. Paste from {open} to {close} of the AI’s answer.,AIに渡す・取り込む窓。英語は未確認
+import.ai.title,{date}に記録する内容,To be recorded on {date},AIに渡す・取り込む窓。英語は未確認
+import.ai.far,今日から1週間以上はなれた日付です。日付が合っているか確かめてください。,This date is more than a week from today. Please check it.,AIに渡す・取り込む窓。英語は未確認
+import.ai.note,AIの見積もりなので、数字は目安です。,"These are AI estimates, so treat numbers as a guide.",AIに渡す・取り込む窓。英語は未確認
+import.ai.go,この内容で記録する,Record this,AIに渡す・取り込む窓。英語は未確認

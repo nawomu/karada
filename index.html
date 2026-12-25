@@ -1364,6 +1364,73 @@ const WORDS={
 'app.title':['EatMoveZ — 食事と運動の記録','EatMoveZ — food and exercise log'],
 'mark.changed':['変更ずみ','Changed'],
 'mark.focus':['重点','Focus'],
+'common.unknown':['不明','unknown'],
+'common.comment':['コメント','Comment'],
+'export.col.date':['日付','Date'],
+'export.col.kind':['種類','Type'],
+'export.col.amount':['量(g)','Amount (g)'],
+'export.col.mets':['メッツ','METs'],
+'export.col.mark':['印','Marks'],
+'export.col.steps':['歩数','Steps'],
+'export.col.hkKcal':['ヘルスケアの消費(kcal)','Health app burn (kcal)'],
+'export.col.diary':['日記の文','Diary text'],
+'export.planMark':['予定+{n}','plan+{n}'],
+'export.hk.steps':['歩数 {n}','Steps {n}'],
+'export.md.title':['{app} の記録','{app} records'],
+'export.md.date':['書き出した日: {date}(期間: {span})','Exported: {date} (period: {span})'],
+'export.md.goals':['1日の目標','Daily targets'],
+'export.md.target':['目標値: {name}','Target basis: {name}'],
+'export.md.exGoal':['運動の目安: {n}kcal','Exercise goal: {n}kcal'],
+'export.md.goalW':['目標体重: {n}kg','Target weight: {n}kg'],
+'export.md.rate':['カロリーの目標とは「食事 − 運動の{n}%」を比べます','The calorie target is compared with “food − {n}% of exercise”'],
+'export.md.week':['今日までの7日間のまとめ','Summary of the last 7 days'],
+'export.md.noWeek':['この7日間の記録はありません','No records in these 7 days'],
+'export.md.rest':[' おやすみの日',' Rest day'],
+'export.md.plan':[' 多めに食べる予定 +{n}kcal',' Planned to eat more +{n}kcal'],
+'export.md.totalNet':['合計: 差し引き {net}kcal(食事 {eat}kcal)・{p}・{f}・{c}・運動 {ex}kcal','Total: net {net}kcal (food {eat}kcal) · {p} · {f} · {c} · exercise {ex}kcal'],
+'export.md.totalEx':['合計: 食事の記録なし・運動 {ex}kcal','Total: no meals logged · exercise {ex}kcal'],
+'export.md.nutrient':['{name} {v}','{name} {v}'],
+'export.md.weight':['体重: {n}kg','Weight: {n}kg'],
+'export.md.memo':['メモ: {text}','Memo: {text}'],
+'export.md.health':['{name}: {value}','{name}: {value}'],
+'export.roughMark':['(ざっくり)','(rough)'],
+'export.aiMark':['(AI推定)','(AI estimate)'],
+'export.md.photo':['(写真あり。このファイルには入りません)','(has a photo, not included in this file)'],
+'export.md.comment':['{who}のコメント({name}): {text}','{who}’s comment ({name}): {text}'],
+'export.md.chat':['雑談{at}: {text}','Note{at}: {text}'],
+'export.ai.intro':['食事と運動の記録アプリ「{app}」のデータです。{diet}1日ごとではなく数日単位でバランスを調整したいと考えています。','This is data from the food and exercise log app “{app}”. {diet}I want to balance over several days, not day by day.'],
+'export.ai.diet':['減量中で、','I am losing weight and '],
+'export.ai.typeHead':['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)','[My type] (chosen by me. Please advise accordingly. The target numbers below are not changed by this)'],
+'export.ai.goalsHead':['【1日の目標】','[Daily targets]'],
+'export.ai.weight':['体重 {n}kg','Weight {n}kg'],
+'export.ai.rate':['カロリーの目標とは「食事 − 運動の{n}%」を比べます。','The calorie target is compared with “food − {n}% of exercise”.'],
+'export.ai.recordsHead':['【直近7日の記録】(今日は {today})','[Records of the last 7 days] (today is {today})'],
+'export.ai.diary':['日記({slot}): {text}','Diary ({slot}): {text}'],
+'export.ai.noRecord':['{date} 記録なし{rest}{plan}','{date} No records{rest}{plan}'],
+'export.ai.restMark':['(おやすみの日)','(rest day)'],
+'export.ai.planMark':['(多めに食べる予定 +{n}kcal)','(planned to eat more +{n}kcal)'],
+'export.ai.partial':['{v}以上(一部の記録に数値なし)','{v} or more (some records lack values)'],
+'export.ai.day':['{date}{rest}{plan} 食事 {eat}kcal({p} {f} {c} {fib} {salt}) / 運動 {ex}kcal','{date}{rest}{plan} Food {eat}kcal ({p} {f} {c} {fib} {salt}) / Exercise {ex}kcal'],
+'export.ai.nutrient':['{name}{v}','{name} {v}'],
+'export.ai.rough':['{name}(ざっくり {n}kcal)','{name} (rough {n}kcal)'],
+'export.ai.healthNote':['(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「{move}」には、そこに書いてある分だけを数えています)','(Health app numbers cover the whole day’s activity including commuting and housework. “{move}” counts only what is written there)'],
+'export.ai.askHead':['【お願い】','[Request]'],
+'export.ai.ask':['上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。','Based on the records above, please help me decide what and how to eat today and tomorrow.'],
+'export.ai.json':['また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。','Also, when I tell you what I ate or did (photos too), estimate amounts and nutrition and end with exactly one JSON of the form below in a code block. I will paste it into the app.'],
+'export.ai.egFood':['牛丼 並盛','Beef bowl, regular'],
+'export.ai.mealRule':['・meal は {list} のどれか。数値は食べた量全体の値(100gあたりではない)。','- meal is one of {list}. Values are for the whole amount eaten (not per 100g).'],
+'export.ai.fields':['・使える項目: {list}。分からない項目は省いてください。','- Available fields: {list}. Omit fields you don’t know.'],
+'export.ai.weekHead':['【この7日間のまとめ(アプリの計算)】','[Summary of these 7 days (calculated by the app)]'],
+'export.ai.sheet':['AIに渡す文','Text for AI'],
+'export.ai.copyFail':['自動でコピーできませんでした。下の文を全部選んでコピーしてください。','Couldn’t copy automatically. Select all the text below and copy it.'],
+'import.ai.how':['AIが出した {braces} で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。','Copy the part of the AI’s answer that starts with {braces} and paste it below. Extra text around it is fine.'],
+'import.ai.aria':['AIの答え','AI’s answer'],
+'import.ai.check':['内容を確かめる','Check contents'],
+'import.ai.unreadable':['読み取れませんでした。AIの答えの {open} から {close} までを貼り付けてください。','Couldn’t read it. Paste from {open} to {close} of the AI’s answer.'],
+'import.ai.title':['{date}に記録する内容','To be recorded on {date}'],
+'import.ai.far':['今日から1週間以上はなれた日付です。日付が合っているか確かめてください。','This date is more than a week from today. Please check it.'],
+'import.ai.note':['AIの見積もりなので、数字は目安です。','These are AI estimates, so treat numbers as a guide.'],
+'import.ai.go':['この内容で記録する','Record this'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -3707,45 +3774,45 @@ function xDays(n){const today=TODAY(),from=n?shift(today,1-n):'';
 const csvCell=x=>{let s=String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 const CSVCOLS=[IX.kcal,IX.p,IX.f,IX.c,IX.sug,IX.fib,IX.salt];
 function csvText(n){
-  const rows=[['日付','種類','食事','名前','量(g)',...CSVCOLS.map(i=>`${N[i][1]}(${N[i][2]})`),'時間(分)','メッツ','印','体重(kg)']],none=CSVCOLS.map(()=>'');
-  const days=xDays(n),hk=days.some(k=>(S.hk||{})[k]);if(hk)rows[0].push('歩数','ヘルスケアの消費(kcal)'); // 前からの列の順は変えず、後ろに足す
-  const dia=days.some(k=>diaryNotes(k).length);if(dia)rows[0].push('日記の文');
-  days.forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?'おやすみ':'',planOf(k)?'予定+'+planOf(k):''];
-    const flags=e=>[e&&e.rough?'ざっくり':'',e&&isAI(e)?'AI推定':'',...day].filter(Boolean).join(' ');
-    [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,'食事',MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
-    d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
-    if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
-    const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
-    diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',n.chat?'雑談':key==='day'?'1日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
+  const rows=[[t('export.col.date'),t('export.col.kind'),t('common.meal'),t('common.name'),t('export.col.amount'),...CSVCOLS.map(i=>`${N[i][1]}(${N[i][2]})`),t('common.minLabel'),t('export.col.mets'),t('export.col.mark'),t('settings.weight')]],none=CSVCOLS.map(()=>'');
+  const days=xDays(n),hk=days.some(k=>(S.hk||{})[k]);if(hk)rows[0].push(t('export.col.steps'),t('export.col.hkKcal')); // 前からの列の順は変えず、後ろに足す
+  const dia=days.some(k=>diaryNotes(k).length);if(dia)rows[0].push(t('export.col.diary'));
+  days.forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?t('common.rest'):'',planOf(k)?t('export.planMark',{n:planOf(k)}):''];
+    const flags=e=>[e&&e.rough?t('common.rough'):'',e&&isAI(e)?t('common.aiGuess'):'',...day].filter(Boolean).join(' ');
+    [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,t('common.meal'),MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
+    d.ex.forEach(e=>rows.push([k,t('common.move'),'',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
+    if(w>0)rows.push([k,t('common.weight'),'','','',...none,'','',flags(),w]);
+    const h=(S.hk||{})[k];if(h)rows.push([k,t('common.health'),'','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
+    diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?t('common.diary'):aiName(n)+t('common.comment'),key[0]==='m'?MEALS[+key[1]]:'',n.chat?t('common.chat'):key==='day'?t('common.oneDay'):key[0]==='x'?(e?e.n:t('common.move')):'','',...none,'','',flags(),''];
       while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
   if(hk||dia)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
 /* 書き出しと「AIに渡す文」に入れる、ヘルスケアの数字(隠す設定はかけない) */
-const hkFull=k=>{const h=S.hk[k];return [h.steps?'歩数 '+stepsTxt(h.steps):'',h.kcal?`動いて使った ${h.kcal}kcal`:''].filter(Boolean).join('・')};
+const hkFull=k=>{const h=S.hk[k];return [h.steps?t('export.hk.steps',{n:stepsTxt(h.steps)}):'',h.kcal?t('health.used',{n:h.kcal}):''].filter(Boolean).join('・')};
 /* 名前やメモは1行にして、見出し・リンク・画像などに化けないようにする */
 const mdLine=x=>String(x??'').replace(/\s+/g,' ').trim().replace(/[\\`<\[\]]/g,'\\$&').replace(/^[#>+\-]/,'\\$&');
 function mdText(n){
   const T=targets(),today=TODAY(),W=S.weights||{},three=sum3();
   const me=typeLines();
-  const L=[`# ${APPNAME} の記録`,'',`書き出した日: ${today}(期間: ${XSPANS.find(x=>x[0]===n)[1]})`,'',...(me.length?['## 自分のタイプ','',...me.map(x=>'- '+x),'']:[]),'## 1日の目標','',...(cleanRef(S.ref).sex?[`- 目標値: ${refLabel(S.ref)}`]:[]),
+  const L=[`# ${t('export.md.title',{app:APPNAME})}`,'',t('export.md.date',{date:today,span:XSPANS.find(x=>x[0]===n)[1]}),'',...(me.length?[`## ${t('type.title')}`,'',...me.map(x=>'- '+x),'']:[]),`## ${t('export.md.goals')}`,'',...(cleanRef(S.ref).sex?[`- ${t('export.md.target',{name:refLabel(S.ref)})}`]:[]),
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
-    `- 運動の目安: ${S.exGoal||0}kcal`,...(S.goalW?[`- 目標体重: ${S.goalW}kg`]:[]),`- カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます`,
-    '','## 今日までの7日間のまとめ','',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):['- この7日間の記録はありません'])];
+    `- ${t('export.md.exGoal',{n:S.exGoal||0})}`,...(S.goalW?[`- ${t('export.md.goalW',{n:S.goalW})}`]:[]),`- ${t('export.md.rate',{n:exRate()})}`,
+    '',`## ${t('export.md.week')}`,'',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):[`- ${t('export.md.noWeek')}`])];
   xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&!isDiary(e)&&e.text);
-    L.push('',`## ${k}(${fmtDate(k,'w')})${isRest(k)?' おやすみの日':''}${planOf(k)?` 多めに食べる予定 +${planOf(k)}kcal`:''}`,'');
-    const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?r1(x.t[i])+'g以上':'不明';
-    if(d.foods.length)L.push(`- 合計: 差し引き ${netOf(x)}kcal(食事 ${r0(x.t[IX.kcal])}kcal)・たんぱく質 ${nv(IX.p)}・脂質 ${nv(IX.f)}・炭水化物 ${nv(IX.c)}・運動 ${x.ex}kcal`);
-    else if(d.ex.length)L.push(`- 合計: 食事の記録なし・運動 ${x.ex}kcal`);
-    if(W[k]>0)L.push(`- 体重: ${W[k]}kg`);
-    if((S.hk||{})[k])L.push(`- ヘルスケア: ${hkFull(k)}`);
-    notes.forEach(e=>L.push(`- メモ: ${mdLine(e.text)}`));
-    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?'(ざっくり)':e.g+'g'} ${r0((e.v[IX.kcal]||0)*e.g/100)}kcal${isAI(e)?'(AI推定)':''}`))});
-    if(d.ex.length)L.push('','### 運動','',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+e.min+'分':''} ${e.kcal}kcal${isAI(e)?'(AI推定)':''}`));
-    const dn=diaryNotes(k);if(dn.length){L.push('','### 日記','');
+    L.push('',`## ${k}(${fmtDate(k,'w')})${isRest(k)?t('export.md.rest'):''}${planOf(k)?t('export.md.plan',{n:planOf(k)}):''}`,'');
+    const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?t('common.orMore',{v:r1(x.t[i])+'g'}):t('common.unknown');
+    if(d.foods.length){const nn=i=>t('export.md.nutrient',{name:N[i][1],v:nv(i)});L.push(`- ${t('export.md.totalNet',{net:netOf(x),eat:r0(x.t[IX.kcal]),p:nn(IX.p),f:nn(IX.f),c:nn(IX.c),ex:x.ex})}`)}
+    else if(d.ex.length)L.push(`- ${t('export.md.totalEx',{ex:x.ex})}`);
+    if(W[k]>0)L.push(`- ${t('export.md.weight',{n:W[k]})}`);
+    if((S.hk||{})[k])L.push(`- ${t('export.md.health',{name:t('common.health'),value:hkFull(k)})}`);
+    notes.forEach(e=>L.push(`- ${t('export.md.memo',{text:mdLine(e.text)})}`));
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?t('export.roughMark'):e.g+'g'} ${r0((e.v[IX.kcal]||0)*e.g/100)}kcal${isAI(e)?t('export.aiMark'):''}`))});
+    if(d.ex.length)L.push('',`### ${t('common.move')}`,'',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+t('common.minutes',{n:e.min}):''} ${e.kcal}kcal${isAI(e)?t('export.aiMark'):''}`));
+    const dn=diaryNotes(k);if(dn.length){L.push('',`### ${t('common.diary')}`,'');
       [...new Set(dn.map(n=>n.post||n.re).filter(Boolean))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
-        if(p)L.push(`- ${name}${p.at?' '+p.at:''}${p.ph?'(写真あり。このファイルには入りません)':''}: ${mdLine(p.text)}`);
-        cmsOf(k,key).forEach(c=>L.push(`- ${mdLine(aiName(c))}のコメント(${name}): ${mdLine(c.text)}`))});
-      chatsOf(k).forEach(n=>L.push(`- 雑談${n.at?' '+n.at:''}: ${mdLine(n.text)}`))}});
+        if(p)L.push(`- ${name}${p.at?' '+p.at:''}${p.ph?t('export.md.photo'):''}: ${mdLine(p.text)}`);
+        cmsOf(k,key).forEach(c=>L.push(`- ${t('export.md.comment',{who:mdLine(aiName(c)),name,text:mdLine(c.text)})}`))});
+      chatsOf(k).forEach(n=>L.push(`- ${t('export.md.chat',{at:n.at?' '+n.at:'',text:mdLine(n.text)})}`))}});
   return L.join('\n')+'\n'}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
@@ -3830,7 +3897,7 @@ function localEntries(){const m={};
     (d.foods||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'food',data:x}});
     (d.ex||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'ex',data:x}});
     (d.notes||[]).forEach(e=>{m[e.id]={day:k,kind:'note',data:{text:e.text,...noteX(e)}}})});
-  Object.keys(S.hk||{}).forEach(k=>{m['hk-'+k]={day:k,kind:'ex',data:{n:'ヘルスケア',hk:true,...S.hk[k]}}});
+  Object.keys(S.hk||{}).forEach(k=>{m['hk-'+k]={day:k,kind:'ex',data:{n:t('common.health'),hk:true,...S.hk[k]}}});
   Object.keys(S.weights||{}).forEach(k=>{m['w-'+k]={day:k,kind:'weight',data:{kg:S.weights[k]}}});return m}
 /* サーバーから来た記録は、決まった型にそろえてから入れる(壊れた値や、画面に入りこむ文字を持ちこまない) */
 const KINDS=['food','ex','note','weight'];
@@ -3975,31 +4042,32 @@ function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).lengt
    取り込む:AIが出したJSON({date,foods:[{meal,name,g,kcal,p,f,c,...}],ex:[{name,kcal,min}]})を貼り付けて記録する。
    食品の数値は「食べた量全体」の値で受け取り、内部の100gあたりに直す。 */
 function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; // 目的が「体重を落としたい」以外なら「減量中」とは書かない
-  const L=[`食事と運動の記録アプリ「${APPNAME}」のデータです。${goal&&goal!=='lose'?'':'減量中で、'}1日ごとではなく数日単位でバランスを調整したいと考えています。`,'',...(me.length?['【自分のタイプ】(本人が選んだものです。これに合わせて助言してください。下の目標の数字は、これでは変えていません)',...me,'']:[]),'【1日の目標】',...(cleanRef(S.ref).sex?[`目標値: ${refLabel(S.ref)}`]:[]),
-  N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),`体重 ${S.weight}kg`,`カロリーの目標とは「食事 − 運動の${exRate()}%」を比べます。`,'',`【直近7日の記録】(今日は ${TODAY()})`];
+  const L=[t('export.ai.intro',{app:APPNAME,diet:goal&&goal!=='lose'?'':t('export.ai.diet')}),'',...(me.length?[t('export.ai.typeHead'),...me,'']:[]),t('export.ai.goalsHead'),...(cleanRef(S.ref).sex?[t('export.md.target',{name:refLabel(S.ref)})]:[]),
+  N.map((n,i)=>{const[l,u]=T[i];return l==null&&u==null?null:`${n[1]} ${l??''}〜${u??''}${n[2]}`}).filter(Boolean).join(' / '),t('export.ai.weight',{n:S.weight}),t('export.ai.rate',{n:exRate()}),'',t('export.ai.recordsHead',{today:TODAY()})];
   let health=false;
-  for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  ヘルスケア: '+hkFull(k))}};
-    const dia=()=>diaryNotes(k).filter(n=>(n.post||n.chat)&&n.text).forEach(n=>L.push(`  日記(${n.chat?'雑談':slotName(k,n.post)}): ${n.text.replace(/\s+/g,' ')}`)); // 自分で書いた文だけ(AIのコメントは入れない)
-    if(!d.foods.length&&!d.ex.length){L.push(`${k} 記録なし${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''}`);hk();dia();continue}
-    const {t:tot,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(tot[i])+'g':d.foods.some(e=>e.v[i]!=null)?f(tot[i])+'g以上(一部の記録に数値なし)':'不明';
-    L.push(`${k}${isRest(k)?'(おやすみの日)':''}${planOf(k)?`(多めに食べる予定 +${planOf(k)}kcal)`:''} 食事 ${r0(tot[IX.kcal])}kcal(たんぱく質${nv(IX.p,r0)} 脂質${nv(IX.f,r0)} 炭水化物${nv(IX.c,r0)} 食物繊維${nv(IX.fib,r1)} 塩分${nv(IX.salt,r1)}) / 運動 ${ex}kcal`);
-    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?`${e.n}(ざっくり ${kcalOf([e])}kcal)`:`${e.n} ${e.g}g`).join('、'))});
-    if(d.ex.length)L.push('  運動: '+d.ex.map(e=>`${e.n}${e.min?' '+e.min+'分':''} ${e.kcal}kcal`).join('、'));
+  for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  '+t('export.md.health',{name:t('common.health'),value:hkFull(k)}))}};
+    const dia=()=>diaryNotes(k).filter(n=>(n.post||n.chat)&&n.text).forEach(n=>L.push('  '+t('export.ai.diary',{slot:n.chat?t('common.chat'):slotName(k,n.post),text:n.text.replace(/\s+/g,' ')}))); // 自分で書いた文だけ(AIのコメントは入れない)
+    if(!d.foods.length&&!d.ex.length){L.push(t('export.ai.noRecord',{date:k,rest:isRest(k)?t('export.ai.restMark'):'',plan:planOf(k)?t('export.ai.planMark',{n:planOf(k)}):''}));hk();dia();continue}
+    const {t:tot,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(tot[i])+'g':d.foods.some(e=>e.v[i]!=null)?t('export.ai.partial',{v:f(tot[i])+'g'}):t('common.unknown');
+    const nn=(i,f)=>t('export.ai.nutrient',{name:N[i][1],v:nv(i,f)});
+    L.push(t('export.ai.day',{date:k,rest:isRest(k)?t('export.ai.restMark'):'',plan:planOf(k)?t('export.ai.planMark',{n:planOf(k)}):'',eat:r0(tot[IX.kcal]),p:nn(IX.p,r0),f:nn(IX.f,r0),c:nn(IX.c,r0),fib:nn(IX.fib,r1),salt:nn(IX.salt,r1),ex}));
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?t('export.ai.rough',{name:e.n,n:kcalOf([e])}):`${e.n} ${e.g}g`).join(t('common.listSep')))});
+    if(d.ex.length)L.push(`  ${t('common.move')}: `+d.ex.map(e=>`${e.n}${e.min?' '+t('common.minutes',{n:e.min}):''} ${e.kcal}kcal`).join(t('common.listSep')));
     hk();dia()}
-  if(health)L.push('(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「運動」には、そこに書いてある分だけを数えています)');
-  L.push('','【お願い】','上の記録をふまえて、今日や明日に何をどう食べるとよいか相談に乗ってください。',
-    'また、私が食べたものや運動を伝えたら(写真でも)、量と栄養を見積もり、最後に次の形のJSONを1つだけコードブロックで出してください。アプリに貼り付けて取り込みます。',
-    '{"date":"'+TODAY()+'","foods":[{"meal":"'+MEALS[1]+'","name":"牛丼 並盛","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
-    '・meal は '+MEALS.join('/')+' のどれか。数値は食べた量全体の値(100gあたりではない)。',
-    '・使える項目: '+N.map(n=>`${n[0]}(${n[1]} ${n[2]})`).join(', ')+'。分からない項目は省いてください。');
-  const three=sum3();if(three.length)L.push('','【この7日間のまとめ(アプリの計算)】',...three.map(([h,st])=>`${h}: ${st}`));
+  if(health)L.push(t('export.ai.healthNote',{move:t('common.move')}));
+  L.push('',t('export.ai.askHead'),t('export.ai.ask'),
+    t('export.ai.json'),
+    '{"date":"'+TODAY()+'","foods":[{"meal":"'+MEALS[1]+'","name":"'+t('export.ai.egFood')+'","g":350,"kcal":730,"p":20,"f":25,"c":100,"fib":2,"salt":2.5}],"ex":[{"name":"Zwift","kcal":400,"min":45}]}',
+    t('export.ai.mealRule',{list:MEALS.join('/')}),
+    t('export.ai.fields',{list:N.map(n=>`${n[0]}(${n[1]} ${n[2]})`).join(', ')}));
+  const three=sum3();if(three.length)L.push('',t('export.ai.weekHead'),...three.map(([h,st])=>`${h}: ${st}`));
   return L.join('\n')}
 async function aiCopy(btn){const txt=aiText();let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
-  if(ok){btn.textContent='コピーしました';setTimeout(()=>{btn.textContent='AIに渡す文をコピー'},1800);return}
+  if(ok){btn.textContent=t('common.copied');setTimeout(()=>{btn.textContent=t('ai.copyBtn')},1800);return}
   // 自動でコピーできない環境では、文を表示して手でコピーしてもらう
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>AIに渡す文</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
-    <p class="note" style="margin:0 0 8px">自動でコピーできませんでした。下の文を全部選んでコピーしてください。</p><textarea id="aiout" rows="14" readonly></textarea></div>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('export.ai.sheet')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">${t('export.ai.copyFail')}</p><textarea id="aiout" rows="14" readonly></textarea></div>`;
   $('#aiout').value=txt;openSheet();$('#aiout').select()}
 let ai=null;
 function aiParse(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw new Error('none');
@@ -4013,17 +4081,17 @@ function aiParse(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<
     const m=num(e.min);return {n,mets:null,min:m>0?m:null,kcal:Math.round(k)}}).filter(Boolean);
   if(!foods.length&&!ex.length)throw new Error('empty');return {date,foods,ex}}
 function aiSheet(){ai=null;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>AIの答えを取り込む</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
-    <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>
-    <textarea id="ait" rows="7" aria-label="AIの答え" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
-    <button class="go f" data-act="aiparse">内容を確かめる</button><div id="aires"></div></div>`;openSheet()}
-function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML='<p class="msg err" style="margin-top:12px">読み取れませんでした。AIの答えの { から } までを貼り付けてください。</p>';return}
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ai.importBtn')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">${t('import.ai.how',{braces:'{ }'})}</p>
+    <textarea id="ait" rows="7" aria-label="${t('import.ai.aria')}" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
+    <button class="go f" data-act="aiparse">${t('import.ai.check')}</button><div id="aires"></div></div>`;openSheet()}
+function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML=`<p class="msg err" style="margin-top:12px">${t('import.ai.unreadable',{open:'{',close:'}'})}</p>`;return}
   ai=r;const d=new Date(r.date+'T00:00');
-  $('#aires').innerHTML=`<h4 class="xh">${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':''}${fmtDate(r.date,'md')}に記録する内容</h4>`+
-    (Math.abs(d-new Date(TODAY()+'T00:00'))>7*864e5?'<p class="msg err" style="margin:8px 0">今日から1週間以上はなれた日付です。日付が合っているか確かめてください。</p>':'')+
+  $('#aires').innerHTML=`<h4 class="xh">${t('import.ai.title',{date:(d.getFullYear()!==new Date().getFullYear()?t('date.yearPrefix',{y:d.getFullYear()}):'')+fmtDate(r.date,'md')})}</h4>`+
+    (Math.abs(d-new Date(TODAY()+'T00:00'))>7*864e5?`<p class="msg err" style="margin:8px 0">${t('import.ai.far')}</p>`:'')+
     r.foods.map(f=>`<div class="item"><span class="nm">${esc(f.n)}<small>${MEALS[f.m]}・${r0(f.g)}g</small></span><b class="num">${kc(r0(f.v[IX.kcal]*f.g/100))}</b></div>`).join('')+
-    r.ex.map(e=>`<div class="item"><span class="nm">${esc(e.n)}<small>運動${e.min?'・'+e.min+'分':''}</small></span><b class="num" style="color:var(--move)">${kc(e.kcal)}</b></div>`).join('')+
-    `<p class="note">AIの見積もりなので、数字は目安です。</p><button class="go m" data-act="aiadd">この内容で記録する</button>`}
+    r.ex.map(e=>`<div class="item"><span class="nm">${esc(e.n)}<small>${t('common.move')}${e.min?'・'+t('common.minutes',{n:e.min}):''}</small></span><b class="num" style="color:var(--move)">${kc(e.kcal)}</b></div>`).join('')+
+    `<p class="note">${t('import.ai.note')}</p><button class="go m" data-act="aiadd">${t('import.ai.go')}</button>`}
 
 /* ===== シート ===== */
 let fs=null,xs=null;
