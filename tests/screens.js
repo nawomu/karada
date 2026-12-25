@@ -218,8 +218,8 @@ function dialogs(a, out) {
   run("S.pins=N.map((_,i)=>i).slice(0,PINMAX); togglePin(PINMAX,{classList:{toggle(){}},setAttribute(){}})");
   run("cur=TODAY(); chatSheet('chat-'+day(0)+'-0'); delChat(); closeSheet()");
   run("postSheet('m0'); delPost(); closeSheet()");
-  run("putSet(S.sets,null,{n:S.sets[0].n,items:[]})");
-  run("putSet(Array.from({length:SETMAX},(_,i)=>({n:'s'+i,items:[]})),null,{n:'new',items:[]})");
+  run("putSet(S.sets,null,{n:S.sets[0].n,items:[]},()=>{})");
+  run("putSet(Array.from({length:SETMAX},(_,i)=>({n:'s'+i,items:[]})),null,{n:'new',items:[]},()=>{})");
   run("foodSheet(0); setOpen(S.sets[0]); setDel(); closeSheet()");
   run("exsDrop('筋トレの日')");
   run("foodSheet(0); fs.bulk={text:'卵',lines:null}; userClose(); closeSheet()");

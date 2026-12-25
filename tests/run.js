@@ -61,6 +61,9 @@ function load(state, extra, script, lang) {
   app.view = () => { app.run('render()'); return $el('#view').innerHTML; };
   app.sheet = () => $el('#sheet').innerHTML;
   app.run(SEED);
+  // 確認の窓は、ふだんは出さずに ctx の confirm・alert・prompt で答える(本物の窓は、ask=askReal などに戻して試す)
+  app.run(`var askReal=ask,tellReal=tell,askTextReal=askText;
+    ask=(m,yes)=>{if(confirm(m))yes()}; tell=m=>{alert(m)}; askText=(m,yes)=>{const v=prompt(m);if(!v)return;const e=yes(v);if(e)alert(e)}`);
   return app;
 }
 
@@ -1892,7 +1895,7 @@ test('セット: 形のおかしい運動のセットは整える。12個・12�
   assert.strictEqual(got[0].n.length, 20);
   assert.strictEqual(got[0].items.length, 12);
   assert.deepStrictEqual(got[0].items[0], { n: '<b>', mets: null, min: null, kcal: 0 });
-  a.run("for(let i=0;i<13;i++)putSet(S.exSets,null,{n:'s'+i,items:[]})");
+  a.run("for(let i=0;i<13;i++)putSet(S.exSets,null,{n:'s'+i,items:[]},()=>{})");
   assert.deepStrictEqual(a.json('[S.exSets.length,S.exSets[0].n]'), [12, 's1']);
 });
 test('セットの同期: 運動のセットを知らない版が送った設定では消さない。ほかの端末の分は合わさる', () => {
@@ -3433,6 +3436,49 @@ test('色: 選んだ印と体重の線に、運動の色(--move)を使わない'
   assert(on.length >= 3, String(on));
   assert.deepStrictEqual(on.filter(r => /--move/.test(r)), []);
   assert(!/<polyline[^>]*--move/.test(APPSRC));
+});
+const realDlg = a => a.run('ask=askReal; tell=tellReal; askText=askTextReal');
+test('確認の窓: 自前の黒い窓で聞く。はいのときだけ進み、やめると何も変わらない', () => {
+  assert(!/(^|[^\w.])(confirm|alert|prompt)\(/m.test(APPSRC), 'ブラウザの白い窓を使わない');
+  const a = load(); realDlg(a);
+  const box = () => a.$('#dlg').innerHTML;
+  a.run("S.my={0:[1,2]}"); a.click('myreset');
+  assert(box().includes('初期値に戻します') && box().includes('data-act="dlgno"') && a.$('#dlg').hidden === false && a.$('main').inert && a.$('nav').inert && a.$('#sheet').inert);
+  a.click('dlgno'); assert.deepStrictEqual(a.json('S.my'), { 0: [1, 2] }); assert(a.$('#dlg').hidden && !a.$('main').inert);
+  a.click('dlgok'); assert.deepStrictEqual(a.json('S.my'), { 0: [1, 2] }, '閉じたあとに押しても進まない');
+  a.click('myreset'); a.click('dlgok'); a.click('dlgok'); assert.deepStrictEqual(a.json('S.my'), {});
+  // 消す操作は赤いボタン。下から出る窓の中からでも、閉じたあとは元の窓に戻る
+  a.run("S.sets=[{n:'<b>朝',items:[]}]; foodSheet(0)"); a.click('delset', { n: '<b>朝' });
+  assert(box().includes('btn del') && box().includes('&lt;b&gt;朝') && !box().includes('<b>朝'), 'HTML として読ませない');
+  a.click('dlgno'); assert(!a.$('#sheet').inert && a.$('main').inert, '下から出る窓は、まだ開いている');
+  assert.strictEqual(a.run('S.sets.length'), 1);
+  // お知らせが重なったら、順に出す
+  a.run("tell('1つめ'); tell('2つめ')"); assert(box().includes('1つめ') && !box().includes('dlgno'));
+  a.click('dlgok'); assert(box().includes('2つめ')); a.click('dlgok'); assert(a.$('#dlg').hidden);
+  // Esc は、確認の窓だけを閉じる
+  const key = (k, id) => a.handlers.keydown.forEach(f => f({ key: k, target: { id, blur() {} }, preventDefault() {} }));
+  a.run("tell('x')"); key('Escape'); assert(a.$('#dlg').hidden && a.run("document.body.classList.contains('open')"));
+});
+test('確認の窓: 引き継ぎコードは、形が違うと窓を閉じずに知らせる', () => {
+  const a = load(); realDlg(a); a.click('cjoin');
+  a.$('#dlgi').value = 'short'; a.click('dlgok');
+  assert(!a.$('#dlg').hidden && a.$('#dlge').textContent.includes('形が違います') && a.$('#dlge').hidden === false);
+  a.$('#dlgi').value = ' ' + CODE.toUpperCase() + ' '; a.click('dlgok');
+  assert(a.$('#dlg').hidden && a.sheet().includes('空の新しい保存先'));
+});
+test('記録が消えにくくする知らせ: iPhone・iPad のブラウザで、記録がある人にだけ1行出し、×で消える', () => {
+  const nav = { iphone: "navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)'", ipad: "navigator.platform='MacIntel'; navigator.maxTouchPoints=5", mac: "navigator.platform='MacIntel'; navigator.maxTouchPoints=0", android: "navigator.userAgent='Mozilla/5.0 (Linux; Android 15)'", home: "navigator.userAgent='iPhone'; navigator.standalone=true" };
+  for (const [k, code] of Object.entries(nav)) {
+    const a = load({ guide: 1 }), on = k === 'iphone' || k === 'ipad'; a.run(code);
+    assert(!a.view().includes('whome'), k + ': 記録が無いうちは出さない');
+    a.run('flat(0,500)'); assert.strictEqual(a.view().includes('data-act="whome"'), on, k);
+    a.run("tab='settings'"); assert.strictEqual(a.view().includes('id="homebox"'), on, k); a.run("tab='today'");
+    const w = load(); w.run(code); assert.strictEqual(w.view().includes('先にホーム画面に置くと'), on, k);
+    if (on) { a.click('whomex'); assert(!a.view().includes('data-act="whome"')); assert.strictEqual(JSON.parse(a.store['karada.v1']).homeHint, 2); }
+  }
+  const p = load({ guide: 1 }); p.run("var n=0; navigator.storage={persisted:()=>({then:f=>{f(false);return {catch(){}}}}),persist:()=>{n++}}; keepStorage()");
+  assert.strictEqual(p.run('n'), 0, '記録が無いうちは頼まない'); p.run('flat(0,500); keepStorage()'); assert.strictEqual(p.run('n'), 1);
+  p.run("navigator.userAgent='Firefox/130'; keepStorage()"); assert.strictEqual(p.run('n'), 1);
 });
 test('動き: 「視差効果を減らす」では、何も付けない', () => {
   const a = load({ guide: 1 });

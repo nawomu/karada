@@ -1097,3 +1097,11 @@ pace.todo,減らすペースは、まだ目安に入っていません。{settin
 pace.todoHere,ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。,"Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.",減らすペースの欄(目標・設定)。ペースを選んだまま、目安に入れずに始めた人に出す。英語は未確認
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
 today.span.oneDay,記録が2日分になると、まとめた数字に変わります。いまは、どれを選んでも同じです。,"Once you have two days of records, these show combined numbers. For now they all look the same.",今日の画面。日数の切りかえの下(記録のある日が1日だけのとき)。英語は未確認
+home.line,ホーム画面に置くと、記録が消えにくくなります,Add to your Home Screen to help keep your records,今日の画面の1行(iPhone・iPad のブラウザで開いていて、記録がある人)。押すと「目標・設定」のデータの欄へ。英語は未確認
+home.title,記録を消えにくくする,Help keep your records,「目標・設定」のデータの欄。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
+home.body,ブラウザのままだと、しばらく開かないときに、記録が消えることがあります。共有ボタンの「ホーム画面に追加」で置いて、そちらを使うと安心です。,"In the browser, records can be cleared if you don’t open the app for a while. Use the Share button, then “Add to Home Screen”, and open the app from there.",同じ欄の説明。「必ず消えない」とは書かない。英語は未確認
+home.move,置いたアプリは、はじめは空です。先にここで「{export}」を押してファイルを作り、置いたアプリで「{import}」から入れてください。日記の写真は移せません。,"The app on your Home Screen starts empty. Press “{export}” here first, then use “{import}” in that app. Diary photos can’t be moved.",同じ欄。すでに記録がある人だけ。英語は未確認
+home.first,先にホーム画面に置くと、記録が消えにくくなります(共有ボタン →「ホーム画面に追加」)。,"Add this to your Home Screen first to help keep your records (Share button, then “Add to Home Screen”).",はじめにの画面。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
+dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
+dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
+dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
