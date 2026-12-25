@@ -289,9 +289,12 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     } else if (r['役目'] === 'グループ') { // その言葉だけを言われたときに、グループの食品を全部出す
       if (!groups.some(g => g.includes(r['言いかえ先']))) errors.push(`${region}/words.csv ${r.line}行目: 役目が「グループ」なのに、言いかえ先「${r['言いかえ先']}」というグループが食品の表にありません`);
       alias.push([r['打つ言葉'], r['言いかえ先'], 2]);
+    } else if (r['役目'] === 'いっしょに出る') { // 「とんかつ定食」の「定食」。前の言葉の食品に、この食品も足す(行の順に並ぶ)
+      if (!foods.some(f => f[0] === r['言いかえ先'])) errors.push(`${region}/words.csv ${r.line}行目: 役目が「いっしょに出る」なのに、言いかえ先「${r['言いかえ先']}」が食品の名前ではありません`);
+      alias.push([r['打つ言葉'], r['言いかえ先'], 4]);
     } else if (r['役目'] === '書き方') spell.push(r); // 同じ言葉の字ちがい(鮪 → まぐろ)。はじめに置きかえて、もとの字は残さない
     else if (r['役目'] === '名前の一部') alias.push([r['打つ言葉'], r['言いかえ先']]); // 言葉の途中でも置きかえて、名前にその言葉が入る食品に広げる
-    else errors.push(`${region}/words.csv ${r.line}行目: 役目は「書き方」「この食品」「グループ」「名前の一部」のどれかです`);
+    else errors.push(`${region}/words.csv ${r.line}行目: 役目は「書き方」「この食品」「グループ」「名前の一部」「いっしょに出る」のどれかです`);
   }
   // 書き方は、もとの字を消して置きかえる。もとの字でしか当たらない物があると、当たらなくなるので止める
   const parts = [...foods.map(f => ['食品の名前', f[0]]), ...groups.flat().map(g => ['グループ', g]), ...alias.filter(a => !a[2]).map(a => ['名前の一部', a[0]])];

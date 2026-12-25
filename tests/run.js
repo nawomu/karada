@@ -721,7 +721,7 @@ function search(a, q) {
 // 打つ言葉=いちばん上に出る食品
 const FIRST = `たまご=卵 玉子=卵 ご飯=ごはん(白米) しゃけ=生鮭(白鮭) さけ=生鮭(白鮭) 鶏肉=鶏むね(皮なし) とり=鶏むね(皮なし) 豚肉=豚ヒレ
 ぶた=豚ヒレ 牛肉=牛もも赤身 とうふ=木綿豆腐 なっとう=納豆 ぎゅうにゅう=牛乳 ミルク=牛乳 ぱん=食パン らーめん=しょうゆラーメン 中華麺=中華めん(ゆで) トースト=食パン(トースト)
-パスタ=スパゲッティ(乾) ねぎ=玉ねぎ にら=ニラ みそ=さば缶(みそ煮) しょうゆ=醤油 お茶=緑茶 とまと=トマト きゃべつ=キャベツ たまねぎ=玉ねぎ
+パスタ=スパゲッティ(乾) ねぎ=玉ねぎ にら=ニラ みそ=さばみそ煮缶 しょうゆ=醤油 お茶=緑茶 とまと=トマト きゃべつ=キャベツ たまねぎ=玉ねぎ
 人参=にんじん 南瓜=かぼちゃ 胡瓜=きゅうり 茄子=なす 林檎=りんご 蜜柑=みかん 苺=いちご 海老=えび 烏賊=いか 蛸=たこ(ゆで) 鰤=ぶり
 鮪=まぐろ赤身 鰯=イワシ 鱈=たら 舞茸=まいたけ むねにく=鶏むね(皮なし) ももにく=鶏もも(皮なし) とりひきにく=鶏ひき肉 なまざけ=生鮭(白鮭)
 しおじゃけ=塩鮭 ぎんざけ=銀鮭 かんづめ=さば水煮缶 あかみ=まぐろ赤身 てばさき=鶏手羽先 すなぎも=砂肝 めだまやき=目玉焼き らんおう=卵黄
@@ -735,7 +735,7 @@ test(`さがす: 言いかえ ${FIRST.length} 語のいちばん上`, () => {
 });
 test('さがす: 言いかえの左の言葉は、どれも何か当たる', () => {
   const a = load();
-  assert.deepStrictEqual(a.json('ALIAS.map(x=>x[0])').filter(q => !search(a, q).length), []);
+  assert.deepStrictEqual(a.json('ALIAS.filter(x=>x[2]!==4).map(x=>x[0])').filter(q => !search(a, q).length), []);
 });
 test('さがす: すし・もつ は、名前の偶然の一致を外す', () => {
   const a = load();
@@ -2360,13 +2360,24 @@ test('食品を決める: 番号の付いた代表は、その順で先に出て
   assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
 });
 test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
-  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byDry', 'byShortName', 'byTable']);
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byDry', 'byShortName', 'byTable']);
   assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
   const a = load();
   const bad = BULK.map(([t, want]) => [t, parsed(a, t), want]).filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
   assert.deepStrictEqual(bad.map(([t, got]) => `${t} => ${JSON.stringify(got)}`), []);
+});
+test('まとめて読み取り: 前置き・後ろの言い回し・定食・数字の入った名前(200例の点検で見つけた物)', () => {
+  const a = load(), bad = [];
+  for (const [q, want] of Object.entries({
+    '食パン1枚とコーヒー飲んで': '食パン 60 + コーヒー 150', 'コンビニのおにぎり': 'おにぎり 100', '昨日の残りのカレー': 'カレーライス 460', '母の肉じゃが': '肉じゃが 150', 'セブンの鮭おにぎりとお茶': 'おにぎり 鮭 110 + 緑茶 150 ?',
+    'カニのサラダ': 'グリーンサラダ 122 ?', '豆腐とわかめの味噌汁': '味噌汁(豆腐とわかめ) 216', '牛丼つゆだく': '牛丼(並) 384', '鶏むね肉200g焼いたやつ': '鶏むね(皮なし) 200', '軽めにサラダ': 'グリーンサラダ 122',
+    'とんかつ定食ご飯大盛り': 'とんかつ(ロース) 120 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 225', '焼肉定食と唐揚げ': '焼肉(1人前) 200 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150 + とりから揚げ 90',
+    'ヤクルト1000': 'ヤクルト1000 100', 'ヤクルト2本': 'Newヤクルト 130', 'R-1飲んだ': 'R-1 ドリンク 112', 'R-1ヨーグルト1個': 'R-1 ヨーグルト 112', '6Pチーズ1個': 'プロセスチーズ 18',
+    'お寿司10貫': 'にぎり寿司(1人前) 329', '回転寿司で8皿': 'にぎり寿司(1人前) 526', 'ケンタッキー2ピース': 'フライドチキン(1個) 222', 'アーモンドミルク': 'アーモンド効果(砂糖不使用) 200 ?', 'サバ缶': 'さば水煮缶 95 ?', 'お茶漬け': 'お茶漬け 306', '6枚切り食パン1枚': '食パン 60',
+  })) { const got = a.json(`parseBulk(${JSON.stringify(q)},1).map(l=>(l.f?l.f[0]+' '+Math.round(l.g):'×'+l.raw)+(l.unsure?' ?':''))`).join(' + '); if (got !== want) bad.push(`${q}: ${got}(期待 ${want})`); }
+  assert.deepStrictEqual(bad, []);
 });
 test('まとめて読み取り: よく食べる物と自分の食品を先に。量が無ければ最後の量。直せない単位は1食分で印を付ける', () => {
   const a = load();
@@ -2406,21 +2417,21 @@ test('まとめて入れる: 押すまで記録しない。候補を選び直し
 test('まとめて入れる: 数のあとの「かん」を食品にしない。名前の一部だけ当たった行は、押して確かめるまで入れる数に入らない', () => {
   const a = load();
   assert.deepStrictEqual(a.json("parseBulk('ごはん150g、みそ汁、🍣おすし10かん',2).map(l=>[l.raw,l.f&&l.f[0],l.unsure])"),
-    [['ごはん', 'ごはん(白米)', false], ['みそ汁', '味噌汁(豆腐とわかめ)', false], ['おすし', 'ちらし寿司', true]], '「かん」が「みかん」にならない');
+    [['ごはん', 'ごはん(白米)', false], ['みそ汁', '味噌汁(豆腐とわかめ)', false], ['おすし', 'にぎり寿司(1人前)', false]], '「かん」が「みかん」にならない');
   a.run('foodSheet(2)');
   a.click('bulk');
-  a.$('#bulk').value = 'ごはん150g、みそ汁、🍣おすし10かん';
+  a.$('#bulk').value = 'ごはん150g、みそ汁、🍣巻き寿司3本';
   a.click('bulkread');
   const list = () => a.$('#blist').innerHTML;
   assert(list().includes('2品を夕食に入れる') && !list().includes('みかん'), '確かめていない行は数えない');
   assert(list().includes('data-act="bulkok" data-i="2"') && list().includes('ちがう食品かもしれません') && list().includes('まだ入らない1件'));
   a.click('bulkadd');
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)'], '黙って入らない');
-  assert.deepStrictEqual(a.json('fs.bulk.lines.map(l=>[l.raw,l.unsure])'), [['おすし', true]], '確かめていない行は残る');
+  assert.deepStrictEqual(a.json('fs.bulk.lines.map(l=>[l.raw,l.unsure])'), [['巻き寿司', true]], '確かめていない行は残る');
   a.click('bulkok', { i: '0' });
   assert(list().includes('1品を夕食に入れる') && !list().includes('data-act="bulkok"'));
   a.click('bulkadd');
-  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)', 'ちらし寿司']);
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)', '手巻き寿司(1本)']);
   // ほかの候補から自分で選んだときは、確かめずみ
   a.run("foodSheet(0); fs.bulk={text:'パン',lines:parseBulk('パン',0)}; bulkDraw()");
   assert(!list().includes('data-act="bulkadd"'), '確かめる行だけなら、入れるボタンは出さない');
