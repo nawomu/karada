@@ -89,21 +89,21 @@ function pose(hp, limbs) {      // 点の並びから、角度と長さにする
 const RUN = pose([248,380], {ab:[40,[262,316],[208,304],[172,336]], af:[38,[276,322],[326,350],[376,326]], lb:[50,[240,380],[206,414],[148,394]], lf:[50,[256,382],[318,394],[330,446]]});
 const MID = pose([250,380], {ab:[40,[262,318],[212,318],[180,354]], af:[38,[276,322],[326,350],[374,334]], lb:[50,[242,380],[216,424],[156,418]], lf:[50,[256,382],[304,402],[322,450]]});
 const WALK = pose([246,380], {ab:[40,[262,316],[206,318],[182,354]], af:[40,[276,316],[322,348],[366,340]], lb:[50,[236,380],[222,426],[172,426]], lf:[50,[256,386],[278,411],[300,436]]});
-const LINE = {mt:'line', mx:-92, my:-42, mk:1, mr:0, mw:28, a1:48, l1:80.7, w1:1, a2:-45, l2:56.6, w2:1, a3:45, l3:104.7, w3:1, dn:0, dr:15, dg:46.7, da:0, eg:46.7, ea:0};
+const LINE = {mt:'line', mx:-92, my:-42, mk:1, mr:0, mw:28, a1:48, l1:80.7, w1:1, a2:-45, l2:56.6, w2:1, a3:45, l3:104.7, w3:1, dn:0, dr:15, dg:46.7, da:0, eg:46.7, ea:0, df:0};
 const BASE = Object.assign({k:.92, dx:0, dy:0, two:0, c1:'#5fa83c', ch:'#4e9a32', cb:'#8cc653', bgc:'#ffffff',
   hk:1, hw:1, hh:1, hx:0, hy:0, hd:6, fr:1, lo:1, gap:0, gw:13, fl:1, nw:1}, LINE, RUN);
 const N = (...o) => Object.assign({}, BASE, ...o);
 const PRE = [['82 1色', N()], ['81 2色', N({two:1})], ['83 すき間あり', N({gap:1})], ['84 動きひかえめ', N({gap:1}, MID)],
-  ['85 点2つ', N({mx:-100, a2:-44.6, l2:53.7, l3:28.3, dn:2})], ['89 点が目', N({mx:-96, my:-66, l1:52, a1:42, a2:-42, l2:42, a3:38, l3:96, dn:2, dr:17, da:97, dg:104, ea:-38, eg:84})], ['80 線なし', N({two:1, mt:'none'})], ['63 前の1色', N({lo:0}, WALK)]];
+  ['85 点2つ', N({mx:-100, a2:-44.6, l2:53.7, l3:28.3, dn:2})], ['89 点が目', N({mx:-96, my:-66, l1:52, a1:42, a2:-42, l2:42, a3:38, l3:96, dn:2, df:1, dr:17, da:97, dg:104, ea:-38, eg:84})], ['80 線なし', N({two:1, mt:'none'})], ['63 前の1色', N({lo:0}, WALK)]];
 const TABS = [['line','折れ線'],['arm','うで'],['leg','足'],['head','頭'],['gap','すき間・体'],['all','全体・色']];
-const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、線ごと動きます。先の点は1つずつ動かせます。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
+const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、線ごと動きます。先の点は、線の続きの上をすべります。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
   head:'頭の点を引っぱると、頭が動きます(折れ線もついてきます)。', gap:'上の点を引くと体ごと、下の点を引くと腰が動きます(足もついてきます)。', all:'点を引くと、絵の全体が動きます。'};
 // [数字の名前, 見出し, 説明, 最小, 最大, 刻み]。文字だけなら見出し、{sw} は切りかえ、{col} は色
 const LN = i => [`${['左','まん中','右'][i-1]}の線(${i}本め)`, ['a'+i,'角度','下がる＋ 上がる−',-180,180,1], ['l'+i,'長さ','',0,200,1], ['w'+i,'太さ','何倍',.3,2,.05]];
 const LB = k => [LIMBS[k], [k+'a', k[0]==='a'?'うでの角度':'ももの角度','前＋ 後ろ−',-180,180,1], [k+'l','上の長さ','付け根から曲がる所',0,160,1], [k+'b',k[0]==='a'?'ひじの曲げ':'ひざの曲げ','前へ＋ 後ろへ−',-180,180,1], [k+'m','先の長さ','曲がる所から先',0,160,1], [k+'w','太さ','',10,90,1], [k+'x','付け根 左右','右へ＋',-100,100,1], [k+'y','付け根 上下','下へ＋',-100,100,1]];
 const ROWS = {
   line: ['頭の印', {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-300,300,1], ['my','上下','下へ＋',-300,400,1],
-    ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',0,200,1], ['da','1つめ 向き','0 で線の続き',-180,180,1], ['eg','2つめ 間','1つめから',0,200,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1]],
+    ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, {sw:'df', n:'点の動き', o:[[0,'線の上だけ'],[1,'自由(目など)']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',0,200,1], ['da','1つめ 向き','0 で線の続き',-180,180,1,'free'], ['eg','2つめ 間','1つめから',0,200,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1,'free']],
   arm: [...LB('af'), ...LB('ab')], leg: [...LB('lf'), ...LB('lb')],
   head: ['頭(ブロッコリーの房)', ['hk','大きさ','何倍',.6,1.4,.01], ['hw','横の幅','何倍',.6,1.4,.01], ['hh','たての高さ','何倍',.6,1.4,.01], ['hd','かたむき','右下がり＋',-30,30,1], ['hx','左右','右へ＋',-150,150,1], ['hy','上下','下へ＋',-150,150,1], ['fr','もこもこ','丸の大きさ 何倍',.6,1.4,.01], ['lo','下のもこもこ','0 で消える',0,1.5,.05]],
   gap: ['頭の下のすき間', {sw:'gap', n:'すき間', o:[[1,'あり'],[0,'なし']]}, ['gw','すき間の太さ','',2,40,1], '首と体', ['fl','首の広がり','小さいと、とがりが減る',0,1.5,.05], ['nw','首の太さ','何倍',.4,1.8,.05], ['bw','体の太さ','',20,140,1], ['bl','体の長さ','',0,160,1], ['ba','体のかたむき','前＋ 後ろ−',-180,180,1], ['bx','体 左右','手足もいっしょ',-150,150,1], ['by','体 上下','手足もいっしょ',-150,150,1]],
@@ -118,7 +118,7 @@ for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 
 const GRID = '<path d="M128 0V512M256 0V512M384 0V512M0 128H512M0 256H512M0 384H512" stroke="#8a8f94" stroke-width="2" fill="none"/>', CEN = '<path d="M256 0V512M0 256H512" stroke="#3d8bff" stroke-width="3" fill="none"/>';
 let cen = false, grid = false;
 let S = N(), tab = 'line', dark = false, grips = true, mine = [], hist = [], photo = null, slot = [3, 4];
-const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } return s; };
+const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'df') s[k] = +o[k] ? 1 : 0; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } if (o && !('df' in o) && Math.max(Math.abs(s.da), Math.abs(s.ea)) > 30) s.df = 1; return s; };   // 前に残した「目」の形は、自由のまま
 try { const v = JSON.parse(localStorage.getItem('emz.iconsim')); if (v) { S = valid(v.S); mine = (v.mine || []).slice(0, 12).map(valid); } } catch (e) {}
 const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S, mine})); } catch (e) {} };
 let before = JSON.stringify(S), timer = 0;
@@ -129,7 +129,7 @@ const later = () => { clearTimeout(timer); timer = setTimeout(commit, 350); };
 const mat = o => { const s = 1.18 * o.hk, a = o.hd * D, c = Math.cos(a), n = Math.sin(a), sx = s * o.hw, sy = s * o.hh; return p => { const x = (p[0] - 256) * sx, y = (p[1] - 130) * sy; return [276 + o.hx + x * c - y * n, 180 + o.hy + x * n + y * c]; }; };
 const markC = o => [274.64 + o.hx, 170.37 + o.hy];
 function markPts(o) { const c = markC(o), P = [[c[0] + o.mx, c[1] + o.my]]; for (const i of [1, 2, 3]) { const a = (o['a'+i] + o.mr) * D, l = o['l'+i] * o.mk, q = P[i-1]; P.push([q[0] + l * Math.cos(a), q[1] + l * Math.sin(a)]); } return P; }
-function dotPts(o) { const go = (p, a, l) => [p[0] + l * o.mk * Math.cos((o.a3 + o.mr + a) * D), p[1] + l * o.mk * Math.sin((o.a3 + o.mr + a) * D)], p = go(markPts(o)[3], o.da, o.dg); return [p, go(p, o.ea, o.eg)]; }
+function dotPts(o) { const go = (p, a, l) => [p[0] + l * o.mk * Math.cos((o.a3 + o.mr + a) * D), p[1] + l * o.mk * Math.sin((o.a3 + o.mr + a) * D)], p = go(markPts(o)[3], o.df ? o.da : 0, o.dg); return [p, go(p, o.df ? o.ea : 0, o.eg)]; }
 function limbPts(o, k) { const b = k[0] === 'a' ? [NECK[0] + o.bx, NECK[1] + o.by] : hip(o), p = [b[0] + o[k+'x'], b[1] + o[k+'y']], a = o[k+'a'] * D, c = (o[k+'a'] + o[k+'b']) * D, q = [p[0] + o[k+'l'] * Math.sin(a), p[1] + o[k+'l'] * Math.cos(a)]; return [p, q, [q[0] + o[k+'m'] * Math.sin(c), q[1] + o[k+'m'] * Math.cos(c)]]; }
 const F = p => p.map(v => v.toFixed(1)).join(' ');
 function stemPts(o) {
@@ -182,7 +182,13 @@ function drag(h, p) {
     if (h.i === 0) { put(k+'x', p[0] - b[0]); put(k+'y', p[1] - b[1]); return; }   // 付け根を引くと、手足ごと動く
     P[h.i] = p; const u = pol(P[0], P[1]), v = pol(P[1], P[2]); put(k+'a', u.a); put(k+'l', u.l); put(k+'b', norm(v.a - u.a)); put(k+'m', v.l);
   } else if (h.t === 'dot') {
-    const P = dotPts(S), e = markPts(S)[3]; P[h.i - 1] = p;
+    const P = dotPts(S), e = markPts(S)[3];
+    if (!S.df) {              // 線の上だけ:3本めの線の延長に沿って、すべるだけ。角度は変えない。もう1つの点は動かない
+      const a = (S.a3 + S.mr) * D, t = ((p[0] - e[0]) * Math.cos(a) + (p[1] - e[1]) * Math.sin(a)) / S.mk, end = S.dg + S.eg;
+      if (h.i === 1) { put('dg', clamp(t, 0, end)); put('eg', end - S.dg); } else put('eg', t - S.dg);
+      return;
+    }
+    P[h.i - 1] = p;
     [[e, P[0], 'dg', 'da'], [P[0], P[1], 'eg', 'ea']].forEach(([q, t, l, a]) => { const d = Math.hypot(t[0] - q[0], t[1] - q[1]); put(l, d / S.mk); if (d > 1) put(a, norm(Math.atan2(t[1] - q[1], t[0] - q[0]) / D - S.mr - S.a3)); });
   } else if (h.t === 'hip') { const v = pol([NECK[0] + S.bx, NECK[1] + S.by], p); put('ba', v.a); put('bl', v.l); }
   else if (h.t === 'xy') { put(h.a, S[h.a] + p[0] - h.p[0]); put(h.b, S[h.b] + p[1] - h.p[1]); }
@@ -209,7 +215,7 @@ function rows() {
   $('rows').innerHTML = ROWS[tab].map(r => typeof r === 'string' ? `<h2>${r}</h2>`
     : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
-    : `<div class="row"><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
+    : `<div class="row"${r[6] ? ' data-free="1"' : ''}><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
   $('tabs').innerHTML = `<button data-off="1" class="${grips ? '' : 'on'}">丸なし</button>` + TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
 }
 function sync() {
@@ -218,6 +224,7 @@ function sync() {
   document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', String(S[b.dataset.sw]) === b.dataset.v));
   document.querySelectorAll('[data-col]').forEach(i => { i.value = S[i.dataset.col]; });
   document.querySelectorAll('[data-two]').forEach(d => { d.hidden = +d.dataset.two !== S.two; });
+  document.querySelectorAll('[data-free]').forEach(d => { d.hidden = !S.df; });
 }
 function draw() {
   let g = ''; if (grips) { const px = 512 / (svg.getBoundingClientRect().width || 300); g = handles().map(h => { const v = toView(S, h.p), root = h.i === 0 || h.t === 'xy' || h.t === 'all'; const c = w => `<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${(9 * px).toFixed(1)}" fill="none" stroke="${w > 3 ? '#000' : root ? '#FF8A4C' : '#fff'}" stroke-width="${(w * px).toFixed(1)}"/>`; return c(4.5) + c(2.2); }).join(''); }
