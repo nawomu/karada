@@ -2500,6 +2500,7 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
+  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
 const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
@@ -3402,9 +3403,9 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   // スクリプトには、動きの長さを書かない(class を付けるのは jlPut だけ)
   assert.strictEqual(APPSRC.split("classList.add(j.c)").length, 2);
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
-  // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、この5つのさがし方だけ
+  // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`nav button[data-v="${d.v}"] svg`']);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'"]);
 });
 test('動き: 下のメニューは、押した絵だけが1回弾む。作り直しではくり返さず、途中なら新しい部品で続きから。日を移る・別の所から移るときは動かない', () => {
   const a = load({ guide: 1 });
@@ -3479,6 +3480,17 @@ test('記録が消えにくくする知らせ: iPhone・iPad のブラウザで�
   const p = load({ guide: 1 }); p.run("var n=0; navigator.storage={persisted:()=>({then:f=>{f(false);return {catch(){}}}}),persist:()=>{n++}}; keepStorage()");
   assert.strictEqual(p.run('n'), 0, '記録が無いうちは頼まない'); p.run('flat(0,500); keepStorage()'); assert.strictEqual(p.run('n'), 1);
   p.run("navigator.userAgent='Firefox/130'; keepStorage()"); assert.strictEqual(p.run('n'), 1);
+});
+test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
+  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = a.json('ZLINES');
+  assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 30), '短い言葉');
+  const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
+  const only = (got, ...ks) => { const ok = ks.concat('any', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
+  only(seen(60), 'none');
+  a.run('flat(0,9000)'); only(seen(60), 'over'); a.run('exr(0,100)'); only(seen(80), 'over', 'move'); a.run('rest(0)'); only(seen(60), 'rest');
+  const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
+  a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
+  a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
 });
 test('動き: 「視差効果を減らす」では、何も付けない', () => {
   const a = load({ guide: 1 });

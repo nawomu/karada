@@ -181,6 +181,8 @@ body.welcome nav{display:none}
 .wl-foot .btn{width:100%;min-height:44px;margin-top:8px}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
 .wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .wl-dots i.on{background:var(--food)}
+.zline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 6px;padding:0 4px;text-align:left;font-size:14px;max-width:100%}
+.zline .logo{width:34px;height:34px} .zline span{position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
@@ -1584,6 +1586,28 @@ const WORDS={
 'dlg.yes':['はい','Yes'],
 'dlg.replace':['置きかえる','Replace'],
 'dlg.ok':['OK','OK'],
+'z.any.0':['俺を食べて、走れ。','Eat me. Then run.'],
+'z.any.1':['食べたら動け。','You ate. Now move.'],
+'z.any.2':['マヨネーズは、ほどほどにな。','Go easy on the mayo.'],
+'z.any.3':['森に見えるか?ブロッコ Z だ。','Look like a forest? I’m Brocco Z.'],
+'z.any.4':['カリフラワー?いとこだ。','Cauliflower? My cousin.'],
+'z.any.5':['俺の半分はやる気。残りは茎だ。','Half of me is grit. The rest is stem.'],
+'z.none.0':['まだ何も書いてないな。俺でもどうだ?','Nothing logged yet. How about me?'],
+'z.none.1':['1品だけ書けば、今日は勝ちだ。','Log one thing and today’s a win.'],
+'z.none.2':['腹が減っては、走れん。','Can’t run on empty.'],
+'z.ok.0':['ちょうどいい。茎までちょうどいい。','Just right. Right down to the stem.'],
+'z.ok.1':['いいバランスだ。サラダにしたいくらいだ。','Nice balance. I’d put it in a salad.'],
+'z.ok.2':['その調子だ。俺の房もふくらむぜ。','Keep it up. My florets are puffing with pride.'],
+'z.over.0':['うまかったなら、それでいい。数日でならそう。','If it was good, it was good. Even it out over a few days.'],
+'z.over.1':['明日の俺たちが、なんとかする。','Tomorrow’s us will handle it.'],
+'z.over.2':['俺もときどき、ブクブクになる。','I puff up sometimes, too.'],
+'z.move.0':['いい汗だ。俺のは、ゆで汁だけどな。','Good sweat. Mine’s just cooking water.'],
+'z.move.1':['走ったな。俺も根っこを捨てて正解だった。','You moved. Glad I ditched my roots.'],
+'z.rest.0':['休むのも仕事だ。根を張れ。','Rest is work too. Put down roots.'],
+'z.rare.0':['今日はパセリの気分だ。…うそだ。俺は俺だ。','Feeling like parsley today… Kidding. I’m me.'],
+'z.rare.1':['当たりだ。今日はいい日になるぞ。茎の勘だ。','Lucky one. Today’s going to be good. Stem’s intuition.'],
+'z.aria':['ブロッコ Z のひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
+'z.hide':['ブロッコ Z のひとことを隠す','Hide Brocco Z’s one-liners'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2852,6 +2876,7 @@ const SETTINGS={
   pid:{on:'sync',added:true,keep:true,first:true,init:()=>'',clean:v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,40}$/.test(v)?v:undefined},
   firstHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「まずは1品」の1行。1=出す / 2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
+  hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコ Z のひとことを隠す
   paceHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「減らすペースは、まだ目安に入っていません」の1行。1=出す / 2=もう出さない
 };
 const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
@@ -3340,6 +3365,15 @@ const typeLine=()=>S.guide===4&&cur===TODAY()&&!typeLines().length?`<div class="
 const recDays=()=>Object.keys(S.days).filter(k=>S.days[k].foods.length||S.days[k].ex.length).length;
 const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typeline"><button class="link" data-act="wfirst">${t('welcome.first')}</button><button class="x" data-act="wfirstx" aria-label="${t('common.close')}">×</button></div>`:'';
 function openType(){tab='settings';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
+/* ブロッコ Z のひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
+   言葉の元は ui.csv の z.*。人を責める言葉は入れない */
+const ZLINES={any:[0,1,2,3,4,5].map(i=>t('z.any.'+i)),none:[0,1,2].map(i=>t('z.none.'+i)),ok:[0,1,2].map(i=>t('z.ok.'+i)),over:[0,1,2].map(i=>t('z.over.'+i)),move:[0,1].map(i=>t('z.move.'+i)),rest:[t('z.rest.0')],rare:[0,1].map(i=>t('z.rare.'+i))};
+const ZRARE=8;let zTap=0;
+function zText(state){const d=getDay(cur),day=Math.round(Date.parse(cur)/864e5);
+  if(zTap&&zTap%ZRARE===0)return ZLINES.rare[(zTap/ZRARE-1)%ZLINES.rare.length];
+  const own=isRest(cur)?ZLINES.rest:[...(d.ex.length?ZLINES.move:[]),...(!d.foods.length?(d.ex.length?[]:ZLINES.none):ZLINES[state]||[])],any=ZLINES.any,n=day+zTap;
+  return own.length&&n%2===0?own[(n/2)%own.length]:any[Math.floor(n/2)%any.length]}
+const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}">${logoMark()}<span>${text}</span></button>`};
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる
    (調べたこと:調査/人に配る前の宿題.md の2章)。iPad は Mac と名乗るので、指で押せる数で見分ける */
 const inBrowserIOS=()=>{const n=navigator,ios=/iP(hone|ad|od)/.test(n.userAgent||'')||(n.platform==='MacIntel'&&n.maxTouchPoints>1);
@@ -3403,7 +3437,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   ${note}${cmLine()}${paceLine()}${firstLine()||typeLine()||homeLine()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
-  </div>
+  </div>${zLine(state)}
   ${any?`<p class="note" aria-hidden="true" style="margin:0 2px 4px">${t('today.span.aria')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px ${recDays()<2?4:12}px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>${recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:''}`:''}
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="${rest}">${rest?t('today.rest.off'):t('today.rest.on')}</button>${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:cur>=TODAY()&&!rest?`<button class="chip" data-act="plan">${t('plan.title')}</button>`:''}</div>`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
@@ -4201,7 +4235,8 @@ function vSettings(){
     `<p class="note">${t('settings.courseKeep')}</p></details></div>
   <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div>
     <div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
-    <p class="note" style="margin:4px 0 0">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
+    <p class="note" style="margin:4px 0 0">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p>
+    <div class="chips" style="padding:10px 0 0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div>
   <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2></div>${nickField()}</div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
     <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
@@ -5074,6 +5109,7 @@ document.addEventListener('click',ev=>{
   else if(a==='wback')wGo(1);
   else if(a==='wstart')wDone(1);
   else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
+  else if(a==='znext'){zTap++;keepRender();jelly('#view .zline .logo')}
   else if(a==='whome')openHome();
   else if(a==='whomex'){S.homeHint=2;save();keepRender()}
   else if(a==='wtype')openType();
