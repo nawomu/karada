@@ -99,6 +99,8 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .ailist .item b small{font-size:10px;font-weight:400;color:var(--sub)}
 .rtag{display:inline-block;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .empty{color:var(--sub);font-size:13px;padding:4px 0}
+.skiprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.skiprow .chip,.item.skip .chip{flex:none;min-height:40px;color:var(--ink)}
 .pop{animation:pop .45s var(--spring)}
 @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
@@ -574,6 +576,11 @@ const WORDS={
 'common.chat':['雑談','Note'],
 'common.edit':['直す','Edit'],
 'common.undo':['元に戻す','Undo'],
+'skip.label':['食べなかった','Skipped'],
+'skip.help':['朝・昼・夕がそろった日は、少なくても付け忘れと数えません','When breakfast, lunch and dinner are all accounted for, a small total is not treated as forgotten'],
+'skip.note':['{meal}は食べていません','{meal}: not eaten'],
+'skip.aria':['{meal}を食べなかったことにする','Mark {meal} as skipped'],
+'skip.undoAria':['{meal}の「食べなかった」を元に戻す','Undo skipped {meal}'],
 'common.deleteNamed':['{name}を消す','Delete {name}'],
 'common.addTo':['{name}に足す','Add to {name}'],
 'common.noRecords':['まだ記録がありません','Nothing logged yet'],
@@ -2695,6 +2702,18 @@ const mutDay=()=>S.days[cur]||(S.days[cur]={foods:[],ex:[]});
 /* おやすみの日:サーバーの記録の種類を増やさないように、rest の印が付いた note(id は rest-日付)として持つ */
 const isRest=k=>(getDay(k).notes||[]).some(n=>n.rest);
 function toggleRest(){const on=isRest(cur),D=mutDay();if(on)D.notes=D.notes.filter(n=>!n.rest);else(D.notes||(D.notes=[])).push({id:'rest-'+cur,text:t('common.restDay'),rest:true});save();render()}
+/* 食べなかった食事:おやすみと同じく note(id は skip-日付-m食事)として持ち、skip に食事の番号を入れる(受け口と前の版には、ふつうのメモに見える)。
+   付けるのは食事の欄の「食べなかった」を押したときだけ。その食事に食べ物の記録があれば、印は無いものとみる(食べ物を消せば印に戻る)。間食には付けない */
+const SKIPMEALS=[0,1,2];
+const skipX=x=>SKIPMEALS.includes(x.skip)?{skip:x.skip}:{};
+const skipped=(k,m)=>{const d=getDay(k);return (d.notes||[]).some(n=>n.skip===m)&&!d.foods.some(f=>f.m===m)};
+/* 朝・昼・夕が全部「記録あり」か「食べなかった」で、食べなかったが1つはある日。少なくても付け忘れではない */
+const skipDone=k=>SKIPMEALS.some(m=>skipped(k,m))&&SKIPMEALS.every(m=>skipped(k,m)||getDay(k).foods.some(f=>f.m===m));
+const logged=k=>getDay(k).foods.length>0||skipDone(k); // 食事を記録した日(3食とも食べなかった日も入る)
+function toggleSkip(m){const D=mutDay(),had=(D.notes||[]).some(n=>n.skip===m);
+  if(had)D.notes=D.notes.filter(n=>n.skip!==m);
+  else{if(!SKIPMEALS.includes(m)||cur>TODAY()||D.foods.some(f=>f.m===m))return;(D.notes||(D.notes=[])).push({id:`skip-${cur}-m${m}`,text:t('skip.note',{meal:MEALS[m]}),skip:m})}
+  save();render()}
 /* 多めに食べる予定(飲み会・外食の日):おやすみと同じく note(id は plan-日付)として持ち、plan に足すカロリーを入れる */
 const PLANMAX=LIMITS.planMax;
 const planX=x=>{const p=Math.round(+x.plan);return p>0&&p<=PLANMAX?{plan:p}:{}};
@@ -2741,7 +2760,7 @@ const postX=x=>{const o={};
   else return o;
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
-const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
+const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...skipX(x),...postX(x)});
 const {setItems:SETITEMS,setLoad:SETLOAD,setName:SETNAMEMAX,myFoodLoad:MYFOODLOAD}=LIMITS;
 const {textMax:TEXTMAX,textGuide:GUIDELEN,lineMax:LINEMAX,chatMax:CHATMAX}=LIMITS; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
 const isDiary=n=>!!(n.post||n.re||n.chat);
@@ -2853,11 +2872,13 @@ const fmtUnit=(n,unit)=>t('unit.'+unit,{n:fmtNum(n),count:n});
    この判定はここだけ。server/mcp.ts の数え方は同じ決まりを持つ(テストで比べる) */
 const PARTLY=LIMITS.partly;
 const partial=(eaten,lo)=>eaten<lo*PARTLY;
+/* その日が付け忘れか。「食べなかった」で3食がそろった日は、量が少なくても付け忘れにしない(受け口は、まだこの印を見ない。確認事項) */
+const forgot=(k,eaten,lo)=>!skipDone(k)&&partial(eaten,lo);
 /* ===== 数日バランス =====
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
    記録のない日を「何も食べなかった日」として扱わないため。 */
 const SPANS=[[1,t('today.span.1')],[2,t('today.span.2')],[3,t('today.span.3')],[7,t('today.span.7')]];
-function win(){const n=S.span||1,ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(d.foods.length&&!isRest(k)&&!partial(totals(d).t[IX.kcal],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
+function win(){const n=S.span||1,ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(logged(k)&&!isRest(k)&&!forgot(k,totals(d).t[IX.kcal],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
 const needOf=(i,T,sum,k,st)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*LIMITS.needMax-st[i],u==null?Infinity:u-st[i]))};
 /* 栄養素 i を補える食品(3つまで) */
@@ -2957,7 +2978,7 @@ function viewStats(){
   ks.forEach(d=>{const x=totals(getDay(d));x.t.forEach((v,j)=>{sum[j]+=v;if(x.miss[j])miss[j]=true})});
   // 繰り越しは、見ている日数とは別に、食事の記録がある日を古い順にたどって計算する(見る範囲を変えても目安がぶれないように)。
   // 30日より長く記録が空いたら、そこでいったん0に戻す。今日がまだ途中(下限に届いていない)なら、数えない
-  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&S.days[d].foods.length&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,netOf(x),x.t[IX.kcal],planUp(d)]}).filter(r=>!partial(r[2],lo0)):[]; // 付け忘れの日は数えない
+  const nets=multi?Object.keys(S.days).filter(d=>d<cur&&logged(d)&&!isRest(d)).sort().map(d=>{const x=totals(S.days[d]);return [d,netOf(x),x.t[IX.kcal],planUp(d)]}).filter(r=>!forgot(r[0],r[2],lo0)):[]; // 付け忘れの日は数えない
   const avg=sum.map(v=>v/k);
   const {carry,steps,gap}=replayCarry(nets,lo0,hi0,cur,TODAY());
   const rest=isRest(cur),adj=rest?0:carryAdj(carry,lo0,hi0),plan=planUp(cur),lo=lo0-adj+plan,hi=hi0-adj+plan; // 前の日の過不足(1日15%まで)と予定を目安に反映
@@ -3016,6 +3037,11 @@ function guideCard(){
     refFold('gref','gtype',t('guide.optional'))+
     `<button class="link" data-act="gskip">${t('guide.later')}</button></div>`;
 }
+/* 記録の無い食事の欄。「食べなかった」は、この決まったボタンを押したときだけ付く */
+function mealEmpty(mi,m){
+  if(skipped(cur,mi))return `<div class="item skip"><span class="nm">${t('skip.label')}<small>${t('skip.help')}</small></span><button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.undoAria',{meal:m})}">${t('common.undo')}</button></div>`;
+  const ask=SKIPMEALS.includes(mi)&&cur<=TODAY();
+  return `<div class="empty${ask?' skiprow':''}"><span>${t('common.noRecords')}</span>${ask?`<button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.aria',{meal:m})}">${t('skip.label')}</button>`:''}</div>`}
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=viewStats(),planned=planOf(cur);
   const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
@@ -3057,7 +3083,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
   const nd=S.span||1,G=S.exGoal||0,dl=[];let exSum=0;
-  for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[IX.kcal]),x.ex,dd.foods.length,dd.ex.length,isRest(dk),planUp(dk)])}
+  for(let i=nd-1;i>=0;i--){const dk=shift(cur,-i),dd=getDay(dk),x=totals(dd);exSum+=x.ex;dl.push([dk,i,r0(x.t[IX.kcal]),x.ex,+logged(dk),dd.ex.length,isRest(dk),planUp(dk)])}
   // 運動
   const dayMin=exMin([cur]),spanMin=exMin(dl.map(r=>r[0])),tr=rest||cur>TODAY()?null:exTrend(cur);
   h+=`<div class="card move-card"><div class="sec-h"><h2>${t('common.move')}</h2><span style="display:flex;align-items:center"><span class="sum num">${hk?(dayMin?t('common.minutes',{n:dayMin}):''):ex+' kcal'+(dayMin?'・'+t('common.minutes',{n:dayMin}):'')}</span>
@@ -3077,7 +3103,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${kc(k,' kcal')}</span>
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></span></div>`+
       (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}${e.rough?`<span class="rtag">${t('common.rough')}</span><small class="inl"></small>`:`<small>${e.g}g</small>`}</button><b class="num">${kc(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>`).join(''):`<div class="empty">${t('common.noRecords')}</div>`)+
+        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>`).join(''):mealEmpty(mi,m))+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });
   h+=diaryCard(cur)+cardBtn(cur); // 日記は食事の欄のすぐ下
@@ -3098,7 +3124,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       (unk?'':`<div class="empty">${t('today.sugg.noneLow',{under:WORD.under})}</div>`))+
     (unk?`<p class="note">${t('today.sugg.unknown')}</p>`:'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${t('today.sugg.over',{ok:WORD.ok,list:A.over.map(([i,d])=>t('today.sugg.overItem',{name:N[i][1],n:fmt(d,i)+N[i][2]})).join(t('common.listSep'))})}</span></div>`:''))+'</div>';
-  const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan&&!isDiary(n)); // 日記の投稿とコメントは、日記のカードに出す
+  const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan&&n.skip==null&&!isDiary(n)); // 日記の投稿とコメントは、日記のカードに出す
   if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>${t('common.aiComments')}</h2></div>`+
     notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="${t('today.note.delete')}">×</button></div>`).join('')+'</div>';
   h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
@@ -3486,7 +3512,7 @@ function togglePin(i,b){const p=S.pins,at=p.indexOf(i);
   if(at>=0)p.splice(at,1);else if(p.length<PINMAX)p.push(i);else return alert(t('settings.pin.limit',{n:PINMAX}));
   save();const on=at<0;b.textContent=on?'★':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const n=$('#pinn');if(n)n.textContent=p.length}
 /* 平均に入れる日:食事の記録があり、おやすみでも付け忘れ(下限の半分に届かない)でもない日。今日は下限に届くまで入れない */
-const counted=(k,lo)=>{const d=getDay(k);if(!d.foods.length||isRest(k))return false;const x=totals(d);return !partial(x.t[IX.kcal],lo)&&(k!==TODAY()||netOf(x)>=lo+planUp(k))};
+const counted=(k,lo)=>{const d=getDay(k);if(!logged(k)||isRest(k))return false;const x=totals(d);return !forgot(k,x.t[IX.kcal],lo)&&(k!==TODAY()||skipDone(k)||netOf(x)>=lo+planUp(k))};
 /* 今日までの n 日のうち、平均に入れる日の合計と1日平均。net はカロリーの差し引きの平均。lo・hi には予定の1日平均(pa)を足してある */
 function spanStats(n){
   const T=targets(),[lo,hi]=T[IX.kcal],ks=[],sum=N.map(()=>0),miss=N.map(()=>false);let net=0;
@@ -3624,8 +3650,8 @@ function burnCard(){if(!hasFood())return '';const B=burnStats(),r10=x=>Math.roun
 const L7={full:t('today.l7.full'),part:t('today.l7.part'),rest:t('common.rest'),'':t('common.noEntry')};
 function last7(here){
   const today=TODAY(),lo=targets()[IX.kcal][0],nw=cmDays();let n=0,h='';
-  for(let i=6;i>=0;i--){const k=shift(today,-i),d=getDay(k),has=d.foods.length>0;if(has)n++;
-    const st=isRest(k)?'rest':!has?'':i&&partial(totals(d).t[IX.kcal],lo)?'part':'full';
+  for(let i=6;i>=0;i--){const k=shift(today,-i),d=getDay(k),has=logged(k);if(has)n++;
+    const st=isRest(k)?'rest':!has?'':i&&forgot(k,totals(d).t[IX.kcal],lo)?'part':'full';
     h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${L7[st]}`)}<i class="${st}"></i>${i?fmtDate(k,'w'):t('common.today')}</button>`}
   return `<div class="last7"><div class="sq">${h}</div><p>${t('today.last7',{days:`<b class="num">${t('common.days',{n,count:n})}</b>`})}</p></div>`}
 /* iPhoneのヘルスケアから届いた歩数と消費。見るだけで、押したときだけ運動の記録にする(1日ぶんの動きなので、手で入れた運動と重なることがある) */
@@ -3667,8 +3693,8 @@ const cmCell=(nw,k,al)=>nw.has(k)?`aria-label="${al} ${t('common.aiNewComments')
 const relDay=k=>{const today=TODAY();return k===today?t('common.today'):k===shift(today,-1)?t('common.yesterday'):k===shift(today,-2)?t('common.dayBefore'):k===shift(today,1)?t('common.tomorrow'):k===shift(today,2)?t('common.dayAfter'):''};
 function dayStrip(here){
   const today=TODAY(),lo=targets()[IX.kcal][0],from=here>=shift(today,-5)&&here<=shift(today,1)?shift(today,-5):shift(here,-3),nw=cmDays();let h='';
-  for(let i=0;i<7;i++){const k=shift(from,i),d=getDay(k),has=d.foods.length>0;
-    const st=isRest(k)?'rest':!has?'':k!==today&&partial(totals(d).t[IX.kcal],lo)?'part':'full',cls=[k===here?'here':'',k===today?'tdy':'',k>today?'fut':''].filter(Boolean).join(' ');
+  for(let i=0;i<7;i++){const k=shift(from,i),d=getDay(k),has=logged(k);
+    const st=isRest(k)?'rest':!has?'':k!==today&&forgot(k,totals(d).t[IX.kcal],lo)?'part':'full',cls=[k===here?'here':'',k===today?'tdy':'',k>today?'fut':''].filter(Boolean).join(' ');
     h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${relDay(k)} ${L7[st]}`)}<i class="${st}">${st==='rest'?'':+k.slice(8)}</i>${relDay(k)||fmtDate(k,'w')}</button>`}
   return `<div class="last7 strip"><div class="sq">${h}</div></div>`}
 /* 月のカレンダー。calM は見ている月(YYYY-MM)。null は今月 */
@@ -3684,8 +3710,8 @@ function calCard(){
     if(k>today2){cells+=pm?`<button class="d num" data-act="goto" data-k="${k}" aria-label="${label(k)} ${t('common.plan')}">${i}<i></i>${pm}</button>`:`<button class="d num" disabled aria-label="${label(k)}">${i}<i></i></button>`;continue}
     const d=getDay(k),x=totals(d),net=netOf(x);let st='';
     // 7日間のふり返りと同じ数え方:下限の半分に届かない日は付け忘れ。今日は下限に届くまで平均に入れない
-    if(d.foods.length)fd++;
-    if(isRest(k))st='rest';else if(d.foods.length){const l=lo+planUp(k),h=hi+planUp(k);st=k===today2&&net<l?'under':partial(x.t[IX.kcal],lo)?'miss':net>h?'over':net<l?'under':'ok';if(st!=='miss'&&(k<today2||net>=l)){n++;sum+=net}}
+    if(logged(k))fd++;
+    if(isRest(k))st='rest';else if(logged(k)){const l=lo+planUp(k),h=hi+planUp(k);st=k===today2&&net<l?'under':forgot(k,x.t[IX.kcal],lo)?'miss':net>h?'over':net<l?'under':'ok';if(st!=='miss'&&(k<today2||net>=l)){n++;sum+=net}}
     ex+=x.ex;if((S.weights||{})[k]>0)ws.push(S.weights[k]);
     cells+=`<button class="d num ${st}${k===today2?' today':''}"${k===today2?' aria-current="date"':''} data-act="goto" data-k="${k}" aria-label="${label(k)} ${st?names[st]:t('hist.cal.noFood')}${d.ex.length?' '+t('hist.cal.hasEx'):''}${pm?' '+t('common.plan'):''}">${i}<i></i>${d.ex.length?'<u></u>':''}${pm}</button>`}
   const avg=n?r0(sum/n):null,df=ws.length>1?r1(ws[ws.length-1]-ws[0]):null;
@@ -3704,7 +3730,7 @@ function exMetsRow(){
 }
 /* o 日前までの7日間:平均に入れる日の差し引き(a)と、運動の合計(xs)・目安を数える日数(gd)・食事の記録がある日数(fd) */
 function wkStat(o){const [lo,hi]=targets()[IX.kcal],first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0];
-  let n=0,net=0,pl=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;const r=isRest(dk);if(!r&&(o+i===0||(first&&dk>=first)))gd++;if(counted(dk,lo)){n++;net+=netOf(x);pl+=planUp(dk)}}
+  let n=0,net=0,pl=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(logged(dk))fd++;const r=isRest(dk);if(!r&&(o+i===0||(first&&dk>=first)))gd++;if(counted(dk,lo)){n++;net+=netOf(x);pl+=planUp(dk)}}
   const a=n?Math.round(net/n):null,pa=n?r0(pl/n):0,l=lo+pa,h=hi+pa;return {n,a,lo:l,hi:h,xs,gd,fd,v:a==null?(fd?t('hist.noAvgDays'):t('common.noEntry')):a>h?t('hist.week.avgOver',{n:a-h,word:WORD.over}):a<l?t('hist.week.avgOver',{n:l-a,word:WORD.under}):t('hist.week.onTarget',{ok:WORD.ok})}}
 /* 今日までの7日間のまとめ3行 [見出し, 文]。記録が何も無ければ空。平均に入れる日は wkStat と同じ。画面と「AIに渡す文」で同じものを使う */
 function sum3(hk){ // hk: 画面でカロリーの数字を隠す(AIに渡す文では使わない)
@@ -3734,7 +3760,7 @@ const histHead=()=>`<div class="datebar"><h1>${t('common.history')}<small>${hvie
 function vHistory(){
   if(hview==='flow')return histHead()+vFlow();
   const T=targets(),[lo,hi]=T[IX.kcal];let rows=[],mx=hi*1.15;
-  for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[IX.kcal]),x.ex,d.foods.length,d.ex.length,isRest(k),planUp(k)]);mx=Math.max(mx,x.t[IX.kcal],x.ex,(hi+planUp(k)+exCut(x.ex))*1.1)}
+  for(let i=0;i<14;i++){const k=shift(TODAY(),-i),d=getDay(k),x=totals(d);rows.push([k,r0(x.t[IX.kcal]),x.ex,+logged(k),d.ex.length,isRest(k),planUp(k)]);mx=Math.max(mx,x.t[IX.kcal],x.ex,(hi+planUp(k)+exCut(x.ex))*1.1)}
   const G=S.exGoal||0,wk=wkStat;
   const w0=wk(0),w1=wk(7),wrow=(tx,w)=>`<div class="item"><span class="nm">${tx}<small>${t('hist.week.meals',{n:w.fd})}${S.hideK?'':'・'+t('hist.week.ex',{n:`${w.xs}${G&&w.gd?' / '+G*w.gd:''}`})}</small></span><span style="text-align:right;font-size:13px">${S.hideK?'':`<b class="num">${w.a??'—'}</b>`}<small style="display:block;color:${w.a==null?'var(--sub)':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}">${S.hideK&&w.a!=null?kword(w.a,w.lo,w.hi):w.v}</small></span></div>`;
   const any=hasRec(),nw=cmDays();
@@ -3779,6 +3805,7 @@ function csvText(n){
   days.forEach(k=>{const d=getDay(k),w=(S.weights||{})[k],day=[isRest(k)?t('common.rest'):'',planOf(k)?t('export.planMark',{n:planOf(k)}):''];
     const flags=e=>[e&&e.rough?t('common.rough'):'',e&&isAI(e)?t('common.aiGuess'):'',...day].filter(Boolean).join(' ');
     [...d.foods].sort((a,b)=>a.m-b.m).forEach(e=>rows.push([k,t('common.meal'),MEALS[e.m],e.n,e.rough?'':e.g,...CSVCOLS.map(i=>e.v[i]==null?'':Math.round(e.v[i]*e.g)/100),'','',flags(e),'']));
+    SKIPMEALS.filter(m=>skipped(k,m)).forEach(m=>rows.push([k,t('common.meal'),MEALS[m],t('skip.label'),'',...none,'','',flags(),'']));
     d.ex.forEach(e=>rows.push([k,t('common.move'),'',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
     if(w>0)rows.push([k,t('common.weight'),'','','',...none,'','',flags(),w]);
     const h=(S.hk||{})[k];if(h)rows.push([k,t('common.health'),'','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
@@ -3797,7 +3824,7 @@ function mdText(n){
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- ${t('export.md.exGoal',{n:S.exGoal||0})}`,...(S.goalW?[`- ${t('export.md.goalW',{n:S.goalW})}`]:[]),`- ${t('export.md.rate',{n:exRate()})}`,
     '',`## ${t('export.md.week')}`,'',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):[`- ${t('export.md.noWeek')}`])];
-  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&!isDiary(e)&&e.text);
+  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>!e.rest&&!e.plan&&e.skip==null&&!isDiary(e)&&e.text);
     L.push('',`## ${k}(${fmtDate(k,'w')})${isRest(k)?t('export.md.rest'):''}${planOf(k)?t('export.md.plan',{n:planOf(k)}):''}`,'');
     const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>e.v[i]!=null)?t('common.orMore',{v:r1(x.t[i])+'g'}):t('common.unknown');
     if(d.foods.length){const nn=i=>t('export.md.nutrient',{name:N[i][1],v:nv(i)});L.push(`- ${t('export.md.totalNet',{net:netOf(x),eat:r0(x.t[IX.kcal]),p:nn(IX.p),f:nn(IX.f),c:nn(IX.c),ex:x.ex})}`)}
@@ -3805,7 +3832,7 @@ function mdText(n){
     if(W[k]>0)L.push(`- ${t('export.md.weight',{n:W[k]})}`);
     if((S.hk||{})[k])L.push(`- ${t('export.md.health',{name:t('common.health'),value:hkFull(k)})}`);
     notes.forEach(e=>L.push(`- ${t('export.md.memo',{text:mdLine(e.text)})}`));
-    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?t('export.roughMark'):e.g+'g'} ${r0((e.v[IX.kcal]||0)*e.g/100)}kcal${isAI(e)?t('export.aiMark'):''}`))});
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push('',`### ${m}`,'',...its.map(e=>`- ${mdLine(e.n)} ${e.rough?t('export.roughMark'):e.g+'g'} ${r0((e.v[IX.kcal]||0)*e.g/100)}kcal${isAI(e)?t('export.aiMark'):''}`));else if(skipped(k,mi))L.push('',`### ${m}`,'',`- ${t('skip.label')}`)});
     if(d.ex.length)L.push('',`### ${t('common.move')}`,'',...d.ex.map(e=>`- ${mdLine(e.n)}${e.min?' '+t('common.minutes',{n:e.min}):''} ${e.kcal}kcal${isAI(e)?t('export.aiMark'):''}`));
     const dn=diaryNotes(k);if(dn.length){L.push('',`### ${t('common.diary')}`,'');
       [...new Set(dn.map(n=>n.post||n.re).filter(Boolean))].sort().forEach(key=>{const p=postOf(k,key),name=mdLine(slotName(k,key));
@@ -3816,7 +3843,7 @@ function mdText(n){
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
   // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
-  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert(t('export.empty'));
+  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||SKIPMEALS.some(m=>skipped(k,m))||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert(t('export.empty'));
   const name=APPNAME+'-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
@@ -4046,11 +4073,12 @@ function aiText(){const T=targets(),me=typeLines(),goal=cleanType(S.type).goal; 
   let health=false;
   for(let i=6;i>=0;i--){const k=shift(TODAY(),-i),d=getDay(k),hk=()=>{if((S.hk||{})[k]){health=true;L.push('  '+t('export.md.health',{name:t('common.health'),value:hkFull(k)}))}};
     const dia=()=>diaryNotes(k).filter(n=>(n.post||n.chat)&&n.text).forEach(n=>L.push('  '+t('export.ai.diary',{slot:n.chat?t('common.chat'):slotName(k,n.post),text:n.text.replace(/\s+/g,' ')}))); // 自分で書いた文だけ(AIのコメントは入れない)
-    if(!d.foods.length&&!d.ex.length){L.push(t('export.ai.noRecord',{date:k,rest:isRest(k)?t('export.ai.restMark'):'',plan:planOf(k)?t('export.ai.planMark',{n:planOf(k)}):''}));hk();dia();continue}
+    const sk=m=>`  ${MEALS[m]}: ${t('skip.label')}`;
+    if(!d.foods.length&&!d.ex.length&&!skipDone(k)){L.push(t('export.ai.noRecord',{date:k,rest:isRest(k)?t('export.ai.restMark'):'',plan:planOf(k)?t('export.ai.planMark',{n:planOf(k)}):''}),...SKIPMEALS.filter(m=>skipped(k,m)).map(sk));hk();dia();continue}
     const {t:tot,miss,ex}=totals(d),nv=(i,f)=>!miss[i]?f(tot[i])+'g':d.foods.some(e=>e.v[i]!=null)?t('export.ai.partial',{v:f(tot[i])+'g'}):t('common.unknown');
     const nn=(i,f)=>t('export.ai.nutrient',{name:N[i][1],v:nv(i,f)});
     L.push(t('export.ai.day',{date:k,rest:isRest(k)?t('export.ai.restMark'):'',plan:planOf(k)?t('export.ai.planMark',{n:planOf(k)}):'',eat:r0(tot[IX.kcal]),p:nn(IX.p,r0),f:nn(IX.f,r0),c:nn(IX.c,r0),fib:nn(IX.fib,r1),salt:nn(IX.salt,r1),ex}));
-    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?t('export.ai.rough',{name:e.n,n:kcalOf([e])}):`${e.n} ${e.g}g`).join(t('common.listSep')))});
+    MEALS.forEach((m,mi)=>{const its=d.foods.filter(e=>e.m===mi);if(its.length)L.push(`  ${m}: `+its.map(e=>e.rough?t('export.ai.rough',{name:e.n,n:kcalOf([e])}):`${e.n} ${e.g}g`).join(t('common.listSep')));else if(skipped(k,mi))L.push(sk(mi))});
     if(d.ex.length)L.push(`  ${t('common.move')}: `+d.ex.map(e=>`${e.n}${e.min?' '+t('common.minutes',{n:e.min}):''} ${e.kcal}kcal`).join(t('common.listSep')));
     hk();dia()}
   if(health)L.push(t('export.ai.healthNote',{move:t('common.move')}));
@@ -4620,6 +4648,7 @@ document.addEventListener('click',ev=>{
   else if(a==='goto'){cur=d.k;tab='today';render();scrollTo(0,0)}
   else if(a==='food')foodSheet(+d.m);
   else if(a==='rest')toggleRest();
+  else if(a==='skip')toggleSkip(+d.m);
   else if(a==='plan')planSheet();
   else if(a==='setplan')setPlan(+d.n);
   else if(a==='saveplan'){const k=Math.round(pf($('#plankc').value));if(!(k>0&&k<=PLANMAX))return $('#plankc').focus();setPlan(k)}

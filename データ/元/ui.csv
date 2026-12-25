@@ -158,6 +158,11 @@ common.restDay,おやすみの日,Rest day,どの画面でも使う言葉。英�
 common.chat,雑談,Note,どの画面でも使う言葉。英語は未確認
 common.edit,直す,Edit,どの画面でも使う言葉。英語は未確認
 common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確認
+skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
+skip.help,朝・昼・夕がそろった日は、少なくても付け忘れと数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as forgotten",「食べなかった」の印(食事の欄)。英語は未確認
+skip.note,{meal}は食べていません,{meal}: not eaten,「食べなかった」の印(食事の欄)。英語は未確認。記録に持つ文。受け口のAIはこの文を読む
+skip.aria,{meal}を食べなかったことにする,Mark {meal} as skipped,「食べなかった」の印(食事の欄)。英語は未確認
+skip.undoAria,{meal}の「食べなかった」を元に戻す,Undo skipped {meal},「食べなかった」の印(食事の欄)。英語は未確認
 common.deleteNamed,{name}を消す,Delete {name},どの画面でも使う言葉。英語は未確認
 common.addTo,{name}に足す,Add to {name},どの画面でも使う言葉。英語は未確認
 common.noRecords,まだ記録がありません,Nothing logged yet,どの画面でも使う言葉。英語は未確認

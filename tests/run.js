@@ -2248,7 +2248,8 @@ test('同期: クラウドとやりとりする形と、読み込んだ記録の
 
 test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.strictEqual((APPSRC.match(/\blo0?\s*\/\s*2\b|lo0?\*PARTLY|\*\s*PARTLY/g) || []).length, 1);
-  assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 6, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び');
+  assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 1, '割合の判定を呼ぶのは forgot の中だけ');
+  assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 6, 'win・繰り越し・counted・カレンダー・直近7日・日付の並び');
   const a = load();
   assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
 });
@@ -2591,6 +2592,62 @@ test('今日: 運動は食事と並べて出し、棒では差し引いた分を
   a.run('S.hideK=true');
   v = a.view(); card = v.slice(v.indexOf('class="hero"'), v.indexOf('class="restrow"'));
   assert(!/\d{3}/.test(textOf(card)) && card.includes('class="band"'), textOf(card));
+});
+
+/* ===== 食べなかった(経緯 2026-12-25) ===== */
+test('食べなかった: 押したときだけ付き、元に戻せる。開いて閉じるだけでは付かない。間食には出ない', () => {
+  const a = load({ guide: 1 });
+  let v = a.view();
+  assert.strictEqual((v.match(/data-act="skip"/g) || []).length, 3);
+  a.click('food', { m: '0' }); a.click('close'); a.click('skip', { m: '3' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes||[]'), []);
+  a.click('skip', { m: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes'), [{ id: 'skip-2026-03-15-m0', text: '朝食は食べていません', skip: 0 }]);
+  v = a.view();
+  assert(plain(v).includes('食べなかった') && plain(v).includes('元に戻す') && !v.includes('AIからのコメント'));
+  a.click('skip', { m: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes'), []);
+  a.run('cur=shift(TODAY(),1)'); a.click('skip', { m: '0' });
+  assert(!a.run('(getDay(cur).notes||[]).length'), '先の日には付けない');
+});
+test('食べなかった: 3食がそろった日は、少なくても付け忘れにしない。平均・カレンダー・日の並びも同じ', () => {
+  const a = load({ guide: 1 });
+  a.run("S.span=2; food(1,vec({kcal:600}),{m:2}); food(0,ideal(),{m:0})");
+  const state = () => a.json('[counted(day(1),targets()[0][0]),win().length,forgot(day(1),600,targets()[0][0]),wkStat(0).n]');
+  assert.deepStrictEqual(state(), [false, 1, true, 1]); // 週の1日は今日
+  a.run('cur=day(1)'); a.click('skip', { m: '0' });
+  assert.deepStrictEqual(state().slice(0, 1), [false]); // 昼がまだ分からない
+  a.click('skip', { m: '1' });
+  a.run('cur=TODAY()');
+  assert.deepStrictEqual(state(), [true, 2, false, 2]);
+  assert(a.run("calCard()").includes('class="d num under"'), 'カレンダーは付け忘れでなく少なめ');
+  assert(a.run("dayStrip(TODAY())").includes('class="full"'));
+  // あとで食べ物を足せば、印は無いものとみる。消せば戻る
+  a.run("food(1,vec({kcal:100}),{m:0,id:'x1'})");
+  assert.strictEqual(a.run('skipped(day(1),0)'), false);
+  a.run("rec(1).foods=rec(1).foods.filter(e=>e.id!=='x1')");
+  assert.strictEqual(a.run('skipped(day(1),0)'), true);
+});
+test('食べなかった: 3食とも食べなかった日は、0kcalの日として数える。書き出しとAIに渡す文にも出る', () => {
+  const a = load({ guide: 1 });
+  a.run('cur=day(1)');
+  for (const m of ['0', '1', '2']) a.click('skip', { m });
+  assert.deepStrictEqual(a.json('[logged(day(1)),counted(day(1),targets()[0][0]),spanStats(7).ks.length]'), [true, true, 1]);
+  a.run('cur=TODAY()'); for (const m of ['0', '1', '2']) a.click('skip', { m });
+  assert.strictEqual(a.run('counted(TODAY(),targets()[0][0])'), true, '今日も、3食がそろえば数える');
+  for (const code of ['aiText()', 'mdText(30)', 'csvText(30)']) assert(a.run(code).includes('食べなかった'), code);
+  assert(!a.run('mdText(30)').includes('食べていません'), '同じことをメモとして2回出さない');
+});
+test('食べなかった: 同期と読み込みで残り、配置ずみの受け口は知らないメモとして扱う', () => {
+  const a = load({ guide: 1 });
+  a.click('skip', { m: '1' });
+  assert.deepStrictEqual(a.json('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes'), a.json('S.days[TODAY()].notes'));
+  const b = load({ guide: 1 });
+  Object.entries(a.json('localEntries()')).forEach(([id, e]) => b.run(`putLocal(${JSON.stringify(id)},${JSON.stringify(e)})`));
+  assert(b.run('skipped(TODAY(),1)'));
+  assert.strictEqual(a.json("cleanNote({text:'t',skip:3}).skip ?? null"), null);
+  const server = serverCounting();
+  assert.strictEqual(server.counted(Object.values(a.json('localEntries()')), true, 1944, 100), false);
 });
 
 let failed = 0;
