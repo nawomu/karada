@@ -9,7 +9,9 @@
 
    決まり:
    - 変えるのは「成分表が - で、表が 0」のマスだけ。0・Tr(微量)・(0)・(Tr)(推定)は変えない。
-   - 列ごとの例外(ZERO_OK): アルコール(alc)は「-」でも 0 のまま。成分表の「-」は、ここでは「入っていない」の意味として扱う。
+   - 列ごとの例外(ZERO_OK): 次の所は「-」でも 0 のまま。成分表の「-」を「入っていない」の意味として扱う。
+     アルコール(alc)は全部の食品。食物繊維(fib)とビタミンE(ve)は、分類が「飲み物・他」(記号 drink)の食品
+     (ただし、粉末や具のある物など 0 と言い切れない物は、ZERO_OK の中の一覧で外す)。
    - 出どころが「成分表」の食品だけ。成分表の食品番号は表に無いので、本表の数値がすべて合う行を相手にする。
      相手が2行以上あるときは、すべての行が「-」のマスだけ変える。
    - カロリー・たんぱく質・脂質・炭水化物は、当たっても変えずに知らせる(目安の計算に直接ひびくため)。
@@ -24,8 +26,23 @@ const MAIN = { kcal: 'ENERC_KCAL', p: 'PROT-', f: 'FAT-', c: 'CHOCDF-', ca: 'CA'
 const FAT = { sat: 'FASAT', n3: 'FAPUN3', n6: 'FAPUN6' };
 const SUG = ['CHOAVLM', 'CHOAVLDF-']; // 単糖当量、差引き法
 const KEEP = ['kcal', 'p', 'f', 'c'];
-/* 列ごとの例外(元はここだけ)。成分表が「-」でも「入っていない」の意味なので、0 のままにする列 */
-const ZERO_OK = ['alc'];
+/* 列ごとの例外(元はここだけ)。記号 → true(全部の食品)か、当てはめる分類。
+   成分表が「-」でも「入っていない」と見て、0 のままにする */
+const DRINK = {
+  cat: 'drink', // categories.csv の記号
+  // 分類は「飲み物・他」でも、液体の飲み物や調味料と違い 0 と言い切れないので、空欄にする物(番号)
+  except: [
+    'jp-0578', // インスタントコーヒー(粉)
+    'jp-0604', // ミートソース
+    'jp-0611', // わさび(練り)
+    'jp-0678', // 粉末コーンスープ
+    'jp-0683', // 粒マスタード
+    'jp-0684', // おろしにんにく
+  ],
+};
+const ZERO_OK = { alc: true, fib: DRINK, ve: DRINK };
+/* who は {cat: 分類の記号, id: 番号} */
+const zeroOk = (k, who) => { const z = ZERO_OK[k]; return z === true || (!!z && who.cat === z.cat && !z.except.includes(who.id)); };
 
 /* ===== xlsx を読む(追加のインストールなし) ===== */
 function unzip(buf) {
@@ -97,13 +114,13 @@ function agrees(x, s) {
   const v = num(s);
   return v == null ? x === 0 : Math.abs(v - x) < 1e-9;
 }
-/* 1食品分。food は {記号: 数か null}。返すのは、空欄にする記号と、直さずに知らせる物 */
-function judge(food, main, fat) {
+/* 1食品分。food は {記号: 数か null}、who は {cat, id}(例外を当てはめるため)。返すのは、空欄にする記号と、直さずに知らせる物 */
+function judge(food, main, fat, who = {}) {
   const rows = [...main].filter(([, m]) => Object.entries(MAIN).every(([k, id]) => agrees(food[k], m[id]))).map(([no, m]) => ({ no, m }));
   if (!rows.length) return { matched: [], blank: [], kept: [], noFat: [], marks: [] };
   const blank = [], kept = [], noFat = [];
   const put = (k, all, some) => {
-    if (food[k] !== 0 || ZERO_OK.includes(k)) return;
+    if (food[k] !== 0 || zeroOk(k, who)) return;
     if (all) (KEEP.includes(k) ? kept : blank).push(k);
     else if (some) kept.push(k);
   };
@@ -141,13 +158,14 @@ const { main, fat } = readMext(dir);
 const table = L.readTable(FILES.foods);
 const N = L.readTable(FILES.nutrients).rows.sort((a, b) => Number(a['順番']) - Number(b['順番'])).map(r => [r['記号'], r['名前'], r['単位']]);
 const targets = table.rows.filter(r => r['状態'] !== '廃止' && r['出どころ'] === '成分表');
+const cats = new Map(L.readTable(FILES.categories).rows.map(r => [r['表の分類'], r['記号']]));
 const counts = () => Object.fromEntries(N.map(n => [n[0], 0]));
 const sum = { blank: counts(), kept: counts(), noFat: counts() };
 const unmatched = [], cells = [], marks = {};
 let matched = 0, several = 0, foods = 0;
 for (const r of targets) {
   const food = Object.fromEntries(N.map(n => { const s = r[L.nutHeader(n)].trim(); return [n[0], s === '' ? null : Number(s)]; }));
-  const j = judge(food, main, fat);
+  const j = judge(food, main, fat, { cat: cats.get(r['分類']), id: r['番号'] });
   if (!j.matched.length) { unmatched.push(r['名前']); continue; }
   matched++;
   for (const m of j.marks) marks[m] = (marks[m] || 0) + 1;
