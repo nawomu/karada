@@ -2526,6 +2526,16 @@ test('入力: 食品の量は 5000g まで(足すときも直すときも)', () 
   a.run('editFood(getDay(TODAY()).foods[0].id)'); a.$('#g').value = '5001'; a.click('upfood');
   assert.strictEqual(a.run('getDay(TODAY()).foods[0].g'), 5000);
 });
+test('入力: 運動の時間は1日ぶんまで。自分で打った運動の名前も40字まで', () => {
+  const a = load({ guide: 1 });
+  a.run('exSheet();exDetail(0)'); a.$('#min').value = '99999'; a.click('addex');
+  a.$('#dk').value = '100'; a.$('#dm').value = '99999'; a.click('adddirect');
+  assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 0);
+  a.run('closeSheet();exSheet()'); a.$('#dk').value = '100'; a.$('#dm').value = '1440'; a.$('#dn').value = 'あ'.repeat(99); a.click('adddirect');
+  assert.strictEqual(a.run('getDay(TODAY()).ex[0].n.length'), 40);
+  a.run('editEx(getDay(TODAY()).ex[0].id)'); a.$('#em').value = '2000'; a.$('#ek').value = '50'; a.click('upex');
+  assert.strictEqual(a.run('getDay(TODAY()).ex[0].min'), 1440);
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

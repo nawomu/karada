@@ -1586,6 +1586,7 @@ const LIMITS={
   // 入力で受けつける幅(打ち間違いを止める。数の理由の記録なし)
   weight:[20,300],  // 体重kg。受け口と同じ
   gramsMax:5000,    // 1件の量g。受け口と同じ
+  minutesMax:1440,  // 運動の時間(分)。1日ぶん
   kcalMax:10000,    // 1件のkcal。受け口と同じ
 };
 const okW=w=>w>=LIMITS.weight[0]&&w<=LIMITS.weight[1];
@@ -2661,7 +2662,7 @@ const SETTINGS={
     const x=cleanV(a);while(x.length<N.length)x.push(null);return [cut(f[0],LIMITS.nameMax),...x,...(typeof sv==='number'&&sv>0&&sv<=LIMITS.gramsMax?[sv]:[])]})},
   sets:{on:'sync',byName:st=>st.n,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,LIMITS.nameMax),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e),...fidProp(e&&e.fid)}))},
   exSets:{on:'sync',byName:st=>st.n,skipAbsent:true,keep:true,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>{const m=numOrNull(e&&e.mets),min=numOrNull(e&&e.min),k=Math.round(numOrNull(e&&e.kcal)||0);
-    return {n:cut(e&&e.n,LIMITS.nameMax),mets:m>0&&m<=30?m:null,min:min>0&&min<=1440?min:null,kcal:k>0&&k<LIMITS.kcalMax?k:0}})},
+    return {n:cut(e&&e.n,LIMITS.nameMax),mets:m>0&&m<=30?m:null,min:min>0&&min<=LIMITS.minutesMax?min:null,kcal:k>0&&k<LIMITS.kcalMax?k:0}})},
   span:{on:'sync',init:()=>2,clean:v=>cleanNum(v)},
   pins:{on:'sync',added:true,init:()=>PINS.slice(),clean:v=>cleanPins(v)},
   aiSeen:{on:'device',init:()=>[],clean:v=>cleanSeen(v)},
@@ -4296,9 +4297,9 @@ function exsSave(){const st=xs.set,n=cut(st.n.trim(),20).trim();
   if(!n)return setSay(t('food.set.needName'),'#sn');
   if(!st.items.length)return setSay(t('ex.set.needOne'));
   for(let i=0;i<st.items.length;i++){const e=st.items[i],m=pf(e.min),k=Math.round(pf(e.kcal));
-    if(e.mets){if(!(m>0&&m<=1440))return setSay(t('ex.set.needMin',{name:e.n}),`[data-xi="${i}"][data-f="min"]`)}
+    if(e.mets){if(!(m>0&&m<=LIMITS.minutesMax))return setSay(t('ex.set.needMin',{name:e.n}),`[data-xi="${i}"][data-f="min"]`)}
     else{if(!e.n.trim())return setSay(t('ex.needName'),`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(t('ex.set.needKcal',{name:e.n}),`[data-xi="${i}"][data-f="kcal"]`)}}
-  const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=1440?m:null,kcal:exsKcal(e)}});
+  const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=LIMITS.minutesMax?m:null,kcal:exsKcal(e)}});
   if(!putSet(S.exSets,st.orig,{n,items}))return;save();exList();setTop()}
 function exsUse(st){const D=mutDay();st.items.forEach(e=>{popId=uid();D.ex.push({id:popId,n:e.n,mets:e.mets,min:e.min,kcal:e.mets&&e.min?exKcal(e.mets,e.min):e.kcal})});save();closeSheet();render()}
 function exsDrop(name){if(!confirm(t('set.delete.confirm',{name})))return false;S.exSets=S.exSets.filter(x=>x.n!==name);save();return true}
@@ -4704,7 +4705,7 @@ document.addEventListener('click',ev=>{
   else if(a==='upfood'){const g=pf($('#g').value);if(!(g>0&&g<=LIMITS.gramsMax))return $('#g').focus();
     const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
-    if(xs.mets&&!(m>0))return $('#em').focus();if(!(k>0&&k<LIMITS.kcalMax))return $('#ek').focus();
+    if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return $('#em').focus();if(!(k>0&&k<LIMITS.kcalMax))return $('#ek').focus();
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,cut((fs.q||'').trim(),LIMITS.nameMax))}
   else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
@@ -4733,9 +4734,9 @@ document.addEventListener('click',ev=>{
   else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();const ids=[],add=(a,x)=>{const id=uid();ids.push(id);a.push({id,...x,ai:true})};ai.foods.forEach(f=>add(dy.foods,f));ai.ex.forEach(e=>add(dy.ex,e));markSeen(ids);ai=null;tab='today';save();closeSheet();render();scrollTo(0,0)}
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
   else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
-  else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return $('#dk').focus();
-    popId=uid();mutDay().ex.push({id:popId,n:$('#dn').value.trim()||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
-  else if(a==='addex'){const min=pf($('#min').value);if(!(min>0))return $('#min').focus();
+  else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return $('#dk').focus();if(m>LIMITS.minutesMax)return $('#dm').focus();
+    popId=uid();mutDay().ex.push({id:popId,n:cut($('#dn').value.trim(),LIMITS.nameMax)||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
+  else if(a==='addex'){const min=pf($('#min').value);if(!(min>0&&min<=LIMITS.minutesMax))return $('#min').focus();
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
   else if(a==='delfood'||a==='delex')delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
