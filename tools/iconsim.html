@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>EatMoveZ アイコンを試す</title>
+<!-- アイコンの形を、指と数字で動かして決めるための道具(アプリの一部ではない)。
+     決まった数字は tools/build_icons.py に入れる。アイコンの元はあちら1か所で、ここは試すだけ。
+     動かした数字と写真は、この端末の中だけ。どこにも送らない(写真は保存もしない)。 -->
+<style>
+:root{--bg:#0c0e0d;--card:#181b19;--ink:#eef1ee;--sub:#a3aca5;--line:#303632;--acc:#74c35e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;touch-action:manipulation}
+button.on{background:var(--acc);border-color:var(--acc);color:#0c0e0d;font-weight:600}
+button:disabled{opacity:.4}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+#in{max-width:640px;margin:0 auto}
+#view{display:flex;gap:12px;align-items:center;justify-content:center}
+#stage{flex:0 1 auto;width:min(62vw,300px,42vh);touch-action:none;user-select:none;-webkit-user-select:none}
+#stage svg{display:block;width:100%;aspect-ratio:1;border-radius:22.5%;touch-action:none}
+body.big #stage{width:min(100%,64vh,560px)}body.big #side{display:none}
+#side{flex:none;width:92px;display:grid;gap:6px;justify-items:center;font-size:11px;color:var(--sub);text-align:center}
+#side svg{display:block;margin:0 auto}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none}
+main{max-width:640px;margin:0 auto;padding:10px 12px calc(50px + env(safe-area-inset-bottom))}
+h2{font-size:14px;color:var(--acc);margin:18px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+p{color:var(--sub);font-size:13px;margin:6px 0}
+.bt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.row{display:grid;grid-template-columns:92px 40px minmax(0,1fr) 40px 62px;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:13.5px;font-weight:600;line-height:1.3}.row small{display:block;color:var(--sub);font-size:11px;font-weight:400}
+.row button{padding:0;font-size:19px}
+.row input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc)}
+.row input[type=number]{width:100%;height:40px;font-size:16px;text-align:right;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.sw{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sw b{font-size:13.5px;font-weight:600}.sw span{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw input[type=color]{width:64px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#home{display:block;width:100%;border-radius:16px;background:#000}
+textarea{width:100%;height:120px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+#msg{color:var(--acc);min-height:1.5em}
+label.f{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+</style></head><body>
+<div id="top"><div id="in">
+  <div id="view">
+    <div id="stage"><svg id="sv" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="side"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
+  </div>
+  <div id="tabs"></div>
+</div></div>
+<main>
+  <div class="bt"><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="dots" class="on">つまむ点</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
+  <p id="hint"></p>
+  <div id="rows"></div>
+  <h2>はじめの形(押すと入れかわる)</h2>
+  <div class="bt" id="pre"></div>
+  <h2>ホーム画面で見る</h2>
+  <svg id="home" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="bt"><label class="f">自分の画面の写真を選ぶ<input id="file" type="file" accept="image/*" hidden></label><button id="nophoto" hidden>写真をやめる</button></div>
+  <p>写真は iPhone のホーム画面(4列)用です。写真の中のアイコンを押すと、その場所に出ます。写真はどこにも送らず、保存もしません。暗い画面の色は予想です。</p>
+  <h2>決まったら</h2>
+  <div class="bt"><button id="copy">数字をコピー</button><button id="load">貼った数字を読む</button><button id="svg">SVG を保存</button></div>
+  <div id="msg" role="status"></div>
+  <textarea id="out" aria-label="数字" placeholder="「数字をコピー」を押すと、ここにも出ます。Claude に貼ってください。"></textarea>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), copyOf = o => JSON.parse(JSON.stringify(o));
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, D = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), norm = a => ((a + 540) % 360 + 360) % 360 - 180;
+/* 形の決まり(tools/build_icons.py と同じ座標。512 の枠)。
+   うで・足:付け根からの角度(下=0、前(右)が＋、後ろが−)と長さ。ひじ・ひざは、そこからさらに曲がる角度。
+   折れ線:角度は、横=0、下がるほうが＋。前の線の先から次の線が始まる。 */
+const SHIFT = [-14, 4], NECK = [269, 312];
+const STEM = [[132,222],[232,288],[233,330],[304,330],[315,288],[382,252],[410,215],[140,185]];
+const FLO = [[122,158,46],[152,104,48],[208,68,50],[278,60,52],[342,92,50],[386,150,46]], LOW = [[184,166,40],[254,176,42],[326,166,40]];
+const pol = (p, q) => ({a: r1(Math.atan2(q[0] - p[0], q[1] - p[1]) / D), l: r1(Math.hypot(q[0] - p[0], q[1] - p[1]))});
+const LIMBS = {ab: 'うしろのうで', af: 'まえのうで', lb: 'うしろの足', lf: 'まえの足'};
+const anchor = k => k[0] === 'a' ? [NECK[0] + S.bx, NECK[1] + S.by] : hip();
+function hip(o = S) { return [NECK[0] + o.bx + o.bl * Math.sin(o.ba * D), NECK[1] + o.by + o.bl * Math.cos(o.ba * D)]; }
+function pose(hp, limbs) {      // 点の並びから、角度と長さにする
+  const b = pol(NECK, hp), o = {ba: b.a, bl: b.l, bw: 76, bx: 0, by: 0};
+  for (const k in limbs) {
+    const [w, p, q, t] = limbs[k], base = k[0] === 'a' ? NECK : hp, u = pol(p, q), v = pol(q, t);
+    Object.assign(o, {[k+'x']: p[0]-base[0], [k+'y']: p[1]-base[1], [k+'a']: u.a, [k+'l']: u.l, [k+'b']: r1(norm(v.a - u.a)), [k+'m']: v.l, [k+'w']: w});
+  }
+  return o;
+}
+const RUN = pose([248,380], {ab:[40,[262,316],[208,304],[172,336]], af:[38,[276,322],[326,350],[376,326]], lb:[50,[240,380],[206,414],[148,394]], lf:[50,[256,382],[318,394],[330,446]]});
+const MID = pose([250,380], {ab:[40,[262,318],[212,318],[180,354]], af:[38,[276,322],[326,350],[374,334]], lb:[50,[242,380],[216,424],[156,418]], lf:[50,[256,382],[304,402],[322,450]]});
+const WALK = pose([246,380], {ab:[40,[262,316],[206,318],[182,354]], af:[40,[276,316],[322,348],[366,340]], lb:[50,[236,380],[222,426],[172,426]], lf:[50,[256,386],[278,411],[300,436]]});
+const LINE = {mt:'line', mx:-92, my:-42, mk:1, mr:0, mw:28, a1:48, l1:80.7, w1:1, a2:-45, l2:56.6, w2:1, a3:45, l3:104.7, w3:1, dn:0, dr:15, dg:46.7, da:0, eg:46.7, ea:0};
+const BASE = Object.assign({k:.92, dx:0, dy:0, two:0, c1:'#5fa83c', ch:'#4e9a32', cb:'#8cc653', bgc:'#ffffff',
+  hk:1, hw:1, hh:1, hx:0, hy:0, hd:6, fr:1, lo:1, gap:0, gw:13, fl:1, nw:1}, LINE, RUN);
+const N = (...o) => Object.assign({}, BASE, ...o);
+const PRE = [['82 1色', N()], ['81 2色', N({two:1})], ['83 すき間あり', N({gap:1})], ['84 動きひかえめ', N({gap:1}, MID)],
+  ['85 点2つ', N({mx:-100, a2:-44.6, l2:53.7, l3:28.3, dn:2})], ['89 点が目', N({mx:-96, my:-66, l1:52, a1:42, a2:-42, l2:42, a3:38, l3:96, dn:2, dr:17, da:97, dg:104, ea:-38, eg:84})], ['80 線なし', N({two:1, mt:'none'})], ['63 前の1色', N({lo:0}, WALK)]];
+const TABS = [['line','折れ線'],['arm','うで'],['leg','足'],['head','頭'],['gap','すき間・体'],['all','全体・色']];
+const HINT = {line:'絵の点を引っぱると、線の角や先が動きます。左はしの点を引くと、線ごと動きます。先の点は1つずつ動かせます。', arm:'付け根・ひじ・手の点を引っぱれます。', leg:'付け根・ひざ・足先の点を引っぱれます。',
+  head:'頭の点を引っぱると、頭が動きます(折れ線もついてきます)。', gap:'上の点を引くと体ごと、下の点を引くと腰が動きます(足もついてきます)。', all:'点を引くと、絵の全体が動きます。'};
+// [数字の名前, 見出し, 説明, 最小, 最大, 刻み]。文字だけなら見出し、{sw} は切りかえ、{col} は色
+const LN = i => [`${['左','まん中','右'][i-1]}の線(${i}本め)`, ['a'+i,'角度','下がる＋ 上がる−',-90,90,1], ['l'+i,'長さ','',0,160,1], ['w'+i,'太さ','何倍',.3,2,.05]];
+const LB = k => [LIMBS[k], [k+'a', k[0]==='a'?'うでの角度':'ももの角度','前＋ 後ろ−',-180,180,1], [k+'l','上の長さ','付け根から曲がる所',0,120,1], [k+'b',k[0]==='a'?'ひじの曲げ':'ひざの曲げ','前へ＋ 後ろへ−',-180,180,1], [k+'m','先の長さ','曲がる所から先',0,120,1], [k+'w','太さ','',10,90,1], [k+'x','付け根 左右','右へ＋',-60,60,1], [k+'y','付け根 上下','下へ＋',-60,60,1]];
+const ROWS = {
+  line: ['頭の印', {sw:'mt', n:'印', o:[['line','折れ線'],['none','なし']]}, ['mw','太さ','3本いっしょ',6,60,1], ['mk','大きさ','何倍',.4,1.6,.01], ['mr','かたむき','全部を回す',-60,60,1], ['mx','左右','右へ＋',-160,120,1], ['my','上下','下へ＋',-120,120,1],
+    ...LN(1), ...LN(2), ...LN(3), '先の点々(よこに並べると、目にもなる)', {sw:'dn', n:'点の数', o:[[0,'なし(線のまま)'],[2,'2つ']]}, ['dr','点の大きさ','',4,30,.5], ['dg','1つめ 間','線の先から',10,160,1], ['da','1つめ 向き','0 で線の続き',-180,180,1], ['eg','2つめ 間','1つめから',10,160,1], ['ea','2つめ 向き','0 で線の続き',-180,180,1]],
+  arm: [...LB('af'), ...LB('ab')], leg: [...LB('lf'), ...LB('lb')],
+  head: ['頭(ブロッコリーの房)', ['hk','大きさ','何倍',.6,1.4,.01], ['hw','横の幅','何倍',.6,1.4,.01], ['hh','たての高さ','何倍',.6,1.4,.01], ['hd','かたむき','右下がり＋',-30,30,1], ['hx','左右','右へ＋',-80,80,1], ['hy','上下','下へ＋',-80,80,1], ['fr','もこもこ','丸の大きさ 何倍',.6,1.4,.01], ['lo','下のもこもこ','0 で消える',0,1.5,.05]],
+  gap: ['頭の下のすき間', {sw:'gap', n:'すき間', o:[[1,'あり'],[0,'なし']]}, ['gw','すき間の太さ','',2,40,1], '首と体', ['fl','首の広がり','小さいと、とがりが減る',0,1.5,.05], ['nw','首の太さ','何倍',.4,1.8,.05], ['bw','体の太さ','',20,140,1], ['bl','体の長さ','',10,140,1], ['ba','体のかたむき','前＋ 後ろ−',-60,60,1], ['bx','体 左右','手足もいっしょ',-80,80,1], ['by','体 上下','手足もいっしょ',-80,80,1]],
+  all: ['大きさと場所', ['k','全体','何倍',.5,1.3,.01], ['dx','左右','右へ＋',-100,100,1], ['dy','上下','下へ＋',-100,100,1], '色', {sw:'two', n:'緑の数', o:[[0,'1色'],[1,'2色']]}, {col:'c1', n:'1色の緑', two:0}, {col:'ch', n:'頭の緑', two:1}, {col:'cb', n:'体の緑', two:1}, {col:'bgc', n:'地の色'}]};
+const NUM = {}, NAMES = {};
+for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 'string') g = r; else if (Array.isArray(r)) { NUM[r[0]] = r; NAMES[r[0]] = g + ' ' + r[1]; } } }
+
+let S = N(), tab = 'line', dark = false, grips = true, mine = [], hist = [], photo = null, slot = [3, 4];
+const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } return s; };
+try { const v = JSON.parse(localStorage.getItem('emz.iconsim')); if (v) { S = valid(v.S); mine = (v.mine || []).slice(0, 12).map(valid); } } catch (e) {}
+const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S, mine})); } catch (e) {} };
+let before = JSON.stringify(S), timer = 0;
+function commit() { clearTimeout(timer); timer = 0; const n = JSON.stringify(S); if (n !== before) { hist.push(before); if (hist.length > 200) hist.shift(); before = n; store(); } $('undo').disabled = !hist.length; }
+const later = () => { clearTimeout(timer); timer = setTimeout(commit, 350); };
+
+/* ---- 形を作る ---- */
+const mat = o => { const s = 1.18 * o.hk, a = o.hd * D, c = Math.cos(a), n = Math.sin(a), sx = s * o.hw, sy = s * o.hh; return p => { const x = (p[0] - 256) * sx, y = (p[1] - 130) * sy; return [276 + o.hx + x * c - y * n, 180 + o.hy + x * n + y * c]; }; };
+const markC = o => [274.64 + o.hx, 170.37 + o.hy];
+function markPts(o) { const c = markC(o), P = [[c[0] + o.mx, c[1] + o.my]]; for (const i of [1, 2, 3]) { const a = (o['a'+i] + o.mr) * D, l = o['l'+i] * o.mk, q = P[i-1]; P.push([q[0] + l * Math.cos(a), q[1] + l * Math.sin(a)]); } return P; }
+function dotPts(o) { const go = (p, a, l) => [p[0] + l * o.mk * Math.cos((o.a3 + o.mr + a) * D), p[1] + l * o.mk * Math.sin((o.a3 + o.mr + a) * D)], p = go(markPts(o)[3], o.da, o.dg); return [p, go(p, o.ea, o.eg)]; }
+function limbPts(o, k) { const b = k[0] === 'a' ? [NECK[0] + o.bx, NECK[1] + o.by] : hip(o), p = [b[0] + o[k+'x'], b[1] + o[k+'y']], a = o[k+'a'] * D, c = (o[k+'a'] + o[k+'b']) * D, q = [p[0] + o[k+'l'] * Math.sin(a), p[1] + o[k+'l'] * Math.cos(a)]; return [p, q, [q[0] + o[k+'m'] * Math.sin(c), q[1] + o[k+'m'] * Math.cos(c)]]; }
+const F = p => p.map(v => v.toFixed(1)).join(' ');
+function stemPts(o) {
+  const P = STEM.map(([x, y], i) => i > 0 && i < 5 ? [268 + (x - 268) * o.nw + o.bx, y + o.by] : [268 + (x - 268) * o.fl + o.hx, y + o.hy]), out = [];
+  P.forEach((p, i) => { if (i !== 1 && i !== 4) return out.push(p); const near = q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = Math.min(20, d / 2) / d; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }, a = near(P[i-1]), b = near(P[i+1]); for (let j = 0; j < 9; j++) { const t = j / 8; out.push([0, 1].map(k => (1-t)**2 * a[k] + 2*t*(1-t) * p[k] + t*t * b[k])); } });
+  return out;
+}
+function headArt(o) { const s = 1.18 * o.hk; return `<g transform="translate(${276 + o.hx} ${180 + o.hy}) rotate(${o.hd}) scale(${(s * o.hw).toFixed(4)} ${(s * o.hh).toFixed(4)}) translate(-256 -130)"><path d="M140 90H370V${o.lo ? 165 : 170}H140Z"/>${[...FLO.map(c => [c[0], c[1], c[2] * o.fr]), ...(o.lo ? LOW.map(c => [c[0], c[1], c[2] * o.lo]) : [])].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2].toFixed(1)}"/>`).join('')}</g>`; }
+function shapes(o, bg) {
+  const h = o.two ? o.ch : o.c1, b = o.two ? o.cb : o.c1, L = (P, w, c) => `<path d="M${P.map(F).join('L')}" stroke="${c}" stroke-width="${w.toFixed(1)}"/>`;
+  let s = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${['ab','lb','lf'].map(k => L(limbPts(o, k), o[k+'w'], b)).join('')}${L([[NECK[0] + o.bx, NECK[1] + o.by], hip(o)], o.bw, b)}${L(limbPts(o, 'af'), o.afw, b)}</g><path d="M${stemPts(o).map(F).join('L')}Z" fill="${b}"/>`;
+  if (o.gap) s += `<g fill="${bg}" stroke="${bg}" stroke-width="${(o.gw * 2 / (1.18 * o.hk * Math.sqrt(o.hw * o.hh))).toFixed(1)}" stroke-linejoin="round">${headArt(o)}</g>`;
+  s += `<g fill="${h}">${headArt(o)}</g>`;
+  if (o.mt === 'line') {
+    const P = markPts(o), w = o.mw * o.mk;
+    s += `<g fill="none" stroke-linecap="round">${[1,2,3].map(i => o['l'+i] ? L([P[i-1], P[i]], w * o['w'+i], bg) : '').join('')}</g>`;
+    if (o.dn) s += dotPts(o).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(o.dr * o.mk).toFixed(1)}" fill="${bg}"/>`).join('');
+  }
+  return s;
+}
+const place = o => `translate(${256 + o.dx} ${256 + o.dy}) scale(${o.k}) translate(${-256 + SHIFT[0]} ${-256 + SHIFT[1]})`;
+const toView = (o, p) => [256 + o.dx + o.k * (p[0] + SHIFT[0] - 256), 256 + o.dy + o.k * (p[1] + SHIFT[1] - 256)];
+const fromView = (o, p) => [(p[0] - 256 - o.dx) / o.k + 256 - SHIFT[0], (p[1] - 256 - o.dy) / o.k + 256 - SHIFT[1]];
+function far(o) {              // まん中から、いちばん遠い所まで
+  let m = 0; const add = (p, r) => { const q = toView(o, p); m = Math.max(m, Math.hypot(q[0] - 256, q[1] - 256) + r * o.k); }, H = mat(o), hs = 1.18 * o.hk * Math.max(o.hw, o.hh);
+  FLO.forEach(c => add(H(c), c[2] * o.fr * hs)); for (const k in LIMBS) limbPts(o, k).forEach(p => add(p, o[k+'w'] / 2)); add(hip(o), o.bw / 2); return m;
+}
+const ground = d => d ? '#161616' : S.bgc;
+const art = (o, d, z = 1) => { const bg = d ? '#161616' : o.bgc; return `<rect width="512" height="512" fill="${bg}"/><g transform="translate(256 256) scale(${z}) translate(-256 -256)"><g transform="${place(o)}">${shapes(o, bg)}</g></g>`; };
+const icon = (o, d, px, round, z) => `<svg viewBox="0 0 512 512" width="${px}" height="${px}" style="border-radius:${round ? '50%' : '22.5%'}">${art(o, d, z)}</svg>`;
+const CART = '<svg viewBox="-80.49 -61.36 138.33 138.33" x="X" y="Y" width="W" height="W"><g stroke-linejoin="round" stroke-linecap="round"><path d="M-51.84 -29L51.84 -29L41.04 29L-38.88 29Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10"/><path d="M-71.99 -44.78L-63.18 -44.78L-54 -29" fill="none" stroke="#EE6C35" stroke-width="15"/><path d="M-19 -1.2L-6 12.8L19 -13.2" fill="none" stroke="BG" stroke-width="10.92"/><circle cx="-24.3" cy="56.89" r="11" fill="#EE6C35"/><circle cx="24.3" cy="56.89" r="11" fill="#EE6C35"/></g></svg>';
+
+/* ---- つまむ点 ---- */
+function handles() {
+  if (tab === 'line') return S.mt === 'line' ? [...markPts(S).map((p, i) => ({p, t:'line', i})), ...(S.dn ? dotPts(S).map((p, i) => ({p, t:'dot', i:i + 1})) : [])] : [];
+  if (tab === 'arm' || tab === 'leg') return (tab === 'arm' ? ['af','ab'] : ['lf','lb']).flatMap(k => limbPts(S, k).map((p, i) => ({p, t:'limb', k, i})));
+  if (tab === 'head') return [{p: mat(S)([256, 118]), t:'xy', a:'hx', b:'hy'}];
+  if (tab === 'gap') return [{p: [NECK[0] + S.bx, NECK[1] + S.by], t:'xy', a:'bx', b:'by'}, {p: hip(), t:'hip', i:1}];
+  return [{p: [256 - SHIFT[0], 256 - SHIFT[1]], t:'all'}];
+}
+const put = (k, v) => { const r = NUM[k]; S[k] = clamp(r1(v), r[3], r[4]); };
+function drag(h, p) {
+  if (h.t === 'line') {
+    const P = markPts(S), c = markC(S);
+    if (h.i === 0) { put('mx', p[0] - c[0]); put('my', p[1] - c[1]); return; }
+    P[h.i] = p;
+    for (const i of [h.i, h.i + 1]) if (i < 4) { const q = P[i-1], t = P[i], l = Math.hypot(t[0] - q[0], t[1] - q[1]); put('l'+i, l / S.mk); if (l > 1) put('a'+i, norm(Math.atan2(t[1] - q[1], t[0] - q[0]) / D - S.mr)); }
+  } else if (h.t === 'limb') {
+    const P = limbPts(S, h.k), b = anchor(h.k), k = h.k;
+    if (h.i === 0) { put(k+'x', p[0] - b[0]); put(k+'y', p[1] - b[1]); return; }   // 付け根を引くと、手足ごと動く
+    P[h.i] = p; const u = pol(P[0], P[1]), v = pol(P[1], P[2]); put(k+'a', u.a); put(k+'l', u.l); put(k+'b', norm(v.a - u.a)); put(k+'m', v.l);
+  } else if (h.t === 'dot') {
+    const P = dotPts(S), e = markPts(S)[3]; P[h.i - 1] = p;
+    [[e, P[0], 'dg', 'da'], [P[0], P[1], 'eg', 'ea']].forEach(([q, t, l, a]) => { const d = Math.hypot(t[0] - q[0], t[1] - q[1]); put(l, d / S.mk); if (d > 1) put(a, norm(Math.atan2(t[1] - q[1], t[0] - q[0]) / D - S.mr - S.a3)); });
+  } else if (h.t === 'hip') { const v = pol([NECK[0] + S.bx, NECK[1] + S.by], p); put('ba', v.a); put('bl', v.l); }
+  else if (h.t === 'xy') { put(h.a, S[h.a] + p[0] - h.p[0]); put(h.b, S[h.b] + p[1] - h.p[1]); }
+}
+let held = null;
+const svg = $('sv'), at = e => { const m = svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
+svg.addEventListener('pointerdown', e => {
+  if (!grips || held) return; const p = at(e), px = 512 / svg.getBoundingClientRect().width;
+  let best = null, bd = 40 * px; for (const h of handles()) { const v = toView(S, h.p), d = Math.hypot(v[0] - p[0], v[1] - p[1]); if (d < bd) { bd = d; best = h; } }
+  if (!best) return; commit(); const v = toView(S, best.p); held = {h: best, id: e.pointerId, off: [v[0] - p[0], v[1] - p[1]], s: [S.dx, S.dy], p};
+  try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); draw();
+});
+svg.addEventListener('pointermove', e => {
+  if (!held || e.pointerId !== held.id) return; const p = at(e), h = held.h;
+  if (h.t === 'all') { put('dx', held.s[0] + p[0] - held.p[0]); put('dy', held.s[1] + p[1] - held.p[1]); }
+  else { const q = fromView(S, [p[0] + held.off[0], p[1] + held.off[1]]); drag(h, q); if (h.t === 'xy') h.p = handles().find(x => x.a === h.a).p; }
+  draw();
+});
+const drop = e => { if (held && e.pointerId === held.id) { held = null; commit(); draw(); } };
+svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+
+/* ---- 画面 ---- */
+function rows() {
+  $('rows').innerHTML = ROWS[tab].map(r => typeof r === 'string' ? `<h2>${r}</h2>`
+    : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
+    : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
+    : `<div class="row"><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
+  $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
+}
+function sync() {
+  document.querySelectorAll('[data-r]').forEach(i => { i.value = S[i.dataset.r]; });
+  document.querySelectorAll('[data-n]').forEach(i => { if (i !== document.activeElement) i.value = S[i.dataset.n]; });
+  document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', String(S[b.dataset.sw]) === b.dataset.v));
+  document.querySelectorAll('[data-col]').forEach(i => { i.value = S[i.dataset.col]; });
+  document.querySelectorAll('[data-two]').forEach(d => { d.hidden = +d.dataset.two !== S.two; });
+}
+function draw() {
+  let g = ''; if (grips) { const px = 512 / (svg.getBoundingClientRect().width || 300); g = handles().map(h => { const v = toView(S, h.p), root = h.i === 0 || h.t === 'xy' || h.t === 'all'; const c = w => `<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${(9 * px).toFixed(1)}" fill="none" stroke="${w > 3 ? '#000' : root ? '#FF8A4C' : '#fff'}" stroke-width="${(w * px).toFixed(1)}"/>`; return c(4.5) + c(2.2); }).join(''); }
+  svg.innerHTML = art(S, dark) + g;
+  const m = far(S), z = Math.min(1, 512 * .4 / m);
+  $('s1').innerHTML = icon(S, dark, 60) + '四角'; $('s2').innerHTML = icon(S, dark, 60, true, z) + '丸(Android)'; $('s3').innerHTML = icon(S, dark, 28) + '小さい';
+  home(); sync();
+}
+function home() {
+  const el = $('home');
+  if (photo) {                // 写真の幅を 923 としたときの、アイコンの場所
+    const h = 923 * photo.h / photo.w, x = [73.5, 286.5, 500.5, 713.5][slot[0]], y = [189, 420.5, 652.5, 884, 1115.5, 1347][slot[1]];
+    el.setAttribute('viewBox', `0 0 923 ${h}`);
+    el.innerHTML = `<image href="${photo.url}" width="923" height="${h}" preserveAspectRatio="none"/><clipPath id="cp"><rect x="${x}" y="${y}" width="149" height="149" rx="36"/></clipPath><g clip-path="url(#cp)"><svg x="${x}" y="${y}" width="149" height="149" viewBox="0 0 512 512">${art(S, dark)}</svg></g>`;
+  } else {
+    const c = dark ? '#161616' : '#fff', cart = CART.replace('X', 30).replace('Y', 20).replace(/W/g, 60).replace('BG', c);
+    el.setAttribute('viewBox', '0 0 220 108');
+    el.innerHTML = `<rect width="220" height="108" fill="${dark ? '#000' : '#5a4b63'}"/><rect x="30" y="20" width="60" height="60" rx="14" fill="${c}"/>${cart}<clipPath id="cp"><rect x="130" y="20" width="60" height="60" rx="14"/></clipPath><g clip-path="url(#cp)"><svg x="130" y="20" width="60" height="60" viewBox="0 0 512 512">${art(S, dark)}</svg></g><g fill="#fff" font-size="9" text-anchor="middle"><text x="60" y="95">BuyMemoZ</text><text x="160" y="95">EatMoveZ</text></g>`;
+  }
+}
+function presets() {
+  const b = (o, n, a) => `<button ${a} style="padding:4px 10px 4px 4px;display:flex;align-items:center;gap:8px">${icon(o, false, 40)}${n}</button>`;
+  $('pre').innerHTML = PRE.map(([n, o], i) => b(o, n, `data-p="${i}"`)).join('') + mine.map((o, i) => b(o, `残した形${i + 1}`, `data-m="${i}"`) + `<button data-x="${i}" aria-label="残した形${i + 1}を消す">✕</button>`).join('');
+}
+const all = () => { rows(); $('hint').textContent = HINT[tab]; draw(); };
+const say = t => { $('msg').textContent = t; };
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { commit(); tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
+$('rows').addEventListener('input', e => { const d = e.target.dataset;
+  if (d.r) S[d.r] = r2(+e.target.value); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; S[d.n] = clamp(v, NUM[d.n][3], NUM[d.n][4]); } else if (d.col) S[d.col] = e.target.value; else return;
+  draw(); later(); });
+$('rows').addEventListener('focusout', e => { if (e.target.dataset.n) setTimeout(sync); });
+$('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.k) { const r = NUM[d.k]; S[d.k] = clamp(r2(S[d.k] + r[5] * d.d), r[3], r[4]); later(); }
+  else if (d.sw) { S[d.sw] = d.sw === 'mt' ? d.v : +d.v; commit(); }
+  draw(); });
+$('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); const d = b.dataset;
+  if (d.x) { mine.splice(+d.x, 1); store(); presets(); return; }
+  S = copyOf(d.p ? PRE[d.p][1] : mine[d.m]); commit(); draw(); };
+$('undo').onclick = () => { commit(); if (!hist.length) return; before = hist.pop(); S = JSON.parse(before); store(); $('undo').disabled = !hist.length; draw(); };
+$('big').onclick = e => { e.target.classList.toggle('on', document.body.classList.toggle('big')); draw(); };
+$('dots').onclick = e => { grips = !grips; e.target.classList.toggle('on', grips); draw(); };
+$('bg').onclick = e => { dark = !dark; e.target.classList.toggle('on', dark); draw(); };
+$('keep').onclick = () => { commit(); if (mine.length >= 12) { say('残せるのは12個までです。下の ✕ で減らしてください。'); return; } mine.push(copyOf(S)); store(); presets(); $('keep').textContent = `残しました(${mine.length})`; setTimeout(() => { $('keep').textContent = 'この形を残す'; }, 1500); };
+$('copy').onclick = () => { commit(); const t = 'EatMoveZ アイコン ' + JSON.stringify(S); $('out').value = t; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say('コピーしました。Claude に貼ってください。'), () => { $('out').select(); say('下の字を全部コピーして、Claude に貼ってください。'); }); };
+$('load').onclick = () => { try { const t = $('out').value, v = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!('a1' in v)) throw 0; commit(); S = valid(v); for (const k in NUM) S[k] = clamp(S[k], NUM[k][3], NUM[k][4]); commit(); draw(); say('読みました。'); } catch (e) { say('読めませんでした。上の枠に、数字を全部貼ってから押してください。'); } };
+$('svg').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${art(S, false)}</svg>`], {type:'image/svg+xml'})); a.download = 'eatmovez-icon.svg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { if (photo) URL.revokeObjectURL(photo.url); photo = {url, w: im.naturalWidth, h: im.naturalHeight}; $('nophoto').hidden = false; home(); }; im.onerror = () => say('写真を開けませんでした。'); im.src = url; e.target.value = ''; };
+$('nophoto').onclick = () => { URL.revokeObjectURL(photo.url); photo = null; $('nophoto').hidden = true; home(); };
+$('home').onclick = e => { if (!photo) return; const r = $('home').getBoundingClientRect(), x = (e.clientX - r.left) * 923 / r.width, y = (e.clientY - r.top) * 923 / r.width; slot = [clamp(Math.round((x - 148) / 213.5), 0, 3), clamp(Math.round((y - 263) / 231.5), 0, 5)]; home(); };
+addEventListener('resize', draw); addEventListener('pagehide', commit);
+presets(); all(); commit();
+</script></body></html>
