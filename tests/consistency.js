@@ -106,7 +106,12 @@ function documents() {
     const cells = line.split('|');
     for (const m of cells[1].matchAll(/`([A-Za-z_]\w*)`/g)) if (!new RegExp(`(const|let|var)\\s[^;]*?\\b${m[1]}\\b\\s*=|\\b${m[1]}=|function\\s+${m[1]}\\b`).test(src)) err('資料', `データの決まり.md の \`${m[1]}\` が index.html にありません`);
   }
-  const mds = ['README.md', 'CLAUDE.md', 'データの決まり.md', '経緯.md', '確認事項.md', 'tools/README.md', 'テストのやり方.md', 'ヘルスケア連携.md'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  // 流れの図に書いた名前(`dayKind` など)が、プログラムにあること。名前を変えたら、図も直す。「前の姿:」の行は昔の話なので見ない
+  const both = read('index.html') + read('server/mcp.ts');
+  for (const line of read('流れの図.md').split('\n').filter(l => !l.includes('前の姿:')))
+    for (const m of line.matchAll(/`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g))
+      if (!both.split(m[1]).slice(1).length) err('資料', `流れの図.md の \`${m[1]}\` が、プログラムにありません`);
+  const mds = ['README.md', 'CLAUDE.md', 'データの決まり.md', '流れの図.md', '経緯.md', '確認事項.md', 'tools/README.md', 'テストのやり方.md', 'ヘルスケア連携.md'].filter(f => fs.existsSync(path.join(ROOT, f)));
   for (const f of mds) {
     const text = read(f), dir = path.dirname(f);
     for (const m of text.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
