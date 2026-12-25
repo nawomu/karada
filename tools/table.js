@@ -50,14 +50,14 @@ function load() {
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, noWeightNames: data.rows.filter(r => r['重さ'] === '不明').map(r => r['名前']), readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
+    catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), FID: get('FID'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, noWeightNames: data.rows.filter(r => r['重さ'] === '不明').map(r => r['名前']), readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
     kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };
 }
 
 /* ===== 共通 ===== */
-const { catName, N, FOODS, UNIT, ALIAS, EX, origins, noWeightNames, readings, kana, search, nameSearch, course, kcal, T } = load();
+const { catName, N, FOODS, FID, UNIT, ALIAS, EX, origins, noWeightNames, readings, kana, search, nameSearch, course, kcal, T } = load();
 const col = Object.fromEntries(N.map((n, i) => [n[0], i]));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const HEAD = N.map(n => `${n[1]}(${n[2]})`);
@@ -72,7 +72,7 @@ const aliasCount = FOODS.map(() => 0);
 ALIAS.forEach(([a], j) => aliasHits[j].forEach(i => { if (!kana(FOODS[i][0]).includes(kana(a))) aliasCount[i]++; }));
 
 const rows = FOODS.map((f, i) => {
-  const u = has(UNIT, f[0]) ? UNIT[f[0]] : null, v = N.map((_, j) => f[j + 2] ?? null);
+  const u = UNIT[FID[i]] || null, v = N.map((_, j) => f[j + 2] ?? null);
   return { no: i + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] + (noWeight.has(f[0]) ? '(重さは不明。1食分を100とする)' : '') : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
 });
 const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数', '読み'];
@@ -162,7 +162,7 @@ function checks() {
   const low = N.map((n, j) => ({ name: n[1], n: filled[j], j })).filter(x => x.n < rows.length * 0.95).sort((a, b) => a.n - b.n);
   const many = rows.filter(r => r.blank).sort((a, b) => b.blank - a.blank || a.no - b.no);
   const noUnit = rows.filter(r => r.g == null);
-  const badUnit = Object.keys(UNIT).filter(n => !names.has(n));
+  const badUnit = Object.keys(UNIT).filter(id => !FID.includes(id));
   const badAlias = ALIAS.map(([a, b], j) => ({ a, b, direct: nameSearch(b).length, n: aliasHits[j].length })).filter(x => !x.direct || !x.n);
   const group = key => { const m = new Map(); rows.forEach(r => { const k = key(r); m.set(k, [...(m.get(k) || []), r.name]); }); return [...m.values()].filter(a => a.length > 1); };
   const dup = group(r => r.name);
@@ -239,7 +239,7 @@ ${list(noUnit, r => `${md(r.name)}(${r.cat})`)}
 
 ## 行き先がない登録
 
-1食の量(UNIT)にあるのに、食品の表に無い名前は ${badUnit.length} 件です。
+1食の量(UNIT)にあるのに、食品の表に無い番号は ${badUnit.length} 件です。
 
 ${list(badUnit, md)}
 

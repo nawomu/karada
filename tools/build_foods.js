@@ -253,7 +253,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       if (!m || !(Number(m[2]) > 0)) { errors.push(`${at}: 1食の量は「1個=80」の形で書きます「${p}」`); return null; }
       return [m[1], Number(m[2])];
     }).filter(Boolean);
-    if (ps.length) unit[name] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
+    if (ps.length) unit[id] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
     extraPortions += Math.max(0, ps.length - 1);
     // 重さ = ふつうは空欄。「不明」は、会社が重さを公表していない品。1食分の値をそのまま 100 として持ち、アプリは g を出さずに個数で数える
     if (r['重さ'] === '不明') {
@@ -416,7 +416,7 @@ if (!errors.length) try {
       if (!marked.has(d.name)) why.push('「作り方」が dishes.js になっていません');
       if (f[1] !== d.cat) why.push('分類');
       N.forEach((n, j) => { if ((d.v[j] ?? null) !== f[j + 2]) why.push(`${n[1]} 表=${f[j + 2] ?? '空欄'} 計算=${d.v[j] ?? '空欄'}`); });
-      if (!same(unit[d.name], [d.unit, d.g])) why.push('1食の量');
+      if (!same(unit[fids[foods.indexOf(f)]], [d.unit, d.g])) why.push('1食の量');
     }
     marked.delete(d.name);
     if (why.length) stale.push(`料理「${d.name}」が dishes.js の計算と違います: ${why.slice(0, 4).join('、')}`);

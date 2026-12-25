@@ -174,7 +174,7 @@ function snapshot(load, raw) {
   sheet('食事を足す・並べ替え', "foodSheet(0); fs.sort=SORTS[1][0]; foodList()", ['#flist'], LISTMAX);
   sheet('入れた分', "foodSheet(0); addCopies(S.sets[0].items,0,'まとめ')", ['#fadd']);
   a.run('getDay(TODAY()).foods.splice(-2)');
-  sheet('量(料理)', 'foodSheet(0); foodDetail(FOODS.findIndex((f,i)=>f[1]===CAT.dish&&UNIT[f[0]]))', ['#fbody']);
+  sheet('量(料理)', 'foodSheet(0); foodDetail(FOODS.findIndex((f,i)=>f[1]===CAT.dish&&unitOf(f)))', ['#fbody']);
   sheet('量(ふつう)', 'foodSheet(0); foodDetail(0)', ['#fbody', '#prev']);
   sheet('量(自分の食品)', 'foodSheet(0); foodDetail(allFoods().length-1)', ['#fbody']);
   sheet('カロリーだけ', 'foodSheet(0); roughForm()', ['#fbody']);

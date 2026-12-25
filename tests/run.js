@@ -131,7 +131,7 @@ test('データ: 栄養素は37、食品の行の長さがそろい、値は数�
   assert.deepStrictEqual(a.json('FOODS.filter(f=>f.slice(2).some(v=>v!==null&&!(Number.isFinite(v)&&v>=0))).map(f=>f[0])'), []);
   assert.deepStrictEqual(a.json('FOODS.map(f=>f[0]).filter((n,i,l)=>l.indexOf(n)!==i)'), [], '同じ名前の食品');
   assert.deepStrictEqual(a.json('FOODS.filter(f=>!CATS.includes(f[1])).map(f=>f[0])'), []);
-  assert.deepStrictEqual(a.json('Object.keys(UNIT).filter(n=>!FOODS.some(f=>f[0]===n))'), [], '食品に無い UNIT');
+  assert.deepStrictEqual(a.json('Object.keys(UNIT).filter(id=>!FID.includes(id))'), [], '食品に無い UNIT');
 });
 test('データ: 表示の分類と運動の一覧が、全部を1回ずつ持つ', () => {
   const a = load();
@@ -787,12 +787,12 @@ test('料理(tools/dishes.js の行): どれも値が37個あり、1人前の重
   const a = load();
   const names = [...fs.readFileSync(path.join(__dirname, '..', 'tools', 'dishes.js'), 'utf8').matchAll(/^\['([^']+)',[DSQ],/gm)].map(m => m[1]);
   assert(names.length >= 120, String(names.length));
-  for (const n of names) assert(a.run(`(f=>!!f&&f.length===39&&UNIT[f[0]][1]>0)(FOODS.find(f=>f[0]===${JSON.stringify(n)}))`), n);
+  for (const n of names) assert(a.run(`(f=>!!f&&f.length===39&&unitOf(f)[1]>0)(FOODS.find(f=>f[0]===${JSON.stringify(n)}))`), n);
 });
 test('料理(tools/dishes.js の行): 1人前のカロリーが、ふつうの範囲', () => {
   const a = load();
   for (const [n, lo, hi] of [['カツカレー', 900, 1150], ['天津飯', 600, 780], ['担々麺(タンタンメン)', 650, 900], ['豚丼', 600, 900], ['すまし汁(お吸い物)', 5, 60], ['水', 0, 0]]) {
-    const k = a.run(`Math.round(FOODS.find(f=>f[0]===${JSON.stringify(n)})[2]*UNIT[${JSON.stringify(n)}][1]/100)`);
+    const k = a.run(`(f=>Math.round(f[2]*unitOf(f)[1]/100))(FOODS.find(f=>f[0]===${JSON.stringify(n)}))`);
     assert(k >= lo && k <= hi, `${n}: ${k}kcal`);
   }
 });
@@ -811,7 +811,7 @@ test('AIに渡す文: 目標・7日の記録・お願い・まとめが入る', 
   const a = load();
   a.run(mixed(10) + 'S.hideK=true; S.hideW=true;');
   const t = a.run('aiText()');
-  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の80%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
+  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', `体重 ${a.run('lastWeight()')}kg`, '「食事 − 運動の80%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
     assert(t.includes(s), s);
   assert(!/NaN|undefined|Infinity|null/.test(t));
   assert.strictEqual(t.split('\n').filter(l => /^2026-03-(?:0\d|1[0-5])/.test(l)).length, 7);
@@ -1925,7 +1925,7 @@ test('セットを作る: 記録なしで作り、直し、使い、消せる', 
   for (const n of ['じぶんの粉', '豆乳', 'コーヒー']) { a.click('setadd'); a.click('setpick', { id: id(n) }); }
   a.input({ dataset: { si: '1' }, value: '１５０' });
   a.click('setsave');
-  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>[e.n,e.g,e.v.length])])'), [['朝のドリンク', [['じぶんの粉', 25, 37], ['豆乳', 150, 37], ['コーヒー', a.run("UNIT['コーヒー'][1]"), 37]]]]);
+  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>[e.n,e.g,e.v.length])])'), [['朝のドリンク', [['じぶんの粉', 25, 37], ['豆乳', 150, 37], ['コーヒー', a.run("UNIT[FID[FOODS.findIndex(f=>f[0]==='コーヒー')]][1]"), 37]]]]);
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '作るだけでは記録しない');
   a.click('editset', setId(a, 'sets', '朝のドリンク'));
   a.input({ id: 'sn', value: '朝セット' });
@@ -2327,8 +2327,8 @@ const wordRows = () => require('../tools/foods_lib.js').readTable(require('../to
 const saidAs = (a, x) => a.json(`parseBulk(${JSON.stringify(x)},0).map(l=>(l.f?l.f[0]:'(なし)')+(l.unsure?' ?':''))`).join(' / ');
 test('食品を決める: 1つだけ言った 鮪・さかな・鮨・葱・鰻・蟹 が当たる。かに・うに・たかな の終わりの「に」「かな」を落とさない', () => {
   const a = load();
-  for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', saidAs(a, 'ネギ')], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'かに缶 ?'],
-    ['かに', 'かに缶 ?'], ['カニを食べた', 'かに缶 ?'], ['かにでした', 'かに缶 ?'], ['うに', '生うに ?'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
+  for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', '長ネギ'], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'ずわいがに(ゆで)'], ['かに', 'ずわいがに(ゆで)'], ['ネギ', '長ネギ'], ['マックでビッグマック食べた', 'ビッグマック'], ['マックでポテト', 'マックフライポテトM ?'], ['家でカレー', 'カレーライス'], ['コンビニでファミチキ買った', 'ファミチキ'], ['納豆でご飯', '納豆ごはん'],
+    ['かに', 'ずわいがに(ゆで)'], ['カニを食べた', 'ずわいがに(ゆで)'], ['かにでした', 'ずわいがに(ゆで)'], ['うに', '生うに ?'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
     ['納豆かな', '納豆'], ['お昼に納豆に', '納豆'], ['牡蠣', 'かき'], ['鰻重', 'うな丼'], ['玉葱', '玉ねぎ']]) assert.strictEqual(saidAs(a, x), want, x);
 });
 test('食品を決める: 役目「書き方」の言葉は、かなで言ったときと、まったく同じ食品になる(食品の名前・言いかえの中に入っていても)', () => {
@@ -2604,9 +2604,33 @@ test('食品を決める: 「豚」「牛」「とり」だけなら肉の仲間
   for (const [x, want] of [['豚', '豚こま(かた) ?'], ['ぶた', '豚こま(かた) ?'], ['牛', '牛こま(かた) ?'], ['ぎゅう', '牛こま(かた) ?'], ['鶏', '鶏むね(皮なし) ?'], ['鳥', '鶏むね(皮なし) ?'], ['とり', '鶏むね(皮なし) ?'],
     ['牛丼', '牛丼(並)'], ['ぎゅうにゅう', '牛乳'], ['水', '水'], ['豚のしょうが焼き', '豚の生姜焼き'], ['マックのポテト', 'マックフライポテトM ?'], ['ハンバーガー', 'ハンバーガー'], ['アイス', 'アイス(普通脂肪)']]) assert.strictEqual(saidAs(a, x), want, x);
 });
+test('食品を決める: 「まぐろとかに」の「に」を落として「いか」にしない', () => {
+  const a = load(), names = x => a.json(`parseBulk(${JSON.stringify(x)},1).map(l=>l.f&&l.f[0])`);
+  assert.deepStrictEqual(names('まぐろとかに'), ['まぐろ赤身', 'ずわいがに(ゆで)']); assert.deepStrictEqual(names('うに'), names('うにを')); assert.deepStrictEqual(names('ごはんと納豆に'), ['ごはん(白米)', '納豆']);
+});
+test('体重: 計算に使うのは、いちばん新しい記録の1つだけ。控え(S.weight)が食いちがっても、記録のほうを使う', () => {
+  const a = load(); a.run("S.weight=99;S.weights={[day(5)]:60}");
+  assert.strictEqual(a.run('nowKg()'), 60); assert.strictEqual(a.run('exKcal(3.5,60)'), Math.round(2.5 * 60 * 1.05));
+  a.run("setWeight(day(2),70);setWeight(day(9),50)"); assert.deepStrictEqual(a.json('[nowKg(),S.weight]'), [70, 70]);
+  a.run('setWeight(day(2),null)'); assert.deepStrictEqual(a.json('[nowKg(),S.weight]'), [60, 60]);
+  a.run('setWeight(day(5),null);setWeight(day(9),null)'); assert.strictEqual(a.run('nowKg()===SETTINGS.weight.init()'), true);
+  a.run('S.weight=80'); assert.strictEqual(a.run('nowKg()'), 80, '記録が無ければ控え');
+  const body = HTML.split('\n').filter(l => /\bS\.weight\b/.test(l.replace(/\/\/.*$/, ''))); assert.strictEqual(body.length, 3, '控えを読み書きするのは nowKg・setWeight・recvWeight だけ');
+});
+test('AIの答えの取り込み: 「1週間以上はなれた日付」の知らせは、ちょうど7日から出る', () => {
+  const a = load({ guide: 1 }), far = n => { a.run(`aiSheet();$('#ait').value=JSON.stringify({date:day(${n}),foods:[{name:'ごはん',grams:100,kcal:156}],ex:[]});aiPreview()`); return a.$('#aires').innerHTML.includes(a.run("t('import.ai.far')")); };
+  assert.deepStrictEqual([far(0), far(6), far(7), far(8)], [false, false, true, true]);
+});
+test('自分の食品: 栄養素の欄のマイナスと読めない字は、だまって空にせず理由を出す。空はそのまま入る', () => {
+  const a = load({ guide: 1 }); a.run('foodSheet(1);newFoodForm(null)');
+  const put = (k, v) => a.run(`$('#nf-'+IX.${k}).value=${JSON.stringify(v)}`);
+  a.run("$('#nf-n').value='ためし'"); put('kcal', '100');
+  for (const bad of ['-5', 'たくさん']) { put('p', bad); a.run('saveFood()'); assert.strictEqual(a.run('S.myFoods.length'), 0, bad); }
+  put('p', ''); a.run('saveFood()'); assert.deepStrictEqual(a.json('[S.myFoods.length,S.myFoods[0][1+IX.p]]'), [1, null]);
+});
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 21); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[FOODS[FID.indexOf(id)][0]][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 21); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる
