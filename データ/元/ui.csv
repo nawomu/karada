@@ -138,3 +138,237 @@ import.confirm,いまの記録を、読み込んだファイルの内容で置�
 import.confirm.lost.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} record that isn't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき・1件)。英語は未確認
 import.confirm.lost.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} records that aren't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき)。英語は未確認
 import.failed,このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。,Couldn't read this file. Choose one made with Export.,読み込めないファイルのとき。英語は未確認
+common.close,閉じる,Close,どの画面でも使う言葉。英語は未確認
+common.today,今日,Today,どの画面でも使う言葉。英語は未確認
+common.thisDay,この日,This day,どの画面でも使う言葉。英語は未確認
+common.yesterday,昨日,Yesterday,どの画面でも使う言葉。英語は未確認
+common.dayBefore,一昨日,2 days ago,どの画面でも使う言葉。英語は未確認
+common.tomorrow,明日,Tomorrow,どの画面でも使う言葉。英語は未確認
+common.dayAfter,明後日,In 2 days,どの画面でも使う言葉。英語は未確認
+common.oneDay,1日,Day,どの画面でも使う言葉。英語は未確認
+common.move,運動,Exercise,どの画面でも使う言葉。英語は未確認
+common.meal,食事,Food,どの画面でも使う言葉。英語は未確認
+common.eaten,食べた,Eaten,どの画面でも使う言葉。英語は未確認
+common.burned,運動で消費,Burned,どの画面でも使う言葉。英語は未確認
+common.net,差し引き,Net,どの画面でも使う言葉。英語は未確認
+common.target,目標,Target,どの画面でも使う言葉。英語は未確認
+common.noTarget,目標なし,No target,どの画面でも使う言葉。英語は未確認
+common.rest,おやすみ,Rest,どの画面でも使う言葉。英語は未確認
+common.restDay,おやすみの日,Rest day,どの画面でも使う言葉。英語は未確認
+common.chat,雑談,Note,どの画面でも使う言葉。英語は未確認
+common.edit,直す,Edit,どの画面でも使う言葉。英語は未確認
+common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確認
+common.deleteNamed,{name}を消す,Delete {name},どの画面でも使う言葉。英語は未確認
+common.addTo,{name}に足す,Add to {name},どの画面でも使う言葉。英語は未確認
+common.noRecords,まだ記録がありません,Nothing logged yet,どの画面でも使う言葉。英語は未確認
+common.noEntry,記録なし,No entry,どの画面でも使う言葉。英語は未確認
+common.noFood,食事なし,No food,どの画面でも使う言葉。英語は未確認
+common.rough,ざっくり,Rough,どの画面でも使う言葉。英語は未確認
+common.none,なし,none,どの画面でも使う言葉。英語は未確認
+common.recorded,記録ずみ,Logged,どの画面でも使う言葉。英語は未確認
+common.nutrients,栄養素,Nutrients,どの画面でも使う言葉。英語は未確認
+common.pinned,いつも見る項目,Pinned,どの画面でも使う言葉。英語は未確認
+common.photo,写真,Photo,どの画面でも使う言葉。英語は未確認
+common.health,ヘルスケア,Health,どの画面でも使う言葉。英語は未確認
+common.settings,目標・設定,Settings,どの画面でも使う言葉。英語は未確認
+common.listSep,、,", ",どの画面でも使う言葉。英語は未確認
+common.minutes,{n}分,{n} min,どの画面でも使う言葉。英語は未確認
+common.weightOf,{day}の体重(kg),"Weight, {day} (kg)",どの画面でも使う言葉。英語は未確認
+common.putMeal,{meal}を入れる,Add {meal},どの画面でも使う言葉。英語は未確認
+common.prevDay,前の日,Previous day,どの画面でも使う言葉。英語は未確認
+common.nextDay,次の日,Next day,どの画面でも使う言葉。英語は未確認
+common.goToday,今日へ,Go to today,どの画面でも使う言葉。英語は未確認
+common.aiComments,AIからのコメント,AI comments,どの画面でも使う言葉。英語は未確認
+common.aiNewComments,AIの新しいコメントがあります,New AI comments,どの画面でも使う言葉。英語は未確認
+common.leftFor,{day}あと {n},{n} to go ({day}),どの画面でも使う言葉。英語は未確認
+common.last7,直近7日,Last 7 days,どの画面でも使う言葉。英語は未確認
+common.days.one,{n}日,{n} day,どの画面でも使う言葉。英語は未確認
+common.days.other,{n}日,{n} days,どの画面でも使う言葉。英語は未確認
+common.ndays.one,{n}日間,{n} day,どの画面でも使う言葉。英語は未確認
+common.ndays.other,{n}日間,{n} days,どの画面でも使う言葉。英語は未確認
+common.items.one,{n}件,{n} item,どの画面でも使う言葉。英語は未確認
+common.items.other,{n}件,{n} items,どの画面でも使う言葉。英語は未確認
+plan.title,多めに食べる予定,Plan a bigger day,多めに食べる予定。英語は未確認
+plan.intro,飲み会や外食の日に。{date}の目安を、足したぶんだけ上げます。,For parties or eating out. The target for {date} goes up by the amount you add.,多めに食べる予定。英語は未確認
+plan.step.small,少し多め,A little more,多めに食べる予定。英語は未確認
+plan.step.mid,多め,More,多めに食べる予定。英語は未確認
+plan.step.big,かなり多め,A lot more,多めに食べる予定。英語は未確認
+plan.other,ほかの量(kcal・{max}まで),"Other amount (kcal, up to {max})",多めに食べる予定。英語は未確認
+plan.save,この量にする,Use this amount,多めに食べる予定。英語は未確認
+plan.delete,予定を消す,Remove plan,多めに食べる予定。英語は未確認
+plan.chip.has,予定あり,Planned,多めに食べる予定。英語は未確認
+plan.chip.kcal,予定 +{n}kcal,Planned +{n}kcal,多めに食べる予定。英語は未確認
+plan.hint.hidden.one,{date}に多めに食べる予定があります。それまでの{n}日は少し控えめにすると、ならせます,Bigger day planned on {date}. Eating a bit less for the {n} day before evens it out,多めに食べる予定。英語は未確認
+plan.hint.hidden.other,{date}に多めに食べる予定があります。それまでの{n}日は少し控えめにすると、ならせます,Bigger day planned on {date}. Eating a bit less for the {n} days before evens it out,多めに食べる予定。英語は未確認
+plan.hint.one,{date}に +{up}kcal の予定があります。それまでの{n}日は 約{cut}kcal 少なめにすると、ならせます,+{up}kcal planned on {date}. About {cut}kcal less for the {n} day before evens it out,多めに食べる予定。英語は未確認
+plan.hint.oneSome,{date}に +{up}kcal の予定があります。それまでの{n}日は 約{cut}kcal 少なめにすると、少しならせます,+{up}kcal planned on {date}. About {cut}kcal less for the {n} day before evens out some of it,多めに食べる予定。英語は未確認
+plan.hint.many,{date}に +{up}kcal の予定があります。それまでの{n}日は 1日 約{cut}kcal 少なめにすると、ならせます,+{up}kcal planned on {date}. About {cut}kcal less a day for the {n} days before evens it out,多めに食べる予定。英語は未確認
+plan.hint.manySome,{date}に +{up}kcal の予定があります。それまでの{n}日は 1日 約{cut}kcal 少なめにすると、少しならせます,+{up}kcal planned on {date}. About {cut}kcal less a day for the {n} days before evens out some of it,多めに食べる予定。英語は未確認
+today.undo.ai,AIの記録 {n}件を消しました,Deleted {n} AI records,今日の画面。英語は未確認
+today.undo.one,「{name}」を消しました,Deleted “{name}”,今日の画面。英語は未確認
+store.unsaved,保存できていません。「{settings}」の「書き出す」で控えを取ってください。,Not saved. Use Export in {settings} to keep a backup.,保存できていないときの一言。英語は未確認
+why.title,目安の計算,How the target is set,目安の計算の窓。英語は未確認
+why.carry,「残り」は、{over}・{under}を足して、目安を動かしてならした分を引いた数です。,"“Left” adds up {over} and {under}, minus what has been evened out by moving the target.",目安の計算の窓。英語は未確認
+why.carryHidden,「残り」は、{over}・{under}を足して、目安を動かしてならしたあとの状態です。,"“Left” adds up {over} and {under}, after evening out by moving the target.",目安の計算の窓。英語は未確認
+why.older,下の日より前の分も入っています。,Days before those below are included too.,目安の計算の窓。英語は未確認
+why.gapHere,ここは{n}日以上あいたので、0から数え直しています。,"There was a gap of {n}+ days here, so counting restarted from 0.",目安の計算の窓。英語は未確認
+why.row.net,差し引き {n}kcal,Net {n}kcal,目安の計算の窓。英語は未確認
+why.row.target,目安 {range},Target {range},目安の計算の窓。英語は未確認
+why.row.planHidden,予定のぶん、目安を上げています,Target raised for your plan,目安の計算の窓。英語は未確認
+why.row.plan,予定 +{n}kcal を足しています,Plan: +{n}kcal added,目安の計算の窓。英語は未確認
+why.row.carry,残り {v},Left: {v},目安の計算の窓。英語は未確認
+why.empty,まだ、数える日がありません。,No days to count yet.,目安の計算の窓。英語は未確認
+today.targetOf,{day}の目安,{day}’s target,目安の計算の窓。英語は未確認
+why.lowered,目安を少し下げました。,Target lowered a little.,目安の計算の窓。英語は未確認
+why.raised,目安を少し上げました。,Target raised a little.,目安の計算の窓。英語は未確認
+why.planRaised,予定のぶん、目安を上げています。,Target raised for your plan.,目安の計算の窓。英語は未確認
+why.same,もとの目安のままです。,Same as the base target.,目安の計算の窓。英語は未確認
+why.gap,{n}日以上記録があいたので、残りは0に戻りました。,"No records for {n}+ days, so the balance reset to 0.",目安の計算の窓。英語は未確認
+why.spread,残りは、このあとの日でならします。,The rest is evened out over the coming days.,目安の計算の窓。英語は未確認
+why.from.down,もとの目安 {base} から {n}kcal 下げて、{now} です。,{n}kcal below the base {base}: {now}.,目安の計算の窓。英語は未確認
+why.from.up,もとの目安 {base} から {n}kcal 上げて、{now} です。,{n}kcal above the base {base}: {now}.,目安の計算の窓。英語は未確認
+why.from.plan,もとの目安 {base} から 予定の {plan}kcal を足して、{now} です。,Base {base} plus {plan}kcal planned: {now}.,目安の計算の窓。英語は未確認
+why.from.downPlan,もとの目安 {base} から {n}kcal 下げて、予定の {plan}kcal を足して、{now} です。,"Base {base}, lowered {n}kcal, plus {plan}kcal planned: {now}.",目安の計算の窓。英語は未確認
+why.from.upPlan,もとの目安 {base} から {n}kcal 上げて、予定の {plan}kcal を足して、{now} です。,"Base {base}, raised {n}kcal, plus {plan}kcal planned: {now}.",目安の計算の窓。英語は未確認
+why.fromSame,もとの目安 {base} のままです。,Same as the base {base}.,目安の計算の窓。英語は未確認
+why.spreadN,残りの {n}kcal は、このあとの日でならします。,The remaining {n}kcal is evened out over the coming days.,目安の計算の窓。英語は未確認
+why.rule,1日に動かすのは目安の{pct}%まで、たまるのは{days}日ぶんまでで、{gap}日あくと0に戻り、下限の半分に届かない日と「{rest}」の日は数えません。,"The target moves by up to {pct}% a day, the balance holds up to {days} days, and it resets after a {gap}-day gap. Days under half the minimum and “{rest}” days are not counted.",目安の計算の窓。英語は未確認
+today.trend.more,ふだんより多い ↑,More than usual ↑,目安の計算の窓。英語は未確認
+today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計算の窓。英語は未確認
+today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
+today.ai.wrote,AIが {n} 書きました。量を確かめてください,AI added {n}. Please check the amounts,目安の計算の窓。英語は未確認
+today.ai.checked,確かめた,Checked,目安の計算の窓。英語は未確認
+guide.title,はじめに(1分),Getting started (1 min),はじめての案内(今日の画面)。英語は未確認
+guide.done,これで準備できました,All set,はじめての案内(今日の画面)。英語は未確認
+guide.stepDone,済み,Done,はじめての案内(今日の画面)。英語は未確認
+guide.weight,体重を入れる,Enter your weight,はじめての案内(今日の画面)。英語は未確認
+guide.course,コースを選ぶ,Choose a course,はじめての案内(今日の画面)。英語は未確認
+guide.targetHidden,1日の目安は「{settings}」で変えられます,You can change your daily target in {settings},はじめての案内(今日の画面)。英語は未確認
+guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
+guide.firstMeal,最初の食事を入れる,Log your first meal,はじめての案内(今日の画面)。英語は未確認
+guide.type,自分のタイプを選ぶ(任意),Choose your type (optional),はじめての案内(今日の画面)。英語は未確認
+guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
+guide.later,あとでやる,Later,はじめての案内(今日の画面)。英語は未確認
+today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
+today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
+today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認
+today.msg.over,{word}です。上限より {n} kcal 上です,{word}: {n} kcal over the upper limit,今日の画面。英語は未確認
+today.msg.overSpread,{word}です。上限より {n} kcal 上です。このあとの日でならせます,{word}: {n} kcal over the upper limit. You can even it out over the coming days,今日の画面。英語は未確認
+today.msg.ok,{word}です。上限まであと {n} kcal,{word}: {n} kcal left before the upper limit,今日の画面。英語は未確認
+today.msg.under,{word}です。{ok}まであと {n} kcal(上限まで {max} kcal),{word}: {n} kcal more to be {ok} ({max} kcal to the upper limit),今日の画面。英語は未確認
+today.why.lowered,目安を少し下げました,Target lowered a little,今日の画面。英語は未確認
+today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
+today.why.exSome,運動の一部を差し引いています,Part of your exercise is subtracted,今日の画面。英語は未確認
+today.why.exAll,運動のぶんを差し引いています,Your exercise is subtracted,今日の画面。英語は未確認
+today.why.base,もとの目安 {range},Base target {range},今日の画面。英語は未確認
+today.why.adj,この数日の{word}分 {n},recent {word}: {n},今日の画面。英語は未確認
+today.why.plan,予定の分 {n},plan: {n},今日の画面。英語は未確認
+today.why.exPart,運動 {ex}kcal のうち {off},"Of {ex}kcal exercise, {off}",今日の画面。英語は未確認
+today.why.exPartOff,{n}kcal を差し引き,{n}kcal subtracted,今日の画面。英語は未確認
+today.why.exFull,運動 {ex}kcal を差し引いて、{net},"With exercise {ex}kcal, {net}",今日の画面。英語は未確認
+today.netKcal,差し引き {n}kcal,net {n}kcal,今日の画面。英語は未確認
+today.ring.net,差し引き kcal,Net kcal,今日の画面。英語は未確認
+today.ring.hidden,輪と下の棒で、目安に対する位置が分かります。緑の帯が目安です。,The ring and bars show where you are against your target. The green band is the target.,今日の画面。英語は未確認
+today.span.aria,まとめて見る日数,Days to look at together,今日の画面。英語は未確認
+today.span.1,今日だけ,Today only,今日の画面。英語は未確認
+today.span.2,昨日と今日,Yesterday and today,今日の画面。英語は未確認
+today.span.3,3日間,3 days,今日の画面。英語は未確認
+today.span.7,1週間,1 week,今日の画面。英語は未確認
+today.span.thisDay,この日だけ,This day only,今日の画面。英語は未確認
+today.span.prevThis,前の日とこの日,Previous and this day,今日の画面。英語は未確認
+today.rest.on,おやすみの日にする,Mark as rest day,今日の画面。英語は未確認
+today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は未確認
+today.ex.add,運動を足す,Add exercise,今日の画面。英語は未確認
+today.ex.reached,目安に届いています。,Goal reached.,今日の画面。英語は未確認
+today.ex.moreHidden,{day}もう少し動くと追いつきます。,Move a bit more to catch up ({day}).,今日の画面。英語は未確認
+today.ex.someHidden,{day}は少し動いて、残りは次の日以降に回しましょう。,{day}: move a little and leave the rest for later days.,今日の画面。英語は未確認
+today.ex.enoughHidden,{day}は十分動きました。残りは次の日以降に。,{day}: you have moved enough. Leave the rest for later.,今日の画面。英語は未確認
+today.ex.sum,{sum}。,{sum}.,今日の画面。英語は未確認
+today.ex.sumDays.one,この{n}日間で {sum}。,{sum} in {n} day.,今日の画面。英語は未確認
+today.ex.sumDays.other,この{n}日間で {sum}。,{sum} in {n} days.,今日の画面。英語は未確認
+today.ex.more,{day}あと {n} kcal 動くと追いつきます。,Burn {n} kcal more to catch up ({day}).,今日の画面。英語は未確認
+today.ex.some,{day}はあと {n} kcal まで。残り {rest} kcal は次の日以降に回しましょう。,{day}: up to {n} kcal more. Leave the other {rest} kcal for later days.,今日の画面。英語は未確認
+today.ex.enough,{day}は十分動きました。残り {rest} kcal は次の日以降に。,{day}: you have moved enough. Leave the other {rest} kcal for later.,今日の画面。英語は未確認
+today.ex.inDays.one,この{n}日間で {sum},{sum} in {n} day,今日の画面。英語は未確認
+today.ex.inDays.other,この{n}日間で {sum},{sum} in {n} days,今日の画面。英語は未確認
+today.trend.to,この日まで7日,7 days to this day,今日の画面。英語は未確認
+today.trend.hidden,{span}を、ふだんの7日と比べています,{span} compared with your usual week,今日の画面。英語は未確認
+today.trend.shown,{span}で {now} kcal・ふだんは7日で {usual} kcal,{span}: {now} kcal · usual week: {usual} kcal,今日の画面。英語は未確認
+today.ex.byNumber,数字で入力,Entered as a number,今日の画面。英語は未確認
+today.saveSet.one,この{n}品をセットに保存,Save this {n} item as a set,今日の画面。英語は未確認
+today.saveSet.other,この{n}品をセットに保存,Save these {n} items as a set,今日の画面。英語は未確認
+today.lastDays.one,この{n}日間,These {n} day,今日の画面。英語は未確認
+today.lastDays.other,この{n}日間,These {n} days,今日の画面。英語は未確認
+today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は未確認
+today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日の画面。英語は未確認
+today.sugg.title,{day}とるとよいもの,Good to eat ({day}),今日の画面。英語は未確認
+today.sugg.fromDays.one,{n}日分から計算,Based on {n} day,今日の画面。英語は未確認
+today.sugg.fromDays.other,{n}日分から計算,Based on {n} days,今日の画面。英語は未確認
+today.sugg.fromDay,{day}の分から計算,Based on {day},今日の画面。英語は未確認
+today.sugg.empty,食事を記録すると、{under}の栄養素と、それを補える食べ物がここに出ます。,Log meals to see nutrients that are {under} and foods that help.,今日の画面。英語は未確認
+today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient is far {under}.,今日の画面。英語は未確認
+today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
+today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
+today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little brings you closer to {ok},今日の画面。英語は未確認
+today.note.delete,コメントを消す,Delete comment,今日の画面。英語は未確認
+today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
+today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
+today.nut.band,緑の帯が目標の範囲,Green band = target range,今日の画面。英語は未確認
+today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語は未確認
+today.nut.left,{day}あと{n},{n} to go ({day}),今日の画面。英語は未確認
+today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
+today.nut.pinHint,「{settings}」の☆を押すと、ここに出ます。,Tap ☆ in {settings} to show items here.,今日の画面。英語は未確認
+today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
+today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the green band. Choose the items shown at the top with ☆ in {settings}.,今日の画面。英語は未確認
+diary.btn.write,{name}の写真とひとことを書く,Add a photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
+diary.btn.edit,{name}の写真とひとことを直す,Edit photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
+diary.sr,日記: ,Diary: ,日記(今日の画面と日記の流れ)。英語は未確認
+diary.aiCommentSr,のコメント, comments,日記(今日の画面と日記の流れ)。英語は未確認
+diary.slot.ex,運動: {name},Exercise: {name},日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.love,好き,Love it,日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.happy,うれしい,Happy,日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.insight,なるほど,Insightful,日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.laugh,笑った,Funny,日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.sad,悲しい,Sad,日記(今日の画面と日記の流れ)。英語は未確認
+term.feel.angry,怒った,Angry,日記(今日の画面と日記の流れ)。英語は未確認
+react.aria,このコメントへの反応,React to this comment,日記(今日の画面と日記の流れ)。英語は未確認
+react.good,グー,Like,日記(今日の画面と日記の流れ)。英語は未確認
+react.bad,ブー,Dislike,日記(今日の画面と日記の流れ)。英語は未確認
+react.feel,気持ち,Feeling,日記(今日の画面と日記の流れ)。英語は未確認
+react.feelSr,気持ち: ,Feeling: ,日記(今日の画面と日記の流れ)。英語は未確認
+react.hint,コメントには反応を付けられます。{good}は「こういうコメントは自分に合う」、{bad}は「合わない」で、次から合うコメントになるように、つないだAIに伝えます。絵文字はそのときの気持ちで、好みとは別です。{bad}を付けても、コメントは消えません。,"You can react to comments. {good} means this kind of comment suits you and {bad} means it does not; the connected AI is told so it can do better. Emoji show how you felt, separate from preference. {bad} does not delete the comment.",日記(今日の画面と日記の流れ)。英語は未確認
+react.ok,わかった,Got it,日記(今日の画面と日記の流れ)。英語は未確認
+diary.cm.new,新着,New,日記(今日の画面と日記の流れ)。英語は未確認
+diary.cm.delete,{name}のコメントを消す,Delete {name}’s comment,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.noEx,運動の記録はありません,No exercise logged,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.noFood,食事の記録はありません,No meals logged,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.burned,消費 {n}kcal,Burned {n}kcal,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.roughMark,(ざっくり),(rough),日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.total,合計 {n}kcal,Total {n}kcal,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.protein,{name} {n}g,{name} {n}g,日記(今日の画面と日記の流れ)。英語は未確認
+diary.rec.proteinMin,{name} {n}g以上,{name} {n}g or more,日記(今日の画面と日記の流れ)。英語は未確認
+diary.chat.write,雑談を書く,Write a note,日記(今日の画面と日記の流れ)。英語は未確認
+diary.chat.full,雑談は1日{n}回までです。書いた文は「{edit}」から直せます。,Up to {n} notes a day. Change what you wrote with “{edit}”.,日記(今日の画面と日記の流れ)。英語は未確認
+diary.title.today,今日の日記,Today’s diary,日記(今日の画面と日記の流れ)。英語は未確認
+diary.title.day,この日の日記,Diary for this day,日記(今日の画面と日記の流れ)。英語は未確認
+diary.empty,食事や運動のカメラのボタンから写真やひとことを残すと、{title}ができます。,Add a photo or note with the camera buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
+diary.photo.zoom,{name}の写真を大きく見る,Enlarge photo: {name},日記(今日の画面と日記の流れ)。英語は未確認
+diary.dayComments,1日へのコメント,Comments on the day,日記(今日の画面と日記の流れ)。英語は未確認
+diary.totalOf,{day}の合計,Total for {day},日記(今日の画面と日記の流れ)。英語は未確認
+diary.netPart,差し引き(運動の{n}%を引く),Net ({n}% of exercise subtracted),日記(今日の画面と日記の流れ)。英語は未確認
+today.l7.full,記録あり,Logged,今日の画面の日付の並び。英語は未確認
+today.l7.part,少しだけ記録,Partly logged,今日の画面の日付の並び。英語は未確認
+today.last7,直近7日のうち {days} 記録,Logged {days} of the last 7,今日の画面の日付の並び。英語は未確認
+health.recName,ヘルスケアの消費,Health app burn,ヘルスケアから運動に入れた記録の名前。英語は未確認
+health.used,動いて使った {n}kcal,Active {n}kcal,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.stepsOnly,歩数だけ届いています,Only steps received,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.added,運動に入れてあります,Added to exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.addedOverlap,運動に入れてあります。ほかの運動と重なる分があります,Added to exercise. It may overlap with other exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.diff,運動の記録は {a}kcal、届いた数字は {b}kcal です,"Exercise record {a}kcal, received {b}kcal",iPhoneのヘルスケアから届いた数字。英語は未確認
+health.diffOverlap,運動の記録は {a}kcal、届いた数字は {b}kcal です。ほかの運動と重なる分があります,"Exercise record {a}kcal, received {b}kcal. It may overlap with other exercise",iPhoneのヘルスケアから届いた数字。英語は未確認
+health.diffHidden,運動の記録と、届いた数字がちがいます,The exercise record differs from what was received,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.diffHiddenOverlap,運動の記録と、届いた数字がちがいます。ほかの運動と重なる分があります,The exercise record differs from what was received. It may overlap with other exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.overlapBelow,最後に送った時点までの動きです。下の運動と重なる分があります,Activity up to the last sync. It may overlap with the exercise below,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.notCounted,最後に送った時点までの動きです。運動には、まだ数えていません,Activity up to the last sync. Not counted as exercise yet,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.useReceived,届いた数字にする,Use received number,iPhoneのヘルスケアから届いた数字。英語は未確認
+health.addToEx,運動に入れる,Add to exercise,iPhoneのヘルスケアから届いた数字。英語は未確認

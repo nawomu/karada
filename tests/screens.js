@@ -138,6 +138,7 @@ function extra(load, all, text) {
   // 画像
   world('画像', 'S.days={};', [['空', "cardSheet(TODAY())"], ['あり', "food(0,ideal(),{m:0});cardSheet(TODAY())"], ['失敗', "food(0,ideal(),{m:0});cardSheet(TODAY());cardFail()"], ['保存', "food(0,ideal(),{m:0});cardSheet(TODAY());cs.url='blob:x';cs.file={name:'a.png'};cardActions()"],
     ['中身', "food(0,ideal(),{m:0});exr(0,100,{n:'a',min:3});rest(0);$('#x').textContent=JSON.stringify(cardLayout(cardData(TODAY(),{weight:true,nums:false,words:false,photo:true}),(t,s)=>Array.from(t).length*s,3).ops.filter(o=>o.t!=null).map(o=>o.t))"]]);
+  if (text === String) return all.push(...out); // そのままの HTML で比べるときは、全部
   for (const s of out) {
     const i = s.indexOf('\n'), fresh = s.slice(i + 1).split(/(?<=。)| (?=\[)|\n/).filter(x => { const key = x.replace(/[\d.,]+/g, '0'); return !seen.has(key) && seen.add(key); });
     if (fresh.length) all.push(s.slice(0, i) + '\n' + fresh.join('\n'));
