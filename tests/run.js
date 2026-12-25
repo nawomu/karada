@@ -2300,6 +2300,19 @@ test('一本化: アプリと受け口で同じでないといけない決めご
   same(read.filter(k => !sent.includes(k)), [], '受け口が読むのに、送っていない設定');
 });
 
+test('色: 食事と運動の色はアイコンの元(build_icons.py)と同じで、画像カードは :root の変数だけを使う', () => {
+  const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_icons.py'), 'utf8');
+  const rootCss = HTML.match(/:root\{([\s\S]*?)\n\}/)[1];
+  const vars = Object.fromEntries([...rootCss.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
+  const rgb = name => '#' + py.match(new RegExp('^BG, TEAL, BLUE, WHITE = .*$', 'm'))[0].split('=')[1].match(/\([^)]*\)/g)[name].slice(1, -1).split(',').map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+  assert.strictEqual(vars.bg, rgb(0)); assert.strictEqual(vars.move, rgb(1)); assert.strictEqual(vars.food, rgb(2));
+  const a = load(); a.run(cardSeed); a.run('S.weights={[TODAY()]:66.6}');
+  const used = a.json(`[...new Set(cardLayout(cardData(TODAY(),Object.assign(cardDefault(),{weight:true})),${measure},0).ops.map(o=>o.color).filter(Boolean))]`);
+  assert(used.includes('food') && used.includes('move'), String(used));
+  assert.strictEqual(used.filter(c => !vars[c]).join(), '', ':root に無い色');
+  assert.strictEqual((APPSRC.match(/'#[0-9A-Fa-f]{6}'/g) || []).join(), '', 'プログラムに色を直接書かない');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

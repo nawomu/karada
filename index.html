@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0C0E0D">
 <title>EatMoveZ — 食事と運動の記録</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0E0D'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2335B8A6' stroke-width='8'/%3E%3Cpath d='M32 13a19 19 0 0 1 16.5 28.5' fill='none' stroke='%23FF7C55' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0E0D'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2335B8A6' stroke-width='8'/%3E%3Cpath d='M32 13a19 19 0 0 1 16.5 28.5' fill='none' stroke='%234FA8E8' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:dark;
   --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#3A6B30; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36;
-  --food:#FF7C55; --move:#35B8A6; --move-soft:#123630;
+  --food:#4FA8E8; --move:#35B8A6; --move-soft:#123630;
   --ok:#74C35E; --ok-soft:#1E3419; --warn:#FF6F61; --warn-soft:#3F1D1A;
-  --over:#E6B455; --over-soft:#3A2E14; --low:#9DB3CB; --low-soft:#222E3A; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
+  --over:#E6B455; --over-soft:#3A2E14; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2122,33 +2122,33 @@ function cardData(k,opt){const d=getDay(k),x=totals(d),num=n=>opt.nums?n:null,w=
 function cardWrap(measure,text,size,width,max){const lines=[''];
   for(const c of Array.from(text)){const i=lines.length-1;if(lines[i]&&measure(lines[i]+c,size)>width){if(lines.length===max){let t=Array.from(lines[i]);while(t.length&&measure(t.join('')+'…',size)>width)t.pop();lines[i]=t.join('')+'…';return lines}lines.push(c)}else lines[i]+=c}
   return lines}
-/* 置き場所を決める。n は読み込めた写真の数 */
+/* 置き場所を決める。n は読み込めた写真の数。色は :root の変数の名前(--を除く)で持つ。色の元は :root の1か所 */
 function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=x1-x0;let y=P;
   const text=(t,x,yy,size,color,o={})=>ops.push({op:'text',t,x,y:yy,size,color,bold:!!o.bold,right:!!o.right});
   const rect=(x,yy,w,h,r,color)=>{const o={op:'rect',x,y:yy,w,h,r,color};ops.push(o);return o};
   const lines=(t,size,color,o={})=>{cardWrap(measure,t,size,o.w||W,o.max||3).forEach(l=>{text(l,x0,y+size,size,color,o);y+=size*1.45})};
-  const card=(title,fn)=>{const bg=rect(P,y,CW-P*2,0,32,'#171A18'),top=y;y+=I-8;if(title){text(title,x0,y+40,40,'#E9EDE8',{bold:true});y+=68}fn();y+=I-12;bg.h=y-top;y+=24};
-  const row=(name,right,size,color)=>{const rw=right?measure(right,size)+24:0,yy=y;lines(name,size,color,{w:W-rw,max:2});if(right)text(right,x1,yy+size,size,'#98A29B',{right:true})};
-  text('EatMoveZ',P+8,y+40,40,'#35B8A6',{bold:true});y+=64;
-  text(data.date,P+8,y+56,56,'#E9EDE8',{bold:true});y+=92;
+  const card=(title,fn)=>{const bg=rect(P,y,CW-P*2,0,32,'card'),top=y;y+=I-8;if(title){text(title,x0,y+40,40,'ink',{bold:true});y+=68}fn();y+=I-12;bg.h=y-top;y+=24};
+  const row=(name,right,size,color)=>{const rw=right?measure(right,size)+24:0,yy=y;lines(name,size,color,{w:W-rw,max:2});if(right)text(right,x1,yy+size,size,'sub',{right:true})};
+  text('EatMoveZ',P+8,y+40,40,'move',{bold:true});y+=64;
+  text(data.date,P+8,y+56,56,'ink',{bold:true});y+=92;
   const t=data.total;
   if(data.rest||t||data.weight!=null)card('',()=>{
-    if(data.rest)lines('おやすみの日',36,'#98A29B');
-    const bar=(label,v,color,band)=>{if(v==null)return;text(label,x0,y+34,32,'#98A29B');const bx=x0+110,bw=W-110;rect(bx,y+12,bw,24,12,'#343B36');
-      if(band)rect(bx+bw*band[0],y+12,bw*Math.min(band[1],1-band[0]),24,0,'#3A6B30');if(v>0)rect(bx,y+12,Math.max(24,bw*Math.min(1,v)),24,12,color);y+=60};
-    if(t){bar('食事',t.food,'#FF7C55',t.band);bar('運動',t.move,'#35B8A6');
+    if(data.rest)lines('おやすみの日',36,'sub');
+    const bar=(label,v,color,band)=>{if(v==null)return;text(label,x0,y+34,32,'sub');const bx=x0+110,bw=W-110;rect(bx,y+12,bw,24,12,'line');
+      if(band)rect(bx+bw*band[0],y+12,bw*Math.min(band[1],1-band[0]),24,0,'band');if(v>0)rect(bx,y+12,Math.max(24,bw*Math.min(1,v)),24,12,color);y+=60};
+    if(t){bar('食事',t.food,'food',t.band);bar('運動',t.move,'move');
       const a=[t.eat!=null?`食べた ${t.eat}kcal`:'',t.burn!=null?`運動 ${t.burn}kcal`:'',t.net!=null?`差し引き ${t.net}kcal`:''].filter(Boolean).join('  ');
-      if(a)lines(a,36,'#E9EDE8');
-      if(t.food!=null&&t.lo!=null&&t.hi!=null)lines(`緑の帯は目安(${t.lo}〜${t.hi}kcal)`,30,'#98A29B');
-      else if(t.food!=null&&t.band)lines('緑の帯は目安です',30,'#98A29B')}
-    if(data.weight!=null)lines(`体重 ${data.weight}kg`,36,'#E9EDE8')});
-  data.meals.forEach(m=>card('',()=>{text(m.name,x0,y+40,40,'#FF7C55',{bold:true});if(m.kcal!=null)text(`${m.kcal}kcal`,x1,y+40,36,'#E9EDE8',{right:true,bold:true});y+=68;
-    m.items.slice(0,CITEMS).forEach(e=>row(e.n,e.kcal!=null?`${e.kcal}kcal`:'',36,'#E9EDE8'));
-    if(m.items.length>CITEMS)lines(`ほか${m.items.length-CITEMS}品`,32,'#98A29B')}));
-  if(data.ex.length)card('運動',()=>{data.ex.slice(0,CITEMS).forEach(e=>row(e.n,[e.min!=null?`${e.min}分`:'',e.kcal!=null?`${e.kcal}kcal`:''].filter(Boolean).join('・'),36,'#E9EDE8'));
-    if(data.ex.length>CITEMS)lines(`ほか${data.ex.length-CITEMS}件`,32,'#98A29B')});
-  if(data.words.length)card('ひとこと',()=>{data.words.slice(0,CWORDS).forEach(w=>{lines([w.at,w.name].filter(Boolean).join(' '),28,'#98A29B',{max:1});lines(w.t,36,'#E9EDE8');y+=10});
-    if(data.words.length>CWORDS)lines(`ほか${data.words.length-CWORDS}件`,32,'#98A29B')});
+      if(a)lines(a,36,'ink');
+      if(t.food!=null&&t.lo!=null&&t.hi!=null)lines(`緑の帯は目安(${t.lo}〜${t.hi}kcal)`,30,'sub');
+      else if(t.food!=null&&t.band)lines('緑の帯は目安です',30,'sub')}
+    if(data.weight!=null)lines(`体重 ${data.weight}kg`,36,'ink')});
+  data.meals.forEach(m=>card('',()=>{text(m.name,x0,y+40,40,'food',{bold:true});if(m.kcal!=null)text(`${m.kcal}kcal`,x1,y+40,36,'ink',{right:true,bold:true});y+=68;
+    m.items.slice(0,CITEMS).forEach(e=>row(e.n,e.kcal!=null?`${e.kcal}kcal`:'',36,'ink'));
+    if(m.items.length>CITEMS)lines(`ほか${m.items.length-CITEMS}品`,32,'sub')}));
+  if(data.ex.length)card('運動',()=>{data.ex.slice(0,CITEMS).forEach(e=>row(e.n,[e.min!=null?`${e.min}分`:'',e.kcal!=null?`${e.kcal}kcal`:''].filter(Boolean).join('・'),36,'ink'));
+    if(data.ex.length>CITEMS)lines(`ほか${data.ex.length-CITEMS}件`,32,'sub')});
+  if(data.words.length)card('ひとこと',()=>{data.words.slice(0,CWORDS).forEach(w=>{lines([w.at,w.name].filter(Boolean).join(' '),28,'sub',{max:1});lines(w.t,36,'ink');y+=10});
+    if(data.words.length>CWORDS)lines(`ほか${data.words.length-CWORDS}件`,32,'sub')});
   if(n)card('写真',()=>{const g=16,cols=n>1?2:1,w=(W-g*(cols-1))/cols,h=n>1?w:w*0.75;
     for(let i=0;i<n;i++)ops.push({op:'img',i,x:x0+(i%cols)*(w+g),y:y+Math.floor(i/cols)*(h+g),w,h,r:20});
     y+=Math.ceil(n/cols)*(h+g)-g});
@@ -2157,10 +2157,11 @@ const CFONT=(size,bold)=>`${bold?700:400} ${size}px -apple-system,BlinkMacSystem
 function cardRound(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function cardPaint(c,g,data,imgs){
   const L=cardLayout(data,(t,size)=>{g.font=CFONT(size);return g.measureText(t).width},imgs.length);
-  c.width=L.w;c.height=L.h;g.fillStyle='#0C0E0D';g.fillRect(0,0,L.w,L.h);
+  const css=getComputedStyle(document.documentElement),col=name=>css.getPropertyValue('--'+name).trim();
+  c.width=L.w;c.height=L.h;g.fillStyle=col('bg');g.fillRect(0,0,L.w,L.h);
   L.ops.forEach(o=>{
-    if(o.op==='text'){g.font=CFONT(o.size,o.bold);g.fillStyle=o.color;g.textAlign=o.right?'right':'left';g.textBaseline='alphabetic';g.fillText(o.t,o.x,o.y)}
-    else if(o.op==='rect'){g.fillStyle=o.color;cardRound(g,o.x,o.y,o.w,o.h,o.r);g.fill()}
+    if(o.op==='text'){g.font=CFONT(o.size,o.bold);g.fillStyle=col(o.color);g.textAlign=o.right?'right':'left';g.textBaseline='alphabetic';g.fillText(o.t,o.x,o.y)}
+    else if(o.op==='rect'){g.fillStyle=col(o.color);cardRound(g,o.x,o.y,o.w,o.h,o.r);g.fill()}
     else{const im=imgs[o.i],r=Math.max(o.w/im.naturalWidth,o.h/im.naturalHeight),sw=o.w/r,sh=o.h/r; // 真ん中を切り抜いて、枠いっぱいに
       g.save();cardRound(g,o.x,o.y,o.w,o.h,o.r);g.clip();g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,o.x,o.y,o.w,o.h);g.restore()}})}
 /* 端末の写真を読み出す。無いもの・読めないものは飛ばす */
@@ -2397,7 +2398,7 @@ function narashiCard(){
         return `<b class="num ${over?'over':ok?'ok':'under'}">${at}${word?kword(v,l==null?null:l+p,u==null?null:u+p):fmt(v,i)+`<small>${over?WORD.over:ok?WORD.ok:WORD.under}</small>`}</b>`}).join('')+'</button>'};
   const sec=(name,ids)=>{const R=ids.filter(has);return R.length?`<h3 class="grp">${name}</h3>${R.map(row).join('')}`:''};
   return `<details class="card nrm" data-og="nrm"${openG.has('nrm')?' open':''}><summary>栄養素のならし</summary>
-    <p class="note" style="margin:4px 0 8px">今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、青っぽい灰色は少なめです。行を押すと、直近7日に何から摂ったかが出ます。</p>
+    <p class="note" style="margin:4px 0 8px">今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。</p>
     <div class="nrow th"><span>栄養素と目標</span>${SPANN.map(n=>`<span>${n}日</span>`).join('')}</div>`+
     sec('いつも見る項目',S.pins)+GROUPS.map(([name,ids])=>sec(name,ids.filter(i=>!S.pins.includes(i)))).join('')+
     `<p class="note">平均に使った日 — ${SPANN.map((n,j)=>`<span style="white-space:nowrap">${n}日: <b class="num">${W[j].ks.length}</b>日分</span>`).join(' / ')}</p>
@@ -2435,7 +2436,7 @@ function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)
   return `<div class="wkc" role="img" aria-label="1日あたりの差し引き。${ws.map(([i,w])=>when(i)+' '+state(w)).join('、')}"><span class="band" style="bottom:${lo/mx*100}%;height:${(hi-lo)/mx*100}%"></span>`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.a?Math.max(2,w.a/mx*100):0}%;background:${w.a==null?'transparent':w.a>w.hi?'var(--over)':w.a<w.lo?'var(--low)':'var(--ok)'}"></i></div>`).join('')+`</div>
   <div class="wkc x" role="img" aria-label="運動の合計。${ws.map(([i,w])=>when(i)+' '+(S.hideK?(w.xs?'あり':'なし'):w.xs+'kcal')).join('、')}">`+ws.map(([i,w])=>`<div class="col"><i style="height:${w.xs?Math.max(6,w.xs/xm*100):0}%;background:var(--move)"></i></div>`).join('')+`</div>
   <div class="wkl">`+ws.map(([i])=>`<span>${i?sd(shift(TODAY(),-(i*7+6)))+'〜':'今'}</span>`).join('')+`</div>
-  <p class="note">上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、青っぽい灰色は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
+  <p class="note">上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。</p>`}
 /* ならした体重:記録のある日ごとの指数平滑。間が dt 日あいたら alpha=1−exp(−dt/7) */
 function trend(val){const W=S.weights||{},t=TODAY(),T={};let v,p;
   Object.keys(W).filter(k=>k<=t).sort().forEach(k=>{const d=Date.parse(k),x=val?val(k):W[k];v=p==null?x:v+(1-Math.exp(-(d-p)/864e5/7))*(x-v);p=d;T[k]=v});return T}

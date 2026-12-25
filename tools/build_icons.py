@@ -5,7 +5,7 @@
 Z は姉妹アプリ BuyMemoZ のロゴと同じ図形(Inter Display ExtraBold の Z の輪郭+斜めの光)。
 外の道具は使わない(Python だけで PNG を書く)。"""
 import math, struct, zlib, os
-BG, TEAL, BLUE, WHITE = (12, 14, 13), (53, 184, 166), (79, 168, 232), (255, 255, 255)   # 緑=動いた分(--move)、青=食べた分(--food)。index.html の色と同じにする
+BG, TEAL, BLUE, WHITE = (12, 14, 13), (53, 184, 166), (79, 168, 232), (255, 255, 255)   # 緑=動いた分(--move)、青=食べた分(--food)。index.html の色と同じでないとテストが落ちる
 R, W = 152, 64                    # 輪の半径と太さ(512 の枠で)
 ARC = (-90, 30)                   # 青の弧の始まりと終わり(度。上が -90、時計回り)
 Z_SCALE = 4.2
