@@ -3187,7 +3187,8 @@ function segment(t,ctx){if(t.length<3||t.length>40)return null;const memo={},ok=
     for(let j=t.length;j>i;j--){const w=t.slice(i,j);if(j-i===t.length||!ok(w))continue;const r=go(j);if(r)return memo[i]=[w,...r]}return null};
   return go(0)}
 /* 1食の量の呼び名(「茶碗1杯」「1/2枚」)から、数と単位を読む */
-function unitParts(label){const all=[...String(label).matchAll(/(\d+\/\d+|\d+(?:\.\d+)?)?\s*(大さじ|小さじ|パック|人前|切れ|個|枚|杯|本|膳|缶|袋|皿|尾|匹|粒|玉|食|合|丁|束|房|片|貫|串|箱|カップ)(\d+)?/g)];
+const LABELUNIT=new RegExp(`(\\d+\\/\\d+|\\d+(?:\\.\\d+)?)?\\s*(大さじ|小さじ|${UNITWORDS.filter(u=>/[^a-zグラムミリットル]/.test(u)&&u!=='つ').join('|')})(\\d+)?`,'g');
+function unitParts(label){const all=[...String(label).matchAll(LABELUNIT)];
   if(!all.length)return null;const m=all[all.length-1],u=m[2],c=m[3]||m[1];
   return {u,n:!c?1:c.includes('/')?c.split('/')[0]/c.split('/')[1]:+c}}
 const UNITGROUP=[['杯','膳'],['尾','匹'],['食','人前','皿'],['個','玉']];
