@@ -2924,6 +2924,9 @@ const FIDRE=/^[a-z]{2}-\d{4,}$/;
 /* 食事のセット・運動のセットの番号(st- と数字12けた)。名前は書きかえられるので、つなぐときは番号を使う(台帳は 流れの図.md の 9)。
    作ったとき = でたらめな数 / 前からある、番号の無いもの = 名前から計算した数(2台が別々に開いても、同じ番号になる) */
 const SETRE=/^st-\d{12}$/,idProp=(re,id)=>typeof id==='string'&&re.test(id)?{id}:{};
+/* 自分の食品の番号(xm- と数字12けた)。食品の表の番号と同じ形なので、記録とセットの中身の fid にそのまま入る。
+   端末の中の行は [名前, 値×N個, 1食の重さか null, 番号]。クラウドへは、行は前と同じ形で送り、番号は別の項目 myIds に分ける(行の最後に付けて送ると、番号を知らない版で1食の重さが消える) */
+const MYRE=/^xm-\d{12}$/,okMyId=x=>typeof x==='string'&&MYRE.test(x),MYI=N.length+2;
 const digits=(n,len)=>String(n).padStart(len,'0'),rndId=head=>head+digits(Math.floor(Math.random()*1e12),12);
 const nameId=(head,n)=>{let a=0x811c9dc5,b=5381;for(const ch of String(n)){const p=ch.codePointAt(0);a=Math.imul(a^p,16777619);b=(Math.imul(b,33)+p)|0}
   return head+digits((a>>>0)%1e6,6)+digits((b>>>0)%1e6,6)};
@@ -2959,7 +2962,9 @@ const listOf=ok=>v=>Array.isArray(v)&&v.every(ok);
 const okSets=listOf(st=>isObj(st)&&listOf(isObj)(st.items));
 const okDays=v=>isObj(v)&&Object.values(v).every(D=>isObj(D)&&listOf(e=>isObj(e)&&Array.isArray(e.v))(D.foods)&&listOf(isObj)(D.ex)&&(D.notes==null||listOf(isObj)(D.notes)));
 const cleanSets=(v,item)=>(Array.isArray(v)?v:[]).slice(0,SETLOAD).filter(st=>st&&Array.isArray(st.items)).map(st=>({...idProp(SETRE,st.id),n:cut(st.n,SETNAMEMAX),items:st.items.slice(0,SETITEMS).map(item)}));
-const SETID={head:'st-',id:st=>st.id,withId:(st,id)=>({id,n:st.n,items:st.items}),named:(st,n)=>({...st,n}),body:st=>st.items};
+const SETID={head:'st-',id:st=>st.id,withId:(st,id)=>({id,n:st.n,items:st.items}),named:(st,n)=>({...st,n}),body:st=>st.items,max:LIMITS.setName};
+const MYID={head:'xm-',ids:'myIds',id:f=>okMyId(f[MYI])?f[MYI]:undefined,withId:(f,id)=>[...Array.from({length:MYI},(_,i)=>f[i]??null),id],named:(f,n)=>[n,...f.slice(1)],body:f=>Array.from({length:MYI-1},(_,i)=>f[i+1]??null),
+  max:LIMITS.nameMax,out:v=>(v||[]).map(f=>f.slice(0,f[MYI-1]==null?MYI-1:MYI))};
 const SETTINGS={
   course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
@@ -2973,8 +2978,8 @@ const SETTINGS={
     const list=a=>(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==='object'),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid();
     days[k]={foods:list(D.foods).map(e=>({id:id(e.id),...cleanFood(e)})),ex:list(D.ex).map(e=>({id:id(e.id),...cleanEx(e)}))};
     if(Array.isArray(D.notes))days[k].notes=list(D.notes).map(e=>{const x=cleanNote(e);return {id:x.post?postId(k,x.post):id(e.id),...x}})});return days}},
-  myFoods:{on:'sync',ok:v=>listOf(f=>Array.isArray(f)&&typeof f[0]==='string')(v),byName:f=>f[0],init:()=>[],clean:v=>(Array.isArray(v)?v:[]).filter(f=>Array.isArray(f)&&typeof f[0]==='string'&&f[0]).slice(0,MYFOODLOAD).map(f=>{const a=f.slice(1);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
-    const x=cleanV(a);while(x.length<N.length)x.push(null);return [cut(f[0],LIMITS.nameMax),...x,...(typeof sv==='number'&&sv>0&&sv<=LIMITS.gramsMax?[sv]:[])]})},
+  myFoods:{on:'sync',ok:v=>listOf(f=>Array.isArray(f)&&typeof f[0]==='string')(v),byName:f=>f[0],...MYID,init:()=>[],clean:v=>(Array.isArray(v)?v:[]).filter(f=>Array.isArray(f)&&typeof f[0]==='string'&&f[0]).slice(0,MYFOODLOAD).map(f=>{const id=okMyId(f[f.length-1])?f[f.length-1]:null,a=f.slice(1,id?-1:undefined);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
+    const x=cleanV(a);while(x.length<N.length)x.push(null);const row=[cut(f[0],LIMITS.nameMax),...x,...(typeof sv==='number'&&sv>0&&sv<=LIMITS.gramsMax?[sv]:[])];return id?MYID.withId(row,id):row})},
   sets:{on:'sync',ok:v=>okSets(v),byName:st=>st.n,...SETID,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,LIMITS.nameMax),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e),...fidProp(e&&e.fid)}))},
   exSets:{on:'sync',ok:v=>!Array.isArray(v)||okSets(v),byName:st=>st.n,...SETID,skipAbsent:true,keep:true,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>{const m=numOrNull(e&&e.mets),min=numOrNull(e&&e.min),k=Math.round(numOrNull(e&&e.kcal)||0);
     return {n:cut(e&&e.n,LIMITS.nameMax),mets:m>0&&m<=30?m:null,min:min>0&&min<=LIMITS.minutesMax?min:null,kcal:k>0&&k<LIMITS.kcalMax?k:0}})},
@@ -3159,18 +3164,28 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
 const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?[t('common.serving'),f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
 const rowV=f=>f.slice(FV,FV+N.length); // 食品の行([名前, 分類, 値×N個, 自分の食品だけ1食の重さ])から、値だけを取り出す。記録に入れるのは、これだけ
-const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],CAT.mine,...f.slice(1)]));
+const allFoods=()=>FOODS.concat(S.myFoods.map(f=>{const row=[f[0],CAT.mine,...f.slice(1,MYI)],id=MYID.id(f);if(id)ROWFID.set(row,id);return row}));
 /* ===== 食品のつなぎ方 =====
    表の食品は、名前でなく番号(FID)でつなぐ。記録とセットの中身は、番号(fid)があれば持つ。名前(n)は、記録したときの写し。
    番号の無い古い記録は書きかえず、読むたびに名前(いまの名前→前の名前 OLDNAME)で番号を引く。
-   表に無いもの(自分の食品、AIが入れた名前、カロリーだけ)は、今までどおり名前でつなぐ。 */
+   自分の食品も番号(xm-)でつなぐ。番号の無い記録は名前で引き、名前を変える・消すときに番号を書く(stampMy)。番号のある記録は、相手が見つからなくても名前で探し直さない(消したあとに同じ名前で作った、別の食品と取りちがえない)。
+   どちらにも無いもの(AIが入れた名前、カロリーだけ)は、名前でつなぐ。 */
 const FIDSET=new Set(FID),NAMEFID=new Map(FOODS.map((f,i)=>[f[0],FID[i]])),ROWFID=new WeakMap(FOODS.map((f,i)=>[f,FID[i]]));
-function fidOf(e){if(FIDSET.has(e.fid))return e.fid;
+function fidOf(e){if(FIDSET.has(e.fid)||okMyId(e.fid))return e.fid;
+  const my=S.myFoods.find(f=>f[0]===e.n);if(my)return MYID.id(my)||null; // 同じ名前の自分の食品があるときは、自分の食品の記録とみる
   const id=NAMEFID.get(e.n)||(Object.prototype.hasOwnProperty.call(OLDNAME,e.n)?OLDNAME[e.n]:null);
-  return id&&!S.myFoods.some(f=>f[0]===e.n)?id:null} // 同じ名前の自分の食品があるときは、自分の食品の記録とみる
+  return id||null}
 const recKey=e=>fidOf(e)||'n:'+e.n;          // 記録・セットの中身の「どの食品か」
 const rowKey=f=>ROWFID.get(f)||'n:'+f[0];    // 食品の一覧の行の「どの食品か」(recKey と比べる)
-const rowOf=e=>{const k=recKey(e),all=allFoods();return all.find(f=>rowKey(f)===k)||all.find(f=>f[0]===e.n)};
+const rowOf=e=>{const k=recKey(e),all=allFoods();return all.find(f=>rowKey(f)===k)||(okMyId(e.fid)?undefined:all.find(f=>f[0]===e.n))};
+const foodAt=key=>allFoods().findIndex(f=>rowKey(f)===key); // 一覧のボタンの番号から、いまの場所を探す。もう無ければ -1
+/* 自分の食品の名前を変える・消す前に、その名前だけでつながっていた記録へ番号を書く(順番が逆だと、つながりが切れる)。ほかの記録にはさわらない */
+function stampMy(f){const id=MYID.id(f);if(id)Object.values(S.days).forEach(d=>(d.foods||[]).forEach(e=>{if(!e.fid&&!e.rough&&e.n===f[0])e.fid=id}))}
+const stampSets=f=>{const id=MYID.id(f);if(id)S.sets.forEach(st=>st.items.forEach(e=>{if(!e.fid&&!e.rough&&e.n===f[0])e.fid=id}))};
+/* ほかの端末が名前を変えた・消した食品も、この端末の記録に番号を書いておく。was=入れかわる前の一覧 */
+function keepLinks(was){const now=new Map(S.myFoods.map(f=>[MYID.id(f),f[0]]));was.forEach(f=>{if(now.get(MYID.id(f))!==f[0])stampMy(f)})}
+/* 消した食品の記録で、同じ名前の新しい食品があるもの。ボタンには新しいほうだけを出す(前の値のボタンが並ぶと、まぎらわしい) */
+function goneTwin(){const rows=allFoods(),ids=new Set(rows.map(rowKey)),names=new Set(rows.map(f=>f[0]));return e=>okMyId(e.fid)&&!ids.has(e.fid)&&names.has(e.n)}
 const linkOf=e=>e.rough?{}:fidProp(e.fid||fidOf(e)); // 新しく作る記録・セットの中身に付ける番号
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
@@ -3209,7 +3224,10 @@ const aiTag=e=>isAI(e)?`<span class="rtag">${t('common.aiGuess')}</span>`:'';
 /* 読み込んだファイルやサーバーの設定を、決まった形と型にそろえる。項目ごとのそろえ方は SETTINGS */
 function cleanState(o){const d=def();
   Object.entries(SETTINGS).forEach(([k,f])=>{const v=f.clean(o[k]);if(v!==undefined)d[k]=v;else if(f.legacy!==undefined)d[k]=f.legacy});
-  return d}
+  joinIds(d,o);return d}
+/* 別の項目(myIds)で届いた番号を、同じ名前の行に付ける */
+function joinIds(d,o){IDKEYS.forEach(k=>{const f=SETTINGS[k],got=f.ids&&o[f.ids];if(!Array.isArray(got)||!Array.isArray(d[k]))return;const left=got.filter(x=>Array.isArray(x)&&okMyId(x[1]));
+  d[k]=d[k].map(x=>{const at=f.id(x)?-1:left.findIndex(y=>y[0]===f.byName(x));return at<0?x:f.withId(x,left.splice(at,1)[0][1])})})}
 function totals(day){
   const tot=N.map(()=>0),miss=N.map(()=>false);
   day.foods.forEach(e=>N.forEach((_n,i)=>{const x=e.v[i];if(x==null)miss[i]=true;else tot[i]+=x*e.g/100})); // 古い記録は項目が少ないので、無い分は「数値なし」
@@ -3260,11 +3278,11 @@ const needOf=(i,T,sum,k,st)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-su
 /* 栄養素 i を補える食品(3つまで) */
 const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を出さない項目(増やすことをすすめないもの)
 function suggFor(i,T,foods){const l=T[i][0];
-  return foods.map((f,idx)=>{if(f[1]===CAT.drink||f[i+FV]==null)return null;
+  return foods.map(f=>{if(f[1]===CAT.drink||f[i+FV]==null)return null;
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1)return null;
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&f[j+FV]!=null&&f[j+FV]*g/100>u)return null} // 1食で上限を超える食品は勧めない
-    return {idx,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,3)}
-const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
+    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,3)}
+const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-id="${esc(rowKey(c.f))}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
 // 数値の無い記録が多い栄養素は「足りない」と言い切れないので、おすすめを出さない(細かい栄養素はもともと1つでも無ければ出さない。主な栄養素は、カロリーで見て3分の1を超える記録に数値が無いとき)
 const unknownShare=(i,ks)=>{let a=0,b=0;ks.forEach(d=>getDay(d).foods.forEach(e=>{const c=(e.v[IX.kcal]||0)*e.g/100;a+=c;if(e.v[i]==null)b+=c}));return a?b/a:0};
 const unknownNut=(i,miss,ks)=>miss[i]&&(i>=FINE||unknownShare(i,ks)>1/3);
@@ -4529,9 +4547,9 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
     `      </ol>
       <p class="note">${t('hk.after')}</p></details></div>`}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
-  typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // 後ろの3つは、受け口に見せるために作る値
+  ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});giveIds(c,idsIn(S));SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const was=S.myFoods||[],c=cleanState({days:{},...sv});giveIds(c,idsIn(S));SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();keepLinks(was);let add=false;
   if(mine)LISTKEYS.forEach(k=>{const f=SETTINGS[k],name=f.byName,key=listKey(k),J=JSON.stringify,list=S[k]||(S[k]=[]),cloud=list.slice();
     (mine[k]||[]).forEach(st=>{const same=cloud.filter(x=>key(x)===key(st)||name(x)===name(st));
       if(same.length&&(!f.id||same.some(x=>J(f.body(x))===J(f.body(st)))))return; // 同じ物。番号のある一覧は、中身がちがえば両方残す
@@ -4540,17 +4558,18 @@ function useSettings(sv,mine){const c=cleanState({days:{},...sv});giveIds(c,idsI
 const idsIn=o=>k=>(o&&o[k]||[]).map(x=>[SETTINGS[k].byName(x),SETTINGS[k].id(x)]);
 /* 番号がちがうのに同じ名前のものは、両方残す。クラウドにまだ無い側の名前に「 2」を付ける(クラウドにある側は変えないので、どの端末でも同じ答えになる) */
 function twoNames(k,list,cloud){const f=SETTINGS[k];if(!f.id)return;const was=new Map(cloud.map(x=>[f.id(x),f.byName(x)])),fixed=x=>was.get(f.id(x))===f.byName(x),used=new Set(list.filter(fixed).map(f.byName));
-  list.forEach((x,at)=>{if(fixed(x))return;const n=f.byName(x);let m=n;for(let i=2;used.has(m);i++){const tail=' '+i;m=cut(n,SETNAMEMAX-tail.length)+tail}
+  list.forEach((x,at)=>{if(fixed(x))return;const n=f.byName(x);let m=n;for(let i=2;used.has(m);i++){const tail=' '+i;m=cut(n,f.max-tail.length)+tail}
     used.add(m);if(m!==n)list[at]=f.named(x,m)})}
 /* クラウドにある設定の控え。番号の無い形で届いた一覧は、無いままの形でおぼえる(ちがいとして残り、番号を付けた形が次に送られる) */
-const asSent=(c,out)=>{const o={...out};IDKEYS.forEach(k=>{if(Array.isArray(c[k])&&c[k].some(x=>!SETTINGS[k].id(x)))o[k]=c[k]});return o};
+const asSent=(sv,c,out)=>{const o={...out};IDKEYS.forEach(k=>{const f=SETTINGS[k];if(sv[k]===undefined||!Array.isArray(c[k]))return;
+  if(f.ids)o[f.ids]=idsIn(c)(k).filter(x=>x[1]);else if(c[k].some(x=>!f.id(x)))o[k]=c[k]});return o};
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
-   食品は名前ごと、セットは番号ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す(図は 流れの図.md の 9-2) */
+   自分の食品とセットは番号ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す(図は 流れの図.md の 9-2) */
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
   SYNCKEYS.forEach(k=>{if(SETTINGS[k].added&&base[k]===undefined)base[k]=SETTINGS[k].legacy??SETTINGS[k].init()}); // その項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
-  if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
+  if(Array.isArray(base.myFoods)){base.myFoods=base.myFoods.map(fixRow);joinIds(base,base)} // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   base.exRate=exMoved(base.exRate);
-  const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv}),got=asSent(JSON.parse(J(c)),{});
+  const J=JSON.stringify,was=S.myFoods||[],loc=JSON.parse(J({...settingsOut(),...Object.fromEntries(IDKEYS.map(k=>[k,S[k]||[]]))})),c=cleanState({days:{},...sv}),got=asSent(sv,JSON.parse(J(c)),{}); // 番号のある一覧は、番号の付いた端末の形でくらべる
   giveIds(base,idsIn(S));giveIds(c,k=>idsIn(base)(k).concat(idsIn(S)(k)));
   SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
   SYNCKEYS.forEach(k=>{if(SETTINGS[k].first&&c[k])S[k]=c[k]}); // 人の番号は、クラウドに先にあるほうを使う
@@ -4558,11 +4577,11 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   LISTKEYS.forEach(k=>{const key=listKey(k);if(SETTINGS[k].skipAbsent&&sv[k]===undefined)return; // 運動のセットを知らない版が送った設定。この端末の分は消さない
     const b=new Map((base[k]||[]).map(x=>[key(x),x])),l=new Map((loc[k]||[]).map(x=>[key(x),x]));
     // 両方にあるもの:この端末で変えた所だけ、この端末の値にする。番号で合わせる一覧は、名前と中身を別々に見る
-    const mix=(x,lx,bx)=>!lx||J(lx)===J(bx)?x:!SETTINGS[k].id||!bx?lx:Object.fromEntries(Object.keys(lx).map(i=>[i,J(lx[i])!==J(bx[i])?lx[i]:x[i]]));
+    const f=SETTINGS[k],mix=(x,lx,bx)=>!lx||J(lx)===J(bx)?x:!f.id||!bx?lx:f.named(J(f.body(lx))!==J(f.body(bx))?lx:x,f.byName(f.byName(lx)!==f.byName(bx)?lx:x));
     const out=(c[k]||[]).filter(x=>l.has(key(x))||!b.has(key(x))).map(x=>mix(x,l.get(key(x)),b.get(key(x))));
     l.forEach((x,n)=>{if(!b.has(n)&&!out.some(y=>key(y)===n))out.push(x)});twoNames(k,out,c[k]||[]);S[k]=out});
-  migrate();store(KEY,JSON.stringify(S));
-  const seen={...base};SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)seen[k]=got[k]||c[k]});C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
+  migrate();keepLinks(was);store(KEY,JSON.stringify(S));
+  const seen={...base};SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)seen[k]=got[k]||(SETTINGS[k].ids?SETTINGS[k].out(c[k]):c[k])});Object.assign(seen,Object.fromEntries(IDKEYS.map(k=>SETTINGS[k].ids).filter(i=>got[i]).map(i=>[i,got[i]])));C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
@@ -4585,7 +4604,7 @@ function recvWelcome(){if(!wid){S.guide=1;S.firstHint=2}}
 function recvRedo(ops){const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
   delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})}
 /* 目標・設定の流れ:クラウドの設定を使う。mine=初めてつないだときの、この端末の食品とセット */
-function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent(cleanState({days:{},...sv}),settingsOut()));if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
+function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent(sv,cleanState({days:{},...sv}),settingsOut()));if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
 /* 体重の流れ:計算に使う体重を、いちばん新しい日の体重にする(先の日付は使わない。欄と同じ決まり) */
 function recvWeight(ws){const lw=lastWeight(ws);if(lw!=null)S.weight=lw}
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
@@ -4765,10 +4784,10 @@ function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#a
 /* ===== シート ===== */
 let fs=null,xs=null;
 /* この食事(朝食など)で直近60日に記録したもの。1回でも出す。量は見ずに名前でまとめ、多い順(同じ回数は新しい順)、量はいちばん最近のもの */
-function habitFoods(m){const h={},lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).sort().forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||e.m!==m)return;const key=recKey(e),o=h[key]||(h[key]={c:0});o.c++;o.e=e;o.last=k})});
+function habitFoods(m){const h={},gone=goneTwin(),lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).sort().forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||e.m!==m||gone(e))return;const key=recKey(e),o=h[key]||(h[key]={c:0});o.c++;o.e=e;o.last=k})});
   return Object.values(h).sort((a,b)=>b.c-a.c||(a.last<b.last?1:a.last>b.last?-1:0)).map(o=>o.e)}
 /* 食事を問わず、直近60日に2回以上、同じ名前・同じ量で記録したもの(多い順)。上の「この食事の分」が少ないときの足しに使う */
-function freqFoods(){const m={},lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough)return;const key=recKey(e)+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
+function freqFoods(){const m={},gone=goneTwin(),lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||gone(e))return;const key=recKey(e)+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
   return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).map(o=>o.e)}
 /* その食品を最後に入れたときの量(g)。この食事の記録があればそれ、無ければほかの食事の分。無ければ null */
 function lastGrams(key,m){let same=null,any=null;Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(e.rough||!(e.g>0)||recKey(e)!==key)return;any=e.g;if(e.m===m)same=e.g}));return same??any}
@@ -4861,8 +4880,8 @@ function closeSheet(){const was=document.body.classList.contains('open'),back=op
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});
-  const now=new Map(S.myFoods.map(f=>[f[0],f.slice(1,1+N.length)])); // 自分の食品は、直したあとの値で入れる(前の記録は変えない)
-  return {freq:mine.concat(other).map(e=>!e.fid&&now.has(e.n)?{...e,v:now.get(e.n)}:e),mine:mine.length}}
+  const now=new Map(allFoods().slice(FOODS.length).map(f=>[rowKey(f),f])); // 自分の食品は、直したあとの名前と値で入れる(前の記録は変えない)
+  return {freq:mine.concat(other).map(e=>{const f=now.get(recKey(e));return f?{...e,n:f[0],v:rowV(f),...fidProp(ROWFID.get(f))}:e}),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[],st0:heroState(),day0:cur};
   $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('common.addTo',{name:MEALS[m]}))}<button class="round" id="fclose" data-act="close" aria-label="${t('common.close')}">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
@@ -4937,8 +4956,8 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const top=sets.map(st=>`<div class="quick"><button data-act="useset" data-id="${esc(st.id)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${t('food.set.metaTap',{meta:t('food.set.meta',{n:st.items.length,count:st.items.length})+(S.hideK?'':`${dot()}<span class="num">${kcalOf(st.items)}</span>kcal`)})}</small></button></div>`).join('')+
     fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}${t('food.relog',{g:e.g})}</small></button>`).join('');
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
-  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${t('common.editNamed',{name:esc(f[0])})}">${t('common.edit')}</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
-  const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
+  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-id="${esc(rowKey(f))}" aria-label="${t('common.editNamed',{name:esc(f[0])})}">${t('common.edit')}</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
+  const html=([f,i])=>row(`<button class="pick" data-act="pick" data-id="${esc(rowKey(f))}"><span>${esc(f[0])}</span>
     <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ${dot().trim()} ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${perText(f)}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
   // 打った言葉に品がいくつも並んでいたら、まとめて入れる画面へ移れるようにする(読点・コンマで区切ったとき、または、そのままでは見つからないとき)
@@ -4986,7 +5005,7 @@ function setOpen(set){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;
 function setPick(){fs.sq='';
   $('#fbody').innerHTML=`<button class="chip" data-act="setback">${t('food.set.back')}</button>
     <input class="search" style="margin-top:12px" id="sq" type="search" placeholder="${t('food.set.searchPh')}" aria-label="${t('food.set.searchAria')}"><div id="slist"></div>`;setRows();setTop()}
-function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([f,i])=>`<button class="pick" data-act="setpick" data-i="${i}"><span>${esc(f[0])}</span><small>${esc(catName(f[1]))}</small></button>`;
+function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([f,i])=>`<button class="pick" data-act="setpick" data-id="${esc(rowKey(f))}"><span>${esc(f[0])}</span><small>${esc(catName(f[1]))}</small></button>`;
   $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||`<p class="empty" style="padding:14px 0">${t('food.set.noMatch')}</p>`}
 function setTake(i){const f=allFoods()[i],st=fs.set;if(!f||!st||st.items.length>=SETITEMS)return;const u=unitOf(f),was=lastGrams(rowKey(f),fs.m);
   st.items.push({n:f[0],g:was??(u?u[1]:100),v:rowV(f),...fidProp(ROWFID.get(f))});setForm()}
@@ -5269,7 +5288,7 @@ const shownVal=(v,per)=>{if(v==null)return '';const x=v*per/100;for(let d=0;d<2;
 /* at を渡すと、その自分の食品(S.myFoods の何番目か)を直す画面になる */
 function newFoodForm(at,name='',line=null){fs.nf=line;
   const r=at==null?null:S.myFoods[at],per=r&&r[SVI]>0?r[SVI]:100,shown=N.map((_x,i)=>r?shownVal(r[i+1],per):'');
-  fs.edit=r?{at,n:r[0],row:JSON.stringify(r),per,shown}:null;
+  fs.edit=r?{at,id:MYID.id(r),n:r[0],row:JSON.stringify(r),per,shown}:null;
   const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
   <div class="form"><h3 style="margin:14px 0 0">${r?t('food.my.edit'):t('food.my.new')}</h3><p class="note">${t('food.my.note')}${r?t('food.my.keep'):''}</p>
@@ -5282,23 +5301,22 @@ function newFoodForm(at,name='',line=null){fs.nf=line;
   const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
 // 直している食品の今の場所(開いている間に、ほかの端末との同期で並びが変わることがある)。無ければ -1
-const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findIndex(x=>x[0]===ed.n);
+const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findIndex(x=>ed.id?MYID.id(x)===ed.id:x[0]===ed.n);
 function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 function saveFood(){
-  const ed=fs.edit,n=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),k=pf($('#nf-'+IX.kcal).value);
+  const ed=fs.edit,at=ed?myAt(ed):-1,typed=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),n=at>=0&&typed===ed.n?S.myFoods[at][0]:typed,k=pf($('#nf-'+IX.kcal).value);
   if(!n)return refuse($('#nf-n'),t('range.name'));if(tooLong($('#nf-n'),$('#nf-n').value,LIMITS.nameMax))return;if(!(k>=0&&k<=LIMITS.kcalMax))return refuse($('#nf-'+IX.kcal),badKcal(0,LIMITS.kcalMax));
   let per=pf($('#nf-per').value);if(isNaN(per))per=100;if(!(per>0&&per<=LIMITS.gramsMax))return refuse($('#nf-per'),badGrams());
   const big=N.findIndex((_x,i)=>{const e=$('#nf-'+i);return i!==IX.kcal&&e&&pf(e.value)>LIMITS.nutMax});
   if(big>=0){const e=$('#nf-'+big),d=e.closest&&e.closest('details');if(d)d.open=true;return refuse(e,t('range.macro',{max:LIMITS.nutMax}))} // たたんだ中の欄は、開いてから理由を出す
-  const at=ed?myAt(ed):-1;
   // 名前を変えないで直すときは調べない(前からある同じ名前のものも直せるように)
-  if((!ed||n!==ed.n)&&(FOODS.some(f=>f[0]===n)||S.myFoods.some((f,i)=>i!==at&&f[0]===n))){
+  if((at<0||n!==S.myFoods[at][0])&&(FOODS.some(f=>f[0]===n)||S.myFoods.some((f,i)=>i!==at&&f[0]===n))){
     const m=$('#nf-msg');m.textContent=t('food.my.duplicate');m.hidden=false;return $('#nf-n').focus()}
   const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;
     if(ed&&per===ed.per&&e.value===ed.shown[i])return JSON.parse(ed.row)[i+1]??null; // 触っていない欄は、元の値のまま
     const y=pf(e.value),z=Math.round(y*100/per*100)/100;return y>=0&&Number.isFinite(z)?z:null}); // 100gあたりに直して持つ。マイナスと、大きすぎて数にならないものは入れない
-  const row=per===100?[n,...v]:[n,...v,per];
-  if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
+  const was=S.myFoods[at],row=MYID.withId(per===100?[n,...v]:[n,...v,per],was&&MYID.id(was)||rndId(MYID.head)); // 直しても番号は変えない。別の端末で消えていたら、新しい食品として足す
+  if(was){if(was[0]!==n){stampMy(was);stampSets(was)}S.myFoods[at]=row}else S.myFoods.push(row);
   save();pend=true;
   if(fs.nf!=null){bulkSet(fs.nf,allFoods()[allFoods().length-1]);bulkDraw();return}
   if(!ed&&fs.catWas==null)fs.catWas=fs.cat;fs.cat=CAT.mine; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
@@ -5306,7 +5324,7 @@ function saveFood(){
   fs.q='';foodDetail(allFoods().length-1)}
 function delMyFood(){
   const ed=fs.edit;if(!ed)return;askDel(t('myfood.delete.confirm',{name:ed.n}),()=>{
-  const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save();pend=true}backToList()})} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
+  const at=myAt(ed);if(at>=0){stampMy(S.myFoods[at]);stampSets(S.myFoods[at]);S.myFoods.splice(at,1);save();pend=true}backToList()})} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
   $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('ex.add'))}<button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
@@ -5358,7 +5376,7 @@ function editRough(e){fs={id:e.id,m:e.m};
     <button class="go f" data-act="uprough">${t('common.apply')}</button></div></div>`;
   openSheet()}
 function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return editRough(e);
-  const key=recKey(e),all=allFoods(),same=[...all.filter(f=>rowKey(f)===key),...all.filter(f=>f[0]===e.n&&rowKey(f)!==key)],now=same.find(f=>e.v.every((x,i)=>x===(f[i+FV]??null)))||same[0],u=now?unitOf(now):null; // 同じ名前が2つあるときは、記録と数値が合うほう
+  const key=recKey(e),all=allFoods(),same=[...all.filter(f=>rowKey(f)===key),...(okMyId(e.fid)?[]:all.filter(f=>f[0]===e.n&&rowKey(f)!==key))],now=same.find(f=>e.v.every((x,i)=>x===(f[i+FV]??null)))||same[0],u=now?unitOf(now):null; // 同じ名前が2つあるときは、記録と数値が合うほう
   // 栄養の見込みは、食品データではなく記録したときの数字で出す
   fs={id,m:e.m,food:[e.n,now?now[1]:'',...e.v]};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
@@ -5398,7 +5416,7 @@ document.addEventListener('click',ev=>{
   else if(a==='delplan')setPlan(0);
   else if(a==='span'){S.span=+d.n;save();render()}
   else if(a==='calm'){calShift(+d.n);render()}
-  else if(a==='sugg'){foodSheet(nowMeal());foodDetail(+d.i)}
+  else if(a==='sugg'){foodSheet(nowMeal());const i=foodAt(d.id);if(i>=0)foodDetail(i)}
   else if(a==='wnext'){if(wstep===2)wGo(3);else if(saveNick($('#nick')))wGo(2)}
   else if(a==='wback')wGo(wstep-1);
   else if(a==='wid'){if(!C){wid=true;b.disabled=true;wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
@@ -5443,7 +5461,7 @@ document.addEventListener('click',ev=>{
   else if(a==='close')userClose();
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
-  else if(a==='pick'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;foodDetail(+d.i)}
+  else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.y=sb?sb.scrollTop:0;foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
   else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
   else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,t('food.from.last',{meal:MEALS[fs.m]}));listAdded()}}
   else if(a==='useset'){const st=setBy('sets',d.id);if(st){addCopies(st.items,fs.m,t('food.from.set',{name:st.n}));listAdded()}else foodList()} // 開いている間に、ほかの端末で消えていたら、一覧を新しくするだけ(下も同じ)
@@ -5459,7 +5477,7 @@ document.addEventListener('click',ev=>{
   else if(a==='editset'){const st=setBy('sets',d.id);if(st)setOpen(st);else foodList()}
   else if(a==='setadd')setPick();
   else if(a==='setback'){setForm();setTop()}
-  else if(a==='setpick')setTake(+d.i);
+  else if(a==='setpick'){const i=foodAt(d.id);if(i<0)setRows();else setTake(i)}
   else if(a==='setrm'){fs.set.items.splice(+d.j,1);setForm()}
   else if(a==='setsave')setSave();
   else if(a==='setdel')setDel();
@@ -5495,7 +5513,7 @@ document.addEventListener('click',ev=>{
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
-  else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
+  else if(a==='editmy'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.y=sb?sb.scrollTop:0;newFoodForm(i-FOODS.length)}
   else if(a==='savefood')saveFood();
   else if(a==='delmy')delMyFood();
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
