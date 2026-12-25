@@ -2225,6 +2225,17 @@ test('一本化: 同期する項目は、全部が別の端末に届く', () => 
   assert.deepStrictEqual(b.json('settingsOut()'), out);
 });
 
+test('一本化: 端末の読み込みとクラウドの取りこみで、記録の形が同じになる', () => {
+  const a = load();
+  const raw = { n: 'あ'.repeat(99), g: '12', m: 9, v: [1, 'x'], rough: true, ai: true, mets: '3', min: '', kcal: '10.6', text: 'い'.repeat(999), chat: true, at: '09:00', junk: 1 };
+  const via = a.json(`(()=>{const X=${JSON.stringify(raw)},day='2026-03-01',out={};
+    const c=cleanState({days:{[day]:{foods:[{id:'f',...X}],ex:[{id:'e',...X}],notes:[{id:'n',...X}]}}}).days[day];
+    ['food','ex','note'].forEach((kind,i)=>putLocal(['f','e','n'][i],{day,kind,data:X}));
+    return [c,S.days[day]]})()`);
+  assert.deepStrictEqual(via[0], via[1]);
+  assert.strictEqual((APPSRC.match(/roughOf\(e\),\.\.\.aiOf\(e\)/g) || []).length, 1);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
