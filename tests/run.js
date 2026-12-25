@@ -2628,9 +2628,18 @@ test('自分の食品: 栄養素の欄のマイナスと読めない字は、だ
   for (const bad of ['-5', 'たくさん']) { put('p', bad); a.run('saveFood()'); assert.strictEqual(a.run('S.myFoods.length'), 0, bad); }
   put('p', ''); a.run('saveFood()'); assert.deepStrictEqual(a.json('[S.myFoods.length,S.myFoods[0][1+IX.p]]'), [1, null]);
 });
+test('マクドナルドは単品でそろえる: 大きさを言えばその大きさ、言わなければ M を見せて確かめる', () => {
+  const a = load({ guide: 1 }), said = x => a.json(`parseBulk(${JSON.stringify(x)},1).map(l=>(l.f?l.f[0]+' '+amtOf(rowKey(l.f),l.g):'')+(l.unsure?' ?':''))`);
+  assert.deepStrictEqual(said('ビッグマックとマックのポテトとマックのコーラ'), ['ビッグマック 1個', 'マックフライポテトM 1個 ?', 'マクドナルドのコーラM 1杯 ?']);
+  assert.deepStrictEqual(said('ビッグマック、ポテトL、コーラL'), ['ビッグマック 1個', 'マックフライポテトL 1個', 'マクドナルドのコーラL 1杯']);
+  for (const x of ['ポテトLサイズ', 'マックポテトのLサイズ', 'Lサイズのポテト']) assert.deepStrictEqual(said(x), ['マックフライポテトL 1個'], x);
+  assert.deepStrictEqual(said('ポテトのLサイズ2個'), ['マックフライポテトL 2個']);
+  for (const [x, want] of [['コーラ', 'コーラ 200g'], ['マックのコーラゼロL', 'ゼロコーラ* 200g'], ['チョコシェイク', 'マックシェイク チョコレートM 1杯'], ['マックのサラダ', 'マクドナルドのサイドサラダ 1個'], ['マックのコールスロー', 'コールスロー 105g'], ['卵Lサイズ', '卵 50g'], ['オレンジジュース', 'オレンジジュース 200g'], ['ビッグマックセット', '']]) assert.deepStrictEqual(said(x), [want], x);
+  const kc = n => a.run(`FOODS.find(f=>f[0]===${JSON.stringify(n)})[2]`); assert.deepStrictEqual(['S', 'M', 'L'].map(z => kc('マクドナルドのコーラ' + z)), [94, 145, 188]);
+});
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 21); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 54); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる
