@@ -492,6 +492,11 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <div class="dlg" id="dlg" hidden></div>
 
 <script>
+/* ===== エラーの控え =====
+   どこかで止まったら、文・場所・時刻を、この端末に20件まで残す(記録の中身は入れない)。kanri.html の「点検」で見られる */
+function elog(m,at){try{const L=JSON.parse(localStorage.getItem('karada.errlog')||'[]');L.push({t:new Date().toISOString(),m:String(m).slice(0,200),at:String(at||'').slice(0,80)});localStorage.setItem('karada.errlog',JSON.stringify(L.slice(-20)))}catch(_){}}
+addEventListener('error',e=>elog(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));
+addEventListener('unhandledrejection',e=>elog(e.reason&&e.reason.message||e.reason,'promise'));
 /* ===== データ =====
    食品は可食部100gあたり。数値の出どころは FOODS の上の注記を参照。 */
 // ▼表から作る:WORDS (ここは自動で作る。手で直さない。直すのは データ/元/ui.csv と nutrients.csv の名前。直したら node tools/build_foods.js --write)
@@ -1714,7 +1719,7 @@ function t(key,p,lang=LANG){
   if(!row&&p&&p.count!=null)row=WORDS[key+'.'+new Intl.PluralRules(LOCALE[lang]).select(p.count)]||WORDS[key+'.other'];
   if(!row)return key;
   const s=lang==='en'&&row[1]?row[1]:row[0];
-  return s.includes('{')?s.replace(/\{(\w+)\}/g,(m,k)=>k==='wu'?WU.u:p&&Object.hasOwn(p,k)?p[k]:m):s}
+  return s.includes('{')?s.replace(/\{(\w+)\}/g,(m,k)=>k==='wu'?WU.u:p&&Object.prototype.hasOwnProperty.call(p,k)?p[k]:m):s}
 // ▼表から作る:N (ここは自動で作る。手で直さない。直すのは データ/元/nutrients.csv。直したら node tools/build_foods.js --write)
 const N=[['kcal','カロリー','kcal'],
   ['p','たんぱく質','g'],
@@ -3100,8 +3105,7 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(Array.isArray(S.custom)){if(S.course==='custom'){S.course='std';const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
   // 前の版ではカロリーの目安を空欄にできた。空欄のままだと「0kcal まで」の扱いになるので、片方があれば±400で補い、両方空なら初期値に戻す(今の入力欄と同じ決まり)
   const c=S.my[IX.kcal];if(Array.isArray(c)&&!(c[0]>0&&c[1]>0)){if(c[0]>0)c[1]=c[0]+400;else if(c[1]>0)c[0]=Math.max(1,c[1]-400);else delete S.my[IX.kcal]}
-  if(!COURSES[S.course])S.course='std';
-  {const W=S.weights||{},k=Object.keys(W).filter(d=>d<=TODAY()).sort().pop();if(k&&okW(W[k]))S.weight=W[k]}} // 体重の元は日ごとの記録。運動の計算に使う体重を、開くたびに、いちばん新しい記録に合わせる
+  if(!COURSES[S.course])S.course='std'}
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
 const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?[t('common.serving'),f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
@@ -3112,7 +3116,7 @@ const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],CAT.mine,...f.slice(1)]))
    表に無いもの(自分の食品、AIが入れた名前、カロリーだけ)は、今までどおり名前でつなぐ。 */
 const FIDSET=new Set(FID),NAMEFID=new Map(FOODS.map((f,i)=>[f[0],FID[i]])),ROWFID=new WeakMap(FOODS.map((f,i)=>[f,FID[i]]));
 function fidOf(e){if(FIDSET.has(e.fid))return e.fid;
-  const id=NAMEFID.get(e.n)||(Object.hasOwn(OLDNAME,e.n)?OLDNAME[e.n]:null);
+  const id=NAMEFID.get(e.n)||(Object.prototype.hasOwnProperty.call(OLDNAME,e.n)?OLDNAME[e.n]:null);
   return id&&!S.myFoods.some(f=>f[0]===e.n)?id:null} // 同じ名前の自分の食品があるときは、自分の食品の記録とみる
 const recKey=e=>fidOf(e)||'n:'+e.n;          // 記録・セットの中身の「どの食品か」
 const rowKey=f=>ROWFID.get(f)||'n:'+f[0];    // 食品の一覧の行の「どの食品か」(recKey と比べる)
@@ -4482,18 +4486,19 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   hkSync(); // 記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   if(merge)cmSee(cmAll()); // はじめてつないだ端末では、それまでのコメントに印を付けない
   store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
-async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
+async function cloudFlush(){if(!C||cbusy)return;cbusy=true;const c=C; // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
       catch(e){if(e.message==='net'||e instanceof TypeError)throw e;
-        if(q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}} // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
+        if(C===c&&q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
+      if(C!==c)throw 0; // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
       C.queue.shift();if(C.rej)C.rej=C.rej.filter(x=>x===q||x.id!==q.id);csave()}
     if(C.sdirty&&C.rev!=null){ // つなぎ終わる前は設定を送らない(先にある設定を、この端末の初期値で上書きしないため)
-      const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});mergeSettings(cur0.settings);
+      const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});if(C!==c)throw 0;mergeSettings(cur0.settings);
       while(C.sdirty){const body=JSON.stringify(settingsOut());
         try{await crpc('kr_settings',{p_token:C.token,p_settings:JSON.parse(body)})}
         catch(e){if(e.message==='net'||e instanceof TypeError)throw e;if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
-        C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
+        if(C!==c)throw 0;C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
     cstat='ok'}catch(e){cstat='off'}
   cbusy=false;
   if(rejNote){rejNote=false;setTimeout(()=>tell(t('cloud.entryRejected')),0)}}
@@ -4504,16 +4509,18 @@ function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.kno
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
   csave();cloudFlush()}
 async function cloudPull(first){if(!C||cbusy)return;
-  first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
-  try{await cloudFlush();if(cstat==='off')return;
+  const c=C;first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
+  try{await cloudFlush();if(C!==c||cstat==='off')return;
     cbusy=true; // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
-      if(!st.same)applyServer(st,first,key)}finally{cbusy=false}
+      if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{cbusy=false}
     cstat='ok';if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
     cloudPush();if(first)render();else{pend=true;softRender()}}catch(e){cstat='off'}}
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
-async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();cstat='';await cloudPull(true);
-  if(cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();tell(t('cloud.connectFailed'))}render()}
+let cjoin=false; // つないでいる途中。もう一度押しても、合言葉を作り直さない
+async function cloudStart(tok){if(cjoin)return;cjoin=true;const c=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();cstat='';
+  try{await cloudPull(true)}finally{cjoin=false}
+  if(C===c&&cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();tell(t('cloud.connectFailed'))}render()}
 
 /* ===== ID(クラウドの合言葉 C.token)=====
    見せるときだけ頭に EMZ- を付ける(BuyMemoZ の BMZ- と同じ考え。メールで探しやすく、入れるときに合っていると分かる)。中身・サーバーへ送る形は48桁のまま */

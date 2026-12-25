@@ -179,10 +179,13 @@ function draw(){
     shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${numCol[h]?'num':''}${v===''?' e':''}${h===col&&v!==''&&count.get(v).length>1?' d':''}">${esc(v)}</td>`}).join('')}</tr>`).join('')+
     `</tbody></table>`+(list.length>shown.length?`<button class="more" id="more">残りの ${list.length-shown.length} 行も出す</button>`:'');
 }
+// アプリが止まったときの控え(この端末・このブラウザの分だけ。アプリが localStorage の karada.errlog に残す)
+function errs(){let L=[];try{L=JSON.parse(localStorage.getItem('karada.errlog')||'[]')}catch(_){}
+  return `<h2>この端末で起きたエラー(新しい順・20件まで)</h2>`+(L.length?L.slice().reverse().map(e=>`<div class="ck"><span class="c some">!</span><span class="t">${esc(e.m)}<small>${esc(String(e.t).replace('T',' ').slice(0,16))} ・ ${esc(e.at)}</small></span></div>`).join(''):`<div class="ck"><span class="c zero">0</span><span class="t">まだ、ありません<small>アプリが途中で止まると、ここに文と場所が残ります。記録の中身は入りません</small></span></div>`)}
 function drawChecks(){
   const all=CHECKS();
   $('main').innerHTML=`<div id="checks"><p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+
-    all.map(([g,list])=>`<h2>${esc(g)}</h2>`+list.map((c,i)=>`<div class="ck"><span class="c ${c.rows.length?'some':'zero'}">${c.rows.length}</span><span class="t">${esc(c.h)}<small>${esc(c.d)}</small></span>${c.rows.length?`<button data-ck="${esc(g)}|${i}">見る</button>`:''}</div>`).join('')).join('')+`</div>`;
+    all.map(([g,list])=>`<h2>${esc(g)}</h2>`+list.map((c,i)=>`<div class="ck"><span class="c ${c.rows.length?'some':'zero'}">${c.rows.length}</span><span class="t">${esc(c.h)}<small>${esc(c.d)}</small></span>${c.rows.length?`<button data-ck="${esc(g)}|${i}">見る</button>`:''}</div>`).join('')).join('')+errs()+`</div>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,th,tr');if(!b)return;
