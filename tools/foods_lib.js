@@ -18,10 +18,13 @@ const nutHeader = n => `${n[0]}:${n[1]}(${n[2]})`;
 const q = x => { const s = x == null ? '' : String(x); return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const writeCsv = (file, table) => fs.writeFileSync(file, '\ufeff' + table.map(r => r.map(q).join(',')).join('\r\n') + '\r\n');
 function parseCsv(text) {
-  const rows = []; let row = [], cell = '', quoted = false;
+  const rows = []; let row = [], cell = '', quoted = false, line = 1, start = 1;
+  // line は、その行がファイルの何行目から始まるか(エラーで知らせる用。列には数えない)
+  const push = () => rows.push(Object.defineProperty(row, 'line', { value: start }));
   text = text.replace(/^\ufeff/, '');
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    if (c === '\n' || (c === '\r' && text[i + 1] !== '\n')) line++;
     if (quoted) {
       if (c !== '"') cell += c;
       else if (text[i + 1] === '"') { cell += '"'; i++; }
@@ -29,18 +32,21 @@ function parseCsv(text) {
     } else if (c === '"' && cell === '') quoted = true;
     else if (c === ',') { row.push(cell); cell = ''; }
     else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell); rows.push(row); row = []; cell = '';
+      if (c === '\r' && text[i + 1] === '\n') { i++; line++; }
+      row.push(cell); push(); row = []; cell = ''; start = line;
     } else cell += c;
   }
   if (quoted) throw new Error('CSV の引用符が閉じていません');
-  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  if (cell !== '' || row.length) { row.push(cell); push(); }
   return rows.filter(r => r.some(x => x !== ''));
 }
-// 見出しの名前で引ける形にして読む(Excel で列を入れかえても読める)
+// 見出しの名前で引ける形にして読む(Excel で列を入れかえても読める)。
+// 列の数が見出しと違う行は止める(文の中のコンマを " で囲み忘れると、黙って途中で切れるため)
 function readTable(file) {
   const [head, ...body] = parseCsv(fs.readFileSync(file, 'utf8'));
-  return { head, rows: body.map((r, i) => ({ line: i + 2, ...Object.fromEntries(head.map((h, j) => [h, r[j] ?? ''])) })) };
+  const bad = body.filter(r => r.length !== head.length);
+  if (bad.length) throw new Error(bad.map(r => `${path.relative(ROOT, file)} ${r.line}行目(${head[0]}=${r[0]}): 列の数が見出しと違います(見出し ${head.length} 列、この行 ${r.length} 列)。コンマを含む文は " で囲みます`).join('\n'));
+  return { head, rows: body.map(r => ({ line: r.line, ...Object.fromEntries(head.map((h, j) => [h, r[j] ?? ''])) })) };
 }
 
 /* ===== index.html からの読み出し(読むだけ) ===== */

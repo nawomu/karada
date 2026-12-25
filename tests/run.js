@@ -2876,6 +2876,19 @@ test('割合: 75%の計算と、おすすめの印、例の文。前から使っ
   a.run("tab='today'; nutSheet(IX.kcal)");
 });
 
+test('表の道具: 列の数が見出しと違う行は、行の番号と鍵を出して止まる', () => {
+  const L = require('../tools/foods_lib.js'), os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karada-csv-')), file = path.join(dir, 'ui.csv');
+  const read = body => { fs.writeFileSync(file, '\ufeffkey,ja,en,メモ\r\n' + body); return L.readTable(file); };
+  try {
+    assert.strictEqual(read('a.one,一,"Yes, one",\r\n').rows[0].en, 'Yes, one', '引用符で囲んだコンマは通る');
+    assert.throws(() => read('a.one,一,One,\r\na.two,二,Yes, two,\r\n'), /ui\.csv 3行目\(key=a\.two\).*見出し 4 列、この行 5 列/, '列が多い');
+    assert.throws(() => read('a.one,一\r\n'), /2行目\(key=a\.one\).*この行 2 列/, '列が足りない');
+    // 文の中の改行や空の行があっても、行の番号はファイルのとおり
+    assert.throws(() => read('a.one,"一\r\n二",One,\r\n\r\na.two,二\r\n'), /5行目\(key=a\.two\)/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
