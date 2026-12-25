@@ -4165,7 +4165,7 @@ async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
       catch(e){if(e.message==='net'||e instanceof TypeError)throw e;
-        if(q.op!=='del'){(C.rej||(C.rej=[])).push(q);if(C.rej.length>200)C.rej.shift();rejNote=true}} // サーバーが断った記録は、端末に残したまま送るのをやめる
+        if(q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}} // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
       C.queue.shift();if(C.rej)C.rej=C.rej.filter(x=>x===q||x.id!==q.id);csave()}
     if(C.sdirty&&C.rev!=null){ // つなぎ終わる前は設定を送らない(先にある設定を、この端末の初期値で上書きしないため)
       const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});mergeSettings(cur0.settings);

@@ -130,6 +130,7 @@ UPDATE_EXPORTS=1 node tests/run.js && git diff tests/fixtures/exports.txt
 node tests/all.js                 # ブラウザを使わない点検を全部(all.js 2 で2回続けて)
 node tests/consistency.js --list  # データのつじつま
 node tests/us_import.js           # アメリカの表を作り直しても番号が動かないか(写しの上で試す)
+node tests/sync_reject.js         # サーバーに断られた記録が端末に残るか
 node tests/hostile.js             # 意地悪な入力
 node tests/monkey.js --seed 7 --steps 690 --trace   # でたらめ操作(同じ種なら同じ操作)
 node tests/monkey.js --seeds 20 --steps 1 --sync --rounds 150   # 2台の同期
