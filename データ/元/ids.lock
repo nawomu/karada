@@ -942,3 +942,1203 @@ jp-0941	カクテル(ジン系・甘め)
 jp-0942	マッコリ
 jp-0943	カシスオレンジ
 jp-0944	MCTオイル
+us-0001	Banana
+us-0002	Apple
+us-0003	Orange
+us-0004	Strawberries
+us-0005	Blueberries
+us-0006	Grapes
+us-0007	Watermelon
+us-0008	Pineapple
+us-0009	Peach
+us-0010	Pear
+us-0011	Mango
+us-0012	Avocado
+us-0013	Raisins
+us-0014	White rice, cooked
+us-0015	Brown rice, cooked
+us-0016	Fried rice
+us-0017	Pasta, cooked
+us-0018	Quinoa, cooked
+us-0019	Oatmeal
+us-0020	Oatmeal, cooked in water
+us-0021	Oatmeal, cooked in milk
+us-0022	Cereal, O's (Cheerios type)
+us-0023	Corn flakes
+us-0024	Granola
+us-0025	White bread
+us-0026	French bread
+us-0027	Tofu
+us-0028	White toast
+us-0029	Whole wheat bread
+us-0030	Whole wheat toast
+us-0031	Multigrain bread
+us-0032	Bagel
+us-0033	English muffin
+us-0034	Croissant
+us-0035	Flour tortilla
+us-0036	Corn tortilla
+us-0037	Hamburger bun
+us-0038	Biscuit
+us-0039	Muffin
+us-0040	Pancakes
+us-0041	Waffle
+us-0042	French toast
+us-0043	Egg, raw
+us-0044	Egg, boiled or poached
+us-0045	Egg, fried
+us-0046	Scrambled eggs, with butter
+us-0047	Egg white, cooked
+us-0048	Whole milk
+us-0049	2% milk
+us-0050	1% milk
+us-0051	Skim milk
+us-0052	Chocolate milk
+us-0053	Almond milk, unsweetened
+us-0054	Almond milk, sweetened
+us-0055	Oat milk
+us-0056	Soy milk, unsweetened
+us-0057	Greek yogurt, nonfat, plain
+us-0058	Greek yogurt, whole milk, plain
+us-0059	Greek yogurt, low fat, fruit
+us-0060	Yogurt, whole milk, plain
+us-0061	Yogurt, low fat, fruit
+us-0062	Cheddar cheese
+us-0063	American cheese
+us-0064	Mozzarella
+us-0065	Swiss cheese
+us-0066	Parmesan, grated
+us-0067	Cottage cheese
+us-0068	Cream cheese
+us-0069	Half and half
+us-0070	Heavy cream
+us-0071	Coffee creamer, flavored
+us-0072	Butter
+us-0073	Margarine
+us-0074	Olive oil
+us-0075	Vegetable oil
+us-0076	Mayonnaise
+us-0077	Ranch dressing
+us-0078	Caesar dressing
+us-0079	Italian dressing
+us-0080	Ketchup
+us-0081	Mustard
+us-0082	Salsa
+us-0083	Soy sauce
+us-0084	Hummus
+us-0085	Guacamole
+us-0086	Peanut butter
+us-0087	Almond butter
+us-0088	Jam
+us-0089	Honey
+us-0090	Sugar
+us-0091	Pancake syrup
+us-0092	Almonds
+us-0093	Peanuts
+us-0094	Cashews
+us-0095	Walnuts
+us-0096	Mixed nuts
+us-0097	Trail mix
+us-0098	Grilled chicken breast
+us-0099	Chicken breast, baked
+us-0100	Rotisserie chicken breast
+us-0101	Fried chicken breast
+us-0102	Chicken thigh, baked
+us-0103	Fried chicken wing
+us-0104	Chicken nuggets
+us-0105	Chicken tenders
+us-0106	Beef, ground
+us-0107	Steak
+us-0108	Sirloin steak
+us-0109	Pork chop
+us-0110	Bacon
+us-0111	Turkey bacon
+us-0112	Sausage
+us-0113	Turkey breast, roasted
+us-0114	Deli turkey
+us-0115	Deli ham
+us-0116	Salmon, baked
+us-0117	Salmon, grilled
+us-0118	Tuna, canned
+us-0119	Tilapia, baked
+us-0120	Cod, baked
+us-0121	Shrimp, boiled
+us-0122	Black beans
+us-0123	Pinto beans
+us-0124	Refried beans
+us-0125	Baked beans
+us-0126	Broccoli, raw
+us-0127	Broccoli, cooked
+us-0128	Carrots, raw
+us-0129	Spinach, raw
+us-0130	Lettuce
+us-0131	Tomato
+us-0132	Cucumber
+us-0133	Onion
+us-0134	Green pepper
+us-0135	Corn
+us-0136	Green beans
+us-0137	Mushrooms
+us-0138	Celery
+us-0139	Sweet potato, baked
+us-0140	Baked potato
+us-0141	Mashed potatoes
+us-0142	French fries, from frozen
+us-0143	French fries
+us-0144	Hash browns
+us-0145	Cheeseburger
+us-0146	Cheeseburger, fast food, medium patty
+us-0147	Hamburger
+us-0148	Big Mac
+us-0149	Hot dog with bun
+us-0150	Cheese pizza slice
+us-0151	Cheese pizza slice, thin crust
+us-0152	Pepperoni pizza slice
+us-0153	Pepperoni pizza slice, thin crust
+us-0154	Frozen cheese pizza, thin crust
+us-0155	Chicken sandwich
+us-0156	Turkey sandwich on wheat
+us-0157	Ham sandwich on white
+us-0158	BLT sandwich
+us-0159	Grilled cheese
+us-0160	PB&J sandwich
+us-0161	Tuna sandwich on wheat
+us-0162	Burrito
+us-0163	Chicken burrito bowl
+us-0164	Taco
+us-0165	Chicken quesadilla
+us-0166	Nachos
+us-0167	Mac and cheese
+us-0168	Spaghetti with meat sauce
+us-0169	Lasagna with meat
+us-0170	Caesar salad, no dressing
+us-0171	Garden salad, no dressing
+us-0172	Chicken salad
+us-0173	Tuna salad
+us-0174	Chicken noodle soup
+us-0175	Tomato soup
+us-0176	Chili
+us-0177	Ramen
+us-0178	Instant ramen
+us-0179	California roll
+us-0180	Salmon roll
+us-0181	Salmon nigiri
+us-0182	Chicken curry
+us-0183	Orange chicken
+us-0184	Potato chips
+us-0185	Tortilla chips
+us-0186	Pretzels
+us-0187	Popcorn
+us-0188	Butter crackers
+us-0189	Granola bar
+us-0190	Protein bar
+us-0191	Protein shake, ready to drink
+us-0192	Whey protein powder
+us-0193	Chocolate chip cookie
+us-0194	Brownie
+us-0195	Doughnut
+us-0196	Chocolate cake
+us-0197	Cheesecake
+us-0198	Apple pie
+us-0199	Vanilla ice cream
+us-0200	Chocolate ice cream
+us-0201	Chocolate
+us-0202	Black coffee
+us-0203	Black coffee, decaf
+us-0204	Latte
+us-0205	Latte, nonfat
+us-0206	Cappuccino
+us-0207	Frozen coffee drink
+us-0208	Black tea
+us-0209	Green tea
+us-0210	Iced tea, unsweetened
+us-0211	Sweet tea
+us-0212	Water
+us-0213	Cola
+us-0214	Diet cola
+us-0215	Lemon-lime soda
+us-0216	Orange juice
+us-0217	Apple juice
+us-0218	Sports drink
+us-0219	Red Bull
+us-0220	Monster energy drink
+us-0221	Fruit smoothie
+us-0222	Beer
+us-0223	Light beer
+us-0224	Red wine
+us-0225	White wine
+us-0226	Whiskey
+us-0227	Vodka
+us-0228	Margarita
+us-0229	Apple cider
+us-0230	Apple juice, 100%, with calcium added
+us-0231	Apple pie filling
+us-0232	Apple, baked
+us-0233	Apple, candied
+us-0234	Baby Toddler cereal
+us-0235	Baby Toddler fruit
+us-0236	Toddler meal
+us-0237	Baby Toddler food
+us-0238	Baby Toddler snack
+us-0239	Baby Toddler vegetable
+us-0240	Baby Toddler yogurt, plain
+us-0241	Baby Toddler juice
+us-0242	Water, baby
+us-0243	Bacon bits
+us-0244	Bacon, cooked
+us-0245	Bacon or side pork, fresh, cooked
+us-0246	Bagel, wheat
+us-0247	Bagel, oat bran
+us-0248	Bagel, multigrain
+us-0249	Muffin, English, rye
+us-0250	Muffin, English, cheese
+us-0251	Muffin, English, oat bran
+us-0252	Banana, baked
+us-0253	Bean cake
+us-0254	Lentil curry
+us-0255	Black bean salad
+us-0256	Beans and brown rice
+us-0257	Beans and white rice
+us-0258	Lentil curry with rice
+us-0259	Black beans and brown rice
+us-0260	Black beans and white rice
+us-0261	Beans
+us-0262	Lima beans
+us-0263	White beans
+us-0264	Kidney beans
+us-0265	Lentils
+us-0266	Chickpeas
+us-0267	Blackeyed peas
+us-0268	Beans with meat
+us-0269	Pork and beans
+us-0270	Beans and franks
+us-0271	Beef
+us-0272	Meat
+us-0273	Mock chicken legs
+us-0274	Veal, chop
+us-0275	Beef, roast
+us-0276	Beef, steak, strip
+us-0277	Barbecue beef, no sauce
+us-0278	Beer, higher alcohol
+us-0279	Michelada
+us-0280	Bread, nut
+us-0281	Bread, fruit
+us-0282	Muffin, fruit
+us-0283	Muffin, plain
+us-0284	Muffin, wheat
+us-0285	Bread, pumpkin
+us-0286	Corn pone, baked
+us-0287	Corn pone, fried
+us-0288	Cornbread, prepared from mix
+us-0289	Berries
+us-0290	Blueberries, frozen
+us-0291	Cranberry sauce
+us-0292	Berries, frozen
+us-0293	Water, bottled, plain
+us-0294	Broccoli raab, raw
+us-0295	Broccoli raab, cooked
+us-0296	Broccoli, chinese, raw
+us-0297	Broccoli, Chinese, cooked
+us-0298	Hamburger slider
+us-0299	Cheeseburger slider
+us-0300	Hamburger (McDonalds)
+us-0301	Whopper (Burger King)
+us-0302	Hamburger (Burger King)
+us-0303	Cheeseburger (McDonalds)
+us-0304	Whopper Jr (Burger King)
+us-0305	Cheeseburger (Burger King)
+us-0306	Taco or tostada salad with meat
+us-0307	Taco or tostada salad with chicken
+us-0308	Taco or tostada salad with meat and sour cream
+us-0309	Taco or tostada salad with chicken and sour cream
+us-0310	Taco, fish
+us-0311	Taco, cheese only
+us-0312	Burrito, cheese only
+us-0313	Taco or tostada salad, meatless
+us-0314	Taco or tostada salad, meatless with sour cream
+us-0315	Table fat
+us-0316	Honey butter
+us-0317	Butter, tub
+us-0318	Butter, light
+us-0319	Cabbage, red, raw
+us-0320	Cabbage, green, raw
+us-0321	Cabbage, red, cooked
+us-0322	Cake or cupcake
+us-0323	Pie
+us-0324	Dessert pizza
+us-0325	Ice cream cake
+us-0326	Cake, cream
+us-0327	Cake, pound
+us-0328	Cake, torte
+us-0329	Cheesecake, fruit
+us-0330	Snack cake, white
+us-0331	Cheesecake, chocolate
+us-0332	Snack cake, chocolate
+us-0333	Cake or cupcake, apple
+us-0334	Chocolate candy, other
+us-0335	Dark chocolate candy, other
+us-0336	Chocolate candy with nuts, other
+us-0337	Dark chocolate candy with nuts, other
+us-0338	Chocolate chips
+us-0339	Dark chocolate candy
+us-0340	Chocolate candy with nuts
+us-0341	Candy
+us-0342	Candy, non chocolate, other
+us-0343	White chocolate candy
+us-0344	Chewing gum
+us-0345	Cough drops
+us-0346	Candy, hard
+us-0347	Ladoo, round ball
+us-0348	Chewing gum, sugar free
+us-0349	Carrots, cooked
+us-0350	Carrots, glazed, cooked
+us-0351	Carrots, fresh, cooked, fat added
+us-0352	Cereal or granola bar, chocolate coated
+us-0353	Cereal or granola bar, lowfat
+us-0354	Cereal or granola bar, reduced sugar
+us-0355	Breakfast bar
+us-0356	Milk 'n Cereal bar
+us-0357	Cereal or granola bar (Quaker Granola Bites)
+us-0358	Cereal or granola bar (KIND Fruit and Nut Bar)
+us-0359	Cereal or granola bar (Kellogg's Special K bar)
+us-0360	Cheese
+us-0361	Cheese ball
+us-0362	Imitation cheese
+us-0363	Cheese, Brie
+us-0364	Cheese, Feta
+us-0365	Cheese spread, pressurized can
+us-0366	Cheese spread, Swiss cheese base
+us-0367	Cheese sandwich
+us-0368	Cheese sandwich, cheddar cheese, on wheat bread
+us-0369	Cheese sandwich, cheddar cheese, on white bread
+us-0370	Grilled cheese sandwich, cheddar cheese, on wheat bread
+us-0371	Grilled cheese sandwich, cheddar cheese, on white bread
+us-0372	Chicken salad sandwich wrap
+us-0373	Chicken salad sandwich on wheat
+us-0374	Chicken salad sandwich on white
+us-0375	Chicken fillet sandwich, fast food
+us-0376	Chicken fillet sandwich, fried, on wheat bun
+us-0377	Chicken fillet sandwich, fried, on white bun
+us-0378	Chicken nuggets, fast food
+us-0379	Chicken nuggets, from other sources
+us-0380	Chicken nuggets, from frozen
+us-0381	Chicken patty, breaded
+us-0382	Chicken wing
+us-0383	Chicken thigh, with skin
+us-0384	Chicken breast, with skin
+us-0385	Chicken thigh, skinless
+us-0386	Chicken breast, skinless
+us-0387	Chicken wing, stewed
+us-0388	Chicken wing, sauteed
+us-0389	Chicken thigh, stewed, with skin
+us-0390	Chicken breast, stewed, with skin
+us-0391	Chicken feet
+us-0392	Chicken skin
+us-0393	Chicken, with skin
+us-0394	Chicken drumstick, with skin
+us-0395	Chicken, skinless
+us-0396	Orange, canned
+us-0397	Grapefruit, raw
+us-0398	Grapefruit, canned
+us-0399	Orange, canned, in syrup
+us-0400	Grapefruit juice, 100%
+us-0401	Tangerine juice, 100%
+us-0402	Orange juice, 100%, freshly squeezed
+us-0403	Grapefruit juice, 100%, freshly squeezed
+us-0404	Coffee
+us-0405	Coffee substitute
+us-0406	Coffee, decaffeinated
+us-0407	Frozen mocha coffee drink
+us-0408	Coffee, Cuban
+us-0409	Iced Coffee, brewed
+us-0410	Coffee and chicory, brewed
+us-0411	Frozen coffee drink, nonfat
+us-0412	Frozen mocha coffee drink, nonfat
+us-0413	Frozen coffee drink, decaffeinated
+us-0414	Salami
+us-0415	Pastrami
+us-0416	Pepperoni
+us-0417	Luncheon meat
+us-0418	Meat spread or potted meat
+us-0419	Ham
+us-0420	Head cheese
+us-0421	Venison sausage
+us-0422	Cabbage salad
+us-0423	Pea salad
+us-0424	Broccoli slaw salad
+us-0425	Pea salad with cheese
+us-0426	Cucumber and vegetable namasu
+us-0427	Cucumber salad made with cucumber and vinegar
+us-0428	Cookie
+us-0429	Cookie, brownie
+us-0430	Anisette toast
+us-0431	Graham crackers
+us-0432	Graham crackers (Teddy Grahams)
+us-0433	Cookie, almond
+us-0434	Crackers, Cuban
+us-0435	Cookies, Puerto Rican style
+us-0436	Graham crackers, chocolate covered
+us-0437	Graham crackers, sandwich, with filling
+us-0438	Pocky
+us-0439	Marie biscuit
+us-0440	Cookie bar, with chocolate, nuts, and graham crackers
+us-0441	Corn, raw
+us-0442	Corn, creamed
+us-0443	Corn, fresh, cooked, fat added
+us-0444	Puerto Rican white cheese
+us-0445	Cheese, Ricotta
+us-0446	Cottage cheese, farmer's
+us-0447	Cheese, cottage, dry curd
+us-0448	Cheese, cottage, with fruit
+us-0449	Crackers
+us-0450	Breadsticks, hard
+us-0451	Rice cake
+us-0452	Pita chips
+us-0453	Rice paper
+us-0454	Bagel chips
+us-0455	Melba toast
+us-0456	Popcorn cake
+us-0457	Zwieback toast
+us-0458	Crackers, milk
+us-0459	Crackers, rice
+us-0460	Coffee creamer
+us-0461	Coffee creamer, liquid
+us-0462	Coffee creamer, powder
+us-0463	Cream, half and half, flavored
+us-0464	Cheese spread, cream cheese
+us-0465	Cream cheese, regular, flavored
+us-0466	Cream cheese, light
+us-0467	Cream cheese, fat free
+us-0468	Whipped topping
+us-0469	Sandwich
+us-0470	Sandwich wrap
+us-0471	Spam sandwich
+us-0472	Reuben sandwich
+us-0473	Ham sandwich wrap
+us-0474	French dip sandwich
+us-0475	Turkey sandwich wrap
+us-0476	Ham sandwich on wheat
+us-0477	Club sandwich on wheat
+us-0478	Soft drink, diet
+us-0479	Soft drink, root beer, diet
+us-0480	Soft drink, cream soda, diet
+us-0481	Energy drink, sugar free
+us-0482	Sports drink, low calorie
+us-0483	Energy drink, sugar-free (NOS)
+us-0484	Energy drink, sugar free (Vault)
+us-0485	Sports drink, low calorie (Gatorade G2)
+us-0486	Dip
+us-0487	Gravy
+us-0488	Sauce
+us-0489	Cheese dip
+us-0490	Curry sauce
+us-0491	Cheese sauce
+us-0492	Eggplant dip
+us-0493	Peanut sauce
+us-0494	Cheese fondue
+us-0495	Lemon-butter sauce
+us-0496	Pan dulce
+us-0497	Breakfast pastry
+us-0498	Doughnut holes
+us-0499	Cheese pastry puffs
+us-0500	Funnel cake with sugar
+us-0501	Sopaipilla with syrup or honey
+us-0502	Funnel cake with sugar and fruit
+us-0503	Doughnut, jelly
+us-0504	Doughnut, chocolate
+us-0505	Doughnut, yeast type
+us-0506	Bread, Spanish coffee
+us-0507	Dried, fruit
+us-0508	Banana chips
+us-0509	Apple, dried
+us-0510	Blueberries, dried
+us-0511	Date
+us-0512	Fig, dried
+us-0513	Sushi
+us-0514	Sushi roll tuna
+us-0515	Sushi roll, eel
+us-0516	Egg roll, meatless
+us-0517	Sushi roll, shrimp
+us-0518	Egg burrito
+us-0519	Egg white sandwich
+us-0520	Ham biscuit sandwich
+us-0521	Egg sandwich on bagel
+us-0522	Bacon biscuit sandwich
+us-0523	Egg sandwich on biscuit
+us-0524	Breakfast pizza with egg
+us-0525	Sausage biscuit sandwich
+us-0526	Egg sandwich on croissant
+us-0527	Egg salad sandwich on wheat
+us-0528	Egg salad sandwich on white
+us-0529	Egg omelet or scrambled egg
+us-0530	Cheese souffle
+us-0531	Huevos rancheros
+us-0532	Egg omelet or scrambled egg, with meat
+us-0533	Egg omelet or scrambled egg, with tomatoes
+us-0534	Egg, whole, baked
+us-0535	Egg, white, cooked
+us-0536	Egg, yolk only, cooked
+us-0537	Duck egg, cooked
+us-0538	Goose egg, cooked
+us-0539	Quail egg, canned
+us-0540	Egg white omelet, scrambled, or fried
+us-0541	Egg salad, made with mayonnaise
+us-0542	Egg salad, made with creamy dressing
+us-0543	Water, enhanced, regular
+us-0544	Water, enhanced, diet
+us-0545	Fish
+us-0546	Fish, cod
+us-0547	Fish, bass
+us-0548	Caviar
+us-0549	Imitation crab meat
+us-0550	Hot chocolate / cocoa
+us-0551	Chocolate milk, reduced sugar
+us-0552	Chocolate milk, low fat (1%)
+us-0553	Hot chocolate / cocoa, dry mix, made with water
+us-0554	Chocolate milk, fat free (skim)
+us-0555	Strawberry milk, fat free (skim)
+us-0556	Hot chocolate / cocoa, made with lowfat (1%) or fat free (skim) milk
+us-0557	Chocolate milk, reduced sugar, fat free (skim)
+us-0558	Strawberry milk
+us-0559	Chocolate milk, Nesquik
+us-0560	Milk, malted
+us-0561	Hot chocolate / cocoa, with whipped cream
+us-0562	Chocolate milk, reduced fat (2%)
+us-0563	Chocolate milk, whole
+us-0564	Strawberry milk, whole
+us-0565	Milk, condensed, sweetened
+us-0566	Water, tonic
+us-0567	Water beverage, fruit flavored
+us-0568	Water, carbonated, plain
+us-0569	Infant formula
+us-0570	Toddler formula, PediaSure
+us-0571	Hot dog sandwich, on wheat bun
+us-0572	Hot dog sandwich, on wheat bread
+us-0573	Hot dog sandwich, on white bread
+us-0574	Corn dog
+us-0575	Italian sausage sandwich on white
+us-0576	Chili hot dog sandwich, on wheat bun
+us-0577	Chili hot dog sandwich, on white bun
+us-0578	Hot dog
+us-0579	Hot dog, beef
+us-0580	Hot dog, turkey
+us-0581	Potato tots
+us-0582	Potato skins
+us-0583	Potato, home fries
+us-0584	Potato patty
+us-0585	Potato tots, frozen
+us-0586	Potato skins without topping
+us-0587	Potato skins, with cheese
+us-0588	Lo mein
+us-0589	Pad Thai
+us-0590	Shrimp chow mein or chop suey with noodles
+us-0591	Chicken or turkey chow mein or chop suey with noodles
+us-0592	Rice, brown, with soy-based sauce
+us-0593	Rice, white, with soy-based sauce
+us-0594	Shrimp chow mein or chop suey, no noodles
+us-0595	Chicken or turkey chow mein or chop suey, no noodles
+us-0596	Rice, fried, meatless
+us-0597	Sweet potato fries
+us-0598	Fried broccoli
+us-0599	Fried eggplant
+us-0600	Fried green beans
+us-0601	Sweet potato tots
+us-0602	Fried green tomatoes
+us-0603	Sweet potato fries, frozen
+us-0604	Fruit nectar
+us-0605	Banana nectar
+us-0606	Fruit juice drink
+us-0607	Sugar cane beverage
+us-0608	Fruit juice drink (Sunny D)
+us-0609	Fruit juice drink (Capri Sun)
+us-0610	Beer, nonalcoholic
+us-0611	Wine, nonalcoholic
+us-0612	Fruit juice, acai blend
+us-0613	Coconut water, sweetened
+us-0614	Coconut water, unsweetened
+us-0615	Popsicle, NFS
+us-0616	Frozen fruit juice bar
+us-0617	Gelatin salad with vegetables
+us-0618	Frozen fruit juice bar, no sugar added
+us-0619	Yokan
+us-0620	Sorbet
+us-0621	Cereal, cooked
+us-0622	Grits
+us-0623	Cream of wheat
+us-0624	Cornmeal mush
+us-0625	Cream of rice
+us-0626	Oat bran cereal, cooked
+us-0627	Cornmeal mush, fat added
+us-0628	Whole wheat cereal, cooked
+us-0629	Meat, ground
+us-0630	Veal, ground
+us-0631	Ice cream
+us-0632	Frozen yogurt
+us-0633	Ice cream cone
+us-0634	Ice cream sundae
+us-0635	Light ice cream
+us-0636	Banana split
+us-0637	Ice cream candy bar
+us-0638	Frozen yogurt sandwich
+us-0639	Ice cream cookie sandwich
+us-0640	Ice cream, fried
+us-0641	Syrup
+us-0642	Jam or jelly
+us-0643	Corn syrup
+us-0644	Fruit butter
+us-0645	Chocolate dip
+us-0646	Blueberry syrup
+us-0647	Chocolate syrup
+us-0648	Venison
+us-0649	Lamb
+us-0650	Bear
+us-0651	Goat
+us-0652	Bison
+us-0653	Moose
+us-0654	Beaver
+us-0655	Lettuce, cooked
+us-0656	Romaine lettuce, raw
+us-0657	Mixed salad greens, raw
+us-0658	Cocktail
+us-0659	Whiskey sour
+us-0660	Orange Blossom
+us-0661	Vodka and water
+us-0662	Whiskey and cola
+us-0663	Whiskey and soda
+us-0664	Whiskey and water
+us-0665	Alcoholic coffee drink
+us-0666	Whiskey and ginger ale
+us-0667	Eggnog, alcoholic
+us-0668	Heart
+us-0669	Tripe
+us-0670	Brains
+us-0671	Kidney
+us-0672	Tongue
+us-0673	Gizzard
+us-0674	Macaroni or noodles with cheese and egg
+us-0675	Macaroni or noodles with cheese and meat
+us-0676	Macaroni or noodles with cheese and tuna
+us-0677	Macaroni or noodles with cheese and tomato
+us-0678	Macaroni or noodles with cheese and chicken or turkey
+us-0679	Papaya, raw
+us-0680	Mango, canned
+us-0681	Oil or table fat
+us-0682	Butter replacement, liquid
+us-0683	Butter replacement, powder
+us-0684	Potato, scalloped
+us-0685	Potato, mashed, from fresh
+us-0686	Potato, mashed, from dry mix
+us-0687	Potato pancake
+us-0688	Stewed potatoes
+us-0689	Stewed potatoes with tomatoes
+us-0690	Potato salad, German style
+us-0691	Potato salad, made with mayonnaise
+us-0692	Stewed potatoes, Puerto Rican style
+us-0693	Potato salad, made with creamy dressing
+us-0694	Fried stuffed potatoes, Puerto Rican style
+us-0695	Salad dressing, for sandwiches
+us-0696	Sandwich spread
+us-0697	Vegan mayonnaise
+us-0698	Mayonnaise-type salad dressing
+us-0699	Barbecue sandwich
+us-0700	Gyro sandwich
+us-0701	Pork sandwich
+us-0702	Cuban sandwich
+us-0703	Meatloaf sandwich
+us-0704	Barbecue rib sandwich
+us-0705	Meatball sandwich or sub
+us-0706	Salisbury steak dinner, frozen meal
+us-0707	Stew
+us-0708	Barbecue meat
+us-0709	Frozen dinner
+us-0710	Beef dinner, frozen meal
+us-0711	Meat loaf dinner, frozen meal
+us-0712	Beef curry
+us-0713	Beef salad
+us-0714	Swiss steak
+us-0715	Pepper steak
+us-0716	Ham croquette
+us-0717	Sausage gravy
+us-0718	Steak tartare
+us-0719	Ham stroganoff
+us-0720	Corned beef hash
+us-0721	Corned beef patty
+us-0722	Ham or pork salad
+us-0723	Chili with macaroni
+us-0724	Beef curry with rice
+us-0725	Cabbage with ham hocks
+us-0726	Ham or pork with gravy
+us-0727	Meat loaf made with ham
+us-0728	Beef and rice with gravy
+us-0729	Honeydew melon, raw
+us-0730	Melon, frozen
+us-0731	Eggnog
+us-0732	Chocolate milk drink
+us-0733	Milk shake with malt
+us-0734	Ice cream soda, chocolate
+us-0735	Ice cream soda, flavors other than chocolate
+us-0736	Milk shake, bottled, chocolate
+us-0737	Kefir
+us-0738	Milk, lactose free, low fat (1%)
+us-0739	Milk, dry, reconstituted, nonfat
+us-0740	Milk, evaporated, fat free (skim)
+us-0741	Milk
+us-0742	Milk, evaporated, reduced fat (2%)
+us-0743	Goat milk
+us-0744	Buttermilk
+us-0745	Milk, evaporated
+us-0746	Lime juice, 100%
+us-0747	Lemon juice, 100%
+us-0748	Honey mustard dip
+us-0749	Puerto Rican seasoning with ham
+us-0750	Puerto Rican seasoning without ham and tomato sauce
+us-0751	Lime juice, 100%, freshly squeezed
+us-0752	Lemon juice, 100%, freshly squeezed
+us-0753	Nachos, chicken
+us-0754	Nachos, with beans
+us-0755	Nachos, cheese only
+us-0756	Nutrition bar (Tiger's Milk)
+us-0757	Cereal or granola bar (Kashi Chewy)
+us-0758	Cereal or granola bar (Kashi Crunchy)
+us-0759	Nutrition bar (Snickers Marathon Protein Bar)
+us-0760	Nutrition bar (South Beach Living High Protein Bar)
+us-0761	Nutritional drink or shake, ready-to-drink
+us-0762	Nutritional drink or shake, high protein, light, ready-to-drink
+us-0763	Nutritional drink or shake, ready-to-drink (Boost)
+us-0764	Nuts
+us-0765	Pecans
+us-0766	Pumpkin seeds
+us-0767	Pistachio nuts
+us-0768	Sunflower seeds
+us-0769	Almond paste
+us-0770	Oatmeal, multigrain
+us-0771	Oatmeal, fast food, plain
+us-0772	Oatmeal, fast food, flavored
+us-0773	Olives
+us-0774	Pickles
+us-0775	Eggplant, pickled
+us-0776	Green beans, pickled
+us-0777	Tomato, green, pickled
+us-0778	Kimchi
+us-0779	Sauerkraut
+us-0780	Olive tapenade
+us-0781	Relish, corn
+us-0782	Leeks
+us-0783	Onions, green, raw
+us-0784	Onions, green, cooked
+us-0785	Quesadilla
+us-0786	Burrito bowl
+us-0787	Fajita
+us-0788	Tamale
+us-0789	Enchilada
+us-0790	Mexican pizza
+us-0791	Quesadilla, cheese only
+us-0792	Burrito bowl, with beans
+us-0793	Quesadilla, beef or pork
+us-0794	Greens with ham or pork
+us-0795	Watercress, raw
+us-0796	Watercress, cooked
+us-0797	Kale, cooked
+us-0798	Greens, cooked
+us-0799	Collards, cooked
+us-0800	Mustard greens, cooked
+us-0801	Turrnip greens, cooked
+us-0802	Kale, raw
+us-0803	Chard, raw
+us-0804	Cress, raw
+us-0805	Vegetable and fruit juice drink, with high vitamin C, diet
+us-0806	Slush frozen drink, no sugar added
+us-0807	Fruit flavored drink, diet
+us-0808	Fruit flavored drink, with high vitamin C, diet
+us-0809	Fruit juice
+us-0810	Blueberry juice
+us-0811	Aloe vera juice drink
+us-0812	Grape juice, 100%
+us-0813	Prune juice, 100%
+us-0814	Papaya juice, 100%
+us-0815	Pineapple juice, 100%
+us-0816	Fruit
+us-0817	Fruit cocktail, canned
+us-0818	Apple salad with dressing
+us-0819	Pineapple salad with dressing
+us-0820	Fruit salad, excluding citrus fruits, with pudding
+us-0821	Fruit salad, including citrus fruits, with pudding
+us-0822	Fruit salad, excluding citrus fruits, with marshmallows
+us-0823	Lychee
+us-0824	Rhubarb
+us-0825	Ambrosia
+us-0826	Sweet potato
+us-0827	Sweet potato, boiled
+us-0828	Sweet potato, canned
+us-0829	Spaghetti squash, cooked
+us-0830	Pumpkin, cooked
+us-0831	Winter squash, raw
+us-0832	Water Chesnut
+us-0833	Breadfruit, cooked
+us-0834	Peas and corn, cooked, fat added
+us-0835	Peas and corn, cooked, no added fat
+us-0836	Lima beans and corn, cooked, fat added
+us-0837	Lima beans and corn, cooked, no added fat
+us-0838	Fufu
+us-0839	Green peas, cooked
+us-0840	Lima beans, from canned
+us-0841	Taro, cooked
+us-0842	Sprouts
+us-0843	Raw vegetable
+us-0844	Peppers, raw
+us-0845	Peas and carrots, cooked
+us-0846	Eggplant, raw
+us-0847	Cucumber, cooked
+us-0848	Eggplant, cooked, fat added
+us-0849	Eggplant, cooked, no added fat
+us-0850	Broccoli and cauliflower, cooked, fat added
+us-0851	Broccoli and cauliflower, cooked, no added fat
+us-0852	Okra, cooked
+us-0853	Beets, cooked
+us-0854	Radish
+us-0855	Snowpeas, cooked
+us-0856	Crepe
+us-0857	Chinese pancake
+us-0858	French toast sticks
+us-0859	Waffle, fruit
+us-0860	Waffle, plain
+us-0861	Pancakes, fruit
+us-0862	Waffle, cinnamon
+us-0863	Pancakes, pumpkin
+us-0864	Pancakes, chocolate
+us-0865	Pasta with sauce
+us-0866	Spaghetti and meatballs dinner, frozen meal
+us-0867	Flavored pasta
+us-0868	Lasagna with meat and spinach
+us-0869	Lasagna with chicken or turkey
+us-0870	Macaroni or pasta salad with egg
+us-0871	Macaroni or pasta salad with meat
+us-0872	Macaroni or pasta salad with tuna
+us-0873	Macaroni or pasta salad with cheese
+us-0874	Macaroni or pasta salad with shrimp
+us-0875	Macaroni or pasta salad with chicken
+us-0876	Macaroni or pasta salad with crab meat
+us-0877	Pasta with tomato-based sauce and cheese
+us-0878	Macaroni or pasta salad with tuna and egg
+us-0879	Pasta with tomato-based sauce and beans or lentils
+us-0880	Pasta with cream sauce, restaurant
+us-0881	Pasta with cream sauce, home recipe
+us-0882	Pasta with cream sauce, ready-to-heat
+us-0883	Macaroni with tuna, Puerto Rican style
+us-0884	Spaghetti sauce
+us-0885	Spaghetti sauce with meat
+us-0886	Spaghetti sauce with poultry
+us-0887	Spaghetti sauce with seafood
+us-0888	Vodka sauce with tomatoes and cream
+us-0889	Pasta, gluten free
+us-0890	Rice noodles, cooked
+us-0891	Bulgur
+us-0892	Pasta, vegetable, cooked
+us-0893	Pasta, whole grain, cooked
+us-0894	Peach, canned
+us-0895	Peach, frozen
+us-0896	Nectarine, raw
+us-0897	Jelly sandwich
+us-0898	Peanut butter sandwich
+us-0899	Nutella sandwich on wheat bread
+us-0900	Nutella sandwich on white bread
+us-0901	Jelly sandwich, on wheat bread
+us-0902	Jelly sandwich, on white bread
+us-0903	Pear, canned
+us-0904	Pear, Asian, raw
+us-0905	Pineapple, canned
+us-0906	Pineapple, frozen
+us-0907	Pizza rolls
+us-0908	Pizza with extra meat, thin crust
+us-0909	Pizza with extra meat, thick crust
+us-0910	Pizza with extra meat, medium crust
+us-0911	Pizza with pepperoni, stuffed crust
+us-0912	Pizza with meat and fruit, thin crust
+us-0913	Pizza with meat and fruit, thick crust
+us-0914	Pizza with meat and fruit, medium crust
+us-0915	Pizza with beans and vegetables, thin crust
+us-0916	Pizza with beans and vegetables, thick crust
+us-0917	Almond milk
+us-0918	Non-dairy milk
+us-0919	Rice milk
+us-0920	Yogurt, soy
+us-0921	Yogurt, almond milk
+us-0922	Yogurt, coconut milk
+us-0923	Popcorn, microwave
+us-0924	Popcorn, ready-to-eat
+us-0925	Popcorn, caramel coated
+us-0926	Pork
+us-0927	Ribs
+us-0928	Pork, steak
+us-0929	Pork skin rinds
+us-0930	Pork, ears
+us-0931	Barbecue pork, no sauce
+us-0932	Potato chips, popped
+us-0933	Potato chips, plain
+us-0934	Potato sticks, plain
+us-0935	Potato chips, unsalted
+us-0936	Potato sticks, flavored
+us-0937	Potato sticks, fry shaped
+us-0938	Chicken dinner, frozen meal
+us-0939	Chicken cornbread
+us-0940	Turkey with gravy
+us-0941	Chicken or turkey hash
+us-0942	Chicken curry with rice
+us-0943	Chicken or turkey divan
+us-0944	Chicken or turkey souffle
+us-0945	Chicken or turkey fricassee
+us-0946	Chicken or turkey cacciatore
+us-0947	Chicken or turkey parmigiana
+us-0948	Chicken or turkey tetrazzini
+us-0949	Chili with chicken and beans
+us-0950	Chicken or turkey cordon bleu
+us-0951	Chicken or turkey with stuffing
+us-0952	Chicken or turkey salad with egg
+us-0953	Chicken or turkey with dumplings
+us-0954	Pretzels, hard
+us-0955	Pretzels, soft
+us-0956	Pretzels, hard, coated
+us-0957	Pretzel chips, hard, plain
+us-0958	Pretzel chips, hard, flavored
+us-0959	Pretzel chips, hard, gluten free
+us-0960	Snack mix
+us-0961	Snack mix, plain (Chex Mix)
+us-0962	Nutritional powder mix
+us-0963	Nutritional powder mix, protein
+us-0964	Nutritional powder mix, high protein
+us-0965	Nutritional powder mix (Muscle Milk)
+us-0966	Nutritional powder mix (EAS Soy Protein Powder)
+us-0967	Pudding, chocolate
+us-0968	Pudding, flavors other than chocolate
+us-0969	Banana pudding
+us-0970	Flan
+us-0971	Haupia
+us-0972	Mousse
+us-0973	Trifle
+us-0974	Custard
+us-0975	Ramen bowl with beef
+us-0976	Ramen bowl with fish
+us-0977	Ramen bowl with chicken
+us-0978	Ramen bowl with meat and egg
+us-0979	Cereal, other
+us-0980	Cereal, ready-to-eat
+us-0981	Cereal, crunch
+us-0982	Cereal, O's
+us-0983	Cereal, corn puffs
+us-0984	Cereal, multigrain
+us-0985	Rice, cooked
+us-0986	Yellow rice, cooked
+us-0987	Rice, brown, cooked
+us-0988	Rice, white, cooked
+us-0989	Yellow rice, cooked, fat added
+us-0990	Yellow rice, cooked, no added fat
+us-0991	Congee
+us-0992	Paella
+us-0993	Spanish rice
+us-0994	Dirty rice
+us-0995	Rice pilaf
+us-0996	Rice dressing
+us-0997	Rice croquette
+us-0998	Rice with raisins
+us-0999	Flavored rice mixture
+us-1000	Jambalaya with meat and rice
+us-1001	Cake made with glutinous rice
+us-1002	Spanish rice with ground beef
+us-1003	Grape leaves stuffed with rice
+us-1004	Flavored rice and pasta mixture
+us-1005	Rice dessert or salad with fruit
+us-1006	Flavored rice mixture with cheese
+us-1007	Cake made with glutinous rice and dried beans
+us-1008	Rice, brown, with corn
+us-1009	Rice, brown, with peas
+us-1010	Breadsticks
+us-1011	Breadsticks, soft
+us-1012	Roll
+us-1013	Breadsticks, soft, frozen
+us-1014	Roll, hard
+us-1015	Roll, bran
+us-1016	Salad dressing, for salads
+us-1017	Salad dressing, light
+us-1018	Salad dressing, fat free
+us-1019	Corn oil
+us-1020	Almond oil
+us-1021	Peanut oil
+us-1022	Crackers, oyster
+us-1023	Crackers, saltine
+us-1024	Crackers, saltine, multigrain
+us-1025	Beef sausage
+us-1026	Pork sausage
+us-1027	Blood sausage
+us-1028	Polish sausage
+us-1029	Italian sausage
+us-1030	Pickled sausage
+us-1031	Crab salad
+us-1032	Fish curry
+us-1033	Lomi salmon
+us-1034	Salmon salad
+us-1035	Shrimp gumbo
+us-1036	Shrimp salad
+us-1037	Shrimp toast
+us-1038	Lobster salad
+us-1039	Seafood salad
+us-1040	Gumbo with rice
+us-1041	Clam cake or patty
+us-1042	Tuna cake or patty
+us-1043	Tuna salad with egg
+us-1044	Fish curry with rice
+us-1045	Fish sandwich
+us-1046	Sardine sandwich
+us-1047	Crab cake sandwich
+us-1048	Fish wrap sandwich
+us-1049	Salmon cake sandwich
+us-1050	Fried seafood sandwich
+us-1051	Shrimp
+us-1052	Clams
+us-1053	Shellfish
+us-1054	Shrimp scampi
+us-1055	Shrimp cocktail
+us-1056	Shrimp, dried
+us-1057	Shrimp, fried
+us-1058	Crab
+us-1059	Turtle
+us-1060	Corn beverage
+us-1061	Atole de chocolate
+us-1062	Vegetable smoothie
+us-1063	Fruit smoothie, bottled
+us-1064	Fruit smoothie juice drink, no dairy
+us-1065	Fruit and vegetable smoothie, bottled
+us-1066	Fruit and vegetable smoothie, no dairy
+us-1067	Soft drink
+us-1068	Soft drink, root beer
+us-1069	Soft drink, cream soda
+us-1070	Soup
+us-1071	Soup, noodle
+us-1072	Soup, bean
+us-1073	Soupy rice with chicken, Puerto Rican style
+us-1074	Soupy rice mixture with chicken and potatoes, Puerto Rican style
+us-1075	Soup, bisque
+us-1076	Soup, peanut
+us-1077	Soup, potato
+us-1078	Chicken, meatless
+us-1079	Soy nut butter
+us-1080	Soybean curd cheese
+us-1081	Hot dog, vegetarian
+us-1082	Bacon strip, meatless
+us-1083	Veggie burger patty, no bun
+us-1084	Miso
+us-1085	Natto
+us-1086	Fish sauce
+us-1087	Miso sauce
+us-1088	Spinach, cooked
+us-1089	Spinach, creamed
+us-1090	Spinach, fresh, cooked, fat added
+us-1091	Energy drink (SoBe Energize Energy Juice Drink)
+us-1092	Energy drink (Ocean Spray Cran-Energy Juice Drink)
+us-1093	Energy Drink
+us-1094	Energy drink (XS)
+us-1095	Egg foo yung
+us-1096	Almond chicken
+us-1097	Steak teriyaki
+us-1098	Kung Pao shrimp
+us-1099	Shrimp teriyaki
+us-1100	Beef and broccoli
+us-1101	Beef egg foo yung
+us-1102	Pork egg foo yung
+us-1103	Shrimp egg foo yung
+us-1104	Chicken egg foo yung
+us-1105	Sweet and sour shrimp
+us-1106	Sweet and sour pork with rice
+us-1107	Strawberries, canned
+us-1108	Strawberries, frozen
+us-1109	Green beans, raw
+us-1110	Yellow string beans, cooked
+us-1111	Green beans, fresh, cooked, fat added
+us-1112	Green beans, canned, cooked, fat added
+us-1113	Sugar substitute, liquid
+us-1114	Sugar substitute, powder
+us-1115	Sugar substitute and sugar blend
+us-1116	Sugar substitute, stevia, liquid
+us-1117	Sugar, brown
+us-1118	Sugar, cinnamon
+us-1119	Iced Tea / Lemonade juice drink
+us-1120	Iced Tea / Lemonade juice drink, diet
+us-1121	Iced Tea / Lemonade juice drink, light
+us-1122	Tea, bubble
+us-1123	Tea, ginger
+us-1124	Tea, kombucha
+us-1125	Taco sauce
+us-1126	Steak sauce
+us-1127	Tomato chili sauce
+us-1128	Tomatoes, cooked
+us-1129	Sun-dried tomatoes
+us-1130	Tomatoes, fresh, cooked
+us-1131	Corn nuts
+us-1132	Soy chips
+us-1133	Bean chips
+us-1134	Taro chips
+us-1135	Shrimp chips
+us-1136	Cracker chips
+us-1137	Plantain chips
+us-1138	Vegetable chips
+us-1139	Tortilla
+us-1140	Taco shell, corn
+us-1141	Turkey
+us-1142	Turkey, back
+us-1143	Turkey, neck
+us-1144	Cornish game hen, cooked, with skin
+us-1145	Cornish game hen, roasted, with skin
+us-1146	Cornish game hen, cooked, skinless
+us-1147	Ostrich
+us-1148	Dove, cooked
+us-1149	Dove, fried
+us-1150	Duck, Peking
+us-1151	Empanada
+us-1152	Turnover or hot pocket
+us-1153	Bread stuffing
+us-1154	Cornbread stuffing
+us-1155	Bread stuffing made with egg
+us-1156	Dressing with chicken or turkey and vegetables
+us-1157	Cornmeal dressing with chicken or turkey and vegetables
+us-1158	Cheese quiche, meatless
+us-1159	Spinach quiche, meatless
+us-1160	Spinach souffle
+us-1161	Vegetable curry
+us-1162	Vegetable curry with rice
+us-1163	Broccoli casserole with rice
+us-1164	Spinach and cheese casserole
+us-1165	Broccoli casserole with noodles
+us-1166	Eggplant with cheese and tomato sauce
+us-1167	Tomatoes, scalloped
+us-1168	Cobb salad, no dressing
+us-1169	Beet juice
+us-1170	Celery juice
+us-1171	Mixed vegetable juice
+us-1172	Tomato juice cocktail
+us-1173	Carrot juice, 100%
+us-1174	Falafel sandwich
+us-1175	Vegetable sandwich wrap
+us-1176	Tomato sandwich on wheat
+us-1177	Tomato sandwich on white
+us-1178	Vegetable sandwich on wheat
+us-1179	Potato
+us-1180	Potato, boiled
+us-1181	Potato, roasted
+us-1182	Wine cooler
+us-1183	Wine spritzer
+us-1184	Wine, rice
+us-1185	Wine, rose
+us-1186	Garlic bread
+us-1187	Bread
+us-1188	Bread, toasted
+us-1189	Bread, rye
+us-1190	Garlic bread, restaurant
+us-1191	Garlic bread, with melted cheese, restaurant
+us-1192	Injera, Ethiopian bread
+us-1193	Focaccia, Italian, plain
+us-1194	Yogurt, Greek
+us-1195	Yogurt, Greek, fruit
+us-1196	Yogurt, Greek, plain
+us-1197	Yogurt
+us-1198	Yogurt, fruit
+us-1199	Yogurt, plain
+us-1200	Yogurt tube

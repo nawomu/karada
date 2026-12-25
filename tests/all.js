@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const STEPS = [
   ['いつものテスト', ['tests/run.js']],
   ['表とアプリの一致', ['tools/build_foods.js', '--check']],
+  ['アメリカの表の番号', ['tests/us_import.js']],
   ['データのつじつま', ['tests/consistency.js']],
   ['意地悪な入力', ['tests/hostile.js']],
   ['でたらめ操作', ['tests/monkey.js', '--seeds', '8', '--steps', '5000']],

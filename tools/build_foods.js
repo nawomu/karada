@@ -193,10 +193,11 @@ function readStarters(foodRows, errors, file = FILES.starters) {
 
 /* ===== 出した番号の控え(データ/元/ids.lock) =====
    番号は記録とセットがおぼえるので、消えたり、別の食品に変わったりしてはいけない。1行は「番号<タブ>名前」。
-   名前を直すときは、表の「前の名前」に今までの名前を足す(足さないと、ここでエラーになる) */
-function checkLock(rows, text, errors) {
+   名前を直すときは、表の「前の名前」に今までの名前を足す(足さないと、ここでエラーになる)。
+   控えは全部の地域で1つのファイル。番号の頭(jp-、us-)で分けて、その地域の表と比べる */
+function checkLock(region, rows, text, errors) {
   const byId = new Map(rows.map(r => [r['番号'], r]));
-  const locked = new Map((text || '').split('\n').filter(Boolean).map(l => l.split('\t')));
+  const locked = new Map((text || '').split('\n').filter(l => l.startsWith(region + '-')).map(l => l.split('\t')));
   for (const [id, name] of locked) {
     const r = byId.get(id);
     if (!r) errors.push(`ids.lock: ${id}「${name}」が表から消えています(行は消さず、状態を「廃止」にします)`);
@@ -206,6 +207,7 @@ function checkLock(rows, text, errors) {
   }
   return [...byId.keys()].sort().map(id => `${id}\t${byId.get(id)['名前']}\n`).join('');
 }
+const readLock = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 
 /* ===== 1つの地域の食品の表を読んで点検する。どの地域も同じ形で、同じ決まり ===== */
 const list = s => s ? s.split('|').map(x => x.trim()).filter(Boolean) : [];
@@ -326,7 +328,10 @@ const lockFile = files.lock || FILES.lock;
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
 const { table, foods, unit, alias, readings, fids, oldName } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
-const lockText = checkLock(table.rows, fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8') : '', errors);
+// 控えは全部の地域の分をまとめて作る。アプリに入っていない地域でも、番号のまちがいがあれば書きこまない
+const oldLock = readLock(lockFile);
+for (const l of oldLock.split('\n').filter(Boolean)) if (!L.regions().some(id => l.startsWith(id + '-'))) errors.push(`ids.lock: 「${l.split('\t').join(' ')}」の地域の表がありません`);
+const lockText = L.regions().map(id => checkLock(id, id === L.APP_REGION ? table.rows : readFoods(id, N, [], []).table.rows, oldLock, errors)).join('');
 const ref = readTargets(N, nutrients.std, errors);
 ref.kcal = readEnergy(errors);
 const starters = readStarters(table.rows, errors);
@@ -439,7 +444,7 @@ function compare(blocks) {
   return bad;
 }
 
-module.exports = { MEALNAMES, readWords, generate, readStarters, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
+module.exports = { MEALNAMES, checkLock, readLock, readWords, generate, readStarters, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
 
 /* ===== アプリに入っていない地域の点検の表示 ===== */
 function printSanity(s, label) {
@@ -478,6 +483,7 @@ if (require.main === module) {
   if (only && only !== L.APP_REGION) {
     if (write) { console.error(`--write は index.html に入る地域(${L.APP_REGION})だけです`); process.exit(1); }
     const o = generateRegion(only);
+    checkLock(only, o.table.rows, readLock(FILES.lock), o.errors);
     printRegion(only, o);
     if (print && !o.errors.length) printBlocks(only, o.blocks);
     process.exit(process.exitCode || 0);

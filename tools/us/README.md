@@ -13,11 +13,30 @@ Check: `python3 tools/us/check.py`
 The editable table is `データ/元/us/foods.csv`, in the same columns as Japan (`データ/元/jp/foods.csv`).
 `us_foods_core.json` is only the intermediate output of `build_us.py`; edit the CSV, not the JSON.
 `import_us.js` made the first CSV from it. It refuses to overwrite an existing CSV without `--overwrite`
-(which discards hand edits). Niacin and `sug` are left blank in the CSV because the app's columns are defined
+(see "Rebuilding the CSV" below). Niacin and `sug` are left blank in the CSV because the app's columns are defined
 differently; see データの決まり.md.
 
     node tools/build_foods.js --region us            # validate
     node tools/build_foods.js --print --region us    # tools/out/us.js
+
+## Rebuilding the CSV
+`node tools/us/import_us.js --overwrite`, then `node tools/build_foods.js --write` (records the numbers in `データ/元/ids.lock`).
+
+Hand edits to the CSV (names, portions, aliases, values, `確認` and so on) are discarded. What is kept:
+
+- **Numbers (`us-0001`)**, because food logs refer to them. Foods are matched by `成分表番号` (the FDC id);
+  the FNDDS description in `メモ` is used when ids are duplicated or the id has changed.
+- A new food gets the number after the highest one in the CSV and `ids.lock`. Numbers are never reused.
+- A food that is gone from the JSON keeps its row, with `状態` = `廃止`. If it comes back it gets the same number.
+- `前の名前`. When a name changes, the previous one is added (also when the previous one was a hand edit).
+- Existing rows stay in place; new foods are appended.
+
+It stops without writing anything when it cannot decide which food is which (duplicates; same short name but
+different FDC id and description), when the CSV is missing numbers that `ids.lock` has, or when the result would
+not pass validation (for example, two foods swapping names). Same food under a new id and description: set
+`成分表番号` of the current row to the new id. Different foods: give one another name (`staples.txt`).
+
+Test: `node tests/us_import.js`
 
 ## Row shape
 `{meta, keys, cats, foods}`; each food is `{id (fdcId), n (short name), d (FNDDS description), c (index into cats),
