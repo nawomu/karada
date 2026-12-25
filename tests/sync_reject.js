@@ -142,6 +142,28 @@ const N = 260; // 前は控えが200件までで、はみ出した分が次の�
     console.log('ok  古い側の設定が断られても、新しい側の印を変えない');
   }
 
+  /* 断られた設定(大きすぎるなど)は、中身もクラウド側も同じうちは送り直さない。記録の同期は続ける。どちらかが変われば、もう一度ためす */
+  {
+    const b = h.load(), g8 = b.run('globalThis'), calls = [], told = []; g8.alert = x => told.push(x); let max = 3000, cloud = { course: 'std', kcal: 1900 }, rev = 1;
+    g8.fetch = (url, init) => {
+      const fn = url.split('/rpc/')[1], a = JSON.parse(init.body); calls.push(fn);
+      if (fn === 'kr_settings') { if (JSON.stringify(a.p_settings).length > max) return reply({ message: 'too big' }, 400); cloud = a.p_settings; rev++; }
+      if (fn === 'kr_put') rev++;
+      return reply(fn === 'kr_pull' ? { rev, ai: false, settings: cloud, entries: [] } : null);
+    };
+    const n = fn => calls.splice(0).filter(x => x === fn).length, act = async js => { b.run(js); await wait(); await wait(); };
+    b.run("S.days={};C={token:'t',known:{},queue:[],rev:1,sent:JSON.stringify(settingsOut())}");
+    await act("S.kcal=1950;S.myFoods=Array.from({length:60},(_,i)=>['品'+i,...vec({kcal:4}),100]);migrate();save();cloudPush()");
+    assert.strictEqual(b.run('S.myFoods.length'), 60); assert.strictEqual(n('kr_settings'), 1, '1回目は送ってみる');
+    for (let i = 0; i < 3; i++) await act(`food(0,ideal(),{id:'r${i}'});save();cloudPush()`);
+    { const c = calls.splice(0); assert.deepStrictEqual([c.filter(x => x === 'kr_settings').length, c.filter(x => x === 'kr_pull').length], [0, 0], '記録を足すたびに、断られた設定を送り直さない'); assert(c.filter(x => x === 'kr_put').length >= 3, '記録は送り続ける'); }
+    await act('S.kcal=1960;save();cloudPush()'); assert.strictEqual(n('kr_settings'), 1, '設定を変えたら、もう一度ためす');
+    cloud = { ...cloud, kcal: 1800 }; rev++; await b.run('cloudPull()'); await wait(); await wait(); assert.strictEqual(n('kr_settings'), 1, 'ほかの端末が設定を変えたら、もう一度ためす');
+    await act('S.myFoods=S.myFoods.slice(0,2);save();cloudPush()'); assert.strictEqual(n('kr_settings'), 1);
+    assert.strictEqual(b.run('!!C.sdirty'), false, '小さくすれば届く'); assert.strictEqual(cloud.myFoods.length, 2);
+    console.log('ok  断られた設定は、同じ中身のうちは送り直さない');
+  }
+
   /* 開いたとき: ヘルスケアの分を合わせるのは1回だけ。受けた内容を入れなかったときも、必ず合わせる */
   for (const [name, answer] of [['変わった', { rev: 2, ai: false, settings: {}, entries: [] }], ['前と同じ', { rev: 1, same: true, ai: false }], ['圏外', null]]) {
     const b = h.load(), g6 = b.run('globalThis'); g6.alert = () => {};

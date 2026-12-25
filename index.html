@@ -4603,7 +4603,8 @@ if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じて�
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
    IDごとに持つのは、A→B→A とつなぎ直したときも、残っている A の古い通信を忘れないため。
    印を下ろす・cstat を書くのは、始めた控えが今も同じときだけ(やめた・つなぎ直した後に、古い通信が新しい側の印を変えない) */
-let cstat='',aiUrl='',rejNote=false,setNote=false;
+let cstat='',aiUrl='',rejNote=false,setNote=false,
+  setRej=null; // 断られた設定 {c:つなぎ先の控え, body:送った中身, cloud:そのときのクラウドの設定}。どちらも同じうちは送り直さない(大きすぎる設定を、保存のたびに送らない)。開き直すと、1回だけもう一度ためす
 const comm=new Map(),commStart=(kind,c)=>comm.set(c.token,{kind,own:c});
 /* 通信中なので待つか。ちがうIDの古い通信は、保存先が別なので待たない。同じIDなら待つ(同じ記録を2つの通信で送ると、古い内容が後から届くことがある) */
 const commBusy=()=>!!C&&comm.has(C.token);
@@ -4722,7 +4723,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   const sw={...S.weights}; // サーバーに断られた分をのせる前の体重
   recvRedo(C.rej||[]);
   (C.rej||[]).forEach(q=>{known[q.id]=sig({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
-  const sv=st.settings||{};
+  const sv=st.settings||{};if(setRej&&setRej.cloud!==JSON.stringify(sv))setRej=null; // ほかの端末が設定を変えていれば、このあと合わせて送り直す
   if(sv.course!==undefined&&(merge||!C.sdirty))recvSettings(sv,mine);
   if(!C.sdirty)recvWeight(sw); // recvSettings が sdirty を立てることがあるので、ここでもう一度見る
   hkSync(); // 運動の流れ。記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
@@ -4735,11 +4736,11 @@ async function cloudFlush(){if(!C||commBusy())return;const c=C;commStart('send',
         if(C===c&&q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
       if(C!==c)throw 0; // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
       C.queue.shift();if(C.rej)C.rej=C.rej.filter(x=>x===q||x.id!==q.id);csave()}
-    if(C.sdirty&&C.rev!=null){ // つなぎ終わる前は設定を送らない(先にある設定を、この端末の初期値で上書きしないため)
+    if(C.sdirty&&C.rev!=null&&!(setRej&&setRej.c===C&&setRej.body===JSON.stringify(settingsOut()))){ // つなぎ終わる前は設定を送らない(先にある設定を、この端末の初期値で上書きしないため)
       const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});if(C!==c)throw 0;mergeSettings(cur0.settings);
       while(C.sdirty){const body=JSON.stringify(settingsOut());
         try{await crpc('kr_settings',{p_token:C.token,p_settings:JSON.parse(body)})}
-        catch(e){if(C!==c||e.message==='net'||e instanceof TypeError)throw e;if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
+        catch(e){if(C!==c||e.message==='net'||e instanceof TypeError)throw e;setRej={c,body,cloud:JSON.stringify(cur0.settings||{})};if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
         if(C!==c)throw 0;C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
     cstat='ok'}catch(e){if(C===c)cstat='off'}
   commEnd(c);
@@ -5278,6 +5279,7 @@ function matchWords(tx,ctx,depth=0){
     if([...r,...more].every(x=>x.hits.length))return [...r,...set.map(([,b])=>({t:b.replace(/\(.*?\)/g,''),hits:rankFoods(b,ctx)})).filter(x=>!has(x.hits[0].f)),...more]}
   if(tx.includes('の')&&!groupTop(qForms(joined)).length){const h=rankFoods(tx.replace(/[のと]/g,' '),ctx);if(h.length)return [{t:tx,hits:h}]} // 「豆腐とわかめの味噌汁」
   if(tx.includes(' ')){const ps=tx.split(' ').map(w=>trimWords(w)).filter(Boolean);
+    {const h=rankFoods(tx,ctx).filter(x=>{const n=nameKana(x.f,0).replace(/\(.*?\)/g,'').split(' ');return n.length===ps.length&&ps.every((w,i)=>n[i].includes(spell(kana(w))))});if(ps.length>1&&h.length)return [{t:tx,hits:h}]} // 「寿司 サーモン」「おにぎり 鮭」。名前がその言葉の並びそのものなら、2品に分けない
     if(ps.length>1&&ps.every(w=>{const h=rankFoods(w,ctx);return h.length&&(h[0].tier===0||h[0].hab!=null)}))return ps.map(w=>one(w)[0]);
     const h=rankFoods(tx,ctx);if(h.length)return [{t:tx,hits:h}];
     if(ps.length>1)return ps.flatMap(w=>matchWords(w,ctx,depth+1))}
@@ -5341,10 +5343,14 @@ function splitEn(text){return String(text).toLowerCase().split(/[,;+\n]|\.(?!\d)
   const a=n==null?null:/^(?:oz|ounce)$/.test(u)?{n:r0(n*OZ),u:'g',mul:1}:/^(?:lb|pound)$/.test(u)?{n:r0(n*16*OZ),u:'g',mul:1}:/^fl/.test(u)?{n:r0(n*29.57),u:'g',mul:1}:/^(?:g|gram|ml)$/.test(u)?{n,u:'g',mul:1}:{n,u:'',mul:1};
   return {t:x.trim(),a}}).filter(p=>p.t)}
 function matchEn(tx,ctx){const w=tx.split(/\s+/);for(let i=0;i<w.length;i++){const s=w.slice(i).join(' '),h=rankFoods(s,ctx);if(h.length)return [{t:tx,hits:h}]}return [{t:tx,hits:[]}]}
+/* 「まぐろ2貫」「いくら2貫」。貫で数えたのに、当たった品が貫で数える物でなければ、同じ名前の寿司に替える */
+const KAN='貫',byKan=f=>{const w=UNIT[rowKey(f)],p=w&&unitParts(w[0],KAN);return !!p&&p.u===KAN};
+function asSushi(x,a,ctx){if(!a||!a.u||!unitSame(a.u,KAN)||(x.hits[0]&&byKan(x.hits[0].f)))return x;const w=x.t.replace(/の?(?:握り|にぎり)$/,'');
+  for(const q of ['にぎり寿司 '+w,w+'軍艦']){const h=rankFoods(q,ctx).filter(k=>byKan(k.f));if(h.length)return {t:x.t,hits:h}}return x}
 /* 文を、確かめる一覧の行にする */
 function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
   (LANG==='en'?splitEn(text):splitSpoken(text)).forEach(p=>{const ms=LANG==='en'?matchEn(p.t,ctx):matchWords(p.t,ctx);
-    ms.forEach((x,j)=>{const a=j===(p.lead?0:ms.length-1)?p.a:null,h=x.hits[0]; // 量は、分けた最後の品(量が先の言い方なら最初の品)に付ける
+    ms.forEach((y,j)=>{const a=j===(p.lead?0:ms.length-1)?p.a:null,x=asSushi(y,a,ctx),h=x.hits[0]; // 量は、分けた最後の品(量が先の言い方なら最初の品)に付ける
       if(!h){lines.push({raw:x.t,a,f:null,cands:[],g:'',why:''});return}
       const got=gramsFor(a,h.f,lastGrams(rowKey(h.f),m));
       const sure=!x.loose&&(h.tier===0||h.hab!=null&&h.hab<1000||x.hits.length===1);
