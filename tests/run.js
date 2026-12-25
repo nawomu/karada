@@ -1899,6 +1899,49 @@ test('セットの同期: 運動のセットを知らない版が送った設定
   assert.deepStrictEqual(a.json('S.exSets'), [], '知っている版で消した分は消す');
 });
 
+/* ===== 続けて入れる ===== */
+const opened = a => a.$('#sheet').classList && a.run("document.body.classList.contains('open')");
+test('続けて入れる: 品を足しても窓は閉じず、「完了」になる。入れた分に量とkcalが出る', () => {
+  const a = load();
+  a.run('foodSheet(0); foodDetail(FOODS.findIndex(f=>f[0]===\'食パン\'))');
+  a.$('#g').value = '60';
+  a.click('addfood');
+  assert(opened(a));
+  assert.deepStrictEqual([a.$('#fclose').textContent, a.$('#fadd').hidden], ['完了', false]);
+  const box = () => a.$('#fadd').innerHTML;
+  assert(box().includes('食パン') && box().includes('60g') && box().includes('kcal') && box().includes('1品 入れました'));
+  a.run("S.sets=[{n:'朝セット',items:[{n:'a',g:1,v:vec({kcal:100})},{n:'b',g:1,v:vec({kcal:100})}]}]");
+  a.click('useset', { n: '朝セット' });
+  assert(opened(a) && box().includes('3品 入れました') && box().includes('セット「朝セット」'));
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 3);
+});
+test('続けて入れる: 「元に戻す」はまとめて入れた単位。戻した行は残し、全部戻すと×にもどる', () => {
+  const a = load();
+  a.run("food(0,vec({kcal:1}),{n:'前からある物',m:0}); S.sets=[{n:'朝',items:[{n:'a',g:1,v:vec({kcal:100})},{n:'b',g:1,v:vec({kcal:100})}]}]; foodSheet(0)");
+  a.click('useset', { n: '朝' });
+  a.run('roughForm()'); a.$('#rg-0').value = '500'; a.$('#rg-n').value = 'ランチ';
+  a.click('addrough');
+  a.click('unadd', { i: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['前からある物', 'ランチ']);
+  assert(a.$('#fadd').innerHTML.includes('戻しました'));
+  a.click('unadd', { i: '0' });
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2, '2回押しても、ほかは消えない');
+  a.click('unadd', { i: '1' });
+  assert.deepStrictEqual([a.$('#fclose').textContent, a.run('getDay(TODAY()).foods.length')], ['×', 1]);
+  a.click('close');
+  assert(!a.run("document.body.classList.contains('open')"));
+});
+test('続けて入れる: 打ってさがして入れたあとは、検索の欄が空になる。カロリーを隠すと数字を出さない', () => {
+  const a = load({ hideK: true, days: {} });
+  a.run("foodSheet(1)");
+  a.input({ id: 'q', value: 'しょくぱん' });
+  a.run('foodDetail(FOODS.findIndex(f=>f[0]===\'食パン\'))');
+  a.$('#g').value = '60';
+  a.click('addfood');
+  assert.strictEqual(a.run('fs.q'), '');
+  assert(!/kcal/.test(a.$('#fadd').innerHTML), a.$('#fadd').innerHTML);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

@@ -259,6 +259,16 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 .sh-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
 .sh-h h3{margin:0;font-size:17px}
 .sh-b{flex:1;overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.sh-h .done{min-height:40px;min-width:64px;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
+/* 食品の追加で、いま入れた分。一覧の下に置く(上に置くと、増えるたびに一覧がずれて押しまちがえる) */
+.fadd{flex:none;padding:6px 16px 8px;border-top:1px solid var(--line);background:var(--field)}
+.fadd p{margin:0;font-size:12px;color:var(--sub)}
+.fadd ul{list-style:none;margin:2px 0 0;padding:0;max-height:110px;overflow-y:auto;overscroll-behavior:contain}
+.fadd li{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;border-top:1px dashed var(--line)}
+.fadd li.in{animation:fadein .3s ease}
+.fadd li span{flex:1;min-width:0;overflow-wrap:anywhere} .fadd li small{display:block;color:var(--sub);font-size:12px}
+.fadd li button{flex:none;min-height:40px;min-width:40px;padding:6px 4px 6px 10px;text-decoration:underline;font-weight:700}
+.fadd li.gone span{color:var(--sub);text-decoration:line-through} .fadd li.gone em{flex:none;font-style:normal;font-size:12px;color:var(--sub)}
 .search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-size:16px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -2870,7 +2880,27 @@ function freqFoods(){const m={},lim=shift(TODAY(),-60);Object.keys(S.days).forEa
   return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).map(o=>o.e)}
 function lastMeal(m){const ks=Object.keys(S.days).filter(k=>k<cur).sort().reverse();for(const k of ks){const its=(S.days[k].foods||[]).filter(e=>e.m===m);if(its.length)return {k,its}}return null}
 const kcalOf=its=>r0(its.reduce((a,e)=>a+(e.v[0]||0)*e.g/100,0));
-function addCopies(its,m){its.forEach(e=>{popId=uid();mutDay().foods.push({id:popId,n:e.n,g:e.g,m,v:e.v.slice(),...roughOf(e)})});save();closeSheet();render()}
+/* 食事に足す。追加の窓は閉じないで、いま入れた分を窓の下に出す(「元に戻す」はまとめて入れた単位)。label は、まとめて入れたときの呼び名 */
+function addCopies(its,m,label){if(!its.length)return;const ids=its.map(e=>{popId=uid();mutDay().foods.push({id:popId,n:e.n,g:e.g,m,v:e.v.slice(),...roughOf(e)});return popId});save();
+  const one=its.length===1&&!label?its[0]:null;
+  fs.added.push({day:cur,ids,m,n:one?one.n:label,g:one&&!one.rough?one.g:null,count:its.length,kcal:kcalOf(its),names:one?'':its.map(e=>e.n).join('、')});
+  fs.dirty=true;drawAdded(true)}
+function drawAdded(fresh){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.filter(a=>!a.gone),n=live.reduce((s,a)=>s+a.count,0);
+  if(x){x.textContent=n?'完了':'×';x.className=n?'done':'round';x.setAttribute('aria-label',n?'完了して閉じる':'閉じる')}
+  box.hidden=!A.length;
+  box.innerHTML=A.length?`<p role="status">${n?`${MEALS[fs.m]}の窓で ${n}品 入れました${S.hideK?'':`・計 <span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>kcal`}`:'入れた分は、すべて戻しました'}</p><ul>${A.map((a,i)=>{
+    const sub=[a.m!==fs.m?MEALS[a.m]:'',a.g!=null?a.g+'g':a.count>1?a.count+'品':'',S.hideK?'':`<span class="num">${a.kcal}</span>kcal`].filter(Boolean).join('・');
+    return `<li class="${a.gone?'gone':fresh&&i===A.length-1?'in':''}"><span>${esc(a.n)}<small>${sub}${a.names?' '+esc(cut(a.names,40)):''}</small></span>${a.gone?'<em>戻しました</em>':`<button data-act="unadd" data-i="${i}" aria-label="${esc(a.n)}を元に戻す">元に戻す</button>`}</li>`}).reverse().join('')}</ul>`:'';
+  const ul=box.querySelector&&box.querySelector('ul');if(ul&&fresh)ul.scrollTop=0}
+// 戻した行は消さずに残す(詰めると、続けて押したときに次の品まで戻してしまう)
+function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.gone=true;save();fs.dirty=true;drawAdded()}
+/* キーボードは勝手に出さない(iPhone では、出すと一覧と「入れた分」が隠れる)。マウスのある端末だけ、検索の欄に戻す */
+const finePointer=()=>typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches;
+// 一覧の上で押して入れたとき:打った言葉があれば消して、一覧の先頭に戻す。無ければ、並びも位置もそのまま
+function listAdded(){if(!fs.q)return;fs.q='';const q=$('#q');q.value='';if(q.blur)q.blur();foodRows();setTop();if(finePointer())q.focus()}
+// 量やカロリーの画面で入れたとき:一覧にもどる
+function detailAdded(){const typed=!!fs.q;fs.q='';if(fs.catWas!=null){fs.cat=fs.catWas;fs.catWas=null}
+  foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=typed?0:fs.y||0;if(finePointer())$('#q').focus()}
 /* シート:開いたら中へ、閉じたら開いたボタンへフォーカスを移す。開いている間は後ろを、閉じている間はシートを操作・読み上げの対象から外す。
    後ろの画面は作り直されることがあるので、ボタンは data-* でさがし直す */
 let lastBtn=null,opener='';
@@ -2883,15 +2913,15 @@ function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classL
   document.body.classList.add('open');modal(true);
   const h=sh.querySelector&&sh.querySelector('.sh-h h3');if(h){h.id='sh-t';sh.setAttribute('aria-labelledby','sh-t')}
   intoSheet()}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener;document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty);document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0)} // 閉じたあとの作り直しが済んでから戻す
-  dayCheck();if(pend)softRender()}
+  dayCheck();if(dirty){pend=false;keepRender()}else if(pend)softRender()}
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,8),has=new Set(mine.map(e=>e.n)),other=[];
   freqFoods().forEach(e=>{if(mine.length+other.length<8&&!has.has(e.n)){has.add(e.n);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
-function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',...quickFoods(m),last:lastMeal(m)};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>
-  <div class="sh-b"><div id="fbody"></div></div>`;foodList();openSheet()}
+function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',...quickFoods(m),last:lastMeal(m),added:[]};
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" id="fclose" data-act="close" aria-label="閉じる">×</button></div>
+  <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
    L は [食品, 番号]。見出しと中身の組にして返す */
 function foodSections(L,m,shown){const by=new Map();L.forEach(x=>{if(!by.has(x[0][0]))by.set(x[0][0],x)});
@@ -3097,8 +3127,8 @@ function saveFood(){
     const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
   const row=per===100?[n,...v]:[n,...v,per];
   if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
-  save();pend=true;fs.cat='マイ食品'; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
-  if(ed)return backToList();
+  save();pend=true;if(!ed&&fs.catWas==null)fs.catWas=fs.cat;fs.cat='マイ食品'; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
+  if(ed){fs.catWas=null;return backToList()}
   fs.q='';foodDetail(allFoods().length-1)}
 function delMyFood(){
   const ed=fs.edit;if(!ed||!confirm(`「${ed.n}」を消します。これまでの記録は消えません。よろしいですか?`))return;
@@ -3210,9 +3240,10 @@ document.addEventListener('click',ev=>{
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='pick'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;foodDetail(+d.i)}
-  else if(a==='refood'){const e=fs.freq[+d.i];if(e)addCopies([e],fs.m)}
-  else if(a==='copymeal'){if(fs.last)addCopies(fs.last.its,fs.m)}
-  else if(a==='useset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t)addCopies(t.items,fs.m)}
+  else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
+  else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,`前回の${MEALS[fs.m]}`);listAdded()}}
+  else if(a==='useset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t){addCopies(t.items,fs.m,`セット「${t.n}」`);listAdded()}}
+  else if(a==='unadd')unadd(+d.i);
   else if(a==='delset'){const t=(S.sets||[]).find(x=>x.n===d.n);if(t&&confirm(`セット「${t.n}」を消します。記録は消えません。よろしいですか?`)){S.sets=S.sets.filter(x=>x.n!==t.n);save();foodList()}}
   else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
     const n=cut((prompt('セットの名前(次から、まとめて入れられます)'+(its.length>12?'\n※1つのセットは12品までです。はじめの12品を保存します。':''),MEALS[m]+'セット')||'').trim(),20);if(!n)return;
@@ -3241,9 +3272,9 @@ document.addEventListener('click',ev=>{
   else if(a==='back')backToList();
   else if(a==='g'){$('#g').value=d.g;prevFood()}
   else if(a==='addfood'){const g=pf($('#g').value);if(!(g>0))return $('#g').focus();
-    const f=fs.food;popId=uid();mutDay().foods.push({id:popId,n:f[0],g,m:fs.m,v:f.slice(2)});save();closeSheet();render()}
+    const f=fs.food;addCopies([{n:f[0],g,v:f.slice(2)}],fs.m);detailAdded()}
   else if(a==='rough'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;roughForm()}
-  else if(a==='addrough'){const r=roughRead();if(!r)return;popId=uid();mutDay().foods.push({id:popId,n:r.n,g:100,m:fs.m,v:r.v,rough:true});save();closeSheet();render()}
+  else if(a==='addrough'){const r=roughRead();if(!r)return;addCopies([{n:r.n,g:100,v:r.v,rough:true}],fs.m);detailAdded()}
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
     if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;save()}closeSheet();render()}
   else if(a==='editfood')editFood(d.id);
