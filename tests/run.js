@@ -2470,6 +2470,13 @@ test('言葉: 数え方は、注記と生成ブロックを数えず、文字列
   const html = '<style>/* 注 */ a::after{content:"印"}</style><nav>今日</nav><script>\n// 注\n/* 注 */\n// ▼表から作る:X\nconst X="表";\n// ▲表から作る:X\nconst a=`<b title="題">${x?\'中\':/[注]/}字</b>`,b="one"/2;\n</script>';
   assert.deepStrictEqual(count(html).map(x => x[2]).sort(), ['中', '今日', '印', '字', '題'].sort());
 });
+test('言葉: 書き出し・AIに渡す文・取り込みの中身は、見本(tests/fixtures/exports.txt)と 1 字も違わない', () => {
+  const file = path.join(__dirname, 'fixtures', 'exports.txt'), now = require('./exports.js')(load);
+  if (process.env.UPDATE_EXPORTS) fs.writeFileSync(file, now);
+  const want = fs.readFileSync(file, 'utf8').split('\n'), got = now.split('\n');
+  const i = got.findIndex((l, k) => l !== want[k]);
+  assert(i < 0 && got.length === want.length, `${i + 1}行目が見本と違います\n見本: ${want[i]}\n今  : ${got[i]}\n(わざと変えたときは UPDATE_EXPORTS=1 node tests/run.js)`);
+});
 test('言葉: HTML に直接書いた題名は、辞書の app.title と同じ。下の切り替えは、HTML に言葉を持たない', () => {
   const row = fs.readFileSync(path.join(__dirname, '..', 'データ', '元', 'ui.csv'), 'utf8').split(/\r?\n/).find(l => l.startsWith('app.title,'));
   assert.strictEqual(HTML.match(/<title>(.*?)<\/title>/)[1], row.split(',')[1]);

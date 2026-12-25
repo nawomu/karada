@@ -240,4 +240,4 @@ function dialogs(a, out) {
   out.push('== 確認の窓\n' + a.json('__d').join('\n'));
 }
 
-module.exports = { snapshot };
+module.exports = { snapshot , STATE };
