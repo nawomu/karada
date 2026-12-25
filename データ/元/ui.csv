@@ -882,3 +882,64 @@ ex.detail.go,運動を記録する,Log exercise,運動の画面。英語は未�
 ex.edit.recalc,時間を変えると、カロリーを計算し直します。,Changing the time recalculates calories.,運動の画面。英語は未確認
 food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
 food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認
+diary.len.long,{n}字・少し長めです。このままでも保存できます,"{n} characters. A bit long, but you can still save it",日記を書く窓。英語は未確認
+diary.len.ok,{n}字({max}字くらいがめやす),{n} characters (about {max} recommended),日記を書く窓。英語は未確認
+diary.len.guide,{max}字くらいがめやす,about {max} characters recommended,日記を書く窓。英語は未確認
+diary.old,これまでの文,Earlier text,日記を書く窓。英語は未確認
+diary.sheet.title,{name}の日記,Diary: {name},日記を書く窓。英語は未確認
+diary.photo.local,写真はこの端末の中だけに保存します。ほかの端末には送りません,Photos are saved only on this device and not sent to other devices,日記を書く窓。英語は未確認
+diary.add,ひとことを足す,Add a note,日記を書く窓。英語は未確認
+diary.full.text,この記録の文は{n}字まで入りました。,This record has reached {n} characters. ,日記を書く窓。英語は未確認
+diary.full.times,この記録には{n}回ぶん書きました。,You’ve written {n} times for this record. ,日記を書く窓。英語は未確認
+diary.full.how,直したいときは、下の「{edit}」からどうぞ。,"To change it, use “{edit}” below.",日記を書く窓。英語は未確認
+diary.editOld,これまでの文を直す,Edit earlier text,日記を書く窓。英語は未確認
+diary.note,ひとこと,Note,日記を書く窓。英語は未確認
+diary.delete,この日記を消す,Delete this diary entry,日記を書く窓。英語は未確認
+diary.chat.limit,1日{n}回まで,up to {n} a day,雑談の窓。英語は未確認
+diary.chat.delete,この雑談を消す,Delete this note,雑談の窓。英語は未確認
+diary.chat.needText,ひとことを入れてください。,Enter a note.,雑談の窓。英語は未確認
+diary.chat.over,雑談は1日{n}回までです。,Up to {n} notes a day.,雑談の窓。英語は未確認
+diary.ph.chosen,選んだ写真,Chosen photo,写真と日記の保存。英語は未確認
+diary.ph.current,いまの写真,Current photo,写真と日記の保存。英語は未確認
+diary.ph.change,写真を変える,Change photo,写真と日記の保存。英語は未確認
+diary.ph.pick,写真を選ぶ,Choose photo,写真と日記の保存。英語は未確認
+diary.ph.remove,写真を外す,Remove photo,写真と日記の保存。英語は未確認
+diary.ph.preparing,写真を準備しています。少し待ってから、もう一度押してください。,Preparing the photo. Please wait a moment and tap again.,写真と日記の保存。英語は未確認
+diary.ph.loadFail,この写真は読み込めませんでした。別の写真を選んでください。,Couldn’t read this photo. Choose another one.,写真と日記の保存。英語は未確認
+diary.tooLong,1件の文は{n}字までです。少し短くすると保存できます。,One entry holds up to {n} characters. Shorten it a little to save.,写真と日記の保存。英語は未確認
+diary.need,写真かひとことを入れてください。,Add a photo or a note.,写真と日記の保存。英語は未確認
+diary.ph.saveFail,写真は保存できませんでした(端末の空き容量などが理由かもしれません)。,Couldn’t save the photo (the device may be low on space). ,写真と日記の保存。英語は未確認
+diary.ph.textSaved,ひとことは保存しました。,Your note was saved.,写真と日記の保存。英語は未確認
+diary.ph.textOnly,ひとことを入れると、文だけ保存できます。,Add a note to save text only.,写真と日記の保存。英語は未確認
+diary.zoom.title,{name}の写真,Photo: {name},写真と日記の保存。英語は未確認
+diary.ph.none,写真なし,No photo,写真と日記の保存。英語は未確認
+diary.ph.notHere,この端末には写真がありません,This device doesn’t have the photo,写真と日記の保存。英語は未確認
+diary.ph.readFail,写真を読み出せませんでした,Couldn’t read the photo,写真と日記の保存。英語は未確認
+card.make,この日を画像にする,Make an image of this day,画像カード。英語は未確認
+card.eaten,食べた {n}kcal,Eaten {n}kcal,画像カード。英語は未確認
+card.ex,運動 {n}kcal,Exercise {n}kcal,画像カード。英語は未確認
+card.net,差し引き {n}kcal,Net {n}kcal,画像カード。英語は未確認
+card.band,緑の帯は目安({lo}〜{hi}kcal),Green band = target ({lo}–{hi}kcal),画像カード。英語は未確認
+card.bandOnly,緑の帯は目安です,Green band = target,画像カード。英語は未確認
+card.weight,体重 {n}kg,Weight {n}kg,画像カード。英語は未確認
+card.moreFood.one,ほか{n}品,{n} more item,画像カード。英語は未確認
+card.moreFood.other,ほか{n}品,{n} more items,画像カード。英語は未確認
+card.more.one,ほか{n}件,{n} more,画像カード。英語は未確認
+card.more.other,ほか{n}件,{n} more,画像カード。英語は未確認
+card.opt.nums,細かい数字,Detailed numbers,画像カード。英語は未確認
+card.opt.photo,写真を入れる,Include photos,画像カード。英語は未確認
+card.note,{day}。画像はこの端末の中で作ります。アプリからはどこにも送りません。,{day}. The image is made on this device. The app sends it nowhere.,画像カード。英語は未確認
+card.opts,画像に入れるもの,What to include,画像カード。英語は未確認
+card.optsNote,色の付いたものが入ります。,Highlighted items are included.,画像カード。英語は未確認
+card.fail,この端末では画像を作れませんでした。画面の写真(スクリーンショット)で残せます。,This device couldn’t make the image. You can keep a screenshot instead.,画像カード。英語は未確認
+card.save,画像を保存,Save image,画像カード。英語は未確認
+card.share,共有する,Share,画像カード。英語は未確認
+card.making,画像を作っています…,Making the image…,画像カード。英語は未確認
+card.lost.one,この端末に無い写真が{n}枚あり、入れていません。,{n} photo isn’t on this device and was left out.,画像カード。英語は未確認
+card.lost.other,この端末に無い写真が{n}枚あり、入れていません。,{n} photos aren’t on this device and were left out.,画像カード。英語は未確認
+card.previewAlt,{day}の画像の見本,Preview of the image for {day},画像カード。英語は未確認
+card.shareFail,共有できませんでした。「{save}」からどうぞ。,Couldn’t share. Use “{save}”.,画像カード。英語は未確認
+cm.line.one,AIから新しいコメントが{n}件あります,{n} new comment from AI,AIの新しいコメントの印。英語は未確認
+cm.line.other,AIから新しいコメントが{n}件あります,{n} new comments from AI,AIの新しいコメントの印。英語は未確認
+cm.lineDay,{day}の日記,Diary for {day},AIの新しいコメントの印。英語は未確認
+cm.todayAria,今日(AIの新しいコメントがあります),Today (new AI comments),AIの新しいコメントの印。英語は未確認

@@ -1300,6 +1300,67 @@ const WORDS={
 'ex.edit.recalc':['時間を変えると、カロリーを計算し直します。','Changing the time recalculates calories.'],
 'food.from.last':['前回の{meal}','Last {meal}'],
 'food.from.set':['セット「{name}」','Set “{name}”'],
+'diary.len.long':['{n}字・少し長めです。このままでも保存できます','{n} characters. A bit long, but you can still save it'],
+'diary.len.ok':['{n}字({max}字くらいがめやす)','{n} characters (about {max} recommended)'],
+'diary.len.guide':['{max}字くらいがめやす','about {max} characters recommended'],
+'diary.old':['これまでの文','Earlier text'],
+'diary.sheet.title':['{name}の日記','Diary: {name}'],
+'diary.photo.local':['写真はこの端末の中だけに保存します。ほかの端末には送りません','Photos are saved only on this device and not sent to other devices'],
+'diary.add':['ひとことを足す','Add a note'],
+'diary.full.text':['この記録の文は{n}字まで入りました。','This record has reached {n} characters. '],
+'diary.full.times':['この記録には{n}回ぶん書きました。','You’ve written {n} times for this record. '],
+'diary.full.how':['直したいときは、下の「{edit}」からどうぞ。','To change it, use “{edit}” below.'],
+'diary.editOld':['これまでの文を直す','Edit earlier text'],
+'diary.note':['ひとこと','Note'],
+'diary.delete':['この日記を消す','Delete this diary entry'],
+'diary.chat.limit':['1日{n}回まで','up to {n} a day'],
+'diary.chat.delete':['この雑談を消す','Delete this note'],
+'diary.chat.needText':['ひとことを入れてください。','Enter a note.'],
+'diary.chat.over':['雑談は1日{n}回までです。','Up to {n} notes a day.'],
+'diary.ph.chosen':['選んだ写真','Chosen photo'],
+'diary.ph.current':['いまの写真','Current photo'],
+'diary.ph.change':['写真を変える','Change photo'],
+'diary.ph.pick':['写真を選ぶ','Choose photo'],
+'diary.ph.remove':['写真を外す','Remove photo'],
+'diary.ph.preparing':['写真を準備しています。少し待ってから、もう一度押してください。','Preparing the photo. Please wait a moment and tap again.'],
+'diary.ph.loadFail':['この写真は読み込めませんでした。別の写真を選んでください。','Couldn’t read this photo. Choose another one.'],
+'diary.tooLong':['1件の文は{n}字までです。少し短くすると保存できます。','One entry holds up to {n} characters. Shorten it a little to save.'],
+'diary.need':['写真かひとことを入れてください。','Add a photo or a note.'],
+'diary.ph.saveFail':['写真は保存できませんでした(端末の空き容量などが理由かもしれません)。','Couldn’t save the photo (the device may be low on space). '],
+'diary.ph.textSaved':['ひとことは保存しました。','Your note was saved.'],
+'diary.ph.textOnly':['ひとことを入れると、文だけ保存できます。','Add a note to save text only.'],
+'diary.zoom.title':['{name}の写真','Photo: {name}'],
+'diary.ph.none':['写真なし','No photo'],
+'diary.ph.notHere':['この端末には写真がありません','This device doesn’t have the photo'],
+'diary.ph.readFail':['写真を読み出せませんでした','Couldn’t read the photo'],
+'card.make':['この日を画像にする','Make an image of this day'],
+'card.eaten':['食べた {n}kcal','Eaten {n}kcal'],
+'card.ex':['運動 {n}kcal','Exercise {n}kcal'],
+'card.net':['差し引き {n}kcal','Net {n}kcal'],
+'card.band':['緑の帯は目安({lo}〜{hi}kcal)','Green band = target ({lo}–{hi}kcal)'],
+'card.bandOnly':['緑の帯は目安です','Green band = target'],
+'card.weight':['体重 {n}kg','Weight {n}kg'],
+'card.moreFood.one':['ほか{n}品','{n} more item'],
+'card.moreFood.other':['ほか{n}品','{n} more items'],
+'card.more.one':['ほか{n}件','{n} more'],
+'card.more.other':['ほか{n}件','{n} more'],
+'card.opt.nums':['細かい数字','Detailed numbers'],
+'card.opt.photo':['写真を入れる','Include photos'],
+'card.note':['{day}。画像はこの端末の中で作ります。アプリからはどこにも送りません。','{day}. The image is made on this device. The app sends it nowhere.'],
+'card.opts':['画像に入れるもの','What to include'],
+'card.optsNote':['色の付いたものが入ります。','Highlighted items are included.'],
+'card.fail':['この端末では画像を作れませんでした。画面の写真(スクリーンショット)で残せます。','This device couldn’t make the image. You can keep a screenshot instead.'],
+'card.save':['画像を保存','Save image'],
+'card.share':['共有する','Share'],
+'card.making':['画像を作っています…','Making the image…'],
+'card.lost.one':['この端末に無い写真が{n}枚あり、入れていません。','{n} photo isn’t on this device and was left out.'],
+'card.lost.other':['この端末に無い写真が{n}枚あり、入れていません。','{n} photos aren’t on this device and were left out.'],
+'card.previewAlt':['{day}の画像の見本','Preview of the image for {day}'],
+'card.shareFail':['共有できませんでした。「{save}」からどうぞ。','Couldn’t share. Use “{save}”.'],
+'cm.line.one':['AIから新しいコメントが{n}件あります','{n} new comment from AI'],
+'cm.line.other':['AIから新しいコメントが{n}件あります','{n} new comments from AI'],
+'cm.lineDay':['{day}の日記','Diary for {day}'],
+'cm.todayAria':['今日(AIの新しいコメントがあります)','Today (new AI comments)'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2621,7 +2682,7 @@ function remapAts(n,text){const a=atsOf(n);if(!a)return null;const L=text.split(
   const old=n.text.split('\n'),out=L.map(()=>'');out[0]=a[0];
   for(let i=1,j=1;i<a.length;i++)if(a[i]){const at=L.indexOf(old[i],j);if(at>=0){out[at]=a[i];j=at+1}}
   return out}
-const lenGuide=n=>n>GUIDELEN?`${n}字・少し長めです。このままでも保存できます`:`${n}字(${GUIDELEN}字くらいがめやす)`;
+const lenGuide=n=>n>GUIDELEN?t('diary.len.long',{n}):t('diary.len.ok',{n,max:GUIDELEN});
 const diaryNotes=k=>(getDay(k).notes||[]).filter(isDiary);
 const hasPost=k=>(getDay(k).notes||[]).some(n=>n.post||n.chat);
 const postOf=(k,key)=>(getDay(k).notes||[]).find(n=>n.post===key);
@@ -3082,7 +3143,7 @@ const logoMark=()=>LOGO.replace('<svg ','<svg class="logo" aria-hidden="true" fo
    cardData(何を入れるか)→ cardLayout(どこに置くか)→ cardPaint(描く)。前の2つは画面を使わないので、試験できる */
 const CW=1080,CPHOTOS=4,CITEMS=8,CWORDS=10;
 const cardHas=k=>{const d=getDay(k);return k<=TODAY()&&!!(d.foods.length||d.ex.length||slotsOf(k).some(x=>x.p&&(x.p.text||x.p.ph)))};
-const cardBtn=k=>cardHas(k)?`<button class="btn ghost chatbtn" data-act="card" data-k="${k}">この日を画像にする</button>`:'';
+const cardBtn=k=>cardHas(k)?`<button class="btn ghost chatbtn" data-act="card" data-k="${k}">${t('card.make')}</button>`:'';
 const cardDefault=()=>({weight:false,nums:!S.hideK,photo:false,words:true}); // 体重と写真は、選んだときだけ入れる
 const cardPhotoIds=k=>slotsOf(k).filter(x=>x.p&&x.p.ph).map(x=>x.p.id).slice(0,CPHOTOS);
 function cardData(k,opt){const d=getDay(k),x=totals(d),num=n=>opt.nums?n:null,w=(S.weights||{})[k];
@@ -3093,8 +3154,8 @@ function cardData(k,opt){const d=getDay(k),x=totals(d),num=n=>opt.nums?n:null,w=
   if(d.foods.length||d.ex.length){const [tl,th]=targets()[IX.kcal],up=planUp(k),lo=(tl||0)+up,hi=(th||0)+up,eat=r0(x.t[IX.kcal]),off=exCut(x.ex),sc=Math.max(eat,hi+off,x.ex,1)*1.1;
     total={food:d.foods.length?eat/sc:null,band:d.foods.length&&!isRest(k)&&th!=null?[(lo+off)/sc,(hi-lo)/sc]:null,move:d.ex.length?x.ex/sc:null,
       eat:num(d.foods.length?eat:null),burn:num(d.ex.length?x.ex:null),lo:num(isRest(k)||tl==null?null:lo),hi:num(isRest(k)||th==null?null:hi),net:num(d.foods.length&&off?netOf(x):null)}}
-  const words=opt.words?slotsOf(k).filter(s=>s.p&&s.p.text).flatMap(s=>piecesOf(s.p).map(p=>({at:p.at||'',name:s.key==='chat'?'雑談':slotName(k,s.key),t:p.t.replace(/\s+/g,' ').trim()}))):[];
-  return {date:`${k.slice(0,4)}年${label(k)}`,rest:isRest(k),total,meals,ex,weight:opt.weight&&w>0?w:null,words,photos:opt.photo?cardPhotoIds(k):[]}}
+  const words=opt.words?slotsOf(k).filter(s=>s.p&&s.p.text).flatMap(s=>piecesOf(s.p).map(p=>({at:p.at||'',name:s.key==='chat'?t('common.chat'):slotName(k,s.key),t:p.t.replace(/\s+/g,' ').trim()}))):[];
+  return {date:t('date.yearPrefix',{y:k.slice(0,4)})+label(k),rest:isRest(k),total,meals,ex,weight:opt.weight&&w>0?w:null,words,photos:opt.photo?cardPhotoIds(k):[]}}
 /* 幅に合わせて折り返す。max 行をこえる分は「…」 */
 function cardWrap(measure,text,size,width,max){const lines=[''];
   for(const c of Array.from(text)){const i=lines.length-1;if(lines[i]&&measure(lines[i]+c,size)>width){if(lines.length===max){let v=Array.from(lines[i]);while(v.length&&measure(v.join('')+'…',size)>width)v.pop();lines[i]=v.join('')+'…';return lines}lines.push(c)}else lines[i]+=c}
@@ -3110,23 +3171,23 @@ function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=
   text(data.date,P+8,y+56,56,'ink',{bold:true});y+=92;
   const sum=data.total;
   if(data.rest||sum||data.weight!=null)card('',()=>{
-    if(data.rest)lines('おやすみの日',36,'sub');
+    if(data.rest)lines(t('common.restDay'),36,'sub');
     const bar=(label,v,color,band)=>{if(v==null)return;text(label,x0,y+34,32,'sub');const bx=x0+110,bw=W-110;rect(bx,y+12,bw,24,12,'line');
       if(band)rect(bx+bw*band[0],y+12,bw*Math.min(band[1],1-band[0]),24,0,'band');if(v>0)rect(bx,y+12,Math.max(24,bw*Math.min(1,v)),24,12,color);y+=60};
-    if(sum){bar('食事',sum.food,'food',sum.band);bar('運動',sum.move,'move');
-      const a=[sum.eat!=null?`食べた ${sum.eat}kcal`:'',sum.burn!=null?`運動 ${sum.burn}kcal`:'',sum.net!=null?`差し引き ${sum.net}kcal`:''].filter(Boolean).join('  ');
+    if(sum){bar(t('common.meal'),sum.food,'food',sum.band);bar(t('common.move'),sum.move,'move');
+      const a=[sum.eat!=null?t('card.eaten',{n:sum.eat}):'',sum.burn!=null?t('card.ex',{n:sum.burn}):'',sum.net!=null?t('card.net',{n:sum.net}):''].filter(Boolean).join('  ');
       if(a)lines(a,36,'ink');
-      if(sum.food!=null&&sum.lo!=null&&sum.hi!=null)lines(`緑の帯は目安(${sum.lo}〜${sum.hi}kcal)`,30,'sub');
-      else if(sum.food!=null&&sum.band)lines('緑の帯は目安です',30,'sub')}
-    if(data.weight!=null)lines(`体重 ${data.weight}kg`,36,'ink')});
+      if(sum.food!=null&&sum.lo!=null&&sum.hi!=null)lines(t('card.band',{lo:sum.lo,hi:sum.hi}),30,'sub');
+      else if(sum.food!=null&&sum.band)lines(t('card.bandOnly'),30,'sub')}
+    if(data.weight!=null)lines(t('card.weight',{n:data.weight}),36,'ink')});
   data.meals.forEach(m=>card('',()=>{text(m.name,x0,y+40,40,'food',{bold:true});if(m.kcal!=null)text(`${m.kcal}kcal`,x1,y+40,36,'ink',{right:true,bold:true});y+=68;
     m.items.slice(0,CITEMS).forEach(e=>row(e.n,e.kcal!=null?`${e.kcal}kcal`:'',36,'ink'));
-    if(m.items.length>CITEMS)lines(`ほか${m.items.length-CITEMS}品`,32,'sub')}));
-  if(data.ex.length)card('運動',()=>{data.ex.slice(0,CITEMS).forEach(e=>row(e.n,[e.min!=null?`${e.min}分`:'',e.kcal!=null?`${e.kcal}kcal`:''].filter(Boolean).join('・'),36,'ink'));
-    if(data.ex.length>CITEMS)lines(`ほか${data.ex.length-CITEMS}件`,32,'sub')});
-  if(data.words.length)card('ひとこと',()=>{data.words.slice(0,CWORDS).forEach(w=>{lines([w.at,w.name].filter(Boolean).join(' '),28,'sub',{max:1});lines(w.t,36,'ink');y+=10});
-    if(data.words.length>CWORDS)lines(`ほか${data.words.length-CWORDS}件`,32,'sub')});
-  if(n)card('写真',()=>{const g=16,cols=n>1?2:1,w=(W-g*(cols-1))/cols,h=n>1?w:w*0.75;
+    if(m.items.length>CITEMS)lines(t('card.moreFood',{n:m.items.length-CITEMS,count:m.items.length-CITEMS}),32,'sub')}));
+  if(data.ex.length)card(t('common.move'),()=>{data.ex.slice(0,CITEMS).forEach(e=>row(e.n,[e.min!=null?t('common.minutes',{n:e.min}):'',e.kcal!=null?`${e.kcal}kcal`:''].filter(Boolean).join('・'),36,'ink'));
+    if(data.ex.length>CITEMS)lines(t('card.more',{n:data.ex.length-CITEMS,count:data.ex.length-CITEMS}),32,'sub')});
+  if(data.words.length)card(t('diary.note'),()=>{data.words.slice(0,CWORDS).forEach(w=>{lines([w.at,w.name].filter(Boolean).join(' '),28,'sub',{max:1});lines(w.t,36,'ink');y+=10});
+    if(data.words.length>CWORDS)lines(t('card.more',{n:data.words.length-CWORDS,count:data.words.length-CWORDS}),32,'sub')});
+  if(n)card(t('common.photo'),()=>{const g=16,cols=n>1?2:1,w=(W-g*(cols-1))/cols,h=n>1?w:w*0.75;
     for(let i=0;i<n;i++)ops.push({op:'img',i,x:x0+(i%cols)*(w+g),y:y+Math.floor(i/cols)*(h+g),w,h,r:20});
     y+=Math.ceil(n/cols)*(h+g)-g});
   return {w:CW,h:Math.ceil(y-24+P),ops}}
@@ -3149,35 +3210,35 @@ const cardImg=id=>photoGet(id).then(rec=>{if(!rec||!rec.full)return null;const u
 const cardLogo=()=>new Promise(ok=>{try{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml,'+encodeURIComponent(LOGO)}catch(e){ok(null)}});
 let cs=null,csN=0; // 画像を作るシート {day,opt,url,file,n}。n は作り直しの番号(古い結果は捨てる)
 function cardClear(){if(cs&&cs.url)URL.revokeObjectURL(cs.url);cs=null}
-const CSW=[['weight','体重'],['nums','細かい数字'],['photo','写真を入れる'],['words','ひとこと']];
+const CSW=[['weight',t('common.weight')],['nums',t('card.opt.nums')],['photo',t('card.opt.photo')],['words',t('diary.note')]];
 function cardSheet(k){if(!cardHas(k))return;cardClear();cs={day:k,opt:cardDefault(),url:'',file:null,n:0};
   const has={weight:(S.weights||{})[k]>0,nums:true,photo:cardPhotoIds(k).length>0,words:true};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>この日を画像にする</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
-    <p class="note" style="margin:0">${label(k)}。画像はこの端末の中で作ります。アプリからはどこにも送りません。</p>
-    <div class="chips" role="group" aria-label="画像に入れるもの" style="flex-wrap:wrap">${CSW.filter(([v])=>has[v]).map(([v,l])=>`<button class="chip s csw${cs.opt[v]?' on':''}" data-act="copt" data-k="${v}" aria-pressed="${cs.opt[v]}">${l}</button>`).join('')}</div>
-    <p class="note" style="margin:4px 0 8px">色の付いたものが入ります。</p>
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('card.make')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0">${t('card.note',{day:label(k)})}</p>
+    <div class="chips" role="group" aria-label="${t('card.opts')}" style="flex-wrap:wrap">${CSW.filter(([v])=>has[v]).map(([v,l])=>`<button class="chip s csw${cs.opt[v]?' on':''}" data-act="copt" data-k="${v}" aria-pressed="${cs.opt[v]}">${l}</button>`).join('')}</div>
+    <p class="note" style="margin:4px 0 8px">${t('card.optsNote')}</p>
     <div id="cact"></div><p class="note" id="cmsg" role="status" hidden></p><div id="cprev"></div></div>`;
   openSheet();cardDraw()}
 function cmsg(tx){const m=$('#cmsg');m.textContent=tx;m.hidden=!tx}
-function cardFail(){$('#cact').innerHTML='';$('#cprev').innerHTML='';cmsg('この端末では画像を作れませんでした。画面の写真(スクリーンショット)で残せます。')}
-const cardSaveLink=()=>`<a class="go f csave" href="${cs.url}" download="${cs.file.name}">画像を保存</a>`;
+function cardFail(){$('#cact').innerHTML='';$('#cprev').innerHTML='';cmsg(t('card.fail'))}
+const cardSaveLink=()=>`<a class="go f csave" href="${cs.url}" download="${cs.file.name}">${t('card.save')}</a>`;
 const cardCanShare=f=>{try{return !!(f instanceof File&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
-function cardActions(){$('#cact').innerHTML=cardCanShare(cs.file)?'<button class="go f" data-act="cshare">共有する</button>':cardSaveLink()}
+function cardActions(){$('#cact').innerHTML=cardCanShare(cs.file)?`<button class="go f" data-act="cshare">${t('card.share')}</button>`:cardSaveLink()}
 function cardDraw(){const me=cs,n=me.n=++csN;me.file=null;$('#cact').innerHTML='';$('#cprev').innerHTML='';cmsg(''); // 作り直すあいだ、前の画像は出さない・送れない
   let c,g;try{c=document.createElement('canvas');g=c.getContext('2d')}catch(e){}
   if(!g||!c.toBlob)return cardFail();
-  cmsg('画像を作っています…');const data=cardData(me.day,me.opt);
+  cmsg(t('card.making'));const data=cardData(me.day,me.opt);
   return Promise.all([cardLogo(),...data.photos.map(cardImg)]).then(([logo,...a])=>new Promise((ok,ng)=>{if(cs!==me||me.n!==n)return ok(null);
       const imgs=a.filter(Boolean);cardPaint(c,g,data,imgs,logo);c.toBlob(b=>b?ok({b,lost:a.length-imgs.length}):ng(new Error('blob')),'image/png')}))
     .then(r=>{if(!r||cs!==me||me.n!==n)return;
       const name=`${APPNAME}-${me.day.replace(/-/g,'')}.png`;
       try{me.file=new File([r.b],name,{type:'image/png'})}catch(e){me.file={name}}
       if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(r.b);
-      cmsg(r.lost?`この端末に無い写真が${r.lost}枚あり、入れていません。`:'');cardActions();
-      $('#cprev').innerHTML=`<img class="cimg" src="${me.url}" alt="${esc(label(me.day))}の画像の見本">`})
+      cmsg(r.lost?t('card.lost',{n:r.lost,count:r.lost}):'');cardActions();
+      $('#cprev').innerHTML=`<img class="cimg" src="${me.url}" alt="${t('card.previewAlt',{day:esc(label(me.day))})}">`})
     .catch(()=>{if(cs===me&&me.n===n)cardFail()})}
 function cardShare(){const me=cs;if(!me||!me.file)return;
-  navigator.share({files:[me.file]}).catch(e=>{if(cs!==me||!me.file||(e&&e.name==='AbortError'))return;$('#cact').innerHTML=cardSaveLink();cmsg('共有できませんでした。「画像を保存」からどうぞ。')})}
+  navigator.share({files:[me.file]}).catch(e=>{if(cs!==me||!me.file||(e&&e.name==='AbortError'))return;$('#cact').innerHTML=cardSaveLink();cmsg(t('card.shareFail',{save:t('card.save')}))})}
 
 /* ===== AIの新しいコメントの印 =====
    どこまで見せたかは端末ごとに持つ(karada.seen に、見たコメントの id を新しいほうから500件)。同期も書き出しもしない。
@@ -3199,11 +3260,11 @@ function cmNew(){const today=TODAY(),from=shift(today,1-LIMITS.cmDays);
 const cmDays=()=>new Set(cmNew().map(x=>x.k));
 const cmIsNew=c=>!cmSet.has(c.id)&&cmNew().some(x=>x.id===c.id);
 function cmLine(){const u=cmNew(),n=u.length,more=n>cmCount;cmCount=n;if(!n)return '';const k=u[n-1].k;
-  return `<button class="newline${more?' in':''}" data-act="cmgo" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">AIから新しいコメントが${n}件あります${k===cur?'':`<small>${relDay(k)||label(k)}の日記</small>`}</span><span aria-hidden="true">›</span></button>`}
+  return `<button class="newline${more?' in':''}" data-act="cmgo" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">${t('cm.line',{n,count:n})}${k===cur?'':`<small>${t('cm.lineDay',{day:relDay(k)||label(k)})}</small>`}</span><span aria-hidden="true">›</span></button>`}
 /* 下の「今日」の印と、ホーム画面のアイコンの数字(開いている間だけ変わる) */
 function cmMark(){const n=cmNew().length;
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='today')return;const on=n>0&&tab!=='today';b.classList.toggle('has-new',on);
-    if(on)b.setAttribute('aria-label','今日(AIの新しいコメントがあります)');else if(b.removeAttribute)b.removeAttribute('aria-label')});
+    if(on)b.setAttribute('aria-label',t('cm.todayAria'));else if(b.removeAttribute)b.removeAttribute('aria-label')});
   try{if(navigator.setAppBadge){const p=n?navigator.setAppBadge(n):navigator.clearAppBadge();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 function cmShown(id){if(cmSet.has(id)||cmWait.has(id))return;
   cmWait.set(id,{k:cmAt(),t:setTimeout(()=>{cmWait.delete(id);if(!document.hidden){cmSee([id]);cmPaint()}},2000)})}
@@ -3254,8 +3315,8 @@ function photoShow(){const all=[...document.querySelectorAll('img[data-ph]')],us
     if(!phIO)phIO=new IntersectionObserver((es,io)=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);photoLoad(e.target)}}),{rootMargin:'300px 0px'});
     phIO.observe(el)})}
 function photoLoad(el){const {ph,sz}=el.dataset,k=ph+'|'+sz,none=tx=>{if(el.isConnected)el.outerHTML=`<span class="phno${el.className==='fth'?' fth':sz==='t'?' pth':''}">${tx}</span>`};
-  photoGet(ph).then(rec=>{const b=rec&&(sz==='t'?rec.thumb:rec.full);if(!b)return none(sz==='t'?'写真なし':'この端末には写真がありません');
-    let u=purl.get(k);if(!u){u=URL.createObjectURL(b);purl.set(k,u)}el.src=u}).catch(()=>none(sz==='t'?'写真なし':'写真を読み出せませんでした'))}
+  photoGet(ph).then(rec=>{const b=rec&&(sz==='t'?rec.thumb:rec.full);if(!b)return none(sz==='t'?t('diary.ph.none'):t('diary.ph.notHere'));
+    let u=purl.get(k);if(!u){u=URL.createObjectURL(b);purl.set(k,u)}el.src=u}).catch(()=>none(sz==='t'?t('diary.ph.none'):t('diary.ph.readFail')))}
 /* 端末の中で小さくしてから保存する(向きはブラウザが写真の情報どおりに直す) */
 async function shrinkPhoto(file){const u=URL.createObjectURL(file);
   try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=u});
@@ -3272,83 +3333,83 @@ function postSheet(key){const n=postOf(cur,key);
   if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
   const had=n?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
   pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add};
-  const full=`<textarea id="ptx" rows="4" maxlength="${TEXTMAX}"${had.length?' aria-label="これまでの文"':''}>${esc(n?n.text:'')}</textarea>
-    <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`・${GUIDELEN}字くらいがめやす`}</p>`;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(cur,key))}の日記</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+  const full=`<textarea id="ptx" rows="4" maxlength="${TEXTMAX}"${had.length?` aria-label="${t('diary.old')}"`:''}>${esc(n?n.text:'')}</textarea>
+    <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`・${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}</p>
     <div class="phbox" id="phbox"></div>
     <input type="file" id="phin" accept="image/*" hidden>
-    <p class="note" style="margin:6px 0 10px">写真はこの端末の中だけに保存します。ほかの端末には送りません</p>
+    <p class="note" style="margin:6px 0 10px">${t('diary.photo.local')}</p>
     <p class="msg err" id="pmsg" role="status" style="margin:0 0 10px" hidden></p>
     ${had.length?`<div class="plist">${had.map(x=>`<p class="dtx">${x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}</div>
-    ${add?`<label for="padd" style="font-size:13px">ひとことを足す</label><textarea id="padd" rows="2" maxlength="${rem}"></textarea>
-    <p class="note pcount" id="acnt">${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?`この記録の文は${TEXTMAX}字まで入りました。`:`この記録には${LINEMAX}回ぶん書きました。`}直したいときは、下の「これまでの文を直す」からどうぞ。</p>`}
-    <details class="pedit"><summary>これまでの文を直す</summary>${full}</details>`:`<label for="ptx" style="font-size:13px">ひとこと</label>
+    ${add?`<label for="padd" style="font-size:13px">${t('diary.add')}</label><textarea id="padd" rows="2" maxlength="${rem}"></textarea>
+    <p class="note pcount" id="acnt">${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?t('diary.full.text',{n:TEXTMAX}):t('diary.full.times',{n:LINEMAX})}${t('diary.full.how',{edit:t('diary.editOld')})}</p>`}
+    <details class="pedit"><summary>${t('diary.editOld')}</summary>${full}</details>`:`<label for="ptx" style="font-size:13px">${t('diary.note')}</label>
     ${full}`}
     <p class="note" id="pnote" role="status" hidden></p>
-    <button class="go ${key[0]==='x'?'m':'f'}" data-act="psave">保存する</button>
-    ${n?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">この日記を消す</button>':''}</div>`;
+    <button class="go ${key[0]==='x'?'m':'f'}" data-act="psave">${t('common.save')}</button>
+    ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">${t('diary.delete')}</button>`:''}</div>`;
   phBox();openSheet()}
 /* 雑談:食事や運動に結びつかない、1日2回までの短い文 */
 let cd=null; // 書いている雑談 {day,id}(id が無ければ新しく書く)
 function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
   if(!n&&(cur>TODAY()||chatsOf(cur).length>=CHATMAX))return;
   cd={day:cur,id:n?n.id:''};const v=n?n.text:'';
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>雑談</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
-    <p class="note" style="margin:0 0 8px">${label(cur)}・1日${CHATMAX}回まで</p>
-    <label for="ctx" style="font-size:13px">ひとこと</label>
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.chat')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+    <p class="note" style="margin:0 0 8px">${label(cur)}・${t('diary.chat.limit',{n:CHATMAX})}</p>
+    <label for="ctx" style="font-size:13px">${t('diary.note')}</label>
     <textarea id="ctx" rows="4" maxlength="${TEXTMAX}">${esc(v)}</textarea>
     <p class="note pcount" id="ccnt">${lenGuide(v.length)}</p>
     <p class="note" id="pnote" role="status" hidden></p>
-    <button class="go f" data-act="csave">保存する</button>
-    ${n?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="cdel">この雑談を消す</button>':''}</div>`;
+    <button class="go f" data-act="csave">${t('common.save')}</button>
+    ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="cdel">${t('diary.chat.delete')}</button>`:''}</div>`;
   openSheet()}
 function saveChat(){const me=cd;if(!me)return;const text=cut($('#ctx').value.trim(),TEXTMAX);
-  if(!text)return pnote('ひとことを入れてください。');
+  if(!text)return pnote(t('diary.chat.needText'));
   const D=S.days[me.day]||(S.days[me.day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
   let n=me.id&&ns.find(n=>n.id===me.id);
   if(!n){const id=Array.from({length:CHATMAX},(_,i)=>`chat-${me.day}-${i}`).find(id=>!ns.some(n=>n.id===id));
-    if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(`雑談は1日${CHATMAX}回までです。`);
+    if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(t('diary.chat.over',{n:CHATMAX}));
     n={id,text:'',chat:true,at:nowHM()};ns.push(n)}
   n.text=text;popId=n.id;cd=null;save();closeSheet();render()}
 function delChat(){const me=cd;if(!me||!me.id||!confirm(t('diary.chat.confirmDelete')))return;
   const D=S.days[me.day];if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);cd=null;save();closeSheet();render()}
 function phBox(){const has=pd.nw?true:pd.nw===null?false:pd.ph;
-  $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="選んだ写真">`:has?photoImg(pd.id,'f','prevph','いまの写真'):'')+
-    `<div class="phbtns"><button class="btn ghost" data-act="phpick">${has?'写真を変える':'写真を選ぶ'}</button>${has?'<button class="btn ghost" data-act="phdel">写真を外す</button>':''}</div>`;
+  $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="${t('diary.ph.chosen')}">`:has?photoImg(pd.id,'f','prevph',t('diary.ph.current')):'')+
+    `<div class="phbtns"><button class="btn ghost" data-act="phpick">${has?t('diary.ph.change'):t('diary.ph.pick')}</button>${has?`<button class="btn ghost" data-act="phdel">${t('diary.ph.remove')}</button>`:''}</div>`;
   photoShow()}
 function pdClear(){if(pd&&pd.url)URL.revokeObjectURL(pd.url);pd=null}
 function pmsg(tx){const m=$('#pmsg');m.textContent=tx;m.hidden=!tx}
 function pnote(tx){const m=$('#pnote');m.textContent=tx;m.hidden=!tx} // 上限などの、落ち着いたお知らせ(失敗の色にしない)
 function pickPhoto(file){const me=pd;me.busy=true;pmsg('');
   shrinkPhoto(file).then(r=>{if(pd!==me)return;me.busy=false;me.nw=r;if(me.url)URL.revokeObjectURL(me.url);me.url=URL.createObjectURL(r.full);phBox()})
-    .catch(()=>{if(pd!==me)return;me.busy=false;pmsg('この写真は読み込めませんでした。別の写真を選んでください。')})}
+    .catch(()=>{if(pd!==me)return;me.busy=false;pmsg(t('diary.ph.loadFail'))})}
 function putPost(day,key,text,ph,ats){const D=S.days[day]||(S.days[day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
   let n=ns.find(n=>n.post===key);if(!n){n={id:postId(day,key),text:'',post:key,at:nowHM()};ns.push(n)}
   n.text=text;if(ph)n.ph=true;else delete n.ph;if(ats&&ats.filter(Boolean).length>1)n.ats=ats;else delete n.ats;popId=n.id;save()}
-function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg('写真を準備しています。少し待ってから、もう一度押してください。');
+function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph.preparing'));
   const now=postOf(me.day,me.key),raw=cut($('#ptx').value.trim(),TEXTMAX),edited=raw!==cut(me.orig.trim(),TEXTMAX);
   let text=edited||!now?raw:now.text,ats=now?(edited?remapAts(now,text):atsOf(now)):null; // 直していなければ、いまの文(ほかの端末で足した分も)に足す
   const more=me.add?$('#padd').value.trim():'';
   if(more){
     if(!text){text=cut(more,TEXTMAX);ats=null}else{
       const had=ats||text.split('\n').map((_,i)=>i?'':(now&&now.at)||nowHM()),joined=text+'\n'+more;
-      if(had.filter(Boolean).length>=LINEMAX)return pnote(`この記録には${LINEMAX}回ぶん書きました。`);
-      if(Array.from(joined).length>TEXTMAX)return pnote(`1件の文は${TEXTMAX}字までです。少し短くすると保存できます。`);
+      if(had.filter(Boolean).length>=LINEMAX)return pnote(t('diary.full.times',{n:LINEMAX}));
+      if(Array.from(joined).length>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
       ats=had.concat(more.split('\n').map((_,i)=>i?'':nowHM()));text=joined}}
   const keep=me.nw===null?false:me.ph;
-  if(!text&&!me.nw&&!keep)return pmsg('写真かひとことを入れてください。');
+  if(!text&&!me.nw&&!keep)return pmsg(t('diary.need'));
   if(me.key[0]==='x'&&!exOf(me.day,me.key)&&!postOf(me.day,me.key)){closeSheet();return render()} // 開いている間に、運動の記録が消えた
   const done=ph=>{putPost(me.day,me.key,text,ph,ats);if(pd===me)closeSheet();render()};
   if(me.nw){me.busy=true;photoPut(me.id,me.nw).then(()=>{photoForget(me.id);done(true)},()=>{me.busy=false;
-      const why='写真は保存できませんでした(端末の空き容量などが理由かもしれません)。';
+      const why=t('diary.ph.saveFail');
       if(text||keep){putPost(me.day,me.key,text,keep,ats);render();if(pd===me){me.orig=text;$('#ptx').value=text;if(me.add){$('#padd').value='';me.add=false} // もう一度押しても、二重に足さない
-        pmsg(why+'ひとことは保存しました。')}}else if(pd===me)pmsg(why+'ひとことを入れると、文だけ保存できます。')})}
+        pmsg(why+t('diary.ph.textSaved'))}}else if(pd===me)pmsg(why+t('diary.ph.textOnly'))})}
   else{if(me.nw===null){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep)}}
 function delPost(){const me=pd;if(!me||!confirm(t('diary.post.confirmDelete')))return;
   const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();closeSheet();render()}
 function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)return;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(k,n.post))}の写真</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||'写真')}</div>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.zoom.title',{name:esc(slotName(k,n.post))})}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||t('common.photo'))}</div>`;
   openSheet();photoShow()}
 
 /* ★の切り替え。画面は作り直さず、押したボタンと件数だけ直す */
