@@ -633,7 +633,7 @@ test('性別と年齢: 保存・読み込み・同期の形。おかしい値は
   clean(g.view(), '案内');
 });
 
-/* ===== 引き継ぎコード ===== */
+/* ===== ID(クラウドの合言葉) ===== */
 const CODE = 'ab'.repeat(24);
 test('クラウドをやめる: 先にコードと注意を見せ、もう一度押すまで消さない', () => {
   const a = load();
@@ -647,7 +647,35 @@ test('クラウドをやめる: 先にコードと注意を見せ、もう一度
   a.click('cstop'); a.click('cstopgo');
   assert(a.run('C===null') && !a.store['karada.cloud']);
 });
-test('引き継ぎコードを入れる: 起きることを見せてから、確かめたあとでだけつなぐ', () => {
+test('ID: 「はじめに」の3歩目で作ると、そのまま見せて、メールの文ができる。作らずに始めることもできる', () => {
+  const start = () => { const a = load(); a.run("cloudStart=async()=>{C={token:'" + CODE + "',known:{},queue:[]};cstat='ok'}"); a.view(); a.click('wnext'); a.click('wnext'); return a; };
+  const a = start(); let v = a.view();
+  assert(isWelcome(v) && v.includes('data-act="wid"') && v.includes('data-act="wstart"') && plain(v).includes('クラウドの両方に保存'), '作る前に、クラウドにも残ることを言う');
+  a.run('C===null') || assert.fail('押すまで作らない');
+  a.click('wid'); v = a.view();
+  assert(isWelcome(v) && v.includes('EMZ-' + CODE) && v.includes('data-act="idmail"') && v.includes('data-act="wstart"') && !v.includes('data-act="wback"'));
+  const href = v.match(/href="(mailto:[^"]+)"/)[1], body = decodeURIComponent(href.split('body=')[1]);
+  assert(href.startsWith('mailto:?subject=') && body.includes('ID: EMZ-' + CODE) && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
+  assert.strictEqual(a.run(`idRead(${JSON.stringify(body)})`), CODE, 'メールの文ごと貼っても通る');
+  a.click('wstart'); v = a.view();
+  assert(!isWelcome(v) && a.run('S.guide') === 1);
+  const b = start(); b.click('wstart'); assert(!isWelcome(b.view()) && b.run('C===null'));
+});
+test('ID: 保存していない人には今日の画面に1行。メール・コピー・×のどれかで消える。使い始めの人には出さない', () => {
+  const a = load({ guide: 1 }); a.run(`C={token:'${CODE}',known:{},queue:[]}`);
+  assert(a.view().includes('data-act="idsheet"')); a.click('idsheet'); assert(a.sheet().includes('EMZ-' + CODE)); a.click('idmail');
+  assert(a.run('C.kept') === 1 && !a.view().includes('data-act="idx"'));
+  const day = n => ({ foods: [{ id: 'f' + n, n: '卵', g: 50, m: 0, v: [70] }], ex: [] });
+  const two = load({ guide: 1, days: { '2026-03-01': day(1), '2026-03-02': day(2) } }), three = load({ guide: 1, days: { '2026-03-01': day(1), '2026-03-02': day(2), '2026-03-03': day(3) } });
+  assert(!two.view().includes('data-act="idset"') && three.view().includes('data-act="idset"'));
+  three.click('idx'); assert(!three.view().includes('data-act="idset"') && !load(three.store['karada.v1']).view().includes('data-act="idset"'));
+});
+test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない・多いものは断る', () => {
+  const a = load();
+  for (const x of [CODE, 'EMZ-' + CODE, ' emz-' + CODE.toUpperCase() + '\n']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), CODE);
+  for (const x of ['', 'EMZ-', CODE.slice(1), CODE + 'a']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), '');
+});
+test('IDを入れる: 起きることを見せてから、確かめたあとでだけつなぐ', () => {
   const a = load();
   a.run(mixed(3));
   a.run(`var calls=[]; cloudStart=t=>calls.push(t); prompt=()=>' ${CODE.toUpperCase()} '`);
@@ -659,7 +687,7 @@ test('引き継ぎコードを入れる: 起きることを見せてから、確
   a.run("prompt=()=>'short'"); a.click('cjoin');
   assert.strictEqual(a.alerts.length, 1);
 });
-test('引き継ぎコードを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
+test('IDを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
   const a = load({ kcal: 1800, days: { '2026-03-10': { foods: [{ id: 'mine', n: 'この端末', g: 100, m: 0, v: [100] }], ex: [] } }, weights: { '2026-03-10': 60 }, myFoods: [] });
   a.run(`C={token:'${CODE}',known:{},queue:[]}; cbusy=true`);
   a.run(`applyServer({rev:1,ai:false,settings:{course:'std',kcal:2500,myFoods:[],sets:[]},entries:[{id:'theirs',day:'2026-03-10',kind:'food',data:{n:'クラウド',g:100,m:0,v:[200]}},{id:'w-2026-03-10',day:'2026-03-10',kind:'weight',data:{kg:65}}]},true)`);
@@ -916,7 +944,7 @@ test('はじめに: すでに使っている人(記録・体重・タイプ・�
     assert(!isWelcome(load(st).view()), JSON.stringify(st));
   assert(!isWelcome(load(undefined, { 'karada.cloud': JSON.stringify({ token: 't', known: {}, queue: [] }) }).view()));
   const a = load(); a.run("C={token:'t',known:{},queue:[]}; applyServer({entries:[],settings:{},rev:1},true); C=null");
-  assert.strictEqual(a.run('S.guide'), 1, '引き継ぎコードでつないだら出さない');
+  assert.strictEqual(a.run('S.guide'), 1, 'IDでつないだら出さない');
 });
 test('はじめに: タイプと性別・年齢の選ぶ欄は、設定と同じ部品1つ', () => {
   for (const name of ['typeBody', 'refBody']) assert.strictEqual((APPSRC.match(new RegExp('function ' + name + '\\(', 'g')) || []).length, 1, name);
@@ -2479,6 +2507,7 @@ test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と�
   // 名前の Z は、いつも光の入った図形。元は build_icons.py の1か所
   const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_icons.py'), 'utf8'), z = ['Z_PATH', 'Z_GLINT'].map(n => py.match(new RegExp('^' + n + ' = "(.*)"', 'm'))[1]).join('');
   assert.strictEqual(a.json('LOGOZ').d, z);
+  assert.strictEqual(a.json('LOGOZ').name, py.match(/^NAME_PATH = "(.*)"/m)[1]);
   assert.strictEqual(HTML.split(z).length, 2, 'Z の図形は1か所');
   a.run("tab='settings'"); assert(a.view().includes('<path d="' + z + '"'), '目標・設定の名前の Z');
   assert(load().view().includes('<path d="' + z + '"'), 'はじめの案内の名前の Z');
@@ -2859,7 +2888,7 @@ test('ニックネーム: はじめにの画面と設定で同じ欄。空でも
   assert(!a.run('aiText()').includes('呼び名'));
   assert.strictEqual((APPSRC.match(/id="nick"/g) || []).length, 1, '欄の部品は1つ');
 });
-test('人の番号: 1回だけ作り、ニックネームを変えても同じ。画面にもAIに渡す文にも出ず、引き継ぎコードとは別', () => {
+test('人の番号: 1回だけ作り、ニックネームを変えても同じ。画面にもAIに渡す文にも出ず、IDとは別', () => {
   const a = load({ guide: 1 });
   assert.strictEqual(a.run('S.pid'), '');
   a.run('save()');
@@ -3472,7 +3501,7 @@ test('確認の窓: 自前の黒い窓で聞く。はいのときだけ進み、
   const key = (k, id) => a.handlers.keydown.forEach(f => f({ key: k, target: { id, blur() {} }, preventDefault() {} }));
   a.run("tell('x')"); key('Escape'); assert(a.$('#dlg').hidden && a.run("document.body.classList.contains('open')"));
 });
-test('確認の窓: 引き継ぎコードは、形が違うと窓を閉じずに知らせる', () => {
+test('確認の窓: IDは、形が違うと窓を閉じずに知らせる', () => {
   const a = load(); realDlg(a); a.click('cjoin');
   a.$('#dlgi').value = 'short'; a.click('dlgok');
   assert(!a.$('#dlg').hidden && a.$('#dlge').textContent.includes('形が違います') && a.$('#dlge').hidden === false);

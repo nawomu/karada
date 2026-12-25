@@ -68,9 +68,8 @@ const BG = '#070a08', SOIL = '#110c07', CAPE = '#b3262e', LIGHT = '#f4ffc4';
 const S0 = .3, S1 = .78, FY1 = 388, FYE = 376;          // 遠くの大きさ、目の前の大きさ、目の前での足もとの高さ
 
 /* ---- 形の元を読む(数字は build_icons.py、計算は iconsim.html。ここに写しを持たない) ---- */
-let SH, K, AX, AY, FIELD = '', ZM, LOGO_W;
-const LOGO_FONT = '800 46px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif';
-const ZK = 46 * .715 / 37.1;                   // 名前の Z の大きさ(大文字の高さにそろえる)
+let SH, K, AX, AY, FIELD = '', ZM, NM, NZ, NB;       // Z、名前の字、Z を置く所、名前ぜんたいの大きさ
+const ZK = 46 * .715 / 37.1;                   // 名前の大きさ(大文字の高さが 46 の字と同じになる倍率)
 async function load() {
   const get = async f => { const r = await fetch(f, {cache: 'no-store'}); if (!r.ok) throw new Error(f + ' が読めません(' + r.status + ')'); return r.text(); };
   const [py, sim] = await Promise.all([get('build_icons.py'), get('iconsim.html')]);
@@ -79,7 +78,8 @@ async function load() {
   SH = JSON.parse(m[1]);
   const z = ['Z_PATH', 'Z_GLINT'].map(n => (py.match(new RegExp('^' + n + ' = "(.*)"', 'm')) || [])[1]);   // 名前の Z(光の入った図形)
   if (!z[0] || !z[1]) throw new Error('build_icons.py の中に、名前の Z の形が見つかりません');
-  ZM = z; const cx = document.createElement('canvas').getContext('2d'); cx.font = LOGO_FONT; LOGO_W = cx.measureText('EatMove').width - 3.5;   // 3.5=字の間をつめた分(-.5 × 7字)
+  ZM = z; NM = (py.match(/^NAME_PATH = "(.*)"/m) || [])[1]; [NZ, NB] = ['NAME_Z', 'NAME_BOX'].map(n => ((py.match(new RegExp('^' + n + ' = \\((.*?)\\)', 'm')) || [])[1] || '').split(',').map(Number));
+  if (!NM || NZ.length !== 3 || NB.length !== 4) throw new Error('build_icons.py の中に、名前の字の形が見つかりません');
   // iconsim.html の、はじめの定義から「形を作る」の終わりまで(画面にさわらない所)を、そのまま動かして借りる
   const a = sim.indexOf("'use strict';"), b = sim.indexOf('/* ---- つまむ点');
   if (a < 0 || b < a) throw new Error('iconsim.html の「形を作る」の所が見つかりません');
@@ -406,9 +406,9 @@ function zFlash(q) {                          // 最後の決め:Z のまん中�
     + `<g transform="translate(${f1(lerp(-9, 1, outCubic(clamp(q / .5))))} ${f1(lerp(-9.5, -4.5, outCubic(clamp(q / .5))))}) rotate(${f1(-10 + 26 * q)})" opacity="${k.toFixed(2)}"><circle r="${f1(13 * k)}" fill="${LIGHT}" opacity=".55" filter="url(#zg)"/><path d="M0 ${f1(-star)}L${f1(w)} ${f1(-w)}L${f1(star)} 0L${f1(w)} ${f1(w)}L0 ${f1(star)}L${f1(-w)} ${f1(w)}L${f1(-star)} 0L${f1(-w)} ${f1(-w)}Z" fill="#fff"/></g>`;
 }
 function logoArt(lg, u) {                    // 名前。Z が出たあと、まん中の光が左上から右下へシュッと入る
-  const x = 180 - (LOGO_W + 2 + 30.2 * ZK) / 2, y = 338 + 10 * (1 - outCubic(lg)), g = outCubic(prog(u, .35, .3));
-  return `<g opacity="${lg.toFixed(2)}"><text x="${f1(x)}" y="${f1(y)}" style="font:${LOGO_FONT.replace(/"/g, "'")}" letter-spacing="-.5" fill="#eef1ee">EatMove</text>`
-    + `<g transform="translate(${f1(x + LOGO_W + 2 + 14.2 * ZK)} ${f1(y - 14 * ZK)}) scale(${ZK.toFixed(4)})" fill="${SH.c1}"><path d="${ZM[0]}"/>`
+  const y = 338 + 10 * (1 - outCubic(lg)), g = outCubic(prog(u, .35, .3));
+  return `<g opacity="${lg.toFixed(2)}" transform="translate(${f1(180 - (NB[0] + NB[2] / 2) * ZK)} ${f1(y - 14 * ZK)}) scale(${ZK.toFixed(4)})"><path d="${NM}" fill="#eef1ee"/>`
+    + `<g transform="translate(${NZ[0]} ${NZ[1]}) scale(${NZ[2]})" fill="${SH.c1}"><path d="${ZM[0]}"/>`
     + (g ? `<path d="${ZM[1]}" transform="translate(-13.8 -12.9) scale(${g.toFixed(3)}) translate(13.8 12.9)"/>` : '') + zFlash(prog(u, .75, 1.05)) + '</g></g>';
 }
 function draw(t) {
