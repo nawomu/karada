@@ -2251,6 +2251,12 @@ test('一本化: 食品の分類は表だけで決まる(コードで上書き�
   assert.deepStrictEqual(load().json("['ハンバーグ','筑前煮','中華ちまき'].map(n=>FOODS.find(f=>f[0]===n)[1])"), ['料理', '料理', '料理']);
 });
 
+test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1か所', () => {
+  const lines = re => APPSRC.split('\n').filter(l => re.test(l) && !/^const (WORD|CAT)=|'少し多め'/.test(l)).map(l => l.slice(0, 100));
+  assert.deepStrictEqual(lines(/['`](多め|少なめ|範囲内)['`]|<(i|b|small|span[^>]*)>(多め|少なめ|範囲内)[ <]/), []);
+  assert.deepStrictEqual(lines(/['"](料理|飲み物・他|マイ食品)['"]/), []);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

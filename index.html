@@ -456,6 +456,9 @@ const KEYN=[1]; // 重点
 /* いつも見る項目(今日の画面の上に出す栄養素の番号)のはじめの選び方 */
 const PINS=[0,1,2,32,14,16,35,15];
 // ▲表から作る:N
+/* 目安と比べた言葉と、コードが見分けに使う分類の名前。ここだけ(説明の文章の中の言葉は、言葉の辞書を作るときに移す) */
+const WORD={over:'多め',ok:'範囲内',under:'少なめ'};
+const CAT={dish:'料理',drink:'飲み物・他',mine:'マイ食品'};
 /* 栄養素は「何番目か」でなく記号で指す(IX.kcal のように)。番号は N から作る。食品の行は [名前,分類,値…] なので、値は FV ぶん後ろにある */
 const IX=Object.fromEntries(N.map((n,i)=>[n[0],i]));
 const FV=2;
@@ -1418,7 +1421,7 @@ const UNIT={'生鮭(白鮭)':['1切れ',80],'塩鮭':['1切れ',80],'銀鮭':['1
 // ▼表から作る:START (ここは自動で作る。手で直さない。直すのは データ/元/jp/starters.csv。直したら node tools/build_foods.js --write)
 const START=[['ごはん(白米)','食パン','卵','目玉焼き','納豆','プレーンヨーグルト','牛乳','コーヒー','バナナ','味噌汁(豆腐とわかめ)'],['ごはん(白米)','おにぎり','カレーライス','しょうゆラーメン','かけうどん','ざるそば','親子丼','ミートソーススパゲッティ','幕の内弁当','たまごサンド'],['ごはん(白米)','味噌汁(豆腐とわかめ)','鮭(焼き)','ハンバーグ','とりから揚げ','豚の生姜焼き','野菜炒め(肉入り)','グリーンサラダ','木綿豆腐','ビール'],['コーヒー','緑茶','プレーンヨーグルト','牛乳','バナナ','りんご','素焼きアーモンド','ミルクチョコレート','せんべい','アイスクリーム']]; // 朝食・昼食・夕食・間食の順
 // ▲表から作る:START
-const CATS=['すべて','料理','魚','肉・卵','きのこ','野菜','豆・乳','主食','果物・種','おかず・菓子','飲み物・他','マイ食品'];
+const CATS=['すべて',CAT.dish,'魚','肉・卵','きのこ','野菜','豆・乳','主食','果物・種','おかず・菓子',CAT.drink,CAT.mine];
 const SORTS=[['','標準'],[IX.d,'ビタミンD順'],[IX.a,'ビタミンA順'],[IX.p,'たんぱく質順'],[IX.kcal,'低カロリー順']];
 const MEALS=['朝食','昼食','夕食','間食'];
 /* 運動:METs(国立健康・栄養研究所「身体活動のメッツ表」の代表値)。消費kcal = (METs−1) × 体重kg × 時間h × 1.05。じっとしていても使う1メッツ分は、目標カロリーに含まれているので引く */
@@ -1646,14 +1649,14 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(!COURSES[S.course])S.course='std'}
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
-const unitOf=f=>f[1]==='マイ食品'?(f[SVI+1]>0?['1食',f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
-const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],'マイ食品',...f.slice(1)]));
+const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?['1食',f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
+const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],CAT.mine,...f.slice(1)]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
 const cut=(x,n)=>Array.from(String(x??'').replace(/\p{Surrogate}/gu,'')).slice(0,n).join(''); // 絵文字の途中で切らない
 /* 「数字を隠す」:画面に出すカロリー・体重の数字は、ここを通す(計算と「AIに渡す文」は変えない) */
 const kc=(n,u='')=>S.hideK?'—':n+u;
-const kword=(v,l,h)=>h!=null&&v>h?'多め':l==null||v>=l?'範囲内':'少なめ';
+const kword=(v,l,h)=>h!=null&&v>h?WORD.over:l==null||v>=l?WORD.ok:WORD.under;
 const fmt=(x,i)=>i===IX.kcal||x>=100?r0(x):x>=10?r1(x):Math.round(x*100)/100;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 migrate();
@@ -1699,7 +1702,7 @@ const needOf=(i,T,sum,k,t)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum
 /* 栄養素 i を補える食品(3つまで) */
 const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を出さない項目(増やすことをすすめないもの)
 function suggFor(i,T,foods){const l=T[i][0];
-  return foods.map((f,idx)=>{if(f[1]==='飲み物・他'||f[i+FV]==null)return null;
+  return foods.map((f,idx)=>{if(f[1]===CAT.drink||f[i+FV]==null)return null;
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1)return null;
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&f[j+FV]!=null&&f[j+FV]*g/100>u)return null} // 1食で上限を超える食品は勧めない
     return {idx,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,3)}
@@ -1774,12 +1777,12 @@ function replayCarry(nets,lo0,hi0,day,today){
   return {carry:gap?0:r0(carry),steps,gap};
 }
 /* 「目安の計算」:繰り越しに数えた直近7日と、見ている日の目安 */
-const carryWord=c=>r0(c)>0?'多め '+r0(c):r0(c)<0?'少なめ '+-r0(c):'0';
+const carryWord=c=>r0(c)>0?WORD.over+' '+r0(c):r0(c)<0?WORD.under+' '+-r0(c):'0';
 function whySheet(){
   const {lo0,hi0,carry,adj,plan,lo,hi,steps,gap}=viewStats(),dw=cur===TODAY()?'今日':'この日',rows=steps.slice(-7),rest=Math.abs(carry)-Math.abs(adj);
   const hk=S.hideK,h=(rows.length?`<p class="note" style="margin:0 0 8px">「残り」は、多め・少なめを足して、目安を動かしてならした${hk?'あとの状態':'分を引いた数'}です。${steps.length>rows.length?'下の日より前の分も入っています。':''}</p>`+
     rows.map((s,i)=>`${s.reset&&i?'<p class="note">ここは30日以上あいたので、0から数え直しています。</p>':''}<div class="item"><span class="nm">${label(s.d)}${hk?'':`<small>差し引き <span class="num">${s.n}</span>kcal</small><small>目安 <span class="num">${r0(s.lo)}〜${r0(s.hi)}</span></small>`}${s.plan?`<small>${hk?'予定のぶん、目安を上げています':`予定 +<span class="num">${s.plan}</span>kcal を足しています`}</small>`:''}</span>
-      <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--over':s.diff<0?'--low':'--ok'})">${s.diff>0?'多め'+(hk?'':' +'+r0(s.diff)):s.diff<0?'少なめ'+(hk?'':' −'+-r0(s.diff)):'範囲内'}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${hk?carryWord(s.carry).split(' ')[0].replace('0','なし'):carryWord(s.carry)}</small></span></div>`).join(''):
+      <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--over':s.diff<0?'--low':'--ok'})">${s.diff>0?WORD.over+(hk?'':' +'+r0(s.diff)):s.diff<0?WORD.under+(hk?'':' −'+-r0(s.diff)):WORD.ok}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${hk?carryWord(s.carry).split(' ')[0].replace('0','なし'):carryWord(s.carry)}</small></span></div>`).join(''):
     '<div class="empty">まだ、数える日がありません。</div>')+
     `<div class="sec-h" style="margin-top:16px"><h2>${dw}の目安</h2></div>
     <p style="margin:0;font-size:14px">${hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}。`:'',plan?'予定のぶん、目安を上げています。':'',adj||plan?'':'もとの目安のままです。',gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?'残りは、このあとの日でならします。':''].join(''):(adj||plan?`もとの目安 <span class="num">${lo0}〜${hi0}</span> から ${adj?`<b class="num">${Math.abs(adj)}</b>kcal ${adj>0?'下げて':'上げて'}`:''}${adj&&plan?'、':''}${plan?`予定の <b class="num">${plan}</b>kcal を足して`:''}、<b class="num">${lo}〜${hi}</b> です。`:`もとの目安 <span class="num">${lo0}〜${hi0}</span> のままです。`)+(gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?`残りの <span class="num">${r0(rest)}</span>kcal は、このあとの日でならします。`:'')}</p>
@@ -1858,13 +1861,13 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
   const ratio=Math.max(0,Math.min(1,net/mid));
   const state=net>hi?'over':net>=lo?'ok':'under';
   const col=rest?'var(--sub)':state==='over'?'var(--over)':state==='ok'?'var(--ok)':'var(--low)';
-  const hk=S.hideK,word={over:'多め',ok:'範囲内',under:'少なめ'}[state];
-  const msg=rest?'おやすみの日です。目安の計算には入れません':hk?{over:'目安より多めです',ok:'目安の範囲内です',under:'目安より少なめです'}[state]:state==='over'?`多めです。上限より <b class="num">${net-hi}</b> kcal 上です${multi?'。このあとの日でならせます':''}`:
-    state==='ok'?`範囲内です。上限まであと <b class="num">${hi-net}</b> kcal`:
-    `少なめです。範囲内まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
+  const hk=S.hideK,word=WORD[state];
+  const msg=rest?'おやすみの日です。目安の計算には入れません':hk?{over:`目安より${WORD.over}です`,ok:`目安の${WORD.ok}です`,under:`目安より${WORD.under}です`}[state]:state==='over'?`${WORD.over}です。上限より <b class="num">${net-hi}</b> kcal 上です${multi?'。このあとの日でならせます':''}`:
+    state==='ok'?`${WORD.ok}です。上限まであと <b class="num">${hi-net}</b> kcal`:
+    `${WORD.under}です。${WORD.ok}まであと <b class="num">${lo-net}</b> kcal(上限まで <b class="num">${hi-net}</b> kcal)`;
   const scale=Math.max((hi+off)*1.15,eat,ex);
   // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
-  const lines=hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}`:'',plan?'予定のぶん、目安を上げています':'',ex&&exRate()?`運動の${part?'一部':'ぶん'}を差し引いています`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(adj||plan?`<span>もとの目安 <span class="nw num">${lo0}〜${hi0}</span> → <span class="nw">${dw}の目安 <b class="num">${lo}〜${hi}</b></span><wbr>${adj?`<span class="nw">(この数日の${adj>0?'多め':'少なめ'}分 <b class="num">${adj>0?'−':'+'}${Math.abs(adj)}</b>${plan?'':')'}</span>`:''}<wbr>${plan?`<span class="nw">${adj?'・':'('}予定の分 <b class="num">+${plan}</b>)</span>`:''}</span>`:'')+
+  const lines=hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}`:'',plan?'予定のぶん、目安を上げています':'',ex&&exRate()?`運動の${part?'一部':'ぶん'}を差し引いています`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(adj||plan?`<span>もとの目安 <span class="nw num">${lo0}〜${hi0}</span> → <span class="nw">${dw}の目安 <b class="num">${lo}〜${hi}</b></span><wbr>${adj?`<span class="nw">(この数日の${adj>0?WORD.over:WORD.under}分 <b class="num">${adj>0?'−':'+'}${Math.abs(adj)}</b>${plan?'':')'}</span>`:''}<wbr>${plan?`<span class="nw">${adj?'・':'('}予定の分 <b class="num">+${plan}</b>)</span>`:''}</span>`:'')+
     (!ex?'':part?`<span>運動 <span class="num">${ex}</span>kcal のうち <span class="nw"><b class="num">${off}</b>kcal を差し引き</span></span>`:
       `<span>運動 <span class="num">−${ex}</span>kcal を差し引いて、<span class="nw">差し引き <b class="num">${net}</b>kcal</span></span>`);
   const why=!lines?'':multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
@@ -1935,7 +1938,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
       <div class="chips">${suggChips(x.c,x.i)}</div></div>`).join('')||
       (unk?'':'<div class="empty">大きく少なめの栄養素はありません。</div>'))+
     (unk?'<p class="note">数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。</p>':'')+
-    (A.over.length?`<div class="adv"><b style="color:var(--over)">多め</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}。少し控えると範囲内に近づきます</span></div>`:''))+'</div>';
+    (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}。少し控えると範囲内に近づきます</span></div>`:''))+'</div>';
   const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan&&!isDiary(n)); // 日記の投稿とコメントは、日記のカードに出す
   if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
     notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="ひとことを削除">×</button></div>`).join('')+'</div>';
@@ -1948,16 +1951,16 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     const [l,u]=i===IX.kcal?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=i===IX.kcal?net:avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
     const st=i===IX.kcal?(rest?'':net>hi?'over':net>=lo?'ok':'under'):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under'; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const hid=i===IX.kcal&&S.hideK,txt=i===IX.kcal?(rest||hid?'':net>hi?`${net-hi}kcal多め`:net<lo?`${dw}あと${lo-net}kcal`:'範囲内'):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}多め`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:'範囲内'):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:'少なめ')(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
+    const hid=i===IX.kcal&&S.hideK,txt=i===IX.kcal?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?`${dw}あと${lo-net}kcal`:WORD.ok):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:WORD.ok):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:WORD.under)(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
     if(miss[i])anyMiss=true;
     return {st,short:st==='under',h:`<button class="nut ${st}${KEYN.includes(i)?' key':''}" data-act="nut" data-i="${i}"><span class="lb">${n[1]}${i===IX.kcal?`<small style="color:var(--sub)">(${dw}の差し引き)</small>`:''}</span>
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
-      <span class="st ${st}"><b class="num" style="color:var(--ink)">${hid?(rest?'—':kword(v,lo,hi)):fmt(v,i)}</b><small>${hid?'':n[2]}</small>${miss[i]?'※':''} ${txt}${!hid&&(st==='under'&&txt!=='少なめ'?'<span class="sr">少なめ</span>':st==='ok'&&txt!=='範囲内'?'<span class="sr">範囲内</span>':'')||''}</span></button>`}};
+      <span class="st ${st}"><b class="num" style="color:var(--ink)">${hid?(rest?'—':kword(v,lo,hi)):fmt(v,i)}</b><small>${hid?'':n[2]}</small>${miss[i]?'※':''} ${txt}${!hid&&(st==='under'&&txt!==WORD.under?`<span class="sr">${WORD.under}</span>`:st==='ok'&&txt!==WORD.ok?`<span class="sr">${WORD.ok}</span>`:'')||''}</span></button>`}};
   // いつも見る項目は上に並べ、残りは分類ごとにたたむ(たたんだ中の不足・超過は見出しに件数を出す)
   h+='<h3 class="grp g0">いつも見る項目</h3>'+(S.pins.map(i=>row(i).h).join('')||'<div class="empty">「目標・設定」の☆を押すと、ここに出ます。</div>');
   GROUPS.forEach(([gn,ids],gi)=>{const R=ids.filter(i=>!S.pins.includes(i)).map(row);if(!R.length)return;
     const ns=has?R.filter(r=>r.short).length:0,no=R.filter(r=>r.st==='over').length,key='nut'+gi;
-    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${gn}(${R.length})</span><small>${[ns?`<i>少なめ ${ns}</i>`:'',no?`<b>多め ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
+    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${gn}(${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join('・')}</small></summary>${R.map(r=>r.h).join('')}</details>`});
   h+=(anyMiss?'<p class="note">※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。</p>':'')+
     '<p class="note">1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「目標・設定」の☆で選べます。</p></div>';
   return h;
@@ -2334,7 +2337,7 @@ function narashiCard(){
     return `<button class="nrow" data-act="nut" data-i="${i}" data-n="7"><span>${N[i][1]}<small>${i!==IX.kcal?rangeTxt(l,u,i):S.hideK?'差し引き':'差し引き<br>'+rangeTxt(l,u,i)}</small></span>`+
       W.map((w,j)=>{const at=`<span class="sr">${SPANN[j]}日の平均 </span>`;if(!w.ks.length||unknownShare(i,w.ks)>1/3)return `<b class="num">${at}−</b>`;
         const v=i!==IX.kcal?w.avg[i]:w.net,p=i!==IX.kcal?0:w.pa;const over=u!=null&&v>u+p,ok=!over&&(l==null||v>=l+p),word=i===IX.kcal&&S.hideK;
-        return `<b class="num ${over?'over':ok?'ok':'under'}">${at}${word?kword(v,l==null?null:l+p,u==null?null:u+p):fmt(v,i)+`<small>${over?'多め':ok?'範囲内':'少なめ'}</small>`}</b>`}).join('')+'</button>'};
+        return `<b class="num ${over?'over':ok?'ok':'under'}">${at}${word?kword(v,l==null?null:l+p,u==null?null:u+p):fmt(v,i)+`<small>${over?WORD.over:ok?WORD.ok:WORD.under}</small>`}</b>`}).join('')+'</button>'};
   const sec=(name,ids)=>{const R=ids.filter(has);return R.length?`<h3 class="grp">${name}</h3>${R.map(row).join('')}`:''};
   return `<details class="card nrm" data-og="nrm"${openG.has('nrm')?' open':''}><summary>栄養素のならし</summary>
     <p class="note" style="margin:4px 0 8px">今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、青っぽい灰色は少なめです。行を押すと、直近7日に何から摂ったかが出ます。</p>
@@ -2497,7 +2500,7 @@ const calMax=()=>[TODAY(),Object.keys(S.days).filter(k=>planOf(k)).sort().pop()|
 const calShift=n=>{const [y,m]=(calM||TODAY().slice(0,7)).split('-').map(Number),v=iso(new Date(y,m-1+n,1)).slice(0,7);calM=v===TODAY().slice(0,7)||v>calMax()?null:v};
 function calCard(){
   const t=TODAY(),ym=calM||t.slice(0,7),[y,m]=ym.split('-').map(Number),[lo,hi]=targets()[IX.kcal];
-  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={ok:'範囲内',over:'多め',under:'少なめ',miss:'付け忘れ',rest:'おやすみ'};
+  const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate(),names={...WORD,miss:'付け忘れ',rest:'おやすみ'};
   let cells='<span></span>'.repeat(lead),fd=0,n=0,sum=0,ex=0;const ws=[];
   for(let i=1;i<=len;i++){const k=ym+'-'+String(i).padStart(2,'0');
     const pm=planOf(k)?'<s></s>':'';
@@ -2525,7 +2528,7 @@ function exMetsRow(){
 /* o 日前までの7日間:平均に入れる日の差し引き(a)と、運動の合計(xs)・目安を数える日数(gd)・食事の記録がある日数(fd) */
 function wkStat(o){const [lo,hi]=targets()[IX.kcal],first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0];
   let n=0,net=0,pl=0,xs=0,gd=0,fd=0;for(let i=0;i<7;i++){const dk=shift(TODAY(),-(o+i)),d=getDay(dk),x=totals(d);xs+=x.ex;if(d.foods.length)fd++;const r=isRest(dk);if(!r&&(o+i===0||(first&&dk>=first)))gd++;if(counted(dk,lo)){n++;net+=netOf(x);pl+=planUp(dk)}}
-  const a=n?Math.round(net/n):null,pa=n?r0(pl/n):0,l=lo+pa,h=hi+pa;return {n,a,lo:l,hi:h,xs,gd,fd,v:a==null?(fd?'平均に入れられる日がまだありません':'記録なし'):a>h?`平均で ${a-h} kcal 多め`:a<l?`平均で ${l-a} kcal 少なめ`:'範囲内に調整できました'}}
+  const a=n?Math.round(net/n):null,pa=n?r0(pl/n):0,l=lo+pa,h=hi+pa;return {n,a,lo:l,hi:h,xs,gd,fd,v:a==null?(fd?'平均に入れられる日がまだありません':'記録なし'):a>h?`平均で ${a-h} kcal ${WORD.over}`:a<l?`平均で ${l-a} kcal ${WORD.under}`:`${WORD.ok}に調整できました`}}
 /* 今日までの7日間のまとめ3行 [見出し, 文]。記録が何も無ければ空。平均に入れる日は wkStat と同じ。画面と「AIに渡す文」で同じものを使う */
 function sum3(hk){ // hk: 画面でカロリーの数字を隠す(AIに渡す文では使わない)
   const {T,lo,hi,ks,miss,avg,net}=spanStats(7),w=wkStat(0),goal=(S.exGoal||0)*w.gd,left=r0(goal-w.xs);
@@ -2540,7 +2543,7 @@ function sum3(hk){ // hk: 画面でカロリーの数字を隠す(AIに渡す文
     if(S.pins.includes(i)&&!NOSUG.includes(i)&&l>0&&avg[i]<l*0.9)short.push([i,(l-avg[i])/l,l-avg[i]])});
   const top=a=>a.sort((x,y)=>y[1]-x[1])[0],o=top(over),s=o?null:top(short),amt=([i,,d])=>`${fmt(d,i)}${N[i][2]}`;
   const low=!o&&ks.length&&net<lo; // 食べる量が下限に届かないのに「偏りはありません」「もっと動く」と出さない
-  const care=!ks.length?'平均に入れられる日がまだありません':o?(o[0]!==IX.kcal?`${N[o[0]][1]}が、1日平均で目安より ${amt(o)} 多めです`:`カロリーの差し引きが、平均で ${hk?'':amt(o)+' '}多めです`):s?`${N[s[0]][1]}が、1日平均で目安より ${amt(s)} 少なめです`:low?`カロリーの差し引きが、平均で ${hk?'':lo-net+'kcal '}少なめです`:'大きな偏りはありません';
+  const care=!ks.length?'平均に入れられる日がまだありません':o?(o[0]!==IX.kcal?`${N[o[0]][1]}が、1日平均で目安より ${amt(o)} ${WORD.over}です`:`カロリーの差し引きが、平均で ${hk?'':amt(o)+' '}${WORD.over}です`):s?`${N[s[0]][1]}が、1日平均で目安より ${amt(s)} ${WORD.under}です`:low?`カロリーの差し引きが、平均で ${hk?'':lo-net+'kcal '}${WORD.under}です`:'大きな偏りはありません';
   const food=s?suggFor(s[0],T,allFoods()).slice(0,2):[];
   const next=o?(o[0]!==IX.kcal?`${N[o[0]][1]}を少し控えめにしてみましょう`:'食べる量を少し控えめにしてみましょう'):
     food.length?`${N[s[0]][1]}は、${food.map(f=>`${f.n} ${f.g}g`).join('や')}で足せます`:
@@ -3026,7 +3029,7 @@ function findFoods(list,qs){if(!qs.length)return list;const cat=qs.length===1&&q
     else{const y=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];if(y.length&&qs.every(al=>name(al)||y.some(r=>r.includes(al[0]))))byYomi.push(x)}}
   return byName.concat(byYomi)}
 // 料理は1杯・1皿あたりで見せる(100gあたりでは分かりにくいため)。ほかは100gあたり
-const pu=(f,i)=>{const u=f[1]==='料理'&&UNIT[f[0]];return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
+const pu=(f,i)=>{const u=f[1]===CAT.dish&&UNIT[f[0]];return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
 function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat!=='すべて'||fs.sort!==''); // さがしている間は、前回の食事・セット・よく食べるものを隠す
  
   const qs=qForms(fs.q);let L=findFoods(allFoods().map((f,i)=>[f,i]).filter(([f])=>fs.cat==='すべて'||f[1]===fs.cat),qs);
@@ -3038,9 +3041,9 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const top=sets.map(t=>`<div class="quick"><button data-act="useset" data-n="${esc(t.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(t.n)}</b><small>セット・${t.items.length}品${S.hideK?'':`・<span class="num">${kcalOf(t.items)}</span>kcal`}(押すとまとめて入れます)</small></button></div>`).join('')+
     fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}前と同じ ${e.g}g を入れる</small></button>`).join('');
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
-  const mine=fs.cat==='マイ食品',row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を編集">編集</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
+  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を編集">編集</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
-    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]==='料理'&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
+    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!=='すべて'||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
   $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(e=>e.n)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():'<p class="empty" style="padding:14px 0">ここにはまだありません。下から登録できます。</p>'))+
     (!top&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ 自分の食品を登録する</button>`);
@@ -3296,7 +3299,7 @@ function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" 
       ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
     <div class="prev" id="prev"></div>`}
 function foodDetail(i){
-  const f=allFoods()[i],u=unitOf(f),dish=f[1]==='料理'&&u;fs.food=f;fs.nf=null;const was=lastGrams(f[0],fs.m);
+  const f=allFoods()[i],u=unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;const was=lastGrams(f[0],fs.m);
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
     <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
     ${amountBox(u,dish,was??(u?u[1]:100))}
@@ -3362,7 +3365,7 @@ function saveFood(){
   if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
   save();pend=true;
   if(fs.nf!=null){bulkSet(fs.nf,allFoods()[allFoods().length-1]);bulkDraw();return}
-  if(!ed&&fs.catWas==null)fs.catWas=fs.cat;fs.cat='マイ食品'; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
+  if(!ed&&fs.catWas==null)fs.catWas=fs.cat;fs.cat=CAT.mine; // 閉じたあと、後ろの画面(おすすめの食品など)を作り直す
   if(ed){fs.catWas=null;return backToList()}
   fs.q='';foodDetail(allFoods().length-1)}
 function delMyFood(){
@@ -3417,7 +3420,7 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
   fs={id,m:e.m,food:[e.n,now?now[1]:'',...e.v]};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 0;overflow-wrap:anywhere">${esc(e.n)}</h3>
-    ${amountBox(u,now&&now[1]==='料理'&&u,e.g)}
+    ${amountBox(u,now&&now[1]===CAT.dish&&u,e.g)}
     ${mealChips(e.m)}
     <button class="go f" data-act="upfood">この内容に変更する</button></div>`;
   prevFood();openSheet()}
