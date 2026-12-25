@@ -330,7 +330,7 @@ function drawIcon(t) {
 /* ---- 「折れ線から」の版(阿部さんの案):暗闇に、稲妻のような折れ線(あなたの体重)→ 先が点々(この先は、きっと…)
    → 点が光る → 遠くへ小さくなる → そのまま、ブロッコ Z の目と顔になる ----
    折れ線と点は、はじめから頭の印と同じ形(markPts・dotPts)。大きさと、線の細さだけを変える */
-const BOLT = [.2, .2, .26];                  // 折れ線の3本が、それぞれ走る秒数(あいだに、ごく短い間)
+const BOLT = [.26, .18, .24];                  // 折れ線の3本が、それぞれ走る秒数(あいだに、ごく短い間)
 function drawBolt(t, T) {
   const tau = t - T.stop, run = t > T.run && t < T.stop ? Math.sin(Math.PI * prog(t, T.run, T.stop - T.run)) ** .4 : 0, phi = TAU * 4 * (clamp(t, T.run, T.stop) - T.run);
   const pop = d => { const u = prog(t, T.body + d, .32); return u ? Math.max(.001, outBack(u)) : .001; }, uh = pop(0), ub = pop(.16), ul = pop(.24), o = runPose(phi);
@@ -344,20 +344,21 @@ function drawBolt(t, T) {
   // 線と点の場所(頭が動けば、いっしょに動く)
   const m = K.markPts(o), d = K.dotPts(o), mid = [(m[0][0] + d[1][0]) / 2 + 8, (m[0][1] + m[1][1]) / 2 + 16];
   // 線の先が、どこまで来たか
-  let left = t - T.bolt, tip = m[0], path = [m[0]], bolt = 0;
-  for (let i = 0; i < 3 && left > 0; i++) { const u = inCubic(clamp(left / BOLT[i])) * .4 + clamp(left / BOLT[i]) * .6; tip = [lerp(m[i][0], m[i + 1][0], u), lerp(m[i][1], m[i + 1][1], u)]; path.push(tip); bolt = i + 1; left -= BOLT[i] + .06; }
+  // 線は、画面の左上の外から入ってくる。はみ出した分(tail)は、遠くへ小さくなるときに縮んで、頭の印と同じ長さになる
+  const tail = 2.4 * (1 - outCubic(prog(t, T.far, .32))), from = [m[0][0] - (m[1][0] - m[0][0]) * tail, m[0][1] - (m[1][1] - m[0][1]) * tail], way = [from, m[1], m[2], m[3]];
+  let left = t - T.bolt, tip = from, path = [from], bolt = 0;
+  for (let i = 0; i < 3 && left > 0; i++) { const u = inCubic(clamp(left / BOLT[i])) * .4 + clamp(left / BOLT[i]) * .6; tip = [lerp(way[i][0], way[i + 1][0], u), lerp(way[i][1], way[i + 1][1], u)]; path.push(tip); bolt = i + 1; left -= BOLT[i] + .06; }
   const drawn = T.bolt + .8, hit = Math.exp(-7 * Math.max(0, t - drawn)) * (t >= drawn);
-  // カメラ:はじめは線の先を追いかけ、引いて全体を見せ、遠くへ小さくして、体が出るときに手前へ戻る
+  // カメラ:全体が見える所から、少しだけ引く。そのあと、遠くへ小さくして、体が出るときに手前へ戻る
   const wide = outCubic(prog(t, T.bolt + .5, .7)), far = prog(t, T.far, .55), near = outCubic(prog(t, T.body, .55)), lg = outCubic(prog(t, T.logo, .7));
-  let z = lerp(3.1, 1.08, wide) * (1 + .05 * prog(t, T.talk, T.far - T.talk)); z = z * (.2 / z) ** (far * far * (3 - 2 * far)); z = lerp(lerp(z, .56, near), .43, lg);
-  const eye = [lerp(tip[0], mid[0], wide), lerp(tip[1], mid[1], wide)], lift = 12 * Math.abs(Math.sin(phi)) * run, foot = lerp(330, 268, lg);
-  const cx = lerp(180 - eye[0] * z, 180 - 262 * z, near), cy = lerp(200 - 24 * far - eye[1] * z, foot - AY * z, near) - lift * z;
+  let z = lerp(1.12, .95, wide) * (1 + .05 * prog(t, T.talk, T.far - T.talk)); z = z * (.2 / z) ** (far * far * (3 - 2 * far)); z = lerp(lerp(z, .56, near), .43, lg);
+  const eye = mid, lift = 12 * Math.abs(Math.sin(phi)) * run, foot = lerp(330, 268, lg);
+  const cx = lerp(lerp(190, 180, far) - eye[0] * z, 180 - 262 * z, near), cy = lerp(lerp(166, 176, far) - eye[1] * z, foot - AY * z, near) - lift * z;
   const shake = 7 * hit + 1.5 * run + 7 * Math.exp(-9 * Math.max(0, tau)) * (tau >= 0) + 5 * Math.exp(-10 * Math.max(0, born)) * (born >= 0);
   // 細い稲妻 → 目印の太さへ
-  const thick = lerp(lerp(.1, .24, wide), 1, outCubic(prog(t, T.far, .5))), lw = SH.mw * SH.mk * SH.w1 * thick, col = '#fff', L = path.map(P).join('L');
+  const thick = lerp(.25, 1, outCubic(prog(t, T.far, .5))), lw = SH.mw * SH.mk * SH.w1 * thick, col = '#fff', L = path.map(P).join('L');
   const halo = clamp(1 - prog(t, T.body - .1, .4)) * (.75 + .25 * hit + .1 * Math.sin(t * 9)), line = (w, c, op) => `<path d="M${L}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op.toFixed(2)}"/>`;
   let art = '', back = '';
-  if (t > T.body) art += K.shapes(Object.assign({}, o, {mt: 'none'}), BG);
   if (bolt) { if (halo > 0) art += `<g filter="url(#blur)">${line(lw * 3.4, '#8fd46a', .55 * halo)}</g><g filter="url(#blur2)">${line(lw * 1.9, '#d9ffb0', .8 * halo)}</g>`; art += line(lw, col, 1); }
   if (bolt && t < drawn + .25) { const q = clamp((t - drawn) / .25);   // 走っている線の先の光
     art += `<circle cx="${f1(tip[0])}" cy="${f1(tip[1])}" r="${f1(20 * (1 - q))}" fill="url(#halo)"/>`; }
@@ -369,9 +370,14 @@ function drawBolt(t, T) {
     if (g > 0) { const k = r + 58 * g, n = r * .42;   // キラーン(細い十字)
       art += `<path transform="translate(${P(p)}) rotate(${f1(-8 + 24 * prog(t, T.glint + i * .16, .62))})" d="M0 ${f1(-k)}L${f1(n)} ${f1(-n)}L${f1(k * .7)} 0L${f1(n)} ${f1(n)}L0 ${f1(k)}L${f1(-n)} ${f1(n)}L${f1(-k * .7)} 0L${f1(-n)} ${f1(-n)}Z" fill="#fff" opacity="${clamp(g * 1.4).toFixed(2)}"/>`; }
   });
+  if (t > T.body) {                          // 体が出たら、線と点は頭の形の中だけに見せる(アイコンは、線が頭のふちを切り抜く形。黒い地に白い線がはみ出さないように)
+    const out = 1 - prog(t, T.body + .05, .2), body = Object.assign({}, o, {mt: 'none'});
+    art = K.shapes(body, BG) + (out ? `<g opacity="${out.toFixed(2)}">${art}</g>` : '') + `<g mask="url(#inhead)">${art}</g>`;
+    art = `<mask id="inhead" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1100" height="1100">${K.shapes(Object.assign({}, body, {c1: '#fff', ch: '#fff', cb: '#fff'}), '#000')}</mask>` + art;
+  }
   // うしろ:グラフの目もり(うすく)、体が出たときの輪、走る速さの線と土けむり
   const grid = Math.min(prog(t, T.talk - .1, .5), 1 - prog(t, T.far, .3)) * .5;
-  if (grid > 0) for (let i = 0; i < 5; i++) back += `<path d="M0 ${110 + i * 45}H${W}" stroke="#2b352d" stroke-width="1" opacity="${grid.toFixed(2)}"/>`;
+  if (grid > 0) for (let i = 0; i < 5; i++) back += `<path d="M0 ${76 + i * 45}H${W}" stroke="#2b352d" stroke-width="1" opacity="${grid.toFixed(2)}"/>`;
   const w0 = prog(t, T.body, .5); if (w0 > 0 && w0 < 1) back += `<circle cx="180" cy="176" r="${f1(20 + 210 * outCubic(w0))}" fill="none" stroke="${SH.c1}" stroke-width="${f1(12 * (1 - w0))}" opacity="${(.7 * (1 - w0)).toFixed(2)}"/>`;
   if (run) { const fl = Math.floor(t * 24);
     for (let i = 0; i < 14; i++) { const x = rnd(i + fl * 31) * (W + 60), y = 40 + rnd(i * 7 + fl) * 280; back += `<path d="M${f1(x)} ${f1(y)}h${f1(-30 - 70 * rnd(i + fl * 3))}" stroke="#cfe8c0" stroke-width="1.6" stroke-linecap="round" opacity="${(.28 * run).toFixed(2)}"/>`; }
