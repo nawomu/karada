@@ -2236,6 +2236,16 @@ test('一本化: 端末の読み込みとクラウドの取りこみで、記録
   assert.strictEqual((APPSRC.match(/roughOf\(e\),\.\.\.aiOf\(e\)/g) || []).length, 1);
 });
 
+test('一本化: 栄養素は番号でなく記号(IX)で指す', () => {
+  const bad = [/\.(v|t|miss)\??\.?\[\d/, /\b(T|avg|sum)\[\d+\]/, /targets\(\)\[\d/, /\[\w+\+2\]|\bf\[2\]\|\|/, /\bmy\[\d/, /\bi(>=|<)1[67]\b/, /#(nf|rg)-\d/,
+    /(NOSUG|CSVCOLS|NF_MAIN)=\[\d/, /\bRG=\[\d/, /\bnv\(\d/];
+  assert.deepStrictEqual(APPSRC.split('\n').filter(l => bad.some(re => re.test(l))).map(l => l.slice(0, 100)), []);
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
+  assert(!/\.v\??\.?\[\d/.test(ts), 'server/mcp.ts');
+  const a = load();
+  assert.deepStrictEqual(a.json('[IX.kcal,IX.p,IX.f,IX.c,IX.fib,IX.salt,IX.sug,IX.sat,IX.fe,FINE]'), [0, 1, 2, 3, 14, 16, 32, 15, 6, 17]);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
