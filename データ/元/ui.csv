@@ -655,3 +655,190 @@ diary.flow.weight,体重 {n}kg,Weight {n}kg,日記の流れ。英語は未確認
 hist.view.aria,履歴の見方,History view,履歴の画面。英語は未確認
 hist.view.sum,まとめ,Summary,履歴の画面。英語は未確認
 hist.view.flow,日記の流れ,Diary timeline,履歴の画面。英語は未確認
+common.cancel,やめる,Cancel,どの画面でも使う言葉。英語は未確認
+common.delete,消す,Delete,どの画面でも使う言葉。英語は未確認
+common.notSelected,選んでいません,Not selected,どの画面でも使う言葉。英語は未確認
+common.copied,コピーしました,Copied,どの画面でも使う言葉。英語は未確認
+common.transferCode,引き継ぎコード,Transfer code,どの画面でも使う言葉。英語は未確認
+common.aiGuess,AI推定,AI estimate,どの画面でも使う言葉。英語は未確認
+ref.sex.m,男性,Male,目標・設定:性別と年齢。英語は未確認
+ref.sex.f,女性,Female,目標・設定:性別と年齢。英語は未確認
+ref.age.18,18〜29歳,18–29,目標・設定:性別と年齢。英語は未確認
+ref.age.30,30〜49歳,30–49,目標・設定:性別と年齢。英語は未確認
+ref.age.50,50〜64歳,50–64,目標・設定:性別と年齢。英語は未確認
+ref.age.65,65〜74歳,65–74,目標・設定:性別と年齢。英語は未確認
+ref.age.75,75歳以上,75+,目標・設定:性別と年齢。英語は未確認
+ref.iron.yes,月経あり,Menstruating,目標・設定:性別と年齢。英語は未確認
+ref.iron.no,月経なし,Not menstruating,目標・設定:性別と年齢。英語は未確認
+ref.label,{name}の基準,{name} standard,目標・設定:性別と年齢。英語は未確認
+ref.dontChoose,選ばない,Don’t choose,目標・設定:性別と年齢。英語は未確認
+ref.note,国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。,This only picks which row of the national standard table to use. You can also leave it unselected.,目標・設定:性別と年齢。英語は未確認
+ref.sex,性別,Sex,目標・設定:性別と年齢。英語は未確認
+ref.age,年齢,Age,目標・設定:性別と年齢。英語は未確認
+ref.iron,鉄の目安,Iron target,目標・設定:性別と年齢。英語は未確認
+ref.ironNote,国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。,"The national iron values differ by menstruation. If unselected, ages 18–49 use “menstruating” and 50–64 use “not menstruating”.",目標・設定:性別と年齢。英語は未確認
+ref.title,目標値のもとにする性別と年齢,Sex and age for targets,目標・設定:性別と年齢。英語は未確認
+course.std.name,バランス(基本),Balanced (basic),目標・設定:コース。英語は未確認
+course.std.desc,まんべんなく食べて、カロリーで減らす,Eat a bit of everything and cut calories,目標・設定:コース。英語は未確認
+course.lowcarb.name,ゆるく糖質ひかえめ,Moderately lower carb,目標・設定:コース。英語は未確認
+course.lowcarb.desc,主食を少し減らす。極端には抜かない,"Eat a bit less of staples, without cutting them out",目標・設定:コース。英語は未確認
+course.protein.name,たんぱく質しっかり,High protein,目標・設定:コース。英語は未確認
+course.protein.desc,筋肉を落とさずに減らしたいとき,For losing weight while keeping muscle,目標・設定:コース。英語は未確認
+course.adjusted,(一部を自分で調整), (partly adjusted),目標・設定:コース。英語は未確認
+type.goal.lose,体重を落としたい,Lose weight,目標・設定:自分のタイプ。英語は未確認
+type.goal.muscle,筋肉をつけたい,Build muscle,目標・設定:自分のタイプ。英語は未確認
+type.goal.keep,体型を保ちたい,Keep my shape,目標・設定:自分のタイプ。英語は未確認
+type.goal.health,健康のために整えたい,Improve health,目標・設定:自分のタイプ。英語は未確認
+type.pace.easy,ゆるく続けたい,Take it easy,目標・設定:自分のタイプ。英語は未確認
+type.pace.normal,ふつう,Normal,目標・設定:自分のタイプ。英語は未確認
+type.pace.serious,本格的に,Seriously,目標・設定:自分のタイプ。英語は未確認
+type.tags.lowcarb,糖質ひかえめ,Lower carb,目標・設定:自分のタイプ。英語は未確認
+type.tags.protein,たんぱく質多め,Extra protein,目標・設定:自分のタイプ。英語は未確認
+type.tags.veg,野菜多め,Lots of vegetables,目標・設定:自分のタイプ。英語は未確認
+type.tags.alcohol,お酒を楽しむ,Enjoy drinking,目標・設定:自分のタイプ。英語は未確認
+type.tags.sweets,甘いものを楽しむ,Enjoy sweets,目標・設定:自分のタイプ。英語は未確認
+type.tags.eatout,外食が多い,Eat out often,目標・設定:自分のタイプ。英語は未確認
+type.tags.cook,自炊が多い,Cook often,目標・設定:自分のタイプ。英語は未確認
+type.head.goal,目的,Goal,目標・設定:自分のタイプ。英語は未確認
+type.head.pace,続け方,Pace,目標・設定:自分のタイプ。英語は未確認
+type.head.tags,食事の好みや暮らし,Food habits and lifestyle,目標・設定:自分のタイプ。英語は未確認
+type.note,どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。,"You don’t have to choose anything. Tap again to clear. Targets, course and calculations don’t change. It is included in the text for AI and the reading export, and shared with a connected AI.",目標・設定:自分のタイプ。英語は未確認
+type.many,{name}(いくつでも),{name} (any number),目標・設定:自分のタイプ。英語は未確認
+type.picking,選んでいます,Selected,目標・設定:自分のタイプ。英語は未確認
+type.title,自分のタイプ,My type,目標・設定:自分のタイプ。英語は未確認
+settings.goals,自分の目標,My targets,目標・設定の画面。英語は未確認
+settings.changed.one,{n}項目を自分で変更,{n} item changed by you,目標・設定の画面。英語は未確認
+settings.changed.other,{n}項目を自分で変更,{n} items changed by you,目標・設定の画面。英語は未確認
+settings.allDefault,すべて初期値,All default,目標・設定の画面。英語は未確認
+settings.kcal,1日の目標カロリー(kcal),Daily calorie target (kcal),目標・設定の画面。英語は未確認
+settings.kcalOwn,カロリーの目安は、下で自分で決めた {range} を使っています,Using the calorie range {range} you set below,目標・設定の画面。英語は未確認
+settings.kcalBand,目安の幅はこの数字の±200,The range is this number ±200,目標・設定の画面。英語は未確認
+settings.ranges,下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
+settings.lower,下限,Min,目標・設定の画面。英語は未確認
+settings.upper,上限,Max,目標・設定の画面。英語は未確認
+settings.pinAria,{name}をいつも見る項目にする,Pin {name},目標・設定の画面。英語は未確認
+settings.initial,初期値 {range},Default {range},目標・設定の画面。英語は未確認
+settings.lowerAria,{name}の下限,Lower limit of {name},目標・設定の画面。英語は未確認
+settings.upperAria,{name}の上限,Upper limit of {name},目標・設定の画面。英語は未確認
+settings.reset.one,変更した{n}項目を初期値に戻す,Reset {n} changed item to default,目標・設定の画面。英語は未確認
+settings.reset.other,変更した{n}項目を初期値に戻す,Reset {n} changed items to default,目標・設定の画面。英語は未確認
+settings.defaultNote,初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。,"Defaults for protein, fat and carbs come from the suggestions below; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.",目標・設定の画面。英語は未確認
+settings.courses,おすすめから始める(たんぱく質・脂質・炭水化物の割合),"Start from a suggestion (protein, fat and carb ratios)",目標・設定の画面。英語は未確認
+settings.pct,{name} {pct},{name} {pct},目標・設定の画面。英語は未確認
+settings.courseKeep,選び直しても、自分で変えた行はそのまま残ります。,Lines you changed stay even if you pick again.,目標・設定の画面。英語は未確認
+settings.display,表示,Display,目標・設定の画面。英語は未確認
+settings.hide.aria,数字を隠す,Hide numbers,目標・設定の画面。英語は未確認
+settings.hide.weight,体重の数字を隠す,Hide weight numbers,目標・設定の画面。英語は未確認
+settings.hide.kcal,カロリーの数字を隠す,Hide calorie numbers,目標・設定の画面。英語は未確認
+settings.hide.note,数字の代わりに、向きや「{ok}・{over}・{under}」で出します。記録と計算はそのままで、この端末だけの設定です。入力欄と目標の設定、AIに渡す文には、数字が出ることがあります。,"Shows direction or “{ok} / {over} / {under}” instead of numbers. Records and calculations don’t change; this setting is for this device only. Numbers may still appear in input fields, target settings and the text for AI.",目標・設定の画面。英語は未確認
+settings.body,からだ,Body,目標・設定の画面。英語は未確認
+settings.weight,体重(kg),Weight (kg),目標・設定の画面。英語は未確認
+settings.weightHelp,運動の消費カロリー計算に使います,Used to calculate exercise calories,目標・設定の画面。英語は未確認
+settings.goalWHelp,履歴の体重グラフに線が出ます。空欄で消せます,Shows a line on the weight chart in History. Leave blank to remove,目標・設定の画面。英語は未確認
+settings.exGoal,運動の目安(1日あたり kcal),Exercise goal (kcal per day),目標・設定の画面。英語は未確認
+settings.exGoalHelp,動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません,Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it,目標・設定の画面。英語は未確認
+settings.exRate,運動を差し引く割合,Share of exercise to subtract,目標・設定の画面。英語は未確認
+settings.exRate.0,引かない,None,目標・設定の画面。英語は未確認
+settings.exRate.1,半分,Half,目標・設定の画面。英語は未確認
+settings.exRate.2,全部,All,目標・設定の画面。英語は未確認
+settings.exRateNote,時計やバイクの消費カロリーは多めに出やすいので、半分だけ差し引く選び方もあります。,"Watches and bikes tend to overstate calories, so you can subtract only half.",目標・設定の画面。英語は未確認
+settings.restNote,旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。,"For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.",目標・設定の画面。英語は未確認
+ai.connect,AIとつなぐ,Connect AI,AIとつなぐ(目標・設定)。英語は未確認
+ai.offline,通信できていません,Offline,AIとつなぐ(目標・設定)。英語は未確認
+ai.saving,クラウド保存中,Cloud saving on,AIとつなぐ(目標・設定)。英語は未確認
+ai.intro,記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。,"Save records to the cloud to log by just telling an AI such as Claude “I had a beef bowl for lunch”, and let it read your records and advise. Other devices see the same records.",AIとつなぐ(目標・設定)。英語は未確認
+ai.start,クラウド保存を始める,Start cloud saving,AIとつなぐ(目標・設定)。英語は未確認
+ai.join,引き継ぎコードを入れる,Enter transfer code,AIとつなぐ(目標・設定)。英語は未確認
+ai.issued,AI用の住所を発行ずみです。,An AI address has been issued. ,AIとつなぐ(目標・設定)。英語は未確認
+ai.notIssued,AI用の住所はまだ作っていません。,No AI address yet. ,AIとつなぐ(目標・設定)。英語は未確認
+ai.secret,住所は合言葉と同じです。人に見せないでください。,The address works like a password. Don’t show it to anyone.,AIとつなぐ(目標・設定)。英語は未確認
+ai.make,AI用の住所を作る,Create AI address,AIとつなぐ(目標・設定)。英語は未確認
+ai.remake,AI用の住所を作り直す,Recreate AI address,AIとつなぐ(目標・設定)。英語は未確認
+ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
+ai.url,AI用の住所,AI address,AIとつなぐ(目標・設定)。英語は未確認
+ai.urlHelp,この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この端末は住所をおぼえます。下の「{health}」には、後ろに /health を付けた形でいつも出るので、この画面を人に見せたり、撮って送ったりしないでください。,"Paste this into Claude under “Settings → Connectors → Add custom connector”. This device remembers it. It is always shown under “{health}” below with /health added, so don’t show or send screenshots of this screen.",AIとつなぐ(目標・設定)。英語は未確認
+ai.otherDevice,ほかの端末で同じ記録を使う・やめる,Use on other devices / stop,AIとつなぐ(目標・設定)。英語は未確認
+ai.codeHelp,下の引き継ぎコードを、もう一方の端末の「{join}」に貼り付けます。,Paste the transfer code below into “{join}” on the other device.,AIとつなぐ(目標・設定)。英語は未確認
+ai.stopHere,この端末のクラウド保存をやめる,Stop cloud saving on this device,AIとつなぐ(目標・設定)。英語は未確認
+ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
+ai.manual,つながずに、コピーと貼り付けで使う,"Use by copy and paste, without connecting",AIとつなぐ(目標・設定)。英語は未確認
+ai.manualNote,記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。,"Hand your records to an AI (such as Claude) to ask about them, or import meals you told it. It sends the last 7 days of records and your targets.",AIとつなぐ(目標・設定)。英語は未確認
+ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
+ai.importBtn,AIの答えを取り込む,Import the AI’s answer,AIとつなぐ(目標・設定)。英語は未確認
+settings.data,データ,Data,AIとつなぐ(目標・設定)。英語は未確認
+settings.dataNote,記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。日記の写真はこの端末の中だけにあり、書き出すファイルには入りません。,Records are saved in this device’s browser (and in the cloud if you started cloud saving above). Export now and then in case you change phones or clear browser data. Diary photos stay on this device and are not in exported files.,AIとつなぐ(目標・設定)。英語は未確認
+settings.export,書き出す,Export,AIとつなぐ(目標・設定)。英語は未確認
+settings.import,読み込む,Import,AIとつなぐ(目標・設定)。英語は未確認
+settings.sheetExport,表計算やAIで読むための書き出し,Export for spreadsheets and AI,AIとつなぐ(目標・設定)。英語は未確認
+settings.exportSpan,書き出す期間,Export period,AIとつなぐ(目標・設定)。英語は未確認
+settings.span.30,直近30日,Last 30 days,AIとつなぐ(目標・設定)。英語は未確認
+settings.span.90,直近90日,Last 90 days,AIとつなぐ(目標・設定)。英語は未確認
+settings.csv,表計算用(CSV),For spreadsheets (CSV),AIとつなぐ(目標・設定)。英語は未確認
+settings.md,読みもの用(Markdown),For reading (Markdown),AIとつなぐ(目標・設定)。英語は未確認
+settings.hiddenExport,「{hide}」を選んでいても、書き出すファイルには数字が入ります。,Exported files contain numbers even with “{hide}” on.,AIとつなぐ(目標・設定)。英語は未確認
+settings.source,食品の数値:日本食品標準成分表(八訂)増補2023年から引用。名前に*が付く食品は成分表に無く、一部の数値がありません。料理(丼・麺・寿司など)とサラダチキンなど一部の食品は成分表の値ではなく、材料を足し合わせた目安です。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。どちらも目安で、医学的な助言ではありません。,"Food data: from the Standard Tables of Food Composition in Japan (8th revised edition), 2023 supplement. Foods marked * are not in the tables and lack some values. Dishes (rice bowls, noodles, sushi etc.) and some foods such as salad chicken are estimates built from ingredients. Exercise: representative values from the METs table (resting energy subtracted). Both are estimates, not medical advice.",AIとつなぐ(目標・設定)。英語は未確認
+hk.title,iPhoneのヘルスケア,iPhone Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.until,{date}まで届いています,Received up to {date},iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.intro,iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「{move}」に出ます。体重は、その日にまだ入れていないときだけ入ります。,"With the iPhone Shortcuts app you can send steps, active calories and weight from Health here. Received steps and calories appear under “{move}” on the Today screen. Weight is filled only if you haven’t entered it that day.",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.auto,届いたカロリーを、毎日そのまま運動に入れる,Add received calories to exercise every day,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.autoNote,通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。,"The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.needCloud,先に、上の「{connect}」でクラウド保存を始めてください。,Start cloud saving in “{connect}” above first.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.needUrl,送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。{how},The destination address is built from the AI address. Only the device that created it remembers it. {how},iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.howRemake,この端末は住所をおぼえていないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。,"This device doesn’t remember it, so tap “{remake}” above once (if Claude is connected, paste the new address again).",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.howMake,上の「{make}」を押してください。,Tap “{make}” above.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.dest,送り先の住所,Destination address,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.destAria,ヘルスケアの送り先の住所,Destination address for Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.copy,住所をコピー,Copy address,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.secret,この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。,This address works like a password. Don’t show it. Only the device that created it remembers it. Recreating it on another device disables the one shown here.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.howto,ショートカットの作り方,How to make the shortcut,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step1,「ショートカット」アプリで {plus} を押し、新しいショートカットを作る,"In the Shortcuts app, tap {plus} to make a new shortcut",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step2,{search} を入れる。種類は {steps}、「開始日」が {today},"Add {search}. Type: {steps}, Start Date: {today}",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step3,{calc} を入れ、{sum} にする(これが今日の歩数),Add {calc} and set it to {sum} (today’s steps),iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step4,同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー),Add the same two again with type {energy} (active calories),iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step5,{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one},"Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step6,{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json},"Add {get} and paste the address above into URL. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step7,本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重,"Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, run this shortcut {run} when an app you open daily is opened",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.search,ヘルスケアサンプルを検索,Find Health Samples,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.steps,歩数,Steps,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.today,今日,Today,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.calc,統計を計算,Calculate Statistics,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.sum,合計,Sum,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.energy,アクティブエネルギー,Active Energy,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.get,URLの内容を取得,Get Contents of URL,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.run,すぐに実行,Run Immediately,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.after,iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。,Health can’t be read while the iPhone is locked. Running on app open is more reliable than running by time. Sending several times in a day only updates that day’s numbers. Only activity up to the last send is received (past days keep what was last sent that day). Screen names may differ by iOS version.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+cloud.stop.title,クラウド保存をやめる,Stop cloud saving,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.lead,やめる前に、引き継ぎコードを控えてください。,Write down your transfer code before stopping. ,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.warn,このコードがないと、クラウドに残る記録は、開くことも消すこともできなくなります。,Without it you can neither open nor delete the records left in the cloud.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.copy,コードをコピー,Copy code,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.note,やめると、この端末からコードが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。コードは人に見せないでください。{ai},Stopping removes the code from this device and stops sending records. Records stay on this device and in the cloud. Don’t show the code to anyone. {ai},クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.ai,AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。,"The AI address still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.queue.one,まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。,{n} change has not been sent to the cloud yet. It won’t be sent if you stop.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.queue.other,まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。,{n} changes have not been sent to the cloud yet. They won’t be sent if you stop.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.go,コードを控えたので、やめる,"I saved the code, stop",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.back,やめないで戻る,Go back without stopping,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.title,引き継ぎコードでつなぐ,Connect with transfer code,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.lead,つなぐと、この端末の記録はこうなります。,Here is what happens to the records on this device.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.keep,この端末の記録は{now}残り、クラウドの記録と合わさります,Records on this device{now} stay and are merged with the cloud records,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.now,(いま{n}件), (now {n}),クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.send,この端末にだけある記録はクラウドに送られ、同じコードを使うほかの端末にも出ます,Records only on this device are sent to the cloud and appear on other devices using the same code,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.weight,同じ日の体重と歩数は、クラウドの値になります,"For the same day, weight and steps take the cloud values",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, targets, course, weight, target weight, type, sex and age etc. are replaced by the cloud’s",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.typo,コードが1字違うだけでも、形が合っていれば、空の別の保存先ができて、この端末の記録はそこへ送られます。コードが正しいか確かめてください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"Even one wrong character, if the format fits, creates a new empty storage and sends this device’s records there. Check the code. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.go,この内容でつなぐ,Connect like this,クラウド保存をやめる・つなぐ窓。英語は未確認
+react.sum.title,コメントへの反応(直近{n}日),Reactions to comments (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+react.sum.none,まだ付けていません。,None yet.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+react.sum.note,日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。,Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+ai.list.title,AIが書いた記録(直近{n}日),Records written by AI (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+ai.list.delDay,この日のAIの記録をまとめて消す,Delete all AI records of this day,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+ai.list.empty,この{n}日に、AIが書いた記録はありません。,No records written by AI in the last {n} days.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+cloud.copyFail,コピーできませんでした。上の欄を長押ししてください,Couldn’t copy. Press and hold the field above,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
+ref.using,いまは「{name}」を使っています。,Now using “{name}”. ,目標・設定:性別と年齢。英語は未確認
+ref.basedOn,いまの目安は「{name}」をもとにしています。,Current targets are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
+ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
+ref.changes,変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。,"This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.",目標・設定:性別と年齢。英語は未確認
+ref.notCovered,18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。,"There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認

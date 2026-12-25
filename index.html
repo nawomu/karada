@@ -1073,6 +1073,193 @@ const WORDS={
 'hist.view.aria':['履歴の見方','History view'],
 'hist.view.sum':['まとめ','Summary'],
 'hist.view.flow':['日記の流れ','Diary timeline'],
+'common.cancel':['やめる','Cancel'],
+'common.delete':['消す','Delete'],
+'common.notSelected':['選んでいません','Not selected'],
+'common.copied':['コピーしました','Copied'],
+'common.transferCode':['引き継ぎコード','Transfer code'],
+'common.aiGuess':['AI推定','AI estimate'],
+'ref.sex.m':['男性','Male'],
+'ref.sex.f':['女性','Female'],
+'ref.age.18':['18〜29歳','18–29'],
+'ref.age.30':['30〜49歳','30–49'],
+'ref.age.50':['50〜64歳','50–64'],
+'ref.age.65':['65〜74歳','65–74'],
+'ref.age.75':['75歳以上','75+'],
+'ref.iron.yes':['月経あり','Menstruating'],
+'ref.iron.no':['月経なし','Not menstruating'],
+'ref.label':['{name}の基準','{name} standard'],
+'ref.dontChoose':['選ばない','Don’t choose'],
+'ref.note':['国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。','This only picks which row of the national standard table to use. You can also leave it unselected.'],
+'ref.sex':['性別','Sex'],
+'ref.age':['年齢','Age'],
+'ref.iron':['鉄の目安','Iron target'],
+'ref.ironNote':['国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。','The national iron values differ by menstruation. If unselected, ages 18–49 use “menstruating” and 50–64 use “not menstruating”.'],
+'ref.title':['目標値のもとにする性別と年齢','Sex and age for targets'],
+'course.std.name':['バランス(基本)','Balanced (basic)'],
+'course.std.desc':['まんべんなく食べて、カロリーで減らす','Eat a bit of everything and cut calories'],
+'course.lowcarb.name':['ゆるく糖質ひかえめ','Moderately lower carb'],
+'course.lowcarb.desc':['主食を少し減らす。極端には抜かない','Eat a bit less of staples, without cutting them out'],
+'course.protein.name':['たんぱく質しっかり','High protein'],
+'course.protein.desc':['筋肉を落とさずに減らしたいとき','For losing weight while keeping muscle'],
+'course.adjusted':['(一部を自分で調整)',' (partly adjusted)'],
+'type.goal.lose':['体重を落としたい','Lose weight'],
+'type.goal.muscle':['筋肉をつけたい','Build muscle'],
+'type.goal.keep':['体型を保ちたい','Keep my shape'],
+'type.goal.health':['健康のために整えたい','Improve health'],
+'type.pace.easy':['ゆるく続けたい','Take it easy'],
+'type.pace.normal':['ふつう','Normal'],
+'type.pace.serious':['本格的に','Seriously'],
+'type.tags.lowcarb':['糖質ひかえめ','Lower carb'],
+'type.tags.protein':['たんぱく質多め','Extra protein'],
+'type.tags.veg':['野菜多め','Lots of vegetables'],
+'type.tags.alcohol':['お酒を楽しむ','Enjoy drinking'],
+'type.tags.sweets':['甘いものを楽しむ','Enjoy sweets'],
+'type.tags.eatout':['外食が多い','Eat out often'],
+'type.tags.cook':['自炊が多い','Cook often'],
+'type.head.goal':['目的','Goal'],
+'type.head.pace':['続け方','Pace'],
+'type.head.tags':['食事の好みや暮らし','Food habits and lifestyle'],
+'type.note':['どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。','You don’t have to choose anything. Tap again to clear. Targets, course and calculations don’t change. It is included in the text for AI and the reading export, and shared with a connected AI.'],
+'type.many':['{name}(いくつでも)','{name} (any number)'],
+'type.picking':['選んでいます','Selected'],
+'type.title':['自分のタイプ','My type'],
+'settings.goals':['自分の目標','My targets'],
+'settings.changed.one':['{n}項目を自分で変更','{n} item changed by you'],
+'settings.changed.other':['{n}項目を自分で変更','{n} items changed by you'],
+'settings.allDefault':['すべて初期値','All default'],
+'settings.kcal':['1日の目標カロリー(kcal)','Daily calorie target (kcal)'],
+'settings.kcalOwn':['カロリーの目安は、下で自分で決めた {range} を使っています','Using the calorie range {range} you set below'],
+'settings.kcalBand':['目安の幅はこの数字の±200','The range is this number ±200'],
+'settings.ranges':['下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。','You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).'],
+'settings.lower':['下限','Min'],
+'settings.upper':['上限','Max'],
+'settings.pinAria':['{name}をいつも見る項目にする','Pin {name}'],
+'settings.initial':['初期値 {range}','Default {range}'],
+'settings.lowerAria':['{name}の下限','Lower limit of {name}'],
+'settings.upperAria':['{name}の上限','Upper limit of {name}'],
+'settings.reset.one':['変更した{n}項目を初期値に戻す','Reset {n} changed item to default'],
+'settings.reset.other':['変更した{n}項目を初期値に戻す','Reset {n} changed items to default'],
+'settings.defaultNote':['初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。','Defaults for protein, fat and carbs come from the suggestions below; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.'],
+'settings.courses':['おすすめから始める(たんぱく質・脂質・炭水化物の割合)','Start from a suggestion (protein, fat and carb ratios)'],
+'settings.pct':['{name} {pct}','{name} {pct}'],
+'settings.courseKeep':['選び直しても、自分で変えた行はそのまま残ります。','Lines you changed stay even if you pick again.'],
+'settings.display':['表示','Display'],
+'settings.hide.aria':['数字を隠す','Hide numbers'],
+'settings.hide.weight':['体重の数字を隠す','Hide weight numbers'],
+'settings.hide.kcal':['カロリーの数字を隠す','Hide calorie numbers'],
+'settings.hide.note':['数字の代わりに、向きや「{ok}・{over}・{under}」で出します。記録と計算はそのままで、この端末だけの設定です。入力欄と目標の設定、AIに渡す文には、数字が出ることがあります。','Shows direction or “{ok} / {over} / {under}” instead of numbers. Records and calculations don’t change; this setting is for this device only. Numbers may still appear in input fields, target settings and the text for AI.'],
+'settings.body':['からだ','Body'],
+'settings.weight':['体重(kg)','Weight (kg)'],
+'settings.weightHelp':['運動の消費カロリー計算に使います','Used to calculate exercise calories'],
+'settings.goalWHelp':['履歴の体重グラフに線が出ます。空欄で消せます','Shows a line on the weight chart in History. Leave blank to remove'],
+'settings.exGoal':['運動の目安(1日あたり kcal)','Exercise goal (kcal per day)'],
+'settings.exGoalHelp':['動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません','Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it'],
+'settings.exRate':['運動を差し引く割合','Share of exercise to subtract'],
+'settings.exRate.0':['引かない','None'],
+'settings.exRate.1':['半分','Half'],
+'settings.exRate.2':['全部','All'],
+'settings.exRateNote':['時計やバイクの消費カロリーは多めに出やすいので、半分だけ差し引く選び方もあります。','Watches and bikes tend to overstate calories, so you can subtract only half.'],
+'settings.restNote':['旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。','For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.'],
+'ai.connect':['AIとつなぐ','Connect AI'],
+'ai.offline':['通信できていません','Offline'],
+'ai.saving':['クラウド保存中','Cloud saving on'],
+'ai.intro':['記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。','Save records to the cloud to log by just telling an AI such as Claude “I had a beef bowl for lunch”, and let it read your records and advise. Other devices see the same records.'],
+'ai.start':['クラウド保存を始める','Start cloud saving'],
+'ai.join':['引き継ぎコードを入れる','Enter transfer code'],
+'ai.issued':['AI用の住所を発行ずみです。','An AI address has been issued. '],
+'ai.notIssued':['AI用の住所はまだ作っていません。','No AI address yet. '],
+'ai.secret':['住所は合言葉と同じです。人に見せないでください。','The address works like a password. Don’t show it to anyone.'],
+'ai.make':['AI用の住所を作る','Create AI address'],
+'ai.remake':['AI用の住所を作り直す','Recreate AI address'],
+'ai.disconnect':['AIとの接続を切る','Disconnect AI'],
+'ai.url':['AI用の住所','AI address'],
+'ai.urlHelp':['この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この端末は住所をおぼえます。下の「{health}」には、後ろに /health を付けた形でいつも出るので、この画面を人に見せたり、撮って送ったりしないでください。','Paste this into Claude under “Settings → Connectors → Add custom connector”. This device remembers it. It is always shown under “{health}” below with /health added, so don’t show or send screenshots of this screen.'],
+'ai.otherDevice':['ほかの端末で同じ記録を使う・やめる','Use on other devices / stop'],
+'ai.codeHelp':['下の引き継ぎコードを、もう一方の端末の「{join}」に貼り付けます。','Paste the transfer code below into “{join}” on the other device.'],
+'ai.stopHere':['この端末のクラウド保存をやめる','Stop cloud saving on this device'],
+'ai.diaryNote':['AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。','When connected, the AI can read your diary text (photos are not sent) and comment on posts.'],
+'ai.manual':['つながずに、コピーと貼り付けで使う','Use by copy and paste, without connecting'],
+'ai.manualNote':['記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。','Hand your records to an AI (such as Claude) to ask about them, or import meals you told it. It sends the last 7 days of records and your targets.'],
+'ai.copyBtn':['AIに渡す文をコピー','Copy text for AI'],
+'ai.importBtn':['AIの答えを取り込む','Import the AI’s answer'],
+'settings.data':['データ','Data'],
+'settings.dataNote':['記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。日記の写真はこの端末の中だけにあり、書き出すファイルには入りません。','Records are saved in this device’s browser (and in the cloud if you started cloud saving above). Export now and then in case you change phones or clear browser data. Diary photos stay on this device and are not in exported files.'],
+'settings.export':['書き出す','Export'],
+'settings.import':['読み込む','Import'],
+'settings.sheetExport':['表計算やAIで読むための書き出し','Export for spreadsheets and AI'],
+'settings.exportSpan':['書き出す期間','Export period'],
+'settings.span.30':['直近30日','Last 30 days'],
+'settings.span.90':['直近90日','Last 90 days'],
+'settings.csv':['表計算用(CSV)','For spreadsheets (CSV)'],
+'settings.md':['読みもの用(Markdown)','For reading (Markdown)'],
+'settings.hiddenExport':['「{hide}」を選んでいても、書き出すファイルには数字が入ります。','Exported files contain numbers even with “{hide}” on.'],
+'settings.source':['食品の数値:日本食品標準成分表(八訂)増補2023年から引用。名前に*が付く食品は成分表に無く、一部の数値がありません。料理(丼・麺・寿司など)とサラダチキンなど一部の食品は成分表の値ではなく、材料を足し合わせた目安です。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。どちらも目安で、医学的な助言ではありません。','Food data: from the Standard Tables of Food Composition in Japan (8th revised edition), 2023 supplement. Foods marked * are not in the tables and lack some values. Dishes (rice bowls, noodles, sushi etc.) and some foods such as salad chicken are estimates built from ingredients. Exercise: representative values from the METs table (resting energy subtracted). Both are estimates, not medical advice.'],
+'hk.title':['iPhoneのヘルスケア','iPhone Health'],
+'hk.until':['{date}まで届いています','Received up to {date}'],
+'hk.intro':['iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「{move}」に出ます。体重は、その日にまだ入れていないときだけ入ります。','With the iPhone Shortcuts app you can send steps, active calories and weight from Health here. Received steps and calories appear under “{move}” on the Today screen. Weight is filled only if you haven’t entered it that day.'],
+'hk.auto':['届いたカロリーを、毎日そのまま運動に入れる','Add received calories to exercise every day'],
+'hk.autoNote':['通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。','The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.'],
+'hk.needCloud':['先に、上の「{connect}」でクラウド保存を始めてください。','Start cloud saving in “{connect}” above first.'],
+'hk.needUrl':['送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。{how}','The destination address is built from the AI address. Only the device that created it remembers it. {how}'],
+'hk.howRemake':['この端末は住所をおぼえていないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。','This device doesn’t remember it, so tap “{remake}” above once (if Claude is connected, paste the new address again).'],
+'hk.howMake':['上の「{make}」を押してください。','Tap “{make}” above.'],
+'hk.dest':['送り先の住所','Destination address'],
+'hk.destAria':['ヘルスケアの送り先の住所','Destination address for Health'],
+'hk.copy':['住所をコピー','Copy address'],
+'hk.secret':['この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。','This address works like a password. Don’t show it. Only the device that created it remembers it. Recreating it on another device disables the one shown here.'],
+'hk.howto':['ショートカットの作り方','How to make the shortcut'],
+'hk.step1':['「ショートカット」アプリで {plus} を押し、新しいショートカットを作る','In the Shortcuts app, tap {plus} to make a new shortcut'],
+'hk.step2':['{search} を入れる。種類は {steps}、「開始日」が {today}','Add {search}. Type: {steps}, Start Date: {today}'],
+'hk.step3':['{calc} を入れ、{sum} にする(これが今日の歩数)','Add {calc} and set it to {sum} (today’s steps)'],
+'hk.step4':['同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー)','Add the same two again with type {energy} (active calories)'],
+'hk.step5':['{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one}','Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}'],
+'hk.step6':['{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json}','Add {get} and paste the address above into URL. Method {post}, body {json}'],
+'hk.step7':['本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重','Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight'],
+'hk.step8':['一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する','Run it once by hand. Allow reading Health and network access when asked'],
+'hk.step9':['「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する','In Automation, run this shortcut {run} when an app you open daily is opened'],
+'hk.ios.search':['ヘルスケアサンプルを検索','Find Health Samples'],
+'hk.ios.steps':['歩数','Steps'],
+'hk.ios.today':['今日','Today'],
+'hk.ios.calc':['統計を計算','Calculate Statistics'],
+'hk.ios.sum':['合計','Sum'],
+'hk.ios.energy':['アクティブエネルギー','Active Energy'],
+'hk.ios.get':['URLの内容を取得','Get Contents of URL'],
+'hk.ios.run':['すぐに実行','Run Immediately'],
+'hk.after':['iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。','Health can’t be read while the iPhone is locked. Running on app open is more reliable than running by time. Sending several times in a day only updates that day’s numbers. Only activity up to the last send is received (past days keep what was last sent that day). Screen names may differ by iOS version.'],
+'cloud.stop.title':['クラウド保存をやめる','Stop cloud saving'],
+'cloud.stop.lead':['やめる前に、引き継ぎコードを控えてください。','Write down your transfer code before stopping. '],
+'cloud.stop.warn':['このコードがないと、クラウドに残る記録は、開くことも消すこともできなくなります。','Without it you can neither open nor delete the records left in the cloud.'],
+'cloud.stop.copy':['コードをコピー','Copy code'],
+'cloud.stop.note':['やめると、この端末からコードが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。コードは人に見せないでください。{ai}','Stopping removes the code from this device and stops sending records. Records stay on this device and in the cloud. Don’t show the code to anyone. {ai}'],
+'cloud.stop.ai':['AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。','The AI address still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.'],
+'cloud.stop.queue.one':['まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。','{n} change has not been sent to the cloud yet. It won’t be sent if you stop.'],
+'cloud.stop.queue.other':['まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。','{n} changes have not been sent to the cloud yet. They won’t be sent if you stop.'],
+'cloud.stop.go':['コードを控えたので、やめる','I saved the code, stop'],
+'cloud.stop.back':['やめないで戻る','Go back without stopping'],
+'cloud.join.title':['引き継ぎコードでつなぐ','Connect with transfer code'],
+'cloud.join.lead':['つなぐと、この端末の記録はこうなります。','Here is what happens to the records on this device.'],
+'cloud.join.keep':['この端末の記録は{now}残り、クラウドの記録と合わさります','Records on this device{now} stay and are merged with the cloud records'],
+'cloud.join.now':['(いま{n}件)',' (now {n})'],
+'cloud.join.send':['この端末にだけある記録はクラウドに送られ、同じコードを使うほかの端末にも出ます','Records only on this device are sent to the cloud and appear on other devices using the same code'],
+'cloud.join.weight':['同じ日の体重と歩数は、クラウドの値になります','For the same day, weight and steps take the cloud values'],
+'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, targets, course, weight, target weight, type, sex and age etc. are replaced by the cloud’s'],
+'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
+'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
+'cloud.join.typo':['コードが1字違うだけでも、形が合っていれば、空の別の保存先ができて、この端末の記録はそこへ送られます。コードが正しいか確かめてください。この端末の記録を混ぜたくない場合は、ここでやめてください。','Even one wrong character, if the format fits, creates a new empty storage and sends this device’s records there. Check the code. If you don’t want to mix records, stop here.'],
+'cloud.join.go':['この内容でつなぐ','Connect like this'],
+'react.sum.title':['コメントへの反応(直近{n}日)','Reactions to comments (last {n} days)'],
+'react.sum.none':['まだ付けていません。','None yet.'],
+'react.sum.note':['日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。','Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.'],
+'ai.list.title':['AIが書いた記録(直近{n}日)','Records written by AI (last {n} days)'],
+'ai.list.delDay':['この日のAIの記録をまとめて消す','Delete all AI records of this day'],
+'ai.list.empty':['この{n}日に、AIが書いた記録はありません。','No records written by AI in the last {n} days.'],
+'cloud.copyFail':['コピーできませんでした。上の欄を長押ししてください','Couldn’t copy. Press and hold the field above'],
+'ref.using':['いまは「{name}」を使っています。','Now using “{name}”. '],
+'ref.basedOn':['いまの目安は「{name}」をもとにしています。','Current targets are based on “{name}”. '],
+'ref.needSex':['性別を選ぶまで、年齢を選んでも数字は変わりません。','Choosing an age changes nothing until you choose a sex. '],
+'ref.changes':['変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。','This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.'],
+'ref.notCovered':['18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。','There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2232,7 +2419,7 @@ const REF={ids:[4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,2
 // ▲表から作る:REF
 /* 目標値のもとにする性別と年齢(任意)。国の基準の表の、どの行を使うかの選択。性別を選ばないときは STD のまま(年齢を選んでも変えない)。
    年齢を選ばないときは30〜49歳。鉄の月経の有無は女性の18〜64歳だけで、選ばないときは18〜49歳は「あり」、50〜64歳は「なし」の値 */
-const REFSEX=[['m','男性'],['f','女性']],REFAGE=[['18','18〜29歳'],['30','30〜49歳'],['50','50〜64歳'],['65','65〜74歳'],['75','75歳以上']],REFIRON=[['yes','月経あり'],['no','月経なし']];
+const REFSEX=[['m',t('ref.sex.m')],['f',t('ref.sex.f')]],REFAGE=[['18',t('ref.age.18')],['30',t('ref.age.30')],['50',t('ref.age.50')],['65',t('ref.age.65')],['75',t('ref.age.75')]],REFIRON=[['yes',t('ref.iron.yes')],['no',t('ref.iron.no')]];
 const cleanRef=x=>{const v=(list,k)=>list.some(c=>c[0]===k)?k:'';return {sex:v(REFSEX,x&&x.sex),age:v(REFAGE,x&&x.age),iron:v(REFIRON,x&&x.iron)}};
 const refAge=r=>Math.max(0,REFAGE.findIndex(c=>c[0]===(r.age||'30')));
 const ironAsk=r=>r.sex==='f'&&refAge(r)<3;
@@ -2241,11 +2428,12 @@ function refStd(x){const r=cleanRef(x),T=STD.map(v=>v.slice());if(!r.sex)return 
   if(ironAsk(r)&&(r.iron||(a<2?'yes':'no'))==='yes')T[IX.fe][0]=REF.fe[a];
   return T}
 /* 「女性 30〜49歳の基準」。性別を選んでいないときは、いまの初期値の男性 30〜49歳 */
-const refLabel=x=>{const r=cleanRef(x),sex=r.sex||'m';return `${REFSEX.find(c=>c[0]===sex)[1]} ${REFAGE[r.sex?refAge(r):1][1]}の基準`};
+const refName=x=>{const r=cleanRef(x),sex=r.sex||'m';return `${REFSEX.find(c=>c[0]===sex)[1]} ${REFAGE[r.sex?refAge(r):1][1]}`};
+const refLabel=x=>t('ref.label',{name:refName(x)});
 const COURSES={
-  std:{name:'バランス(基本)',desc:'まんべんなく食べて、カロリーで減らす',p:[15,30],f:[20,35],c:[40,50]},
-  lowcarb:{name:'ゆるく糖質ひかえめ',desc:'主食を少し減らす。極端には抜かない',p:k=>k<2000?[15,30]:[15,35],f:[25,35],c:k=>k<1500?[40,50]:k<2000?[35,50]:[30,50]},
-  protein:{name:'たんぱく質しっかり',desc:'筋肉を落とさずに減らしたいとき',p:[25,35],f:[20,30],c:[35,50]},
+  std:{name:t('course.std.name'),desc:t('course.std.desc'),p:[15,30],f:[20,35],c:[40,50]},
+  lowcarb:{name:t('course.lowcarb.name'),desc:t('course.lowcarb.desc'),p:k=>k<2000?[15,30]:[15,35],f:[25,35],c:k=>k<1500?[40,50]:k<2000?[35,50]:[30,50]},
+  protein:{name:t('course.protein.name'),desc:t('course.protein.desc'),p:[25,35],f:[20,30],c:[35,50]},
 };
 function build(c,k,ref){const T=refStd(ref),fib=T[IX.fib][0],g=(x,d)=>(typeof x==='function'?x(k):x).map(v=>r1(k*v/100/d));
   T[IX.kcal]=[k-200,k+200];T[IX.p]=g(c.p,4);T[IX.f]=g(c.f,9);T[IX.c]=g(c.c,4);T[IX.sat]=[_,r1(k*0.07/9)];T[IX.sug]=[Math.max(0,r1(T[IX.c][0]-fib)),r1(T[IX.c][1]-fib)];return T} // 糖質 = 炭水化物の目安 − 食物繊維の目安(選んだ性別と年齢の値。手で直した食物繊維は使わない)
@@ -2255,12 +2443,12 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 const KEY='karada.v1';
 const EXRATES=[100,50,0];
 /* 自分のタイプ(本人の申告。どれも任意で、選ばないのがふつうの状態)。AIに渡す文と書き出しに入れるだけで、目標・コース・計算には使わない */
-const TYPES=[['goal','目的',[['lose','体重を落としたい'],['muscle','筋肉をつけたい'],['keep','体型を保ちたい'],['health','健康のために整えたい']]],
-  ['pace','続け方',[['easy','ゆるく続けたい'],['normal','ふつう'],['serious','本格的に']]],
-  ['tags','食事の好みや暮らし',[['lowcarb','糖質ひかえめ'],['protein','たんぱく質多め'],['veg','野菜多め'],['alcohol','お酒を楽しむ'],['sweets','甘いものを楽しむ'],['eatout','外食が多い'],['cook','自炊が多い']]]];
+const TYPES=[['goal',t('type.head.goal'),[['lose',t('type.goal.lose')],['muscle',t('type.goal.muscle')],['keep',t('type.goal.keep')],['health',t('type.goal.health')]]],
+  ['pace',t('type.head.pace'),[['easy',t('type.pace.easy')],['normal',t('type.pace.normal')],['serious',t('type.pace.serious')]]],
+  ['tags',t('type.head.tags'),[['lowcarb',t('type.tags.lowcarb')],['protein',t('type.tags.protein')],['veg',t('type.tags.veg')],['alcohol',t('type.tags.alcohol')],['sweets',t('type.tags.sweets')],['eatout',t('type.tags.eatout')],['cook',t('type.tags.cook')]]]];
 const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);o[k]=k==='tags'?on:on[0]||''});return o};
 const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
-const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join('、')}`:''}).filter(Boolean)};
+const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{const on=list.filter(c=>typeOn(y,k,c[0])).map(c=>c[1]);return on.length?`${l}: ${on.join(t('common.listSep'))}`:''}).filter(Boolean)};
 /* 読んだ値をそろえる道具:数でないものは null。栄養素の値の並びは N の数まで */
 const numOrNull=x=>x==null?null:(isFinite(+x)?+x:null);
 const cleanV=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(numOrNull);
@@ -2465,7 +2653,7 @@ const AISEEN=LIMITS.aiSeen;
 const cleanSeen=a=>(Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x)):[]).slice(-AISEEN);
 const markSeen=ids=>{S.aiSeen=cleanSeen([...cleanSeen(S.aiSeen).filter(x=>!ids.includes(x)),...ids])};
 const aiNew=k=>{const d=getDay(k),seen=new Set(cleanSeen(S.aiSeen));return [...d.foods,...d.ex].filter(e=>isAI(e)&&!seen.has(e.id)).map(e=>e.id)};
-const aiTag=e=>isAI(e)?'<span class="rtag">AI推定</span>':'';
+const aiTag=e=>isAI(e)?`<span class="rtag">${t('common.aiGuess')}</span>`:'';
 /* 読み込んだファイルやサーバーの設定を、決まった形と型にそろえる。項目ごとのそろえ方は SETTINGS */
 function cleanState(o){const d=def();
   Object.entries(SETTINGS).forEach(([k,f])=>{const v=f.clean(o[k]);if(v!==undefined)d[k]=v});
@@ -2619,9 +2807,9 @@ const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFo
 const nowMeal=()=>{const h=new Date().getHours();const [b,l,d]=LIMITS.nowMeal;return h<b?0:h<l?1:h<d?2:3};
 /* 「自分のタイプ」の選ぶ欄。案内と「目標・設定」で同じもの。もう一度押すと外れる */
 function typeBody(){const y=cleanType(S.type);
-  return '<p class="note">どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。</p>'+
-    TYPES.map(([k,l,list])=>{const h=k==='tags'?l+'(いくつでも)':l;return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${list.map(([v,st])=>{const on=typeOn(y,k,v);return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="mytype" data-k="${k}" data-v="${v}" data-l="${st}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`}).join('')}
-const typeSum=()=>{const y=cleanType(S.type),g=TYPES[0][2].find(c=>c[0]===y.goal);return g?g[1]:typeLines().length?'選んでいます':'選んでいません'};
+  return `<p class="note">${t('type.note')}</p>`+
+    TYPES.map(([k,l,list])=>{const h=k==='tags'?t('type.many',{name:l}):l;return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${list.map(([v,st])=>{const on=typeOn(y,k,v);return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="mytype" data-k="${k}" data-v="${v}" data-l="${st}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`}).join('')}
+const typeSum=()=>{const y=cleanType(S.type),g=TYPES[0][2].find(c=>c[0]===y.goal);return g?g[1]:typeLines().length?t('type.picking'):t('common.notSelected')};
 const typeFold=(key,cls,title,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${title}${sum}</summary>${typeBody()}</details>`;
 function toggleType(k,v){const y=cleanType(S.type);
   if(k==='tags')y.tags=y.tags.includes(v)?y.tags.filter(x=>x!==v):[...y.tags,v];else y[k]=y[k]===v?'':v;
@@ -2631,13 +2819,13 @@ function toggleType(k,v){const y=cleanType(S.type);
 /* はじめての人向けの案内(今日の画面のいちばん上)。3つそろったら一言出して、次からは出さない */
 /* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標・設定」で同じもの */
 function refBody(){const r=cleanRef(S.ref);
-  const row=(k,h,list)=>`<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['','選ばない']].map(([v,st])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`;
-  return '<p class="note">国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。</p>'+
-    row('sex','性別',REFSEX)+row('age','年齢',REFAGE)+
-    (ironAsk(r)?row('iron','鉄の目安',REFIRON)+'<p class="note">国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。</p>':'')+
-    `<p class="note">${r.sex?`いまは「${refLabel(r)}」を使っています。`:`いまの目安は「${refLabel()}」をもとにしています。${r.age?'性別を選ぶまで、年齢を選んでも数字は変わりません。':''}`}変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、たんぱく質・脂質・炭水化物は変わりません。自分で書き換えた数字は残ります。</p>
-    <p class="note">18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。</p>`}
-const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>目標値のもとにする性別と年齢${sum}</summary>${refBody()}</details>`;
+  const row=(k,h,list)=>`<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['',t('ref.dontChoose')]].map(([v,st])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`;
+  return `<p class="note">${t('ref.note')}</p>`+
+    row('sex',t('ref.sex'),REFSEX)+row('age',t('ref.age'),REFAGE)+
+    (ironAsk(r)?row('iron',t('ref.iron'),REFIRON)+`<p class="note">${t('ref.ironNote')}</p>`:'')+
+    `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
+    <p class="note">${t('ref.notCovered')}</p>`}
+const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
 function guideCard(){
   if(S.guide===1||cur!==TODAY())return '';
   if(!S.guide)S.guide=2;
@@ -2786,9 +2974,9 @@ const reactHint=()=>S.reactHint?'':`<div class="note rhint">${t('react.hint',{go
 function reactSum(){const today=TODAY(),from=shift(today,1-LIMITS.feedbackDays),m=new Map();let n=0;
   Object.keys(S.days).filter(k=>k>=from&&k<=today).forEach(k=>(S.days[k].notes||[]).forEach(c=>{if(!isCm(c))return;n++;if(!c.gb)return;const o=m.get(aiName(c))||[0,0];o[c.gb>0?0:1]++;m.set(aiName(c),o)}));
   if(!n)return '';
-  return `<p style="margin:12px 0 0;font-size:14px">コメントへの反応(直近${LIMITS.feedbackDays}日)</p>`+
-    (m.size?[...m].map(([by,[g,b]])=>`<div class="item"><span class="nm">${esc(by)}</span><span>グー <b class="num">${g}</b>・ブー <b class="num">${b}</b></span></div>`).join(''):'<p class="empty">まだ付けていません。</p>')+
-    '<p class="note" style="margin:4px 0 8px">日記のコメントの下の「グー」「ブー」で、合う・合わないをAIに伝えられます。</p>'}
+  return `<p style="margin:12px 0 0;font-size:14px">${t('react.sum.title',{n:LIMITS.feedbackDays})}</p>`+
+    (m.size?[...m].map(([by,[g,b]])=>`<div class="item"><span class="nm">${esc(by)}</span><span>${t('react.good')} <b class="num">${g}</b>・${t('react.bad')} <b class="num">${b}</b></span></div>`).join(''):`<p class="empty">${t('react.sum.none')}</p>`)+
+    `<p class="note" style="margin:4px 0 8px">${t('react.sum.note',{good:t('react.good'),bad:t('react.bad')})}</p>`}
 const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?`<span class="newtag">${t('diary.cm.new')}</span>`:''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${t('diary.cm.delete',{name:esc(aiName(c))})}">×</button>`}${reactRow(c,k)}</div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
@@ -3400,13 +3588,13 @@ function vHistory(){
 /* 直近14日の AI が書いた記録(日付の新しい順。先の日付で書かれたものも出す) */
 function aiDay(k){const d=getDay(k);return [...d.foods.filter(isAI).sort((a,b)=>a.m-b.m).map(e=>({e,key:'foods'})),...d.ex.filter(isAI).map(e=>({e,key:'ex'}))]}
 function aiList(){const from=shift(TODAY(),-13),days=Object.keys(S.days).filter(k=>k>=from).sort().reverse().map(k=>[k,aiDay(k)]).filter(x=>x[1].length),n=days.reduce((a,x)=>a+x[1].length,0);
-  return `<details class="ngrp ailist" data-og="ailist"${openG.has('ailist')?' open':''}><summary><span>AIが書いた記録(直近14日)</span><small>${n}件</small></summary>`+
+  return `<details class="ngrp ailist" data-og="ailist"${openG.has('ailist')?' open':''}><summary><span>${t('ai.list.title',{n:14})}</span><small>${t('common.items',{n,count:n})}</small></summary>`+
     (days.map(([k,rs])=>`<h3 class="grp">${label(k)}</h3>`+rs.map(({e,key})=>{const ex=key==='ex';
-        return `<div class="item"><span class="nm">${esc(e.n)}<small>${ex?'運動':MEALS[e.m]}</small></span><b class="num"${ex?' style="color:var(--move)"':''}>${kc(ex?e.kcal:r0((e.v[IX.kcal]||0)*e.g/100))}<small>${S.hideK?'':' kcal'}</small></b><button class="btn ghost" data-act="aidel" data-k="${k}" data-key="${key}" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を消す">消す</button></div>`}).join('')+
-      `<button class="btn ghost all" data-act="aidelday" data-k="${k}">この日のAIの記録をまとめて消す</button>`).join('')||'<div class="empty">この14日に、AIが書いた記録はありません。</div>')+'</details>'}
+        return `<div class="item"><span class="nm">${esc(e.n)}<small>${ex?t('common.move'):MEALS[e.m]}</small></span><b class="num"${ex?' style="color:var(--move)"':''}>${kc(ex?e.kcal:r0((e.v[IX.kcal]||0)*e.g/100))}<small>${S.hideK?'':' kcal'}</small></b><button class="btn ghost" data-act="aidel" data-k="${k}" data-key="${key}" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">${t('common.delete')}</button></div>`}).join('')+
+      `<button class="btn ghost all" data-act="aidelday" data-k="${k}">${t('ai.list.delDay')}</button>`).join('')||`<div class="empty">${t('ai.list.empty',{n:14})}</div>`)+'</details>'}
 /* ===== 表計算用(CSV)と読みもの用(Markdown)の書き出し =====
    読むためのファイルで、読み込みには使わない。「数字を隠す」はかけない(kc を通さない)。 */
-const XSPANS=[[30,'直近30日'],[90,'直近90日'],[0,'すべて']];
+const XSPANS=[[30,t('settings.span.30')],[90,t('settings.span.90')],[0,t('cat.all')]];
 let xspan=30;
 /* 期間の中で、何か残っている日(古い順)。「すべて」は先の日付も出す */
 function xDays(n){const today=TODAY(),from=n?shift(today,1-n):'';
@@ -3463,58 +3651,58 @@ function exportRead(kind){const days=xDays(xspan);
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
   const T=targets();
-  const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?'なし':`${r[0]??''}〜${r[1]??''}`;
-  return `<div class="datebar"><h1>目標・設定</h1></div>
-  ${typeFold('type','card nrm','自分のタイプ',`<small id="typesum">${typeSum()}</small>`)}
-  ${refFold('ref','card nrm rfold',`<small>${cleanRef(S.ref).sex?refLabel(S.ref).replace('の基準',''):'選んでいません'}</small>`)}
-  <div class="card"><div class="sec-h"><h2>自分の目標</h2><span class="sum">${nMy?nMy+'項目を自分で変更':'すべて初期値'}</span></div>
-    <div class="field"><label for="kc">1日の目標カロリー(kcal)<br><small style="color:var(--sub)">${my[IX.kcal]?`カロリーの目安は、下で自分で決めた ${rng(my[IX.kcal])} を使っています`:'目安の幅はこの数字の±200'}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
-    <p class="note" style="margin:0 0 6px">下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま<b class="num" id="pinn">${S.pins.length}</b>個・${PINMAX}個まで)。</p>`+
-    GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${gn}</h3><div class="trow th"><span></span><span></span><span style="text-align:right">下限</span><span style="text-align:right">上限</span></div>`+
-      ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${n[1]}をいつも見る項目にする">${on?'★':'☆'}</button><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">初期値 ${rng(B[i])}</small>`:''}</span>
-      <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${n[1]}の下限">
-      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${n[1]}の上限"></div>`}).join('')+'</div>').join('')+
-    (nMy?`<p style="margin:12px 0 0"><button class="btn ghost" data-act="myreset">変更した${nMy}項目を初期値に戻す</button></p>`:'')+
-    `<p class="note">初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「${refLabel(S.ref).replace('の基準','')}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「目標値のもとにする性別と年齢」で変えられます。合わない行は書き換えてください。</p>
-    <details${nMy?'':' open'}><summary>おすすめから始める(たんぱく質・脂質・炭水化物の割合)</summary>`+
-    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>たんぱく質 ${pct(c.p,S.kcal)}・脂質 ${pct(c.f,S.kcal)}・炭水化物 ${pct(c.c,S.kcal)}</small></button>`).join('')+
-    `<p class="note">選び直しても、自分で変えた行はそのまま残ります。</p></details></div>
-  <div class="card"><div class="sec-h"><h2>表示</h2></div>
-    <div class="chips" role="group" aria-label="数字を隠す" style="flex-wrap:wrap;padding-top:0">${[['hideW','体重の数字を隠す'],['hideK','カロリーの数字を隠す']].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
-    <p class="note" style="margin:4px 0 0">数字の代わりに、向きや「範囲内・多め・少なめ」で出します。記録と計算はそのままで、この端末だけの設定です。入力欄と目標の設定、AIに渡す文には、数字が出ることがあります。</p></div>
-  <div class="card"><div class="sec-h"><h2>からだ</h2></div>
-    <div class="field"><label for="w">体重(kg)<br><small style="color:var(--sub)">運動の消費カロリー計算に使います</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?'記録ずみ':''):''}"></div>
-    <div class="field"><label for="gw">目標体重(kg)<br><small style="color:var(--sub)">履歴の体重グラフに線が出ます。空欄で消せます</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="未設定"></div>
-    <div class="field"><label for="xg">運動の目安(1日あたり kcal)<br><small style="color:var(--sub)">動けなかった日の分は、次の日に回して数えます(見る範囲が「今日だけ」のときは回しません)。0で表示しません</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
-    <p style="margin:8px 0 0;font-size:14px">運動を差し引く割合</p>
-    <div class="chips" role="group" aria-label="運動を差し引く割合">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${['引かない','半分','全部'][v/50]} ${v}%</button>`).join('')}</div>
-    <p class="note" style="margin:4px 0 8px">時計やバイクの消費カロリーは多めに出やすいので、半分だけ差し引く選び方もあります。</p>
-    <p class="note">旅行や体調不良などの日は、今日の画面で「おやすみの日にする」を押すと、繰り越し・平均・運動の目安の計算から外せます。</p></div>
-  <div class="card"><div class="sec-h"><h2>AIとつなぐ</h2><span class="sum">${C?(cstat==='off'?'通信できていません':'クラウド保存中'):''}</span></div>`+
-    (!C?`<p class="note" style="margin:0 0 10px">記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。</p>
-      <button class="btn" data-act="cstart">クラウド保存を始める</button> <button class="btn ghost" data-act="cjoin">引き継ぎコードを入れる</button>`:
-    `<p class="note" style="margin:0 0 10px">${C.ai?'AI用の住所を発行ずみです。':'AI用の住所はまだ作っていません。'}住所は合言葉と同じです。人に見せないでください。</p>
-      <button class="btn" data-act="aimake">${C.ai?'AI用の住所を作り直す':'AI用の住所を作る'}</button> ${C.ai?'<button class="btn ghost" data-act="aioff">AIとの接続を切る</button>':''}
-      ${aiUrl?`<textarea id="aiurl" rows="3" readonly style="margin-top:10px" aria-label="AI用の住所">${aiUrl}</textarea>
-        <p class="note">この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この端末は住所をおぼえます。下の「iPhoneのヘルスケア」には、後ろに /health を付けた形でいつも出るので、この画面を人に見せたり、撮って送ったりしないでください。</p>`:''}
-      <details><summary>ほかの端末で同じ記録を使う・やめる</summary>
-        <p class="note">下の引き継ぎコードを、もう一方の端末の「引き継ぎコードを入れる」に貼り付けます。</p>
-        <textarea rows="2" readonly aria-label="引き継ぎコード">${C.token}</textarea>
-        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">この端末のクラウド保存をやめる</button></p></details>`)+`<p class="note">AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。</p>`+reactSum()+aiList()+`
-    <details><summary>つながずに、コピーと貼り付けで使う</summary>
-      <p class="note">記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。</p>
-      <button class="btn" data-act="aicopy">AIに渡す文をコピー</button> <button class="btn ghost" data-act="aiopen">AIの答えを取り込む</button></details></div>
+  const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?t('common.none'):`${r[0]??''}〜${r[1]??''}`;
+  return `<div class="datebar"><h1>${t('common.settings')}</h1></div>
+  ${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
+  ${refFold('ref','card nrm rfold',`<small>${cleanRef(S.ref).sex?refName(S.ref):t('common.notSelected')}</small>`)}
+  <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
+    <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand')}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
+    <p class="note" style="margin:0 0 6px">${t('settings.ranges',{n:`<b class="num" id="pinn">${S.pins.length}</b>`,max:PINMAX})}</p>`+
+    GROUPS.map(([gn,ids],gi)=>`<div><h3 class="grp${gi?'':' g0'}">${gn}</h3><div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
+      ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${t('settings.pinAria',{name:n[1]})}">${on?'★':'☆'}</button><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">${t('settings.initial',{range:rng(B[i])})}</small>`:''}</span>
+      <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${t('settings.lowerAria',{name:n[1]})}">
+      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>`}).join('')+'</div>').join('')+
+    (nMy?`<p style="margin:12px 0 0"><button class="btn ghost" data-act="myreset">${t('settings.reset',{n:nMy,count:nMy})}</button></p>`:'')+
+    `<p class="note">${t('settings.defaultNote',{ref:refName(S.ref),title:t('ref.title')})}</p>
+    <details${nMy?'':' open'}><summary>${t('settings.courses')}</summary>`+
+    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>${t('settings.pct',{name:N[IX.p][1],pct:pct(c.p,S.kcal)})}・${t('settings.pct',{name:N[IX.f][1],pct:pct(c.f,S.kcal)})}・${t('settings.pct',{name:N[IX.c][1],pct:pct(c.c,S.kcal)})}</small></button>`).join('')+
+    `<p class="note">${t('settings.courseKeep')}</p></details></div>
+  <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div>
+    <div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
+    <p class="note" style="margin:4px 0 0">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
+  <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
+    <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':S.weight}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
+    <div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>
+    <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
+    <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
+    <div class="chips" role="group" aria-label="${t('settings.exRate')}">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${[t('settings.exRate.0'),t('settings.exRate.1'),t('settings.exRate.2')][v/50]} ${v}%</button>`).join('')}</div>
+    <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote')}</p>
+    <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
+  <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
+    (!C?`<p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
+      <button class="btn" data-act="cstart">${t('ai.start')}</button> <button class="btn ghost" data-act="cjoin">${t('ai.join')}</button>`:
+    `<p class="note" style="margin:0 0 10px">${C.ai?t('ai.issued'):t('ai.notIssued')}${t('ai.secret')}</p>
+      <button class="btn" data-act="aimake">${C.ai?t('ai.remake'):t('ai.make')}</button> ${C.ai?`<button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button>`:''}
+      ${aiUrl?`<textarea id="aiurl" rows="3" readonly style="margin-top:10px" aria-label="${t('ai.url')}">${aiUrl}</textarea>
+        <p class="note">${t('ai.urlHelp',{health:t('hk.title')})}</p>`:''}
+      <details><summary>${t('ai.otherDevice')}</summary>
+        <p class="note">${t('ai.codeHelp',{join:t('ai.join')})}</p>
+        <textarea rows="2" readonly aria-label="${t('common.transferCode')}">${C.token}</textarea>
+        <p style="margin:10px 0 0"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></p></details>`)+`<p class="note">${t('ai.diaryNote')}</p>`+reactSum()+aiList()+`
+    <details><summary>${t('ai.manual')}</summary>
+      <p class="note">${t('ai.manualNote')}</p>
+      <button class="btn" data-act="aicopy">${t('ai.copyBtn')}</button> <button class="btn ghost" data-act="aiopen">${t('ai.importBtn')}</button></details></div>
   ${hkCard()}
-  <div class="card"><div class="sec-h"><h2>データ</h2></div>
-    <p class="note" style="margin:0 0 10px">記録はこの端末のブラウザの中に保存されます(上でクラウド保存を始めた場合はクラウドにも)。機種変更やブラウザのデータ消去に備えて、ときどき書き出しておくと安心です。日記の写真はこの端末の中だけにあり、書き出すファイルには入りません。</p>
-    <button class="btn" data-act="export">書き出す</button> <button class="btn ghost" data-act="import">読み込む</button>
+  <div class="card"><div class="sec-h"><h2>${t('settings.data')}</h2></div>
+    <p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
+    <button class="btn" data-act="export">${t('settings.export')}</button> <button class="btn ghost" data-act="import">${t('settings.import')}</button>
     <input type="file" id="imp" accept="application/json" hidden>
-    <p style="margin:16px 0 0;font-size:14px">表計算やAIで読むための書き出し</p>
-    <div class="chips" role="group" aria-label="書き出す期間" style="flex-wrap:wrap">${XSPANS.map(([n,l])=>`<button class="chip s${xspan===n?' on':''}" style="min-height:40px" data-act="xspan" data-n="${n}" aria-pressed="${xspan===n}">${l}</button>`).join('')}</div>
-    <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xcsv">表計算用(CSV)</button> <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xmd">読みもの用(Markdown)</button>
-    <p class="note" style="margin:8px 0 0">「数字を隠す」を選んでいても、書き出すファイルには数字が入ります。</p></div>
+    <p style="margin:16px 0 0;font-size:14px">${t('settings.sheetExport')}</p>
+    <div class="chips" role="group" aria-label="${t('settings.exportSpan')}" style="flex-wrap:wrap">${XSPANS.map(([n,l])=>`<button class="chip s${xspan===n?' on':''}" style="min-height:40px" data-act="xspan" data-n="${n}" aria-pressed="${xspan===n}">${l}</button>`).join('')}</div>
+    <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xcsv">${t('settings.csv')}</button> <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xmd">${t('settings.md')}</button>
+    <p class="note" style="margin:8px 0 0">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p></div>
   <p class="about">${logoMark()}<b>${APPNAME}</b></p>
-  <p class="note" style="padding:0 6px">食品の数値:日本食品標準成分表(八訂)増補2023年から引用。名前に*が付く食品は成分表に無く、一部の数値がありません。料理(丼・麺・寿司など)とサラダチキンなど一部の食品は成分表の値ではなく、材料を足し合わせた目安です。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。どちらも目安で、医学的な助言ではありません。</p>`;
+  <p class="note" style="padding:0 6px">${t('settings.source')}</p>`;
 }
 
 /* ===== クラウド保存(Supabase) =====
@@ -3554,30 +3742,25 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(
 function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];else if(id.startsWith('hk-')&&S.hk)delete S.hk[id.slice(3)]});
   const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik+'/health':'';
-  return `<div class="card"><div class="sec-h"><h2>iPhoneのヘルスケア</h2><span class="sum">${n?`${fmtDate(last,'md')}まで届いています`:''}</span></div>
-    <p class="note" style="margin:0 0 10px">iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「運動」に出ます。体重は、その日にまだ入れていないときだけ入ります。</p>
-    <div class="chips" style="flex-wrap:wrap;padding-top:0"><button class="chip s${S.hkAuto?' on':''}" style="min-height:44px" data-act="hkauto" aria-pressed="${!!S.hkAuto}">${S.hkAuto?'✓ ':''}届いたカロリーを、毎日そのまま運動に入れる</button></div>
-    <p class="note" style="margin:4px 0 10px">通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。</p>`+
-    (!C?'<p class="note" style="margin:0">先に、上の「AIとつなぐ」でクラウド保存を始めてください。</p>':
-     !u?`<p class="note" style="margin:0 0 10px">送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。${C.ai?'この端末は住所をおぼえていないので、上の「AI用の住所を作り直す」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。':'上の「AI用の住所を作る」を押してください。'}</p>`:
-     `<p style="margin:0 0 4px;font-size:14px">送り先の住所</p><textarea id="hkurl" rows="3" readonly aria-label="ヘルスケアの送り先の住所">${esc(u)}</textarea>
-      <p style="margin:8px 0 0"><button class="btn" data-act="hkcopy">住所をコピー</button></p>
-      <p class="note">この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。</p>`)+
-    `<details data-og="hk"${openG.has('hk')?' open':''}><summary>ショートカットの作り方</summary>
+  const b=x=>`<b>${x}</b>`,search=b(t('hk.ios.search')),today=b(t('hk.ios.today')),step=(tx)=>`        <li>${tx}</li>\n`;
+  return `<div class="card"><div class="sec-h"><h2>${t('hk.title')}</h2><span class="sum">${n?t('hk.until',{date:fmtDate(last,'md')}):''}</span></div>
+    <p class="note" style="margin:0 0 10px">${t('hk.intro',{move:t('common.move')})}</p>
+    <div class="chips" style="flex-wrap:wrap;padding-top:0"><button class="chip s${S.hkAuto?' on':''}" style="min-height:44px" data-act="hkauto" aria-pressed="${!!S.hkAuto}">${S.hkAuto?'✓ ':''}${t('hk.auto')}</button></div>
+    <p class="note" style="margin:4px 0 10px">${t('hk.autoNote')}</p>`+
+    (!C?`<p class="note" style="margin:0">${t('hk.needCloud',{connect:t('ai.connect')})}</p>`:
+     !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{remake:t('ai.remake')}):t('hk.howMake',{make:t('ai.make')})})}</p>`:
+     `<p style="margin:0 0 4px;font-size:14px">${t('hk.dest')}</p><textarea id="hkurl" rows="3" readonly aria-label="${t('hk.destAria')}">${esc(u)}</textarea>
+      <p style="margin:8px 0 0"><button class="btn" data-act="hkcopy">${t('hk.copy')}</button></p>
+      <p class="note">${t('hk.secret')}</p>`)+
+    `<details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary>
       <ol class="hksteps">
-        <li>「ショートカット」アプリで <b>＋</b> を押し、新しいショートカットを作る</li>
-        <li><b>ヘルスケアサンプルを検索</b> を入れる。種類は <b>歩数</b>、「開始日」が <b>今日</b></li>
-        <li><b>統計を計算</b> を入れ、<b>合計</b> にする(これが今日の歩数)</li>
-        <li>同じ2つをもう一度入れ、種類を <b>アクティブエネルギー</b> にする(これが動いて使ったカロリー)</li>
-        <li><b>ヘルスケアサンプルを検索</b> をもう1つ入れる。種類は <b>体重</b>、「開始日」が <b>今日</b>、並べ替えは新しい順、上限は <b>1</b></li>
-        <li><b>URLの内容を取得</b> を入れ、URLに上の住所を貼る。方法は <b>POST</b>、本文は <b>JSON</b></li>
-        <li>本文に3つ足す。<b>steps</b> に歩数の合計、<b>kcal</b> にアクティブエネルギーの合計、<b>kg</b> に体重</li>
-        <li>一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する</li>
-        <li>「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを <b>すぐに実行</b> する</li>
-      </ol>
-      <p class="note">iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。</p></details></div>`}
+`+step(t('hk.step1',{plus:b('＋')}))+step(t('hk.step2',{search,steps:b(t('hk.ios.steps')),today}))+step(t('hk.step3',{calc:b(t('hk.ios.calc')),sum:b(t('hk.ios.sum'))}))+
+      step(t('hk.step4',{energy:b(t('hk.ios.energy'))}))+step(t('hk.step5',{search,weight:b(t('common.weight')),today,one:b('1')}))+step(t('hk.step6',{get:b(t('hk.ios.get')),post:b('POST'),json:b('JSON')}))+
+      step(t('hk.step7',{a:b('steps'),b:b('kcal'),c:b('kg')}))+step(t('hk.step8'))+step(t('hk.step9',{run:b(t('hk.ios.run'))}))+
+    `      </ol>
+      <p class="note">${t('hk.after')}</p></details></div>`}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
-  typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?'(一部を自分で調整)':'')}); // 後ろの3つは、受け口に見せるために作る値
+  typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // 後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
 function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine)LISTKEYS.forEach(k=>{const name=SETTINGS[k].byName;(mine[k]||[]).forEach(st=>{if(!(S[k]||(S[k]=[])).some(x=>name(x)===name(st))){S[k].push(st);add=true}})});return add}
@@ -3659,29 +3842,29 @@ async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave
    コードはこの端末の控え(karada.cloud)にしか無いので、やめると消える。やめる前に見せて、もう一度押してもらう */
 let joinCode='';
 const sheetBtn=(cls,act,text)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}">${text}</button>`;
-const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>`;
+const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div>`;
 function stopSheet(){const n=(C.queue||[]).length;
-  $('#sheet').innerHTML=sheetHead('クラウド保存をやめる')+`<div class="sh-b">
-    <p style="margin:0 0 8px;font-size:14px">やめる前に、引き継ぎコードを控えてください。<b>このコードがないと、クラウドに残る記録は、開くことも消すこともできなくなります。</b></p>
-    <textarea id="stopcode" rows="2" readonly aria-label="引き継ぎコード">${esc(C.token)}</textarea>
-    ${sheetBtn('btn','ccopy','コードをコピー')}
-    <p class="note">やめると、この端末からコードが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。コードは人に見せないでください。${C.ai?'AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「AIとの接続を切る」を押してください。':''}</p>
-    ${n?`<p class="note">まだクラウドに送れていない記録の変更が${n}件あります。やめると、この分は送られません。</p>`:''}
-    ${sheetBtn('btn ghost','cstopgo','コードを控えたので、やめる')}${sheetBtn('btn ghost','close','やめないで戻る')}</div>`;openSheet()}
+  $('#sheet').innerHTML=sheetHead(t('cloud.stop.title'))+`<div class="sh-b">
+    <p style="margin:0 0 8px;font-size:14px">${t('cloud.stop.lead')}<b>${t('cloud.stop.warn')}</b></p>
+    <textarea id="stopcode" rows="2" readonly aria-label="${t('common.transferCode')}">${esc(C.token)}</textarea>
+    ${sheetBtn('btn','ccopy',t('cloud.stop.copy'))}
+    <p class="note">${t('cloud.stop.note',{ai:C.ai?t('cloud.stop.ai',{disconnect:t('ai.disconnect')}):''})}</p>
+    ${n?`<p class="note">${t('cloud.stop.queue',{n,count:n})}</p>`:''}
+    ${sheetBtn('btn ghost','cstopgo',t('cloud.stop.go'))}${sheetBtn('btn ghost','close',t('cloud.stop.back'))}</div>`;openSheet()}
 /* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
 function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).length;
-  $('#sheet').innerHTML=sheetHead('引き継ぎコードでつなぐ')+`<div class="sh-b">
-    <p style="margin:0 0 8px;font-size:14px">つなぐと、この端末の記録はこうなります。</p>
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">
+    <p style="margin:0 0 8px;font-size:14px">${t('cloud.join.lead')}</p>
     <ul style="margin:0;padding-left:1.2em;font-size:14px">
-      <li>この端末の記録は${n?`(いま${n}件)`:''}残り、クラウドの記録と合わさります</li>
-      <li>この端末にだけある記録はクラウドに送られ、同じコードを使うほかの端末にも出ます</li>
-      <li>同じ日の体重と歩数は、クラウドの値になります</li>
-      <li>クラウドに設定があれば、目標・コース・体重・目標体重・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります</li>
-      <li>登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)</li>
-      <li>日記の写真と「数字を隠す」は、この端末のままです</li>
+      <li>${t('cloud.join.keep',{now:n?t('cloud.join.now',{n}):''})}</li>
+      <li>${t('cloud.join.send')}</li>
+      <li>${t('cloud.join.weight')}</li>
+      <li>${t('cloud.join.settings')}</li>
+      <li>${t('cloud.join.foods')}</li>
+      <li>${t('cloud.join.local',{hide:t('settings.hide.aria')})}</li>
     </ul>
-    <p class="note">コードが1字違うだけでも、形が合っていれば、空の別の保存先ができて、この端末の記録はそこへ送られます。コードが正しいか確かめてください。この端末の記録を混ぜたくない場合は、ここでやめてください。</p>
-    ${sheetBtn('btn','cjoingo','この内容でつなぐ')}${sheetBtn('btn ghost','close','やめる')}</div>`;openSheet()}
+    <p class="note">${t('cloud.join.typo')}</p>
+    ${sheetBtn('btn','cjoingo',t('cloud.join.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet()}
 
 /* ===== AI連携 =====
    渡す:直近7日の記録と目標を文章にしてコピーする。
@@ -4364,14 +4547,14 @@ document.addEventListener('click',ev=>{
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cstop'){if(C)stopSheet()}
   else if(a==='cstopgo'){C=null;aiUrl='';csave();closeSheet();render()}
-  else if(a==='ccopy'){const el=$('#stopcode');el.select();const ok=()=>{b.textContent='コピーしました'},no=()=>{let done=false;try{done=document.execCommand('copy')}catch(e){}if(done)ok();else b.textContent='コピーできませんでした。上の欄を長押ししてください'};
+  else if(a==='ccopy'){const el=$('#stopcode');el.select();const ok=()=>{b.textContent=t('common.copied')},no=()=>{let done=false;try{done=document.execCommand('copy')}catch(e){}if(done)ok();else b.textContent=t('cloud.copyFail')};
     navigator.clipboard?navigator.clipboard.writeText(el.value).then(ok,no):no()}
   else if(a==='aimake'){if(C.ai&&!confirm(t('ai.remake.confirm')))return;
     crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>alert(t('ai.make.failed')))}
   else if(a==='aioff'){if(confirm(t('ai.off.confirm')))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>alert(t('ai.off.failed')))}
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
   else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}
-  else if(a==='hkcopy'){const el=$('#hkurl');if(el){el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>{b.textContent='コピーしました'}).catch(()=>{try{document.execCommand('copy');b.textContent='コピーしました'}catch(e){}})}}
+  else if(a==='hkcopy'){const el=$('#hkurl');if(el){el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>{b.textContent=t('common.copied')}).catch(()=>{try{document.execCommand('copy');b.textContent=t('common.copied')}catch(e){}})}}
   else if(a==='aicopy')aiCopy(b);
   else if(a==='aiopen')aiSheet();
   else if(a==='aiparse')aiPreview();
