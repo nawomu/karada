@@ -287,7 +287,7 @@ today.hero.ok,{word}です。上限まであと,{word}: left before the upper li
 today.hero.over,{word}です。上限より上に,{word}: over the upper limit by,今日の画面。英語は未確認
 today.hero.max,上限まで {n} kcal,{n} kcal to the upper limit,今日の画面。英語は未確認
 today.hero.spread,このあとの日でならせます,You can even it out over the coming days,今日の画面。英語は未確認
-today.bar.hidden,下の棒で、目安に対する位置が分かります。緑の帯が目安です。,The bar shows where you are against your target. The green band is the target.,今日の画面。英語は未確認
+today.bar.hidden,下の棒で、目安に対する位置が分かります。青緑の帯が目安です。,The bar shows where you are against your target. The teal band is the target.,今日の画面。英語は未確認
 today.why.lowered,目安を少し下げました,Target lowered a little,今日の画面。英語は未確認
 today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
 today.why.exSome,運動の一部を差し引いています,Part of your exercise is subtracted,今日の画面。英語は未確認
@@ -341,13 +341,13 @@ today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cuttin
 today.note.delete,コメントを消す,Delete comment,今日の画面。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
-today.nut.band,緑の帯が目標の範囲,Green band = target range,今日の画面。英語は未確認
+today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の画面。英語は未確認
 today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語は未確認
 today.nut.left,{day}あと{n},{n} to go ({day}),今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
 today.nut.pinHint,「{settings}」の☆を押すと、ここに出ます。,Tap ☆ in {settings} to show items here.,今日の画面。英語は未確認
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
-today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the green band. Choose the items shown at the top with ☆ in {settings}.,今日の画面。英語は未確認
+today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.,今日の画面。英語は未確認
 diary.btn.write,{name}の写真とひとことを書く,Add a photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.btn.edit,{name}の写真とひとことを直す,Edit photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.sr,日記: ,Diary: ,日記(今日の画面と日記の流れ)。英語は未確認
@@ -534,7 +534,7 @@ common.goalWeightLabel,目標体重(kg),Target weight (kg),どの画面でも使
 date.ym,{y}年{m}月,{m}/{y},履歴の画面。英語は未確認
 date.yearPrefix,{y}年,{y} ,履歴の画面。英語は未確認
 hist.narashi.title,栄養素のならし,Nutrient averages,履歴の画面。英語は未確認
-hist.narashi.note,今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last 3, 7 and 30 days. Green is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
+hist.narashi.note,今日までの3日・7日・30日の、1日あたりの平均です。青緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last 3, 7 and 30 days. Teal is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
 hist.narashi.head,栄養素と目標,Nutrient and target,履歴の画面。英語は未確認
 hist.narashi.avgSr,{n}日の平均 ,{n}-day average ,履歴の画面。英語は未確認
 hist.narashi.days,平均に使った日 — {list},Days used — {list},履歴の画面。英語は未確認
@@ -567,7 +567,7 @@ hist.chart.exAria,運動の合計。{list},Exercise totals. {list},履歴の画�
 hist.chart.has,あり,yes,履歴の画面のグラフ。英語は未確認
 hist.chart.since,{date}〜,{date}–,履歴の画面のグラフ。英語は未確認
 hist.chart.now,今,Now,履歴の画面のグラフ。英語は未確認
-hist.chart.note,上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。,"Top: net per day (band = target). Green is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.",履歴の画面のグラフ。英語は未確認
+hist.chart.note,上:1日あたりの差し引き(帯が目標)。青緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。,"Top: net per day (band = target). Teal is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.",履歴の画面のグラフ。英語は未確認
 weight.trend.until,{date}までの2週間は {trend},In the 2 weeks to {date}: {trend},体重のカード。英語は未確認
 weight.trend.recent,この2週間は {trend},Last 2 weeks: {trend},体重のカード。英語は未確認
 weight.trend.downFast,下がっています(ペースが速めです),going down (rather fast),体重のカード。英語は未確認
@@ -967,8 +967,8 @@ card.make,この日を画像にする,Make an image of this day,画像カード�
 card.eaten,食べた {n}kcal,Eaten {n}kcal,画像カード。英語は未確認
 card.ex,運動 {n}kcal,Exercise {n}kcal,画像カード。英語は未確認
 card.net,差し引き {n}kcal,Net {n}kcal,画像カード。英語は未確認
-card.band,緑の帯は目安({lo}〜{hi}kcal),Green band = target ({lo}–{hi}kcal),画像カード。英語は未確認
-card.bandOnly,緑の帯は目安です,Green band = target,画像カード。英語は未確認
+card.band,青緑の帯は目安({lo}〜{hi}kcal),Teal band = target ({lo}–{hi}kcal),画像カード。英語は未確認
+card.bandOnly,青緑の帯は目安です,Teal band = target,画像カード。英語は未確認
 card.weight,体重 {n}kg,Weight {n}kg,画像カード。英語は未確認
 card.moreFood.one,ほか{n}品,{n} more item,画像カード。英語は未確認
 card.moreFood.other,ほか{n}品,{n} more items,画像カード。英語は未確認

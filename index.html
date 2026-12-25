@@ -14,10 +14,10 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#3A6B30; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36;
-  --food:#4FA8E8; --move:#35B8A6; --move-soft:#123630;
-  --ok:#74C35E; --ok-soft:#1E3419; --warn:#FF6F61; --warn-soft:#3F1D1A;
-  --over:#E6B455; --over-soft:#3A2E14; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
+  --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#1F5E56; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36;
+  --food:#8CCB5E; --move:#FF9F5A; --move-soft:#3F2616; --move-line:#57371F; --move-deep:#2A1D14;
+  --ok:#2FBFB0; --ok-soft:#123630; --warn:#FF5C6C; --warn-soft:#3F1A20;
+  --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -53,8 +53,8 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 
-/* 今日のまとめ。いちばん大きい数字は「あと何kcal」(超えたら、超えた分)。棒は1本で、緑の帯と2本の線が目安の位置。
-   青=差し引き、しま模様の青緑=運動で差し引いた分(食事と運動を同じ1本に出す) */
+/* 今日のまとめ。いちばん大きい数字は「あと何kcal」(超えたら、超えた分)。棒は1本で、青緑の帯と2本の線が目安の位置。
+   食事の色=差し引き、しま模様の運動の色=運動で差し引いた分(食事と運動を同じ1本に出す) */
 .rem-head{margin:0;font-size:14px;color:var(--sub)}
 .rem{margin:0 0 4px;font-size:16px;line-height:1.3}.rem b{font-size:44px;margin-right:4px}
 .rem-word{margin:0 0 8px;font-size:22px;font-weight:700}
@@ -82,7 +82,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .sec-h .sum{font-size:13px;color:var(--sub)}
 .add{width:40px;height:40px;border-radius:50%;color:#14100E;font-size:21px;line-height:1;display:grid;place-items:center;margin-left:10px}
 .add.f{background:var(--food)} .add.m{background:var(--move)}
-.move-card{border-color:#1F4A43;background:linear-gradient(180deg,#132623,var(--card) 70%)}
+.move-card{border-color:var(--move-line);background:linear-gradient(180deg,var(--move-deep),var(--card) 70%)}
 .sum3{padding:8px 0;border-top:1px dashed var(--line);font-size:14px;overflow-wrap:anywhere}
 .sum3 small{display:block;color:var(--sub);font-size:12px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
@@ -727,7 +727,7 @@ const WORDS={
 'today.hero.over':['{word}です。上限より上に','{word}: over the upper limit by'],
 'today.hero.max':['上限まで {n} kcal','{n} kcal to the upper limit'],
 'today.hero.spread':['このあとの日でならせます','You can even it out over the coming days'],
-'today.bar.hidden':['下の棒で、目安に対する位置が分かります。緑の帯が目安です。','The bar shows where you are against your target. The green band is the target.'],
+'today.bar.hidden':['下の棒で、目安に対する位置が分かります。青緑の帯が目安です。','The bar shows where you are against your target. The teal band is the target.'],
 'today.why.lowered':['目安を少し下げました','Target lowered a little'],
 'today.why.raised':['目安を少し上げました','Target raised a little'],
 'today.why.exSome':['運動の一部を差し引いています','Part of your exercise is subtracted'],
@@ -781,13 +781,13 @@ const WORDS={
 'today.note.delete':['コメントを消す','Delete comment'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
 'today.nut.avg':['{day}を含む{n}日の1日平均','Daily average of {n} days incl. {day}'],
-'today.nut.band':['緑の帯が目標の範囲','Green band = target range'],
+'today.nut.band':['青緑の帯が目標の範囲','Teal band = target range'],
 'today.nut.netOf':['({day}の差し引き)',' (net, {day})'],
 'today.nut.left':['{day}あと{n}','{n} to go ({day})'],
 'today.nut.remain':['残り{n}','{n} left'],
 'today.nut.pinHint':['「{settings}」の☆を押すと、ここに出ます。','Tap ☆ in {settings} to show items here.'],
 'today.nut.missing':['※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。','※ Some foods or records have no value for that nutrient, so the real amount may be higher.'],
-'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the green band. Choose the items shown at the top with ☆ in {settings}.'],
+'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.'],
 'diary.btn.write':['{name}の写真とひとことを書く','Add a photo and note: {name}'],
 'diary.btn.edit':['{name}の写真とひとことを直す','Edit photo and note: {name}'],
 'diary.sr':['日記: ','Diary: '],
@@ -974,7 +974,7 @@ const WORDS={
 'date.ym':['{y}年{m}月','{m}/{y}'],
 'date.yearPrefix':['{y}年','{y} '],
 'hist.narashi.title':['栄養素のならし','Nutrient averages'],
-'hist.narashi.note':['今日までの3日・7日・30日の、1日あたりの平均です。緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。','Daily averages over the last 3, 7 and 30 days. Green is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.'],
+'hist.narashi.note':['今日までの3日・7日・30日の、1日あたりの平均です。青緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。','Daily averages over the last 3, 7 and 30 days. Teal is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.'],
 'hist.narashi.head':['栄養素と目標','Nutrient and target'],
 'hist.narashi.avgSr':['{n}日の平均 ','{n}-day average '],
 'hist.narashi.days':['平均に使った日 — {list}','Days used — {list}'],
@@ -1007,7 +1007,7 @@ const WORDS={
 'hist.chart.has':['あり','yes'],
 'hist.chart.since':['{date}〜','{date}–'],
 'hist.chart.now':['今','Now'],
-'hist.chart.note':['上:1日あたりの差し引き(帯が目標)。緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。','Top: net per day (band = target). Green is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.'],
+'hist.chart.note':['上:1日あたりの差し引き(帯が目標)。青緑は範囲内、黄色は多め、薄い紫は少なめです。下:7日間の運動の合計。左が古く、右端が今日までの7日間です。','Top: net per day (band = target). Teal is on target, yellow high, light purple low. Bottom: exercise total per 7 days. Oldest on the left; the rightmost is the last 7 days.'],
 'weight.trend.until':['{date}までの2週間は {trend}','In the 2 weeks to {date}: {trend}'],
 'weight.trend.recent':['この2週間は {trend}','Last 2 weeks: {trend}'],
 'weight.trend.downFast':['下がっています(ペースが速めです)','going down (rather fast)'],
@@ -1407,8 +1407,8 @@ const WORDS={
 'card.eaten':['食べた {n}kcal','Eaten {n}kcal'],
 'card.ex':['運動 {n}kcal','Exercise {n}kcal'],
 'card.net':['差し引き {n}kcal','Net {n}kcal'],
-'card.band':['緑の帯は目安({lo}〜{hi}kcal)','Green band = target ({lo}–{hi}kcal)'],
-'card.bandOnly':['緑の帯は目安です','Green band = target'],
+'card.band':['青緑の帯は目安({lo}〜{hi}kcal)','Teal band = target ({lo}–{hi}kcal)'],
+'card.bandOnly':['青緑の帯は目安です','Teal band = target'],
 'card.weight':['体重 {n}kg','Weight {n}kg'],
 'card.moreFood.one':['ほか{n}品','{n} more item'],
 'card.moreFood.other':['ほか{n}品','{n} more items'],
