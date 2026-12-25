@@ -10,7 +10,7 @@
      だから、アイコンの形を変えれば、この見本の形も変わる。ここにあるのは、動かし方(時間ごとに、角度や長さの数字をどう変えるか)と、
      見本だけの小道具(マント・胸のZ・包丁・まな板・にんじん・畑)だけ。小道具はアイコンには付けない。
      外の道具・画像・フォント・音は使わない。どこにも送らない。
-     見るための指定:?v=a|b|c|r|e|w|icon(はじまり。r=走るだけ、e=食べて動く、w=暴れる、icon=アイコンの中で走る) ?speed=1〜3(走るだけの速さ) ?fx=0(アイコンの版で、残像・汗・土けむりを消す) ?motion=sim(アイコンの版で、iconsim.html の「動きを作る」で作ってこのブラウザに残した動きで走る。sim の代わりに「動きをコピー」の文を入れてもよい) ?line=1〜5(セリフ) ?cape=1(マントと胸のZ) ?intro=1(はじめの一言) ?eye=soft|strong(目の光。初めは soft=やさしい) ?t=秒(その時間で止める) ?rm=1(「視差効果を減らす」と同じ、止めた絵) -->
+     見るための指定:?v=a|b|c|r|e|w|l|icon(はじまり。l=稲妻の折れ線が、目と体になる、r=走るだけ、e=食べて動く、w=暴れる、icon=アイコンの中で走る) ?speed=1〜3(走るだけの速さ) ?fx=0(アイコンの版で、残像・汗・土けむりを消す) ?motion=sim(アイコンの版で、iconsim.html の「動きを作る」で作ってこのブラウザに残した動きで走る。sim の代わりに「動きをコピー」の文を入れてもよい) ?line=1〜5(セリフ) ?cape=1(マントと胸のZ) ?intro=1(はじめの一言) ?eye=soft|strong(目の光。初めは soft=やさしい) ?t=秒(その時間で止める) ?rm=1(「視差効果を減らす」と同じ、止めた絵) -->
 <style>
 :root{--bg:#070a08;--card:#181b19;--ink:#eef1ee;--sub:#a3aca5;--line:#303632;--acc:#74c35e}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -34,7 +34,7 @@ button:disabled{opacity:.4}
 <div id="stage" role="button" tabindex="0" aria-label="走るブロッコリーのアニメーション。押すと、次の場面へ飛びます。終わったあとに押すと、もう一度はじめから見られます。"><svg id="sv" viewBox="0 0 360 430" aria-hidden="true"></svg></div>
 <p id="say" aria-hidden="true"></p><p id="sr" aria-live="polite"></p>
 <p id="note">絵を押すと、次の場面へ飛びます(「走る」では、速さが変わります)。</p>
-<div class="row"><b>はじまり</b><button data-v="a">畑から</button><button data-v="b">暗闇から</button><button data-v="c">包丁</button><button data-v="r">走る</button><button data-v="e">食べて動く</button><button data-v="w">暴れる</button><button data-v="icon">アイコン</button></div>
+<div class="row"><b>はじまり</b><button data-v="a">畑から</button><button data-v="b">暗闇から</button><button data-v="c">包丁</button><button data-v="r">走る</button><button data-v="e">食べて動く</button><button data-v="w">暴れる</button><button data-v="l">折れ線から</button><button data-v="icon">アイコン</button></div>
 <div class="row" id="speedrow" hidden><b>速さ</b><span id="speeds" style="display:contents"></span></div>
 <div class="row" id="motrow" hidden><b>動き</b><button id="msim">道具で作った動き</button><button id="mpaste">貼った動きを読む</button><button id="moff">元の走り</button><textarea id="mtext" aria-label="貼った動き" placeholder="「EatMoveZ うごき」から始まる文を貼って、「貼った動きを読む」を押します。" style="flex:1 1 100%;height:64px;font:16px/1.4 ui-monospace,Menlo,monospace;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea></div>
 <div class="row"><b>セリフ</b><span id="lines" style="display:contents"></span></div>
@@ -46,7 +46,8 @@ button:disabled{opacity:.4}
 const LINES = ['「俺を食べて、走れ。」', '「ほどよく食べて、走れ。」',
   '「『痩せろ』とは言わない。無理のない範囲で、食べ物と運動に注意しろ。少しでもいい、意識をそこに向けるんだ。考えるな、Do it。」',
   '「俺を食べて走れば痩せるぜ、健康になるぜ。」', '「さあ、お食べ。」', '「脂肪を、破壊。」', '「食べたら動け。」'];
-const FIRST_LINE = {c: 4, w: 5, e: 6};             // その版を選んだときに、はじめに出すセリフ(ほかの版は1番)
+const TALK = ['あなたの体重。', 'この先は、きっと…'];   // 「折れ線から」の版で、線と点に付ける言葉
+const FIRST_LINE = {c: 4, w: 5, e: 6, l: 6};             // その版を選んだときに、はじめに出すセリフ(ほかの版は1番)
 const SPEEDS = [['ふつう', 5 / 3], ['速い', 2.5], ['爆速', 4]];   // 走るだけの版:名前と、1秒に手足が回る回数
 const ICON_HZ = 3.125;                       // アイコンの版:1秒に手足が回る回数(1秒25こまで撮ると、8こまで1周して、継ぎ目なく輪になる)
 const OPENING = '健康のためなら、死ねる。';   // はじめの一言(仮の文。人の名前は入れない。出どころと、使ってよいかは、まだ確かめていない)
@@ -110,9 +111,10 @@ function times() {
     : ver === 'b' ? {eyes: .7, run: 1.9, stop: 4.7, z: 5.2, hit: 6.6, line: 7.2} : ver === 'c' ? {run: .9, stop: 3.7, chop: 4.5, line: 4.5 + CHOP * CUTS + .5}
     : ver === 'e' ? {eat: .3, gasp: 4.3, push: 5.4, sit: 6.8, rope: 8.2, run: 9.7, stop: 12.9, line: 13.5}
     : ver === 'w' ? {run: 0, stop: 8.75, line: 9.2}
+    : ver === 'l' ? {bolt: .4, talk: 1.35, dots: 2.4, glint: 3.4, far: 4.0, body: 4.55, run: 5.25, stop: 6.5, line: 6.8}
     : {run: 0, stop: Infinity, line: Infinity};   // 走るだけ・アイコン:終わりが無い
   T.logo = T.line + 2 + LINES[li].length * .05; T.end = T.logo + 1.6;    // 長いセリフは、長く見せる
-  T.cuts = (ver === 'a' ? [T.grow, T.glint, T.pop, T.run, T.stop] : ver === 'b' ? [T.eyes, T.run, T.stop, T.z, T.hit] : ver === 'c' ? [T.run, T.stop, T.chop] : ver === 'e' ? [T.gasp, T.push, T.sit, T.rope, T.run, T.stop] : ver === 'w' ? [...RAGE.map(r => r[0]), T.stop] : []).concat(T.line, T.logo, T.end);
+  T.cuts = (ver === 'a' ? [T.grow, T.glint, T.pop, T.run, T.stop] : ver === 'b' ? [T.eyes, T.run, T.stop, T.z, T.hit] : ver === 'c' ? [T.run, T.stop, T.chop] : ver === 'e' ? [T.gasp, T.push, T.sit, T.rope, T.run, T.stop] : ver === 'w' ? [...RAGE.map(r => r[0]), T.stop] : ver === 'l' ? [T.dots, T.glint, T.far, T.stop] : []).concat(T.line, T.logo, T.end);
   T.off = intro ? INTRO : 0;
   return T;
 }
@@ -325,6 +327,64 @@ function drawIcon(t) {
   say.key = 'icon'; $('say').textContent = '';
 }
 
+/* ---- 「折れ線から」の版(阿部さんの案):暗闇に、稲妻のような折れ線(あなたの体重)→ 先が点々(この先は、きっと…)
+   → 点が光る → 遠くへ小さくなる → そのまま、ブロッコ Z の目と顔になる ----
+   折れ線と点は、はじめから頭の印と同じ形(markPts・dotPts)。大きさと、線の細さだけを変える */
+const BOLT = [.2, .2, .26];                  // 折れ線の3本が、それぞれ走る秒数(あいだに、ごく短い間)
+function drawBolt(t, T) {
+  const tau = t - T.stop, run = t > T.run && t < T.stop ? Math.sin(Math.PI * prog(t, T.run, T.stop - T.run)) ** .4 : 0, phi = TAU * 4 * (clamp(t, T.run, T.stop) - T.run);
+  const pop = d => { const u = prog(t, T.body + d, .32); return u ? Math.max(.001, outBack(u)) : .001; }, uh = pop(0), ub = pop(.16), ul = pop(.24), o = runPose(phi);
+  // 体:目のまわりから頭がぽんっ、体、手足の順に出る
+  o.hk = SH.hk * Math.max(.02, uh); o.nw = SH.nw * ub; o.fl = SH.fl * Math.min(uh, ub); o.bl = SH.bl * ub;
+  for (const k of LIMB) { o[k + 'l'] *= ul; o[k + 'm'] *= ul; o[k + 'w'] = SH[k + 'w'] * Math.min(1, ul); }
+  const born = t - T.body - .3;
+  o.ba -= 7 * run; o.hy = 5 * Math.sin(2 * phi - .9) * run; o.hd += 4 * Math.sin(phi - .6) * run + 14 * ring(tau - .05, 2.6, 4.5) + 7 * ring(born, 3, 5);
+  o.hx += 26 * ring(tau, 2.6, 5); o.ba += 9 * ring(tau, 2.6, 6); o.fr = 1 + .1 * ring(born, 4.2, 4) + .1 * ring(tau - .12, 4.2, 3.5) + .03 * Math.sin(2 * phi - 1.4) * run;
+  const wob = .25 * ring(born - .05, 5, 6) + .2 * ring(tau - .04, 5, 6); o.bw = SH.bw * ub * (1 + wob);
+  // 線と点の場所(頭が動けば、いっしょに動く)
+  const m = K.markPts(o), d = K.dotPts(o), mid = [(m[0][0] + d[1][0]) / 2 + 8, (m[0][1] + m[1][1]) / 2 + 16];
+  // 線の先が、どこまで来たか
+  let left = t - T.bolt, tip = m[0], path = [m[0]], bolt = 0;
+  for (let i = 0; i < 3 && left > 0; i++) { const u = inCubic(clamp(left / BOLT[i])) * .4 + clamp(left / BOLT[i]) * .6; tip = [lerp(m[i][0], m[i + 1][0], u), lerp(m[i][1], m[i + 1][1], u)]; path.push(tip); bolt = i + 1; left -= BOLT[i] + .06; }
+  const drawn = T.bolt + .8, hit = Math.exp(-7 * Math.max(0, t - drawn)) * (t >= drawn);
+  // カメラ:はじめは線の先を追いかけ、引いて全体を見せ、遠くへ小さくして、体が出るときに手前へ戻る
+  const wide = outCubic(prog(t, T.bolt + .5, .7)), far = prog(t, T.far, .55), near = outCubic(prog(t, T.body, .55)), lg = outCubic(prog(t, T.logo, .7));
+  let z = lerp(3.1, 1.08, wide) * (1 + .05 * prog(t, T.talk, T.far - T.talk)); z = z * (.2 / z) ** (far * far * (3 - 2 * far)); z = lerp(lerp(z, .56, near), .43, lg);
+  const eye = [lerp(tip[0], mid[0], wide), lerp(tip[1], mid[1], wide)], lift = 12 * Math.abs(Math.sin(phi)) * run, foot = lerp(330, 268, lg);
+  const cx = lerp(180 - eye[0] * z, 180 - 262 * z, near), cy = lerp(200 - 24 * far - eye[1] * z, foot - AY * z, near) - lift * z;
+  const shake = 7 * hit + 1.5 * run + 7 * Math.exp(-9 * Math.max(0, tau)) * (tau >= 0) + 5 * Math.exp(-10 * Math.max(0, born)) * (born >= 0);
+  // 細い稲妻 → 目印の太さへ
+  const thick = lerp(lerp(.1, .24, wide), 1, outCubic(prog(t, T.far, .5))), lw = SH.mw * SH.mk * SH.w1 * thick, col = '#fff', L = path.map(P).join('L');
+  const halo = clamp(1 - prog(t, T.body - .1, .4)) * (.75 + .25 * hit + .1 * Math.sin(t * 9)), line = (w, c, op) => `<path d="M${L}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op.toFixed(2)}"/>`;
+  let art = '', back = '';
+  if (t > T.body) art += K.shapes(Object.assign({}, o, {mt: 'none'}), BG);
+  if (bolt) { if (halo > 0) art += `<g filter="url(#blur)">${line(lw * 3.4, '#8fd46a', .55 * halo)}</g><g filter="url(#blur2)">${line(lw * 1.9, '#d9ffb0', .8 * halo)}</g>`; art += line(lw, col, 1); }
+  if (bolt && t < drawn + .25) { const q = clamp((t - drawn) / .25);   // 走っている線の先の光
+    art += `<circle cx="${f1(tip[0])}" cy="${f1(tip[1])}" r="${f1(20 * (1 - q))}" fill="url(#halo)"/>`; }
+  d.forEach((p, i) => { const t0 = T.dots + i * .42, u = prog(t, t0, .28); if (!u) return;
+    const r = SH.dr * SH.mk * lerp(.5, 1, outCubic(prog(t, T.far, .5))) * outBack(u), g = Math.sin(Math.PI * prog(t, T.glint + i * .16, .62));
+    if (halo > 0 || g > 0) art += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r * (2.6 + 2.2 * g))}" fill="url(#halo)" opacity="${clamp(.45 * halo + g).toFixed(2)}"/>`;
+    art += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${col}"/>`;
+    const w = 1 - prog(t, t0, .5); if (w > 0) art += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(10 + 34 * (1 - w))}" fill="none" stroke="#c9f59a" stroke-width="${f1(3 * w)}" opacity="${w.toFixed(2)}"/>`;   // ぽつん
+    if (g > 0) { const k = r + 58 * g, n = r * .42;   // キラーン(細い十字)
+      art += `<path transform="translate(${P(p)}) rotate(${f1(-8 + 24 * prog(t, T.glint + i * .16, .62))})" d="M0 ${f1(-k)}L${f1(n)} ${f1(-n)}L${f1(k * .7)} 0L${f1(n)} ${f1(n)}L0 ${f1(k)}L${f1(-n)} ${f1(n)}L${f1(-k * .7)} 0L${f1(-n)} ${f1(-n)}Z" fill="#fff" opacity="${clamp(g * 1.4).toFixed(2)}"/>`; }
+  });
+  // うしろ:グラフの目もり(うすく)、体が出たときの輪、走る速さの線と土けむり
+  const grid = Math.min(prog(t, T.talk - .1, .5), 1 - prog(t, T.far, .3)) * .5;
+  if (grid > 0) for (let i = 0; i < 5; i++) back += `<path d="M0 ${110 + i * 45}H${W}" stroke="#2b352d" stroke-width="1" opacity="${grid.toFixed(2)}"/>`;
+  const w0 = prog(t, T.body, .5); if (w0 > 0 && w0 < 1) back += `<circle cx="180" cy="176" r="${f1(20 + 210 * outCubic(w0))}" fill="none" stroke="${SH.c1}" stroke-width="${f1(12 * (1 - w0))}" opacity="${(.7 * (1 - w0)).toFixed(2)}"/>`;
+  if (run) { const fl = Math.floor(t * 24);
+    for (let i = 0; i < 14; i++) { const x = rnd(i + fl * 31) * (W + 60), y = 40 + rnd(i * 7 + fl) * 280; back += `<path d="M${f1(x)} ${f1(y)}h${f1(-30 - 70 * rnd(i + fl * 3))}" stroke="#cfe8c0" stroke-width="1.6" stroke-linecap="round" opacity="${(.28 * run).toFixed(2)}"/>`; }
+    for (let j = 0; j < 3; j++) { const a = (t * 8 % 1 + j) / 3; back += `<circle cx="${f1(150 - 150 * a)}" cy="${f1(326 - 34 * a)}" r="${f1(8 + 26 * a)}" fill="#6b5a45" opacity="${(.5 * (1 - a) * run).toFixed(2)}"/>`; } }
+  const talk = (n, a, b) => { const op = Math.min(prog(t, a, .3), 1 - prog(t, b - .25, .25)); return op > 0 ? `<text x="180" y="372" text-anchor="middle" font-size="25" font-weight="700" fill="#eef1ee" opacity="${op.toFixed(2)}">${TALK[n]}</text>` : ''; };
+  const sh = [shake * Math.sin(t * 83), shake * Math.sin(t * 97 + 1)], lgo = prog(t, T.logo + .35, .6);
+  $('sv').innerHTML = `<defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#c9f59a" stop-opacity=".35"/><stop offset="1" stop-color="#8fd46a" stop-opacity="0"/></radialGradient>`
+    + [['blur', 13], ['blur2', 4]].map(([n, v]) => `<filter id="${n}" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1100" height="1100"><feGaussianBlur stdDeviation="${v}"/></filter>`).join('') + '</defs>'
+    + `<rect width="${W}" height="${H}" fill="${BG}"/><g transform="translate(${f1(sh[0])} ${f1(sh[1])})">${back}`
+    + `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${z.toFixed(4)})">${art}</g></g>` + talk(0, T.talk, T.dots - .05) + talk(1, T.dots + .1, T.far + .1) + (lgo ? logoArt(lgo, t - T.logo - .35) : '');
+  say(t < T.line ? -1 : Math.min(LINES[li].length, Math.floor((t - T.line) * 30) + 1));
+}
+
 /* ---- 1こまを描く(時間 t だけで決まる。だから、どの時間でも止めて見られる) ---- */
 function say(n) {                            // 下の文字の場所は、はじめから取っておく。打っていく途中で行がずれないように、まだの字は透明で置く
   const key = li + ':' + n; if (key === say.key) return; say.key = key;
@@ -345,8 +405,9 @@ function draw(t) {
     $('sv').innerHTML = `<rect width="${W}" height="${H}" fill="#000"/><text x="180" y="222" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" opacity="${op.toFixed(2)}">${OPENING}</text>`;
     return say(-1);
   }
-  t -= T.off;
+  t -= T.off; $('sv').style.overflow = ver === 'l' ? 'visible' : '';   // 稲妻の光が、絵の下のふちで切れないように
   if (ver === 'icon') return drawIcon(t);
+  if (ver === 'l') return drawBolt(t, T);
   const A = ver === 'a', C = ver === 'c', R = ver === 'r', E = ver === 'e', V = ver === 'w', INP = R || V, lvl = R ? speed : 2, g = geom(t, T), tau = t - T.stop, toLogo = prog(t, T.logo, .7);
   const hz = R ? SPEEDS[speed][1] : RAGE_HZ, pw = R ? [0, .45, 1][speed] : V ? .6 : g.p, lean = R ? [2, 7, 13][speed] : V ? 10 : 7;   // pw は、速さの強さ(線やゆれに使う)
   const run = R ? 1 : t > T.run && t < T.stop ? Math.sin(Math.PI * g.p) ** .5 : 0, phi = R ? TAU * hz * t : V ? TAU * hz * Math.min(t, T.stop) : TAU * 8 * g.p ** 1.25;
@@ -489,7 +550,7 @@ function buttons() {
 }
 $('lines').innerHTML = LINES.map((s, i) => `<button data-l="${i}" aria-label="セリフ${i + 1}:${s}">${i + 1}</button>`).join('');
 $('speeds').innerHTML = SPEEDS.map((s, i) => `<button data-s="${i}">${s[0]}</button>`).join('');
-if (/^(b|c|r|e|w|icon)$/.test(Q.get('v') || '')) ver = Q.get('v');
+if (/^(b|c|r|e|w|l|icon)$/.test(Q.get('v') || '')) ver = Q.get('v');
 li = LINES[Q.get('line') - 1] ? Q.get('line') - 1 : FIRST_LINE[ver] || 0;
 if (SPEEDS[Q.get('speed') - 1]) speed = Q.get('speed') - 1;
 fx = Q.get('fx') !== '0';
