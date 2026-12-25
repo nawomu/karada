@@ -46,6 +46,14 @@ tbody tr:hover td{background:#1c2129}
 .ck .c.zero{color:var(--ok)} .ck .c.some{color:var(--over)}
 .ck .t{flex:1} .ck .t small{display:block;color:var(--sub)}
 .err{color:var(--over);padding:20px 12px}
+#flow{padding:10px 12px 60px;max-width:1000px;line-height:1.7}
+#flow h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+#flow h3{font-size:15px;margin:22px 0 6px;color:var(--ok)}
+#flow .sc{overflow-x:auto;margin:8px 0 14px}
+#flow table{font-size:13px} #flow td,#flow th{white-space:normal;vertical-align:top;min-width:90px;max-width:none}
+#flow code{background:#1c2129;border-radius:4px;padding:0 4px;font-size:12px}
+#flow .mm{background:#14181d;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:560px}
+#flow pre{white-space:pre-wrap;font-size:12px;color:var(--sub)}
 </style></head><body>
 <header>
 <h1>データの一覧 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small></h1>
@@ -153,12 +161,13 @@ const S={tab:'check',q:'',col:'',empty:false,dup:false,sort:null,dir:1,only:null
 const $=id=>document.getElementById(id);
 const isNum=v=>v!==''&&!isNaN(v);
 function tabs(){
-  $('tabs').innerHTML=[['check','点検',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=[['check','点検',''],['flow','流れの図',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
 }
 function go(tab,only=null,onlyName=''){Object.assign(S,{tab,q:'',col:'',empty:false,dup:false,sort:null,dir:1,only,onlyName,limit:300,open:new Set()});$('q').value='';draw()}
 function draw(){
-  tabs();$('tools').hidden=S.tab==='check';
+  tabs();$('tools').hidden=S.tab==='check'||S.tab==='flow';
   if(S.tab==='check')return drawChecks();
+  if(S.tab==='flow')return drawFlow();
   const t=TABLES.find(t=>t.id===S.tab),{rows}=DATA[t.id],head=[t.key,...DATA[t.id].head.filter(h=>h!==t.key)]; // 行の名前になる列を左に固定する
   const col=S.col&&head.includes(S.col)?S.col:'';
   $('col').innerHTML=`<option value="">列をえらぶ(中身の内訳を見る)</option>`+head.map(h=>`<option${h===col?' selected':''}>${esc(h)}</option>`).join('');
@@ -184,6 +193,30 @@ function draw(){
 // アプリが止まったときの控え(この端末・このブラウザの分だけ。アプリが localStorage の karada.errlog に残す)
 function errs(){let L=[];try{L=JSON.parse(localStorage.getItem('karada.errlog')||'[]')}catch(_){}
   return `<h2>この端末で起きたエラー(新しい順・20件まで)</h2>`+(L.length?L.slice().reverse().map(e=>`<div class="ck"><span class="c some">!</span><span class="t">${esc(e.m)}<small>${esc(String(e.t).replace('T',' ').slice(0,16))} ・ ${esc(e.at)}</small></span></div>`).join(''):`<div class="ck"><span class="c zero">0</span><span class="t">まだ、ありません<small>アプリが途中で止まると、ここに文と場所が残ります。記録の中身は入りません</small></span></div>`)}
+// 流れの図: データの決まり.md の「作業の流れ」から後ろを、そのまま読んで出す(図と表の元は、その資料の1か所)
+let FLOWMD=null;
+const inl=x=>esc(x).replace(/&lt;br&gt;/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function md(text){const L=text.split('\n');let h='',i=0;
+  while(i<L.length){const l=L[i];
+    if(l.startsWith('```')){const kind=l.slice(3).trim(),b=[];i++;while(i<L.length&&!L[i].startsWith('```'))b.push(L[i++]);i++;h+=kind==='mermaid'?`<div class="sc"><div class="mm"><pre class="mermaid">${esc(b.join('\n'))}</pre></div></div>`:`<pre>${esc(b.join('\n'))}</pre>`;continue}
+    if(l.startsWith('|')){const rows=[];while(i<L.length&&L[i].startsWith('|'))rows.push(L[i++].replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+      h+=`<div class="sc"><table><thead><tr>${rows[0].map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
+    if(/^#{2,4} /.test(l)){const n=l.indexOf(' ');h+=`<h${n}>${inl(l.slice(n+1))}</h${n}>`}
+    else if(/^(- |\d+\. )/.test(l)){const b=[];while(i<L.length&&/^(- |\d+\. |  )/.test(L[i]))b.push(L[i++]);h+=`<ul>${b.map(x=>`<li>${inl(x.replace(/^(- |\d+\. )/,''))}</li>`).join('')}</ul>`;continue}
+    else if(l.trim())h+=`<p>${inl(l)}</p>`;
+    i++}
+  return h}
+async function drawFlow(){
+  $('main').innerHTML='<div id="flow"><p class="info">読みこんでいます…</p></div>';
+  try{if(!FLOWMD){const r=await fetch('データの決まり.md',{cache:'no-store'});if(!r.ok)throw Error(r.status);FLOWMD=await r.text()}
+    const at=h=>FLOWMD.indexOf('\n## '+h),a=at('作業の流れと、流れごとに読むデータ'),b=at('流れの中のフェーズ'),c=at('流れの図');
+    if(a<0||b<a||c<b)throw Error('見出しが見つかりません');
+    if(S.tab!=='flow')return;
+    $('main').innerHTML=`<div id="flow"><p class="info">元は「データの決まり.md」です。ここでは直せません。図は、横に動かして見られます。</p>${md(FLOWMD.slice(c)+'\n'+FLOWMD.slice(a,c))}</div>`; // 図を先に、表をあとに
+    const m=(await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')).default;
+    m.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict',flowchart:{useMaxWidth:false}});await m.run({querySelectorAll:undefined,nodes:document.querySelectorAll('#flow .mermaid')});
+  }catch(e){if(!document.querySelector('#flow table'))$('main').innerHTML=`<p class="err">流れの図を読めませんでした(${esc(e.message)})</p>`}
+}
 function drawChecks(){
   const all=CHECKS();
   $('main').innerHTML=`<div id="checks"><p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+
