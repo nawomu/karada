@@ -2092,6 +2092,62 @@ test('まとめて入れる: 見つからない行は、カロリーだけ・食
   assert.strictEqual(a.run('fs.bulk'), null);
 });
 
+/* ===== 端末とクラウドの間の形(変える前の出力を tests/fixtures/sync-compat.json に控えてある) =====
+   作り直すときは UPDATE_FIXTURE=1 node tests/run.js。クラウドとやりとりする形を、わざと変えたときだけ */
+const COMPAT = path.join(__dirname, 'fixtures', 'sync-compat.json');
+const compatSample = () => {
+  const v = [200, '10', null, 'x', 5];
+  const dirtyText = 'あ'.repeat(450);
+  const settings = {
+    course: 'lowcarb', kcal: '1900', exGoal: 250, exRate: 50, weight: '71.5', goalW: '65', my: { 0: [1500, '1800'], 1: [null, 90], 99: [1, 2] },
+    myFoods: [['自分の食品', ...v], ['古い形'.repeat(20), ...Array(32).fill(1), 40]], sets: [{ n: '朝'.repeat(30), items: Array.from({ length: 14 }, (_, i) => ({ n: '品' + i, g: '50', v, rough: i === 1 })) }],
+    exSets: [{ n: '筋トレ', items: [{ n: 'ヨガ', mets: 2.5, min: 30, kcal: 70.4, extra: 1 }] }], span: 3, pins: [3, 1, 1, 99], type: { goal: 'keep', tags: ['veg', 'none'] }, ref: { sex: 'f', age: '50', iron: 'zz' }, unknown: 1,
+  };
+  const file = { ...settings, hideW: true, hideK: 'yes', aiSeen: ['a1', '<b>'], reactHint: true, guide: 2, hkAuto: true, hk: { '2026-03-14': { steps: '8000.4', kcal: -1 } }, hkDone: { '2026-03-14': '300' }, weights: { '2026-03-14': '70.1', bad: 1 },
+    days: { '2026-03-14': { foods: [{ id: 'f<1>', n: dirtyText, g: '100', m: 7, v, rough: true, ai: true, junk: 1 }], ex: [{ id: 'x1', n: 'ジョギング', mets: '7', min: '', kcal: '200.6' }],
+      notes: [{ id: 'n1', text: dirtyText, post: 'm0', ph: true, at: '08:00', ats: ['08:00', '09:00'] }, { id: 'n2', text: 'コメント', re: 'm0', ai: true, by: ' Claude ', gb: 1, em: 'love', at: '25:00' }, { id: 'rest-2026-03-14', text: 'おやすみの日', rest: true }, { id: 'plan-2026-03-14', text: '予定', plan: '500.4' }, { id: 'chat-2026-03-14-0', text: '雑談', chat: true, at: '10:00' }] } } };
+  const entries = [
+    { id: 'aiF', day: '2026-03-13', kind: 'food', data: { n: dirtyText, g: '80', m: -2, v, rough: false, ai: true, junk: 1 } },
+    { id: 'aiE', day: '2026-03-13', kind: 'ex', data: { n: 'Zwift', mets: null, min: '45', kcal: '400.5' } },
+    { id: 'hk-2026-03-13', day: '2026-03-13', kind: 'ex', data: { n: 'ヘルスケア', hk: true, steps: 100, kcal: 20 } },
+    { id: 'w-2026-03-13', day: '2026-03-13', kind: 'weight', data: { kg: '69.8' } },
+    { id: 'aiN', day: '2026-03-13', kind: 'note', data: { text: dirtyText, re: 'day', ai: true, by: 'AI', at: '21:00' } },
+    { id: 'aiP', day: '2026-03-13', kind: 'note', data: { text: 'ひとこと', post: 'x:aiE', at: '07:00' } },
+    { id: 'bad', day: 'x', kind: 'food', data: {} },
+  ];
+  return { settings, file, entries };
+};
+function compatOutputs() {
+  const { settings, file, entries } = compatSample(), J = x => JSON.stringify(x), out = {};
+  const put = a => { a.run(`var SAMPLE=${J({ settings, file, entries })}`); return a; };
+  let a = put(load());
+  out.defaults = a.run('JSON.stringify(def())');
+  out.settingsOutDefault = a.run('JSON.stringify(settingsOut())');
+  out.cleanState = a.run('JSON.stringify(cleanState(SAMPLE.file))');
+  out.cleanEmpty = a.run('JSON.stringify(cleanState({days:{}}))');
+  a = put(load());
+  a.run('useSettings(SAMPLE.settings,null)');
+  out.useSettings = a.run('JSON.stringify(S)');
+  out.settingsOut = a.run('JSON.stringify(settingsOut())');
+  a = put(load());
+  a.run("S.kcal=2500;S.my={2:[10,20]};S.myFoods=[['この端末の食品',...vec({kcal:1})]];S.sets=[{n:'手元',items:[]}];C={token:'t',known:{},queue:[],sent:JSON.stringify({course:'std',kcal:2144,my:{},myFoods:[],sets:[]})};mergeSettings(SAMPLE.settings)");
+  out.mergeState = a.run('JSON.stringify(S)');
+  out.mergeSent = a.run('C.sent');
+  for (const merge of [true, false]) {
+    a = put(load());
+    a.run(`food(1,vec({kcal:9}),{id:'mine'});S.myFoods=[['この端末の食品',...vec({kcal:1})]];C={token:'t',known:{},queue:[]};applyServer({entries:SAMPLE.entries,rev:3,ai:true,settings:SAMPLE.settings},${merge},'k')`);
+    out['apply' + merge] = a.run('JSON.stringify([S,localEntries(),C.known,C.sent,C.sdirty||false])');
+  }
+  return out;
+}
+test('同期: クラウドとやりとりする形と、読み込んだ記録の整え方が、控えの見本と1字も違わない', () => {
+  const now = compatOutputs();
+  if (process.env.UPDATE_FIXTURE) { fs.mkdirSync(path.dirname(COMPAT), { recursive: true }); fs.writeFileSync(COMPAT, JSON.stringify(now, null, 1) + '\n'); }
+  const before = JSON.parse(fs.readFileSync(COMPAT, 'utf8'));
+  assert.deepStrictEqual(Object.keys(now), Object.keys(before));
+  for (const k of Object.keys(before)) assert.strictEqual(now[k], before[k], k);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
