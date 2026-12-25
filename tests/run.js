@@ -49,6 +49,7 @@ function load(state, extra, script, lang) {
   if (lang) ctx.KARADA_LANG = lang; // 画面に切りかえは無い。訳し残しを数えるテストだけが使う
   vm.createContext(ctx);
   (script || SCRIPT).runInContext(ctx);
+  app.handlers = handlers;
   app.run = code => vm.runInContext(code, ctx);
   app.json = code => { const s = app.run(`JSON.stringify(${code})`); return s === undefined ? undefined : JSON.parse(s); };
   app.$ = $el;
@@ -401,9 +402,10 @@ const sum3Of = setup => {
 test('まとめ3行: 記録なし・運動だけ・付け忘れだけ', () => {
   assert.strictEqual(sum3Of('').length, 0);
   let [good, care, next] = sum3Of('S.exGoal=0; exr(1,100)');
-  assert.deepStrictEqual([good, care, next], ['運動を記録できました', '平均に入れられる日がまだありません', '食事の記録が増えると、提案が出ます']);
+  const WAIT = 'まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます)'; // 「気をつける点」の下に出るので、悪いことに見えない言い方にする
+  assert.deepStrictEqual([good, care, next], ['運動を記録できました', WAIT, '食事の記録が増えると、提案が出ます']);
   [good, care] = sum3Of('S.exGoal=0; flat(1,300)');
-  assert.deepStrictEqual([good, care], ['記録が7日中1日つけられました', '平均に入れられる日がまだありません']);
+  assert.deepStrictEqual([good, care], ['記録が7日中1日つけられました', WAIT]);
 });
 test('まとめ3行: よかった点(範囲内→たんぱく質→運動)', () => {
   assert(sum3Of('food(1,ideal()); food(2,ideal())')[0].includes('範囲内の日が2日'));
@@ -2038,6 +2040,14 @@ const BULK = [
   ['ヨーグルトとオリゴ糖', [['プレーンヨーグルト', 100], [null, null]]],
   ['', []],
   ['、、。', []],
+  // 数のあとの数え方(ひらがな)は、食品の名前として読まない
+  ['ツナ缶1かん', [['ツナ缶(水煮)', 70]]],
+  ['にぎり寿司 まぐろ3かん', [['にぎり寿司 まぐろ(1貫)', 99]]],
+  ['バナナ2ほん', [['バナナ', 200]]],
+  ['卵3こ、食パン2まい、コーヒー3ばい', [['卵', 150], ['食パン', 120], ['コーヒー', 450]]],
+  ['🍙おにぎり2個', [['おにぎり', 200]]],
+  ['かんぱち', [['かんぱち(刺身)', 75]]], // 名前の頭が数え方と同じでも、食品として読む
+  ['ぽん酢', [['ぽん酢しょうゆ', 18]]],
 ];
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
   const a = load();
@@ -2052,7 +2062,8 @@ test('まとめて読み取り: よく食べる物と自分の食品を先に。
   assert.strictEqual(l.g, 45);
   assert(l.why.includes('1食分'), l.why);
   assert(a.json("parseBulk('ごはん少なめ',0)")[0].why);
-  assert(a.json("parseBulk('パン',0)")[0].why, '当たりがはっきりしないものは、確かめてもらう');
+  assert.strictEqual(a.json("parseBulk('パン',0)")[0].unsure, true, '当たりがはっきりしないものは、確かめてもらう');
+  assert.strictEqual(a.json("parseBulk('コーヒー',0)")[0].unsure, false);
   assert.strictEqual(a.json("parseBulk('コーヒー',0)")[0].why, '');
   assert.strictEqual(a.run("parseBulk(Array(50).fill('納豆').join('、'),0).length"), 30);
 });
@@ -2077,6 +2088,31 @@ test('まとめて入れる: 押すまで記録しない。候補を選び直し
   assert.strictEqual(a.run('fs.bulk.text'), 'ふしぎ<物>', '入れた分は文から外れる');
   a.click('unadd', { i: '0' });
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+});
+test('まとめて入れる: 数のあとの「かん」を食品にしない。名前の一部だけ当たった行は、押して確かめるまで入れる数に入らない', () => {
+  const a = load();
+  assert.deepStrictEqual(a.json("parseBulk('ごはん150g、みそ汁、🍣おすし10かん',2).map(l=>[l.raw,l.f&&l.f[0],l.unsure])"),
+    [['ごはん', 'ごはん(白米)', false], ['みそ汁', '味噌汁(豆腐とわかめ)', false], ['おすし', 'ちらし寿司', true]], '「かん」が「みかん」にならない');
+  a.run('foodSheet(2)');
+  a.click('bulk');
+  a.$('#bulk').value = 'ごはん150g、みそ汁、🍣おすし10かん';
+  a.click('bulkread');
+  const list = () => a.$('#blist').innerHTML;
+  assert(list().includes('2品を夕食に入れる') && !list().includes('みかん'), '確かめていない行は数えない');
+  assert(list().includes('data-act="bulkok" data-i="2"') && list().includes('ちがう食品かもしれません') && list().includes('まだ入らない1件'));
+  a.click('bulkadd');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)'], '黙って入らない');
+  assert.deepStrictEqual(a.json('fs.bulk.lines.map(l=>[l.raw,l.unsure])'), [['おすし', true]], '確かめていない行は残る');
+  a.click('bulkok', { i: '0' });
+  assert(list().includes('1品を夕食に入れる') && !list().includes('data-act="bulkok"'));
+  a.click('bulkadd');
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)', 'ちらし寿司']);
+  // ほかの候補から自分で選んだときは、確かめずみ
+  a.run("foodSheet(0); fs.bulk={text:'パン',lines:parseBulk('パン',0)}; bulkDraw()");
+  assert(!list().includes('data-act="bulkadd"'), '確かめる行だけなら、入れるボタンは出さない');
+  a.click('bulkalt', { i: '0' }); a.click('bulkpick', { i: '0', j: '1' });
+  assert.strictEqual(a.run('fs.bulk.lines[0].unsure'), false);
+  assert(list().includes('1品を朝食に入れる'));
 });
 test('まとめて入れる: 見つからない行は、カロリーだけ・食品の登録で埋められる(まだ記録しない)', () => {
   const a = load();
@@ -2735,7 +2771,8 @@ test('長さの上限: 欄は打つ手を止めず、こえたまま保存する
   a.$('#rg-n').value = 'え'.repeat(41); a.$('#rg-0').value = '100';
   assert.strictEqual(a.run('roughRead()'), null);
   a.input({ id: 'rg-n', value: 'え'.repeat(41), dataset: { max: '40' } });
-  assert.strictEqual(a.$('#rg-n-c').textContent, '41/40字。40字までです');
+  assert.strictEqual(a.$('#rg-n-c').textContent, '41/40字', '字数の所は数だけ(理由の文は、欄の下に1回だけ)');
+  assert(a.$('#rg-n-c').classList.contains('over'), 'こえたことは色で知らせる');
 });
 test('長さの上限: 日記とひとことは、こえた文を切って保存せず、残したまま知らせる', () => {
   const a = load({ guide: 1 });
@@ -2766,7 +2803,8 @@ test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変
     for (const [q, v] of Object.entries(vals)) { a.$(q).value = v; a.$(q)._bad = null; }
     a.click(act); assert.strictEqual(why(), want, act + ' ' + JSON.stringify(vals));
   };
-  click('foodSheet(0);foodDetail(0)', { '#g': '5001' }, 'addfood', '量は5000gまでの数を入れてください。');
+  click('foodSheet(0);foodDetail(0)', { '#g': '5001' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。');
+  click('foodSheet(0);foodDetail(0)', { '#g': '-5' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。'); // マイナスの理由にもなる言い方
   click('exSheet();exDetail(0)', { '#min': '1441' }, 'addex', '時間は1440分までの数を入れてください。');
   click('exSheet()', { '#dk': '', '#dm': '' }, 'adddirect', 'カロリーは1〜9999kcalで入れてください。');
   click("foodSheet(0);newFoodForm(null)", { '#nf-n': '' }, 'savefood', '名前を入れてください。');
@@ -3072,13 +3110,15 @@ test('ペース: 目標体重が無い・今と同じ・重い・体重の記録
   assert(a.view().includes('class="chip s on" style="min-height:44px" data-act="pace" data-v="0"'), 'はじめは「決めない」');
 });
 
-test('ペース: 性別・活動量を選ぶまでは案内だけ。押すまで変わらず、何回押しても二重に引かれない', () => {
+test('ペース: 性別を選ぶまでは案内だけ。生活の動きは、選ぶまで「ふつう」。押すまで変わらず、何回押しても二重に引かれない', () => {
   const a = paceApp("S.ref={sex:'',age:''}");
   a.click('pace', { v: '0.25' });
   assert(plain(a.view()).includes('性別を選ぶと') && !a.view().includes('data-act="papply"'));
   a.run("S.ref={sex:'m',age:'30'}; keepRender()");
-  assert(plain(a.view()).includes('生活の動きを選ぶと') && !a.view().includes('data-act="papply"'));
-  a.click('papply'); assert.strictEqual(a.run('S.kcal'), 2144);
+  assert(/data-act="pact" data-v="1" aria-pressed="true">✓ ふつう/.test(a.view()), '選ぶ前は「ふつう」に印');
+  assert(plain(a.view()).includes('2144kcal→変えたあと2490kcal') && a.view().includes('data-act="papply"'));
+  assert.strictEqual(a.run('S.kcal'), 2144, '印が付いているだけでは変わらない');
+  a.click('pact', { v: '0' }); assert(plain(a.view()).includes('変えたあと2090kcal'), '低い:必要量2350 − 260');
   a.click('pact', { v: '1' });
   assert(plain(a.view()).includes('2144kcal→変えたあと2490kcal'), '必要量2750 − 260');
   assert.strictEqual(a.run('S.kcal'), 2144, '押すまで変わらない');
@@ -3127,11 +3167,172 @@ test('はじめに: 目標体重の欄とペースは「目標・設定」と同
   a.change({ id: 'gdw', value: '80' }); a.change({ id: 'gw', value: '70' }); a.run('keepRender()');
   assert.strictEqual((a.view().match(/data-act="pace"/g) || []).length, 3);
   assert.strictEqual((APPSRC.match(/goalWField\(/g) || []).length, 2, '「はじめに」と「目標・設定」で同じ部品');
-  assert.strictEqual((APPSRC.match(/\$\{paceBody\(\)\}/g) || []).length, 2);
+  assert.strictEqual((APPSRC.match(/\$\{paceBody\((?:true)?\)\}/g) || []).length, 2);
   a.click('wback'); v = plain(a.view());
   assert(v.includes('「男性30〜49歳」の基準を使います'));
 });
 
+test('はじめに: 2歩目でペースを選ぶと、その場で性別と年齢を選べる(1歩目と同じ部品)。「目標・設定」には二重に出さない', () => {
+  const a = load(); a.view(); a.click('wnext');
+  a.change({ id: 'gdw', value: '70.5' }); a.change({ id: 'gw', value: '65' }); a.run('keepRender()');
+  assert(!a.view().includes('data-act="myref"'), 'ペースを選ぶまでは出さない');
+  a.click('pace', { v: '0.5' });
+  let v = a.view();
+  assert.strictEqual((v.match(/data-act="myref" data-k="sex"/g) || []).length, 3, '男性・女性・選ばない');
+  assert.strictEqual((v.match(/data-act="myref" data-k="age"/g) || []).length, 6);
+  assert(plain(v).includes('性別を選ぶと、計算できます') && !plain(v).includes('目標値のもとにする性別と年齢'), '前の画面の欄の名前で案内しない');
+  assert(!v.includes('data-act="papply"') && !v.includes('data-act="pact"'));
+  a.click('myref', { k: 'sex', v: 'f' });
+  v = a.view();
+  assert(/data-k="sex" data-v="f" aria-pressed="true"/.test(v) && v.includes('data-act="pact"') && v.includes('data-act="papply"'));
+  a.click('myref', { k: 'age', v: '50' });
+  assert.deepStrictEqual(a.json('cleanRef(S.ref)'), { sex: 'f', age: '50', iron: '' });
+  assert(/data-k="age" data-v="50" aria-pressed="true"/.test(a.view()), '年齢もその場で選べる');
+  assert.strictEqual((APPSRC.match(/data-act="myref"/g) || []).length, 1, '選ぶボタンを作る所は1つ');
+  // 「目標・設定」は、同じ画面の上に選ぶ欄があるので、ペースの中には出さない
+  const b = paceApp("S.ref={sex:'',age:''}"); b.run("tab='settings'"); b.click('pace', { v: '0.5' });
+  assert.strictEqual((b.view().match(/data-act="myref" data-k="sex"/g) || []).length, 3);
+  assert(plain(b.view()).includes('「目標値のもとにする性別と年齢」で性別を選ぶと'));
+});
+test('はじめに: ペースを選んだのに目安に入れずに始めると、今日と設定に1行。入れる・決めない・×で消える', () => {
+  const start = (more, act = 'wstart') => { const a = load(); a.view(); a.click('wnext');
+    a.change({ id: 'gdw', value: '70.5' }); a.change({ id: 'gw', value: '65' }); a.run('keepRender()'); more(a); a.click(act); return a; };
+  const has = a => a.view().includes('data-act="wpace"');
+  assert(!has(start(() => {})), 'ペースを選んでいなければ出さない');
+  for (const act of ['wstart', 'wskip']) {
+    const a = start(x => x.click('pace', { v: '0.5' }), act);
+    assert(has(a) && plain(a.view()).includes('減らすペースは、まだ目安に入っていません'), act);
+    assert.strictEqual(a.run('S.paceHint'), 1);
+    assert.strictEqual(load(JSON.parse(a.store['karada.v1'])).run('S.paceHint'), 1, '開き直しても残る');
+  }
+  const done = start(x => { x.click('pace', { v: '0.5' }); x.click('myref', { k: 'sex', v: 'm' }); x.click('papply'); });
+  assert(!has(done) && done.run('S.kcal') === 2240, '目安に入れた人には出さない');
+  const a = start(x => { x.click('pace', { v: '0.5' }); x.click('myref', { k: 'sex', v: 'm' }); });
+  assert(has(a), '性別を選んでも、ボタンを押していなければ出す');
+  a.click('wpace');
+  assert.strictEqual(a.run('tab'), 'settings');
+  assert(plain(a.view()).includes('ペースは、まだ目安に入っていません。下でペースを選び'));
+  a.click('pace', { v: '0.5' }); a.click('papply');
+  assert.strictEqual(a.run('S.paceHint'), 2);
+  assert(!plain(a.view()).includes('まだ目安に入っていません'));
+  a.run("tab='today'"); assert(!has(a));
+  const x = start(q => q.click('pace', { v: '0.25' })); x.click('wpacex'); assert(!has(x), '×で消える');
+  const n = start(q => q.click('pace', { v: '0.25' })); n.run("tab='settings'"); n.click('pace', { v: '0' });
+  n.run("tab='today'"); assert(!has(n), '「決めない」にしたら消える');
+  const g = start(q => q.click('pace', { v: '0.25' })); g.run("S.goalW=null"); assert(!has(g), '目標体重を消したら出さない');
+  assert.deepStrictEqual(load().json('["x",3,1,2].map(v=>cleanState({days:{},paceHint:v}).paceHint)'), [0, 0, 1, 2], '読み込むファイルの、おかしい値は入れない');
+});
+test('性別と年齢: 性別だけ選んだときは、どの年齢で計算しているかを添える。生活の動きの印は、上の箱と下のペースで同じ', () => {
+  const a = paceApp("S.ref={sex:'m',age:''}; tab='settings'");
+  let v = plain(a.view());
+  assert(v.includes('男性(年齢は30〜49歳として計算)') && v.includes('年齢を選んでいないので、30〜49歳として計算しています'));
+  a.run("S.ref={sex:'m',age:'30'}");
+  v = plain(a.view());
+  assert(!v.includes('として計算') && v.includes('男性30〜49歳'));
+  a.run("S.ref={sex:'',age:'30'}");
+  assert(plain(a.view()).includes('選んでいません'));
+  // 生活の動き:見直しの箱(kact)とペース(pact)で、同じものに印が付く
+  a.run("S.ref={sex:'m',age:'30'}"); a.click('myref', { k: 'sex', v: 'm' }); a.click('pace', { v: '0.25' });
+  const marks = () => [...a.view().matchAll(/data-act="(kact|pact)" data-v="(\d)" aria-pressed="true"/g)].map(m => m[1] + m[2]).sort();
+  assert.deepStrictEqual(marks(), ['kact1', 'pact1'], '選ぶ前は、どちらも「ふつう」');
+  a.click('pact', { v: '2' }); assert.deepStrictEqual(marks(), ['kact2', 'pact2']);
+  a.click('kact', { v: '0' }); assert.deepStrictEqual(marks(), ['kact0', 'pact0']);
+  assert.strictEqual((APPSRC.match(/list\[actPick\]/g) || []).length, 1, '印の元は actNow の1か所');
+});
+test('日数の切りかえ: 何を切りかえるかの見出しが見え、記録が1日分のときは「どれでも同じ」と1行出る', () => {
+  const a = load({ guide: 1 });
+  assert(!plain(a.view()).includes('まとめて見る日数'), '記録が無いときは、切りかえごと出さない');
+  a.run('food(0,vec({kcal:500}),{m:0})');
+  let v = a.view();
+  assert(/<p class="note" aria-hidden="true"[^>]*>まとめて見る日数<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
+  assert(plain(v).includes('記録が2日分になると、まとめた数字に変わります。いまは、どれを選んでも同じです。'));
+  a.run('food(1,vec({kcal:500}),{m:0})');
+  v = plain(a.view());
+  assert(v.includes('まとめて見る日数') && !v.includes('どれを選んでも同じ'), '2日分あれば、1行は出さない');
+  assert.strictEqual((APPSRC.match(/t\('today\.span\.aria'\)/g) || []).length, 2, '見出しと読み上げの名前は、同じ言葉');
+});
+test('窓を閉じたら、開く前の位置に戻る(雑談を保存しても、いちばん上に飛ばない)。指でさわったら・別の画面へ移ったら戻さない', () => {
+  const a = load({ guide: 1 });
+  a.run('var T=[]; setTimeout=(f,ms)=>(T.push(f),T.length); var moves=[]; scrollTo=(x,y)=>{moves.push(y);scrollY=y}; render()');
+  const fire = () => a.run('T.splice(0).forEach(f=>f())');
+  a.run('scrollY=900; chatSheet()');
+  a.$('#ctx').value = 'こんにちは';
+  a.run('scrollY=1000');           // iPhone は、欄に入ると後ろの画面を少し動かす
+  a.run('saveChat()');
+  assert.strictEqual(a.run('chatsOf(TODAY()).length'), 1);
+  assert.strictEqual(a.run('scrollY'), 900, '閉じたときに、開く前の位置へ');
+  a.run('scrollY=0'); fire();      // キーボードが下がるときに、いちばん上へ送られる
+  assert.strictEqual(a.run('scrollY'), 900, '少しあとにも、そろえ直す');
+  // 指でさわったあとは、戻さない
+  a.run('scrollY=700; chatSheet(); closeSheet()');
+  (a.handlers.touchstart || []).forEach(f => f({}));
+  a.run('scrollY=0'); fire();
+  assert.strictEqual(a.run('scrollY'), 0);
+  // 別の画面へ移ったあとは、戻さない
+  a.run("scrollY=700; chatSheet(); closeSheet(); tab='history'; render(); scrollY=0"); fire();
+  assert.strictEqual(a.run('scrollY'), 0);
+});
+test('食品をさがす: 字を打っている間は、上のボタン2つと並べ替えの列をたたむ。消すと戻る。並べ替えを選んでいれば残す', () => {
+  const a = load({ guide: 1 });
+  a.run('foodSheet(0)');
+  const st = () => ['#ftwo', '#fsort', '#fquick'].map(q => !!a.$(q).hidden);
+  assert(a.$('#fbody').innerHTML.includes('id="ftwo"') && a.$('#fbody').innerHTML.includes('id="fsort"'));
+  assert.deepStrictEqual(st(), [false, false, false]);
+  a.input({ id: 'q', value: 'たま' });
+  assert.deepStrictEqual(st(), [true, true, true]);
+  a.input({ id: 'q', value: ' ' });
+  assert.deepStrictEqual(st(), [false, false, false], '空白だけなら、打っていないのと同じ');
+  a.run("fs.sort=IX.p; fs.q='たま'; foodRows()");
+  assert.deepStrictEqual(st(), [true, false, true], '並べ替えを選んでいるときは、外せるように残す');
+  assert(/\[hidden\]\{display:none!important\}/.test(HTML), 'display を決めてある部品も hidden で消える');
+});
+test('キーボード: 出ている間は、見えている範囲を CSS に渡して body.kb を付ける。閉じたら外す。拡大のときは付けない', () => {
+  const a = load({ guide: 1 });
+  a.run('kbFit()');                                     // visualViewport の無い環境では、何もしない
+  assert(!a.run("document.body.classList.contains('kb')"));
+  a.run("var vars={}; document.body.style.setProperty=(k,v)=>{vars[k]=v}; innerHeight=714; visualViewport={height:376,offsetTop:48,scale:1}; kbFit()");
+  assert(a.run("document.body.classList.contains('kb')"));
+  assert.deepStrictEqual(a.json('vars'), { '--kb': '290px', '--vvt': '48px', '--vvh': '376px' });
+  a.run('visualViewport={height:714,offsetTop:0,scale:1}; kbFit()');
+  assert(!a.run("document.body.classList.contains('kb')"), 'キーボードが下がったら外す');
+  a.run('visualViewport={height:650,offsetTop:0,scale:1}; kbFit()');
+  assert(!a.run("document.body.classList.contains('kb')"), 'Safari の帯が動いただけ(120px 以下)では付けない');
+  a.run('visualViewport={height:357,offsetTop:100,scale:2}; kbFit()');
+  assert(!a.run("document.body.classList.contains('kb')"), '指で拡大しているときは、キーボードではない');
+  // CSS:シートは見えている範囲に収め、主なボタン(足す・読み取る・はじめる)を下に出す。いちばん下には押す所を置かない
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert(/body\.kb \.sheet\{top:calc\(var\(--vvt,0px\) \+ 6px\);bottom:auto;height:calc\(var\(--vvh,86vh\) - 6px\);padding-bottom:22px\}/.test(css));
+  assert(/body\.kb \.sh-b \.go,body\.kb \.sh-b \.kbstick\{position:sticky;bottom:0/.test(css));
+  assert(/body\.kb \.wl-foot\{bottom:var\(--kb,0px\);padding-bottom:22px\}/.test(css));
+  assert(/class="btn ghost kbstick"[^>]*data-act="bulkread"/.test(APPSRC), '「読み取る」も下に出す');
+  assert.strictEqual((APPSRC.match(/visualViewport\.addEventListener\(e,kbFit\)/g) || []).length, 1);
+});
+test('元に戻すの帯: 消える前にうすくなり、その間も帯が押す所をふさぐ。量の欄は長いと字を小さくし、ニックネームに自動入力を出さない', () => {
+  const a = load({ guide: 1 });
+  a.run("var T=[]; setTimeout=(f,ms)=>(T.push([f,ms]),T.length); clearTimeout=i=>{if(T[i-1])T[i-1][0]=()=>{}}; var gone=0; food(0,vec({kcal:100}),{m:0,id:'f1',n:'卵'}); render()");
+  a.run("delRecs(TODAY(),[{key:'foods',id:'f1'}])");
+  const bar = a.lastCreated;
+  if (bar && bar.className === 'undo') {
+    assert.strictEqual(a.run('T[T.length-1][1]'), a.run('UNDOMS'));
+    a.run('T[T.length-1][0]()');
+    assert(bar.classList.contains('out'), 'まず、うすくする');
+    assert(a.run('!!undoIt'), 'うすい間も「元に戻す」は効く');
+    assert.strictEqual(a.run('T[T.length-1][1]'), a.run('UNDOFADE'));
+    a.run('T[T.length-1][0]()');
+    assert(!a.run('!!undoIt'), 'そのあとで消える');
+  } else assert.fail('帯が出ていません');
+  assert(/\.undo\.out\{opacity:0;transition:opacity \.5s\}/.test(HTML) && !/\.undo\.out\{[^}]*pointer-events/.test(HTML));
+  // 量の欄
+  a.run('foodSheet(0); foodDetail(0)');
+  const g = a.$('#g');
+  a.input(Object.assign(g, { id: 'g', value: '4999.99' })); assert(g.classList.contains('long'));
+  a.input(Object.assign(g, { id: 'g', value: '150' })); assert(!g.classList.contains('long'));
+  a.input(Object.assign(g, { id: 'g', value: '-5' }));
+  assert(!/>-\d/.test(a.$('#prev').innerHTML), 'マイナスを打っている間、下の栄養をマイナスで出さない');
+  // ニックネーム
+  assert(/id="nick"[^>]*autocomplete="off"/.test(a.run('nickField()')) || /autocomplete="off"/.test(a.run('nickField()')));
+  assert(!APPSRC.includes('autocomplete="nickname"'));
+});
 test('まずは1品: 終えた人・飛ばした人にだけ出て、押すと食品の窓。1件記録するか×で、二度と出ない', () => {
   const start = act => { const a = load(); a.view(); a.click(act); return a; };
   const has = a => a.view().includes('data-act="wfirst"');
