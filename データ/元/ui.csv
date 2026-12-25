@@ -263,7 +263,7 @@ guide.course,コース,Course,はじめての案内(今日の画面)。英語は
 guide.targetHidden,1日の目安は「{settings}」で変えられます,You can change your daily target in {settings},はじめての案内(今日の画面)。英語は未確認
 guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
 guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
-welcome.lead,食事と運動を同じ重さで記録するアプリです。1日ごとではなく、数日のバランスで見ます。,"Log food and exercise as equals. Your balance is looked at over several days, not one day at a time.",はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.lead,食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。,"Log food and exercise as equals. Your balance is looked at over several days, not one day at a time.",はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.body,体重とコース,Weight and course,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
