@@ -5237,8 +5237,8 @@ const plainName=n=>kana(n).replace(/\(.*?\)|\*/g,'').trim();
 /* ===== 流れ「食べた物を記録する」のフェーズ2「食品を決める」の後ろ半分(④ 名前で当てる → ⑤ 並べる)。図は データの決まり.md =====
    ①〜③(言葉を整える・この食品と決まる言葉・仲間に広げる)は qForms */
 /* ④ 名前の当たり方。0=そのまま / 1=後ろが合う / 2=頭が合う / 3=途中に入る / 4=読みだけ */
-function nameTier(f,i,qs,whole){const n=nameKana(f,i),base=plainName(n),forms=qs.length===1?qs[0]:[whole],yomi=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];
-  if(forms.some(q=>n===q||base===q)||yomi.includes(whole))return 0;
+function nameTier(f,i,qs,whole,phr){const n=nameKana(f,i),base=plainName(n),forms=qs.length===1?qs[0]:[whole],yomi=i<FOODS.length&&YOMI[i]?kana(YOMI[i]).split('/'):[];
+  if(forms.some(q=>n===q||base===q)||yomi.includes(whole)||n===phr||base===phr)return 0;
   // 日本語は後ろの言葉が中身(「缶コーヒー」はコーヒー、「コーヒーゼリー」はゼリー)。後ろが合うものを先にする
   return forms.some(q=>base.endsWith(q))?1:forms.some(q=>n.startsWith(q))?2:qs.every(al=>al.some(q=>n.includes(q)))?3:4}
 // 1字の言葉は、途中に入っているだけのもの(「水」と「水煮」)を当てない。グループの言葉(「豚」→ 豚肉)なら、その仲間は当てる
@@ -5247,7 +5247,8 @@ const shortWordOk=(x,whole,qs)=>whole.length>1||x.tier===0||inGroup(x,qs)||x.hab
 // グループの言葉だけを言われたとき、先に見せる食品の番号(GTOP。元は foods.csv の「代表」)。「#言葉」は qForms が付けたグループの印
 const groupTop=qs=>{const g=qs.length===1&&qs[0].find(q=>q[0]==='#'&&GTOP[q.slice(1)]);return g?GTOP[g.slice(1)]:[]};
 /* ⑤ 並べる決まり。上から順に見て、差が付いた所で決まる。x は {f,i,tier,hab}、c は rankCtx の答え */
-const rankCtx=(L,qs,whole,ctx)=>({top:groupTop(qs),rep:qs.length===1&&(ALIAS.find(([a,,k])=>k===1&&kana(a)===qs[0].raw)||[])[1],meatWord:/肉$/.test(whole)||(qs.length===1&&qs[0].some(q=>/^#.*肉$/.test(q))),strong:L.some(x=>x.tier<=1),start:ctx.start});
+const repOf=x=>(ALIAS.find(([a,,k])=>k===1&&kana(a)===x)||[])[1]; // 表で、この言葉はこの食品、と決めた物(空白の入った言葉「boiled egg」は、つなげた全体で引く)
+const rankCtx=(L,qs,whole,ctx,phr)=>({top:groupTop(qs),rep:repOf(qs.length===1?qs[0].raw:phr),meatWord:/肉$/.test(whole)||(qs.length===1&&qs[0].some(q=>/^#.*肉$/.test(q))),strong:L.some(x=>x.tier<=1),start:ctx.start});
 // よく食べる物は、後ろの言葉まで合えば、ほかの食品より先(「鮭」→ いつもの塩鮭、「プロテイン」→ いつものホエイ)
 const rankGroup=x=>x.hab!=null&&x.tier<=1?0:x.tier===0?1:2;
 const byHabitGroup=(a,b)=>rankGroup(a)-rankGroup(b);
@@ -5263,8 +5264,8 @@ const byDry=(a,b)=>{const dry=x=>/\(乾\)$/.test(x.f[0]);return dry(a)-dry(b)}; 
 const byShortName=(a,b)=>a.f[0].length-b.f[0].length;
 const byTable=(a,b)=>a.i-b.i;
 const RANKS=[byHabitGroup,byExact,byHabit,byOwnFood,byDecided,byGroupTop,byMeat,byStart,byTier,byDry,byShortName,byTable];
-function rankFoods(word,ctx){const qs=qForms(word);if(!qs.length)return [];const whole=qs.map(al=>al[0]).join(''), // 書き方をそろえたあとの言葉
-    L=findFoods(ctx.list,qs).map(([f,i])=>({f,i,tier:nameTier(f,i,qs,whole),hab:ctx.hab.get(rowKey(f))??null})),c=rankCtx(L,qs,whole,ctx);
+function rankFoods(word,ctx){const qs=qForms(word);if(!qs.length)return [];const phr=kana(String(word).trim()),rep=qs.length>1&&repOf(phr),whole=qs.map(al=>al[0]).join(''), // 書き方をそろえたあとの言葉
+    L=(rep?ctx.list.filter(([f,i])=>f[0]===rep&&i<FOODS.length):findFoods(ctx.list,qs)).map(([f,i])=>({f,i,tier:rep?0:nameTier(f,i,qs,whole,phr),hab:ctx.hab.get(rowKey(f))??null})),c=rankCtx(L,qs,whole,ctx,phr);
   return L.filter(x=>shortWordOk(x,whole,qs)).sort((a,b)=>{for(const r of RANKS){const d=r(a,b,c);if(d)return d}return 0})}
 /* 1つの言葉を [{t,hits}] にする。そのまま当たらなければ、「と」「や」や空白で分ける。それでも当たらなければ hits は空 */
 function matchWords(tx,ctx,depth=0){
@@ -5335,14 +5336,19 @@ function gramsFor(a,f,last){const u=unitOf(f),serv=u?u[1]:null,base=last??serv??
   const am={amount:a.n+a.u};return res(serv??base,serv!=null?t('food.why.asServing',am):t('food.why.asThis',am))}
 /* 英語は、区切りの言葉で分け、言葉を空白で1語ずつにしない */
 const ENNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5};
-function splitEn(text){return String(text).toLowerCase().split(/[,;+\n]|\.(?!\d)|\b(?:and|with|plus)\b/).map(part=>{
-  let x=part.trim(),was,n=null,u='';
-  do{was=x;x=x.replace(/^(?:i|had|ate|drank|for (?:breakfast|lunch|dinner)|a|an|the|some|of)\b\s*/,'').replace(/\s*\bfor (?:breakfast|lunch|dinner)$/,'')}while(x!==was);
+// 「mac and cheese」のように、名前の中にある and・with では分けない(分ける間だけ、別の字に置きかえておく)
+const ENJOIN={and:'\ue010',with:'\ue011',plus:'\ue012'},ENBACK={'\ue010':'and','\ue011':'with','\ue012':'plus'};let ENPHR=null;
+const enHide=x=>{if(!ENPHR){const w=[...new Set([...FOODS.map(f=>f[0].toLowerCase()),...ALIAS.map(a=>a[0].toLowerCase())])].filter(n=>/\b(?:and|with|plus)\b/.test(n)&&!/,/.test(n)).sort((a,b)=>b.length-a.length);
+    ENPHR=w.length?new RegExp('\\b(?:'+w.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g'):/$^/}
+  return x.replace(ENPHR,m=>m.replace(/\b(and|with|plus)\b/g,k=>ENJOIN[k]))},enShow=x=>x.replace(/[\ue010-\ue012]/g,c=>ENBACK[c]);
+function splitEn(text){return enHide(String(text).toLowerCase()).split(/[,;+\n]|\.(?!\d)|\b(?:and|with|plus)\b/).map(part=>{
+  let x=enShow(part).trim(),was,n=null,u='';
+  do{was=x;x=x.replace(/^(?:i|had|ate|drank|for (?:breakfast|lunch|dinner)|a|an|the|some|of|(?:handful|cup|glass|bowl|slice|piece|plate|bottle|can) of)\b\s*/,'').replace(/\s*\bfor (?:breakfast|lunch|dinner)$/,'')}while(x!==was);
   const m=x.match(/^(\d+\/\d+|\d+(?:\.\d+)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|half)\b)\s*(?:an?\b\s*)?(?:(fl\.? ?oz|oz|ounces?|lbs?|pounds?|g|grams?|ml|cups?|slices?|bowls?|glass(?:es)?|pieces?|packs?)\b)?\s*(?:of\b\s*)?/);
   if(m){n=ENNUM[m[1]]||(m[1].includes('/')?m[1].split('/')[0]/m[1].split('/')[1]:+m[1]);u=(m[2]||'').replace(/(?:es|s)$/,'');x=x.slice(m[0].length)}
   const a=n==null?null:/^(?:oz|ounce)$/.test(u)?{n:r0(n*OZ),u:'g',mul:1}:/^(?:lb|pound)$/.test(u)?{n:r0(n*16*OZ),u:'g',mul:1}:/^fl/.test(u)?{n:r0(n*29.57),u:'g',mul:1}:/^(?:g|gram|ml)$/.test(u)?{n,u:'g',mul:1}:{n,u:'',mul:1};
   return {t:x.trim(),a}}).filter(p=>p.t)}
-function matchEn(tx,ctx){const w=tx.split(/\s+/);for(let i=0;i<w.length;i++){const s=w.slice(i).join(' '),h=rankFoods(s,ctx);if(h.length)return [{t:tx,hits:h}]}return [{t:tx,hits:[]}]}
+function matchEn(tx,ctx){const w=tx.split(/\s+/);for(let i=0;i<w.length;i++){const s=w.slice(i).join(' '),h=rankFoods(s,ctx);if(h.length)return [{t:tx,hits:h,loose:i>0}]}return [{t:tx,hits:[]}]} // 前の言葉を外して当てた物は、確かめてもらう
 /* 「まぐろ2貫」「いくら2貫」。貫で数えたのに、当たった品が貫で数える物でなければ、同じ名前の寿司に替える */
 const KAN='貫',byKan=f=>{const w=UNIT[rowKey(f)],p=w&&unitParts(w[0],KAN);return !!p&&p.u===KAN};
 function asSushi(x,a,ctx){if(!a||!a.u||!unitSame(a.u,KAN)||(x.hits[0]&&byKan(x.hits[0].f)))return x;const w=x.t.replace(/の?(?:握り|にぎり)$/,'');

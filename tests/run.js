@@ -4144,6 +4144,10 @@ test('アメリカ向けの入口: 食品・言葉・単位が替わり、ふだ
   for (let lb = 60; lb < 600; lb += 0.7) assert.strictEqual(ctx.run(`wShow(wRead(${lb.toFixed(1)}))`), +lb.toFixed(1));
   const find = q => ctx.json(`findFoods(FOODS.map((f,i)=>[f,i]),qForms('${q}')).slice(0,5).map(([f])=>f[0])`);
   assert(find('eggs').every(n => /\begg/i.test(n)) && find('egg').every(n => !/eggplant/i.test(n)));
+  const said = Object.entries({ '2 eggs and toast': 'Egg, boiled or poached 100 + White toast 25', 'a slice of pizza': 'Cheese pizza slice 119', 'mac and cheese': 'Mac and cheese 230', 'peanut butter and jelly sandwich': 'Peanut butter sandwich 92', 'a glass of milk': 'Milk 244',
+    'coffee with milk': 'Black coffee 240 + Milk 244', 'rice': 'White rice, cooked 158', 'greek yogurt': 'Yogurt, Greek, plain 150', 'chicken caesar salad': 'Caesar salad, no dressing 79 ?', 'cherry': 'Cherries 150' })
+    .filter(([q, want]) => ctx.json(`parseBulk(${JSON.stringify(q)},1).map(l=>(l.f?l.f[0]+' '+Math.round(l.g):'×'+l.raw)+(l.unsure?' ?':''))`).join(' + ') !== want).map(x => x[0]);
+  assert.deepStrictEqual(said, [], '英語の言い方');
   assert.strictEqual(ctx.store['karada.v1'], 'さわらない'); assert(ctx.store['karada-us.v1']);
   const jp = load(); assert.deepStrictEqual(jp.json('[REGION,WU.u,wShow(68.03),wRead(68.03)]'), ['jp', 'kg', 68.03, 68.03]);
 });
