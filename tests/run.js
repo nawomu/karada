@@ -2517,6 +2517,15 @@ test('入力: 数にならないほど大きい数と、自分の食品のマイ
     assert(a.json('S.myFoods').every(r => r[1] >= 0 && r[1] <= 1e9), `${kcal}/${per}: ${a.json('S.myFoods.map(r=>r[1])')}`);
   }
 });
+test('入力: 食品の量は 5000g まで(足すときも直すときも)', () => {
+  const a = load({ guide: 1 });
+  a.run('foodSheet(0);foodDetail(0)'); a.$('#g').value = '99999999'; a.click('addfood');
+  assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
+  a.$('#g').value = '5000'; a.click('addfood'); a.run('closeSheet()');
+  assert.strictEqual(a.run('getDay(TODAY()).foods[0].g'), 5000);
+  a.run('editFood(getDay(TODAY()).foods[0].id)'); a.$('#g').value = '5001'; a.click('upfood');
+  assert.strictEqual(a.run('getDay(TODAY()).foods[0].g'), 5000);
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
