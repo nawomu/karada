@@ -891,6 +891,9 @@ test('はじめに: 初めての人にだけ出る独立した画面。下のタ
 });
 test('はじめに: 飛ばすと次からは出ず、今日の画面には1行だけ残る。タイプを選ぶか×で消え、設定から直せる', () => {
   const a = load(); a.view(); a.click('wskip');
+  // 記録がまだ無い間は「まずは1品」の行が先。閉じると、タイプの1行が出る
+  assert(a.view().includes('data-act="wfirst"') && !a.view().includes('data-act="wtype"'));
+  a.click('wfirstx');
   assert(!isWelcome(a.view()) && a.view().includes('data-act="wtype"'));
   const b = load(a.store['karada.v1']);
   assert(!isWelcome(b.view()) && b.view().includes('data-act="wtype"'));
@@ -3033,6 +3036,115 @@ test('0 と空欄の道具: Excel(xlsx)の1枚目を読む。ふりがなは数�
     const b = C.readBook(C.readSheet(file));
     assert.deepStrictEqual([...b.foods], [['01001', { 成分識別子: '', CA: '-' }]]);
   } finally { fs.rmSync(file, { force: true }); }
+});
+
+/* ===== 減らすペースと「まずは1品」 ===== */
+const PACESEED = "S.guide=1; tab='settings'; S.ref={sex:'m',age:'30'}; S.weights={[TODAY()]:80}; S.weight=80; S.goalW=70";
+const paceApp = (more = '') => { const a = load({ guide: 1 }); a.run(PACESEED + ';' + more); return a; };
+
+test('ペース: 1日に引く量は、体重1kg=7200kcalの式から260と510。定数は1か所', () => {
+  const a = load({ guide: 1 });
+  assert.deepStrictEqual(a.json('LIMITS.paces.map(paceCut)'), [260, 510]);
+  assert.deepStrictEqual(a.json('LIMITS.paces.map(k=>Math.round(k*LIMITS.kcalPerKg/70)*10)'), [260, 510]);
+  const code = APPSRC.replace(/\/\*[\s\S]*?\*\/|\s\/\/.*$/gm, '');
+  assert.strictEqual((code.match(/7200/g) || []).length, 1, '7200 は、コードでは LIMITS.kcalPerKg だけ');
+  assert.deepStrictEqual(a.json('LIMITS.kcalFloor'), { m: 1500, f: 1200 });
+});
+
+test('ペース: 目標体重が無い・今と同じ・重い・体重の記録が無いときは出さない', () => {
+  for (const more of ['S.goalW=null', 'S.goalW=80', 'S.goalW=90', 'S.weights={}'])
+    assert(!paceApp(more).view().includes('data-act="pace"'), more);
+  const a = paceApp();
+  assert.strictEqual((a.view().match(/data-act="pace"/g) || []).length, 3);
+  assert(a.view().includes('class="chip s on" style="min-height:44px" data-act="pace" data-v="0"'), 'はじめは「決めない」');
+});
+
+test('ペース: 性別・活動量を選ぶまでは案内だけ。押すまで変わらず、何回押しても二重に引かれない', () => {
+  const a = paceApp("S.ref={sex:'',age:''}");
+  a.click('pace', { v: '0.25' });
+  assert(plain(a.view()).includes('性別を選ぶと') && !a.view().includes('data-act="papply"'));
+  a.run("S.ref={sex:'m',age:'30'}; keepRender()");
+  assert(plain(a.view()).includes('生活の動きを選ぶと') && !a.view().includes('data-act="papply"'));
+  a.click('papply'); assert.strictEqual(a.run('S.kcal'), 2144);
+  a.click('pact', { v: '1' });
+  assert(plain(a.view()).includes('2144kcal→変えたあと2490kcal'), '必要量2750 − 260');
+  assert.strictEqual(a.run('S.kcal'), 2144, '押すまで変わらない');
+  a.click('papply'); assert.strictEqual(a.run('S.kcal'), 2490);
+  a.click('papply'); a.click('pace', { v: '0.25' }); a.click('papply');
+  assert.strictEqual(a.run('S.kcal'), 2490);
+  assert(!a.view().includes('data-act="papply"'), '同じ数字になったらボタンは出さない');
+  a.click('pace', { v: '0.5' }); a.click('papply');
+  assert.strictEqual(a.run('S.kcal'), 2240, 'いまの目安からではなく、必要量から引く');
+});
+
+test('ペース: 下限に当たったら下限にして理由を出し、75歳以上には相談を添える', () => {
+  const a = paceApp("S.ref={sex:'f',age:'75'}");
+  a.click('pace', { v: '0.5' }); a.click('pact', { v: '0' });
+  const v = plain(a.view());
+  assert(v.includes('下限の1200kcal') && v.includes('75歳以上の方は') && v.includes('18歳未満'));
+  a.click('papply'); assert.strictEqual(a.run('S.kcal'), 1200);
+  const b = paceApp("S.ref={sex:'m',age:'75'}");
+  b.click('pace', { v: '0.5' }); b.click('pact', { v: '0' }); b.click('papply');
+  assert.strictEqual(b.run('S.kcal'), 1500);
+  // 必要量が下限より低くても、必要量より増やさない
+  const c = paceApp("S.ref={sex:'f',age:'75'}; LIMITS.kcalFloor.f=1600");
+  c.click('pace', { v: '0.25' }); c.click('pact', { v: '0' }); c.click('papply');
+  assert.strictEqual(c.run('S.kcal'), 1450);
+});
+
+test('ペース: カロリーを自分で直した行があれば変えない。隠す表示では数字を出さない', () => {
+  const a = paceApp('S.my={[IX.kcal]:[1500,1700]}');
+  a.click('pace', { v: '0.25' }); a.click('pact', { v: '1' });
+  assert(plain(a.view()).includes('自分で直してある') && !a.view().includes('data-act="papply"'));
+  a.click('papply'); assert.strictEqual(a.run('S.kcal'), 2144);
+  const pace = x => plain(x.view().split('<div class="pace">')[1].split('<div class="field"><label for="xg"')[0]);
+  const k = paceApp('S.hideK=true'); k.click('pace', { v: '0.25' }); k.click('pact', { v: '1' });
+  assert(!/\d{3}/.test(pace(k).replace(/75歳|18歳/g, '')), pace(k));
+  const w = paceApp('S.hideW=true'); w.click('pace', { v: '0.25' }); w.click('pact', { v: '1' });
+  assert(!/kg/.test(pace(w)), pace(w));
+  const n = load(); n.view(); n.click('wnext'); n.run('S.hideW=true; S.goalW=70');
+  assert(!/id="gw"[^>]*value="70"/.test(n.view()), '体重を隠すと、「はじめに」の目標体重の数字も出さない');
+});
+
+test('はじめに: 目標体重の欄とペースは「目標・設定」と同じ部品。聞く理由が1文ずつ出る', () => {
+  const a = load(); a.view(); a.click('wnext');
+  let v = a.view();
+  assert(v.includes('id="gw"') && !v.includes('data-act="pace"'));
+  assert(plain(v).includes('運動のカロリーの計算と') && plain(v).includes('割合を決めるために'));
+  a.change({ id: 'gdw', value: '80' }); a.change({ id: 'gw', value: '70' }); a.run('keepRender()');
+  assert.strictEqual((a.view().match(/data-act="pace"/g) || []).length, 3);
+  assert.strictEqual((APPSRC.match(/goalWField\(/g) || []).length, 2, '「はじめに」と「目標・設定」で同じ部品');
+  assert.strictEqual((APPSRC.match(/\$\{paceBody\(\)\}/g) || []).length, 2);
+  a.click('wback'); v = plain(a.view());
+  assert(v.includes('「男性30〜49歳」の基準を使います'));
+});
+
+test('まずは1品: 終えた人・飛ばした人にだけ出て、押すと食品の窓。1件記録するか×で、二度と出ない', () => {
+  const start = act => { const a = load(); a.view(); a.click(act); return a; };
+  const has = a => a.view().includes('data-act="wfirst"');
+  for (const act of ['wstart', 'wskip']) {
+    const a = start(act);
+    assert(has(a) && !a.view().includes('data-act="wtype"'), '出す行は1つだけ');
+    assert(load(a.store['karada.v1']).view().includes('data-act="wfirst"'));
+    a.click('wfirst'); assert(a.run("document.body.classList.contains('open') && !!fs"));
+  }
+  const x = start('wstart'); x.click('wfirstx');
+  assert(!has(x) && !load(x.store['karada.v1']).view().includes('data-act="wfirst"'));
+  const r = start('wstart'); r.run('food(0, ideal()); save()');
+  assert(!has(r));
+  r.run('S.days={}; save(); keepRender()');
+  assert(!has(r), '記録を消しても、もう出さない');
+  assert(!has(load({ guide: 1 })), '前から使っている人には出さない');
+  assert(!has(load({ weights: { '2026-03-01': 60 } })));
+  const j = start('wstart'); j.run("C={token:'t',known:{},queue:[]}; applyServer({entries:[],settings:{},rev:1,ai:false},true)");
+  assert.strictEqual(j.run('S.firstHint'), 2);
+});
+
+test('セットの量の欄: 数でない字を打ったまま作り直しても、画面に NaN を出さない', () => {
+  const a = load({ guide: 1 });
+  a.run("foodSheet(0); fs.set={name:'',items:[{n:'卵',g:'NaN',v:vec({kcal:100})}]}; setForm()");
+  const html = a.run("$('#fbody').innerHTML");
+  assert(html.includes('data-si="0"') && !html.includes('value="NaN"'));
 });
 
 let failed = 0;
