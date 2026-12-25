@@ -2882,7 +2882,7 @@ function advise(T,avg,sum,k,miss,st){
 const $=s=>document.querySelector(s);
 /* 入力中やシートを開いている間は、画面の作り直しを後回しにする(打っている途中の字やキーボードを消さないため) */
 let pend=false,held=false;
-const pf=x=>parseFloat(String(x).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,，]/g,''));
+const pf=x=>{const n=parseFloat(String(x).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,，]/g,''));return Number.isFinite(n)?n:NaN};
 addEventListener('pointerdown',()=>{held=true},true);['pointerup','pointercancel'].forEach(e=>addEventListener(e,()=>{held=false},true));
 function softRender(){const a=document.activeElement;if(held||document.body.classList.contains('open')||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))pend=true;
   else{pend=false;keepRender()}}
@@ -4528,7 +4528,7 @@ const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findInd
 function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 function saveFood(){
   const ed=fs.edit,n=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),k=pf($('#nf-'+IX.kcal).value);
-  if(!n)return $('#nf-n').focus();if(isNaN(k))return $('#nf-'+IX.kcal).focus();
+  if(!n)return $('#nf-n').focus();if(!(k>=0&&k<=LIMITS.kcalMax))return $('#nf-'+IX.kcal).focus();
   let per=pf($('#nf-per').value);if(isNaN(per))per=100;if(!(per>0&&per<=LIMITS.gramsMax))return $('#nf-per').focus();
   const at=ed?myAt(ed):-1;
   // 名前を変えないで直すときは調べない(前からある同じ名前のものも直せるように)
@@ -4536,7 +4536,7 @@ function saveFood(){
     const m=$('#nf-msg');m.textContent=t('food.my.duplicate');m.hidden=false;return $('#nf-n').focus()}
   const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;
     if(ed&&per===ed.per&&e.value===ed.shown[i])return JSON.parse(ed.row)[i+1]??null; // 触っていない欄は、元の値のまま
-    const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
+    const y=pf(e.value),z=Math.round(y*100/per*100)/100;return y>=0&&Number.isFinite(z)?z:null}); // 100gあたりに直して持つ。マイナスと、大きすぎて数にならないものは入れない
   const row=per===100?[n,...v]:[n,...v,per];
   if(at>=0)S.myFoods[at]=row;else S.myFoods.push(row);
   save();pend=true;

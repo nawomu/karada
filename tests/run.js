@@ -2507,6 +2507,16 @@ test('言葉: t という名前は、辞書を引く関数だけに使う', () =
   assert.deepStrictEqual(JSON.parse(out), [], 't という名前の変数がある');
 });
 
+test('入力: 数にならないほど大きい数と、自分の食品のマイナスは入れない', () => {
+  const a = load({ guide: 1 });
+  assert(Number.isNaN(a.run("pf('1e999')")) && Number.isNaN(a.run("pf('Infinity')")));
+  a.change({ id: '', value: '1e999', dataset: { t: '1', j: '0' } });
+  assert.deepStrictEqual(a.json('S.my'), {}, '目標に無限大');
+  for (const [kcal, per] of [['-1', ''], ['20000', ''], ['1e307', '0.001']]) {
+    a.run('foodSheet(0);newFoodForm(null)'); a.$('#nf-n').value = 'x'; a.$('#nf-0').value = kcal; a.$('#nf-per').value = per; a.click('savefood'); a.run('closeSheet()');
+    assert(a.json('S.myFoods').every(r => r[1] >= 0 && r[1] <= 1e9), `${kcal}/${per}: ${a.json('S.myFoods.map(r=>r[1])')}`);
+  }
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
