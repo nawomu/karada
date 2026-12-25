@@ -197,7 +197,6 @@ common.settings,目標・設定,Settings,どの画面でも使う言葉。英語
 common.listSep,、,", ",どの画面でも使う言葉。英語は未確認
 common.minutes,{n}分,{n} min,どの画面でも使う言葉。英語は未確認
 common.weightOf,{day}の体重(kg),"Weight, {day} (kg)",どの画面でも使う言葉。英語は未確認
-common.putMeal,{meal}を入れる,Add {meal},どの画面でも使う言葉。英語は未確認
 common.prevDay,前の日,Previous day,どの画面でも使う言葉。英語は未確認
 common.nextDay,次の日,Next day,どの画面でも使う言葉。英語は未確認
 common.goToday,今日へ,Go to today,どの画面でも使う言葉。英語は未確認
@@ -261,17 +260,19 @@ today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計�
 today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
 today.ai.wrote,AIが {n} 書きました。量を確かめてください,AI added {n}. Please check the amounts,目安の計算の窓。英語は未確認
 today.ai.checked,確かめた,Checked,目安の計算の窓。英語は未確認
-guide.title,はじめに(1分),Getting started (1 min),はじめての案内(今日の画面)。英語は未確認
-guide.done,これで準備できました,All set,はじめての案内(今日の画面)。英語は未確認
-guide.stepDone,済み,Done,はじめての案内(今日の画面)。英語は未確認
-guide.weight,体重を入れる,Enter your weight,はじめての案内(今日の画面)。英語は未確認
-guide.course,コースを選ぶ,Choose a course,はじめての案内(今日の画面)。英語は未確認
+guide.course,コース,Course,はじめての案内(今日の画面)。英語は未確認
 guide.targetHidden,1日の目安は「{settings}」で変えられます,You can change your daily target in {settings},はじめての案内(今日の画面)。英語は未確認
 guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
-guide.firstMeal,最初の食事を入れる,Log your first meal,はじめての案内(今日の画面)。英語は未確認
-guide.type,自分のタイプを選ぶ(任意),Choose your type (optional),はじめての案内(今日の画面)。英語は未確認
 guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
-guide.later,あとでやる,Later,はじめての案内(今日の画面)。英語は未確認
+welcome.lead,食事と運動を同じ重さで記録するアプリです。1日ごとではなく、数日のバランスで見ます。,"Log food and exercise as equals. Your balance is looked at over several days, not one day at a time.",はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.body,体重とコース,Weight and course,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.skip,あとでやる(飛ばす),Later (skip),はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.join,引き継ぎコードを持っている方はこちら,I have a transfer code,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.step,{n}歩目(全{max}歩),Step {n} of {max},はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.typeLine,自分のタイプを選ぶ,Choose your type,はじめにの画面(初めて開いたとき)。英語は未確認。飛ばした人の、今日の画面の1行
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
 today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
 today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認

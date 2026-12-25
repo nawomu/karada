@@ -139,17 +139,26 @@ body.open{overflow:hidden} .sh-b{overscroll-behavior:contain}
 button.quick{display:block}
 .quick>button:not(.x){min-height:40px}
 .link{min-height:40px;min-width:40px;font-size:12px;color:var(--sub);text-decoration:underline;padding:8px 0 0}
-.gstep{padding:10px 0;border-top:1px dashed var(--line)}
-.gstep h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}
-.gstep h3 i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:12px;line-height:20px;text-align:center}
-.gstep.done h3 i{background:var(--ok);border-color:var(--ok);color:var(--bg)}
-.gstep.done h3{margin-bottom:6px}
-.gstep .field input{min-height:44px}
-.guide .chip{min-height:40px}
 .gtype{border-top:1px dashed var(--line)} .gtype summary{font-size:14px}
 .typeh{margin:10px 0 4px;font-size:14px}
 .nrm>summary small{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub);text-align:right}
-.guide .link{min-height:40px;padding:8px 8px 0 0}
+/* はじめにの画面(初めて開いたときだけ)。下のタブや今日の中身は見せない */
+body.welcome nav{display:none}
+.wl{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 10px;font-size:24px}
+.wl-name .logo{width:44px;height:44px}
+.wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
+.wl h2{margin:0;font-size:16px} .wl h3{margin:14px 0 8px;font-size:14px}
+.wl .chip,.wl .field input{min-height:44px}
+.wl-step.in{animation:fadein .3s ease}
+.wl-foot{margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(8px + env(safe-area-inset-bottom));text-align:center}
+.wl-foot .go{margin:0;width:100%}
+.wl-foot .btn{width:100%;min-height:44px;margin-top:8px}
+.wl-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
+.wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .wl-dots i.on{background:var(--food)}
+.typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
+.typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
 .rfold>summary{flex-wrap:wrap} .rfold>summary small{order:1;width:100%;margin:0;text-align:left}
 .wkc{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}
 .wkc.x{height:26px;margin-top:6px}
@@ -621,7 +630,6 @@ const WORDS={
 'common.listSep':['、',', '],
 'common.minutes':['{n}分','{n} min'],
 'common.weightOf':['{day}の体重(kg)','Weight, {day} (kg)'],
-'common.putMeal':['{meal}を入れる','Add {meal}'],
 'common.prevDay':['前の日','Previous day'],
 'common.nextDay':['次の日','Next day'],
 'common.goToday':['今日へ','Go to today'],
@@ -685,17 +693,19 @@ const WORDS={
 'today.trend.same':['いつも通り →','About usual →'],
 'today.ai.wrote':['AIが {n} 書きました。量を確かめてください','AI added {n}. Please check the amounts'],
 'today.ai.checked':['確かめた','Checked'],
-'guide.title':['はじめに(1分)','Getting started (1 min)'],
-'guide.done':['これで準備できました','All set'],
-'guide.stepDone':['済み','Done'],
-'guide.weight':['体重を入れる','Enter your weight'],
-'guide.course':['コースを選ぶ','Choose a course'],
+'guide.course':['コース','Course'],
 'guide.targetHidden':['1日の目安は「{settings}」で変えられます','You can change your daily target in {settings}'],
 'guide.target':['1日の目安は {range} です','Your daily target is {range}'],
-'guide.firstMeal':['最初の食事を入れる','Log your first meal'],
-'guide.type':['自分のタイプを選ぶ(任意)','Choose your type (optional)'],
 'guide.optional':[' (任意)',' (optional)'],
-'guide.later':['あとでやる','Later'],
+'welcome.lead':['食事と運動を同じ重さで記録するアプリです。1日ごとではなく、数日のバランスで見ます。','Log food and exercise as equals. Your balance is looked at over several days, not one day at a time.'],
+'welcome.body':['体重とコース','Weight and course'],
+'welcome.next':['次へ','Next'],
+'welcome.back':['前の画面に戻る','Back to the previous step'],
+'welcome.start':['はじめる','Get started'],
+'welcome.skip':['あとでやる(飛ばす)','Later (skip)'],
+'welcome.join':['引き継ぎコードを持っている方はこちら','I have a transfer code'],
+'welcome.step':['{n}歩目(全{max}歩)','Step {n} of {max}'],
+'welcome.typeLine':['自分のタイプを選ぶ','Choose your type'],
 'today.msg.rest':['おやすみの日です。目安の計算には入れません','Rest day. Not counted toward the target'],
 'today.msg.hkThan':['目安より{word}です','{word} vs. your target'],
 'today.msg.hkWithin':['目安の{word}です','{word}'],
@@ -2705,7 +2715,7 @@ const SETTINGS={
   aiSeen:{on:'device',init:()=>[],clean:v=>cleanSeen(v)},
   hideW:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 数字を隠す表示
   hideK:{on:'device',keep:true,init:()=>false,clean:v=>v===true},
-  guide:{on:'device',init:()=>0,clean:v=>[1,2,3].includes(v)?v:undefined}, // はじめての案内
+  guide:{on:'device',init:()=>0,clean:v=>[1,2,3,4].includes(v)?v:undefined}, // はじめにの画面
   reactHint:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 反応の説明を閉じたか
   hk:{on:'data',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(okDate(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
   hkAuto:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 届いたカロリーを運動に自動で入れる
@@ -2832,9 +2842,10 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
   if(!Array.isArray(S.exSets))S.exSets=[];
   S.pins=cleanPins(S.pins);S.type=cleanType(S.type);S.ref=cleanRef(S.ref);
-  // はじめての案内。S.guide: 0 まだ出していない / 2 案内中 / 3 案内中でコース選択ずみ / 1 終わり。記録が先にある人には出さない
-  if(![1,2,3].includes(S.guide))S.guide=0;
-  if(!S.guide&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length))S.guide=1;
+  // はじめにの画面。S.guide: 0 まだ出していない / 2 出している(3 は前の版の案内中) / 4 「あとでやる」で飛ばした(今日の画面に1行だけ残す) / 1 終わり
+  if(![1,2,3,4].includes(S.guide))S.guide=0;
+  // すでに使っている人(記録・体重・歩数がある、タイプを選んである)には出さない
+  if(S.guide!==1&&S.guide!==4&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length||Object.keys(S.hk||{}).length||TYPES.some(([k])=>S.type[k].length)))S.guide=1;
   if(Array.isArray(S.custom)){if(S.course==='custom'){S.course='std';const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
   // 前の版ではカロリーの目安を空欄にできた。空欄のままだと「0kcal まで」の扱いになるので、片方があれば±400で補い、両方空なら初期値に戻す(今の入力欄と同じ決まり)
   const c=S.my[IX.kcal];if(Array.isArray(c)&&!(c[0]>0&&c[1]>0)){if(c[0]>0)c[1]=c[0]+400;else if(c[1]>0)c[0]=Math.max(1,c[1]-400);else delete S.my[IX.kcal]}
@@ -2977,7 +2988,8 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const had=viewKey(); // 作り直しても、キーボードや読み上げの位置を保つ
   const un=unsaved?`<p class="note" role="status" style="color:var(--warn)">${t('store.unsaved',{settings:t('common.settings')})}</p>`:'';
-  $('#view').innerHTML=tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
+  const first=tab==='today'&&welcomeOn();document.body.classList.toggle('welcome',first);
+  $('#view').innerHTML=first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
   photoShow();cmMark();cmWatch();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
@@ -3052,7 +3064,6 @@ function toggleType(k,v){const y=cleanType(S.type);
   S.type=cleanType(y);save(); // 作り直さず、その場で印だけ変える(開いた欄と、入力中の体重をそのままにする)
   document.querySelectorAll('[data-act="mytype"]').forEach(b=>{const on=typeOn(S.type,b.dataset.k,b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+b.dataset.l});
   const s=$('#typesum');if(s)s.textContent=typeSum()}
-/* はじめての人向けの案内(今日の画面のいちばん上)。3つそろったら一言出して、次からは出さない */
 /* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標・設定」で同じもの */
 function refBody(){const r=cleanRef(S.ref);
   const row=(k,h,list)=>`<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['',t('ref.dontChoose')]].map(([v,st])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`;
@@ -3062,23 +3073,32 @@ function refBody(){const r=cleanRef(S.ref);
     `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)}):t('ref.basedOn',{name:refLabel()})+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
-function guideCard(){
-  if(S.guide===1||cur!==TODAY())return '';
+/* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
+   タイプと性別・年齢の選ぶ欄は「目標・設定」と同じ部品(typeBody・refBody) */
+const welcomeOn=()=>S.guide!==1&&S.guide!==4&&!C;
+let wstep=1,wanim=true;
+function vWelcome(){
   if(!S.guide)S.guide=2;
-  const head=`<div class="card guide"><div class="sec-h"><h2>${logoMark()}${t('guide.title')}</h2></div>`;
-  const wDone=Object.keys(S.weights||{}).length>0,cDone=S.guide===3,fDone=hasFood();
-  if(wDone&&cDone&&fDone){queueMicrotask(()=>{S.guide=1;save()});return head+`<p style="margin:0;font-size:14px">${t('guide.done')}</p></div>`} // 同じ操作で2回作り直しても消えないように、あとで終わりにする
-  const step=(n,done,st,body)=>`<div class="gstep${done?' done':''}"><h3><i class="num" role="img" aria-label="${done?t('guide.stepDone'):n}">${done?'✓':n}</i>${st}</h3>${body}</div>`;
+  const anim=wanim;wanim=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
-  return head+
-    step(1,wDone,t('guide.weight'),`<div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div>`)+
-    step(2,cDone,t('guide.course'),`<div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${cDone&&S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${cDone&&S.course===k}">${c.name}</button>`).join('')}</div>
-      <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p>`)+
-    step(3,fDone,t('guide.firstMeal'),fDone?'':`<button class="go f" data-act="gfood">${t('common.putMeal',{meal:MEALS[nowMeal()]})}</button>`)+
-    typeFold('gtype','gtype',t('guide.type'),'')+
-    refFold('gref','gtype',t('guide.optional'))+
-    `<button class="link" data-act="gskip">${t('guide.later')}</button></div>`;
-}
+  const body=wstep===1?
+    `<p class="wl-lead">${t('welcome.lead')}</p>
+    <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}${refFold('gref','gtype',t('guide.optional'))}</div>`:
+    `<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
+    <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':w??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div>
+    <h3>${t('guide.course')}</h3><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
+    <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
+  return `<div class="wl"><h1 class="wl-name">${logoMark()}${APPNAME}</h1>
+    <div class="wl-step${anim?' in':''}">${body}</div>
+    <div class="wl-foot"><p class="wl-dots" role="img" aria-label="${t('welcome.step',{n:wstep,max:2})}"><i${wstep===1?' class="on"':''}></i><i${wstep===2?' class="on"':''}></i></p>
+      <button class="go f" data-act="${wstep===1?'wnext':'wstart'}">${wstep===1?t('welcome.next'):t('welcome.start')}</button>
+      <button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>
+      ${wstep===1?`<button class="link" data-act="cjoin">${t('welcome.join')}</button>`:`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
+function wGo(n){wstep=n;wanim=true;render();scrollTo(0,0)}
+function wDone(state){S.guide=state;save();wstep=1;wanim=true;render();scrollTo(0,0)}
+/* 飛ばした人に残す1行。タイプを選ぶか、×で消える */
+const typeLine=()=>S.guide===4&&cur===TODAY()&&!typeLines().length?`<div class="typeline"><button class="link" data-act="wtype">${t('welcome.typeLine')}</button><button class="x" data-act="wtypex" aria-label="${t('common.close')}">×</button></div>`:'';
+function openType(){tab='settings';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
 /* 記録の無い食事の欄。「食べなかった」は、この決まったボタンを押したときだけ付く */
 function mealEmpty(mi,m){
   if(skipped(cur,mi))return `<div class="item skip"><span class="nm">${t('skip.label')}<small>${t('skip.help')}</small></span><button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.undoAria',{meal:m})}">${t('common.undo')}</button></div>`;
@@ -3129,7 +3149,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1>${cur===TODAY()?'':`<button class="todaybtn" data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button>`}</div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
-  ${note}${cmLine()}${guideCard()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${typeLine()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>
@@ -4049,7 +4069,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   const known={},now=localEntries();
   Object.keys(kept).forEach(id=>{if(C.known&&C.known[id])known[id]=C.known[id]}); // 残した古い記録の「送った内容」も持ち続ける(無いと、取りこむたびに送り直す)
   st.entries.forEach(e=>{known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data})}); // 端末に入れた形でおぼえる(型をそろえた後の形とくらべるため)
-  if(merge&&st.entries.length)S.guide=1;
+  if(merge)S.guide=1; // 引き継ぎコードでつないだ人には、はじめにの画面を出さない
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
   const redo=ops=>{const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
     delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})};
@@ -4741,8 +4761,12 @@ document.addEventListener('click',ev=>{
   else if(a==='span'){S.span=+d.n;save();render()}
   else if(a==='calm'){calShift(+d.n);render()}
   else if(a==='sugg'){foodSheet(nowMeal());foodDetail(+d.i)}
-  else if(a==='gfood')foodSheet(nowMeal());
-  else if(a==='gskip'){S.guide=1;save();keepRender()}
+  else if(a==='wnext')wGo(2);
+  else if(a==='wback')wGo(1);
+  else if(a==='wstart')wDone(1);
+  else if(a==='wskip')wDone(4);
+  else if(a==='wtype')openType();
+  else if(a==='wtypex'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
   else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);keepRender()}
   else if(a==='ex')exSheet();
@@ -4857,7 +4881,7 @@ document.addEventListener('click',ev=>{
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
-    S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
+    S.course=d.k;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset'){if(confirm(t('settings.targets.resetConfirm'))){S.my={};save();render()}}
   else if(a==='export')download(APPNAME+'-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}

@@ -624,7 +624,7 @@ test('性別と年齢: 保存・読み込み・同期の形。おかしい値は
   const g = load();
   assert(g.view().includes('data-og="gref"') && g.view().includes('目標値のもとにする性別と年齢'));
   g.click('myref', { k: 'sex', v: 'f' });
-  assert.strictEqual(g.run('S.guide'), 2, '選んでも案内は進まず、飛ばせる');
+  assert.strictEqual(g.run('S.guide'), 2, '選んでも画面は進まず、飛ばせる');
   clean(g.view(), '案内');
 });
 
@@ -865,47 +865,55 @@ test('隠す(体重): 今日・履歴・目標設定の外に体重の数字が�
   screens(a, check);
   a.run('S.weights={[TODAY()]:73.7}; S.guide=2; S.days={}');
   a.run("tab='today'");
-  check('案内', a.view());
+  check('はじめに', a.view()); a.click('wnext'); check('はじめに2', a.view());
   a.run("tab='settings'");
   const h = a.view();
   assert(!h.includes('73.7'), '設定の体重欄');
   assert(h.includes('value="61.9"'), '目標体重の欄は、消せるように数字を出す');
 });
 
-/* ===== はじめての案内 ===== */
-test('案内: 体重・コース・食事がそろうと終わる', () => {
+/* ===== はじめにの画面(経緯 2026-12-25) ===== */
+const isWelcome = v => v.includes('class="wl"');
+test('はじめに: 初めての人にだけ出る独立した画面。下のタブと今日の中身は出ず、2歩で「はじめる」と次からは出ない', () => {
   const a = load();
-  assert.strictEqual(a.run('S.guide'), 2, '開いたときの描画で、案内中になる');
-  assert(a.view().includes('はじめに(1分)'));
-  assert.strictEqual(a.run('S.guide'), 2);
-  a.change({ id: 'gdw', value: '65.5' });
-  assert.strictEqual(a.run('S.weights[TODAY()]'), 65.5);
-  a.click('course', { k: 'std' });
-  assert.strictEqual(a.run('S.guide'), 3);
-  a.run('flat(0,500)');
-  assert(a.view().includes('これで準備できました'));
-  assert(a.view().includes('これで準備できました'), '同じ操作で2回作り直しても消えない');
-  a.flush();
-  assert.strictEqual(a.run('S.guide'), 1);
-  assert(!a.view().includes('class="card guide"'));
+  let v = a.view();
+  assert(isWelcome(v) && a.run("document.body.classList.contains('welcome')") && !v.includes('class="datebar') && !v.includes('data-act="food"'));
+  assert(v.includes('data-act="mytype"') && v.includes('data-og="gref"') && v.includes('data-act="cjoin"') && v.includes('data-act="wskip"'));
+  a.click('mytype', { k: 'goal', v: 'lose' });
+  a.click('wnext'); v = a.view();
+  assert(isWelcome(v) && v.includes('id="gdw"') && v.includes('data-act="course"'));
+  a.change({ id: 'gdw', value: '65.5' }); a.click('course', { k: 'protein' });
+  assert.deepStrictEqual(a.json('[S.weights[TODAY()],S.course,S.type.goal,S.guide]'), [65.5, 'protein', 'lose', 2]);
+  a.click('wstart'); v = a.view();
+  assert(!isWelcome(v) && v.includes('class="datebar') && !v.includes('data-act="wtype"'));
+  assert(!a.run("document.body.classList.contains('welcome')"));
+  assert(!isWelcome(load(a.store['karada.v1']).view()), '2回目は出ない');
 });
-test('案内: 「あとでやる」で出なくなり、開き直しても出ない', () => {
-  const a = load();
-  a.view();
-  a.click('gskip');
-  assert.strictEqual(a.run('S.guide'), 1);
-  assert(!load(a.store['karada.v1']).view().includes('class="card guide"'));
-});
-test('案内: 途中で開き直しても続き、ほかの日には出さない', () => {
-  const a = load();
-  a.view();
-  a.click('course', { k: 'protein' });
+test('はじめに: 飛ばすと次からは出ず、今日の画面には1行だけ残る。タイプを選ぶか×で消え、設定から直せる', () => {
+  const a = load(); a.view(); a.click('wskip');
+  assert(!isWelcome(a.view()) && a.view().includes('data-act="wtype"'));
   const b = load(a.store['karada.v1']);
-  assert.strictEqual(b.run('S.guide'), 3);
-  assert(b.view().includes('class="card guide"'));
-  b.click('day', { n: '-1' });
-  assert(!b.view().includes('class="card guide"'));
-  assert(!load({ weights: { '2026-03-01': 60 } }).view().includes('class="card guide"'));
+  assert(!isWelcome(b.view()) && b.view().includes('data-act="wtype"'));
+  b.click('wtype');
+  assert.strictEqual(b.run('tab'), 'settings');
+  assert(/<details[^>]*data-og="type" open/.test(b.view()), '開いた状態で出る');
+  b.click('mytype', { k: 'goal', v: 'keep' }); b.run("tab='today'");
+  assert(!b.view().includes('data-act="wtype"'));
+  a.click('wtypex');
+  assert(!a.view().includes('data-act="wtype"'));
+  assert(!load(a.store['karada.v1']).view().includes('data-act="wtype"'));
+});
+test('はじめに: すでに使っている人(記録・体重・タイプ・前の「あとでやる」・クラウド)には出さない', () => {
+  for (const st of [{ weights: { '2026-03-01': 60 } }, { days: { '2026-03-01': { foods: [], ex: [] } } }, { type: { goal: 'keep' } }, { guide: 1 }, { guide: 2, weights: { '2026-03-01': 60 } }])
+    assert(!isWelcome(load(st).view()), JSON.stringify(st));
+  assert(!isWelcome(load(undefined, { 'karada.cloud': JSON.stringify({ token: 't', known: {}, queue: [] }) }).view()));
+  const a = load(); a.run("C={token:'t',known:{},queue:[]}; applyServer({entries:[],settings:{},rev:1},true); C=null");
+  assert.strictEqual(a.run('S.guide'), 1, '引き継ぎコードでつないだら出さない');
+});
+test('はじめに: タイプと性別・年齢の選ぶ欄は、設定と同じ部品1つ', () => {
+  for (const name of ['typeBody', 'refBody']) assert.strictEqual((APPSRC.match(new RegExp('function ' + name + '\\(', 'g')) || []).length, 1, name);
+  assert.strictEqual((APPSRC.match(/data-act="mytype" data-k/g) || []).length, 1);
+  assert(!APPSRC.includes('guideCard'));
 });
 
 /* ===== 操作 ===== */
@@ -1526,16 +1534,6 @@ test('自分のタイプ: 目標・コース・計算は変わらない', () => 
   a.click('mytype', { k: 'tags', v: 'protein' });
   assert.deepStrictEqual(snap(), before);
 });
-test('自分のタイプ: はじめての案内では任意の欄で、選ばなくても案内は終わる', () => {
-  const a = load();
-  assert(a.view().includes('自分のタイプを選ぶ(任意)'));
-  a.change({ id: 'gdw', value: '65' });
-  a.click('course', { k: 'std' });
-  a.run('flat(0,500)');
-  a.view(); a.flush();
-  assert.strictEqual(a.run('S.guide'), 1);
-  assert(!a.view().includes('自分のタイプ'));
-});
 test('自分のタイプ: 同期では、前の版の控えでもほかの端末の選び方を取りこむ', () => {
   const a = load({ guide: 1 });
   a.run("var old=settingsOut(); delete old.type; delete old.typeText; C={token:'t',sent:JSON.stringify(old)}");
@@ -1592,7 +1590,7 @@ test('地域の表の点検: 名前や番号の重なり、マイナス、カロ
 const typeAdd = (a, more, full) => { a.click('post', { k: 'm0' }); const n = a.json("postOf(TODAY(),'m0')"); a.$('#ptx').value = full !== undefined ? full : n ? n.text : ''; a.$('#padd').value = more; a.click('psave'); };
 const m0 = a => a.json("postOf(TODAY(),'m0')");
 test('継ぎ足し: 足しても前の行と時刻が残り、1件のまま。1回だけの投稿は前の形', () => {
-  const a = load();
+  const a = load({ guide: 1 });
   a.click('post', { k: 'm0' }); a.$('#ptx').value = '朝は納豆'; a.click('psave');
   assert(!('ats' in m0(a)));
   a.run("postOf(TODAY(),'m0').at='08:10'");
@@ -1643,7 +1641,7 @@ test('継ぎ足し: 読み込みと同期の形。おかしい ats は落とし�
   assert.deepStrictEqual(b.json('localEntries()'), sent);
 });
 test('雑談: 1日2回まで。直せて消せる。先の日には書けない', () => {
-  const a = load();
+  const a = load({ guide: 1 });
   const write = t => { a.click('chat'); a.$('#ctx').value = t; a.click('csave'); };
   assert(a.view().includes('data-act="chat"'));
   write('ねむい'); write('雨でした'); write('3回目');
@@ -1704,9 +1702,9 @@ test('画像: 長い文は折り返して「…」。写真の枠は読めた数
   assert(L.ops.some(o => o.t === 'ほか12品'));
 });
 test('画像: ボタンは記録のある日だけ(今日の画面と日記の流れ)。canvas が無くても崩れない', () => {
-  const e = load();
+  const e = load({ guide: 1 });
   assert(!e.view().includes('data-act="card"'));
-  const a = load(); a.run(cardSeed);
+  const a = load({ guide: 1 }); a.run(cardSeed);
   assert(a.view().includes('data-act="card" data-k="2026-03-15"'));
   assert(flowView(a).includes('data-act="card" data-k="2026-03-15"'));
   a.click('card', { k: '2026-03-15' });
@@ -1729,7 +1727,7 @@ test('画像: 共有が使えない端末では「画像を保存」になる', 
 const CM = `rec(0).notes=[{id:'c1',text:'よいですね',re:'m0',ai:true,at:'09:00',by:'Claude'},{id:'c2',text:'一日おつかれさまでした',re:'day',ai:true,at:'22:00'}];
   rec(31).notes=[{id:'old',text:'前の月',re:'day',ai:true,gb:1}]; food(0,vec({kcal:100}),{m:0});`;
 test('反応: グーとブーはどちらか1つ、もう一度押すと外れる。気持ちは別。ブーでも消えない', () => {
-  const a = load();
+  const a = load({ guide: 1 });
   a.run(CM);
   const get = () => a.json("(({gb,em,re,ai,at,by,text})=>({gb,em,re,ai,at,by,text}))(getDay(TODAY()).notes[0])");
   const base = { re: 'm0', ai: true, at: '09:00', by: 'Claude', text: 'よいですね' };
@@ -1757,7 +1755,7 @@ test('反応: おかしい値と、コメントでないメモには付けない
   assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>n.gb||n.em||0)'), [0, 0, 0]);
 });
 test('反応: 説明は「わかった」まで出る。日記の流れでも付けられる。目標・設定に30日ぶんの数がAIごとに出る', () => {
-  const a = load();
+  const a = load({ guide: 1 });
   a.run(CM);
   assert(a.view().includes('反応を付けられます'));
   a.click('rhint');
