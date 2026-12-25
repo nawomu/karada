@@ -542,6 +542,7 @@ hist.narashi.daysItem,{days}日: {n}日分,{days}-day: {n},履歴の画面。英
 hist.narashi.foot,食事の記録がない日、おやすみの日、付け忘れの日は入れません。今日は、目標の下限に届いてから入れます。「−」は、入れられる日がないか、数値の無い記録が多いところです。,"Days without meals, rest days and under-logged days are left out. Today counts once it reaches the lower target. “−” means no usable days or too many records without values.",履歴の画面。英語は未確認
 nutsheet.body.target0,{day}の目安(食べた分),Target for {day} (eaten),栄養素の内訳の窓。英語は未確認
 nutsheet.body.target1,{day}の目安(食べた−運動の半分),Target for {day} (eaten − half of exercise),栄養素の内訳の窓。英語は未確認
+nutsheet.body.target75,{day}の目安(食べた−運動の75%),Target for {day} (eaten − 75% of exercise),栄養素の内訳の窓。英語は未確認
 nutsheet.body.target2,{day}の目安(食べた−運動),Target for {day} (eaten − exercise),栄養素の内訳の窓。英語は未確認
 nutsheet.body.daily,1日の目標,Daily target,栄養素の内訳の窓。英語は未確認
 nutsheet.body.dailyPlan,1日の目標(予定の分を含む平均),Daily target (average incl. plans),栄養素の内訳の窓。英語は未確認
@@ -784,7 +785,11 @@ settings.exRate,運動を差し引く割合,Share of exercise to subtract,目標
 settings.exRate.0,引かない,None,目標・設定の画面。英語は未確認
 settings.exRate.1,半分,Half,目標・設定の画面。英語は未確認
 settings.exRate.2,全部,All,目標・設定の画面。英語は未確認
-settings.exRateNote,時計やバイクの消費カロリーは多めに出やすいので、半分だけ差し引く選び方もあります。,"Watches and bikes tend to overstate calories, so you can subtract only half.",目標・設定の画面。英語は未確認
+settings.exRate.rec,おすすめ,Recommended,目標・設定の画面。英語は未確認
+settings.exRate.example,例:運動で300kcal使った日は、{p}%なら{n}kcal分を、食べてよい分に足します。,"Example: on a day with 300kcal of exercise, {p}% adds {n}kcal to what you may eat.",目標・設定の画面。英語は未確認
+settings.exRate.exampleNone,例:運動で300kcal使っても、食べてよい分には足しません。,Example: 300kcal of exercise adds nothing to what you may eat.,目標・設定の画面。英語は未確認
+settings.exRate.recNote,おすすめは{p}%です。,We recommend {p}%.,目標・設定の画面。英語は未確認
+settings.exRateNote,スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える75%をおすすめにしています。,"Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: 75%.",目標・設定の画面。英語は未確認
 settings.restNote,旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。,"For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.",目標・設定の画面。英語は未確認
 ai.connect,AIとつなぐ,Connect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.offline,通信できていません,Offline,AIとつなぐ(目標・設定)。英語は未確認
@@ -912,7 +917,7 @@ ex.sets.head,セット(押すとまとめて記録),Sets (tap to log all),運動
 ex.sets.make,＋ 運動のセットを作る,+ Create an exercise set,運動の画面。英語は未確認
 ex.recent.head,よく使う(押すとそのまま記録),Frequently used (tap to log),運動の画面。英語は未確認
 ex.direct.head,数字をそのまま入れる,Enter a number directly,運動の画面。英語は未確認
-ex.direct.note,バイクやゲーム、時計に出た消費カロリーを入れます,"Enter the calories shown by a bike, game or watch",運動の画面。英語は未確認
+ex.direct.note,エアロバイクやゲーム、スマートウォッチ(Apple Watch など)に出た消費カロリーを入れます,"Enter the calories shown by an exercise bike, game or smartwatch (such as Apple Watch)",運動の画面。英語は未確認
 ex.direct.nameEg,例:Zwift,e.g. Zwift,運動の画面。英語は未確認
 ex.direct.go,この数字で記録する,Log this number,運動の画面。英語は未確認
 ex.calc.head,時間から計算する,Calculate from time,運動の画面。英語は未確認

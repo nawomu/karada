@@ -18,7 +18,7 @@ const IX: Record<string, number> = Object.fromEntries(N.map((k, i) => [k, i]));
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
 // アプリ(index.html の LIMITS・EXRATES・PARTLY)と同じでないといけない数。違うとテスト(tests/run.js)が落ちる
 const LIMITS = { textMax: 400, nameMax: 40, byMax: 20, kcalMax: 10000, gramsMax: 5000, weight: [20, 300], feedbackDays: 30, partly: 0.5, planMax: 3000 };
-const EXRATES = [100, 50, 0];
+const EXRATES = [100, 75, 50, 0];
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const str = (v: unknown, n: number) => (typeof v === "string" ? Array.from(v.trim().replace(/\p{Surrogate}/gu, "")).slice(0, n).join("") : "");
@@ -209,7 +209,7 @@ async function one(m: any, key: string) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.1" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "karada", title: "karada", version: "0.9.2" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {

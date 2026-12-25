@@ -168,12 +168,12 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -306,7 +306,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -323,7 +323,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -392,12 +392,12 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -530,7 +530,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -547,7 +547,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -616,12 +616,12 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -754,7 +754,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -771,7 +771,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -805,7 +805,7 @@
 【1日の目標】
 カロリー 1944〜2344kcal / たんぱく質 80.4〜160.8g / 脂質 47.6〜83.4g / 炭水化物 214.4〜268g / カルシウム 750〜2500mg / マグネシウム 380〜mg / 鉄 7.5〜mg / 亜鉛 9.5〜45mg / ビタミンA 900〜2700µg / ビタミンD 9〜100µg / ビタミンB1 1.2〜mg / ビタミンB2 1.7〜mg / ビタミンB6 1.5〜60mg / ビタミンC 100〜mg / 食物繊維 22〜g / 飽和脂肪酸 〜16.7g / 塩分 〜7.5g / ナイアシン 16〜mg / パントテン酸 6〜mg / ビオチン 50〜µg / 葉酸 240〜µg / ビタミンB12 4〜µg / ビタミンE 6.5〜800mg / ビタミンK 150〜µg / カリウム 2500〜mg / リン 1000〜3000mg / ヨウ素 140〜3000µg / セレン 35〜450µg / 銅 0.9〜7mg / マンガン 3.5〜11mg / クロム 10〜500µg / モリブデン 30〜600µg / 糖質 192.4〜246g / n-3系脂肪酸 2.2〜g / n-6系脂肪酸 11〜g
 体重 67kg
-カロリーの目標とは「食事 − 運動の100%」を比べます。
+カロリーの目標とは「食事 − 運動の75%」を比べます。
 
 【直近7日の記録】(今日は 2026-03-15)
 2026-03-09 食事 1715kcal(たんぱく質96g 脂質52g 炭水化物193g 食物繊維19.4g 塩分3g) / 運動 0kcal
@@ -842,10 +842,10 @@
 
 【この7日間のまとめ(アプリの計算)】
 よかった点: カロリーが範囲内の日が1日ありました
-気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 次の2〜3日: 食べる量を少し控えめにしてみましょう
 == ふつう JSON.stringify(settingsOut())
-{"course":"std","kcal":2144,"exGoal":300,"exRate":100,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
+{"course":"std","kcal":2144,"exGoal":300,"exRate":75,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == いろいろ csvText(30)
 ﻿"日付","種類","食事","名前","量(g)","カロリー(kcal)","たんぱく質(g)","脂質(g)","炭水化物(g)","糖質(g)","食物繊維(g)","塩分(g)","時間(分)","メッツ","印","体重(kg)","歩数","ヘルスケアの消費(kcal)","日記の文"
 "2026-02-25","体重","","","","","","","","","","","","","","68.8","","",""
@@ -1038,12 +1038,12 @@
 - n-6系脂肪酸: 9g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 411kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -1170,7 +1170,7 @@
 
 ## 2026-03-13(金)
 
-- 合計: 差し引き 2024kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
+- 合計: 差し引き 2054kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
 - 体重: 67.2kg
 - ヘルスケア: 歩数 7,000歩・動いて使った 300kcal
 
@@ -1184,7 +1184,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -1205,7 +1205,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 887kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 945kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -1286,12 +1286,12 @@
 - n-6系脂肪酸: 9g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 411kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -1418,7 +1418,7 @@
 
 ## 2026-03-13(金)
 
-- 合計: 差し引き 2024kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
+- 合計: 差し引き 2054kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
 - 体重: 67.2kg
 - ヘルスケア: 歩数 7,000歩・動いて使った 300kcal
 
@@ -1432,7 +1432,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -1453,7 +1453,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 887kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 945kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -1534,12 +1534,12 @@
 - n-6系脂肪酸: 9g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 411kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -1666,7 +1666,7 @@
 
 ## 2026-03-13(金)
 
-- 合計: 差し引き 2024kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
+- 合計: 差し引き 2054kcal(食事 2144kcal)・たんぱく質 120.6g・脂質 65.5g・炭水化物 241.2g・運動 120kcal
 - 体重: 67.2kg
 - ヘルスケア: 歩数 7,000歩・動いて使った 300kcal
 
@@ -1680,7 +1680,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -1701,7 +1701,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 887kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 945kcal(食事 1121kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -1746,7 +1746,7 @@
 目標値: 女性 30〜49歳の基準
 カロリー 1944〜2344kcal / たんぱく質 90〜150g / 脂質 59.6〜83.4g / 炭水化物 160.8〜268g / カルシウム 650〜2500mg / マグネシウム 290〜mg / 鉄 10.5〜mg / 亜鉛 8〜35mg / ビタミンA 700〜2700µg / ビタミンD 9〜100µg / ビタミンB1 0.9〜mg / ビタミンB2 1.2〜mg / ビタミンB6 1.2〜45mg / ビタミンC 100〜mg / 食物繊維 18〜g / 飽和脂肪酸 〜16.7g / 塩分 〜6.5g / ナイアシン 12〜mg / パントテン酸 5〜mg / ビオチン 50〜µg / 葉酸 240〜µg / ビタミンB12 4〜µg / ビタミンE 6〜700mg / ビタミンK 150〜µg / カリウム 2000〜mg / リン 800〜3000mg / ヨウ素 140〜3000µg / セレン 25〜350µg / 銅 0.7〜7mg / マンガン 3〜11mg / クロム 10〜500µg / モリブデン 25〜500µg / 糖質 142.8〜250g / n-3系脂肪酸 1.7〜g / n-6系脂肪酸 9〜g
 体重 67kg
-カロリーの目標とは「食事 − 運動の100%」を比べます。
+カロリーの目標とは「食事 − 運動の75%」を比べます。
 
 【直近7日の記録】(今日は 2026-03-15)
 2026-03-09 食事 1805kcal(たんぱく質96g以上(一部の記録に数値なし) 脂質52g以上(一部の記録に数値なし) 炭水化物193g以上(一部の記録に数値なし) 食物繊維19.4g以上(一部の記録に数値なし) 塩分3g以上(一部の記録に数値なし)) / 運動 0kcal
@@ -1787,10 +1787,10 @@
 
 【この7日間のまとめ(アプリの計算)】
 よかった点: カロリーが範囲内の日が1日ありました
-気をつける点: カロリーの差し引きが、平均で 411kcal 多めです
+気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 次の2〜3日: 食べる量を少し控えめにしてみましょう
 == いろいろ JSON.stringify(settingsOut())
-{"course":"lowcarb","kcal":2144,"exGoal":300,"exRate":100,"weight":67,"goalW":62,"my":{"1":[90,150]},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"lose","pace":"easy","tags":["veg","cook"]},"ref":{"sex":"f","age":"30","iron":"yes"},"nick":"","pid":"","typeText":"目的: 体重を落としたい / 続け方: ゆるく続けたい / 食事の好みや暮らし: 野菜多め、自炊が多い","targets":[[1944,2344],[90,150],[59.6,83.4],[160.8,268],[650,2500],[290,null],[10.5,null],[8,35],[700,2700],[9,100],[0.9,null],[1.2,null],[1.2,45],[100,null],[18,null],[null,16.7],[null,6.5],[12,null],[5,null],[50,null],[240,null],[4,null],[6,700],[150,null],[2000,null],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[142.8,250],[null,null],[null,null],[1.7,null],[9,null]],"courseName":"ゆるく糖質ひかえめ(一部を自分で調整)"}
+{"course":"lowcarb","kcal":2144,"exGoal":300,"exRate":75,"weight":67,"goalW":62,"my":{"1":[90,150]},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"lose","pace":"easy","tags":["veg","cook"]},"ref":{"sex":"f","age":"30","iron":"yes"},"nick":"","pid":"","typeText":"目的: 体重を落としたい / 続け方: ゆるく続けたい / 食事の好みや暮らし: 野菜多め、自炊が多い","targets":[[1944,2344],[90,150],[59.6,83.4],[160.8,268],[650,2500],[290,null],[10.5,null],[8,35],[700,2700],[9,100],[0.9,null],[1.2,null],[1.2,45],[100,null],[18,null],[null,16.7],[null,6.5],[12,null],[5,null],[50,null],[240,null],[4,null],[6,700],[150,null],[2000,null],[800,3000],[140,3000],[25,350],[0.7,7],[3,11],[10,500],[25,500],[142.8,250],[null,null],[null,null],[1.7,null],[9,null]],"courseName":"ゆるく糖質ひかえめ(一部を自分で調整)"}
 == タイプなし・目的が体型 csvText(30)
 ﻿"日付","種類","食事","名前","量(g)","カロリー(kcal)","たんぱく質(g)","脂質(g)","炭水化物(g)","糖質(g)","食物繊維(g)","塩分(g)","時間(分)","メッツ","印","体重(kg)","歩数","ヘルスケアの消費(kcal)","日記の文"
 "2026-02-25","体重","","","","","","","","","","","","","","68.8","","",""
@@ -1964,12 +1964,12 @@
 - n-3系脂肪酸: 2.2g以上
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 0kcal
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -2102,7 +2102,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -2119,7 +2119,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -2191,12 +2191,12 @@
 - n-3系脂肪酸: 2.2g以上
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 0kcal
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -2329,7 +2329,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -2346,7 +2346,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -2418,12 +2418,12 @@
 - n-3系脂肪酸: 2.2g以上
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 0kcal
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
 - よかった点: カロリーが範囲内の日が1日ありました
-- 気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+- 気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 - 次の2〜3日: 食べる量を少し控えめにしてみましょう
 
 ## 2026-02-25(水)
@@ -2556,7 +2556,7 @@
 
 ## 2026-03-14(土)
 
-- 合計: 差し引き 4188kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
+- 合計: 差し引き 4213kcal(食事 4288kcal)・たんぱく質 241.2g・脂質 131g・炭水化物 482.4g・運動 100kcal
 - ヘルスケア: 歩数 5,000歩・動いて使った 200kcal
 
 ### 朝食
@@ -2573,7 +2573,7 @@
 
 ## 2026-03-15(日)
 
-- 合計: 差し引き 687kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
+- 合計: 差し引き 745kcal(食事 921kcal)・たんぱく質 14g以上・脂質 5g以上・炭水化物 40g以上・運動 234kcal
 - 体重: 67kg
 - ヘルスケア: 歩数 8,234歩・動いて使った 412kcal
 - メモ: ふつうのメモ
@@ -2610,7 +2610,7 @@
 【1日の目標】
 カロリー 1944〜2344kcal / たんぱく質 80.4〜160.8g / 脂質 47.6〜83.4g / 炭水化物 214.4〜268g / カルシウム 750〜2500mg / マグネシウム 380〜mg / 鉄 7.5〜mg / 亜鉛 9.5〜45mg / ビタミンA 900〜2700µg / ビタミンD 9〜100µg / ビタミンB1 1.2〜mg / ビタミンB2 1.7〜mg / ビタミンB6 1.5〜60mg / ビタミンC 100〜mg / 食物繊維 22〜g / 飽和脂肪酸 〜16.7g / 塩分 〜7.5g / ナイアシン 16〜mg / パントテン酸 6〜mg / ビオチン 50〜µg / 葉酸 240〜µg / ビタミンB12 4〜µg / ビタミンE 6.5〜800mg / ビタミンK 150〜µg / カリウム 2500〜mg / リン 1000〜3000mg / ヨウ素 140〜3000µg / セレン 35〜450µg / 銅 0.9〜7mg / マンガン 3.5〜11mg / クロム 10〜500µg / モリブデン 30〜600µg / 糖質 192.4〜246g / n-3系脂肪酸 2.2〜g / n-6系脂肪酸 11〜g
 体重 67kg
-カロリーの目標とは「食事 − 運動の100%」を比べます。
+カロリーの目標とは「食事 − 運動の75%」を比べます。
 
 【直近7日の記録】(今日は 2026-03-15)
 2026-03-09 食事 1715kcal(たんぱく質96g 脂質52g 炭水化物193g 食物繊維19.4g 塩分3g) / 運動 0kcal
@@ -2647,10 +2647,10 @@
 
 【この7日間のまとめ(アプリの計算)】
 よかった点: カロリーが範囲内の日が1日ありました
-気をつける点: カロリーの差し引きが、平均で 418kcal 多めです
+気をつける点: カロリーの差し引きが、平均で 425kcal 多めです
 次の2〜3日: 食べる量を少し控えめにしてみましょう
 == タイプなし・目的が体型 JSON.stringify(settingsOut())
-{"course":"std","kcal":2144,"exGoal":0,"exRate":100,"weight":67,"goalW":null,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"keep"},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"目的: 体型を保ちたい","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
+{"course":"std","kcal":2144,"exGoal":0,"exRate":75,"weight":67,"goalW":null,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"keep"},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"目的: 体型を保ちたい","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == 記録なし csvText(30)
 ﻿"日付","種類","食事","名前","量(g)","カロリー(kcal)","たんぱく質(g)","脂質(g)","炭水化物(g)","糖質(g)","食物繊維(g)","塩分(g)","時間(分)","メッツ","印","体重(kg)"
 
@@ -2704,7 +2704,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -2754,7 +2754,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -2804,7 +2804,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -2816,7 +2816,7 @@
 【1日の目標】
 カロリー 1944〜2344kcal / たんぱく質 80.4〜160.8g / 脂質 47.6〜83.4g / 炭水化物 214.4〜268g / カルシウム 750〜2500mg / マグネシウム 380〜mg / 鉄 7.5〜mg / 亜鉛 9.5〜45mg / ビタミンA 900〜2700µg / ビタミンD 9〜100µg / ビタミンB1 1.2〜mg / ビタミンB2 1.7〜mg / ビタミンB6 1.5〜60mg / ビタミンC 100〜mg / 食物繊維 22〜g / 飽和脂肪酸 〜16.7g / 塩分 〜7.5g / ナイアシン 16〜mg / パントテン酸 6〜mg / ビオチン 50〜µg / 葉酸 240〜µg / ビタミンB12 4〜µg / ビタミンE 6.5〜800mg / ビタミンK 150〜µg / カリウム 2500〜mg / リン 1000〜3000mg / ヨウ素 140〜3000µg / セレン 35〜450µg / 銅 0.9〜7mg / マンガン 3.5〜11mg / クロム 10〜500µg / モリブデン 30〜600µg / 糖質 192.4〜246g / n-3系脂肪酸 2.2〜g / n-6系脂肪酸 11〜g
 体重 67kg
-カロリーの目標とは「食事 − 運動の100%」を比べます。
+カロリーの目標とは「食事 − 運動の75%」を比べます。
 
 【直近7日の記録】(今日は 2026-03-15)
 2026-03-09 記録なし
@@ -2834,7 +2834,7 @@
 ・meal は 朝食/昼食/夕食/間食 のどれか。数値は食べた量全体の値(100gあたりではない)。
 ・使える項目: kcal(カロリー kcal), p(たんぱく質 g), f(脂質 g), c(炭水化物 g), ca(カルシウム mg), mg(マグネシウム mg), fe(鉄 mg), zn(亜鉛 mg), a(ビタミンA µg), d(ビタミンD µg), b1(ビタミンB1 mg), b2(ビタミンB2 mg), b6(ビタミンB6 mg), vc(ビタミンC mg), fib(食物繊維 g), sat(飽和脂肪酸 g), salt(塩分 g), nia(ナイアシン mg), pa(パントテン酸 mg), bio(ビオチン µg), fol(葉酸 µg), b12(ビタミンB12 µg), ve(ビタミンE mg), vk(ビタミンK µg), pot(カリウム mg), phos(リン mg), iod(ヨウ素 µg), se(セレン µg), cu(銅 mg), mn(マンガン mg), cr(クロム µg), mo(モリブデン µg), sug(糖質 g), chol(コレステロール mg), alc(アルコール g), n3(n-3系脂肪酸 g), n6(n-6系脂肪酸 g)。分からない項目は省いてください。
 == 記録なし JSON.stringify(settingsOut())
-{"course":"std","kcal":2144,"exGoal":300,"exRate":100,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
+{"course":"std","kcal":2144,"exGoal":300,"exRate":75,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == 運動だけ csvText(30)
 ﻿"日付","種類","食事","名前","量(g)","カロリー(kcal)","たんぱく質(g)","脂質(g)","炭水化物(g)","糖質(g)","食物繊維(g)","塩分(g)","時間(分)","メッツ","印","体重(kg)"
 "2026-03-15","運動","","走る","","200","","","","","","","","","",""
@@ -2891,7 +2891,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -2957,7 +2957,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -3023,7 +3023,7 @@
 - n-6系脂肪酸: 11g以上
 - 運動の目安: 300kcal
 - 目標体重: 62kg
-- カロリーの目標とは「食事 − 運動の100%」を比べます
+- カロリーの目標とは「食事 − 運動の75%」を比べます
 
 ## 今日までの7日間のまとめ
 
@@ -3051,7 +3051,7 @@
 【1日の目標】
 カロリー 1944〜2344kcal / たんぱく質 80.4〜160.8g / 脂質 47.6〜83.4g / 炭水化物 214.4〜268g / カルシウム 750〜2500mg / マグネシウム 380〜mg / 鉄 7.5〜mg / 亜鉛 9.5〜45mg / ビタミンA 900〜2700µg / ビタミンD 9〜100µg / ビタミンB1 1.2〜mg / ビタミンB2 1.7〜mg / ビタミンB6 1.5〜60mg / ビタミンC 100〜mg / 食物繊維 22〜g / 飽和脂肪酸 〜16.7g / 塩分 〜7.5g / ナイアシン 16〜mg / パントテン酸 6〜mg / ビオチン 50〜µg / 葉酸 240〜µg / ビタミンB12 4〜µg / ビタミンE 6.5〜800mg / ビタミンK 150〜µg / カリウム 2500〜mg / リン 1000〜3000mg / ヨウ素 140〜3000µg / セレン 35〜450µg / 銅 0.9〜7mg / マンガン 3.5〜11mg / クロム 10〜500µg / モリブデン 30〜600µg / 糖質 192.4〜246g / n-3系脂肪酸 2.2〜g / n-6系脂肪酸 11〜g
 体重 67kg
-カロリーの目標とは「食事 − 運動の100%」を比べます。
+カロリーの目標とは「食事 − 運動の75%」を比べます。
 
 【直近7日の記録】(今日は 2026-03-15)
 2026-03-09 記録なし
@@ -3075,7 +3075,7 @@
 気をつける点: 平均に入れられる日がまだありません
 次の2〜3日: あと100kcal 動くと追いつきます
 == 運動だけ JSON.stringify(settingsOut())
-{"course":"std","kcal":2144,"exGoal":300,"exRate":100,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
+{"course":"std","kcal":2144,"exGoal":300,"exRate":75,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == 取り込みの窓
 <div class="sh-h"><h3>AIの答えを取り込む</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>

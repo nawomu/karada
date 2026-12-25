@@ -977,6 +977,7 @@ const WORDS={
 'hist.narashi.foot':['食事の記録がない日、おやすみの日、付け忘れの日は入れません。今日は、目標の下限に届いてから入れます。「−」は、入れられる日がないか、数値の無い記録が多いところです。','Days without meals, rest days and under-logged days are left out. Today counts once it reaches the lower target. “−” means no usable days or too many records without values.'],
 'nutsheet.body.target0':['{day}の目安(食べた分)','Target for {day} (eaten)'],
 'nutsheet.body.target1':['{day}の目安(食べた−運動の半分)','Target for {day} (eaten − half of exercise)'],
+'nutsheet.body.target75':['{day}の目安(食べた−運動の75%)','Target for {day} (eaten − 75% of exercise)'],
 'nutsheet.body.target2':['{day}の目安(食べた−運動)','Target for {day} (eaten − exercise)'],
 'nutsheet.body.daily':['1日の目標','Daily target'],
 'nutsheet.body.dailyPlan':['1日の目標(予定の分を含む平均)','Daily target (average incl. plans)'],
@@ -1219,7 +1220,11 @@ const WORDS={
 'settings.exRate.0':['引かない','None'],
 'settings.exRate.1':['半分','Half'],
 'settings.exRate.2':['全部','All'],
-'settings.exRateNote':['時計やバイクの消費カロリーは多めに出やすいので、半分だけ差し引く選び方もあります。','Watches and bikes tend to overstate calories, so you can subtract only half.'],
+'settings.exRate.rec':['おすすめ','Recommended'],
+'settings.exRate.example':['例:運動で300kcal使った日は、{p}%なら{n}kcal分を、食べてよい分に足します。','Example: on a day with 300kcal of exercise, {p}% adds {n}kcal to what you may eat.'],
+'settings.exRate.exampleNone':['例:運動で300kcal使っても、食べてよい分には足しません。','Example: 300kcal of exercise adds nothing to what you may eat.'],
+'settings.exRate.recNote':['おすすめは{p}%です。','We recommend {p}%.'],
+'settings.exRateNote':['スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える75%をおすすめにしています。','Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: 75%.'],
 'settings.restNote':['旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。','For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.'],
 'ai.connect':['AIとつなぐ','Connect AI'],
 'ai.offline':['通信できていません','Offline'],
@@ -1347,7 +1352,7 @@ const WORDS={
 'ex.sets.make':['＋ 運動のセットを作る','+ Create an exercise set'],
 'ex.recent.head':['よく使う(押すとそのまま記録)','Frequently used (tap to log)'],
 'ex.direct.head':['数字をそのまま入れる','Enter a number directly'],
-'ex.direct.note':['バイクやゲーム、時計に出た消費カロリーを入れます','Enter the calories shown by a bike, game or watch'],
+'ex.direct.note':['エアロバイクやゲーム、スマートウォッチ(Apple Watch など)に出た消費カロリーを入れます','Enter the calories shown by an exercise bike, game or smartwatch (such as Apple Watch)'],
 'ex.direct.nameEg':['例:Zwift','e.g. Zwift'],
 'ex.direct.go':['この数字で記録する','Log this number'],
 'ex.calc.head':['時間から計算する','Calculate from time'],
@@ -2678,7 +2683,11 @@ const pct=(x,k)=>(typeof x==='function'?x(k):x).join('〜')+'%';
 
 /* ===== 状態 ===== */
 const KEY='karada.v1';
-const EXRATES=[100,50,0];
+const EXRATES=[100,75,50,0];
+const EXREC=75; // おすすめ。はじめて使う人の初めの値もこれ(経緯 2026-12-25)
+const exLabel=v=>({100:t('settings.exRate.2'),75:t('settings.exRate.rec'),50:t('settings.exRate.1'),0:t('settings.exRate.0')})[v];
+/* 割合が何をするかの例(300kcal の運動で) */
+const exExample=v=>v?t('settings.exRate.example',{p:v,n:r0(300*v/100)}):t('settings.exRate.exampleNone');
 /* 自分のタイプ(本人の申告。どれも任意で、選ばないのがふつうの状態)。AIに渡す文と書き出しに入れるだけで、目標・コース・計算には使わない */
 const TYPES=[['goal',t('type.head.goal'),[['lose',t('type.goal.lose')],['muscle',t('type.goal.muscle')],['keep',t('type.goal.keep')],['health',t('type.goal.health')]]],
   ['pace',t('type.head.pace'),[['easy',t('type.pace.easy')],['normal',t('type.pace.normal')],['serious',t('type.pace.serious')]]],
@@ -2708,7 +2717,8 @@ const cleanNote=e=>({text:cut(e.text,TEXTMAX),...noteX(e)});
    out   クラウドに送るときの形(無ければそのまま)
    byName 名前で1件ずつ合わせる一覧。値は名前の取り出し方 / byKey 栄養素の行ごとに合わせる
    added あとから足した項目:前に合わせた控えに無ければ、初期値だったとみなす / skipAbsent サーバーの設定に無ければ合わせない(知らない版が送った)
-   keep  読み込むファイルに無ければ、いまの値を残す */
+   keep  読み込むファイルに無ければ、いまの値を残す
+   legacy 前からある記録・ファイル・クラウドの設定にこの項目が無いときの値(init は、まっさらな端末だけ) */
 const cleanNum=v=>v===undefined?undefined:numOrNull(v)??undefined;
 /* 欄で受けつける幅の外の数は、読み込みと同期でも入れない(初期値のまま) */
 const cleanIn=ok=>v=>{const n=numOrNull(v);return n!=null&&ok(n)?n:undefined};
@@ -2718,7 +2728,7 @@ const SETTINGS={
   course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
   exGoal:{on:'sync',init:()=>300,clean:cleanIn(n=>n>=0&&n<=LIMITS.exGoalMax)},
-  exRate:{on:'sync',added:true,init:()=>100,clean:v=>EXRATES.includes(numOrNull(v))?numOrNull(v):undefined},
+  exRate:{on:'sync',added:true,init:()=>EXREC,legacy:100,clean:v=>EXRATES.includes(numOrNull(v))?numOrNull(v):undefined},
   weight:{on:'sync',init:()=>67,clean:cleanIn(n=>okW(n))},
   goalW:{on:'sync',init:()=>null,out:v=>v??null,clean:v=>{const w=numOrNull(v);return okW(w)?w:undefined}}, // 目標体重。空なら null
   custom:{on:'old',init:()=>null,clean:v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?[numOrNull(r[0]),numOrNull(r[1])]:[null,null]):undefined},
@@ -2755,7 +2765,10 @@ const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.random
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
 const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
 const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),ROWKEYS=keysWhere(f=>f.byKey);
-let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
+/* 端末に保存してあった中身を状態にする。何か保存してある(前から使っている)のに無い項目は legacy の値 */
+const fromStored=o=>{const s=Object.assign(def(),o),used=o&&Object.keys(o).length;
+  if(used)Object.entries(SETTINGS).forEach(([k,f])=>{if(f.legacy!==undefined&&o[k]===undefined)s[k]=f.legacy});return s};
+let S;try{S=fromStored(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
 const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert(t('store.full')),0)}}
   if(was!==unsaved)setTimeout(()=>softRender(),0)}; // 作り直さない入力欄で変わったときも、上の1行を出し入れする
@@ -2931,7 +2944,7 @@ const aiNew=k=>{const d=getDay(k),seen=new Set(cleanSeen(S.aiSeen));return [...d
 const aiTag=e=>isAI(e)?`<span class="rtag">${t('common.aiGuess')}</span>`:'';
 /* 読み込んだファイルやサーバーの設定を、決まった形と型にそろえる。項目ごとのそろえ方は SETTINGS */
 function cleanState(o){const d=def();
-  Object.entries(SETTINGS).forEach(([k,f])=>{const v=f.clean(o[k]);if(v!==undefined)d[k]=v});
+  Object.entries(SETTINGS).forEach(([k,f])=>{const v=f.clean(o[k]);if(v!==undefined)d[k]=v;else if(f.legacy!==undefined)d[k]=f.legacy});
   return d}
 function totals(day){
   const tot=N.map(()=>0),miss=N.map(()=>false);
@@ -3678,7 +3691,7 @@ function nutSheet(i,span){
   const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),total=all.reduce((a,r)=>a+r[1],0),rest=all.slice(8);
   const L=all.slice(0,8);if(rest.length)L.push([t('common.other',{n:rest.length}),rest.reduce((a,r)=>a+r[1],0)]);
   const hid=i===IX.kcal&&S.hideK,range=hid?'':rangeTxt(l,u,i);
-  let h=(hid?'':`<p class="note" style="margin:0">${range?`${i===IX.kcal&&!span?[t('nutsheet.body.target0',{day:dw}),t('nutsheet.body.target1',{day:dw}),t('nutsheet.body.target2',{day:dw})][exRate()/50]:i===IX.kcal&&V.pa?t('nutsheet.body.dailyPlan'):t('nutsheet.body.daily')} <b class="num">${range}</b>`:t('nutsheet.body.noTarget')}</p>`)+
+  let h=(hid?'':`<p class="note" style="margin:0">${range?`${i===IX.kcal&&!span?{0:t('nutsheet.body.target0',{day:dw}),50:t('nutsheet.body.target1',{day:dw}),75:t('nutsheet.body.target75',{day:dw}),100:t('nutsheet.body.target2',{day:dw})}[exRate()]:i===IX.kcal&&V.pa?t('nutsheet.body.dailyPlan'):t('nutsheet.body.daily')} <b class="num">${range}</b>`:t('nutsheet.body.noTarget')}</p>`)+
     (i===IX.kcal&&!hid&&(!span||ks.length)?`<p class="note">${span?t('nutsheet.body.netAvg'):t('nutsheet.body.netOf',{day:dw})} <b class="num">${span?r0(V.net):netOf({t:tot,ex})}</b>kcal</p>`:'')+
     (span&&!ks.length?'':`<h4 class="xh">${span?t('nutsheet.body.spanAvg',{n:span,m:ks.length}):multi&&k>1?t('nutsheet.body.daysAvg',{n:k}):t('nutsheet.body.dayTotal',{day:dw})} <span class="num">${unk?'−':hid?kc(''):fmt(avg[i],i)}</span>${unk||hid?'':unit}${i===IX.kcal?t('nutsheet.body.eatenMark'):''}</h4>`)+
     (unk?`<p class="note">${t('nutsheet.body.unknown')}</p>`:'')+
@@ -4001,7 +4014,9 @@ function vSettings(){
     <div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${t('settings.goalWHelp')}</small></label><input id="gw" inputmode="decimal" value="${S.goalW??''}" placeholder="${t('common.unset')}"></div>
     <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
-    <div class="chips" role="group" aria-label="${t('settings.exRate')}">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${[t('settings.exRate.0'),t('settings.exRate.1'),t('settings.exRate.2')][v/50]} ${v}%</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="${t('settings.exRate')}">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
+    <p class="note" id="exex" aria-live="polite" style="margin:4px 0">${exExample(exRate())}</p>
+    ${exRate()===EXREC?'':`<p class="note" id="exrec" style="margin:4px 0">${t('settings.exRate.recNote',{p:EXREC})}</p>`}
     <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote')}</p>
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
@@ -4088,12 +4103,12 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
   typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // 後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k]});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
+function useSettings(sv,mine){const c=cleanState({days:{},...sv});SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();let add=false;
   if(mine)LISTKEYS.forEach(k=>{const name=SETTINGS[k].byName;(mine[k]||[]).forEach(st=>{if(!(S[k]||(S[k]=[])).some(x=>name(x)===name(st))){S[k].push(st);add=true}})});return add}
 /* 設定を送る前に、ほかの端末で変わった分を取りこむ。前回合わせた内容(C.sent)とくらべて、この端末で変えた項目だけをこの端末の値にする。
    食品とセットは名前ごとに見て、ほかの端末で足した分は残し、この端末で消した分は消す */
 function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{base=JSON.parse(C.sent||'{}')||{}}catch(e){}
-  SYNCKEYS.forEach(k=>{if(SETTINGS[k].added&&base[k]===undefined)base[k]=SETTINGS[k].init()}); // その項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
+  SYNCKEYS.forEach(k=>{if(SETTINGS[k].added&&base[k]===undefined)base[k]=SETTINGS[k].legacy??SETTINGS[k].init()}); // その項目が無かった版で合わせた内容:初期値のままなら、ほかの端末の選び方を使う
   if(Array.isArray(base.myFoods))base.myFoods=base.myFoods.map(fixRow); // 前の形のままの控えと比べて「この端末で変えた」と見誤らないように
   const loc=JSON.parse(JSON.stringify(settingsOut())),J=JSON.stringify,c=cleanState({days:{},...sv});
   SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
@@ -4889,7 +4904,7 @@ document.addEventListener('click',ev=>{
     if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;save()}closeSheet();render()}
   else if(a==='editfood')editFood(d.id);
   else if(a==='editex')editEx(d.id);
-  else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+  else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const eg=$('#exex');if(eg)eg.textContent=exExample(exRate());const rec=$('#exrec');if(rec)rec.hidden=S.exRate===EXREC}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   else if(a==='upfood'){const g=pf($('#g').value);if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams());
     const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
@@ -5010,7 +5025,7 @@ setInterval(()=>{if(!document.hidden&&C)cloudPull()},LIMITS.pollMs);
 let lastDay=TODAY();function dayCheck(){if(document.body.classList.contains('open'))return;const today=TODAY();if(today!==lastDay){if(cur===lastDay)cur=today;lastDay=today;pend=true;softRender()}}
 setInterval(dayCheck,30000);
 // 同じブラウザの別のタブで記録が変わったら、こちらも読み直す(古い内容で上書きしない)
-addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){S=Object.assign(def(),JSON.parse(e.newValue));migrate();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){C=JSON.parse(e.newValue||'null')}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){S=fromStored(JSON.parse(e.newValue));migrate();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){C=JSON.parse(e.newValue||'null')}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 // ホーム画面に置いたときにオフラインでも開けるようにする。裏から戻ったときは、新しい版が出ていれば読み直す
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||location.protocol!=='https:')return;

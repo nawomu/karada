@@ -322,7 +322,7 @@ test('運動: (メッツ−1)×体重×時間×1.05', () => {
 test('運動: 差し引きの割合 100・50・0%', () => {
   const a = load();
   a.run('flat(0,2000); exr(0,301)');
-  for (const [rate, net] of [[100, 1699], [50, 1849], [0, 2000]]) {
+  for (const [rate, net] of [[100, 1699], [75, 1774], [50, 1849], [0, 2000]]) {
     a.run(`S.exRate=${rate}`);
     assert.strictEqual(a.run('netOf(totals(getDay(TODAY())))'), net, `${rate}%`);
     clean(a.view(), `今日 ${rate}%`);
@@ -457,7 +457,7 @@ test('消費カロリー: 食べた量の平均 − 体重の変化×7200÷日�
 });
 test('消費カロリー: 差し引いている運動の分を目安に足してから比べる', () => {
   const a = load();
-  a.run(BURN + 'for(let k=1;k<=28;k++) exr(k,300);');
+  a.run(BURN + 'S.exRate=100; for(let k=1;k<=28;k++) exr(k,300);');
   assert.strictEqual(a.run('burnStats().exa'), 300);
   let t = plain(a.run('burnCard()'));
   assert(t.includes('運動の分(約300kcal/日)を足すと') && t.includes('約190kcal多い'), t);
@@ -763,7 +763,7 @@ test('AIに渡す文: 目標・7日の記録・お願い・まとめが入る', 
   const a = load();
   a.run(mixed(10) + 'S.hideK=true; S.hideW=true;');
   const t = a.run('aiText()');
-  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の100%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
+  for (const s of ['【1日の目標】', '【直近7日の記録】(今日は 2026-03-15)', '【お願い】', '"date":"2026-03-15"', '・使える項目:', '【この7日間のまとめ(アプリの計算)】', 'よかった点:', '体重 67kg', '「食事 − 運動の75%」', '(おやすみの日)', '(ざっくり 500kcal)', '  運動: '])
     assert(t.includes(s), s);
   assert(!/NaN|undefined|Infinity|null/.test(t));
   assert.strictEqual(t.split('\n').filter(l => /^2026-03-\d\d/.test(l)).length, 7);
@@ -2266,7 +2266,7 @@ function serverCounting() {
 test('一本化: 7日間の平均に入れる日と平均が、アプリと受け口で同じ', () => {
   const server = serverCounting();
   const variants = [
-    '', 'S.exRate=50', 'S.exRate=0', 'S.kcal=3200', "getDay(TODAY()).foods.length=0", "food(0,vec({kcal:4000,p:10}))",
+    '', 'S.exRate=100', 'S.exRate=50', 'S.exRate=0', 'S.kcal=3200', "getDay(TODAY()).foods.length=0", "food(0,vec({kcal:4000,p:10}))",
     "getDay(TODAY()).ex.length=0;exr(0,3000);food(0,vec({kcal:2500}))", "plan(0,3000)", "rest(0);rest(1)", "food(2,vec({p:1}),{id:'nokcal'});rec(2).foods.splice(0,rec(2).foods.length-1)",
   ];
   let sawToday = false, sawNotToday = false;
@@ -2847,6 +2847,33 @@ test('カロリーの見直し: はじめにの画面でも同じ部品が出る
   assert(a.view().includes('class="kask"'));
   assert.deepStrictEqual(a.json('[REF.kcal.m[1],REF.kcal.f[4]]'), [[2350, 2750, 3150], [1450, 1750, null]]);
   assert.strictEqual((APPSRC.match(/function kcalOffer\(/g) || []).length, 1);
+});
+
+/* ===== 運動を差し引く割合の75%(おすすめ。経緯 2026-12-25) ===== */
+test('割合: まっさらな端末だけ75%。前からある記録・ファイル・クラウドの設定に割合が無ければ100%のまま。選んだ値は変わらない', () => {
+  assert.strictEqual(load().run('S.exRate'), 75);
+  assert.strictEqual(load({ guide: 1 }).run('S.exRate'), 100, '前からある保存に割合が無い');
+  assert.strictEqual(load({ guide: 1, exRate: 50 }).run('S.exRate'), 50);
+  const a = load();
+  assert.strictEqual(a.run("cleanState({days:{}}).exRate"), 100);
+  a.run("useSettings({course:'std',kcal:2000})");
+  assert.strictEqual(a.run('S.exRate'), 100, '割合の無いクラウドの設定');
+  a.run('S.exRate=75; useSettings({})');
+  assert.strictEqual(a.run('S.exRate'), 75, '設定が空なら初めのまま');
+  const m = load({ guide: 1 }); m.run("C={sent:JSON.stringify({course:'std'})}; mergeSettings({course:'std',exRate:50})");
+  assert.strictEqual(m.run('S.exRate'), 50, '割合が無い版で合わせた控え:この端末は変えていないので、クラウドの選び方を使う');
+  assert.strictEqual(load().json('settingsOut()').exRate, 75, 'クラウドと受け口には必ず値を送る');
+});
+test('割合: 75%の計算と、おすすめの印、例の文。前から使っている人には「おすすめは75%です」', () => {
+  const a = load({ guide: 1, exRate: 100 }); a.run("tab='settings'");
+  let v = plain(a.view());
+  assert(v.includes('おすすめ75%') && v.includes('おすすめは75%です') && v.includes('100%なら300kcal分'));
+  a.run('S.exRate=75'); v = plain(a.view());
+  assert(v.includes('75%なら225kcal分') && !v.includes('おすすめは75%です'));
+  a.run('S.exRate=0');
+  assert(plain(a.view()).includes('食べてよい分には足しません'));
+  assert.strictEqual(a.run('S.exRate=75; exCut(301)'), 226);
+  a.run("tab='today'; nutSheet(IX.kcal)");
 });
 
 let failed = 0;

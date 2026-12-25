@@ -37,7 +37,7 @@ function load() {
   for (const h of ['const LANG=', 'const LOCALE=', 'function t(']) run(cut(src, h, h === 'function t(' ? '}' : ';'));
   // def() と build() がアプリの中で使う道具の代わり。表の一覧では「何も選んでいない」状態の目標を使う
   run('var cleanType=()=>({}),cleanRef=()=>({}),refStd=()=>STD.map(r=>r.slice()),cleanIn=()=>null,okKcal=null,IX=Object.fromEntries(N.map((n,i)=>[n[0],i])),FV=2');
-  for (const h of ['const EXMET=[', 'const EX=EXMET', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[', 'const catName=']) run(cut(src, h, ';'));
+  for (const h of ['const EXMET=[', 'const EX=EXMET', 'const EXREC=', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[', 'const catName=']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'const qHit=', ';'));
