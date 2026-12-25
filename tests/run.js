@@ -2567,6 +2567,32 @@ test('見た目: 切れ目の無い長い名前や細い画面でも、横には
   assert(/\n\.link\{[^}]*min-width:40px/.test(css), '短い言葉の押す所');
 });
 
+/* ===== 今日のまとめ:大きい数字は「次の境目まであと」、棒は1本(経緯 2026-12-25) ===== */
+test('今日: 大きい数字は、少なめ=下限まで、範囲内=上限まで、多め=超えた分。丸いグラフと、2本目の棒は無い', () => {
+  const big = v => +v.match(/<p class="rem"><b class="num"[^>]*>(\d+)<\/b>/)[1];
+  for (const [kcal, want, head] of [[500, 1944 - 500, '少なめです。範囲内まであと'], [2000, 2344 - 2000, '範囲内です。上限まであと'], [2600, 2600 - 2344, '多めです。上限より上に']]) {
+    const a = load({ guide: 1 });
+    a.run(`food(0,vec({kcal:${kcal}}))`);
+    const v = a.view(), card = v.slice(v.indexOf('class="hero"'), v.indexOf('class="restrow"'));
+    assert.strictEqual(big(card), want, head);
+    assert(plain(card).includes(head), head);
+    assert.strictEqual((card.match(/class="bar[ "]/g) || []).length, 1);
+    assert(card.includes('class="band"') && (card.match(/<u /g) || []).length === 2, '目安の位置');
+    assert(!v.includes('class="ring"') && !v.includes('class="msg ok"'), '同じことを2回出さない');
+    assert(!card.includes('class="cut"') && !plain(card).includes('差し引き'), '運動が無いときは、差し引きを出さない');
+  }
+});
+test('今日: 運動は食事と並べて出し、棒では差し引いた分をしま模様にする。「数字を隠す」では数字を出さない', () => {
+  const a = load({ guide: 1 });
+  a.run("food(0,vec({kcal:2000})); exr(0,300)");
+  let v = a.view(), card = v.slice(v.indexOf('class="hero"'), v.indexOf('class="restrow"'));
+  assert(card.includes('class="cut"'));
+  for (const s of ['食べた2000', '運動で消費−300', '差し引き1700']) assert(plain(card).includes(s), s);
+  a.run('S.hideK=true');
+  v = a.view(); card = v.slice(v.indexOf('class="hero"'), v.indexOf('class="restrow"'));
+  assert(!/\d{3}/.test(textOf(card)) && card.includes('class="band"'), textOf(card));
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

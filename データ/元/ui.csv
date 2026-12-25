@@ -252,10 +252,12 @@ guide.later,あとでやる,Later,はじめての案内(今日の画面)。英�
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
 today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
 today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認
-today.msg.over,{word}です。上限より {n} kcal 上です,{word}: {n} kcal over the upper limit,今日の画面。英語は未確認
-today.msg.overSpread,{word}です。上限より {n} kcal 上です。このあとの日でならせます,{word}: {n} kcal over the upper limit. You can even it out over the coming days,今日の画面。英語は未確認
-today.msg.ok,{word}です。上限まであと {n} kcal,{word}: {n} kcal left before the upper limit,今日の画面。英語は未確認
-today.msg.under,{word}です。{ok}まであと {n} kcal(上限まで {max} kcal),{word}: {n} kcal more to be {ok} ({max} kcal to the upper limit),今日の画面。英語は未確認
+today.hero.under,{word}です。{ok}まであと,{word}: still needed to be {ok},今日の画面。英語は未確認
+today.hero.ok,{word}です。上限まであと,{word}: left before the upper limit,今日の画面。英語は未確認
+today.hero.over,{word}です。上限より上に,{word}: over the upper limit by,今日の画面。英語は未確認
+today.hero.max,上限まで {n} kcal,{n} kcal to the upper limit,今日の画面。英語は未確認
+today.hero.spread,このあとの日でならせます,You can even it out over the coming days,今日の画面。英語は未確認
+today.bar.hidden,下の棒で、目安に対する位置が分かります。緑の帯が目安です。,The bar shows where you are against your target. The green band is the target.,今日の画面。英語は未確認
 today.why.lowered,目安を少し下げました,Target lowered a little,今日の画面。英語は未確認
 today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
 today.why.exSome,運動の一部を差し引いています,Part of your exercise is subtracted,今日の画面。英語は未確認
@@ -265,10 +267,6 @@ today.why.adj,この数日の{word}分 {n},recent {word}: {n},今日の画面。
 today.why.plan,予定の分 {n},plan: {n},今日の画面。英語は未確認
 today.why.exPart,運動 {ex}kcal のうち {off},"Of {ex}kcal exercise, {off}",今日の画面。英語は未確認
 today.why.exPartOff,{n}kcal を差し引き,{n}kcal subtracted,今日の画面。英語は未確認
-today.why.exFull,運動 {ex}kcal を差し引いて、{net},"With exercise {ex}kcal, {net}",今日の画面。英語は未確認
-today.netKcal,差し引き {n}kcal,net {n}kcal,今日の画面。英語は未確認
-today.ring.net,差し引き kcal,Net kcal,今日の画面。英語は未確認
-today.ring.hidden,輪と下の棒で、目安に対する位置が分かります。緑の帯が目安です。,The ring and bars show where you are against your target. The green band is the target.,今日の画面。英語は未確認
 today.span.aria,まとめて見る日数,Days to look at together,今日の画面。英語は未確認
 today.span.1,今日だけ,Today only,今日の画面。英語は未確認
 today.span.2,昨日と今日,Yesterday and today,今日の画面。英語は未確認

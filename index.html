@@ -52,20 +52,17 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 
-/* ヒーロー */
-.hero{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}
-.ring{position:relative;width:128px;height:128px}
-.ring svg{transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
-.ring .trk{stroke:var(--line)}
-.ring .val{stroke:var(--food);transition:stroke-dashoffset .9s var(--spring),stroke .3s}
-.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring .mid b{font-size:27px;line-height:1.1}
-.ring .mid span{font-size:11px;color:var(--sub)}
-.eq{display:grid;gap:7px}
-.eq div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
-.eq b{font-size:19px}
-.eq .f b{color:var(--food)} .eq .m b{color:var(--move)}
+/* 今日のまとめ。いちばん大きい数字は「あと何kcal」(超えたら、超えた分)。棒は1本で、緑の帯と2本の線が目安の位置。
+   青=差し引き、しま模様の青緑=運動で差し引いた分(食事と運動を同じ1本に出す) */
+.rem-head{margin:0;font-size:14px;color:var(--sub)}
+.rem{margin:0 0 4px;font-size:16px;line-height:1.3}.rem b{font-size:44px;margin-right:4px}
+.rem-word{margin:0 0 8px;font-size:22px;font-weight:700}
+.bar.main{height:20px;margin-top:8px}
+.bar.main i.cut{background:repeating-linear-gradient(-45deg,var(--move) 0 4px,var(--move-soft) 4px 7px);border-radius:0 99px 99px 0}
+.bar.main u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.bar-l{margin:4px 0 0;font-size:12px;color:var(--sub);text-align:right}
+.trio{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px;text-align:center;font-size:12px;color:var(--sub)}
+.trio b{display:block;font-size:19px;color:var(--ink)} .trio .f b{color:var(--food)} .trio .m b{color:var(--move)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .duo{margin-top:14px;display:grid;gap:6px}
 .duo .row{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;font-size:11px;color:var(--sub)}
@@ -671,10 +668,12 @@ const WORDS={
 'today.msg.rest':['おやすみの日です。目安の計算には入れません','Rest day. Not counted toward the target'],
 'today.msg.hkThan':['目安より{word}です','{word} vs. your target'],
 'today.msg.hkWithin':['目安の{word}です','{word}'],
-'today.msg.over':['{word}です。上限より {n} kcal 上です','{word}: {n} kcal over the upper limit'],
-'today.msg.overSpread':['{word}です。上限より {n} kcal 上です。このあとの日でならせます','{word}: {n} kcal over the upper limit. You can even it out over the coming days'],
-'today.msg.ok':['{word}です。上限まであと {n} kcal','{word}: {n} kcal left before the upper limit'],
-'today.msg.under':['{word}です。{ok}まであと {n} kcal(上限まで {max} kcal)','{word}: {n} kcal more to be {ok} ({max} kcal to the upper limit)'],
+'today.hero.under':['{word}です。{ok}まであと','{word}: still needed to be {ok}'],
+'today.hero.ok':['{word}です。上限まであと','{word}: left before the upper limit'],
+'today.hero.over':['{word}です。上限より上に','{word}: over the upper limit by'],
+'today.hero.max':['上限まで {n} kcal','{n} kcal to the upper limit'],
+'today.hero.spread':['このあとの日でならせます','You can even it out over the coming days'],
+'today.bar.hidden':['下の棒で、目安に対する位置が分かります。緑の帯が目安です。','The bar shows where you are against your target. The green band is the target.'],
 'today.why.lowered':['目安を少し下げました','Target lowered a little'],
 'today.why.raised':['目安を少し上げました','Target raised a little'],
 'today.why.exSome':['運動の一部を差し引いています','Part of your exercise is subtracted'],
@@ -684,10 +683,6 @@ const WORDS={
 'today.why.plan':['予定の分 {n}','plan: {n}'],
 'today.why.exPart':['運動 {ex}kcal のうち {off}','Of {ex}kcal exercise, {off}'],
 'today.why.exPartOff':['{n}kcal を差し引き','{n}kcal subtracted'],
-'today.why.exFull':['運動 {ex}kcal を差し引いて、{net}','With exercise {ex}kcal, {net}'],
-'today.netKcal':['差し引き {n}kcal','net {n}kcal'],
-'today.ring.net':['差し引き kcal','Net kcal'],
-'today.ring.hidden':['輪と下の棒で、目安に対する位置が分かります。緑の帯が目安です。','The ring and bars show where you are against your target. The green band is the target.'],
 'today.span.aria':['まとめて見る日数','Days to look at together'],
 'today.span.1':['今日だけ','Today only'],
 'today.span.2':['昨日と今日','Yesterday and today'],
@@ -2925,7 +2920,6 @@ function render(){
   if(had)focusKey('#view '+had);
   if(tab==='today')requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
-    const c=$('.ring .val');if(c)c.style.strokeDashoffset=c.dataset.o;
   }));
 }
 /* 繰り越しの計算。1日に目安を動かすのは、真ん中の15%まで(10kcal刻み) */
@@ -3024,20 +3018,30 @@ function guideCard(){
 }
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=viewStats(),planned=planOf(cur);
-  const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex}),mid=(lo+hi)/2,C=2*Math.PI*52;
-  const ratio=Math.max(0,Math.min(1,net/mid));
+  const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
   const state=net>hi?'over':net>=lo?'ok':'under';
   const col=rest?'var(--sub)':state==='over'?'var(--over)':state==='ok'?'var(--ok)':'var(--low)';
   const hk=S.hideK,word=WORD[state];
-  const bn=x=>`<b class="num">${x}</b>`,ov={word:WORD.over,n:bn(net-hi)};
-  const msg=rest?t('today.msg.rest'):hk?(state==='ok'?t('today.msg.hkWithin',{word}):t('today.msg.hkThan',{word})):state==='over'?(multi?t('today.msg.overSpread',ov):t('today.msg.over',ov)):
-    state==='ok'?t('today.msg.ok',{word:WORD.ok,n:bn(hi-net)}):
-    t('today.msg.under',{word:WORD.under,ok:WORD.ok,n:bn(lo-net),max:bn(hi-net)});
-  const scale=Math.max((hi+off)*1.15,eat,ex);
+  const bn=x=>`<b class="num">${x}</b>`;
+  // 大きく出すのは、次の境目までの量:少なめ=下限まで、範囲内=上限まで、多め=上限を超えた分
+  const left=state==='over'?net-hi:state==='ok'?hi-net:lo-net;
+  const head=state==='over'?t('today.hero.over',{word}):state==='ok'?t('today.hero.ok',{word}):t('today.hero.under',{word,ok:WORD.ok});
+  const top=rest?`<p class="rem-word" style="font-size:15px">${t('today.msg.rest')}</p>`:
+    hk?`<p class="rem-word" style="color:${col}">${state==='ok'?t('today.msg.hkWithin',{word}):t('today.msg.hkThan',{word})}</p>`:
+    `<p class="rem-head">${head}</p><p class="rem"><b class="num" style="color:${col}">${left}</b>kcal</p>`+
+    (state==='under'?`<p class="rem-head">${t('today.hero.max',{n:bn(hi-net)})}</p>`:state==='over'&&multi?`<p class="rem-head">${t('today.hero.spread')}</p>`:'');
+  // 1本の棒。右の端は、上限の少し先か、食べた量の大きいほう
+  const scale=Math.max(hi*1.15,eat,net,1),pos=v=>Math.max(0,Math.min(100,v/scale*100)),blue=Math.max(0,net),gone=off>0?Math.max(0,eat-blue):0;
+  const bar=`<div class="bar main" aria-hidden="true"><span class="band" style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></span><i style="background:var(--food);width:0" data-w="${pos(blue)}"></i>`+
+    (gone?`<i class="cut" style="left:${pos(blue)}%;width:0" data-w="${pos(blue+gone)-pos(blue)}"></i>`:'')+`<u style="left:${pos(lo)}%"></u><u style="left:${pos(hi)}%"></u></div>`;
+  const nums=hk?`<p class="note">${t('today.bar.hidden')}</p>`:`<p class="bar-l">${adj||plan?t('today.targetOf',{day:dw}):t('common.target')} <span class="num">${lo}〜${hi}</span></p>
+    <div class="trio"><div class="f"><i class="dot" style="background:var(--food)"></i>${t('common.eaten')}<b class="num">${eat}</b></div>
+      <div class="m"><i class="dot" style="background:var(--move)"></i>${t('common.burned')}<b class="num">${part||!ex?'':'−'}${ex}</b></div>`+
+    (off?`<div>${t('common.net')}<b class="num">${net}</b></div>`:'')+`</div>`;
   // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
   const lines=hk?[adj?(adj>0?t('today.why.lowered'):t('today.why.raised')):'',plan?t('why.row.planHidden'):'',ex&&exRate()?(part?t('today.why.exSome'):t('today.why.exAll')):''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(adj||plan?`<span>${t('today.why.base',{range:`<span class="nw num">${lo0}〜${hi0}</span>`})} → <span class="nw">${t('today.targetOf',{day:dw})} <b class="num">${lo}〜${hi}</b></span><wbr>${adj?`<span class="nw">(${t('today.why.adj',{word:adj>0?WORD.over:WORD.under,n:bn((adj>0?'−':'+')+Math.abs(adj))})}${plan?'':')'}</span>`:''}<wbr>${plan?`<span class="nw">${adj?'・':'('}${t('today.why.plan',{n:bn('+'+plan)})})</span>`:''}</span>`:'')+
     (!ex?'':part?`<span>${t('today.why.exPart',{ex:`<span class="num">${ex}</span>`,off:`<span class="nw">${t('today.why.exPartOff',{n:bn(off)})}</span>`})}</span>`:
-      `<span>${t('today.why.exFull',{ex:`<span class="num">−${ex}</span>`,net:`<span class="nw">${t('today.netKcal',{n:bn(net)})}</span>`})}</span>`);
+      multi&&!adj&&!plan?`<span>${t('why.title')}</span>`:'');
   const why=!lines?'':multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
   const any=hasRec();
   const rel=relDay(cur);
@@ -3045,21 +3049,8 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1>${cur===TODAY()?'':`<button class="todaybtn" data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button>`}</div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
   ${note}${cmLine()}${guideCard()}${dayStrip(cur)}${aiLine(cur)}
-  <div class="card"><div class="hero">
-    <div class="ring"><svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle class="trk" cx="64" cy="64" r="52"/>
-      <circle class="val" cx="64" cy="64" r="52" style="stroke:${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-ratio)}"/></svg>
-      <div class="mid"><div>${hk?`<b style="font-size:22px;color:${col}">${rest?t('common.rest'):word}</b>`:`<b class="num">${net}</b><br><span>${t('today.ring.net')}</span>`}</div></div></div>
-    ${hk?`<p class="note" style="margin:0">${t('today.ring.hidden')}</p>`:`<div class="eq">
-      <div class="f"><span><i class="dot" style="background:var(--food)"></i>${t('common.eaten')}</span><b class="num">${eat}</b></div>
-      <div class="m"><span><i class="dot" style="background:var(--move)"></i>${t('common.burned')}</span><b class="num">${part||!ex?'':'−'}${ex}</b></div>
-      <div><span>${adj||plan?t('today.targetOf',{day:dw}):t('common.target')}</span><span class="num">${lo}〜${hi}</span></div>
-    </div>`}</div>
+  <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
-    <div class="duo">
-      <div class="row"><span>${t('common.meal')}</span><div class="bar"><span class="band" style="left:${(lo+off)/scale*100}%;width:${(hi-lo)/scale*100}%"></span><i style="background:var(--food);width:0" data-w="${Math.min(100,eat/scale*100)}"></i></div></div>
-      <div class="row"><span>${t('common.move')}</span><div class="bar"><i style="background:var(--move);width:0" data-w="${Math.min(100,ex/scale*100)}"></i></div></div>
-    </div>
-    <div class="msg ${rest?'rest':state}">${msg}</div>
   </div>
   ${any?`<div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
   <div class="restrow"><button class="chip${rest?' on':''}" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="${rest}">${rest?t('today.rest.off'):t('today.rest.on')}</button>${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:cur>=TODAY()&&!rest?`<button class="chip" data-act="plan">${t('plan.title')}</button>`:''}</div>`;
