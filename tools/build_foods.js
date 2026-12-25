@@ -219,7 +219,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), groups = [];
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [];
   let extraPortions = 0;
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -256,14 +256,26 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (ps.length) unit[name] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
     extraPortions += Math.max(0, ps.length - 1);
     for (const a of list(r['言いかえ'])) alias.push([a, name, 1]);
-    // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品(グループごとに1品まで)
+    // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品。
+    // 「豆腐」のように書くと、その食品に決める(グループごとに1品まで)。「豚肉=1」のように番号を付けると、決めずに、番号の順で先に見せて確かめてもらう
     const gs = list(r['グループ']); groups.push(gs);
-    for (const g of list(r['代表'])) {
+    for (const cell of list(r['代表'])) {
+      const [g, no] = cell.split('=');
       if (!gs.includes(g)) errors.push(`${at}: 代表「${g}」が、この行のグループにありません`);
-      else if (reps.has(g)) errors.push(`${at}: グループ「${g}」の代表が2つあります(もう1つは ${reps.get(g)})`);
+      else if (no !== undefined) {
+        const o = tops[g] || (tops[g] = []);
+        if (!/^[1-9]$/.test(no)) errors.push(`${at}: 代表の番号は「豚肉=1」の形(1〜9)で書きます「${cell}」`);
+        else if (o[no]) errors.push(`${at}: グループ「${g}」の ${no} 番が2つあります(もう1つは ${o[no]})`);
+        else o[no] = id;
+      } else if (reps.has(g)) errors.push(`${at}: グループ「${g}」の代表が2つあります(もう1つは ${reps.get(g)})`);
       else { reps.set(g, name); if (g !== name) alias.push([g, name, 1]); }
     }
   }
+  for (const g of Object.keys(tops)) {
+    if (reps.has(g)) errors.push(`${region}/foods.csv: グループ「${g}」に、決める代表(${reps.get(g)})と、番号の付いた代表の両方があります。どちらかにします`);
+    tops[g] = tops[g].filter(Boolean);
+  }
+  const spell = [];
   for (const r of L.readTable(L.regionFiles(region).words).rows) {
     if (!r['打つ言葉'] || !r['言いかえ先']) errors.push(`${region}/words.csv ${r.line}行目: 空欄があります`);
     else if (r['役目'] === 'この食品') { // その言葉だけを言われたときに、この食品にする(ほかの言葉の途中では使わない)
@@ -272,8 +284,18 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     } else if (r['役目'] === 'グループ') { // その言葉だけを言われたときに、グループの食品を全部出す
       if (!groups.some(g => g.includes(r['言いかえ先']))) errors.push(`${region}/words.csv ${r.line}行目: 役目が「グループ」なのに、言いかえ先「${r['言いかえ先']}」というグループが食品の表にありません`);
       alias.push([r['打つ言葉'], r['言いかえ先'], 2]);
-    } else if (r['役目'] === '名前の一部') alias.push([r['打つ言葉'], r['言いかえ先']]); // 言葉の途中でも置きかえて、名前にその言葉が入る食品に広げる
-    else errors.push(`${region}/words.csv ${r.line}行目: 役目は「この食品」「グループ」「名前の一部」のどれかです`);
+    } else if (r['役目'] === '書き方') spell.push(r); // 同じ言葉の字ちがい(鮪 → まぐろ)。はじめに置きかえて、もとの字は残さない
+    else if (r['役目'] === '名前の一部') alias.push([r['打つ言葉'], r['言いかえ先']]); // 言葉の途中でも置きかえて、名前にその言葉が入る食品に広げる
+    else errors.push(`${region}/words.csv ${r.line}行目: 役目は「書き方」「この食品」「グループ」「名前の一部」のどれかです`);
+  }
+  // 書き方は、もとの字を消して置きかえる。もとの字でしか当たらない物があると、当たらなくなるので止める
+  const parts = [...foods.map(f => ['食品の名前', f[0]]), ...groups.flat().map(g => ['グループ', g]), ...alias.filter(a => !a[2]).map(a => ['名前の一部', a[0]])];
+  for (const r of spell) {
+    const at = `${region}/words.csv ${r.line}行目: 役目が「書き方」の「${r['打つ言葉']}」`, w = r['打つ言葉'], hit = parts.find(([, x]) => x.includes(w));
+    if (!/[\u4e00-\u9fff]/.test(w)) errors.push(`${at}は、漢字が入っていません。かなは、ほかの言葉の途中にも出てくるので、置きかえられません`);
+    if (hit) errors.push(`${at}が、${hit[0]}「${hit[1]}」に入っています。「名前の一部」にします`);
+    if (spell.some(o => o !== r && (o['打つ言葉'].includes(w) || o['言いかえ先'].includes(w)))) errors.push(`${at}が、ほかの「書き方」の行に入っています`);
+    alias.push([w, r['言いかえ先'], 3]);
   }
   // 前の名前は、番号の無い古い記録を引くためのもの。いまの名前や、ほかの食品の前の名前と重なると、どちらか分からなくなる
   const current = new Set(foods.map(f => f[0])), oldName = {};
@@ -283,7 +305,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     else oldName[o] = id;
   }
   if (extraPortions) warns.push(`1食の量の2つめより後 ${extraPortions} 件は、まだアプリに渡していません`);
-  return { table, foods, unit, alias, readings, fids, oldName, groups };
+  return { table, foods, unit, alias, readings, fids, oldName, groups, tops };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -309,14 +331,14 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings, groups }, kana, cat = x => x) {
+function foodBlocks({ foods, unit, alias, readings, groups, tops }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
     UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};`,
     ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',' + one : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
-    YOMI: `const YOMI=${str(readings.map((y, i) => list(y).filter(x => kana(x) !== kana(foods[i][0])).join('/')).join('|'))}.split('|');\nconst GRP=${str(groups.map(g => g.join('/')).join('|'))}.split('|'); // 食品ごとのグループ(FOODS と同じ並び。元は foods.csv の「グループ」)`,
+    YOMI: `const YOMI=${str(readings.map((y, i) => list(y).filter(x => kana(x) !== kana(foods[i][0])).join('/')).join('|'))}.split('|');\nconst GRP=${str(groups.map(g => g.join('/')).join('|'))}.split('|'); // 食品ごとのグループ(FOODS と同じ並び。元は foods.csv の「グループ」)\nconst GTOP={${Object.entries(tops).map(([g, ids]) => `${str(kana(g))}:[${ids.map(str).join(',')}]`).join(',')}}; // グループの中で先に見せる食品の番号(元は foods.csv の「代表」の「豚肉=1」)`,
   };
 }
 
@@ -353,7 +375,7 @@ const lockFile = files.lock || FILES.lock;
 
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
-const { table, foods, unit, alias, readings, fids, oldName, groups } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
+const { table, foods, unit, alias, readings, fids, oldName, groups, tops } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
 // 控えは全部の地域の分をまとめて作る。アプリに入っていない地域でも、番号のまちがいがあれば書きこまない
 const oldLock = readLock(lockFile);
 for (const l of oldLock.split('\n').filter(Boolean)) if (!L.regions().some(id => l.startsWith(id + '-'))) errors.push(`ids.lock: 「${l.split('\t').join(' ')}」の地域の表がありません`);
@@ -417,7 +439,7 @@ const blocks = {
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
-  ...foodBlocks({ foods, unit, alias, readings, groups }, app.kana, catOf),
+  ...foodBlocks({ foods, unit, alias, readings, groups, tops }, app.kana, catOf),
   ...idBlocks({ fids, oldName, starters }),
 };
 const summary = [

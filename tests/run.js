@@ -2309,6 +2309,47 @@ test('言葉と食品のつながり: 言いかえの言葉を1つだけ言っ�
   const diff = got.filter(l => { const [w, f] = l.split('\t'); return want.get(w) !== f; }).map(l => l + '(前: ' + (want.get(l.split('\t')[0]) ?? '見本に無い') + ')'); // 言葉ごとにくらべる(行を足し引きしても、ずれない)
   assert(!diff.length, `言葉が当たる食品が ${diff.length} 個変わりました:\n${diff.slice(0, 12).join('\n')}\n(これでよければ UPDATE_WORDS=1 node tests/run.js)`);
 });
+/* ===== フェーズ2「食品を決める」===== */
+const wordRows = () => require('../tools/foods_lib.js').readTable(require('../tools/foods_lib.js').regionFiles('jp').words).rows;
+const saidAs = (a, x) => a.json(`parseBulk(${JSON.stringify(x)},0).map(l=>(l.f?l.f[0]:'(なし)')+(l.unsure?' ?':''))`).join(' / ');
+test('食品を決める: 1つだけ言った 鮪・さかな・鮨・葱・鰻・蟹 が当たる。かに・うに・たかな の終わりの「に」「かな」を落とさない', () => {
+  const a = load();
+  for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', saidAs(a, 'ネギ')], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'かに缶 ?'],
+    ['かに', 'かに缶 ?'], ['カニを食べた', 'かに缶 ?'], ['かにでした', 'かに缶 ?'], ['うに', '生うに ?'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
+    ['納豆かな', '納豆'], ['お昼に納豆に', '納豆'], ['牡蠣', 'かき'], ['鰻重', 'うな丼'], ['玉葱', '玉ねぎ']]) assert.strictEqual(saidAs(a, x), want, x);
+});
+test('食品を決める: 役目「書き方」の言葉は、かなで言ったときと、まったく同じ食品になる(食品の名前・言いかえの中に入っていても)', () => {
+  const a = load(), spell = wordRows().filter(r => r['役目'] === '書き方'), said = a.json("[...new Set([...FOODS.map(f=>f[0].replace(/\\(.*?\\)/g,'')),...ALIAS.map(x=>x[0])])]"), bad = [];
+  let n = 0;
+  for (const { '打つ言葉': w, '言いかえ先': to } of spell) for (const x of said.filter(x => x.includes(to))) {
+    const y = x.split(to).join(w); if (said.includes(y)) continue; // その字で決めてある言葉
+    n++; if (saidAs(a, x) !== saidAs(a, y)) bad.push(`${y}: ${saidAs(a, y)} / ${x}: ${saidAs(a, x)}`);
+  }
+  assert(spell.length && n > 50, `くらべた数 ${n}`);
+  assert.deepStrictEqual(bad, []);
+});
+test('食品を決める: 自分の食品と記録の名前に「書き方」の字があっても、漢字でもかなでも当たる', () => {
+  const a = load();
+  a.run("S.myFoods=[['鮪の漬け丼',...vec({kcal:400}),300],['蟹',...vec({kcal:60}),50]]; food(1,vec({kcal:4}),{n:'母の海苔巻き',g:70,m:0})");
+  for (const [x, want] of [['鮪の漬け丼', '鮪の漬け丼'], ['まぐろの漬け丼', '鮪の漬け丼'], ['蟹', '蟹'], ['かに', '蟹'], ['母の海苔巻き', '母の海苔巻き'], ['母ののり巻き', '母の海苔巻き']]) assert.strictEqual(saidAs(a, x), want, x);
+  assert(search(a, '鮪').length >= 5);
+  assert.deepStrictEqual(a.json("findFoods(allFoods().map((f,i)=>[f,i]),qForms('鮪の漬け')).map(x=>x[0][0])"), ['鮪の漬け丼']);
+});
+test('食品を決める: 番号の付いた代表は、その順で先に出て、確かめてもらう。「とりにく」と「鶏肉」は同じ並び', () => {
+  const a = load(), top = a.json('GTOP'), rank = x => a.json(`rankFoods(${JSON.stringify(x)},matchCtx(0)).map(h=>h.f[0])`);
+  assert(Object.keys(top).length >= 4);
+  for (const [g, ids] of Object.entries(top)) {
+    assert.deepStrictEqual(rank(g).slice(0, ids.length), ids.map(id => a.run(`FOODS[FID.indexOf('${id}')][0]`)), g);
+    assert(saidAs(a, g).endsWith(' ?'), g);
+  }
+  for (const [x, y] of [['とりにく', '鶏肉'], ['ぶたにく', '豚肉'], ['ぎゅうにく', '牛肉'], ['とり肉', '鶏肉']]) assert.deepStrictEqual(rank(x), rank(y), x);
+  a.run("food(1,vec({kcal:4}),{n:'豚ヒレ',g:70,m:0})");
+  assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
+});
+test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byDry', 'byShortName', 'byTable']);
+  assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
+});
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
   const a = load();
   const bad = BULK.map(([t, want]) => [t, parsed(a, t), want]).filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
@@ -2385,7 +2426,7 @@ test('まとめて入れる: 食事の名前で始まる文、つなぎの「に
   };
   for (const [x, w] of Object.entries(want)) assert.deepStrictEqual(read(x), w, x);
   const top = (x, m) => read(x, m)[0][0];
-  assert.deepStrictEqual(['牛肉', '豚肉', '鶏肉', 'ラーメン', '冷奴', 'ひややっこ'].map(x => top(x, 0)), ['牛もも赤身', '豚ヒレ', '鶏むね(皮なし)', 'しょうゆラーメン', '木綿豆腐', '木綿豆腐']);
+  assert.deepStrictEqual(['牛肉', '豚肉', '鶏肉', 'ラーメン', '冷奴', 'ひややっこ'].map(x => top(x, 0)), ['牛こま(かた)', '豚こま(かた)', '鶏むね(皮なし)', 'しょうゆラーメン', '木綿豆腐', '木綿豆腐']);
 });
 test('足す窓: 今日でない日と、開いたまま日付が変わったときは、見出しに日付が付く', () => {
   const a = load(); a.run('foodSheet(0)'); assert(a.sheet().includes('>朝食に追加</h3>'));
@@ -2530,6 +2571,28 @@ test('番号: 名前を直すのに「前の名前」が無い・行を消す・
   assert(bad(list => { rowById(list, id)['前の名前'] = 'ごはん(白米)'; }).includes('重なって'), 'いまの名前と重なる');
   const B = require('../tools/build_foods.js'), r = B.generate();
   assert.strictEqual(r.lockText, fs.readFileSync(r.lockFile, 'utf8'), 'ids.lock は表と同じ');
+});
+
+test('さがす: 記録にだけある名前・セット・自分の食品は、書き方の漢字でも、かなでも、打っている途中でも出る', () => {
+  const a = load({ guide: 1 });
+  a.run("['海苔弁当(のり屋)','鮪の漬け丼','駅の蕎麦'].forEach((n,i)=>food(1,vec({kcal:300}),{id:'s'+i,n,g:100,m:1}));S.sets=[{n:'帆立と蟹の夕食',items:[]}];S.myFoods=[['帆立バターご飯',...vec({kcal:1})],['豚骨ラーメン家系',...vec({kcal:1})]];giveIds(S);foodSheet(1)");
+  const shows = (q, n) => { a.run(`fs.q=${JSON.stringify(q)};foodRows()`); assert(a.$('#flist').innerHTML.includes(n), `${q} → ${n}`); };
+  for (const q of ['海', '海苔', '海苔弁当', 'のり弁当']) shows(q, '海苔弁当(のり屋)');
+  for (const q of ['鮪', '鮪の漬け丼', 'まぐろの漬け']) shows(q, '鮪の漬け丼');
+  for (const q of ['蕎麦', '駅の蕎麦', '駅のそば']) shows(q, '駅の蕎麦');
+  for (const q of ['帆', '帆立', '蟹', 'ほたて']) shows(q, '帆立と蟹の夕食');
+  for (const q of ['帆', '帆立バター', 'ほたて']) shows(q, '帆立バターご飯');
+  for (const q of ['豚', '豚骨']) shows(q, '豚骨ラーメン家系');
+  // 読みは、書き方をそろえる前の言葉でくらべる
+  assert.deepStrictEqual(a.json("findFoods(FOODS.map((f,i)=>[f,i]),qForms('蛸')).map(x=>x[0][0]).filter(n=>/豚/.test(n))"), []);
+});
+test('食品を決める: 代表の番号の書きまちがいと、当たらなくなる「書き方」は、道具が止める', () => {
+  const bad = (name, col, v) => renamedApp(list => { list.find(r => r['名前'] === name)[col] = v; }).errors.join('\n');
+  assert(bad('豚ヒレ', '代表', '豚肉=1').includes('1 番が2つ'));
+  assert(bad('豚ヒレ', '代表', '豚肉=0').includes('1〜9'));
+  assert(bad('豚ヒレ', '代表', '豚肉').includes('両方'));
+  assert(bad('豚ヒレ', '代表', '牛肉=4').includes('この行のグループにありません'));
+  assert(bad('まぐろ赤身', '名前', '鮪赤身').includes('「書き方」の「鮪」'));
 });
 
 test('番号: 新しい記録とセットに付き、自分の食品・カロリーだけには付かない', () => {
@@ -2812,6 +2875,10 @@ test('一本化: 日ごとの行(今日と履歴)は dayLine と dayRow の1か�
   assert.strictEqual(Object.keys(now).length, 7); assert.strictEqual(Object.keys(hist).length, 14);
   for (const k of Object.keys(now)) { assert(now[k], k); assert.strictEqual(now[k], hist[k], k); }
   assert(new Set(Object.values(now).map(x => x.split(',')[0])).size >= 4, '範囲内・多め・少なめ・灰色が全部ある');
+  // 1か所にしたので、くらべるだけでは気づけない所:おやすみの色、予定の分だけ右へ動く帯、棒の右の端
+  const row = x => a.run(`dayRow({k:day(5),food:true,rest:false,plan:0,ex:0,eat:2100,...${JSON.stringify(x)}},2000,2400,4000,{head:'',sub:''})`), band = h => +h.match(/class="band" style="left:([\d.]+)%/)[1];
+  assert(!/color:var\(--(ok|over|low)\)/.test(row({ rest: true, eat: 3000 })) && /color:var\(--over\)/.test(row({ eat: 3000 })), 'おやすみの日は灰色');
+  assert.strictEqual(band(row({ plan: 400 })) - band(row({})), 10); assert.strictEqual(a.run('Math.round(lineTop({ex:0,plan:500},2400))'), 3190);
 });
 test('一本化: 栄養素の不足・多めの線は LIMITS の1か所。変えると、とるとよいものと3行のまとめが両方変わる', () => {
   assert.deepStrictEqual(APPSRC.split('\n').filter(l => /[<>]\s*\w+\s*\*\s*(0?\.9|1\.05)\b/.test(l)).map(l => l.slice(0, 100)), []);
@@ -2851,6 +2918,11 @@ test('一本化: 文の中の数字は LIMITS から差しこむ。数を変え�
   a.run('LIMITS.kcalBand=150;LIMITS.kcalPerKg=7700');
   assert(settings().includes('この数字の±150') && settings().includes('体重1kgを約7,700kcalとして'));
   assert.deepStrictEqual(a.json('targets()[IX.kcal]'), [2144 - 150, 2144 + 150], '目安の幅も同じ数から');
+  // 体重のグラフの日数、3メッツの線:計算の側も同じ数を読む
+  a.run("S.weights={[day(40)]:71,[day(60)]:72,[day(0)]:70};S.hideW=false"); const pts = n => (a.run(`LIMITS.weightDays=${n};weightCard()`).match(/<circle/g) || []).length;
+  assert.deepStrictEqual([pts(90), pts(61), pts(60), pts(40)], [3, 3, 2, 0], 'ちょうど端の日も入る');
+  a.run("S.days={};exr(0,100,{mets:3,min:60});exr(1,100,{mets:2.9,min:60})"); const mid = n => (a.run(`LIMITS.metsMid=${n};exMetsRow()[1]`).match(/以上は ([\d.]+) です/) || [])[1];
+  assert.deepStrictEqual([mid(3), mid(3.1), mid(2.9)], ['3.0', '0.0', undefined], 'ちょうど3メッツは入り、2.9は入らない。全部が入れば、分けて書かない');
 });
 
 test('一本化: アプリと受け口で同じでないといけない決めごと', () => {
