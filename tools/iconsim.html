@@ -49,7 +49,7 @@ label.f{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;bo
   <div id="tabs"></div>
 </div></div>
 <main>
-  <div class="bt"><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="dots" class="on">つまむ点</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
+  <div class="bt"><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
   <p id="hint"></p>
   <div id="rows"></div>
   <h2>はじめの形(押すと入れかわる)</h2>
@@ -207,7 +207,7 @@ function rows() {
     : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
     : `<div class="row"><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
-  $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
+  $('tabs').innerHTML = `<button data-off="1" class="${grips ? '' : 'on'}">丸なし</button>` + TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
 }
 function sync() {
   document.querySelectorAll('[data-r]').forEach(i => { i.value = S[i.dataset.r]; });
@@ -241,7 +241,8 @@ function presets() {
 }
 const all = () => { rows(); $('hint').textContent = HINT[tab]; draw(); };
 const say = t => { $('msg').textContent = t; };
-$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { commit(); tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
+// 「丸なし」は丸を全部消す(下の数字はそのまま使える)。部品を選ぶと、その丸が出る
+$('tabs').onclick = e => { if (e.target.closest('[data-off]')) { grips = !grips; e.target.classList.toggle('on', !grips); draw(); return; } const b = e.target.closest('[data-t]'); if (b) { commit(); grips = true; tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
 $('rows').addEventListener('input', e => { const d = e.target.dataset;
   if (d.r) S[d.r] = r2(+e.target.value); else if (d.n) { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; S[d.n] = clamp(v, NUM[d.n][3], NUM[d.n][4]); } else if (d.col) S[d.col] = e.target.value; else return;
   draw(); later(); });
@@ -255,7 +256,6 @@ $('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
   S = copyOf(d.p ? PRE[d.p][1] : mine[d.m]); commit(); draw(); };
 $('undo').onclick = () => { commit(); if (!hist.length) return; before = hist.pop(); S = JSON.parse(before); store(); $('undo').disabled = !hist.length; draw(); };
 $('big').onclick = e => { e.target.classList.toggle('on', document.body.classList.toggle('big')); draw(); };
-$('dots').onclick = e => { grips = !grips; e.target.classList.toggle('on', grips); draw(); };
 $('cen').onclick = e => { cen = !cen; e.target.classList.toggle('on', cen); draw(); };
 $('grid').onclick = e => { grid = !grid; e.target.classList.toggle('on', grid); draw(); };
 $('bg').onclick = e => { dark = !dark; e.target.classList.toggle('on', dark); draw(); };
