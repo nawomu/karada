@@ -2163,7 +2163,7 @@ test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
 function serverCounting() {
   const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
   const line = head => ts.match(new RegExp('^' + head + '.*$', 'm'))[0];
-  const code = [line('const N = '), line('const IX'), line('const shift = '), line('const r1 = '), ts.match(/\/\/ ▼数え方[\s\S]*?\/\/ ▲数え方/)[0]].join('\n')
+  const code = [line('const N = '), line('const IX'), line('const shift = '), line('const r1 = '), line('const LIMITS = '), ts.match(/\/\/ ▼数え方[\s\S]*?\/\/ ▲数え方/)[0]].join('\n')
     .replace(/: Record<string, number>/g, '').replace(/: (any|string|number)(?=\s*[,)=;])/g, '');
   const ctx = vm.createContext({});
   vm.runInContext(code + '\nglobalThis.week = week; globalThis.counted = counted;', ctx);
@@ -2265,6 +2265,39 @@ test('一本化: 上限と決め打ちの数は LIMITS に理由つきで置く'
   const rest = APPSRC.replace(body, '');
   assert.deepStrictEqual(rest.split('\n').filter(l => /(TEXTMAX|LINEMAX|CHATMAX|SETMAX|SETITEMS|AISEEN|CMMAX|PLANMAX|PARTLY|FLOWN|CLOUDKEEP)\s*=\s*\d/.test(l)
     || /\*1\.05\*|\/60\*1\.05|\[300,500,800\]|-60\)|,20000\)|one\((960|320)\)/.test(l)).map(l => l.slice(0, 100)), []);
+});
+
+test('一本化: アプリと受け口で同じでないといけない決めごと', () => {
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
+  const build = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_foods.js'), 'utf8');
+  const a = load();
+  const lit = (src, name) => vm.runInNewContext('(' + src.match(new RegExp('\\bconst [^;\\n]*?\\b' + name + '(?:: [^=]+)? = (\\[[^\\]]*\\]|\\{.*?\\}(?=;)|/.*?/(?=[,;]))'))[1] + ')');
+  const same = (x, y, msg) => assert.strictEqual(JSON.stringify(x), JSON.stringify(y), msg);
+  // 食事の名前と順番
+  same(a.json('MEALS'), lit(ts, 'MEALS'), '食事の名前');
+  assert.strictEqual(lit(ts, 'MEAL_EN').length, a.json('MEALS').length);
+  same(lit(ts, 'MEAL_EN'), ['breakfast', 'lunch', 'dinner', 'snack']);
+  same(a.json('MEALS'), vm.runInNewContext(build.match(/const MEALNAMES = (\[[^\]]*\])/)[1]), 'build_foods の食事の名前');
+  const pin = +build.match(/const PINMAX = (\d+)/)[1];
+  assert.strictEqual(a.run('PINMAX'), pin, 'いつも見る項目の数');
+  // 投稿の場所と時刻の形
+  assert.strictEqual(a.run('SLOTRE.source'), lit(ts, 'SLOT').source);
+  assert.strictEqual(a.run('ATRE.source'), ts.match(/\bAT = \/(.*?)\/;/)[1].replace(/\//g, '\\/'));
+  // 反応の鍵
+  same(a.json('FEELS.map(f=>f[0])'), Object.keys(lit(ts, 'FEELS')), '気持ちの鍵');
+  // 数
+  const L = lit(ts, 'LIMITS');
+  for (const [k, v] of Object.entries(L)) same(a.json('LIMITS.' + k), v, 'LIMITS.' + k);
+  same(a.json('EXRATES'), lit(ts, 'EXRATES'), '差し引く割合');
+  const bare = ts.split('\n').filter(l => !/^const (LIMITS|EXRATES) =/.test(l)).join('\n');
+  assert(!/(kg|kc|k) [<>]=? (20|300|10000)\b|Math\.min\(5000|\.length > 400|maxLength: 400|(by|name), (20|40)\)/.test(bare), '受け口に数を直書きしない');
+  // 記録の番号の頭
+  for (const p of ['hk-', 'w-']) { assert(APPSRC.includes("m['" + p + "'+k]"), p); assert(ts.includes('"' + p + '" + d'), p); }
+  // 受け口が読む設定は、アプリが送っている
+  const sent = a.json('Object.keys(settingsOut())');
+  const read = [...new Set([...ts.matchAll(/(?<![\w.$])s\.([a-zA-Z]\w*)\b(?!\()/g)].map(m => m[1]))];
+  assert(read.includes('targets') && read.length >= 5, String(read));
+  same(read.filter(k => !sent.includes(k)), [], '受け口が読むのに、送っていない設定');
 });
 
 let failed = 0;
