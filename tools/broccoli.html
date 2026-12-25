@@ -108,11 +108,11 @@ const CHOP = .38, CUTS = 5;                  // 1回切るのにかかる秒数�
 function times() {
   const T = ver === 'a' ? {grow: 1.3, glint: 2.7, pop: 3.7, run: 4.6, stop: 7.3, line: 7.9}
     : ver === 'b' ? {eyes: .7, run: 1.9, stop: 4.7, z: 5.2, hit: 6.6, line: 7.2} : ver === 'c' ? {run: .9, stop: 3.7, chop: 4.5, line: 4.5 + CHOP * CUTS + .5}
-    : ver === 'e' ? {eat: .4, gasp: 3.4, push: 4.5, sit: 6.9, squat: 9.3, rope: 11.5, run: 13.7, stop: 15.9, line: 16.4}
+    : ver === 'e' ? {eat: .3, gasp: 4.3, push: 5.4, sit: 6.8, rope: 8.2, run: 9.7, stop: 12.9, line: 13.5}
     : ver === 'w' ? {run: 0, stop: 8.75, line: 9.2}
     : {run: 0, stop: Infinity, line: Infinity};   // 走るだけ・アイコン:終わりが無い
   T.logo = T.line + 2 + LINES[li].length * .05; T.end = T.logo + 1.6;    // 長いセリフは、長く見せる
-  T.cuts = (ver === 'a' ? [T.grow, T.glint, T.pop, T.run, T.stop] : ver === 'b' ? [T.eyes, T.run, T.stop, T.z, T.hit] : ver === 'c' ? [T.run, T.stop, T.chop] : ver === 'e' ? [T.gasp, T.push, T.sit, T.squat, T.rope, T.run, T.stop] : ver === 'w' ? [...RAGE.map(r => r[0]), T.stop] : []).concat(T.line, T.logo, T.end);
+  T.cuts = (ver === 'a' ? [T.grow, T.glint, T.pop, T.run, T.stop] : ver === 'b' ? [T.eyes, T.run, T.stop, T.z, T.hit] : ver === 'c' ? [T.run, T.stop, T.chop] : ver === 'e' ? [T.gasp, T.push, T.sit, T.rope, T.run, T.stop] : ver === 'w' ? [...RAGE.map(r => r[0]), T.stop] : []).concat(T.line, T.logo, T.end);
   T.off = intro ? INTRO : 0;
   return T;
 }
@@ -190,16 +190,21 @@ function boardArt(o, cyc, rise) {            // まな板と、にんじん。�
    太った体は、形の数字(体の幅 bw・体の長さ bl・首の太さ nw・手足の太さ)を動かして作る。頭はそのまま。
    腕立てと腹筋は、体ごと回す。頭は大きいので、回しすぎると地面にめりこむ。だから頭だけ起こし(hd)、首の広がり(fl)をしぼる。
    逆立ちは無し(手が短い)。食べ物は、ここで描いた簡単な形(絵文字や画像は使わない)。 */
-const EAT = .7;                              // 1つ食べるのにかかる秒数
+const BITES = [0];                           // 食べ物が飛んでくる時間(T.eat から)。はじめは1つずつ、だんだん速く、最後はバーッと
+for (let i = 0; i < 15; i++) BITES.push(BITES[i] + Math.max(.13, .5 * .86 ** i));
+const FAT = 1.7;                             // いちばん太ったときの太りぐあい(0=いつもの形)
 const FOODS = [                              // まん中が (0,0)。体と同じ座標の大きさ
   '<path d="M-74 0H74" stroke="#f3efe2" stroke-width="13" stroke-linecap="round"/><g fill="#f3efe2"><circle cx="-76" cy="-8" r="10"/><circle cx="-76" cy="8" r="10"/><circle cx="76" cy="-8" r="10"/><circle cx="76" cy="8" r="10"/></g><ellipse rx="46" ry="33" fill="#a8552e"/><ellipse cx="-12" cy="-12" rx="20" ry="9" fill="#c9764a"/>',   // 骨つき肉
   '<path d="M0 -46Q14 -46 44 22Q50 40 30 40H-30Q-50 40 -44 22Q-14 -46 0 -46Z" fill="#f6f4ea"/><rect x="-18" y="8" width="36" height="32" rx="3" fill="#1d241f"/>',   // おにぎり
   '<path d="M-44 38V-6L48 12V38Z" fill="#f0d38a"/><path d="M-44 -6L48 12V0L-44 -20Z" fill="#fff6ee"/><path d="M-44 16L48 26" stroke="#fff6ee" stroke-width="6"/><circle cx="-26" cy="-30" r="12" fill="#d93a3a"/>',   // ケーキ
-  '<circle r="34" fill="none" stroke="#c98244" stroke-width="26"/><circle cy="-4" r="34" fill="none" stroke="#f29ab8" stroke-width="15"/>'];   // ドーナツ
+  '<circle r="34" fill="none" stroke="#c98244" stroke-width="26"/><circle cy="-4" r="34" fill="none" stroke="#f29ab8" stroke-width="15"/>',   // ドーナツ
+  '<path d="M-46 -4Q-46 -40 0 -40Q46 -40 46 -4Z" fill="#d9943f"/><rect x="-50" y="-4" width="100" height="9" rx="4" fill="#d93a3a"/><rect x="-48" y="5" width="96" height="14" rx="6" fill="#6b3a1f"/><path d="M-46 21H46Q46 38 32 38H-32Q-46 38 -46 21Z" fill="#d9943f"/>',   // ハンバーガー
+  '<path d="M-44 -30Q0 -48 44 -30L2 48Z" fill="#f2c14e"/><path d="M-46 -28Q0 -46 46 -28" fill="none" stroke="#c98244" stroke-width="12" stroke-linecap="round"/><g fill="#c23b2e"><circle cx="-14" cy="-12" r="9"/><circle cx="15" cy="-10" r="9"/><circle cx="2" cy="16" r="8"/></g>'];   // ピザ
 const LIMB = ['ab', 'af', 'lb', 'lf'];
-function fatAt(t, T) {                       // 太りぐあい(0〜1)。食べるたびに、ぶくっ。動くたびに、少しずつ戻る。最後に、しゅっ
-  if (t < T.push) return FOODS.reduce((v, _, i) => v + outBack(prog(t, T.eat + i * EAT + .5, .25)), 0) / FOODS.length;
-  const pts = [[T.push, 1], [T.push + .4, .7], [T.sit, .62], [T.squat, .54], [T.rope, .46], [T.run, .38], [T.stop - .35, .25], [T.stop, 0]];
+function fatAt(t, T) {                       // 太りぐあい。食べるたびに、ぶくっ。動いても、まだ太い。走りぬいて、最後にキュッ(いちど細くなりすぎて、戻る)
+  if (t < T.push) return FAT * BITES.reduce((v, b) => v + outBack(prog(t, T.eat + b + .5, .25)), 0) / BITES.length;
+  if (t >= T.stop) return -.32 * ring(t - T.stop, 5, 2.5);
+  const pts = [[T.push, FAT], [T.sit, 1.45], [T.rope, 1.3], [T.run, 1.15], [T.stop - .3, .7], [T.stop, 0]];
   for (let i = 1; i < pts.length; i++) if (t < pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]));
   return 0;
 }
@@ -215,8 +220,9 @@ const rep01 = (t, from) => (1 - Math.cos(TAU * (t - from - .3) / .7)) / 2;   // 
 function exEat(t, T, fat) {                  // 食べる:食べ物が飛んできて、目の下へ消える(口は描かない)。そのたびに、頭がもぐっ
   const o = fatten(Object.assign({}, SH, {ba: 0, lba: -10, lbb: 0, lfa: 12, lfb: 0, aba: 55 + 18 * Math.sin(t * 10 + 2), abb: 55, afa: 95 + 18 * Math.sin(t * 10), afb: 45}), fat);
   const e = K.dotPts(o), M = [(e[0][0] + e[1][0]) / 2 + 6, (e[0][1] + e[1][1]) / 2 + 58]; let art = '', pulse = 0;
-  FOODS.forEach((food, i) => { const u = (t - T.eat - i * EAT) / .5, v = Math.min(u, 1); pulse += ring(t - T.eat - i * EAT - .5, 4, 7);
+  BITES.forEach((b, i) => { const food = FOODS[i % FOODS.length], u = (t - T.eat - b) / .5, v = Math.min(u, 1); pulse += ring(t - T.eat - b - .5, 4, 7);
     if (u > 0 && u < 1.2) art += `<g transform="translate(${f1(lerp(M[0] + 380, M[0], v))} ${f1(lerp(M[1] + 70, M[1], v) - 130 * Math.sin(Math.PI * v))}) rotate(${f1((1 - v) * -220)}) scale(${(u < 1 ? 1 : 1 - (u - 1) / .2).toFixed(2)})">${food}</g>`; });
+  pulse = clamp(pulse, -1, 1.2);
   o.hh = 1 - .07 * pulse; o.hw = 1 + .05 * pulse; o.fr = 1 + .06 * pulse;
   return pose(o, {cx: 140, art, wob: .22 * pulse});
 }
@@ -237,17 +243,13 @@ function exSit(t, T, fat) {                  // 腹筋:お尻を地面に置い�
   for (const k of ['lb', 'lf']) { const ph = Math.acos(clamp((off - o[k + 'w'] / 2 - o[k + 'l'] * Math.cos(psi * D)) / o[k + 'm'], -1, 1)) / D; o[k + 'a'] = psi + th - (k === 'lb' ? 9 : 0); o[k + 'b'] = ph - psi; }
   return pose(o, {rot: th, P: K.hip(o), off, cx: 236});
 }
-function exSquat(t, T, fat) {                // スクワット:ひざを曲げて、うでを前へ
-  const d = rep01(t, T.squat);
-  return pose(fatten(Object.assign({}, SH, {ba: 0, lba: lerp(-6, 62, d), lbb: -lerp(4, 130, d), lfa: lerp(10, 78, d), lfb: -lerp(8, 150, d), aba: lerp(-12, 80, d), abb: 12, afa: lerp(16, 95, d), afb: 8}), fat), {wob: .12 * Math.sin(TAU * (t - T.squat) / .35)});
-}
 function exRope(t, T, fat) {                 // なわとび:なわが足の下に来たとき、とんでいる
   const ph = TAU * 2.3 * (t - T.rope - .3), dn = (1 - Math.cos(ph)) / 2, o = fatten(Object.assign({}, SH, {ba: 0, lba: -8, lbb: -6, lfa: 10, lfb: -10, aba: 8, abb: 50, afa: 28, afb: 48}), fat);
   const h = K.limbPts(o, 'af')[2], L = lerp(385, 122, dn), tip = [h[0] + L * Math.sin(ph), h[1] - L * Math.cos(ph)], mid = [(h[0] + tip[0]) / 2 + 34 * Math.cos(ph), (h[1] + tip[1]) / 2 + 34 * Math.sin(ph)];
   return pose(o, {lift: 58 * dn, wob: .14 * Math.sin(ph + 1), art: `<path d="M${P(h)}Q${P(mid)} ${P(tip)}" fill="none" stroke="#e9e2c8" stroke-width="6" stroke-linecap="round"/>`});
 }
 function exercise(t, T, fat) {               // いまの運動の形。変わり目の 0.3 秒は、前の形から、なめらかに移る(ころん、と転がる)
-  const segs = [[0, exEat], [T.gasp, exGasp], [T.push, exPush], [T.sit, exSit], [T.squat, exSquat], [T.rope, exRope]];
+  const segs = [[0, exEat], [T.gasp, exGasp], [T.push, exPush], [T.sit, exSit], [T.rope, exRope]];
   let i = segs.length - 1; while (i > 0 && t < segs[i][0]) i--;
   const a = segs[i][1](t, T, fat), w = i ? outCubic(prog(t, segs[i][0], .3)) : 1;
   if (w >= 1) return a;
@@ -400,7 +402,7 @@ function draw(t) {
     back += FIELD;                           // 走るだけ:その場で、ずっと走る
   } else if (E) {
     back += FIELD; fat = fatAt(t, T); sparks = [(t - T.gasp - .5) / .7];
-    if (t < T.run + .25) {                   // 食べる → はっ → 腕立て → 腹筋 → スクワット → なわとび。そのあとは、ほかの版と同じ「走る」
+    if (t < T.run + .25) {                   // 食べる → はっ → 腕立て → 腹筋 → なわとび。そのあとは、ほかの版と同じ「走る」
       const ex = exercise(t, T, fat), w = t < T.run ? 1 : 1 - outCubic(prog(t, T.run, .25));
       for (const k in ex.o) if (typeof ex.o[k] === 'number') o[k] = lerp(o[k], ex.o[k], w);
       rot = ex.rot * w; piv = [lerp(AX, ex.P[0], w), lerp(AY, ex.P[1], w)]; off = ex.off * w; lift = lerp(lift, ex.lift, w); g.cx = lerp(g.cx, ex.cx, w); wob += ex.wob * w; inner += ex.art;
