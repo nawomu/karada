@@ -4406,7 +4406,10 @@ const sigs=new Map(); // 中身の文字列 → しるし。記録が多いと�
 const sig=r=>{const j=JSON.stringify(r),m=sigs.get(j);if(m)return m;let a=0x811c9dc5,b=0;for(let i=0;i<j.length;i++){const c=j.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,31)+c|0}const out=r.kind+':'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36);if(sigs.size>=50000)sigs.clear();sigs.set(j,out);return out};
 if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{')try{C.known[id]=sig(JSON.parse(v))}catch(e){}}); // 前の版の形を直す
 const csave=()=>C?store(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
-let cstat='',cbusy=false,aiUrl='',rejNote=false,setNote=false;
+/* 通信の印(台帳は 流れの図.md の 4-3)。
+   cbusy=通信中。'send'=送っている / 'recv'=受けている / false=していない。cown=その通信を始めた控え。
+   印を下ろす・cstat を書くのは、始めた控えが今も同じときだけ(やめた・つなぎ直した後に、古い通信が新しい側の印を変えない) */
+let cstat='',cbusy=false,cown=null,aiUrl='',rejNote=false,setNote=false;
 async function crpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const body=await r.text();let j=null;try{j=body?JSON.parse(body):null}catch(e){if(r.ok)throw new Error('net')}
   if(!r.ok)throw new Error(r.status>=500||r.status===429||r.status===408||!j||!j.message?'net':j.message);return j} // 'net' は後でもう一度送る。サーバーがはっきり断ったものだけ別の名前になる
@@ -4496,7 +4499,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   hkSync(); // 記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   if(merge)cmSee(cmAll()); // はじめてつないだ端末では、それまでのコメントに印を付けない
   store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
-async function cloudFlush(){if(!C||cbusy)return;cbusy=true;const c=C; // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
+async function cloudFlush(){if(!C||cbusy)return;cbusy='send';const c=cown=C; // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
       catch(e){if(e.message==='net'||e instanceof TypeError)throw e;
@@ -4509,8 +4512,8 @@ async function cloudFlush(){if(!C||cbusy)return;cbusy=true;const c=C; // 待っ�
         try{await crpc('kr_settings',{p_token:C.token,p_settings:JSON.parse(body)})}
         catch(e){if(e.message==='net'||e instanceof TypeError)throw e;if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
         if(C!==c)throw 0;C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
-    cstat='ok'}catch(e){cstat='off'}
-  cbusy=false;
+    cstat='ok'}catch(e){if(C===c)cstat='off'}
+  if(cown===c)cbusy=false;
   if(rejNote){rejNote=false;setTimeout(()=>tell(t('cloud.entryRejected')),0)}}
 function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
   Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
@@ -4521,11 +4524,11 @@ function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.kno
 async function cloudPull(first){if(!C||cbusy)return;
   const c=C;first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
   try{await cloudFlush();if(C!==c||cstat==='off')return;
-    cbusy=true; // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
+    cbusy='recv';cown=c; // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
-      if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{cbusy=false}
+      if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{if(cown===c)cbusy=false}
     cstat='ok';if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
-    cloudPush();if(first)render();else{pend=true;softRender()}}catch(e){cstat='off'}}
+    cloudPush();if(first)render();else{pend=true;softRender()}}catch(e){if(C===c)cstat='off'}}
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 let cjoin=false; // つないでいる途中。もう一度押しても、合言葉を作り直さない
 async function cloudStart(tok){if(cjoin)return;cjoin=true;const c=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();cstat='';
