@@ -162,6 +162,16 @@ common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確�
 common.count,{n}/{max}字,{n}/{max} characters,長さの上限がある欄の下の字数。英語は未確認
 common.count.over,{n}/{max}字。{max}字までです,{n}/{max} characters. Up to {max},長さの上限がある欄の下の字数。英語は未確認
 common.tooLong,{max}字までです。少し短くすると保存できます。,Up to {max} characters. Shorten it a little to save.,長さの上限がある欄の下の字数。英語は未確認
+range.grams,量は{max}gまでの数を入れてください。,Enter an amount up to {max} g.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.minutes,時間は{max}分までの数を入れてください。,Enter a time up to {max} minutes.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.kcal,カロリーは{lo}〜{max}kcalで入れてください。,Enter calories from {lo} to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.macro,0〜{max}の数を入れてください。,Enter a number from 0 to {max}.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.weight,体重は{lo}〜{hi}kgで入れてください。,Enter a weight from {lo} to {hi} kg.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.kcalGoal,1日の目安は{lo}〜{hi}kcalで入れてください。,Enter a daily target from {lo} to {hi} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.exGoal,運動の目標は0〜{max}kcalで入れてください。,Enter an exercise goal from 0 to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.target,0以上の数を入れてください。,"Enter a number, 0 or more.",幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.targetKcal,カロリーは0より大きい数を入れてください。,Enter a calorie number above 0.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+range.name,名前を入れてください。,Enter a name.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
 skip.help,朝・昼・夕がそろった日は、少なくても付け忘れと数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as forgotten",「食べなかった」の印(食事の欄)。英語は未確認
 skip.note,{meal}は食べていません,{meal}: not eaten,「食べなかった」の印(食事の欄)。英語は未確認。記録に持つ文。受け口のAIはこの文を読む
@@ -453,7 +463,7 @@ food.set.searchAria,セットに足す食品をさがす,Search foods to add to 
 food.set.noMatch,見つかりません。一覧にもどって、自分の食品を登録すると足せます。,Not found. Go back to the list and register your own food to add it.,セット(食事と運動)の画面。英語は未確認
 food.set.needName,セットの名前を入れてください。,Enter a set name.,セット(食事と運動)の画面。英語は未確認
 food.set.needFood,食品を1つ以上足してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
-food.set.needAmount,「{name}」の量を入れてください。,Enter the amount for “{name}”.,セット(食事と運動)の画面。英語は未確認
+food.set.needAmount,「{name}」の量を入れてください({max}gまで)。,Enter the amount for “{name}” (up to {max} g).,セット(食事と運動)の画面。英語は未確認
 food.grams,量(グラム),Amount (g),食品の量を決める画面。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
@@ -876,9 +886,9 @@ ex.recent,よく使う,Frequently used,運動の画面。英語は未確認
 ex.ownKcal,消費カロリーの数字を自分で入れる,Enter calories burned yourself,運動の画面。英語は未確認
 ex.otherName,ほかの名前,Other name,運動の画面。英語は未確認
 ex.set.needOne,運動を1つ以上足してください。,Add at least one exercise.,運動の画面。英語は未確認
-ex.set.needMin,「{name}」の時間(分)を入れてください。,Enter the time (min) for “{name}”.,運動の画面。英語は未確認
+ex.set.needMin,「{name}」の時間(分)を入れてください({max}分まで)。,Enter the time (min) for “{name}” (up to {max}).,運動の画面。英語は未確認
 ex.needName,運動の名前を入れてください。,Enter the exercise name.,運動の画面。英語は未確認
-ex.set.needKcal,「{name}」の消費カロリーを入れてください。,Enter calories burned for “{name}”.,運動の画面。英語は未確認
+ex.set.needKcal,「{name}」の消費カロリーを入れてください({max}kcalまで)。,Enter calories burned for “{name}” (up to {max}).,運動の画面。英語は未確認
 ex.sets.head,セット(押すとまとめて記録),Sets (tap to log all),運動の画面。英語は未確認
 ex.sets.make,＋ 運動のセットを作る,+ Create an exercise set,運動の画面。英語は未確認
 ex.recent.head,よく使う(押すとそのまま記録),Frequently used (tap to log),運動の画面。英語は未確認

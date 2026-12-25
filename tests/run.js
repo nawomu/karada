@@ -2743,6 +2743,28 @@ test('長さの上限: まとめて入れるは、こえた品を捨てずに次
   assert.strictEqual(a.run(`aiParse('{"foods":[{"name":"そば","kcal":1}]}').short`), undefined);
 });
 
+/* ===== 幅の外の数は、理由を出して断る(経緯 2026-12-25) ===== */
+test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変わらない(窓は出さない)', () => {
+  const a = load({ guide: 1 });
+  const why = () => { const x = a.lastCreated && a.lastCreated.textContent; a.lastCreated = null; return x; };
+  const click = (sheet, vals, act, want) => {
+    a.run('closeSheet();' + sheet);
+    for (const [q, v] of Object.entries(vals)) { a.$(q).value = v; a.$(q)._bad = null; }
+    a.click(act); assert.strictEqual(why(), want, act + ' ' + JSON.stringify(vals));
+  };
+  click('foodSheet(0);foodDetail(0)', { '#g': '5001' }, 'addfood', '量は5000gまでの数を入れてください。');
+  click('exSheet();exDetail(0)', { '#min': '1441' }, 'addex', '時間は1440分までの数を入れてください。');
+  click('exSheet()', { '#dk': '', '#dm': '' }, 'adddirect', 'カロリーは1〜9999kcalで入れてください。');
+  click("foodSheet(0);newFoodForm(null)", { '#nf-n': '' }, 'savefood', '名前を入れてください。');
+  click('planSheet()', { '#plankc': '999999' }, 'saveplan', `カロリーは1〜${a.run('PLANMAX')}kcalで入れてください。`);
+  assert.deepStrictEqual(a.json('[getDay(TODAY()).foods.length,getDay(TODAY()).ex.length,S.myFoods.length,planOf(TODAY())]'), [0, 0, 0, 0]);
+  for (const [t, want] of [[{ id: 'w', value: '5' }, '体重は20〜300kgで入れてください。'], [{ id: 'kc', value: '99' }, '1日の目安は800〜5000kcalで入れてください。'], [{ id: 'xg', value: '-1' }, '運動の目標は0〜5000kcalで入れてください。']]) {
+    a.change(t); assert.strictEqual(why(), want);
+  }
+  assert.deepStrictEqual(a.json('[S.weight,S.kcal,S.exGoal]'), [67, 2144, 300]);
+  assert.strictEqual(a.alerts.length, 0);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
