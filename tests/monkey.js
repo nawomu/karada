@@ -324,6 +324,8 @@ async function syncSeed(seed, rounds) {
       const d1 = firstDiff(a, b, '記録');
       if (d1) throw new Error(`2台の記録が合わない: ${d1}`);
       const [sa, sb] = devs.map(d => canon(d.json('settingsOut()')));
+      // いまの体重は「いちばん新しい体重の記録」から決まる。その記録が395日より前なら、端末ごとに違ってよい
+      if (devs.some(d => d.run("(Object.keys(S.weights||{}).sort().pop()||'')<=shift(TODAY(),-CLOUDKEEP)"))) { delete sa.weight; delete sb.weight; }
       const d2 = firstDiff(sa, sb, '設定');
       if (d2) throw new Error(`2台の設定が合わない: ${d2}`);
     } catch (e) {

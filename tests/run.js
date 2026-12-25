@@ -2559,6 +2559,14 @@ test('体重: サーバーと読み込みからも、20〜300kgの外は入れ�
   assert.deepStrictEqual(a.json("cleanState({days:{},weights:{'2026-03-01':5,'2026-03-02':301,'2026-03-03':20}}).weights"), { '2026-03-03': 20 });
 });
 
+test('見た目: 切れ目の無い長い名前や細い画面でも、横にはみ出さない決まりがある', () => {
+  // 実際の幅は内蔵ブラウザで測る(テストのやり方.md)。ここでは消されないことだけを見る
+  const css = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert(/\.sh-b\{[^}]*overflow-wrap:anywhere/.test(css), 'シートの中の長い名前');
+  assert(/\.wkl\{[^}]*minmax\(0,1fr\)[^}]*overflow-wrap:anywhere/.test(css), '週の目もり');
+  assert(/\n\.link\{[^}]*min-width:40px/.test(css), '短い言葉の押す所');
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
