@@ -107,3 +107,9 @@ node tools/ja_count.js --list   # 1か所ずつ出す
 ```sh
 UPDATE_SCREENS=1 node tests/run.js && git diff tests/fixtures/screens.txt
 ```
+
+書き出し(CSV・Markdown)、AI に渡す文、取り込みの画面は、`tests/fixtures/exports.txt` と1字も違わないかを比べます(`tests/exports.js`)。わざと変えたときは、次で作り直します。
+
+```sh
+UPDATE_EXPORTS=1 node tests/run.js && git diff tests/fixtures/exports.txt
+```
