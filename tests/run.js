@@ -2242,6 +2242,23 @@ test('運動: 消したあとに同じ番号を入れ直してから「元に戻
   a.click('hkadd'); a.click('undo');
   assert.deepStrictEqual(a.json('getDay(TODAY()).ex.map(e=>[e.id,e.kcal])'), [[id, 412]]);
 });
+test('運動: 自動で計算した印 auto があれば、数で当てずに印で決める。人が入れた数は、計算と同じ数でも変えない', () => {
+  assert.strictEqual((APPSRC.match(/typeof e\.auto==='boolean'\?e\.auto:/g) || []).length, 1, '見分けるのは isAuto の1か所');
+  const a = load({ guide: 1 });
+  a.run("S.weights={[day(3)]:75};S.weight=75");
+  const k75 = a.run('exKcal(3.5,60)'); a.run("S.weights[TODAY()]=68;S.weight=68"); const k68 = a.run('exKcal(3.5,60)');
+  const f = x => a.run(`fresh({n:'x',mets:3.5,min:60,${x}}).kcal`);
+  assert.strictEqual(f(`kcal:${k75},auto:false`), k75, '計算と同じ数でも、人が入れた数は残す');
+  assert.strictEqual(f(`kcal:${k75},auto:true`), k68);
+  assert.strictEqual(f('kcal:999,auto:true'), k68, '体重の記録を消して数が合わなくなっても、印で分かる');
+  assert.strictEqual(f(`kcal:${k75}`), k68, '印の無い古い記録は、前からの見分けのまま');
+  // 印は、読み直し・クラウドの往復で残る。形の合わない印と、メッツの無い運動の印は外す
+  assert.deepStrictEqual(a.json("[cleanEx({n:'a',mets:3,min:10,kcal:5,auto:false}),cleanEx({n:'a',mets:3,min:10,kcal:5,auto:'x'}),cleanEx({n:'a',mets:null,min:10,kcal:5,auto:true})].map(e=>'auto' in e?e.auto:'なし')"), [false, 'なし', 'なし']);
+  assert.ok(!('auto' in a.json("cleanEx({n:'a',mets:3,min:10,kcal:5})")), '古い記録に、印を書き足さない');
+  // 足す・直す
+  a.run("addEx({n:'歩く',mets:3.5,min:30,kcal:exKcal(3.5,30),auto:true});addEx({n:'機器',mets:null,min:20,kcal:200})");
+  assert.deepStrictEqual(a.json("getDay(cur).ex.map(e=>'auto' in e?e.auto:'なし')"), [true, 'なし']);
+});
 test('運動: 体重が変わったら、「よく使う」も今の体重の数字で入る。手で直した数字はそのまま', () => {
   const a = load({ guide: 1 });
   a.run("S.weights={[day(3)]:75};S.weight=75");

@@ -2914,7 +2914,9 @@ const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const FIDRE=/^[a-z]{2}-\d{4,}$/;
 const fidProp=id=>id&&typeof id==='string'&&FIDRE.test(id)?{fid:id}:{};
 const cleanFood=e=>({n:cut(e.n,LIMITS.nameMax),g:numOrNull(e.g)||0,m:Math.min(3,Math.max(0,Math.round(numOrNull(e.m)||0))),v:cleanV(e.v),...roughOf(e),...aiOf(e),...fidProp(e.fid)});
-const cleanEx=e=>({n:cut(e.n,LIMITS.nameMax),mets:numOrNull(e.mets),min:numOrNull(e.min),kcal:Math.round(numOrNull(e.kcal)||0),...aiOf(e)});
+/* 運動の印 auto: true=計算した数 / false=人が入れた数。メッツのある運動だけが持つ(台帳は 流れの図.md の 1) */
+const autoOf=e=>numOrNull(e.mets)&&typeof e.auto==='boolean'?{auto:e.auto}:{};
+const cleanEx=e=>({n:cut(e.n,LIMITS.nameMax),mets:numOrNull(e.mets),min:numOrNull(e.min),kcal:Math.round(numOrNull(e.kcal)||0),...autoOf(e),...aiOf(e)});
 const cleanNote=e=>({text:cut(e.text,TEXTMAX),...noteX(e)});
 /* 状態 S の項目の表。ここが元:初期値(def)・読み込み(cleanState)・クラウドに送る設定(settingsOut)・合わせ方(useSettings・mergeSettings)・ファイルの読み込みは、全部この表から回す。
    S に項目を足すときは、ここに1行足す(足し忘れるとテストが落ちる)。並び順は、保存する形とクラウドに送る形の順なので、途中を入れかえない。
@@ -4904,11 +4906,9 @@ function exsPick(){xs.rec=recentEx();const chip=(a,k,l)=>`<button class="chip" d
     `<h4 class="xh">${t('ex.ownKcal')}</h4><div class="chips" style="flex-wrap:wrap">${DIRECT.map((n,j)=>chip('direct',j,n)).join('')}${chip('direct',-1,t('ex.otherName'))}</div>`+
     EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="exspick" data-k="ex" data-j="${i}"><span>${EX[i][0]}</span></button>`).join('')).join('');setTop()}
 function exsTake(k,j){const st=xs.set;if(!st||st.items.length>=SETITEMS)return;let e;
-  if(k==='rec'){const r=xs.rec[j];e={n:r.n,mets:r.mets??null,min:r.min??null,kcal:r.kcal}}
+  if(k==='rec'){const r=xs.rec[j];e={n:r.n,mets:isAuto(r)?r.mets:null,min:r.min??null,kcal:r.kcal}} // 人が入れた数字の記録は、その数字のまま持つ
   else if(k==='ex')e={n:EX[j][0],mets:EX[j][1],min:30,kcal:exKcal(EX[j][1],30)};
   else e={n:DIRECT[j]||'',mets:null,min:null,kcal:0};
-  // 時間から計算した数字と違う記録(手で直したもの)は、その数字のまま持つ
-  if(e.mets&&!(e.min&&Math.abs(e.kcal-exKcal(e.mets,e.min))<=1))e.mets=null;
   st.items.push(e);exsForm()}
 function exsSave(){const st=xs.set,n=cut(st.n.trim(),st.n.length).trim();
   if(!n)return setSay(t('food.set.needName'),'#sn');
@@ -4919,7 +4919,7 @@ function exsSave(){const st=xs.set,n=cut(st.n.trim(),st.n.length).trim();
     else{if(!e.n.trim())return setSay(t('ex.needName'),`[data-xi="${i}"][data-f="n"]`);if(lenOf(e.n)>LIMITS.nameMax)return setSay(t('common.tooLong',{max:LIMITS.nameMax}),`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(t('ex.set.needKcal',{name:e.n,max:LIMITS.kcalMax-1}),`[data-xi="${i}"][data-f="kcal"]`)}}
   const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=LIMITS.minutesMax?m:null,kcal:exsKcal(e)}});
   putSet(S.exSets,st.orig,{n,items},()=>{save();exList();setTop()})}
-function exsUse(st){const D=mutDay();st.items.forEach(e=>{popId=uid();D.ex.push({id:popId,n:e.n,mets:e.mets,min:e.min,kcal:e.mets&&e.min?exKcal(e.mets,e.min):e.kcal})});save();closeSheet();render()}
+function exsUse(st){st.items.forEach(e=>{const auto=!!(e.mets&&e.min);addEx({n:e.n,mets:e.mets,min:e.min,kcal:auto?exKcal(e.mets,e.min):e.kcal,auto})});save();closeSheet();render()}
 function exsDrop(name,done){askDel(t('set.delete.confirm',{name}),()=>{S.exSets=S.exSets.filter(x=>x.n!==name);save();done()})}
 /* 量の入力欄・めやすのボタン・栄養の見込み(追加するときと、記録を直すときで共通) */
 /* ===== まとめて入れる:話した言葉・貼り付けた文を、この端末の中だけで読み取る(通信しない) =====
@@ -5202,10 +5202,14 @@ function exSheet(){xs={sel:null};
 /* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
 const DIRECTK=['fitbike','zwift','fitboxing','ringfit','bike','pedometer'];
 const DIRECT=DIRECTK.map(k=>t('ex.'+k));
-/* 前の式(メッツをそのまま使う)で自動計算した記録は、今の式に直してから出す。自分で直した数字(前の式の値から体重3kg分より離れたもの)はそのまま。記録ずみの分は変えない */
-// 覚えている体重のどれかで計算したままの記録は、今の体重で計算し直す。手で直した数字は、そのまま
-const autoEx=e=>[S.weight,...Object.values(S.weights||{})].some(w=>r0(Math.max(0,e.mets-1)*w*e.min/60*LIMITS.exFactor)===e.kcal);
-const fresh=e=>e.mets&&e.min&&(autoEx(e)||Math.abs(e.kcal/(e.mets*e.min/60*LIMITS.exFactor)-S.weight)<=3)?{...e,kcal:exKcal(e.mets,e.min)}:e;
+/* 自動で計算した数のままの記録か。決めるのは、ここだけ。印 auto があれば、それが答え。
+   印ができる前の記録だけ、数で見分ける:覚えている体重のどれかで計算した数と同じか、前の式(メッツをそのまま使う)の値から体重3kg分より近いか */
+const isAuto=e=>!!(e.mets&&e.min)&&(typeof e.auto==='boolean'?e.auto:
+  [S.weight,...Object.values(S.weights||{})].some(w=>r0(Math.max(0,e.mets-1)*w*e.min/60*LIMITS.exFactor)===e.kcal)||Math.abs(e.kcal/(e.mets*e.min/60*LIMITS.exFactor)-S.weight)<=3);
+// 自動で計算した記録は、今の体重で計算し直してから出す。人が入れた数字は、そのまま。記録ずみの分は変えない
+const fresh=e=>isAuto(e)?{...e,kcal:exKcal(e.mets,e.min),auto:true}:e;
+/* 人が足す運動1件を、見ている日に書く(一覧・そのまま・最近・セットの4つの入れ方が、ここを通る) */
+function addEx(e){popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal,...autoOf(e)})}
 function recentEx(){const seen={},out=[];
   Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{if(isHk(r))return; // ヘルスケアの分はその日だけの数字なので、よく使うには出さない
     const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
@@ -5252,7 +5256,7 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
     ${mealChips(e.m)}
     <button class="go f" data-act="upfood">${t('common.apply')}</button></div>`;
   prevFood();openSheet()}
-function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal};
+function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal,was:e.auto,auto:e.auto}; // was=開いたときの印
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 8px;overflow-wrap:anywhere">${esc(e.n)}</h3>
     <div class="field"><label for="em">${t('common.minLabel')}${e.mets?'':`<br><small style="color:var(--sub)">${t('common.optional')}</small>`}</label><input id="em" inputmode="decimal" value="${e.min??''}"></div>
@@ -5261,7 +5265,7 @@ function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min
     <button class="go m" data-act="upex">${t('common.apply')}</button></div>`;
   openSheet()}
 // 時間を変えたら計算し直す。元の時間に戻したら、記録していたカロリーに戻す
-function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0)$('#ek').value=m===xs.min?xs.kcal:exKcal(xs.mets,m)}
+function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0){const same=m===xs.min;$('#ek').value=same?xs.kcal:exKcal(xs.mets,m);xs.auto=same?xs.was:true}}
 
 /* ===== 操作 ===== */
 document.addEventListener('click',ev=>{
@@ -5378,7 +5382,7 @@ document.addEventListener('click',ev=>{
     const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
-    const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
+    const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
   else if(a==='editmy'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(+d.i)}
   else if(a==='savefood')saveFood();
@@ -5411,11 +5415,11 @@ document.addEventListener('click',ev=>{
   else if(a==='aiparse')aiPreview();
   else if(a==='aiadd'){if(!ai)return;cur=ai.date;const dy=mutDay();const ids=[],add=(a,x)=>{const id=uid();ids.push(id);a.push({id,...x,ai:true})};ai.foods.forEach(f=>add(dy.foods,f));ai.ex.forEach(e=>add(dy.ex,e));markSeen(ids);ai=null;tab='today';save();closeSheet();render();scrollTo(0,0)}
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
-  else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
+  else if(a==='reex'){addEx(xs.rec[+d.j]);save();closeSheet();render()}
   else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#dk'),badKcal(1,LIMITS.kcalMax-1));if(m>LIMITS.minutesMax)return refuse($('#dm'),badMin());if(tooLong($('#dn'),$('#dn').value,LIMITS.nameMax))return;
-    popId=uid();mutDay().ex.push({id:popId,n:cut($('#dn').value.trim(),LIMITS.nameMax)||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
+    addEx({n:cut($('#dn').value.trim(),LIMITS.nameMax)||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=pf($('#min').value);if(!(min>0&&min<=LIMITS.minutesMax))return refuse($('#min'),badMin());
-    const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
+    const e=EX[xs.sel];addEx({n:e[0],mets:e[1],min,kcal:exKcal(e[1],min),auto:true});save();closeSheet();render()}
   else if(a==='delfood'||a==='delex')delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
@@ -5447,6 +5451,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='g'){if(el.classList)el.classList.toggle('long',String(el.value).length>GLONG);prevFood()}
   else if(el.id==='min')prevEx();
   else if(el.id==='em')editMin();
+  else if(el.id==='ek')xs.auto=false; // 人がカロリーを打った
   else if(el.id==='ptx'){const n=lenOf(el.value);$('#pcnt').textContent=n;pmsg('');pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'')}
   else if(el.id==='padd'){const n=lenOf(el.value);$('#acnt').textContent=lenGuide(n);pnote(pd&&n>pd.rem?t('diary.tooLong',{n:TEXTMAX}):'')}
   else if(el.id==='ctx'){const n=lenOf(el.value);$('#ccnt').textContent=lenGuide(n);pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'')}
