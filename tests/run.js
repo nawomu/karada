@@ -30,7 +30,7 @@ function element() {
   };
 }
 /* 読み込んだアプリを1つ返す。state を渡すと、前から保存されていた内容として読ませる */
-function load(state, extra, script) {
+function load(state, extra, script, lang) {
   const store = Object.assign({}, extra), els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
   if (state !== undefined) store['karada.v1'] = typeof state === 'string' ? state : JSON.stringify(state);
   const $el = q => els[q] || (els[q] = element());
@@ -46,6 +46,7 @@ function load(state, extra, script) {
     URL: { createObjectURL: b => { app.files.push(b.text); return 'blob:x'; }, revokeObjectURL() {} },
   };
   ctx.window = ctx;
+  if (lang) ctx.KARADA_LANG = lang; // 画面に切りかえは無い。訳し残しを数えるテストだけが使う
   vm.createContext(ctx);
   (script || SCRIPT).runInContext(ctx);
   app.run = code => vm.runInContext(code, ctx);
@@ -665,7 +666,7 @@ test('引き継ぎコードを入れる: 確認の文のとおりに、記録は
 
 /* ===== 食品をさがす ===== */
 function search(a, q) {
-  a.run(`fs={m:0,q:${JSON.stringify(q)},cat:'すべて',sort:'',freq:[],last:null}; foodRows()`);
+  a.run(`fs={m:0,q:${JSON.stringify(q)},cat:CAT.all,sort:'',freq:[],last:null}; foodRows()`);
   return [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-i="\d+"><span>([^<]*)</g)].map(m => m[1]);
 }
 // 打つ言葉=いちばん上に出る食品
@@ -953,7 +954,7 @@ function smoke(setup) {
   }
   const open = (name, code, box = '#sheet') => { a.run(code); clean(a.$(box).innerHTML, name); a.run('closeSheet()'); };
   for (let m = 0; m < 4; m++) open('食事' + m, `foodSheet(${m})`);
-  for (const i of [0, a.run('FOODS.findIndex(f=>f[1]==="料理")'), a.run('allFoods().length-1')]) open('量' + i, `foodSheet(0); foodDetail(${i})`, '#fbody');
+  for (const i of [0, a.run('FOODS.findIndex(f=>f[1]===CAT.dish)'), a.run('allFoods().length-1')]) open('量' + i, `foodSheet(0); foodDetail(${i})`, '#fbody');
   open('ざっくり', 'foodSheet(0); roughForm()', '#fbody');
   open('食品の登録', 'foodSheet(0); newFoodForm()', '#fbody');
   if (a.run('S.myFoods.length')) open('食品を直す', 'foodSheet(0); newFoodForm(0)', '#fbody');
@@ -1991,7 +1992,7 @@ test('見つからないとき: 打った言葉を持ったまま、カロリー
   a.click('back');
   a.click('nfnew');
   assert(a.$('#fbody').innerHTML.includes('id="nf-n" placeholder="例:サラダチキン" value="なぞの&lt;汁&gt;"'));
-  a.run("fs.cat='魚'; fs.q='納豆'; foodList()");
+  a.run("fs.cat='fish'; fs.q='納豆'; foodList()");
   assert(list().includes('data-act="allcat"'));
   a.click('allcat');
   assert(listed(a).includes('納豆'));
@@ -2341,7 +2342,7 @@ test('一本化: 栄養素は番号でなく記号(IX)で指す', () => {
 
 test('一本化: 食品の分類は表だけで決まる(コードで上書きしない)', () => {
   assert(!/DISHES|FOODS\s*\.forEach|FOODS\[[^\]]*\]\[1\]\s*=[^=]/.test(APPSRC));
-  assert.deepStrictEqual(load().json("['ハンバーグ','筑前煮','中華ちまき'].map(n=>FOODS.find(f=>f[0]===n)[1])"), ['料理', '料理', '料理']);
+  assert.deepStrictEqual(load().json("['ハンバーグ','筑前煮','中華ちまき'].map(n=>FOODS.find(f=>f[0]===n)[1])"), ['dish', 'dish', 'dish']);
 });
 
 test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1か所', () => {
@@ -2370,7 +2371,7 @@ test('一本化: アプリと受け口で同じでないといけない決めご
   same(a.json('MEALS'), lit(ts, 'MEALS'), '食事の名前');
   assert.strictEqual(lit(ts, 'MEAL_EN').length, a.json('MEALS').length);
   same(lit(ts, 'MEAL_EN'), ['breakfast', 'lunch', 'dinner', 'snack']);
-  same(a.json('MEALS'), vm.runInNewContext(build.match(/const MEALNAMES = (\[[^\]]*\])/)[1]), 'build_foods の食事の名前');
+  same(a.json('MEALS'), require('../tools/build_foods.js').MEALNAMES, 'build_foods の食事の名前(ui.csv の term.meal)');
   const pin = +build.match(/const PINMAX = (\d+)/)[1];
   assert.strictEqual(a.run('PINMAX'), pin, 'いつも見る項目の数');
   // 投稿の場所と時刻の形
@@ -2428,6 +2429,70 @@ test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () 
   let at = 0;
   while (at < l.length && l[at] === w[at]) at++;
   assert.fail(`${i + 1}行目が見本と違います\n見本: …${w.slice(Math.max(0, at - 40), at + 80)}\n今  : …${l.slice(Math.max(0, at - 40), at + 80)}\n(わざと変えたときは UPDATE_SCREENS=1 node tests/run.js)`);
+});
+
+/* ===== 画面の言葉の辞書(データ/元/ui.csv → WORDS。呼ぶのは t(鍵)) ===== */
+/* 鍵を組み立てて呼ぶ所は、ここに「前の部分」と「後ろに来るもの」を書く。書いていない組み立ては、テストが落ちる */
+const KEYFAMILIES = {
+  'term.meal.': '[0,1,2,3]', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
+  'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
+  'unit.': "['steps.one','steps.other']",
+};
+const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
+const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
+test('言葉: 欠けが無い(コードが呼ぶ鍵は、全部が表にある)', () => {
+  const a = load(), words = a.json('WORDS'), has = k => k in words || k + '.other' in words;
+  assert.deepStrictEqual(literalKeys().filter(k => !has(k)), [], '表に無い鍵');
+  const odd = APPSRC.split('\n').filter(l => !/^function t\(|^const fmtUnit=/.test(l) && /(?<![\w$.])t\((?!\s*'[\w.]+'\s*[,)]|\s*'[\w.]+\.'\+)/.test(l));
+  assert.deepStrictEqual(odd.map(l => l.slice(0, 100)), [], "t() の鍵は 't(\\'a.b\\')' か、決まった前の部分 + の形で書く");
+  assert.deepStrictEqual([...new Set(builtKeys())].filter(p => !(p in KEYFAMILIES)), [], '組み立てる鍵は KEYFAMILIES に書く');
+  for (const [prefix, members] of Object.entries(KEYFAMILIES))
+    assert.deepStrictEqual(a.json(members).map(m => prefix + m).filter(k => !(k in words)), [], prefix);
+});
+test('言葉: 余りが無い(表の鍵は、全部使われている)', () => {
+  const a = load(), used = new Set(literalKeys());
+  for (const [prefix, members] of Object.entries(KEYFAMILIES)) for (const m of a.json(members)) used.add(prefix + m);
+  assert.deepStrictEqual(Object.keys(a.json('WORDS')).filter(k => !used.has(k) && !used.has(k.replace(/\.(one|two|few|many|other)$/, ''))), []);
+});
+test('言葉: 差しこみ {…} は、日本語と英語で同じ。移した言葉には、全部に英語がある', () => {
+  const words = load().json('WORDS'), ph = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join();
+  assert.deepStrictEqual(Object.entries(words).filter(([, [ja, en]]) => en && ph(ja) !== ph(en)).map(x => x[0]), []);
+  assert.deepStrictEqual(Object.entries(words).filter(([, [, en]]) => !en || /[\u3041-\u30ff\u4e00-\u9fff]/.test(en)).map(x => x[0]), []);
+});
+test('言葉: 手書きの日本語が増えていない(上限は tests/fixtures/ja-baseline.txt)', () => {
+  const file = path.join(__dirname, 'fixtures', 'ja-baseline.txt');
+  const max = +fs.readFileSync(file, 'utf8'), now = require('../tools/ja_count.js').count(HTML).length;
+  assert(now <= max, `手書きの日本語が ${now - max} か所増えました(${max} → ${now})。画面の言葉は データ/元/ui.csv に足して t() で呼びます`);
+  assert(now >= max, `手書きの日本語が ${max - now} か所減りました。${path.relative(path.join(__dirname, '..'), file)} を ${now} にしてください(次に増やさないため)`);
+});
+test('言葉: 数え方は、注記と生成ブロックを数えず、文字列と HTML の日本語を数える', () => {
+  const { count } = require('../tools/ja_count.js');
+  const html = '<style>/* 注 */ a::after{content:"印"}</style><nav>今日</nav><script>\n// 注\n/* 注 */\n// ▼表から作る:X\nconst X="表";\n// ▲表から作る:X\nconst a=`<b title="題">${x?\'中\':/[注]/}字</b>`,b="one"/2;\n</script>';
+  assert.deepStrictEqual(count(html).map(x => x[2]).sort(), ['中', '今日', '印', '字', '題'].sort());
+});
+test('言葉: t は差しこみ、数の形、英語が空なら日本語、知らない鍵は鍵のまま', () => {
+  const a = load();
+  a.run("WORDS['x.a']=['{n}と{n}と{m}','']; WORDS['x.p.one']=['{n}個','{n} item']; WORDS['x.p.other']=['{n}個','{n} items']");
+  assert.strictEqual(a.run("t('x.a',{n:1,m:'$&'})"), '1と1と$&');
+  assert.strictEqual(a.run("t('x.a',{n:2},'en')"), '2と2と{m}');
+  assert.deepStrictEqual(a.json("[t('x.p',{n:1,count:1},'en'),t('x.p',{n:2,count:2},'en'),t('x.p',{n:1,count:1})]"), ['1 item', '2 items', '1個']);
+  assert.strictEqual(a.run("t('x.none')"), 'x.none');
+  assert.deepStrictEqual(a.json("[t('term.meal.0'),t('term.meal.0',null,'en')]"), ['朝食', 'Breakfast']);
+});
+test('言葉: 英語で出すと、移した言葉は英語になる(切りかえは画面に無い)', () => {
+  const a = load(undefined, undefined, undefined, 'en');
+  assert.deepStrictEqual(a.json('[MEALS[0],WORD.over,catName(CAT.dish),N[IX.p][1],EX[2][0],DIRECT[5],label(TODAY()),stepsTxt(1),stepsTxt(1234)]'),
+    ['Breakfast', 'High', 'Dishes', 'Protein', 'Jogging', 'Pedometer', 'Sun, 3/15', '1 step', '1,234 steps']);
+  a.run("S.guide=1; food(0,ideal(),{m:0})");
+  const v = a.view(), food = (a.run('foodSheet(1)'), a.$('#fbody').innerHTML);
+  assert(v.includes('Breakfast') && v.includes('Protein') && !v.includes('たんぱく質</span>'), '今日の画面');
+  assert(food.includes('>Dishes</button>') && !food.includes('>料理</button>'), '分類のボタン');
+  require('./screens.js').snapshot((s, e, sc) => load(s, e, sc, 'en')); // 英語でも、どの画面も止まらずに開ける
+  assert(!load().run('typeof KARADA_LANG!=="undefined"'), 'ふつうに開くと日本語');
+});
+test('言葉: t という名前は、辞書を引く関数だけに使う', () => {
+  const out = require('child_process').execFileSync(process.execPath, ['--expose-internals', path.join(__dirname, '..', 'tools', 'check_t.js')], { encoding: 'utf8' });
+  assert.deepStrictEqual(JSON.parse(out), [], 't という名前の変数がある');
 });
 
 let failed = 0;

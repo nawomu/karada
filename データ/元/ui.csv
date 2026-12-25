@@ -1,0 +1,109 @@
+﻿key,ja,en,メモ
+term.meal.0,朝食,Breakfast,食事の名前。番号は記録の m。受け口(server/mcp.ts)の MEALS と同じ(テストで比べる)。英語は未確認
+term.meal.1,昼食,Lunch,食事の名前。番号は記録の m。受け口(server/mcp.ts)の MEALS と同じ(テストで比べる)。英語は未確認
+term.meal.2,夕食,Dinner,食事の名前。番号は記録の m。受け口(server/mcp.ts)の MEALS と同じ(テストで比べる)。英語は未確認
+term.meal.3,間食,Snacks,食事の名前。番号は記録の m。受け口(server/mcp.ts)の MEALS と同じ(テストで比べる)。英語は未確認
+term.over,多め,High,目安より多いときの言葉。英語は未確認
+term.ok,範囲内,On target,目安の中にあるときの言葉。英語は未確認
+term.under,少なめ,Low,目安より少ないときの言葉。英語は未確認
+cat.all,すべて,All,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.dish,料理,Dishes,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.fish,魚,Fish,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.meat,肉・卵,Meat & eggs,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.mushroom,きのこ,Mushrooms,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.veg,野菜,Vegetables,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.bean,豆・乳,Beans & dairy,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.staple,主食,Staples,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.fruit,果物・種,Fruit & seeds,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.snack,おかず・菓子,Sides & sweets,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.drink,飲み物・他,Drinks & more,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.mine,マイ食品,My foods,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.log,記録,History,食品の分類の名前(食品を足す画面)。英語は未確認
+exg.walk,歩く・階段,Walking & stairs,運動の一覧の見出し。英語は未確認
+exg.run,走る,Running,運動の一覧の見出し。英語は未確認
+exg.bike,自転車,Cycling,運動の一覧の見出し。英語は未確認
+exg.water,水泳・水中,Swimming & water,運動の一覧の見出し。英語は未確認
+exg.gym,筋トレ・ジム,Strength & gym,運動の一覧の見出し。英語は未確認
+exg.body,体操・ヨガ,Stretch & yoga,運動の一覧の見出し。英語は未確認
+exg.sport,スポーツ,Sports,運動の一覧の見出し。英語は未確認
+exg.life,家事・子育て・外の作業,"Chores, kids & yard work",運動の一覧の見出し。英語は未確認
+ex.walk,ウォーキング(ふつう),Walking (normal),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.walk_brisk,ウォーキング(速歩),Walking (brisk),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.jog,ジョギング,Jogging,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run8,ランニング(時速8km),Running (8 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.bike_slow,自転車(ゆっくり),Cycling (easy),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.bike_fast,自転車(速め),Cycling (fast),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.ergo_mid,インドアバイク(中強度),Exercise bike (moderate),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.ergo_high,インドアバイク(高強度),Exercise bike (hard),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.lift_light,筋トレ(軽め・中くらい),Strength training (light to moderate),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.lift_hard,筋トレ(きつめ),Strength training (hard),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.stretch,ストレッチ,Stretching,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.yoga,ヨガ,Yoga,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.swim_slow,水泳(ゆっくり),Swimming (easy),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.stairs_up,階段のぼり,Climbing stairs,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.radio1,ラジオ体操,Radio calisthenics,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.cleaning,掃除・家事,Cleaning & chores,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.walk_slow,ゆっくり歩き,Slow walking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.walk_commute,通勤・通学の歩き,Walking to work or school,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.walk_vbrisk,とても速歩(6.4km),Very brisk walking (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.dog_walk,犬の散歩,Dog walking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.hiking,ハイキング,Hiking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.stairs_down,階段を下りる,Going down stairs,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.stairs_fast,階段のぼり(速め),Climbing stairs (fast),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run6,ランニング(6.4km),Running (6.4 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run10,ランニング(9.7km),Running (9.7 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run11,ランニング(10.8km),Running (10.8 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.run12,ランニング(12km),Running (12 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.cycling20,サイクリング(20km),Road cycling (20 km/h),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.ebike,電動自転車の移動,E-bike ride,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.crawl,クロール(ふつう),Front crawl (normal),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.breast,平泳ぎ(ゆっくり),Breaststroke (easy),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.back,背泳ぎ(ゆっくり),Backstroke (easy),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.water_walk,水中ウォーキング,Water walking,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.aquabics,アクアビクス,Water aerobics,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.pushups,腕立て・腹筋,Push-ups & sit-ups,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.squats,スクワット,Squats,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.circuit,サーキットトレ,Circuit training,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.elliptical,エリプティカル,Elliptical,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.aerobics,エアロビクス,Aerobics,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.jumprope,なわとび,Jumping rope,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.pilates,ピラティス,Pilates,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.power_yoga,パワーヨガ,Power yoga,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.tennis_dbl,テニス(ダブルス),Tennis (doubles),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.table_tennis,卓球,Table tennis,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.badminton,バドミントン,Badminton,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.soccer,サッカー(遊び),Soccer (casual),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.golf_cart,ゴルフ(カート),Golf (with cart),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.baseball,野球・ソフト,Baseball & softball,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.vacuum,掃除機がけ,Vacuuming,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.bath_clean,風呂掃除,Cleaning the bathroom,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.cooking,料理(軽め),Cooking (light),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.laundry,洗濯(干す・畳む),Laundry (hanging & folding),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.play_run,子と遊ぶ(走る),Playing with kids (running),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.carry_child,抱っこで歩く,Walking while carrying a child,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.childcare,子の世話(立位),Childcare (standing),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.radio2,ラジオ体操第二,Radio calisthenics No. 2,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.tennis_sgl,テニス(シングルス),Tennis (singles),運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.weeding,庭の草むしり,Weeding,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.snow,雪かき,Shoveling snow,運動の名前(METs の一覧)。記録には、記録したときの名前が残る。英語は未確認
+ex.fitbike,フィットバイク,Spin bike,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+ex.zwift,Zwift,Zwift,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+ex.fitboxing,フィットボクシング,Fitness Boxing,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+ex.ringfit,リングフィット,Ring Fit,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+ex.bike,自転車,Cycling,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+ex.pedometer,歩数計,Pedometer,消費カロリーを自分で入れるときの名前。記録には、記録したときの名前が残る。英語は未確認
+date.full,{m}月{d}日({w}),"{w}, {m}/{d}",日付の形(fmtDate)。英語は未確認
+date.md,{m}月{d}日,{m}/{d},日付の形(fmtDate)。英語は未確認
+date.d,{d}日({w}),{w} {d},日付の形(fmtDate)。英語は未確認
+date.slash,{m}/{d},{m}/{d},日付の形(fmtDate)。英語は未確認
+date.slashw,{m}/{d}({w}),{w} {m}/{d},日付の形(fmtDate)。英語は未確認
+date.w,{w},{w},日付の形(fmtDate)。英語は未確認
+date.w.0,日,Sun,曜日(0が日曜)。英語は未確認
+date.w.1,月,Mon,曜日(0が日曜)。英語は未確認
+date.w.2,火,Tue,曜日(0が日曜)。英語は未確認
+date.w.3,水,Wed,曜日(0が日曜)。英語は未確認
+date.w.4,木,Thu,曜日(0が日曜)。英語は未確認
+date.w.5,金,Fri,曜日(0が日曜)。英語は未確認
+date.w.6,土,Sat,曜日(0が日曜)。英語は未確認
+unit.steps.one,{n}歩,{n} step,歩数(fmtUnit。1のとき)。英語は未確認
+unit.steps.other,{n}歩,{n} steps,歩数(fmtUnit)。英語は未確認

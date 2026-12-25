@@ -32,9 +32,12 @@ function load() {
   run(cut(src, 'const _=null', ';'));
   // 表から作る定数(N・GROUPS・PINS・STD・FOODS など)は、表のほうから読む。1つの塊に const が何行もある
   for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
+  // 画面の言葉(日本語)を出す t() と、運動の名前
+  run('var window={}');
+  for (const h of ['const LANG=', 'const LOCALE=', 'function t(']) run(cut(src, h, h === 'function t(' ? '}' : ';'));
   // def() と build() がアプリの中で使う道具の代わり。表の一覧では「何も選んでいない」状態の目標を使う
   run('var cleanType=()=>({}),cleanRef=()=>({}),refStd=()=>STD.map(r=>r.slice()),IX=Object.fromEntries(N.map((n,i)=>[n[0],i])),FV=2');
-  for (const h of ['const EX=[', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[']) run(cut(src, h, ';'));
+  for (const h of ['const EXMET=[', 'const EX=EXMET', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const CATW=[', 'const catName=']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'const qHit=', ';'));
@@ -46,14 +49,14 @@ function load() {
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
+    catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
     kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };
 }
 
 /* ===== 共通 ===== */
-const { N, FOODS, UNIT, ALIAS, EX, origins, readings, kana, search, nameSearch, course, kcal, T } = load();
+const { catName, N, FOODS, UNIT, ALIAS, EX, origins, readings, kana, search, nameSearch, course, kcal, T } = load();
 const col = Object.fromEntries(N.map((n, i) => [n[0], i]));
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const HEAD = N.map(n => `${n[1]}(${n[2]})`);
@@ -68,7 +71,7 @@ ALIAS.forEach(([a], j) => aliasHits[j].forEach(i => { if (!kana(FOODS[i][0]).inc
 
 const rows = FOODS.map((f, i) => {
   const u = has(UNIT, f[0]) ? UNIT[f[0]] : null, v = N.map((_, j) => f[j + 2] ?? null);
-  return { no: i + 1, name: f[0], cat: f[1], origin: origin(f), unit: u ? u[0] : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
+  return { no: i + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
 });
 const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数', '読み'];
 const HEADER = [...FIXED, ...HEAD.map(h => h + '/100g'), '空欄の数'];

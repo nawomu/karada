@@ -37,7 +37,7 @@ node tools/table.js
 
 ## build_foods.js(元の表からアプリの中身を作る)
 
-食品1つを1行にまとめた表が `データ/元/<地域>/` にあります(日本は `jp`、アメリカは `us`)。**ここが元です。** `index.html` に入るのは日本の分だけです。 `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD`、性別と年齢ごとの目標の `REF`(`jp/targets.csv`)は、印の間をこの道具が作ります。
+食品1つを1行にまとめた表が `データ/元/<地域>/` にあります(日本は `jp`、アメリカは `us`)。**ここが元です。** `index.html` に入るのは日本の分だけです。 `index.html` の `FOODS`・`UNIT`・`ALIAS`・`YOMI`・画面の言葉の `WORDS` と、栄養素の `N`・`GROUPS`・`KEYN`・`PINS`・`STD`、性別と年齢ごとの目標の `REF`(`jp/targets.csv`)は、印の間をこの道具が作ります。
 
 | ファイル | 中身 |
 |---|---|
@@ -88,6 +88,17 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 ## dishes.js(料理の数値を作る)
 
 使い方は `調査/料理の数値の作り方.md` にあります。
+
+## 画面の言葉の辞書(データ/元/ui.csv)と、数える道具
+
+`ui.csv`(鍵, ja, en, メモ。UTF-8 の BOM つき)が画面の言葉の元です。`build_foods.js --write` が `index.html` の `▼表から作る:WORDS` を作り、`--check` が表と同じかを比べます。栄養素の名前は `nutrients.csv` の「名前」「名前(英語)」から作ります(`ui.csv` には書きません)。食品の分類の記号は `jp/categories.csv` です。
+
+```sh
+node tools/ja_count.js          # まだ辞書に移していない日本語の数(場所ごと)
+node tools/ja_count.js --list   # 1か所ずつ出す
+```
+
+`node tests/run.js` は、欠けた鍵、使っていない鍵、日本語と英語の差しこみの違い、直書きの日本語が増えていないか、`t` という名前の変数が無いか(`check_t.js`)を調べます。
 
 ## 画面の言葉の見本(tests/screens.js)
 

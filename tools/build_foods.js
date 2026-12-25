@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)、食事ごとの候補の START(starters.csv)を作る道具。
+/* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)、食事ごとの候補の START(starters.csv)、画面の言葉の WORDS(ui.csv と nutrients.csv の名前)を作る道具。
    node tools/build_foods.js          … 表の点検だけ(何も書きかえない)
    node tools/build_foods.js --check  … 点検のうえ、index.html の印の間が、いまの表から作る中身と同じかを比べる
    node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、データ/ の一覧表も作り直す
@@ -115,7 +115,46 @@ function readTargets(N, std, errors, file = FILES.targets) {
 }
 
 /* ===== 食事ごとの候補(starters.csv。記録が無い人にも、はじめに出す食品。番号で指す) ===== */
-const MEALNAMES = ['朝食', '昼食', '夕食', '間食'], STARTMAX = 12;
+/* ===== 画面の言葉(ui.csv) =====
+   鍵,日本語,英語,メモ。栄養素の名前だけは nutrients.csv が元で、鍵 nut.記号 として WORDS に足す。
+   < と " は、HTML にそのまま入れるので使えない */
+function readWords(N, errors, file = FILES.ui) {
+  const table = L.readTable(file), words = new Map();
+  for (const h of ['key', 'ja', 'en', 'メモ']) if (!table.head.includes(h)) errors.push(`ui.csv: 列「${h}」がありません`);
+  const put = (key, ja, en, at) => {
+    if (!/^[a-z]+(\.[A-Za-z0-9_]+)+$/.test(key)) errors.push(`${at}: 鍵は 場所.部品.意味 の形(英数字と . _)です`);
+    else if (words.has(key)) errors.push(`${at}: 鍵が重なっています`);
+    if (!ja) errors.push(`${at}: 日本語がありません`);
+    if (/[<"]/.test(ja + en)) errors.push(`${at}: < と " は使えません`);
+    words.set(key, [ja, en]);
+  };
+  for (const r of table.rows) {
+    const at = `ui.csv ${r.line}行目(${r.key})`;
+    if (r.key.startsWith('nut.')) errors.push(`${at}: 栄養素の名前は nutrients.csv に書きます`);
+    put(r.key, r.ja, r.en, at);
+  }
+  const nut = new Map(L.readTable(FILES.nutrients).rows.map(r => [r['記号'], r]));
+  for (const [k, ja] of N) put('nut.' + k, ja, (nut.get(k) || {})['名前(英語)'] || '', `nutrients.csv(${k})`);
+  return words;
+}
+
+/* 食事の名前(朝食・昼食・夕食・間食)は ui.csv の term.meal.0〜3 */
+const uiRows = new Map(L.readTable(FILES.ui).rows.map(r => [r.key, r.ja]));
+const MEALNAMES = [0, 1, 2, 3].map(i => uiRows.get('term.meal.' + i)), STARTMAX = 12;
+
+/* ===== 食品の分類の記号(categories.csv) =====
+   foods.csv の「分類」に書く言葉 → アプリが見分けに使う記号。画面に出す名前は ui.csv の cat.記号 */
+function readCategories(foodRows, words, errors, file = FILES.categories) {
+  const map = new Map();
+  for (const r of L.readTable(file).rows) {
+    const at = `categories.csv ${r.line}行目(${r['記号']})`;
+    if (!words.has('cat.' + r['記号'])) errors.push(`${at}: ui.csv に cat.${r['記号']} がありません`);
+    if (map.has(r['表の分類'])) errors.push(`${at}: 分類が重なっています`);
+    map.set(r['表の分類'], r['記号']);
+  }
+  for (const c of new Set(foodRows.filter(r => r['状態'] !== '廃止').map(r => r['分類']))) if (c && !map.has(c)) errors.push(`categories.csv: foods.csv の分類「${c}」の記号がありません`);
+  return map;
+}
 function readStarters(foodRows, errors, file = FILES.starters) {
   const names = new Map(foodRows.filter(r => r['状態'] !== '廃止').map(r => [r['番号'], r['名前']]));
   const out = MEALNAMES.map(() => []);
@@ -233,9 +272,9 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings }, kana) {
+function foodBlocks({ foods, unit, alias, readings }, kana, cat = x => x) {
   return {
-    FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(f[1])},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
+    FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
     UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};`,
     ALIAS: `const ALIAS=[${alias.map(([a, b]) => `[${str(a)},${str(b)}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
@@ -269,6 +308,9 @@ const { table, foods, unit, alias, readings, fids, oldName } = readFoods(L.APP_R
 const lockText = checkLock(table.rows, fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8') : '', errors);
 const ref = readTargets(N, nutrients.std, errors);
 const starters = readStarters(table.rows, errors);
+const words = readWords(N, errors);
+const cats = readCategories(table.rows, words, errors);
+const catOf = c => cats.get(c) || c;
 
 const app = L.loadApp();
 const pairs = new Set();
@@ -313,6 +355,7 @@ const word = x => x ? '同じ' : '違う';
 const pair = a => `[${a.map(x => x == null ? '_' : x).join(',')}]`;
 const nutRow = n => `[${n.map(str).join(',')}]`;
 const blocks = {
+  WORDS: `const WORDS={\n${[...words].map(([k, [ja, en]]) => `${str(k)}:[${str(ja)},${str(en)}]`).join(',\n')}};`,
   N: [`const N=[${N.map(nutRow).join(',\n  ')}];`,
     '/* 画面に出す順(配列の並びは変えない。記録やAIの受け口が位置で値を持つため、増やすときは末尾に足す) */',
     `const GROUPS=[${nutrients.groups.map(([g, ids]) => `[${str(g)},[${ids}]]`).join(',')}];`,
@@ -321,7 +364,7 @@ const blocks = {
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)}};`,
-  ...foodBlocks({ foods, unit, alias, readings }, app.kana),
+  ...foodBlocks({ foods, unit, alias, readings }, app.kana, catOf),
   FID: `const FID=[${fids.map(str).join(',')}];`,
   OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
   START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
@@ -331,7 +374,7 @@ const summary = [
   `栄養素の並び: index.html と${word(nApp)}、server/mcp.ts と${word(!nServer.length)}`,
   dishSummary,
 ].filter(Boolean);
-return { errors, warns, stale, summary, blocks, lockText, lockFile, N, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
+return { errors, warns, stale, summary, blocks, lockText, lockFile, N, words, catOf, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
 }
 
 /* ===== index.html の印の間を入れかえる ===== */
@@ -355,7 +398,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({FOODS,FID,OLDNAME,UNIT,START,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({WORDS,FOODS,FID,OLDNAME,UNIT,START,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -369,12 +412,12 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
+  for (const k of ['WORDS', 'N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
 
-module.exports = { generate, readStarters, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
+module.exports = { MEALNAMES, readWords, generate, readStarters, readTargets, generateRegion, sanity, apply, compare, readServerNutrients, serverDiff, INDEX };
 
 /* ===== アプリに入っていない地域の点検の表示 ===== */
 function printSanity(s, label) {
