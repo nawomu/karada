@@ -756,7 +756,7 @@ test('さがす: 漢字の名前は、読みを打っても出る(途中まで�
 test('さがす: 読みは、名前で当たる結果と順番を変えず、後ろに足すだけ', () => {
   const a = load();
   assert.deepStrictEqual(a.json(`(()=>{const all=FOODS.map((f,i)=>[f,i]),run=w=>findFoods(all,qForms(w)).map(x=>x[1]),y=YOMI,
-    words=[...new Set([...ALIAS.flat(),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])],now=words.map(run);
+    words=[...new Set([...ALIAS.flatMap(x=>x.slice(0,2)),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])],now=words.map(run);
     YOMI=[];const before=words.map(run);YOMI=y;
     return words.filter((w,k)=>before[k].some((i,j)=>now[k][j]!==i))})()`), []);
 });

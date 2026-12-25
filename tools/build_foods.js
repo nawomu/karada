@@ -255,18 +255,22 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     }).filter(Boolean);
     if (ps.length) unit[name] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
     extraPortions += Math.max(0, ps.length - 1);
-    for (const a of list(r['言いかえ'])) alias.push([a, name]);
+    for (const a of list(r['言いかえ'])) alias.push([a, name, 1]);
     // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品(グループごとに1品まで)
     const gs = list(r['グループ']);
     for (const g of list(r['代表'])) {
       if (!gs.includes(g)) errors.push(`${at}: 代表「${g}」が、この行のグループにありません`);
       else if (reps.has(g)) errors.push(`${at}: グループ「${g}」の代表が2つあります(もう1つは ${reps.get(g)})`);
-      else { reps.set(g, name); if (g !== name) alias.push([g, name]); }
+      else { reps.set(g, name); if (g !== name) alias.push([g, name, 1]); }
     }
   }
   for (const r of L.readTable(L.regionFiles(region).words).rows) {
     if (!r['打つ言葉'] || !r['言いかえ先']) errors.push(`${region}/words.csv ${r.line}行目: 空欄があります`);
-    else alias.push([r['打つ言葉'], r['言いかえ先']]);
+    else if (r['役目'] === 'この食品') { // その言葉だけを言われたときに、この食品にする(ほかの言葉の途中では使わない)
+      if (!foods.some(f => f[0] === r['言いかえ先'])) errors.push(`${region}/words.csv ${r.line}行目: 役目が「この食品」なのに、言いかえ先「${r['言いかえ先']}」が食品の名前ではありません`);
+      alias.push([r['打つ言葉'], r['言いかえ先'], 1]);
+    } else if (r['役目'] === '名前の一部') alias.push([r['打つ言葉'], r['言いかえ先']]); // 言葉の途中でも置きかえて、名前にその言葉が入る食品に広げる
+    else errors.push(`${region}/words.csv ${r.line}行目: 役目は「この食品」か「名前の一部」です`);
   }
   // 前の名前は、番号の無い古い記録を引くためのもの。いまの名前や、ほかの食品の前の名前と重なると、どちらか分からなくなる
   const current = new Set(foods.map(f => f[0])), oldName = {};
@@ -306,7 +310,7 @@ function foodBlocks({ foods, unit, alias, readings }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
     UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};`,
-    ALIAS: `const ALIAS=[${alias.map(([a, b]) => `[${str(a)},${str(b)}]`).join(',')}];`,
+    ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',1' : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
     YOMI: `const YOMI=${str(readings.map((y, i) => list(y).filter(x => kana(x) !== kana(foods[i][0])).join('/')).join('|'))}.split('|');`,

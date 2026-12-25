@@ -125,7 +125,7 @@ try {
 if (errors.length) { fs.rmSync(tmp); stop(errors); }
 fs.renameSync(tmp, file);
 const words = path.join(out, 'words.csv');
-if (!fs.existsSync(words)) L.writeCsv(words, [['打つ言葉', '言いかえ先']]);
+if (!fs.existsSync(words)) L.writeCsv(words, [['打つ言葉', '言いかえ先', '役目']]);
 const retired = kept.filter(r => r['状態'] === '廃止').length;
 console.log(`${file}: ${rows.length - retired}品(引きつぎ ${match.size}、新しい番号 ${added.length}、廃止 ${retired})`);
 if (old.length) console.log('番号の控えは node tools/build_foods.js --write で書き足します');
