@@ -2257,6 +2257,16 @@ test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1�
   assert.deepStrictEqual(lines(/['"](料理|飲み物・他|マイ食品)['"]/), []);
 });
 
+test('一本化: 上限と決め打ちの数は LIMITS に理由つきで置く', () => {
+  const body = APPSRC.match(/^const LIMITS=\{\n([\s\S]*?)^\};/m)[1];
+  const items = body.split('\n').filter(l => /^\s+\w+:/.test(l));
+  assert(items.length > 25);
+  assert.deepStrictEqual(items.filter(l => !/\/\/ .+/.test(l)), [], '1行ごとに理由を書く');
+  const rest = APPSRC.replace(body, '');
+  assert.deepStrictEqual(rest.split('\n').filter(l => /(TEXTMAX|LINEMAX|CHATMAX|SETMAX|SETITEMS|AISEEN|CMMAX|PLANMAX|PARTLY|FLOWN|CLOUDKEEP)\s*=\s*\d/.test(l)
+    || /\*1\.05\*|\/60\*1\.05|\[300,500,800\]|-60\)|,20000\)|one\((960|320)\)/.test(l)).map(l => l.slice(0, 100)), []);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }

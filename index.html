@@ -459,6 +459,43 @@ const PINS=[0,1,2,32,14,16,35,15];
 /* 目安と比べた言葉と、コードが見分けに使う分類の名前。ここだけ(説明の文章の中の言葉は、言葉の辞書を作るときに移す) */
 const WORD={over:'多め',ok:'範囲内',under:'少なめ'};
 const CAT={dish:'料理',drink:'飲み物・他',mine:'マイ食品'};
+/* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
+   受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
+const LIMITS={
+  // 記録と文の大きさ
+  textMax:400,      // 日記・雑談の1件の字数。前の版は400字より後を切る(経緯「継ぎ足しと雑談」)
+  textGuide:140,    // これより長いと「少し長め」と伝えるだけ。理由の記録なし(短い投稿の目安と推測)
+  lineMax:5,        // 1件に継ぎ足せる回数(経緯「継ぎ足しと雑談」阿部さんの「回数の上限」)
+  chatMax:2,        // 雑談は1日の回数(経緯「継ぎ足しと雑談」阿部さんの「回数の上限」)。2という数の理由の記録なし
+  setMax:12,        // セットの数。セットはクラウドの設定に入り、サーバーの設定は80KBまで(確認事項「続けて入れる・まとめて入れる」)
+  setItems:12,      // 1つのセットの品数。同上
+  setLoad:60,       // 読み込みで受けつけるセットの数。理由の記録なし(上限より多い古いデータを捨てないためと推測)
+  setName:20,       // セットの名前の字数。理由の記録なし(一覧の1行に収めるためと推測)
+  myFoodLoad:300,   // 読み込みで受けつける自分の食品の数。1つ約200バイト(確認事項「続けて入れる・まとめて入れる」)
+  aiSeen:300,       // AIの記録を「確かめた」と覚える件数。理由の記録なし(端末の保存が増え続けないためと推測)
+  cmSeen:500,       // 見たコメントを覚える件数(確認事項「端末ごと」)。500の理由の記録なし
+  // 目安と平均の決まり
+  partly:0.5,       // 食べた量が下限のこの割合に届かない日は付け忘れ(経緯「下限の半分に届かない日」)
+  carryDay:0.15,    // 繰り越しで1日に動かすのは目安のこの割合まで。急な食べ控えを防ぐ(経緯2章。15%は仮の数)
+  carryDays:7,      // 繰り越しがたまるのは何日ぶんまで。理由の記録なし(1週間でならすためと推測)
+  gapDays:30,       // この日数より長く記録が空いたら、繰り越しを0に戻す(経緯2章)
+  needMax:1.5,      // 「今日あと○○」は1日分のこの倍まで。まとめて食べさせない(経緯2章。仮の数)
+  planMax:3000,     // 多めに食べる予定の上限kcal。理由の記録なし(打ち間違いを止めるためと推測)
+  planSteps:[300,500,800], // 予定のボタンの量。理由の記録なし(軽め・ふつう・多めの3段と推測)
+  exFactor:1.05,    // 消費 = (メッツ−1)×体重×時間×1.05(経緯3章)
+  // 一覧と画面
+  habitDays:60,     // 「この食事でよく食べるもの」を数える日数(確認事項「何も打たずに開いたときの並び」)。60の理由の記録なし
+  quickShow:8,      // ボタンに出すよく食べるものの数。理由の記録なし(375pxで3〜4行に収めるためと推測)
+  nowMeal:[10,15,21], // この時より前なら朝食・昼食・夕食、あとは間食。理由の記録なし(ふつうの食事の時間と推測)
+  defaultAt:{m0:'08:00',m1:'12:00',m2:'19:00',m3:'15:00'}, // 時刻の無い食事を日記に並べる位置(確認事項「並び」)。時刻の理由の記録なし
+  cmDays:14,        // 新着コメントを数える日数。理由の記録なし(2週間より前は見返さないと推測)
+  flowDays:14,      // 「流れ」で1回に足す日数。理由の記録なし(長い画面を一度に作らないためと推測)
+  // 同期と保存
+  cloudKeepDays:395,// これより前の日は、返ってこなくても端末に残す。サーバーは400日ぶん返し、5日の余裕(確認事項「残す範囲」)
+  pollMs:20000,     // 開いている間にクラウドを確かめる間隔。理由の記録なし(AIのコメントを待たせないためと推測)
+  photoFull:960,    // 写真の長辺。端末の容量のため(経緯の追記「写真の大きさ」)
+  photoThumb:320,   // 一覧の写真の大きさ。理由の記録なし(375pxの画面で足りる大きさと推測)
+};
 /* 栄養素は「何番目か」でなく記号で指す(IX.kcal のように)。番号は N から作る。食品の行は [名前,分類,値…] なので、値は FV ぶん後ろにある */
 const IX=Object.fromEntries(N.map((n,i)=>[n[0],i]));
 const FV=2;
@@ -1552,7 +1589,7 @@ const mutDay=()=>S.days[cur]||(S.days[cur]={foods:[],ex:[]});
 const isRest=k=>(getDay(k).notes||[]).some(n=>n.rest);
 function toggleRest(){const on=isRest(cur),D=mutDay();if(on)D.notes=D.notes.filter(n=>!n.rest);else(D.notes||(D.notes=[])).push({id:'rest-'+cur,text:'おやすみの日',rest:true});save();render()}
 /* 多めに食べる予定(飲み会・外食の日):おやすみと同じく note(id は plan-日付)として持ち、plan に足すカロリーを入れる */
-const PLANMAX=3000;
+const PLANMAX=LIMITS.planMax;
 const planX=x=>{const p=Math.round(+x.plan);return p>0&&p<=PLANMAX?{plan:p}:{}};
 const planOf=k=>{const n=(getDay(k).notes||[]).find(n=>n.plan>0);return n?n.plan:0};
 const planUp=k=>isRest(k)?0:planOf(k); // 目安に足す分(おやすみの日は判定しないので足さない)
@@ -1560,7 +1597,7 @@ function setPlan(k){const D=mutDay();D.notes=(D.notes||[]).filter(n=>!n.plan);if
 function planSheet(){const now=planOf(cur);
   $('#sheet').innerHTML=`<div class="sh-h"><h3>多めに食べる予定</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
     <p class="note" style="margin:0">飲み会や外食の日に。${label(cur)}の目安を、足したぶんだけ上げます。</p>
-    <div class="chips">${[300,500,800].map(n=>`<button class="chip s${now===n?' on':''}" style="min-height:40px" data-act="setplan" data-n="${n}" aria-pressed="${now===n}">${S.hideK?['少し多め','多め','かなり多め'][[300,500,800].indexOf(n)]:'+'+n+'kcal'}</button>`).join('')}</div>
+    <div class="chips">${LIMITS.planSteps.map(n=>`<button class="chip s${now===n?' on':''}" style="min-height:40px" data-act="setplan" data-n="${n}" aria-pressed="${now===n}">${S.hideK?['少し多め','多め','かなり多め'][LIMITS.planSteps.indexOf(n)]:'+'+n+'kcal'}</button>`).join('')}</div>
     <div class="form"><label for="plankc">ほかの量(kcal・${PLANMAX}まで)</label><input id="plankc" inputmode="numeric" value="${S.hideK?'':now||''}"></div>
     <button class="go f" style="margin-top:12px" data-act="saveplan">この量にする</button>
     ${now?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="delplan">予定を消す</button>':''}</div>`;openSheet();
@@ -1597,8 +1634,8 @@ const postX=x=>{const o={};
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
 const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...postX(x)});
-const SETITEMS=12,SETLOAD=60,SETNAMEMAX=20,MYFOODLOAD=300;
-const TEXTMAX=400,GUIDELEN=140,LINEMAX=5,CHATMAX=2; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
+const {setItems:SETITEMS,setLoad:SETLOAD,setName:SETNAMEMAX,myFoodLoad:MYFOODLOAD}=LIMITS;
+const {textMax:TEXTMAX,textGuide:GUIDELEN,lineMax:LINEMAX,chatMax:CHATMAX}=LIMITS; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
 const isDiary=n=>!!(n.post||n.re||n.chat);
 const chatsOf=k=>(getDay(k).notes||[]).filter(n=>n.chat);
 /* 行と時刻の対応(合わなければ null) */
@@ -1666,7 +1703,7 @@ const roughOf=e=>e&&e.rough===true?{rough:true}:{};
 const aiOf=e=>e&&e.ai===true?{ai:true}:{};
 const hkOf=x=>{if(!x||typeof x!=='object')return null;const f=v=>{v=Math.round(+v);return v>0&&v<1e6?v:null},steps=f(x.steps),kcal=f(x.kcal);return steps||kcal?{steps,kcal}:null};
 const isAI=e=>e.ai===true||String(e.id).startsWith('ai');
-const AISEEN=300;
+const AISEEN=LIMITS.aiSeen;
 const cleanSeen=a=>(Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x)):[]).slice(-AISEEN);
 const markSeen=ids=>{S.aiSeen=cleanSeen([...cleanSeen(S.aiSeen).filter(x=>!ids.includes(x)),...ids])};
 const aiNew=k=>{const d=getDay(k),seen=new Set(cleanSeen(S.aiSeen));return [...d.foods,...d.ex].filter(e=>isAI(e)&&!seen.has(e.id)).map(e=>e.id)};
@@ -1680,7 +1717,7 @@ function totals(day){
   day.foods.forEach(e=>N.forEach((_n,i)=>{const x=e.v[i];if(x==null)miss[i]=true;else t[i]+=x*e.g/100})); // 古い記録は項目が少ないので、無い分は「数値なし」
   return {t,miss,ex:day.ex.reduce((a,e)=>a+e.kcal,0)};
 }
-const exKcal=(mets,min)=>r0(Math.max(0,mets-1)*S.weight*min/60*1.05);
+const exKcal=(mets,min)=>r0(Math.max(0,mets-1)*S.weight*min/60*LIMITS.exFactor);
 /* 目標と比べるときは、運動の消費のうち S.exRate % だけを差し引く。画面の「運動の消費」と運動の目安は、引く前の数字のまま */
 const exRate=()=>EXRATES.includes(S.exRate)?S.exRate:100;
 const exCut=ex=>r0(ex*exRate()/100);
@@ -1690,7 +1727,7 @@ function label(k){const [y,m,d]=k.split('-').map(Number);const w='日月火水�
 
 /* 付け忘れの日:食べた量が、目安の下限の半分に届かない日(朝食だけ付けた日などで、平均が下がらないように)。
    この判定はここだけ。server/mcp.ts の数え方は同じ決まりを持つ(テストで比べる) */
-const PARTLY=0.5;
+const PARTLY=LIMITS.partly;
 const partial=(eaten,lo)=>eaten<lo*PARTLY;
 /* ===== 数日バランス =====
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
@@ -1698,7 +1735,7 @@ const partial=(eaten,lo)=>eaten<lo*PARTLY;
 const SPANS=[[1,'今日だけ'],[2,'昨日と今日'],[3,'3日間'],[7,'1週間']];
 function win(){const n=S.span||1,ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i),d=getDay(k);if(d.foods.length&&!isRest(k)&&!partial(totals(d).t[IX.kcal],lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
-const needOf=(i,T,sum,k,t)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*1.5-t[i],u==null?Infinity:u-t[i]))};
+const needOf=(i,T,sum,k,t)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*LIMITS.needMax-t[i],u==null?Infinity:u-t[i]))};
 /* 栄養素 i を補える食品(3つまで) */
 const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を出さない項目(増やすことをすすめないもの)
 function suggFor(i,T,foods){const l=T[i][0];
@@ -1763,17 +1800,17 @@ function render(){
   }));
 }
 /* 繰り越しの計算。1日に目安を動かすのは、真ん中の15%まで(10kcal刻み) */
-const carryCap=(lo0,hi0)=>(lo0+hi0)/2*0.15;
+const carryCap=(lo0,hi0)=>(lo0+hi0)/2*LIMITS.carryDay;
 const carryAdj=(c,lo0,hi0)=>{const cap=carryCap(lo0,hi0);return Math.round(Math.max(-cap,Math.min(cap,c))/10)*10};
 /* nets([日付,差し引き,食べた量,予定]の古い順)をたどる。予定のある日は、その分だけ目安を上げる。その日の目安(それまでの過不足で動かした後)からのはみ出しを足し、目安を動かして返した分を引く。
    carry = day の時点の残り、steps = 数えた日ごとの内訳、gap = 最後の記録から30日より長くあいて0に戻った */
 function replayCarry(nets,lo0,hi0,day,today){
-  const max=carryCap(lo0,hi0)*7,steps=[];let carry=0,prev='',reset=false;
-  nets.forEach(([d,n,,p=0])=>{if(prev&&shift(prev,30)<d){carry=0;reset=true}prev=d;
+  const max=carryCap(lo0,hi0)*LIMITS.carryDays,steps=[];let carry=0,prev='',reset=false;
+  nets.forEach(([d,n,,p=0])=>{if(prev&&shift(prev,LIMITS.gapDays)<d){carry=0;reset=true}prev=d;
     const a=carryAdj(carry,lo0,hi0),lo=lo0-a+p,hi=hi0-a+p;if(d>=today&&n<lo)return;
     const diff=n>hi?n-hi:n<lo?n-lo:0;carry=Math.max(-max,Math.min(max,carry+diff-a));
     steps.push({d,n,lo,hi,diff,carry,reset,plan:p});reset=false});
-  const gap=!!prev&&shift(prev,30)<day;
+  const gap=!!prev&&shift(prev,LIMITS.gapDays)<day;
   return {carry:gap?0:r0(carry),steps,gap};
 }
 /* 「目安の計算」:繰り越しに数えた直近7日と、見ている日の目安 */
@@ -1781,12 +1818,12 @@ const carryWord=c=>r0(c)>0?WORD.over+' '+r0(c):r0(c)<0?WORD.under+' '+-r0(c):'0'
 function whySheet(){
   const {lo0,hi0,carry,adj,plan,lo,hi,steps,gap}=viewStats(),dw=cur===TODAY()?'今日':'この日',rows=steps.slice(-7),rest=Math.abs(carry)-Math.abs(adj);
   const hk=S.hideK,h=(rows.length?`<p class="note" style="margin:0 0 8px">「残り」は、多め・少なめを足して、目安を動かしてならした${hk?'あとの状態':'分を引いた数'}です。${steps.length>rows.length?'下の日より前の分も入っています。':''}</p>`+
-    rows.map((s,i)=>`${s.reset&&i?'<p class="note">ここは30日以上あいたので、0から数え直しています。</p>':''}<div class="item"><span class="nm">${label(s.d)}${hk?'':`<small>差し引き <span class="num">${s.n}</span>kcal</small><small>目安 <span class="num">${r0(s.lo)}〜${r0(s.hi)}</span></small>`}${s.plan?`<small>${hk?'予定のぶん、目安を上げています':`予定 +<span class="num">${s.plan}</span>kcal を足しています`}</small>`:''}</span>
+    rows.map((s,i)=>`${s.reset&&i?'<p class="note">ここは${LIMITS.gapDays}日以上あいたので、0から数え直しています。</p>':''}<div class="item"><span class="nm">${label(s.d)}${hk?'':`<small>差し引き <span class="num">${s.n}</span>kcal</small><small>目安 <span class="num">${r0(s.lo)}〜${r0(s.hi)}</span></small>`}${s.plan?`<small>${hk?'予定のぶん、目安を上げています':`予定 +<span class="num">${s.plan}</span>kcal を足しています`}</small>`:''}</span>
       <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--over':s.diff<0?'--low':'--ok'})">${s.diff>0?WORD.over+(hk?'':' +'+r0(s.diff)):s.diff<0?WORD.under+(hk?'':' −'+-r0(s.diff)):WORD.ok}</b><small style="display:block;font-size:12px;color:var(--sub)">残り ${hk?carryWord(s.carry).split(' ')[0].replace('0','なし'):carryWord(s.carry)}</small></span></div>`).join(''):
     '<div class="empty">まだ、数える日がありません。</div>')+
     `<div class="sec-h" style="margin-top:16px"><h2>${dw}の目安</h2></div>
-    <p style="margin:0;font-size:14px">${hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}。`:'',plan?'予定のぶん、目安を上げています。':'',adj||plan?'':'もとの目安のままです。',gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?'残りは、このあとの日でならします。':''].join(''):(adj||plan?`もとの目安 <span class="num">${lo0}〜${hi0}</span> から ${adj?`<b class="num">${Math.abs(adj)}</b>kcal ${adj>0?'下げて':'上げて'}`:''}${adj&&plan?'、':''}${plan?`予定の <b class="num">${plan}</b>kcal を足して`:''}、<b class="num">${lo}〜${hi}</b> です。`:`もとの目安 <span class="num">${lo0}〜${hi0}</span> のままです。`)+(gap?'30日以上記録があいたので、残りは0に戻りました。':adj&&rest>=10?`残りの <span class="num">${r0(rest)}</span>kcal は、このあとの日でならします。`:'')}</p>
-    <p class="note">1日に動かすのは目安の15%まで、たまるのは7日ぶんまでで、30日あくと0に戻り、下限の半分に届かない日と「おやすみ」の日は数えません。</p>`;
+    <p style="margin:0;font-size:14px">${hk?[adj?`目安を少し${adj>0?'下げました':'上げました'}。`:'',plan?'予定のぶん、目安を上げています。':'',adj||plan?'':'もとの目安のままです。',gap?`${LIMITS.gapDays}日以上記録があいたので、残りは0に戻りました。`:adj&&rest>=10?'残りは、このあとの日でならします。':''].join(''):(adj||plan?`もとの目安 <span class="num">${lo0}〜${hi0}</span> から ${adj?`<b class="num">${Math.abs(adj)}</b>kcal ${adj>0?'下げて':'上げて'}`:''}${adj&&plan?'、':''}${plan?`予定の <b class="num">${plan}</b>kcal を足して`:''}、<b class="num">${lo}〜${hi}</b> です。`:`もとの目安 <span class="num">${lo0}〜${hi0}</span> のままです。`)+(gap?`${LIMITS.gapDays}日以上記録があいたので、残りは0に戻りました。`:adj&&rest>=10?`残りの <span class="num">${r0(rest)}</span>kcal は、このあとの日でならします。`:'')}</p>
+    <p class="note">1日に動かすのは目安の${LIMITS.carryDay*100}%まで、たまるのは${LIMITS.carryDays}日ぶんまでで、${LIMITS.gapDays}日あくと0に戻り、下限の半分に届かない日と「おやすみ」の日は数えません。</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>目安の計算</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">${h}</div>`;openSheet();
 }
 /* 今日の画面で見ている日数ぶんの合計・平均と、繰り越しを反映したカロリーの目安 */
@@ -1816,7 +1853,7 @@ function exTrend(end){
 }
 const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq"><span>AIが <b class="num">${n}件</b> 書きました。量を確かめてください</span><button class="btn ghost" data-act="aiseen">確かめた</button></div>`:''};
 const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFood()||Object.values(S.days).some(d=>d.ex.length);
-const nowMeal=()=>{const h=new Date().getHours();return h<10?0:h<15?1:h<21?2:3};
+const nowMeal=()=>{const h=new Date().getHours();const [b,l,d]=LIMITS.nowMeal;return h<b?0:h<l?1:h<d?2:3};
 /* 「自分のタイプ」の選ぶ欄。案内と「目標・設定」で同じもの。もう一度押すと外れる */
 function typeBody(){const y=cleanType(S.type);
   return '<p class="note">どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。</p>'+
@@ -1951,7 +1988,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     const [l,u]=i===IX.kcal?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=i===IX.kcal?net:avg[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
     const st=i===IX.kcal?(rest?'':net>hi?'over':net>=lo?'ok':'under'):none?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under'; // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
     const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100;
-    const hid=i===IX.kcal&&S.hideK,txt=i===IX.kcal?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?`${dw}あと${lo-net}kcal`:WORD.ok):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:WORD.ok):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:WORD.under)(Math.min(l*k-sum[i],l*1.5-t[i],u!=null?u-t[i]:Infinity));
+    const hid=i===IX.kcal&&S.hideK,txt=i===IX.kcal?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?`${dw}あと${lo-net}kcal`:WORD.ok):none?'目標なし':st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?`残り${fmt(u-v,i)}${n[2]}`:WORD.ok):(a=>a>0?`${dw}あと${fmt(a,i)}${n[2]}`:WORD.under)(Math.min(l*k-sum[i],l*LIMITS.needMax-t[i],u!=null?u-t[i]:Infinity));
     if(miss[i])anyMiss=true;
     return {st,short:st==='under',h:`<button class="nut ${st}${KEYN.includes(i)?' key':''}" data-act="nut" data-i="${i}"><span class="lb">${n[1]}${i===IX.kcal?`<small style="color:var(--sub)">(${dw}の差し引き)</small>`:''}</span>
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
@@ -1998,7 +2035,7 @@ function slotRecord(k,key){
   return `<div class="drec">${its.map(e=>`<div><span>${esc(e.n)} ${e.rough?'(ざっくり)':e.g+'g'}</span>${S.hideK?'':`<b class="num">${r0((e.v[IX.kcal]||0)*e.g/100)}kcal</b>`}</div>`).join('')}
     <div class="dsum">${[S.hideK?'':`<span>合計 <b class="num">${r0(x.t[IX.kcal])}</b>kcal</span>`,some?`<span>たんぱく質 <b class="num">${r1(x.t[IX.p])}</b>g${x.miss[IX.p]?'以上':''}</span>`:''].filter(Boolean).join('')}</div></div>`}
 /* その日の投稿の場所を、時刻の古い順に。コメントだけの食事は、だいたいの時刻の位置に置く */
-const DEFAT={m0:'08:00',m1:'12:00',m2:'19:00',m3:'15:00'};
+const DEFAT=LIMITS.defaultAt;
 const slotsOf=k=>[...new Set(diaryNotes(k).map(n=>n.post||n.re).filter(x=>x&&x!=='day'))].map(key=>{const p=postOf(k,key),c=cmsOf(k,key);
   return {key,p,c,t:(p&&p.at)||DEFAT[key]||(c[0]&&c[0].at)||'99:99'}})
   .concat(chatsOf(k).map(n=>({key:'chat',p:n,c:[],t:n.at||'99:99'}))).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
@@ -2024,7 +2061,7 @@ function diaryCard(k){if(k>TODAY())return '';
 /* ===== 日記の流れ(履歴の中の見方) =====
    日記のある日を新しい順に並べ、日の中も新しい順。はじめは14日ぶんで、「もっと前を見る」で14日ずつ足す。
    ここでは読むだけ(直す・消すは、日付を押してその日を開く) */
-const FLOWN=14;
+const FLOWN=LIMITS.flowDays;
 let hview='sum',flowN=FLOWN,flowFrom=0; // flowFrom: いま足した日の始まり(そこから先だけ、ふわっと出す)
 const flowDays=()=>{const t=TODAY();return Object.keys(S.days).filter(k=>k<=t&&diaryNotes(k).length).sort().reverse()};
 function flowLine(k){const d=getDay(k),x=totals(d),w=(S.weights||{})[k];
@@ -2144,7 +2181,7 @@ function cardShare(){const me=cs;if(!me||!me.file)return;
 /* ===== AIの新しいコメントの印 =====
    どこまで見せたかは端末ごとに持つ(karada.seen に、見たコメントの id を新しいほうから500件)。同期も書き出しもしない。
    画面に出たコメントは、約2秒後か、その日を離れたときに「見た」にする。印を消すときは画面を作り直さず、その所だけ直す */
-const CMKEY='karada.seen',CMMAX=500;
+const CMKEY='karada.seen',CMMAX=LIMITS.cmSeen;
 let cmSet=new Set(),cmIO=null,cmCount=0;
 const cmWait=new Map(); // 画面に出て、「見た」にするのを待っている id → {k:出ている所(日、または日記の流れ), t:タイマー}
 const cmAt=()=>tab==='today'?cur:tab==='history'&&hview==='flow'?'flow':''; // コメントが出る画面でなければ ''
@@ -2156,7 +2193,7 @@ function cmSee(ids){const a=ids.filter(id=>!cmSet.has(id));if(!a.length)return;c
 function cmLoad(){let a=null;try{const v=JSON.parse(localStorage.getItem(CMKEY));if(Array.isArray(v))a=v.filter(x=>typeof x==='string')}catch(e){}
   cmSet=new Set((a||cmAll()).slice(-CMMAX));if(!a)cmSave()}
 /* まだ見ていないコメント(今日までの14日ぶん。日の古い順) */
-function cmNew(){const t=TODAY(),from=shift(t,-13);
+function cmNew(){const t=TODAY(),from=shift(t,1-LIMITS.cmDays);
   return Object.keys(S.days).filter(k=>k>=from&&k<=t).sort().flatMap(k=>(S.days[k].notes||[]).filter(n=>isCm(n)&&!cmSet.has(n.id)).map(n=>({k,id:n.id})))}
 const cmDays=()=>new Set(cmNew().map(x=>x.k));
 const cmIsNew=c=>!cmSet.has(c.id)&&cmNew().some(x=>x.id===c.id);
@@ -2225,7 +2262,7 @@ async function shrinkPhoto(file){const u=URL.createObjectURL(file);
       c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));
       const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
       c.toBlob(b=>b?ok(b):ng(new Error('blob')),'image/jpeg',0.75)});
-    return {full:await one(960),thumb:await one(320)}}
+    return {full:await one(LIMITS.photoFull),thumb:await one(LIMITS.photoThumb)}}
   finally{URL.revokeObjectURL(u)}}
 
 /* ===== 投稿を書くシート ===== */
@@ -2778,7 +2815,7 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
 function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
    時差や端末の時計のずれに備えて、5日手前の日から残す(この範囲でも、サーバーから来た記録はサーバーの内容にそろえる) */
-const CLOUDKEEP=395;
+const CLOUDKEEP=LIMITS.cloudKeepDays;
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null;
   let kept={};
@@ -2920,10 +2957,10 @@ function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#a
 /* ===== シート ===== */
 let fs=null,xs=null;
 /* この食事(朝食など)で直近60日に記録したもの。1回でも出す。量は見ずに名前でまとめ、多い順(同じ回数は新しい順)、量はいちばん最近のもの */
-function habitFoods(m){const h={},lim=shift(TODAY(),-60);Object.keys(S.days).sort().forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||e.m!==m)return;const o=h[e.n]||(h[e.n]={c:0});o.c++;o.e=e;o.last=k})});
+function habitFoods(m){const h={},lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).sort().forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||e.m!==m)return;const o=h[e.n]||(h[e.n]={c:0});o.c++;o.e=e;o.last=k})});
   return Object.values(h).sort((a,b)=>b.c-a.c||(a.last<b.last?1:a.last>b.last?-1:0)).map(o=>o.e)}
 /* 食事を問わず、直近60日に2回以上、同じ名前・同じ量で記録したもの(多い順)。上の「この食事の分」が少ないときの足しに使う */
-function freqFoods(){const m={},lim=shift(TODAY(),-60);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough)return;const key=e.n+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
+function freqFoods(){const m={},lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough)return;const key=e.n+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
   return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).map(o=>o.e)}
 /* その食品を最後に入れたときの量(g)。この食事の記録があればそれ、無ければほかの食事の分。無ければ null */
 function lastGrams(n,m){let same=null,any=null;Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(e.n!==n||e.rough||!(e.g>0))return;any=e.g;if(e.m===m)same=e.g}));return same??any}
@@ -2976,8 +3013,8 @@ function closeSheet(){const was=document.body.classList.contains('open'),back=op
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0)} // 閉じたあとの作り直しが済んでから戻す
   dayCheck();if(dirty){pend=false;keepRender()}else if(pend)softRender()}
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
-function quickFoods(m){const mine=habitFoods(m).slice(0,8),has=new Set(mine.map(e=>e.n)),other=[];
-  freqFoods().forEach(e=>{if(mine.length+other.length<8&&!has.has(e.n)){has.add(e.n);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
+function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(e=>e.n)),other=[];
+  freqFoods().forEach(e=>{if(mine.length+other.length<LIMITS.quickShow&&!has.has(e.n)){has.add(e.n);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:'すべて',sort:'',...quickFoods(m),last:lastMeal(m),added:[]};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" id="fclose" data-act="close" aria-label="閉じる">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
@@ -3054,7 +3091,7 @@ function notFound(){const q=cut(fs.q.trim(),40),b=(act,text)=>`<button class="bt
     (fs.cat==='すべて'?'':b('allcat','すべての分類でさがす'))+b('nfrough','この名前でカロリーだけ入れる')+b('nfnew','自分の食品に登録する')}
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。名前で見分ける =====
    食事 {n,items:[{n,g,v,rough?}]}、運動 {n,items:[{n,mets,min,kcal}]}。どちらも12個まで・1つに12件まで(設定としてクラウドに送るので、大きさを抑える) */
-const SETMAX=12;
+const SETMAX=LIMITS.setMax;
 /* 同じ名前は置きかえ、直したものは同じ場所に。やめたときは false */
 function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===orig),dup=list.findIndex((x,i)=>i!==at&&x.n===set.n);
   if(dup>=0){if(!confirm(`同じ名前のセット「${set.n}」があります。置きかえますか?`))return false;list[dup]=set;if(at>=0)list.splice(at,1)}
@@ -3062,7 +3099,7 @@ function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===or
   else{if(list.length>=SETMAX){if(!confirm(`セットは${SETMAX}個までです。いちばん古い「${list[0].n}」が消えます。よろしいですか?`))return false;list.shift()}list.push(set)}
   return true}
 const setHead=(t,back)=>`<button class="chip" data-act="${back}">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${t.orig==null?'セットを作る':'セットを直す'}</h3>`;
-const setName=(t,eg)=>`<div class="form"><label for="sn">セットの名前</label><input id="sn" maxlength="20" placeholder="例:${eg}" value="${esc(t.n)}"></div>`;
+const setName=(t,eg)=>`<div class="form"><label for="sn">セットの名前</label><input id="sn" maxlength="${SETNAMEMAX}" placeholder="例:${eg}" value="${esc(t.n)}"></div>`;
 const setFoot=(t,cls,save,del)=>`<p class="note" id="smsg" style="color:var(--warn)" role="alert" hidden></p>
   <button class="go ${cls}" style="margin-top:12px" data-act="${save}">保存する</button>
   ${t.orig!=null?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="${del}">このセットを消す</button>`:''}`;
@@ -3377,7 +3414,7 @@ function exSheet(){xs={sel:null};
 /* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
 const DIRECT=['フィットバイク','Zwift','フィットボクシング','リングフィット','自転車','歩数計'];
 /* 前の式(メッツをそのまま使う)で自動計算した記録は、今の式に直してから出す。自分で直した数字(前の式の値から体重3kg分より離れたもの)はそのまま。記録ずみの分は変えない */
-const fresh=e=>e.mets&&e.min&&Math.abs(e.kcal/(e.mets*e.min/60*1.05)-S.weight)<=3?{...e,kcal:exKcal(e.mets,e.min)}:e;
+const fresh=e=>e.mets&&e.min&&Math.abs(e.kcal/(e.mets*e.min/60*LIMITS.exFactor)-S.weight)<=3?{...e,kcal:exKcal(e.mets,e.min)}:e;
 function recentEx(){const seen={},out=[];
   Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{if(r.n===HKN)return; // ヘルスケアの分はその日だけの数字なので、よく使うには出さない
     const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
@@ -3621,7 +3658,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cmFlush(tr
 // つないでいる端末は、取りこみが先(先に保存して送り始めると、開いたときの取りこみが飛ばされる)
 if(C)cloudPull().then(()=>{if(hkSync()){save();softRender()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
-setInterval(()=>{if(!document.hidden&&C)cloudPull()},20000);
+setInterval(()=>{if(!document.hidden&&C)cloudPull()},LIMITS.pollMs);
 // 日付が変わったら、開きっぱなしでも「今日」を新しい日にする
 let lastDay=TODAY();function dayCheck(){if(document.body.classList.contains('open'))return;const t=TODAY();if(t!==lastDay){if(cur===lastDay)cur=t;lastDay=t;pend=true;softRender()}}
 setInterval(dayCheck,30000);
