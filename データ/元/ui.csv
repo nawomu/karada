@@ -136,6 +136,8 @@ ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を削除します。よろ�
 ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を削除します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
 settings.targets.resetConfirm,自分で変えた目標を、すべて初期値に戻します。よろしいですか?,Reset all the targets you changed back to the defaults?,目標を初期値に戻す前。英語は未確認
 import.confirm,いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?,Replace your current records with the ones in this file?,ファイルを読み込む前。英語は未確認
+import.confirm.days.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い{n}日分の記録は消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} day that isn’t in the file will be deleted. This can’t be undone.,ファイルを読み込む前。クラウド保存をしていない人。英語は未確認
+import.confirm.days.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い{n}日分の記録は消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} days that aren’t in the file will be deleted. This can’t be undone.,ファイルを読み込む前。クラウド保存をしていない人。英語は未確認
 import.confirm.lost.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} record that isn't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき・1件)。英語は未確認
 import.confirm.lost.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} records that aren't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき)。英語は未確認
 import.failed,このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。,Couldn't read this file. Choose one made with Export.,読み込めないファイルのとき。英語は未確認
@@ -182,6 +184,9 @@ copy.done.one,{n}品を入れました,Added {n} item,前の日の食事をま�
 copy.done.other,{n}品を入れました,Added {n} items,前の日の食事をまるごと入れる(今日の画面)。英語は未確認
 common.deleteNamed,{name}を削除,Delete {name},どの画面でも使う言葉。英語は未確認
 common.addTo,{name}に追加,Add to {name},どの画面でも使う言葉。英語は未確認
+common.onDay,{day}の{name},"{name}, {day}",足す窓の見出し。今日でない日のとき。英語は未確認
+common.dot,・, · ,言葉をならべるときの間の印。英語は未確認
+common.til,〜,–,数の範囲の印。英語は未確認
 common.noRecords,まだ記録がありません,Nothing logged yet,どの画面でも使う言葉。英語は未確認
 common.noEntry,記録なし,No entry,どの画面でも使う言葉。英語は未確認
 common.noFood,食事なし,No food,どの画面でも使う言葉。英語は未確認
@@ -195,13 +200,13 @@ common.health,ヘルスケア,Health,どの画面でも使う言葉。英語は�
 common.settings,目標・設定,Settings,どの画面でも使う言葉。英語は未確認
 common.listSep,、,", ",どの画面でも使う言葉。英語は未確認
 common.minutes,{n}分,{n} min,どの画面でも使う言葉。英語は未確認
-common.weightOf,{day}の体重({wu}),"Weight, {day} ({wu})",どの画面でも使う言葉。英語は未確認
+common.weightOf,{day}の体重({wu}),{day}’s weight ({wu}),どの画面でも使う言葉。英語は未確認
 common.prevDay,前の日,Previous day,どの画面でも使う言葉。英語は未確認
 common.nextDay,次の日,Next day,どの画面でも使う言葉。英語は未確認
 common.goToday,今日へ,Go to today,どの画面でも使う言葉。英語は未確認
 common.aiComments,AIからのコメント,AI comments,どの画面でも使う言葉。英語は未確認
 common.aiNewComments,AIの新しいコメントがあります,New AI comments,どの画面でも使う言葉。英語は未確認
-common.leftFor,{day}あと {n},{n} to go ({day}),どの画面でも使う言葉。英語は未確認
+common.leftFor,{day}あと {n},{day}: {n} to go,どの画面でも使う言葉。英語は未確認
 common.last7,直近7日,Last 7 days,どの画面でも使う言葉。英語は未確認
 common.days.one,{n}日,{n} day,どの画面でも使う言葉。英語は未確認
 common.days.other,{n}日,{n} days,どの画面でも使う言葉。英語は未確認
@@ -259,12 +264,12 @@ today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計�
 today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
 today.ai.wrote,AIが {n} 書きました。量を確かめてください,AI added {n}. Please check the amounts,目安の計算の窓。英語は未確認
 today.ai.checked,確かめた,Checked,目安の計算の窓。英語は未確認
-guide.course,コース,Course,はじめての案内(今日の画面)。英語は未確認
+guide.course,コース,Eating style,はじめての案内(今日の画面)。英語は未確認
 guide.targetHidden,1日の目安は「{settings}」で変えられます,You can change your daily target in {settings},はじめての案内(今日の画面)。英語は未確認
 guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
 guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
-welcome.lead,食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。,"Log food and exercise as equals. Your balance is looked at over several days, not one day at a time.",はじめにの画面(初めて開いたとき)。英語は未確認
-welcome.body,体重とコース,Weight and course,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.lead,食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。,"Log what you eat and how you move, together. See your balance over a few days, not just one.",はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.body,体重とコース,Weight and eating style,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
@@ -277,8 +282,8 @@ nick.label,ニックネーム,Nickname,ニックネーム(呼び名)。英語は
 nick.placeholder,呼ばれたい名前,What should we call you?,ニックネーム(呼び名)。英語は未確認
 nick.note,本名は入れないでください。空のままでも使えます。AIに渡す文にも入ります。,Please don’t use your real name. You can leave it empty. It is included in the text for AI.,ニックネーム(呼び名)。英語は未確認
 id.ask.title,記録をなくさないために,Keep your records safe,IDの画面(はじめに・目標・設定)。英語は未確認
-id.ask.body,メールアドレスやパスワードの登録はありません。代わりに、あなただけのIDを作ります。IDがあれば、スマホを替えても、アイコンを置き直しても、同じ記録を開けます。,"No email or password needed. Instead, you get your own ID. With it, you can open the same records on a new phone or after adding the app again.",IDの画面(はじめに・目標・設定)。英語は未確認
-id.ask.cloud,IDを作ると、記録はこの端末とクラウドの両方に保存されます。日記の写真は、この端末だけに残ります。,"With an ID, your records are saved both on this device and in the cloud. Diary photos stay on this device only.",IDの画面(はじめに・目標・設定)。英語は未確認
+id.ask.body,メールやパスワードの登録は要りません。代わりに、あなただけのIDを作ります。IDがあれば、スマホを替えても、アイコンを置き直しても、同じ記録を開けます。,"No email or password needed. Instead, you get your own ID. With it, you can open the same records on a new phone or after adding the app again.",IDの画面(はじめに・目標・設定)。英語は未確認
+id.ask.cloud,IDを作ると、記録は端末とクラウドの両方に残ります。日記の写真は、この端末だけに残ります。,"With an ID, your records are saved both on this device and in the cloud. Diary photos stay on this device only.",IDの画面(はじめに・目標・設定)。英語は未確認
 id.make,IDを作る,Create my ID,IDの画面(はじめに・目標・設定)。英語は未確認
 id.local,今は作らずに始める,Start without an ID,IDの画面(はじめに・目標・設定)。英語は未確認
 id.made,あなたのIDを作りました,Your ID is ready,IDの画面(はじめに・目標・設定)。英語は未確認
@@ -299,9 +304,9 @@ export.ai.nick,【呼び名】{name}(この名前で呼んでください),[Nick
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
 today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
 today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認
-today.hero.under,{word}です。{ok}まであと,{word}: to reach “{ok}”,今日の画面。英語は未確認
-today.hero.ok,{word}です。上限まであと,{word}: left before the upper limit,今日の画面。英語は未確認
-today.hero.over,{word}です。上限より上に,{word}: over the upper limit by,今日の画面。英語は未確認
+today.hero.under,{word}です。{ok}まであと,{word}. To reach “{ok}”:,今日の画面。英語は未確認
+today.hero.ok,{word}です。上限まであと,{word}. Room left:,今日の画面。英語は未確認
+today.hero.over,{word}です。上限より上に,{word}. Over the limit by:,今日の画面。英語は未確認
 today.hero.max,上限まで {n} kcal,{n} kcal to the upper limit,今日の画面。英語は未確認
 today.hero.spread,このあとの日で、少しずつ調整できます,You can even it out over the coming days,今日の画面。英語は未確認
 today.bar.hidden,上の棒で、目安に対する位置が分かります。青緑の帯が目安です。,The bar above shows where you are against your target. The teal band is the target.,今日の画面。英語は未確認
@@ -314,6 +319,7 @@ today.why.adj,この数日の{word}分 {n},{word} lately: {n},今日の画面。
 today.why.plan,予定の分 {n},plan: {n},今日の画面。英語は未確認
 today.why.exPart,運動 {ex}kcal のうち {off},"Of {ex}kcal exercise, {off}",今日の画面。英語は未確認
 today.why.exPartOff,{n}kcal を差し引き,{n}kcal subtracted,今日の画面。英語は未確認
+today.why.exNone,運動は差し引いていません,Exercise isn’t subtracted,今日の画面。差し引く割合が0%のとき。英語は未確認
 today.span.aria,まとめて見る日数,Days to look at together,今日の画面。英語は未確認
 today.span.1,今日だけ,Today only,今日の画面。英語は未確認
 today.span.2,昨日と今日,2 days,今日の画面。英語は未確認
@@ -349,7 +355,7 @@ today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日
 today.sugg.title,{day}とるとよいもの,{day}: good to eat,今日の画面。英語は未確認
 today.sugg.fromDays.one,{n}日分から計算,Based on {n} day,今日の画面。英語は未確認
 today.sugg.fromDays.other,{n}日分から計算,Based on {n} days,今日の画面。英語は未確認
-today.sugg.fromDay,{day}の分から計算,Based on {day},今日の画面。英語は未確認
+today.sugg.fromDay,{day}の分から計算,{day}: based on meals,今日の画面。英語は未確認
 today.sugg.empty,食事を記録すると、{under}の栄養素と、それを補える食べ物がここに出ます。,Log meals to see nutrients marked “{under}” and foods that help.,今日の画面。英語は未確認
 today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient stands out as “{under}”.,今日の画面。英語は未確認
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
@@ -360,7 +366,7 @@ today.nut.empty,食事を記録すると、栄養素ごとの量がここに出�
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
 today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の画面。英語は未確認
 today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語は未確認
-today.nut.left,{day}あと{n},{n} to go ({day}),今日の画面。英語は未確認
+today.nut.left,{day}あと{n},{day}: {n} to go,今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
 today.nut.pinHint,「{settings}」の☆を押すと、ここに出ます。,Tap ☆ in {settings} to show items here.,今日の画面。英語は未確認
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
@@ -451,11 +457,11 @@ food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。
 food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
 food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
-food.freqMeal,{meal}でよく食べるもの(タップで前と同じ量を入れます),Often eaten at {meal} (tap to add the same amount as before),食品を足す画面。英語は未確認
+food.freqMeal,{meal}でよく食べるもの(押すと前と同じ量),Often eaten at {meal} (tap to add the same amount as before),食品を足す画面。英語は未確認
 food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
-food.freq,よく食べるもの(タップで同じ量を入れます),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
+food.freq,よく食べるもの(押すと同じ量),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
-food.search.ph,食品名でさがす(例:鮭、たまご、カレー),Search foods (e.g. egg),食品を足す画面。英語は未確認
+food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を足す画面。英語は未確認
 food.bulk.title,まとめて入れる,Add several at once,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
@@ -550,7 +556,7 @@ common.history,履歴,History,どの画面でも使う言葉。英語は未確�
 common.or,や, or ,どの画面でも使う言葉。英語は未確認
 common.goalWeightLabel,目標体重({wu}),Target weight ({wu}),どの画面でも使う言葉。英語は未確認
 date.ym,{y}年{m}月,{m}/{y},履歴の画面。英語は未確認
-date.yearPrefix,{y}年,{y} ,履歴の画面。英語は未確認
+date.withYear,{y}年{d},{d}/{y},履歴の画面。英語は未確認
 hist.narashi.title,栄養素のならし,Nutrient averages,履歴の画面。英語は未確認
 hist.narashi.note,今日までの3日・7日・30日の、1日あたりの平均です。青緑は範囲内、黄色は多め、薄い紫は少なめです。行を押すと、直近7日に何から摂ったかが出ます。,"Daily averages over the last 3, 7 and 30 days. Teal is on target, yellow high, light purple low. Tap a row to see what it came from in the last 7 days.",履歴の画面。英語は未確認
 hist.narashi.head,栄養素と目標,Nutrient and target,履歴の画面。英語は未確認
@@ -654,7 +660,7 @@ hist.cal.next,次の月,Next month,履歴の画面。英語は未確認
 hist.cal.days,記録した日,Days logged,履歴の画面。英語は未確認
 hist.cal.avgNet,平均の差し引き,Average net,履歴の画面。英語は未確認
 hist.cal.exTotal,運動の合計,Exercise total,履歴の画面。英語は未確認
-hist.cal.wChange,体重の変化,Weight change,履歴の画面。英語は未確認
+hist.cal.wChange,月の最初と最後の体重の差,"Weight, first to last this month",履歴の画面。英語は未確認
 hist.mets.title,今日までの7日間の運動,"Exercise, last 7 days",履歴の画面。英語は未確認
 hist.mets.value,{n}メッツ・時,{n} MET-h,履歴の画面。英語は未確認
 hist.mets.note,メッツ・時は、運動の強さ(メッツ)に時間をかけた運動の量です。厚生労働省の大人向けの目安は、歩くことや家事もふくめた体の動き全体で、3メッツ以上のものを週23メッツ・時以上です。{over3}メッツと時間が分かる記録だけを数えています。,"MET-hours are exercise intensity (METs) times hours. Japan’s health ministry suggests adults get at least 23 MET-hours a week of activity of 3 METs or more, including walking and housework. {over3}Only records with both METs and time are counted.",履歴の画面。英語は未確認
@@ -731,7 +737,7 @@ kcalask.act,ふだんの生活の動き(ここに記録する運動は、数え�
 kcalask.act.low,低い(座っていることが多い),Low (mostly sitting),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.act.mid,ふつう,Moderate,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.act.high,高い(立ち仕事や体を使う),High (on your feet or physical work),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
-kcalask.need,国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。,"By the Japanese standard, {name} needs about {n} kcal a day to keep their weight.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.need,国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。,Japanese standard for “{name}”: about {n} kcal a day to keep your weight.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.now,いまの目安は {n}kcal です(差 {d}kcal)。,Your current target is {n}kcal (difference {d}kcal).,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.apply,この数字({n}kcal)にする,Use this number ({n}kcal),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.keep,いまのままにする,Keep it as it is,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
@@ -763,7 +769,7 @@ type.tags.cook,自炊が多い,Cook often,目標・設定:自分のタイプ。�
 type.head.goal,目的,Goal,目標・設定:自分のタイプ。英語は未確認
 type.head.pace,続け方,Pace,目標・設定:自分のタイプ。英語は未確認
 type.head.tags,食事の好みや暮らし,Food habits and lifestyle,目標・設定:自分のタイプ。英語は未確認
-type.note,どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入ります。つないだAIにも渡ります。,"You don’t have to choose anything. Tap again to clear. Targets, course and calculations don’t change. It is included in the text for AI and the reading export, and shared with a connected AI.",目標・設定:自分のタイプ。英語は未確認
+type.note,どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入り、つないだAIにも渡ります。,"You don’t have to choose anything. Tap again to clear. Your targets, eating style and calculations stay the same. Your choices are included in the text for AI and the reading export, and shared with a connected AI.",目標・設定:自分のタイプ。英語は未確認
 type.many,{name}(いくつでも),{name} (any number),目標・設定:自分のタイプ。英語は未確認
 type.picking,選んでいます,Selected,目標・設定:自分のタイプ。英語は未確認
 type.title,自分のタイプ,My type,目標・設定:自分のタイプ。英語は未確認
@@ -863,6 +869,7 @@ hk.step4,同じ2つをもう一度入れ、種類を {energy} にする(これ�
 hk.step5,{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one},"Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step6,{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json},"Add {get} and paste the address above into URL. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step7,本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重,"Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.lbNote,体重は、キログラムの数字で入れます。,"The kg value must be in kilograms. If Health shows pounds, convert it before adding.",アメリカ向けのとき。実機では未確認。英語は未確認
 hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, set this shortcut to {run} when you open an app you use every day",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.search,ヘルスケアサンプルを検索,Find Health Samples,iPhoneのヘルスケア(目標・設定)。英語は未確認
@@ -890,7 +897,7 @@ cloud.join.keep,この端末の記録は{now}残り、クラウドの記録と�
 cloud.join.now,(いま{n}件), (now {n}),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.send,この端末にだけある記録はクラウドに送られ、同じIDを使うほかの端末にも出ます,Records only on this device are sent to the cloud and appear on other devices using the same ID,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.weight,同じ日の体重と歩数は、クラウドの値になります,"For the same day, weight and steps take the cloud values",クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, targets, course, weight, target weight, nickname, type, sex and age etc. are replaced by the cloud’s",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, its targets, eating style, weight, target weight, nickname, type, sex, age and so on will replace the ones on this device",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.typo,IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
@@ -1088,10 +1095,10 @@ grp.lipid,脂質の中身とお酒,Fats breakdown and alcohol,栄養素の分類
 grp.vitamin,ビタミン,Vitamins,栄養素の分類の見出し。英語は未確認
 grp.mineral,ミネラル,Minerals,栄養素の分類の見出し。英語は未確認
 ref.basedOnKcal,カロリーの目安は別で、いまは {n}kcal です。,The calorie target is separate: currently {n}kcal. ,目標・設定:性別と年齢。英語は未確認
-welcome.why.ref,性別と年齢に合った国の基準で目安を出すために、うかがいます。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.ref,国の基準から、目安を出すのに使います。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
-welcome.why.weight,運動のカロリーの計算と、体重の変化を見るために聞きます。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
-welcome.why.course,たんぱく質・脂質・炭水化物の割合を決めるために聞きます。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.weight,運動の計算と、体重の変化を見るのに使います。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.course,三大栄養素の割合を決めるのに使います。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
 pace.note,"体重1kgを約7,200kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1kg of body weight as about 7,200kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
@@ -1117,6 +1124,7 @@ pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなけ�
 pace.todo,減らすペースは、まだ目安に入っていません。{settings}で仕上げる,Your pace of weight loss isn’t in your target yet. Finish in {settings},今日の画面の1行(ペースを選んだまま、目安に入れずに始めた人)。英語は未確認
 pace.todoHere,ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。,"Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.",減らすペースの欄(目標・設定)。ペースを選んだまま、目安に入れずに始めた人に出す。英語は未確認
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
+hist.care.few,まだ出せません(食事の記録が、目安の下限の半分に届く日があると出ます),Not yet (it appears once a day’s meals reach half the lower target),履歴の「7日間のふり返り」。記録はあるが、平均に入れられる日が無いとき。英語は未確認
 today.span.oneDay,記録が2日分になると、数日をまとめて見られます。,"Once you have two days of records, you can see several days together.",今日の画面。日数の切りかえの代わり(記録のある日が1日だけのとき)。英語は未確認
 home.line,ホーム画面に置くと、記録が消えにくくなります,Add to your Home Screen to help keep your records,今日の画面の1行(iPhone・iPad のブラウザで開いていて、記録がある人)。押すと「目標・設定」のデータの欄へ。英語は未確認
 home.title,記録を消えにくくする,Help keep your records,「目標・設定」のデータの欄。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
@@ -1127,7 +1135,7 @@ dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
 z.any.0,俺を食べて、走れ。,Eat me. Then run.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.1,食べたら動け。,You ate. Now move.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
+z.any.1,食べたら動け。,Eat. Then move.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
 z.any.2,マヨネーズは、ほどほどにな。,Go easy on the mayo.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
 z.any.3,森に見えるか?ブロッコ Z だ。,Look like a forest? I’m Brocco Z.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
 z.any.4,カリフラワー?いとこだ。,Cauliflower? My cousin.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認

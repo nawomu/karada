@@ -650,7 +650,7 @@ test('クラウドをやめる: 先にコードと注意を見せ、もう一度
 test('ID: 「はじめに」の3歩目で作ると、そのまま見せて、メールの文ができる。作らずに始めることもできる', () => {
   const start = () => { const a = load(); a.run("cloudStart=async()=>{C={token:'" + CODE + "',known:{},queue:[]};cstat='ok'}"); a.view(); a.click('wnext'); a.click('wnext'); return a; };
   const a = start(); let v = a.view();
-  assert(isWelcome(v) && v.includes('data-act="wid"') && v.includes('data-act="wstart"') && plain(v).includes('クラウドの両方に保存'), '作る前に、クラウドにも残ることを言う');
+  assert(isWelcome(v) && v.includes('data-act="wid"') && v.includes('data-act="wstart"') && plain(v).includes('クラウドの両方に残'), '作る前に、クラウドにも残ることを言う');
   a.run('C===null') || assert.fail('押すまで作らない');
   a.click('wid'); v = a.view();
   assert(isWelcome(v) && v.includes('EMZ-' + CODE) && v.includes('data-act="idmail"') && v.includes('data-act="wstart"') && !v.includes('data-act="wback"'));
@@ -718,7 +718,7 @@ function search(a, q) {
 }
 // 打つ言葉=いちばん上に出る食品
 const FIRST = `たまご=卵 玉子=卵 ご飯=ごはん(白米) しゃけ=生鮭(白鮭) さけ=生鮭(白鮭) 鶏肉=鶏むね(皮なし) とり=鶏むね(皮なし) 豚肉=豚ヒレ
-ぶた=豚ヒレ 牛肉=牛もも赤身 とうふ=木綿豆腐 なっとう=納豆 ぎゅうにゅう=牛乳 ミルク=牛乳 ぱん=食パン らーめん=中華めん(ゆで)
+ぶた=豚ヒレ 牛肉=牛もも赤身 とうふ=木綿豆腐 なっとう=納豆 ぎゅうにゅう=牛乳 ミルク=牛乳 ぱん=食パン らーめん=しょうゆラーメン 中華麺=中華めん(ゆで) トースト=食パン(トースト)
 パスタ=スパゲッティ(乾) ねぎ=玉ねぎ にら=ニラ みそ=さば缶(みそ煮) しょうゆ=醤油 お茶=緑茶 とまと=トマト きゃべつ=キャベツ たまねぎ=玉ねぎ
 人参=にんじん 南瓜=かぼちゃ 胡瓜=きゅうり 茄子=なす 林檎=りんご 蜜柑=みかん 苺=いちご 海老=えび 烏賊=いか 蛸=たこ(ゆで) 鰤=ぶり
 鮪=まぐろ赤身 鰯=イワシ 鱈=たら 舞茸=まいたけ むねにく=鶏むね(皮なし) ももにく=鶏もも(皮なし) とりひきにく=鶏ひき肉 なまざけ=生鮭(白鮭)
@@ -2170,6 +2170,29 @@ test('まとめて入れる: 数のあとの「かん」を食品にしない。
   assert.strictEqual(a.run('fs.bulk.lines[0].unsure'), false);
   assert(list().includes('1品を朝食に入れる'));
 });
+test('まとめて入れる: 食事の名前で始まる文、つなぎの「に」「食べて」、入れ物、短い言い方を読む', () => {
+  const a = load(), read = (x, m = 1) => a.json(`parseBulk(${JSON.stringify(x)},${m}).map(l=>[l.f&&l.f[0],l.g])`);
+  const want = {
+    '夕飯は焼き鮭': [['鮭(焼き)', 60]], 'おやつにプリン': [['プリン', 100]], '間食はりんご': [['りんご', 120]],
+    'ご飯に納豆': [['ごはん(白米)', 150], ['納豆', 45]], '食パン2枚にバター': [['食パン', 120], ['バター', 12]],
+    'パンを食べてコーヒー': [['食パン', 60], ['コーヒー', 150]], 'ご飯大盛りで唐揚げ3個くらい': [['ごはん(白米)', 225], ['とりから揚げ', 90]],
+    'ビール350ml缶2本': [['ビール', 700]], '500ml缶のビール': [['ビール', 500]], 'かに缶1缶': [['かに缶', 110]],
+    'トースト1枚': [['食パン(トースト)', 55]], 'にんじん2本': [['にんじん', 300]],
+  };
+  for (const [x, w] of Object.entries(want)) assert.deepStrictEqual(read(x), w, x);
+  const top = (x, m) => read(x, m)[0][0];
+  assert.deepStrictEqual(['牛肉', '豚肉', '鶏肉', 'ラーメン', '冷奴', 'ひややっこ'].map(x => top(x, 0)), ['牛もも赤身', '豚ヒレ', '鶏むね(皮なし)', 'しょうゆラーメン', '木綿豆腐', '木綿豆腐']);
+});
+test('足す窓: 今日でない日と、開いたまま日付が変わったときは、見出しに日付が付く', () => {
+  const a = load(); a.run('foodSheet(0)'); assert(a.sheet().includes('>朝食に追加</h3>'));
+  a.run("cur='2026-03-10';foodSheet(0)"); assert(/>3月10日の朝食に追加<\/h3>/.test(a.sheet()), a.sheet().slice(0, 200));
+  a.run('exSheet()'); assert(/>3月10日の運動を追加<\/h3>/.test(a.sheet()));
+});
+test('体重: ただ1件の体重を消したら、計算に使う体重も初めの値に戻る', () => {
+  const a = load(), w0 = a.run('S.weight');
+  a.change({ id: 'wt', value: '95', dataset: { k: a.run('TODAY()') } }); assert.strictEqual(a.run('S.weight'), 95);
+  a.change({ id: 'wt', value: '', dataset: { k: a.run('TODAY()') } }); assert.strictEqual(a.run('S.weight'), w0);
+});
 test('まとめて入れる: 見つからない行は、カロリーだけ・食品の登録で埋められる(まだ記録しない)', () => {
   const a = load();
   a.run('foodSheet(2)');
@@ -3229,7 +3252,7 @@ test('はじめに: 目標体重の欄とペースは「目標・設定」と同
   const a = load(); a.view(); a.click('wnext');
   let v = a.view();
   assert(v.includes('id="gw"') && !v.includes('data-act="pace"'));
-  assert(plain(v).includes('運動のカロリーの計算と') && plain(v).includes('割合を決めるために'));
+  assert(plain(v).includes('運動の計算と') && plain(v).includes('割合を決めるのに'));
   a.change({ id: 'gdw', value: '80' }); a.change({ id: 'gw', value: '70' }); a.run('keepRender()');
   assert.strictEqual((a.view().match(/data-act="pace"/g) || []).length, 3);
   assert.strictEqual((APPSRC.match(/goalWField\(/g) || []).length, 2, '「はじめに」と「目標・設定」で同じ部品');
