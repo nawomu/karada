@@ -55,6 +55,8 @@ const pieces = s => s.split(/[<>"]/).map(x => x.trim()).filter(x => JA.test(x));
 
 /* 場所の分け方。名前は index.html の行の先頭にある function・const の名前(上から順に当てる) */
 const AREAS = [
+  ['日本語の読み取りの決まり(言葉の辞書に入れない)', /^(UNITWORDS|UNITSAME|NUMS|AMT|UNITGROUP|LABELUNIT|CATW|qForms|amountOf|splitSpoken|matchWords|gramsFor|KNUM|segment|kana|qHit)$/],
+  ['目標・設定', /^settingsOut/],
   ['今日の画面', /^(vToday|dayBar|bar|nutRow|hero|last7|l7|cmCell|relDay|cmRow|cmNew|diary|diaryCard|postBtn|postLine|hkLine|kword|planHint|guideCard|carry|reactRow|chatBtn|L7|whySheet|planSheet|slotName|undoBar)/i],
   ['食品を足す・量・セット', /^(food|fs|set|putSet|roughF|roughR|newFood|editMy|delMyFood|drawAdded|addCopies|bulk|amount|prev|qForms|splitSpoken|trimWords|matchW|gramsFor|unit|KNUM|UNIT|NUMS|AMT|AMTs|CATW|CATS|SORTS|RG|chips|sugg|habit|pu|notFound|mealChips|editFood|editRough|UNITSAME|UNITWORDS|UNITGROUP|LABELUNIT)/],
   ['運動', /^(ex|EX|DIRECT|editEx|editMin)/],

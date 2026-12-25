@@ -790,6 +790,123 @@ const WORDS={
 'health.notCounted':['最後に送った時点までの動きです。運動には、まだ数えていません','Activity up to the last sync. Not counted as exercise yet'],
 'health.useReceived':['届いた数字にする','Use received number'],
 'health.addToEx':['運動に入れる','Add to exercise'],
+'common.back':['‹ 一覧にもどる','‹ Back to list'],
+'common.save':['保存する','Save'],
+'common.done':['完了','Done'],
+'common.doneClose':['完了して閉じる','Done, close'],
+'common.editNamed':['{name}を直す','Edit {name}'],
+'common.removeFromSet':['{name}をセットから外す','Remove {name} from set'],
+'common.restoreNamed':['{name}を元に戻す','Undo {name}'],
+'common.eg':['例:{text}','e.g. {text}'],
+'common.gramsOf':['{name}の量(グラム)','Amount of {name} (g)'],
+'common.serving':['1食','1 serving'],
+'common.name':['名前','Name'],
+'common.editRecord':['記録を直す','Edit record'],
+'common.apply':['この内容に変更する','Save changes'],
+'common.dishes.one':['{n}品','{n} item'],
+'common.dishes.other':['{n}品','{n} items'],
+'food.sort.aria':['並べ替え','Sort'],
+'food.sort.std':['標準','Default'],
+'food.sort.by':['{name}順','By {name}'],
+'food.sort.lowKcal':['低カロリー順','Low calorie first'],
+'food.noSugg':['手元の食品データに合うものがありません','Nothing suitable in your food data'],
+'food.added.msg.one':['{meal}に {n}品 入れました','Added {n} item to {meal}'],
+'food.added.msg.other':['{meal}に {n}品 入れました','Added {n} items to {meal}'],
+'food.added.total':['計 {n}kcal','total {n}kcal'],
+'food.added.allUndone':['入れた分は、すべて戻しました','Everything added was undone'],
+'food.added.undone':['戻しました','Undone'],
+'food.section.habit':['ほかにも{meal}で食べたもの','Also eaten at {meal}'],
+'food.section.start':['{meal}の候補','Suggestions for {meal}'],
+'food.section.all':['すべての食品','All foods'],
+'food.last':['前回({date})の{meal}をまとめて入れる','Add all of last {meal} ({date})'],
+'food.set.meta.one':['セット・{n}品','Set · {n} item'],
+'food.set.meta.other':['セット・{n}品','Set · {n} items'],
+'food.set.editAria':['セット「{name}」を直す','Edit set “{name}”'],
+'food.set.deleteAria':['セット「{name}」を消す','Delete set “{name}”'],
+'food.set.new':['セットを作る','Create a set'],
+'food.freqMeal':['{meal}でよく食べるもの(タップで前と同じ量を入れます)','Often eaten at {meal} (tap to add the same amount as before)'],
+'food.freqOther':['ほかの食事でよく食べるもの','Often eaten at other meals'],
+'food.freq':['よく食べるもの(タップで同じ量を入れます)','Often eaten (tap to add the same amount)'],
+'food.search':['食品名でさがす','Search foods by name'],
+'food.search.ph':['食品名でさがす(例:鮭、たまご、カレー)','Search foods (e.g. salmon, egg, curry)'],
+'food.bulk.title':['まとめて入れる','Add several at once'],
+'food.rough.title':['カロリーだけで入れる','Enter calories only'],
+'food.cat.aria':['食品の分類','Food categories'],
+'food.set.metaTap':['{meta}(押すとまとめて入れます)','{meta} (tap to add all)'],
+'food.relog':['前と同じ {g}g を入れる','Add {g}g like last time'],
+'food.per.unit':['{unit}あたり(目安)','per {unit} (approx.)'],
+'food.per.g100':['100gあたり','per 100g'],
+'food.empty':['ここにはまだありません。下から登録できます。','Nothing here yet. Register one below.'],
+'food.register':['自分の食品を登録する','Register your own food'],
+'food.notFound':['「{q}」は見つかりませんでした。','“{q}” was not found.'],
+'food.notFoundIn':['「{q}」は「{cat}」には見つかりませんでした。','“{q}” was not found in {cat}.'],
+'food.searchAll':['すべての分類でさがす','Search all categories'],
+'food.nfRough':['この名前でカロリーだけ入れる','Enter calories only under this name'],
+'food.nfNew':['自分の食品に登録する','Register as my food'],
+'food.set.editTitle':['セットを直す','Edit set'],
+'food.set.nameLabel':['セットの名前','Set name'],
+'food.set.delete':['このセットを消す','Delete this set'],
+'food.set.total':['合計 約{n}kcal','Total about {n}kcal'],
+'food.set.note':['よく一緒に食べるもの・飲むものをまとめておくと、次から1回で入れられます。作るだけでは、記録には入りません。','Group things you often eat or drink together to add them in one go. Creating a set does not add a record.'],
+'food.set.egFood':['朝のドリンク','Morning drinks'],
+'food.roughRecord':['ざっくり記録','Rough entry'],
+'food.set.add':['食品を足す','Add food'],
+'food.set.max.one':['1つのセットは{n}品までです。','A set holds up to {n} item.'],
+'food.set.max.other':['1つのセットは{n}品までです。','A set holds up to {n} items.'],
+'food.set.back':['‹ セットにもどる','‹ Back to set'],
+'food.set.searchPh':['食品名でさがす(自分の食品も出ます)','Search foods (your own too)'],
+'food.set.searchAria':['セットに足す食品をさがす','Search foods to add to the set'],
+'food.set.noMatch':['見つかりません。一覧にもどって、自分の食品を登録すると足せます。','Not found. Go back to the list and register your own food to add it.'],
+'food.set.needName':['セットの名前を入れてください。','Enter a set name.'],
+'food.set.needFood':['食品を1つ以上足してください。','Add at least one food.'],
+'food.set.needAmount':['「{name}」の量を入れてください。','Enter the amount for “{name}”.'],
+'food.grams':['量(グラム)','Amount (g)'],
+'food.half':['半分','Half'],
+'food.big':['大盛り({n}倍)','Large ({n}x)'],
+'food.double':['2倍','2x'],
+'food.rough.required':['{name}(必ず)','{name} (required)'],
+'food.rough.default':['外食','Eating out'],
+'food.rough.namePh':['空なら「{name}」(例:飲み会、コンビニ弁当)','Blank = “{name}” (e.g. party, store lunch box)'],
+'food.rough.below':['下の3つは、分かれば入れます。空のままで大丈夫です。','Fill in the three below if you know them. Blank is fine.'],
+'food.rough.note':['外食など、細かく分からないときに。だいたいの数字で大丈夫です。','For eating out and other times you don’t know details. A rough number is fine.'],
+'food.backToParsed':['‹ 読み取りの一覧にもどる','‹ Back to the read list'],
+'food.toParsed':['読み取りの一覧に入れる','Add to the read list'],
+'food.my.edit':['自分の食品を直す','Edit my food'],
+'food.my.new':['自分の食品を登録','Register my food'],
+'food.my.note':['パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。','Copy the numbers from the package nutrition label. Leave unknown fields blank.'],
+'food.my.keep':['直しても、これまでの記録は変わりません。','Editing does not change past records.'],
+'food.my.egName':['サラダチキン','Salad chicken'],
+'food.my.per':['下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g)','Grams the numbers below are for (40 if the label says per serving (40g); blank = 100g)'],
+'food.my.more':['ほかの栄養素も入れる','Add more nutrients'],
+'food.my.saveEdit':['変更を保存する','Save changes'],
+'food.my.register':['登録する','Register'],
+'food.my.delete':['この食品を消す','Delete this food'],
+'food.my.duplicate':['同じ名前の食品があります。別の名前にしてください。','A food with this name exists. Choose another name.'],
+'food.why.noAmount':['量が分からないので{g}gにしています','Amount unknown, so set to {g}g'],
+'food.why.less':['少なめの量は分からないので、直してください','Can’t tell how much “less” is; please adjust'],
+'food.why.asGrams':['「{n}」をグラムとして読みました','Read “{n}” as grams'],
+'food.why.noConvert':['数を量に直せないので、確かめてください','Couldn’t turn the count into an amount; please check'],
+'food.why.fromUnit':['「{n}つ」は「{unit}」をもとにしています','“{n}” is based on “{unit}”'],
+'food.why.asServing':['「{amount}」はグラムに直せないので、1食分にしています','Can’t turn “{amount}” into grams, so 1 serving'],
+'food.why.asThis':['「{amount}」はグラムに直せないので、この量にしています','Can’t turn “{amount}” into grams, so this amount'],
+'food.why.otherFood':['ちがう食品かもしれません','This may be a different food'],
+'food.bulk.ph':['例:ごはん150グラム、納豆1パック、コーヒー','e.g. 150g rice, 1 pack natto, coffee'],
+'food.bulk.aria':['食べたものをまとめて書く','Write everything you ate'],
+'food.bulk.note':['iPhone のキーボードのマイクで、話して入れることもできます。貼り付けもできます。読み取りは、この端末の中だけで行います。','You can also dictate with the iPhone keyboard microphone, or paste. Reading happens only on this device.'],
+'food.bulk.read':['読み取る','Read'],
+'food.bulk.sum':['合わせて {n}kcal','{n}kcal in total'],
+'food.bulk.none':['食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。','Couldn’t find a food name. Try separating items with commas.'],
+'food.bulk.remove':['{name}をこの一覧から外す','Remove {name} from this list'],
+'food.bulk.kcalOnly':['カロリーだけ','Calories only'],
+'food.bulk.noMatch':['この名前の食品が見つかりませんでした。このままでは入りません。','No food with this name. It will not be added as is.'],
+'food.bulk.alt':['ほかの候補','Other matches'],
+'food.bulk.check':['確かめてください:{why}','Please check: {why}'],
+'food.bulk.else':['ここに無いときは','If it isn’t here'],
+'food.bulk.add.one':['{n}品を{meal}に入れる','Add {n} item to {meal}'],
+'food.bulk.add.other':['{n}品を{meal}に入れる','Add {n} items to {meal}'],
+'food.bulk.left.one':['見つからない{n}件は入れずに、ここに残します。','{n} item not found stays here.'],
+'food.bulk.left.other':['見つからない{n}件は入れずに、ここに残します。','{n} items not found stay here.'],
+'food.bulk.label':['まとめて入れた分','Added at once'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1917,7 +2034,7 @@ const UNIT={'生鮭(白鮭)':['1切れ',80],'塩鮭':['1切れ',80],'銀鮭':['1
 const START=[['jp-0316','jp-0329','jp-0099','jp-0154','jp-0273','jp-0285','jp-0283','jp-0533','jp-0382','jp-0753'],['jp-0316','jp-0318','jp-0721','jp-0712','jp-0718','jp-0720','jp-0693','jp-0726','jp-0891','jp-0733'],['jp-0316','jp-0753','jp-0050','jp-0414','jp-0415','jp-0740','jp-0743','jp-0749','jp-0274','jp-0540'],['jp-0533','jp-0534','jp-0285','jp-0283','jp-0382','jp-0378','jp-0383','jp-0429','jp-0431','jp-0433']]; // 朝食・昼食・夕食・間食の順
 // ▲表から作る:START
 const CATS=[CAT.all,CAT.dish,'fish','meat','mushroom','veg','bean','staple','fruit','snack',CAT.drink,CAT.mine];
-const SORTS=[['','標準'],[IX.d,'ビタミンD順'],[IX.a,'ビタミンA順'],[IX.p,'たんぱく質順'],[IX.kcal,'低カロリー順']];
+const SORTS=[['',t('food.sort.std')],...[IX.d,IX.a,IX.p].map(i=>[i,t('food.sort.by',{name:N[i][1]})]),[IX.kcal,t('food.sort.lowKcal')]];
 const MEALS=[0,1,2,3].map(i=>t('term.meal.'+i));
 /* 運動:METs(国立健康・栄養研究所「身体活動のメッツ表」の代表値)。消費kcal = (METs−1) × 体重kg × 時間h × 1.05。じっとしていても使う1メッツ分は、目標カロリーに含まれているので引く */
 const EXG=[['walk',[0,1,18,16,17,19,53,20,13,22,21]],['run',[2,3,23,24,25,26]],['bike',[4,5,27,28,6,7]],['water',[12,29,30,31,32,33]],['gym',[8,9,34,35,36,37,39]],['body',[10,11,40,41,14,55,38]],['sport',[42,56,43,44,45,46,47]],['life',[15,48,49,50,51,54,52,57,58]]].map(([k,ids])=>[t('exg.'+k),ids]); // 一覧の見出しと並び。EX に足したら、ここにも足す
@@ -2055,7 +2172,7 @@ const PLANMAX=LIMITS.planMax;
 const planX=x=>{const p=Math.round(+x.plan);return p>0&&p<=PLANMAX?{plan:p}:{}};
 const planOf=k=>{const n=(getDay(k).notes||[]).find(n=>n.plan>0);return n?n.plan:0};
 const planUp=k=>isRest(k)?0:planOf(k); // 目安に足す分(おやすみの日は判定しないので足さない)
-function setPlan(k){const D=mutDay();D.notes=(D.notes||[]).filter(n=>!n.plan);if(k)D.notes.push({id:'plan-'+cur,text:`予定 +${k}kcal`,plan:k});save();closeSheet();render()}
+function setPlan(k){const D=mutDay();D.notes=(D.notes||[]).filter(n=>!n.plan);if(k)D.notes.push({id:'plan-'+cur,text:t('plan.chip.kcal',{n:k}),plan:k});save();closeSheet();render()}
 function planSheet(){const now=planOf(cur);
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('plan.title')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
     <p class="note" style="margin:0">${t('plan.intro',{date:label(cur)})}</p>
@@ -2149,7 +2266,7 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(!COURSES[S.course])S.course='std'}
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
-const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?['1食',f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
+const unitOf=f=>f[1]===CAT.mine?(f[SVI+1]>0?[t('common.serving'),f[SVI+1]]:null):UNIT[f[0]]||null; // 自分の食品は、同じ名前の食品があっても自分の1食の量を使う
 const allFoods=()=>FOODS.concat(S.myFoods.map(f=>[f[0],CAT.mine,...f.slice(1)]));
 /* ===== 食品のつなぎ方 =====
    表の食品は、名前でなく番号(FID)でつなぐ。記録とセットの中身は、番号(fid)があれば持つ。名前(n)は、記録したときの写し。
@@ -2222,7 +2339,7 @@ function suggFor(i,T,foods){const l=T[i][0];
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1)return null;
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&f[j+FV]!=null&&f[j+FV]*g/100>u)return null} // 1食で上限を超える食品は勧めない
     return {idx,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,3)}
-const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||'<span class="sum">手元の食品データに合うものがありません</span>';
+const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-i="${c.idx}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
 // 数値の無い記録が多い栄養素は「足りない」と言い切れないので、おすすめを出さない(細かい栄養素はもともと1つでも無ければ出さない。主な栄養素は、カロリーで見て3分の1を超える記録に数値が無いとき)
 const unknownShare=(i,ks)=>{let a=0,b=0;ks.forEach(d=>getDay(d).foods.forEach(e=>{const c=(e.v[IX.kcal]||0)*e.g/100;a+=c;if(e.v[i]==null)b+=c}));return a?b/a:0};
 const unknownNut=(i,miss,ks)=>miss[i]&&(i>=FINE||unknownShare(i,ks)>1/3);
@@ -3479,11 +3596,11 @@ function addCopies(its,m,label){if(!its.length)return;const ids=its.map(e=>{popI
   fs.added.push({day:cur,ids,m,n:one?one.n:label,g:one&&!one.rough?one.g:null,count:its.length,kcal:kcalOf(its),names:one?'':its.map(e=>e.n).join('、')});
   fs.dirty=true;drawAdded(true)}
 function drawAdded(fresh){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.filter(a=>!a.gone),n=live.reduce((s,a)=>s+a.count,0);
-  if(x){x.textContent=n?'完了':'×';x.className=n?'done':'round';x.setAttribute('aria-label',n?'完了して閉じる':'閉じる')}
+  if(x){x.textContent=n?t('common.done'):'×';x.className=n?'done':'round';x.setAttribute('aria-label',n?t('common.doneClose'):t('common.close'))}
   box.hidden=!A.length;
-  box.innerHTML=A.length?`<p role="status">${n?`${MEALS[fs.m]}に ${n}品 入れました${S.hideK?'':`・計 <span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>kcal`}`:'入れた分は、すべて戻しました'}</p><ul>${A.map((a,i)=>{
-    const sub=[a.g!=null?a.g+'g':a.count>1?a.count+'品':'',S.hideK?'':`<span class="num">${a.kcal}</span>kcal`].filter(Boolean).join('・');
-    return `<li class="${a.gone?'undone':fresh&&i===A.length-1?'in':''}"><span>${esc(a.n)}<small>${sub}${a.names?' '+esc(cut(a.names,40)):''}</small></span>${a.gone?'<em>戻しました</em>':`<button data-act="unadd" data-i="${i}" aria-label="${esc(a.n)}を元に戻す">元に戻す</button>`}</li>`}).reverse().join('')}</ul>`:'';
+  box.innerHTML=A.length?`<p role="status">${n?`${t('food.added.msg',{meal:MEALS[fs.m],n,count:n})}${S.hideK?'':'・'+t('food.added.total',{n:`<span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>`})}`:t('food.added.allUndone')}</p><ul>${A.map((a,i)=>{
+    const sub=[a.g!=null?a.g+'g':a.count>1?t('common.dishes',{n:a.count,count:a.count}):'',S.hideK?'':`<span class="num">${a.kcal}</span>kcal`].filter(Boolean).join('・');
+    return `<li class="${a.gone?'undone':fresh&&i===A.length-1?'in':''}"><span>${esc(a.n)}<small>${sub}${a.names?' '+esc(cut(a.names,40)):''}</small></span>${a.gone?`<em>${t('food.added.undone')}</em>`:`<button data-act="unadd" data-i="${i}" aria-label="${t('common.restoreNamed',{name:esc(a.n)})}">${t('common.undo')}</button>`}</li>`}).reverse().join('')}</ul>`:'';
   const ul=box.querySelector&&box.querySelector('ul');if(ul&&fresh)ul.scrollTop=0}
 // 戻した行は消さずに残す(詰めると、続けて押したときに次の品まで戻してしまう)
 function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.gone=true;save();fs.dirty=true;drawAdded()}
@@ -3513,26 +3630,26 @@ function closeSheet(){const was=document.body.classList.contains('open'),back=op
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[]};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に足す</h3><button class="round" id="fclose" data-act="close" aria-label="閉じる">×</button></div>
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.addTo',{name:MEALS[m]})}</h3><button class="round" id="fclose" data-act="close" aria-label="${t('common.close')}">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
    L は [食品, 番号]。見出しと中身の組にして返す */
 function foodSections(L,m,shown){const by=new Map();L.forEach(x=>{const k=rowKey(x[0]);if(!by.has(k))by.set(k,x)});
   const used=new Set(shown),pickUp=ks=>ks.flatMap(k=>{if(used.has(k)||!by.has(k))return [];used.add(k);return [by.get(k)]});
   const habit=pickUp(habitFoods(m).map(recKey)),start=pickUp(START[m]),top=new Set(habit.concat(start));
-  return [[`ほかにも${MEALS[m]}で食べたもの`,habit],[`${MEALS[m]}の候補`,start],['すべての食品',L.filter(x=>!top.has(x))]].filter(s=>s[1].length)}
+  return [[t('food.section.habit',{meal:MEALS[m]}),habit],[t('food.section.start',{meal:MEALS[m]}),start],[t('food.section.all'),L.filter(x=>!top.has(x))]].filter(s=>s[1].length)}
 const chips=(a,off)=>`<div class="chips" style="flex-wrap:wrap;overflow:visible">${a.map((e,i)=>`<button class="chip" data-act="refood" data-i="${i+off}">${esc(e.n)} ${e.g}g</button>`).join('')}</div>`;
 function foodList(){fs.set=null;fs.nf=null;
   const sets=S.sets||[],sd=k=>fmtDate(k,'slash');
-  const n=fs.mine||0,quick=(fs.last?`<button class="quick" data-act="copymeal"><b>前回(${sd(fs.last.k)})の${MEALS[fs.m]}をまとめて入れる</b><small>${fs.last.its.length}品 ${S.hideK?'':`・<span class="num">${kcalOf(fs.last.its)}</span>kcal `}${esc(Array.from(fs.last.its.map(e=>e.n).join('、')).slice(0,60).join(''))}</small></button>`:'')+
-    sets.map(st=>`<div class="quick"><button data-act="useset" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>セット・${st.items.length}品${S.hideK?'':`・<span class="num">${kcalOf(st.items)}</span>kcal`}</small></button><button class="chip" data-act="editset" data-n="${esc(st.n)}" aria-label="セット「${esc(st.n)}」を直す">直す</button><button class="x" data-act="delset" data-n="${esc(st.n)}" aria-label="セット「${esc(st.n)}」を消す">×</button></div>`).join('')+
-    `<button class="btn ghost sq" data-act="newset">＋ セットを作る</button>`+
-    (n?`<p class="note" style="margin:8px 0 0">${MEALS[fs.m]}でよく食べるもの(タップで前と同じ量を入れます)</p>${chips(fs.freq.slice(0,n),0)}`:'')+
-    (fs.freq.length>n?`<p class="note" style="margin:8px 0 0">${n?'ほかの食事でよく食べるもの':'よく食べるもの(タップで同じ量を入れます)'}</p>${chips(fs.freq.slice(n),n)}`:'');
-  $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="食品名でさがす(例:鮭、たまご、カレー)" value="${esc(fs.q)}" aria-label="食品名でさがす">
-    <div class="two"><button class="btn ghost" data-act="bulk">まとめて入れる</button><button class="btn ghost" data-act="rough">カロリーだけで入れる</button></div>
-    <div class="chips" role="group" aria-label="食品の分類">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div>
-    <div class="chips" role="group" aria-label="並べ替え" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
+  const n=fs.mine||0,quick=(fs.last?`<button class="quick" data-act="copymeal"><b>${t('food.last',{date:sd(fs.last.k),meal:MEALS[fs.m]})}</b><small>${t('common.dishes',{n:fs.last.its.length,count:fs.last.its.length})} ${S.hideK?'':`・<span class="num">${kcalOf(fs.last.its)}</span>kcal `}${esc(Array.from(fs.last.its.map(e=>e.n).join(t('common.listSep'))).slice(0,60).join(''))}</small></button>`:'')+
+    sets.map(st=>`<div class="quick"><button data-act="useset" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${t('food.set.meta',{n:st.items.length,count:st.items.length})}${S.hideK?'':`・<span class="num">${kcalOf(st.items)}</span>kcal`}</small></button><button class="chip" data-act="editset" data-n="${esc(st.n)}" aria-label="${t('food.set.editAria',{name:esc(st.n)})}">${t('common.edit')}</button><button class="x" data-act="delset" data-n="${esc(st.n)}" aria-label="${t('food.set.deleteAria',{name:esc(st.n)})}">×</button></div>`).join('')+
+    `<button class="btn ghost sq" data-act="newset">＋ ${t('food.set.new')}</button>`+
+    (n?`<p class="note" style="margin:8px 0 0">${t('food.freqMeal',{meal:MEALS[fs.m]})}</p>${chips(fs.freq.slice(0,n),0)}`:'')+
+    (fs.freq.length>n?`<p class="note" style="margin:8px 0 0">${n?t('food.freqOther'):t('food.freq')}</p>${chips(fs.freq.slice(n),n)}`:'');
+  $('#fbody').innerHTML=`<input class="search" id="q" type="search" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">
+    <div class="two"><button class="btn ghost" data-act="bulk">${t('food.bulk.title')}</button><button class="btn ghost" data-act="rough">${t('food.rough.title')}</button></div>
+    <div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
     <div id="fquick" style="margin-top:12px">${quick}</div>
     <div id="flist"></div>`;
   foodRows();
@@ -3572,20 +3689,20 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   // さがしているときは、名前の当たるセットと、記録にだけある名前も、上に出す
   const all=qs.length&&fs.cat===CAT.all&&fs.sort==='',sets=all?(S.sets||[]).filter(st=>nameHit(st.n,qs)):[];
   fs.logs=all?logOnly(fs.m).filter(e=>nameHit(e.n,qs)).slice(0,8):[];
-  const top=sets.map(st=>`<div class="quick"><button data-act="useset" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>セット・${st.items.length}品${S.hideK?'':`・<span class="num">${kcalOf(st.items)}</span>kcal`}(押すとまとめて入れます)</small></button></div>`).join('')+
-    fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}前と同じ ${e.g}g を入れる</small></button>`).join('');
+  const top=sets.map(st=>`<div class="quick"><button data-act="useset" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${t('food.set.metaTap',{meta:t('food.set.meta',{n:st.items.length,count:st.items.length})+(S.hideK?'':`・<span class="num">${kcalOf(st.items)}</span>kcal`)})}</small></button></div>`).join('')+
+    fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}${t('food.relog',{g:e.g})}</small></button>`).join('');
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
-  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を直す">直す</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
+  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${t('common.editNamed',{name:esc(f[0])})}">${t('common.edit')}</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
-    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
+    <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?t('food.per.unit',{unit:UNIT[f[0]][0]}):t('food.per.g100')}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
-  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(recKey)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():'<p class="empty" style="padding:14px 0">ここにはまだありません。下から登録できます。</p>'))+
-    (!top&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ 自分の食品を登録する</button>`);
+  $('#flist').innerHTML=top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(recKey)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`))+
+    (!top&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ ${t('food.register')}</button>`);
 }
 /* 見つからないとき:打った言葉を持ったまま、次へ進めるようにする */
 function notFound(){const q=cut(fs.q.trim(),LIMITS.nameMax),b=(act,text)=>`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px;overflow-wrap:anywhere" data-act="${act}">${text}</button>`;
-  return `<p class="empty" style="padding:14px 0 6px;overflow-wrap:anywhere">「${esc(q)}」は${fs.cat===CAT.all?'':`「${esc(catName(fs.cat))}」には`}見つかりませんでした。</p>`+
-    (fs.cat===CAT.all?'':b('allcat','すべての分類でさがす'))+b('nfrough','この名前でカロリーだけ入れる')+b('nfnew','自分の食品に登録する')}
+  return `<p class="empty" style="padding:14px 0 6px;overflow-wrap:anywhere">${fs.cat===CAT.all?t('food.notFound',{q:esc(q)}):t('food.notFoundIn',{q:esc(q),cat:esc(catName(fs.cat))})}</p>`+
+    (fs.cat===CAT.all?'':b('allcat',t('food.searchAll')))+b('nfrough',t('food.nfRough'))+b('nfnew',t('food.nfNew'))}
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。名前で見分ける =====
    食事 {n,items:[{n,g,v,rough?}]}、運動 {n,items:[{n,mets,min,kcal}]}。どちらも12個まで・1つに12件まで(設定としてクラウドに送るので、大きさを抑える) */
 const SETMAX=LIMITS.setMax;
@@ -3595,33 +3712,33 @@ function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===or
   else if(at>=0)list[at]=set;
   else{if(list.length>=SETMAX){if(!confirm(t('set.limit.confirm',{n:SETMAX,name:list[0].n})))return false;list.shift()}list.push(set)}
   return true}
-const setHead=(st,back)=>`<button class="chip" data-act="${back}">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${st.orig==null?'セットを作る':'セットを直す'}</h3>`;
-const setName=(st,eg)=>`<div class="form"><label for="sn">セットの名前</label><input id="sn" maxlength="${SETNAMEMAX}" placeholder="例:${eg}" value="${esc(st.n)}"></div>`;
+const setHead=(st,back)=>`<button class="chip" data-act="${back}">${t('common.back')}</button><h3 style="margin:14px 0 0">${st.orig==null?t('food.set.new'):t('food.set.editTitle')}</h3>`;
+const setName=(st,eg)=>`<div class="form"><label for="sn">${t('food.set.nameLabel')}</label><input id="sn" maxlength="${SETNAMEMAX}" placeholder="${t('common.eg',{text:eg})}" value="${esc(st.n)}"></div>`;
 const setFoot=(st,cls,save,del)=>`<p class="note" id="smsg" style="color:var(--warn)" role="alert" hidden></p>
-  <button class="go ${cls}" style="margin-top:12px" data-act="${save}">保存する</button>
-  ${st.orig!=null?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="${del}">このセットを消す</button>`:''}`;
+  <button class="go ${cls}" style="margin-top:12px" data-act="${save}">${t('common.save')}</button>
+  ${st.orig!=null?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="${del}">${t('food.set.delete')}</button>`:''}`;
 const setSay=(text,el)=>{const m=$('#smsg');m.textContent=text;m.hidden=false;const e=el&&$(el);if(e&&e.focus)e.focus()};
 const setTop=()=>{const sb=$('.sh-b');if(sb)sb.scrollTop=0};
-const setKcal=()=>{const its=fs.set.items.map(e=>({...e,g:e.rough?e.g:pf(e.g)||0}));return S.hideK?'':`合計 約<b class="num">${kcalOf(its)}</b>kcal`};
+const setKcal=()=>{const its=fs.set.items.map(e=>({...e,g:e.rough?e.g:pf(e.g)||0}));return S.hideK?'':t('food.set.total',{n:`<b class="num">${kcalOf(its)}</b>`})};
 function setForm(){const st=fs.set;
-  $('#fbody').innerHTML=setHead(st,'back')+`<p class="note">よく一緒に食べるもの・飲むものをまとめておくと、次から1回で入れられます。作るだけでは、記録には入りません。</p>`+setName(st,'朝のドリンク')+
+  $('#fbody').innerHTML=setHead(st,'back')+`<p class="note">${t('food.set.note')}</p>`+setName(st,t('food.set.egFood'))+
     `<div style="margin-top:12px">${st.items.map((e,i)=>{const f=rowOf(e),u=f&&unitOf(f);
-      return `<div class="srow"><span class="nm">${esc(e.n)}<small>${e.rough?'ざっくり記録':u?`${esc(u[0])}=${u[1]}g`:''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${esc(e.g)}" aria-label="${esc(e.n)}の量(グラム)"><span>g</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${esc(e.n)}をセットから外す">×</button></div>`}).join('')}</div>`+
-    (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="setadd">＋ 食品を足す</button>`:`<p class="note">1つのセットは${SETITEMS}品までです。</p>`)+
+      return `<div class="srow"><span class="nm">${esc(e.n)}<small>${e.rough?t('food.roughRecord'):u?`${esc(u[0])}=${u[1]}g`:''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${esc(e.g)}" aria-label="${t('common.gramsOf',{name:esc(e.n)})}"><span>g</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(e.n)})}">×</button></div>`}).join('')}</div>`+
+    (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="setadd">＋ ${t('food.set.add')}</button>`:`<p class="note">${t('food.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+
     `<p class="note" id="stot">${setKcal()}</p>`+setFoot(st,'f','setsave','setdel')}
 function setOpen(set){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;
   fs.set=set?{orig:set.n,n:set.n,items:set.items.map(e=>({...e,v:e.v.slice()}))}:{orig:null,n:'',items:[]};fs.sq='';setForm();setTop()}
 function setPick(){fs.sq='';
-  $('#fbody').innerHTML=`<button class="chip" data-act="setback">‹ セットにもどる</button>
-    <input class="search" style="margin-top:12px" id="sq" type="search" placeholder="食品名でさがす(自分の食品も出ます)" aria-label="セットに足す食品をさがす"><div id="slist"></div>`;setRows();setTop()}
+  $('#fbody').innerHTML=`<button class="chip" data-act="setback">${t('food.set.back')}</button>
+    <input class="search" style="margin-top:12px" id="sq" type="search" placeholder="${t('food.set.searchPh')}" aria-label="${t('food.set.searchAria')}"><div id="slist"></div>`;setRows();setTop()}
 function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([f,i])=>`<button class="pick" data-act="setpick" data-i="${i}"><span>${esc(f[0])}</span><small>${esc(catName(f[1]))}</small></button>`;
-  $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||'<p class="empty" style="padding:14px 0">見つかりません。一覧にもどって、自分の食品を登録すると足せます。</p>'}
+  $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||`<p class="empty" style="padding:14px 0">${t('food.set.noMatch')}</p>`}
 function setTake(i){const f=allFoods()[i],st=fs.set;if(!f||!st||st.items.length>=SETITEMS)return;const u=unitOf(f),was=lastGrams(rowKey(f),fs.m);
   st.items.push({n:f[0],g:was??(u?u[1]:100),v:f.slice(FV,N.length+FV),...fidProp(ROWFID.get(f))});setForm()}
 function setSave(){const st=fs.set,n=cut(st.n.trim(),20).trim();
-  if(!n)return setSay('セットの名前を入れてください。','#sn');
-  if(!st.items.length)return setSay('食品を1つ以上足してください。');
-  const bad=st.items.findIndex(e=>!e.rough&&!(pf(e.g)>0&&pf(e.g)<=LIMITS.gramsMax));if(bad>=0)return setSay(`「${st.items[bad].n}」の量を入れてください。`,`[data-si="${bad}"]`);
+  if(!n)return setSay(t('food.set.needName'),'#sn');
+  if(!st.items.length)return setSay(t('food.set.needFood'));
+  const bad=st.items.findIndex(e=>!e.rough&&!(pf(e.g)>0&&pf(e.g)<=LIMITS.gramsMax));if(bad>=0)return setSay(t('food.set.needAmount',{name:st.items[bad].n}),`[data-si="${bad}"]`);
   if(!putSet(S.sets||(S.sets=[]),st.orig,{n,items:st.items.map(e=>({n:e.n,g:e.rough?e.g:pf(e.g),v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;
   save();backToList()}
 function setDel(){const st=fs.set;if(!confirm(t('set.delete.confirm',{name:st.orig})))return;S.sets=S.sets.filter(x=>x.n!==st.orig);save();backToList()}
@@ -3767,18 +3884,18 @@ const unitSame=(a,b)=>a===b||UNITGROUP.some(g=>g.includes(a)&&g.includes(b));
 /* 量を g にする。{g, why}。why が空でなければ、確かめてもらう理由。量を言っていないときは、最後に入れた量→1食の量→100g */
 function gramsFor(a,f,last){const u=unitOf(f),serv=u?u[1]:null,base=last??serv??100,noBase=last==null&&serv==null;
   const res=(g,why='')=>({g:Math.min(5000,Math.max(0.1,Math.round(g*10)/10)),why});
-  const none=noBase?'量が分からないので100gにしています':'';
+  const none=noBase?t('food.why.noAmount',{g:100}):'';
   if(!a)return res(base,none);
   if(a.u==='g')return res(a.n*a.mul);
-  if(a.less)return res(base,'少なめの量は分からないので、直してください');
+  if(a.less)return res(base,t('food.why.less'));
   const p=u?unitParts(u[0]):null;
   if(a.u===''&&a.mul!==1)return res((serv??base)*a.mul,noBase?none:''); // 大盛り
-  if(a.u==='半分'){if(serv==null)return res(base*0.5,noBase?'量が分からないので50gにしています':'');
+  if(a.u==='半分'){if(serv==null)return res(base*0.5,noBase?t('food.why.noAmount',{g:50}):'');
     return res(p&&p.n<=1&&'個本枚パック丁玉'.includes(p.u)?serv/p.n*0.5:serv*0.5)}
-  if(a.u===''){if(a.n>=20)return res(a.n,`「${a.n}」をグラムとして読みました`);return res((p?serv/p.n:serv??base)*a.n*a.mul,serv==null?'数を量に直せないので、確かめてください':'')}
+  if(a.u===''){if(a.n>=20)return res(a.n,t('food.why.asGrams',{n:a.n}));return res((p?serv/p.n:serv??base)*a.n*a.mul,serv==null?t('food.why.noConvert'):'')}
   if(p&&unitSame(a.u,p.u))return res(serv/p.n*a.n*a.mul);
-  if(a.u==='つ'&&serv!=null)return res(serv/(p?p.n:1)*a.n*a.mul,!p||p.u==='個'?'':`「${a.n}つ」は「${u[0]}」をもとにしています`);
-  return res(serv??base,`「${a.n}${a.u}」はグラムに直せないので、${serv!=null?'1食分':'この量'}にしています`)}
+  if(a.u==='つ'&&serv!=null)return res(serv/(p?p.n:1)*a.n*a.mul,!p||p.u==='個'?'':t('food.why.fromUnit',{n:a.n,unit:u[0]}));
+  const am={amount:a.n+a.u};return res(serv??base,serv!=null?t('food.why.asServing',am):t('food.why.asThis',am))}
 /* 文を、確かめる一覧の行にする */
 function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
   splitSpoken(text).forEach(p=>{const ms=matchWords(p.t,ctx);
@@ -3786,31 +3903,31 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
       if(!h){lines.push({raw:x.t,a,f:null,cands:[],g:'',why:''});return}
       const got=gramsFor(a,h.f,lastGrams(rowKey(h.f),m));
       const sure=h.tier===0||h.hab!=null&&h.hab<1000||x.hits.length===1;
-      lines.push({raw:x.t,a,f:h.f,cands:x.hits.slice(0,LIMITS.bulkCands).map(c=>c.f),g:got.g,why:got.why||(sure?'':'ちがう食品かもしれません')})})});
+      lines.push({raw:x.t,a,f:h.f,cands:x.hits.slice(0,LIMITS.bulkCands).map(c=>c.f),g:got.g,why:got.why||(sure?'':t('food.why.otherFood'))})})});
   return lines.slice(0,LIMITS.bulkLines)}
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
 function bulkDraw(){fs.nf=null;const b=fs.bulk;
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
-    <div class="bulk"><h3 style="margin:14px 0 6px">まとめて入れる</h3>
-    <textarea id="bulk" rows="3" maxlength="${LIMITS.bulkText}" placeholder="例:ごはん150グラム、納豆1パック、コーヒー" aria-label="食べたものをまとめて書く">${esc(b.text)}</textarea>
-    <p class="note">iPhone のキーボードのマイクで、話して入れることもできます。貼り付けもできます。読み取りは、この端末の中だけで行います。</p>
-    <button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">読み取る</button><div id="blist"></div></div>`;
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
+    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3>
+    <textarea id="bulk" rows="3" maxlength="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>
+    <p class="note">${t('food.bulk.note')}</p>
+    <button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button><div id="blist"></div></div>`;
   bulkList()}
 const lineKcal=l=>l.rough?l.rough.v[IX.kcal]||0:l.f?(l.f[IX.kcal+FV]||0)*(pf(l.g)||0)/100:0;
-const bulkSum=ready=>S.hideK?'':`合わせて <span class="num">${r0(ready.reduce((a,l)=>a+lineKcal(l),0))}</span>kcal`;
+const bulkSum=ready=>S.hideK?'':t('food.bulk.sum',{n:`<span class="num">${r0(ready.reduce((a,l)=>a+lineKcal(l),0))}</span>`});
 const bulkReady=()=>fs.bulk.lines.filter(l=>l.f||l.rough);
 function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return}
-  if(!L.length){$('#blist').innerHTML='<p class="empty" style="padding:14px 0">食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。</p>';return}
-  const other=i=>`<div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" data-act="bulknfr" data-i="${i}">この名前でカロリーだけ入れる</button><button class="chip" data-act="bulknfn" data-i="${i}">自分の食品に登録する</button></div>`;
+  if(!L.length){$('#blist').innerHTML=`<p class="empty" style="padding:14px 0">${t('food.bulk.none')}</p>`;return}
+  const other=i=>`<div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" data-act="bulknfr" data-i="${i}">${t('food.nfRough')}</button><button class="chip" data-act="bulknfn" data-i="${i}">${t('food.nfNew')}</button></div>`;
   const row=(l,i)=>{const name=l.rough?l.rough.n:l.f?l.f[0]:l.raw;
-    const head=`<div class="bh"><span><small>「${esc(l.raw)}」</small><b>${esc(name)}</b></span><button class="x" data-act="bulkdel" data-i="${i}" aria-label="${esc(name)}をこの一覧から外す">×</button></div>`;
-    if(l.rough)return `<div class="bline">${head}<p class="note">カロリーだけ${S.hideK?'':`・<span class="num">${r0(lineKcal(l))}</span>kcal`}</p></div>`;
-    if(!l.f)return `<div class="bline chk">${head}<p class="note">この名前の食品が見つかりませんでした。このままでは入りません。</p>${other(i)}</div>`;
-    return `<div class="bline${l.why?' chk':''}">${head}<div class="bq"><input class="num" data-bg="${i}" inputmode="decimal" value="${esc(l.g)}" aria-label="${esc(name)}の量(グラム)"><span>g</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span><button class="chip" data-act="bulkalt" data-i="${i}" aria-expanded="${!!l.open}">ほかの候補</button></div>${l.why?`<p class="note bwhy">確かめてください:${esc(l.why)}</p>`:''}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div><p class="note">ここに無いときは</p>${other(i)}`:''}</div>`};
+    const head=`<div class="bh"><span><small>「${esc(l.raw)}」</small><b>${esc(name)}</b></span><button class="x" data-act="bulkdel" data-i="${i}" aria-label="${t('food.bulk.remove',{name:esc(name)})}">×</button></div>`;
+    if(l.rough)return `<div class="bline">${head}<p class="note">${t('food.bulk.kcalOnly')}${S.hideK?'':`・<span class="num">${r0(lineKcal(l))}</span>kcal`}</p></div>`;
+    if(!l.f)return `<div class="bline chk">${head}<p class="note">${t('food.bulk.noMatch')}</p>${other(i)}</div>`;
+    return `<div class="bline${l.why?' chk':''}">${head}<div class="bq"><input class="num" data-bg="${i}" inputmode="decimal" value="${esc(l.g)}" aria-label="${t('common.gramsOf',{name:esc(name)})}"><span>g</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span><button class="chip" data-act="bulkalt" data-i="${i}" aria-expanded="${!!l.open}">${t('food.bulk.alt')}</button></div>${l.why?`<p class="note bwhy">${t('food.bulk.check',{why:esc(l.why)})}</p>`:''}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div><p class="note">${t('food.bulk.else')}</p>${other(i)}`:''}</div>`};
   const ready=bulkReady(),left=L.length-ready.length;
   $('#blist').innerHTML=L.map(row).join('')+`<p class="note" id="btot">${ready.length?bulkSum(ready):''}</p>`+
-    (ready.length?`<button class="go f" data-act="bulkadd">${ready.length}品を${MEALS[fs.m]}に入れる</button>`:'')+
-    (left&&ready.length?`<p class="note">見つからない${left}件は入れずに、ここに残します。</p>`:'')}
+    (ready.length?`<button class="go f" data-act="bulkadd">${t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
+    (left&&ready.length?`<p class="note">${t('food.bulk.left',{n:left,count:left})}</p>`:'')}
 function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null})}
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:'',lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
@@ -3823,21 +3940,21 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   else if(a==='bulknfn'){if(l){newFoodForm(null,l.raw,i)}}
   else if(a==='bulkadd'){const ready=bulkReady();if(!ready.length)return;
     const bad=b.lines.findIndex(x=>x.f&&!x.rough&&!(pf(x.g)>0&&pf(x.g)<=LIMITS.gramsMax));if(bad>=0)return $(`[data-bg="${bad}"]`).focus();
-    addCopies(ready.map(x=>x.rough?{n:x.rough.n,g:100,v:x.rough.v,rough:true}:{n:x.f[0],g:pf(x.g),v:x.f.slice(FV,N.length+FV),...fidProp(ROWFID.get(x.f))}),fs.m,ready.length>1?'まとめて入れた分':undefined);
+    addCopies(ready.map(x=>x.rough?{n:x.rough.n,g:100,v:x.rough.v,rough:true}:{n:x.f[0],g:pf(x.g),v:x.f.slice(FV,N.length+FV),...fidProp(ROWFID.get(x.f))}),fs.m,ready.length>1?t('food.bulk.label'):undefined);
     b.lines=b.lines.filter(x=>!x.f&&!x.rough);
     if(b.lines.length){b.text=b.lines.map(x=>x.raw).join('、');bulkDraw();setTop()}else{fs.bulk=null;fs.q='';foodList();setTop()}}}
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim())&&!confirm(t('bulk.close.confirm')))return;closeSheet()}
-function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="量(グラム)"><span>g</span></div>
-    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">半分</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">大盛り(${LIMITS.bigServing}倍)</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">2倍</button>`:''}
+function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="${t('food.grams')}"><span>g</span></div>
+    <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">${t('food.half')}</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">${t('food.big',{n:LIMITS.bigServing})}</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">${t('food.double')}</button>`:''}
       ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
     <div class="prev" id="prev"></div>`}
 function foodDetail(i){
   const f=allFoods()[i],u=unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;const was=lastGrams(rowKey(f),fs.m);
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
     ${amountBox(u,dish,was??(u?u[1]:100))}
-    <button class="go f" data-act="addfood">${MEALS[fs.m]}に足す</button>`;
+    <button class="go f" data-act="addfood">${t('common.addTo',{name:MEALS[fs.m]})}</button>`;
   prevFood();
 }
 function prevFood(){
@@ -3846,20 +3963,20 @@ function prevFood(){
   $('#prev').innerHTML=[IX.kcal,IX.p,IX.a,IX.d,IX.f,IX.c,IX.fib,IX.salt].map(i=>`<div><b class="num">${i!==IX.kcal?c(i):kc(c(i))}</b>${i!==IX.kcal?`${N[i][1]} ${N[i][2]}`:N[i][2]}</div>`).join('');
 }
 /* ざっくり記録:外食などを、カロリー(と分かれば PFC)だけで入れる。追加と直すときで同じ欄を使う */
-const RG=[IX.kcal,IX.p,IX.f,IX.c].map(i=>[i,`${N[i][1]} ${N[i][2]}${i!==IX.kcal?'':'(必ず)'}`]);
+const RG=[IX.kcal,IX.p,IX.f,IX.c].map(i=>[i,(l=>i!==IX.kcal?l:t('food.rough.required',{name:l}))(`${N[i][1]} ${N[i][2]}`)]);
 function roughFields(n,v){const inp=([i,l])=>`<label>${l}<input id="rg-${i}" inputmode="decimal" value="${v[i]??''}"></label>`;
-  return `<label>名前<input id="rg-n" maxlength="${LIMITS.nameMax}" placeholder="空なら「外食」(例:飲み会、コンビニ弁当)" value="${esc(n)}"></label>${inp(RG[0])}
-    <p class="note">下の3つは、分かれば入れます。空のままで大丈夫です。</p><div class="grid2">${RG.slice(1).map(inp).join('')}</div>`}
+  return `<label>${t('common.name')}<input id="rg-n" maxlength="${LIMITS.nameMax}" placeholder="${t('food.rough.namePh',{name:t('food.rough.default')})}" value="${esc(n)}"></label>${inp(RG[0])}
+    <p class="note">${t('food.rough.below')}</p><div class="grid2">${RG.slice(1).map(inp).join('')}</div>`}
 // 欄を読む。おかしい欄があれば、そこにカーソルを置いて null を返す
 function roughRead(){const v=N.map(()=>null);
   for(const [i] of RG){const el=$('#rg-'+i),raw=el.value.trim();if(!raw&&i!==IX.kcal)continue;const x=pf(raw);
     if(!(i!==IX.kcal?x>=0&&x<=2000:x>0&&x<=LIMITS.kcalMax)){el.focus();return null}v[i]=x}
-  return {n:cut($('#rg-n').value.trim(),LIMITS.nameMax).trim()||'外食',v}}
+  return {n:cut($('#rg-n').value.trim(),LIMITS.nameMax).trim()||t('food.rough.default'),v}}
 function roughForm(name='',line=null){fs.nf=line;
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ ${line==null?'一覧':'読み取りの一覧'}にもどる</button>
-    <div class="form"><h3 style="margin:14px 0 0">カロリーだけで入れる</h3><p class="note">外食など、細かく分からないときに。だいたいの数字で大丈夫です。</p>
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
+    <div class="form"><h3 style="margin:14px 0 0">${t('food.rough.title')}</h3><p class="note">${t('food.rough.note')}</p>
     ${roughFields(name,[])}
-    <button class="go f" style="margin-top:16px" data-act="addrough">${line==null?`${MEALS[fs.m]}に足す`:'読み取りの一覧に入れる'}</button></div>`;
+    <button class="go f" style="margin-top:16px" data-act="addrough">${line==null?t('common.addTo',{name:MEALS[fs.m]}):t('food.toParsed')}</button></div>`;
   const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
 /* 自分の食品の入力欄。NF_MAIN はいつも出す欄、ほかは「ほかの栄養素も入れる」の中に入れる */
@@ -3871,14 +3988,14 @@ function newFoodForm(at,name='',line=null){fs.nf=line;
   const r=at==null?null:S.myFoods[at],per=r&&r[SVI]>0?r[SVI]:100,shown=N.map((_x,i)=>r?shownVal(r[i+1],per):'');
   fs.edit=r?{at,n:r[0],row:JSON.stringify(r),per,shown}:null;
   const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ ${line==null?'一覧':'読み取りの一覧'}にもどる</button>
-  <div class="form"><h3 style="margin:14px 0 0">${r?'自分の食品を直す':'自分の食品を登録'}</h3><p class="note">パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。${r?'直しても、これまでの記録は変わりません。':''}</p>
-    <label>名前<input id="nf-n" placeholder="例:サラダチキン" value="${esc(r?r[0]:name)}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
-    <label>下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g)<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
+  $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
+  <div class="form"><h3 style="margin:14px 0 0">${r?t('food.my.edit'):t('food.my.new')}</h3><p class="note">${t('food.my.note')}${r?t('food.my.keep'):''}</p>
+    <label>${t('common.name')}<input id="nf-n" placeholder="${t('common.eg',{text:t('food.my.egName')})}" value="${esc(r?r[0]:name)}"></label><p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
+    <label>${t('food.my.per')}<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
     <div class="grid2">${NF_MAIN.map(inp).join('')}</div>
-    <details><summary>ほかの栄養素も入れる</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
-    <button class="go f" style="margin-top:16px" data-act="savefood">${r?'変更を保存する':'登録する'}</button>
-    ${r?'<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="delmy">この食品を消す</button>':''}</div>`;
+    <details><summary>${t('food.my.more')}</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
+    <button class="go f" style="margin-top:16px" data-act="savefood">${r?t('food.my.saveEdit'):t('food.my.register')}</button>
+    ${r?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="delmy">${t('food.my.delete')}</button>`:''}</div>`;
   const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
 // 直している食品の今の場所(開いている間に、ほかの端末との同期で並びが変わることがある)。無ければ -1
@@ -3891,7 +4008,7 @@ function saveFood(){
   const at=ed?myAt(ed):-1;
   // 名前を変えないで直すときは調べない(前からある同じ名前のものも直せるように)
   if((!ed||n!==ed.n)&&(FOODS.some(f=>f[0]===n)||S.myFoods.some((f,i)=>i!==at&&f[0]===n))){
-    const m=$('#nf-msg');m.textContent='同じ名前の食品があります。別の名前にしてください。';m.hidden=false;return $('#nf-n').focus()}
+    const m=$('#nf-msg');m.textContent=t('food.my.duplicate');m.hidden=false;return $('#nf-n').focus()}
   const v=N.map((x,i)=>{const e=$('#nf-'+i);if(!e)return null;
     if(ed&&per===ed.per&&e.value===ed.shown[i])return JSON.parse(ed.row)[i+1]??null; // 触っていない欄は、元の値のまま
     const y=pf(e.value);return isNaN(y)?null:Math.round(y*100/per*100)/100}); // 100gあたりに直して持つ
@@ -3941,13 +4058,13 @@ const prevEx=()=>{$('#xk').textContent=kc(exKcal(EX[xs.sel][1],pf($('#min').valu
    記録は id を変えずにその場で書きかえる(同期では「変更」として送られる)。
    開いている間に同期で中身が入れ替わることがあるので、保存するときに id で探し直す */
 const findRec=(key,id)=>getDay(cur)[key].find(e=>e.id===id);
-const editHead=`<div class="sh-h"><h3>記録を直す</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div>`;
+const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div>`;
 const mealChips=m0=>`<div class="chips" style="flex-wrap:wrap;padding:0 0 10px">${MEALS.map((m,i)=>`<button class="chip s${m0===i?' on':''}" data-act="emeal" data-m="${i}" aria-pressed="${m0===i}">${m}</button>`).join('')}</div>`;
 function editRough(e){fs={id:e.id,m:e.m};
   $('#sheet').innerHTML=editHead+`<div class="sh-b"><div class="form">
     ${roughFields(e.n,e.v.map(x=>x==null?null:r1(x*e.g/100)))}
     ${mealChips(e.m).replace('padding:0 0 10px','padding:12px 0 10px')}
-    <button class="go f" data-act="uprough">この内容に変更する</button></div></div>`;
+    <button class="go f" data-act="uprough">${t('common.apply')}</button></div></div>`;
   openSheet()}
 function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return editRough(e);
   const key=recKey(e),all=allFoods(),same=[...all.filter(f=>rowKey(f)===key),...all.filter(f=>f[0]===e.n&&rowKey(f)!==key)],now=same.find(f=>e.v.every((x,i)=>x===(f[i+FV]??null)))||same[0],u=now?unitOf(now):null; // 同じ名前が2つあるときは、記録と数値が合うほう
@@ -3957,7 +4074,7 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
     <h3 style="margin:6px 0 0;overflow-wrap:anywhere">${esc(e.n)}</h3>
     ${amountBox(u,now&&now[1]===CAT.dish&&u,e.g)}
     ${mealChips(e.m)}
-    <button class="go f" data-act="upfood">この内容に変更する</button></div>`;
+    <button class="go f" data-act="upfood">${t('common.apply')}</button></div>`;
   prevFood();openSheet()}
 function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">

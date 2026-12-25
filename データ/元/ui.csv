@@ -372,3 +372,120 @@ health.overlapBelow,最後に送った時点までの動きです。下の運動
 health.notCounted,最後に送った時点までの動きです。運動には、まだ数えていません,Activity up to the last sync. Not counted as exercise yet,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.useReceived,届いた数字にする,Use received number,iPhoneのヘルスケアから届いた数字。英語は未確認
 health.addToEx,運動に入れる,Add to exercise,iPhoneのヘルスケアから届いた数字。英語は未確認
+common.back,‹ 一覧にもどる,‹ Back to list,どの画面でも使う言葉。英語は未確認
+common.save,保存する,Save,どの画面でも使う言葉。英語は未確認
+common.done,完了,Done,どの画面でも使う言葉。英語は未確認
+common.doneClose,完了して閉じる,"Done, close",どの画面でも使う言葉。英語は未確認
+common.editNamed,{name}を直す,Edit {name},どの画面でも使う言葉。英語は未確認
+common.removeFromSet,{name}をセットから外す,Remove {name} from set,どの画面でも使う言葉。英語は未確認
+common.restoreNamed,{name}を元に戻す,Undo {name},どの画面でも使う言葉。英語は未確認
+common.eg,例:{text},e.g. {text},どの画面でも使う言葉。英語は未確認
+common.gramsOf,{name}の量(グラム),Amount of {name} (g),どの画面でも使う言葉。英語は未確認
+common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
+common.name,名前,Name,どの画面でも使う言葉。英語は未確認
+common.editRecord,記録を直す,Edit record,どの画面でも使う言葉。英語は未確認
+common.apply,この内容に変更する,Save changes,どの画面でも使う言葉。英語は未確認
+common.dishes.one,{n}品,{n} item,どの画面でも使う言葉。英語は未確認
+common.dishes.other,{n}品,{n} items,どの画面でも使う言葉。英語は未確認
+food.sort.aria,並べ替え,Sort,食品を足す画面。英語は未確認
+food.sort.std,標準,Default,食品を足す画面。英語は未確認
+food.sort.by,{name}順,By {name},食品を足す画面。英語は未確認
+food.sort.lowKcal,低カロリー順,Low calorie first,食品を足す画面。英語は未確認
+food.noSugg,手元の食品データに合うものがありません,Nothing suitable in your food data,食品を足す画面。英語は未確認
+food.added.msg.one,{meal}に {n}品 入れました,Added {n} item to {meal},食品を足す画面。英語は未確認
+food.added.msg.other,{meal}に {n}品 入れました,Added {n} items to {meal},食品を足す画面。英語は未確認
+food.added.total,計 {n}kcal,total {n}kcal,食品を足す画面。英語は未確認
+food.added.allUndone,入れた分は、すべて戻しました,Everything added was undone,食品を足す画面。英語は未確認
+food.added.undone,戻しました,Undone,食品を足す画面。英語は未確認
+food.section.habit,ほかにも{meal}で食べたもの,Also eaten at {meal},食品を足す画面。英語は未確認
+food.section.start,{meal}の候補,Suggestions for {meal},食品を足す画面。英語は未確認
+food.section.all,すべての食品,All foods,食品を足す画面。英語は未確認
+food.last,前回({date})の{meal}をまとめて入れる,Add all of last {meal} ({date}),食品を足す画面。英語は未確認
+food.set.meta.one,セット・{n}品,Set · {n} item,食品を足す画面。英語は未確認
+food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。英語は未確認
+food.set.editAria,セット「{name}」を直す,Edit set “{name}”,食品を足す画面。英語は未確認
+food.set.deleteAria,セット「{name}」を消す,Delete set “{name}”,食品を足す画面。英語は未確認
+food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
+food.freqMeal,{meal}でよく食べるもの(タップで前と同じ量を入れます),Often eaten at {meal} (tap to add the same amount as before),食品を足す画面。英語は未確認
+food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
+food.freq,よく食べるもの(タップで同じ量を入れます),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
+food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
+food.search.ph,食品名でさがす(例:鮭、たまご、カレー),"Search foods (e.g. salmon, egg, curry)",食品を足す画面。英語は未確認
+food.bulk.title,まとめて入れる,Add several at once,食品を足す画面。英語は未確認
+food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
+food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
+food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
+food.relog,前と同じ {g}g を入れる,Add {g}g like last time,食品を足す画面。英語は未確認
+food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
+food.per.g100,100gあたり,per 100g,食品を足す画面。英語は未確認
+food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Register one below.,食品を足す画面。英語は未確認
+food.register,自分の食品を登録する,Register your own food,食品を足す画面。英語は未確認
+food.notFound,「{q}」は見つかりませんでした。,“{q}” was not found.,食品を足す画面。英語は未確認
+food.notFoundIn,「{q}」は「{cat}」には見つかりませんでした。,“{q}” was not found in {cat}.,食品を足す画面。英語は未確認
+food.searchAll,すべての分類でさがす,Search all categories,食品を足す画面。英語は未確認
+food.nfRough,この名前でカロリーだけ入れる,Enter calories only under this name,食品を足す画面。英語は未確認
+food.nfNew,自分の食品に登録する,Register as my food,食品を足す画面。英語は未確認
+food.set.editTitle,セットを直す,Edit set,セット(食事と運動)の画面。英語は未確認
+food.set.nameLabel,セットの名前,Set name,セット(食事と運動)の画面。英語は未確認
+food.set.delete,このセットを消す,Delete this set,セット(食事と運動)の画面。英語は未確認
+food.set.total,合計 約{n}kcal,Total about {n}kcal,セット(食事と運動)の画面。英語は未確認
+food.set.note,よく一緒に食べるもの・飲むものをまとめておくと、次から1回で入れられます。作るだけでは、記録には入りません。,Group things you often eat or drink together to add them in one go. Creating a set does not add a record.,セット(食事と運動)の画面。英語は未確認
+food.set.egFood,朝のドリンク,Morning drinks,セット(食事と運動)の画面。英語は未確認
+food.roughRecord,ざっくり記録,Rough entry,セット(食事と運動)の画面。英語は未確認
+food.set.add,食品を足す,Add food,セット(食事と運動)の画面。英語は未確認
+food.set.max.one,1つのセットは{n}品までです。,A set holds up to {n} item.,セット(食事と運動)の画面。英語は未確認
+food.set.max.other,1つのセットは{n}品までです。,A set holds up to {n} items.,セット(食事と運動)の画面。英語は未確認
+food.set.back,‹ セットにもどる,‹ Back to set,セット(食事と運動)の画面。英語は未確認
+food.set.searchPh,食品名でさがす(自分の食品も出ます),Search foods (your own too),セット(食事と運動)の画面。英語は未確認
+food.set.searchAria,セットに足す食品をさがす,Search foods to add to the set,セット(食事と運動)の画面。英語は未確認
+food.set.noMatch,見つかりません。一覧にもどって、自分の食品を登録すると足せます。,Not found. Go back to the list and register your own food to add it.,セット(食事と運動)の画面。英語は未確認
+food.set.needName,セットの名前を入れてください。,Enter a set name.,セット(食事と運動)の画面。英語は未確認
+food.set.needFood,食品を1つ以上足してください。,Add at least one food.,セット(食事と運動)の画面。英語は未確認
+food.set.needAmount,「{name}」の量を入れてください。,Enter the amount for “{name}”.,セット(食事と運動)の画面。英語は未確認
+food.grams,量(グラム),Amount (g),食品の量を決める画面。英語は未確認
+food.half,半分,Half,食品の量を決める画面。英語は未確認
+food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
+food.double,2倍,2x,食品の量を決める画面。英語は未確認
+food.rough.required,{name}(必ず),{name} (required),カロリーだけの記録。英語は未確認
+food.rough.default,外食,Eating out,名前を空にしたときの記録の名前。保存する。英語は未確認
+food.rough.namePh,空なら「{name}」(例:飲み会、コンビニ弁当),"Blank = “{name}” (e.g. party, store lunch box)",カロリーだけの記録。英語は未確認
+food.rough.below,下の3つは、分かれば入れます。空のままで大丈夫です。,Fill in the three below if you know them. Blank is fine.,カロリーだけの記録。英語は未確認
+food.rough.note,外食など、細かく分からないときに。だいたいの数字で大丈夫です。,For eating out and other times you don’t know details. A rough number is fine.,カロリーだけの記録。英語は未確認
+food.backToParsed,‹ 読み取りの一覧にもどる,‹ Back to the read list,カロリーだけの記録。英語は未確認
+food.toParsed,読み取りの一覧に入れる,Add to the read list,カロリーだけの記録。英語は未確認
+food.my.edit,自分の食品を直す,Edit my food,自分の食品の画面。英語は未確認
+food.my.new,自分の食品を登録,Register my food,自分の食品の画面。英語は未確認
+food.my.note,パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。,Copy the numbers from the package nutrition label. Leave unknown fields blank.,自分の食品の画面。英語は未確認
+food.my.keep,直しても、これまでの記録は変わりません。,Editing does not change past records.,自分の食品の画面。英語は未確認
+food.my.egName,サラダチキン,Salad chicken,自分の食品の画面。英語は未確認
+food.my.per,下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g),Grams the numbers below are for (40 if the label says per serving (40g); blank = 100g),自分の食品の画面。英語は未確認
+food.my.more,ほかの栄養素も入れる,Add more nutrients,自分の食品の画面。英語は未確認
+food.my.saveEdit,変更を保存する,Save changes,自分の食品の画面。英語は未確認
+food.my.register,登録する,Register,自分の食品の画面。英語は未確認
+food.my.delete,この食品を消す,Delete this food,自分の食品の画面。英語は未確認
+food.my.duplicate,同じ名前の食品があります。別の名前にしてください。,A food with this name exists. Choose another name.,自分の食品の画面。英語は未確認
+food.why.noAmount,量が分からないので{g}gにしています,"Amount unknown, so set to {g}g",話した言葉をまとめて読み取る画面。英語は未確認
+food.why.less,少なめの量は分からないので、直してください,Can’t tell how much “less” is; please adjust,話した言葉をまとめて読み取る画面。英語は未確認
+food.why.asGrams,「{n}」をグラムとして読みました,Read “{n}” as grams,話した言葉をまとめて読み取る画面。英語は未確認
+food.why.noConvert,数を量に直せないので、確かめてください,Couldn’t turn the count into an amount; please check,話した言葉をまとめて読み取る画面。英語は未確認
+food.why.fromUnit,「{n}つ」は「{unit}」をもとにしています,“{n}” is based on “{unit}”,話した言葉をまとめて読み取る画面。英語は未確認
+food.why.asServing,「{amount}」はグラムに直せないので、1食分にしています,"Can’t turn “{amount}” into grams, so 1 serving",話した言葉をまとめて読み取る画面。英語は未確認
+food.why.asThis,「{amount}」はグラムに直せないので、この量にしています,"Can’t turn “{amount}” into grams, so this amount",話した言葉をまとめて読み取る画面。英語は未確認
+food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.note,iPhone のキーボードのマイクで、話して入れることもできます。貼り付けもできます。読み取りは、この端末の中だけで行います。,"You can also dictate with the iPhone keyboard microphone, or paste. Reading happens only on this device.",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.read,読み取る,Read,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.sum,合わせて {n}kcal,{n}kcal in total,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.none,食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。,Couldn’t find a food name. Try separating items with commas.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.remove,{name}をこの一覧から外す,Remove {name} from this list,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.kcalOnly,カロリーだけ,Calories only,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.noMatch,この名前の食品が見つかりませんでした。このままでは入りません。,No food with this name. It will not be added as is.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.alt,ほかの候補,Other matches,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.check,確かめてください:{why},Please check: {why},話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.else,ここに無いときは,If it isn’t here,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.add.one,{n}品を{meal}に入れる,Add {n} item to {meal},話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.add.other,{n}品を{meal}に入れる,Add {n} items to {meal},話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.left.one,見つからない{n}件は入れずに、ここに残します。,{n} item not found stays here.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.left.other,見つからない{n}件は入れずに、ここに残します。,{n} items not found stay here.,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.label,まとめて入れた分,Added at once,話した言葉をまとめて読み取る画面。英語は未確認
