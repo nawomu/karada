@@ -2627,6 +2627,7 @@ const typeLines=()=>{const y=cleanType(S.type);return TYPES.map(([k,l,list])=>{c
 const numOrNull=x=>x==null?null:(isFinite(+x)?+x:null);
 const cleanV=v=>(Array.isArray(v)?v:[]).slice(0,N.length).map(numOrNull);
 const DATEKEY=/^\d{4}-\d{2}-\d{2}$/;
+const okDate=k=>DATEKEY.test(k)&&shift(k,0)===k; // 形が合っていて、暦にある日
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 /* 記録1件を決まった形にそろえる(id は呼ぶ側で決める)。端末の読み込みとクラウドからの取りこみで、同じものを使う。
    項目の順は、同期の「変わったか」の見分けに使うので、入れかえない */
@@ -2659,7 +2660,7 @@ const SETTINGS={
   goalW:{on:'sync',init:()=>null,out:v=>v??null,clean:v=>{const w=numOrNull(v);return okW(w)?w:undefined}}, // 目標体重。空なら null
   custom:{on:'old',init:()=>null,clean:v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?[numOrNull(r[0]),numOrNull(r[1])]:[null,null]):undefined},
   my:{on:'sync',byKey:true,init:()=>({}),clean:v=>{const my={};if(isObj(v))Object.keys(v).forEach(i=>{const r=v[i];if(N[i]&&Array.isArray(r))my[i]=[numOrNull(r[0]),numOrNull(r[1])]});return my}},
-  days:{on:'data',init:()=>({}),clean:v=>{const days={};Object.keys(v).forEach(k=>{const D=v[k];if(!DATEKEY.test(k)||shift(k,0)!==k||!D||typeof D!=='object')return;
+  days:{on:'data',init:()=>({}),clean:v=>{const days={};Object.keys(v).forEach(k=>{const D=v[k];if(!okDate(k)||!D||typeof D!=='object')return;
     const list=a=>(Array.isArray(a)?a:[]).filter(e=>e&&typeof e==='object'),id=x=>String(x||uid()).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||uid();
     days[k]={foods:list(D.foods).map(e=>({id:id(e.id),...cleanFood(e)})),ex:list(D.ex).map(e=>({id:id(e.id),...cleanEx(e)}))};
     if(Array.isArray(D.notes))days[k].notes=list(D.notes).map(e=>{const x=cleanNote(e);return {id:x.post?postId(k,x.post):id(e.id),...x}})});return days}},
@@ -2675,12 +2676,12 @@ const SETTINGS={
   hideK:{on:'device',keep:true,init:()=>false,clean:v=>v===true},
   guide:{on:'device',init:()=>0,clean:v=>[1,2,3].includes(v)?v:undefined}, // はじめての案内
   reactHint:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 反応の説明を閉じたか
-  hk:{on:'data',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(DATEKEY.test(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
+  hk:{on:'data',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(okDate(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
   hkAuto:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 届いたカロリーを運動に自動で入れる
-  hkDone:{on:'device',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(DATEKEY.test(k)&&n>0&&n<1e6)o[k]=n});return o}},
+  hkDone:{on:'device',keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(okDate(k)&&n>0&&n<1e6)o[k]=n});return o}},
   type:{on:'sync',added:true,keep:true,init:()=>cleanType(),clean:v=>cleanType(v)},
   ref:{on:'sync',added:true,keep:true,init:()=>cleanRef(),clean:v=>cleanRef(v)},
-  weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(DATEKEY.test(k)&&w>0)o[k]=w});return o}},
+  weights:{on:'data',clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(okDate(k)&&w>0)o[k]=w});return o}},
 };
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
 const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));

@@ -2541,6 +2541,11 @@ test('読み込み: 欄の幅の外の設定は入れない(とても大きい s
   assert.deepStrictEqual(a.json("(c=>[c.span,c.kcal,c.exGoal,c.weight])(cleanState({days:{},span:1e8,kcal:-5000,exGoal:-1,weight:-3}))"), [2, 2144, 300, 67]);
   assert.deepStrictEqual(a.json("(c=>[c.span,c.kcal,c.exGoal,c.weight])(cleanState({days:{},span:7,kcal:800,exGoal:0,weight:300}))"), [7, 800, 0, 300]);
 });
+test('読み込み: 暦に無い日の体重とヘルスケアは入れない', () => {
+  const a = load({ guide: 1 });
+  const c = a.json("cleanState({days:{},weights:{'2026-13-45':60,'2026-02-30':60,'2026-02-28':60},hk:{'2026-13-45':{steps:1}},hkDone:{'2026-13-45':1}})");
+  assert.deepStrictEqual([c.weights, c.hk, c.hkDone], [{ '2026-02-28': 60 }, {}, {}]);
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
