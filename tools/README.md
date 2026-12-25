@@ -70,7 +70,7 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 - `dishes.js --write` は、材料の数値を `foods.csv` から読み、結果を `foods.csv` の料理の行に書きます(無い料理は行を足します)。
 - 料理の行が計算とずれていると、`build_foods.js --write` は止まり、テストは落ちます。
 - `作り方` が `recipes.json(控え)` の行は、数値が手書きです。`recipes.json` は材料の控えで、自動では計算し直しません。
-- 料理の分類にまとめる名前の一覧(`index.html` の `DISHES`)は、まだ表に入っていません。料理の名前を変えるときはそこも直します。
+- 料理の分類にするかは、`foods.csv` の「分類」に `料理` と書きます(前は `index.html` の手書きの一覧 `DISHES` で上書きしていました)。
 
 ## dishes.js(料理の数値を作る)
 

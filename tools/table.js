@@ -29,7 +29,7 @@ function load() {
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
   const data = build.generate();
   if (data.errors.length) throw new Error('表にエラーがあります。node tools/build_foods.js で確かめてください');
-  for (const h of ['const _=null', 'const DISHES=new Set(']) run(cut(src, h, ';'));
+  run(cut(src, 'const _=null', ';'));
   // 表から作る定数(N・GROUPS・PINS・STD・FOODS など)は、表のほうから読む。1つの塊に const が何行もある
   for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
   // def() と build() がアプリの中で使う道具の代わり。表の一覧では「何も選んでいない」状態の目標を使う
@@ -39,8 +39,6 @@ function load() {
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'const qHit=', ';'));
   run(cut(src, 'function findFoods(', '}'));
-  // 料理の分類にまとめる1行(アプリと同じ)
-  run(cut(src, 'FOODS.forEach(f=>{if(DISHES', ';', src.indexOf('const DISHES=')));
   // さがし方は画面と同じ関数(findFoods)。nameSearch は読みがなを使わずにさがす(言いかえの効き目を見るため)
   vm.runInContext('function search(q){return findFoods(FOODS.map((f,i)=>[f,i]),qForms(q)).map(x=>x[1])}function nameSearch(q){const y=YOMI;YOMI=[];const r=search(q);YOMI=y;return r}', ctx);
   const get = c => vm.runInContext(c, ctx);
@@ -48,7 +46,7 @@ function load() {
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
   return {
-    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), DISHES: get('DISHES'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
+    N: get('N'), FOODS: get('FOODS'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
     kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
     course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
   };

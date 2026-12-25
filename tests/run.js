@@ -2246,6 +2246,11 @@ test('一本化: 栄養素は番号でなく記号(IX)で指す', () => {
   assert.deepStrictEqual(a.json('[IX.kcal,IX.p,IX.f,IX.c,IX.fib,IX.salt,IX.sug,IX.sat,IX.fe,FINE]'), [0, 1, 2, 3, 14, 16, 32, 15, 6, 17]);
 });
 
+test('一本化: 食品の分類は表だけで決まる(コードで上書きしない)', () => {
+  assert(!/DISHES|FOODS\s*\.forEach|FOODS\[[^\]]*\]\[1\]\s*=[^=]/.test(APPSRC));
+  assert.deepStrictEqual(load().json("['ハンバーグ','筑前煮','中華ちまき'].map(n=>FOODS.find(f=>f[0]===n)[1])"), ['料理', '料理', '料理']);
+});
+
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
