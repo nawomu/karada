@@ -1885,7 +1885,7 @@ function postId(k,key){const id=`post-${k}-${key.replace(':','-')}`;if(id.length
   let h=0x811c9dc5;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619);return `post-${k}-x-${(h>>>0).toString(36)}`}
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const exOf=(k,key)=>getDay(k).ex.find(e=>'x:'+e.id===key);
-function slotName(k,key){if(key==='day')return '一日';if(key[0]==='m')return MEALS[+key[1]];const e=exOf(k,key);return e?'運動: '+e.n:'運動'}
+function slotName(k,key){if(key==='day')return '1日';if(key[0]==='m')return MEALS[+key[1]];const e=exOf(k,key);return e?'運動: '+e.n:'運動'}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
 const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal,S.ref);
 /* 下の followRef で片側だけが新しい基準に移ると、下限が上限を超えることがある。そのときは基準の側を、自分で決めた側に合わせて見せる(控えは変えないので、基準を戻せば元どおり) */
@@ -2183,7 +2183,7 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
   // 運動
   const dayMin=exMin([cur]),spanMin=exMin(dl.map(r=>r[0])),tr=rest||cur>TODAY()?null:exTrend(cur);
   h+=`<div class="card move-card"><div class="sec-h"><h2>運動</h2><span style="display:flex;align-items:center"><span class="sum num">${hk?(dayMin?dayMin+'分':''):ex+' kcal'+(dayMin?'・'+dayMin+'分':'')}</span>
-    <button class="add m" data-act="ex" aria-label="運動を追加">＋</button></span></div>`+
+    <button class="add m" data-act="ex" aria-label="運動を足す">＋</button></span></div>`+
     (G&&!rest&&any?(()=>{const first=Object.keys(S.days).filter(q=>S.days[q].foods.length||S.days[q].ex.length).sort()[0],gd=dl.filter(r=>!r[6]&&(r[1]===0||(first&&r[0]>=first))).length,goal=G*gd,need=Math.max(0,goal-exSum),room=Math.max(0,G*2-ex),now=Math.min(need,room),sc=Math.max(goal*1.25,exSum); // 帯は目安から右ぜんぶ
       return `<div class="duo" style="margin:0 0 6px"><div class="row"><span>${gd>1?gd+'日間':dw}</span><div class="bar"><span class="band" style="left:${goal/sc*100}%;width:${(sc-goal)/sc*100}%"></span><i style="background:var(--move);width:0" data-w="${exSum/sc*100}"></i></div></div></div>
       <p class="note" style="margin:0 0 6px">`+(hk?(need<=0?'目安に届いています。':need<=room?`${dw}もう少し動くと追いつきます。`:now>0?`${dw}は少し動いて、残りは次の日以降に回しましょう。`:`${dw}は十分動きました。残りは次の日以降に。`):`${gd>1?`この${gd}日間で `:''}<b class="num">${exSum}</b> / ${goal} kcal${spanMin&&nd>1?`(${spanMin}分)`:''}。`+
@@ -2192,14 +2192,14 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     (tr?`<p class="note" style="margin:0 0 8px"><b style="display:block;font-size:14px;color:var(--ink)">${tr.word}</b>${cur===TODAY()?'直近7日':'この日まで7日'}${hk?'を、ふだんの7日と比べています':`で <span class="num">${tr.now}</span> kcal・ふだんは7日で <span class="num">${tr.usual}</span> kcal`}</p>`:'')+
     hkLine(cur,day)+
     (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small>${e.min?e.min+'分':'数字で入力'}</small></button><b class="num" style="color:var(--move)">${kc(e.kcal)}</b>
-      ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}<button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>${postLine(cur,'x:'+e.id)}`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
+      ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}<button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を消す">×</button></div>${postLine(cur,'x:'+e.id)}`).join(''):'<div class="empty">まだ記録がありません</div>')+'</div>';
   // 食事
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
     h+=`<div class="card"><div class="sec-h"><h2>${m}</h2><span style="display:flex;align-items:center"><span class="sum num">${kc(k,' kcal')}</span>
-      ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に追加">＋</button></span></div>`+
+      ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${m}に足す">＋</button></span></div>`+
       (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}${e.rough?'<span class="rtag">ざっくり</span><small class="inl"></small>':`<small>${e.g}g</small>`}</button><b class="num">${kc(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を削除">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
+        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${esc(e.n)}を消す">×</button></div>`).join(''):'<div class="empty">まだ記録がありません</div>')+
       (its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">この${its.length}品をセットに保存</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });
   h+=diaryCard(cur)+cardBtn(cur); // 日記は食事の欄のすぐ下
@@ -2221,8 +2221,8 @@ function vToday(note=''){const dw=cur===TODAY()?'今日':'この日';
     (unk?'<p class="note">数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。</p>':'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${A.over.map(([i,d])=>`${N[i][1]}(1日あたり+${fmt(d,i)}${N[i][2]})`).join('、')}。少し控えると範囲内に近づきます</span></div>`:''))+'</div>';
   const notes=(day.notes||[]).filter(n=>!n.rest&&!n.plan&&!isDiary(n)); // 日記の投稿とコメントは、日記のカードに出す
-  if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>AIからのひとこと</h2></div>`+
-    notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="ひとことを削除">×</button></div>`).join('')+'</div>';
+  if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>AIからのコメント</h2></div>`+
+    notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="コメントを消す">×</button></div>`).join('')+'</div>';
   h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素
   if(!hasFood())return h+'<div class="card"><div class="sec-h"><h2>栄養素</h2></div><div class="empty">食事を記録すると、栄養素ごとの量がここに出ます。</div></div>';
@@ -2269,7 +2269,7 @@ function reactSum(){const today=TODAY(),from=shift(today,1-LIMITS.feedbackDays),
   return `<p style="margin:12px 0 0;font-size:14px">コメントへの反応(直近${LIMITS.feedbackDays}日)</p>`+
     (m.size?[...m].map(([by,[g,b]])=>`<div class="item"><span class="nm">${esc(by)}</span><span>グー <b class="num">${g}</b>・ブー <b class="num">${b}</b></span></div>`).join(''):'<p class="empty">まだ付けていません。</p>')+
     '<p class="note" style="margin:4px 0 8px">日記のコメントの下の「グー」「ブー」で、合う・合わないをAIに伝えられます。</p>'}
-const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${esc(aiName(c))}のコメントを削除">×</button>`}${reactRow(c,k)}</div>`};
+const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?'<span class="newtag">新着</span>':''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${esc(aiName(c))}のコメントを消す">×</button>`}${reactRow(c,k)}</div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
   if(key[0]==='x'){const e=exOf(k,key);if(!e)return '<div class="drec">運動の記録はありません</div>';
@@ -2298,7 +2298,7 @@ function diaryCard(k){if(k>TODAY())return '';
       return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${p&&key[0]==='x'&&!exOf(k,key)?postBtn(key,name,true):''}</div>`+
         (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${esc(name)}の写真を大きく見る">${photoImg(p.id,'f','','')}</button>`:'')+
         postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x,false,k)).join('')+'</div>'}).join('')+
-    (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
+    (dc.length?`<div class="dpost"><div class="dh"><h3>1日へのコメント</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
     (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${k===TODAY()?'今日':'この日'}の合計</h3></div><div class="drec"><div><span>食べた</span><b class="num">${r0(x.t[IX.kcal])}kcal</b></div><div><span>運動で消費</span><b class="num">${x.ex}kcal</b></div><div><span>差し引き${exRate()<100?`(運動の${exRate()}%を引く)`:''}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
     chatBtn(k)+'</div>'}
 
@@ -2321,7 +2321,7 @@ function vFlow(){
   return (days.some(k=>diaryNotes(k).some(n=>n.re))?reactHint():'')+'<div class="flow">'+days.map((k,i)=>{const line=flowLine(k),dc=cmsOf(k,'day');
     return `<div class="card${flowFrom&&i>=flowFrom?' in':''}"><button class="fday" data-act="goto" data-k="${k}"><span class="tx"><b>${k.slice(0,4)===TODAY().slice(0,4)?'':k.slice(0,4)+'年'}${label(k)}${relDay(k)?`(${relDay(k)})`:''}</b>${line?`<small>${line}</small>`:''}</span><span aria-hidden="true">›</span></button>`+
       slotsOf(k).reverse().map(x=>flowPost(k,x)).join('')+
-      (dc.length?`<div class="dpost"><div class="dh"><h3>一日へのコメント</h3></div>${dc.map(x=>cmRow(x,true,k)).join('')}</div>`:'')+cardBtn(k)+'</div>'}).join('')+'</div>'+
+      (dc.length?`<div class="dpost"><div class="dh"><h3>1日へのコメント</h3></div>${dc.map(x=>cmRow(x,true,k)).join('')}</div>`:'')+cardBtn(k)+'</div>'}).join('')+'</div>'+
     (all.length>days.length?'<button class="btn ghost more" data-act="flowmore">もっと前を見る</button>':'')}
 
 // ▼表から作る:LOGO (ここは自動で作る。手で直さない。直すのは tools/build_icons.py。直したら python3 tools/build_icons.py)
@@ -2896,7 +2896,7 @@ function csvText(n){
     d.ex.forEach(e=>rows.push([k,'運動','',e.n,'',e.kcal,...none.slice(1),e.min??'',e.mets??'',flags(e),'']));
     if(w>0)rows.push([k,'体重','','','',...none,'','',flags(),w]);
     const h=(S.hk||{})[k];if(h)rows.push([k,'ヘルスケア','','','',...none,'','',flags(),'',h.steps??'',h.kcal??'']);
-    diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',n.chat?'雑談':key==='day'?'一日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
+    diaryNotes(k).forEach(n=>{const key=n.post||n.re||'chat',e=key[0]==='x'?exOf(k,key):null,r=[k,n.post||n.chat?'日記':aiName(n)+'コメント',key[0]==='m'?MEALS[+key[1]]:'',n.chat?'雑談':key==='day'?'1日':key[0]==='x'?(e?e.n:'運動'):'','',...none,'','',flags(),''];
       while(r.length<rows[0].length-1)r.push('');r.push(n.text);rows.push(r)})});
   if(hk||dia)rows.forEach(r=>{while(r.length<rows[0].length)r.push('')});
   return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')+'\r\n').join('')}
@@ -3272,7 +3272,7 @@ function closeSheet(){const was=document.body.classList.contains('open'),back=op
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});return {freq:mine.concat(other),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[]};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に追加</h3><button class="round" id="fclose" data-act="close" aria-label="閉じる">×</button></div>
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${MEALS[m]}に足す</h3><button class="round" id="fclose" data-act="close" aria-label="閉じる">×</button></div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
    L は [食品, 番号]。見出しと中身の組にして返す */
@@ -3334,7 +3334,7 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   const top=sets.map(st=>`<div class="quick"><button data-act="useset" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>セット・${st.items.length}品${S.hideK?'':`・<span class="num">${kcalOf(st.items)}</span>kcal`}(押すとまとめて入れます)</small></button></div>`).join('')+
     fs.logs.map((e,i)=>`<button class="pick" data-act="relog" data-i="${i}"><span>${esc(e.n)}</span><small>${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}前と同じ ${e.g}g を入れる</small></button>`).join('');
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
-  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を編集">編集</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
+  const mine=fs.cat===CAT.mine,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-i="${i-FOODS.length}" aria-label="${esc(f[0])}を直す">直す</button></div>`:h; // マイ食品を選んでいるときは、直すボタンを横に出す
   const html=([f,i])=>row(`<button class="pick" data-act="pick" data-i="${i}"><span>${esc(f[0])}</span>
     <small><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ・ ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br>${f[1]===CAT.dish&&UNIT[f[0]]?UNIT[f[0]][0]+'あたり(目安)':'100gあたり'}</small></button>`,f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
@@ -3596,7 +3596,7 @@ function foodDetail(i){
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ 一覧にもどる</button>
     <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
     ${amountBox(u,dish,was??(u?u[1]:100))}
-    <button class="go f" data-act="addfood">${MEALS[fs.m]}に追加する</button>`;
+    <button class="go f" data-act="addfood">${MEALS[fs.m]}に足す</button>`;
   prevFood();
 }
 function prevFood(){
@@ -3618,7 +3618,7 @@ function roughForm(name='',line=null){fs.nf=line;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">‹ ${line==null?'一覧':'読み取りの一覧'}にもどる</button>
     <div class="form"><h3 style="margin:14px 0 0">カロリーだけで入れる</h3><p class="note">外食など、細かく分からないときに。だいたいの数字で大丈夫です。</p>
     ${roughFields(name,[])}
-    <button class="go f" style="margin-top:16px" data-act="addrough">${line==null?`${MEALS[fs.m]}に追加する`:'読み取りの一覧に入れる'}</button></div>`;
+    <button class="go f" style="margin-top:16px" data-act="addrough">${line==null?`${MEALS[fs.m]}に足す`:'読み取りの一覧に入れる'}</button></div>`;
   const sb=$('.sh-b');if(sb)sb.scrollTop=0;
 }
 /* 自分の食品の入力欄。NF_MAIN はいつも出す欄、ほかは「ほかの栄養素も入れる」の中に入れる */
@@ -3665,7 +3665,7 @@ function delMyFood(){
   const ed=fs.edit;if(!ed||!confirm(t('myfood.delete.confirm',{name:ed.n})))return;
   const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save();pend=true}backToList()} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を足す</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
 /* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
 const DIRECTK=['fitbike','zwift','fitboxing','ringfit','bike','pedometer'];

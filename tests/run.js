@@ -1162,9 +1162,9 @@ test('日記: カードは時刻順で、コメントは自分の投稿の下。
   const a = load();
   a.run(DIARY);
   const v = a.view(), d = diaryOfView(v), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
-  const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '一日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
+  const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '1日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
   assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
-  const memo = v.slice(v.indexOf('<h2>AIからのひとこと</h2>'));
+  const memo = v.slice(v.indexOf('<h2>AIからのコメント</h2>'));
   assert(memo.includes('ただのメモ') && !memo.includes('よいスタート') && !memo.includes('朝から納豆'));
   assert(v.includes('class="pline"') && v.includes('AI<span class="sr">のコメント</span> 1'));
   a.run("tab='history'");
@@ -1440,9 +1440,9 @@ test('AIの名前: 20字までの by は、日記・流れ・書き出しで「A
   assert.strictEqual(a.run('localEntries().c1.data.by'), 'Claude');
   assert.strictEqual(a.run('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes[0].by'), 'Claude');
   const tag = '<span class="rtag">Claude</span>';
-  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを削除"'));
+  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを消す"'));
   assert(flowView(a).includes(tag));
-  assert(a.run('mdText(30)').includes('- Claudeのコメント(一日): いち'));
+  assert(a.run('mdText(30)').includes('- Claudeのコメント(1日): いち'));
   assert(parseCsv(a.run('csvText(30)').slice(1)).some(r => r[1] === 'Claudeコメント'));
 });
 test('AIの名前: 無い・空・21字・文字でないときは「AI」。画面に入りこむ文字はそのまま文字になる', () => {
@@ -1450,7 +1450,7 @@ test('AIの名前: 無い・空・21字・文字でないときは「AI」。画
     const a = load({ guide: 1 });
     a.run(`note(0,{id:'c',text:'t',re:'day',ai:true,by:${JSON.stringify(by)}})`);
     assert(a.view().includes('<span class="rtag">AI</span>'), String(by));
-    assert(a.run('mdText(30)').includes('- AIのコメント(一日)'), String(by));
+    assert(a.run('mdText(30)').includes('- AIのコメント(1日)'), String(by));
     assert.strictEqual(a.run('noteX(getDay(TODAY()).notes[0]).by'), undefined);
   }
   const a = load({ guide: 1 });
@@ -1648,7 +1648,7 @@ test('雑談: 1日2回まで。直せて消せる。先の日には書けない'
   write('ねむい'); write('雨でした'); write('3回目');
   assert.deepStrictEqual(a.json("chatsOf(TODAY()).map(n=>[n.id,n.text,n.at])"), [['chat-2026-03-15-0', 'ねむい', '12:00'], ['chat-2026-03-15-1', '雨でした', '12:00']]);
   let v = a.view();
-  assert(v.includes('今日の日記') && v.includes('雨でした') && v.includes('雑談は1日2回まで') && !v.includes('雑談を書く') && !v.includes('AIからのひとこと'));
+  assert(v.includes('今日の日記') && v.includes('雨でした') && v.includes('雑談は1日2回まで') && !v.includes('雑談を書く') && !v.includes('AIからのコメント'));
   a.click('chat', { id: 'chat-2026-03-15-0' }); a.$('#ctx').value = 'やっぱり元気'; a.click('csave');
   assert.strictEqual(a.run('chatsOf(TODAY())[0].text'), 'やっぱり元気');
   a.click('chat', { id: 'chat-2026-03-15-0' }); a.click('cdel');
