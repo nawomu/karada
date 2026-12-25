@@ -687,6 +687,7 @@ hist.next.move,あと{n}kcal 動くと、目安に届きます,Burn {n}kcal more
 hist.next.oneDayHidden,まずは運動する日を1日つくってみましょう,Start with one day of exercise,履歴の画面。英語は未確認
 hist.next.oneDay,まずは、{n}kcal ぶん動く日を1日つくってみましょう,Start with one day of burning {n}kcal,履歴の画面。英語は未確認
 hist.next.keep,今の調子で続けてみましょう,Keep it up,履歴の画面。英語は未確認
+hist.next.logMore,食べたものを、もう少し記録してみましょう,Try logging a bit more of what you eat,履歴の「7日間のふり返り」。記録はあるが、平均に入る日が無いとき。英語は未確認
 hist.next.needMeals,食事の記録が増えると、提案が出ます,Suggestions appear as you log more meals,履歴の画面。英語は未確認
 hist.sum.good,よかった点,What went well,履歴の画面。英語は未確認
 hist.sum.care,気をつける点,Watch out for,履歴の画面。英語は未確認
