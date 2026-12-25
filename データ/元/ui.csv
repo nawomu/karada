@@ -107,3 +107,34 @@ date.w.5,金,Fri,曜日(0が日曜)。英語は未確認
 date.w.6,土,Sat,曜日(0が日曜)。英語は未確認
 unit.steps.one,{n}歩,{n} step,歩数(fmtUnit。1のとき)。英語は未確認
 unit.steps.other,{n}歩,{n} steps,歩数(fmtUnit)。英語は未確認
+store.full,この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。,Couldn't save: this device is out of storage. Use Export to keep a backup.,保存できないときの窓。英語は未確認
+diary.chat.confirmDelete,この雑談を消します。よろしいですか?,Delete this note?,雑談を消す前の確認。英語は未確認
+diary.post.confirmDelete,この日記を消します。写真と、AIのコメントも消えます。よろしいですか?,Delete this diary entry? Its photo and AI comments go too.,日記を消す前の確認。英語は未確認
+settings.pin.limit,いつも見る項目は{n}個までです。先にどれかの★を外してください。,You can pin up to {n} items. Remove a star first.,★が上限のとき。英語は未確認
+export.empty,この期間の記録がありません。,No records in this period.,書き出す記録が無いとき。英語は未確認
+cloud.settingsFailed,設定をクラウドに保存できませんでした。この端末には残っています。,Couldn't save your settings to the cloud. They are still on this device.,クラウドが設定を断ったとき。英語は未確認
+cloud.entryRejected,一部の記録をクラウドに保存できませんでした(1件が大きすぎる、などの理由です)。この端末には残っています。,"Some records couldn't be saved to the cloud (for example, one is too large). They are still on this device.",クラウドが記録を断ったとき。英語は未確認
+cloud.connectFailed,つなげませんでした。通信できる所でもう一度お試しください。,Couldn't connect. Try again when you're online.,クラウドにつなげないとき。英語は未確認
+set.replace.confirm,同じ名前のセット「{name}」があります。置きかえますか?,A set named “{name}” already exists. Replace it?,同じ名前のセットを保存するとき。英語は未確認
+set.limit.confirm,セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?,"You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?",セットが上限のとき。英語は未確認
+set.delete.confirm,セット「{name}」を消します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
+bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?,What you typed in bulk entry isn't added to the meal yet. Close anyway?,まとめて入れる欄を閉じるとき。英語は未確認
+myfood.delete.confirm,「{name}」を消します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
+set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときの入力の窓。英語は未確認
+set.name.over,※1つのセットは{n}品までです。はじめの{n}品を保存します。,A set holds up to {n} items. The first {n} will be saved.,同じ窓の2行目(品数が多いとき)。英語は未確認
+set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認
+set.name.saved,「{name}」を保存しました。食事の＋を押すと出てきます。,Saved “{name}”. Find it under the meal’s + button.,セットを保存したあと。英語は未確認
+cloud.start.confirm,この端末の記録をクラウドにも保存します。よろしいですか?,Also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
+cloud.join.prompt,引き継ぎコード(48桁)を貼り付けてください,Paste your transfer code (48 characters),引き継ぎコードを入れる窓。英語は未確認
+cloud.join.badCode,コードの形が違います。,That code doesn't look right.,引き継ぎコードの形が違うとき。英語は未確認
+ai.remake.confirm,作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?,The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?,AI用の住所を作り直す前。英語は未確認
+ai.make.failed,作れませんでした。通信できる所でもう一度お試しください。,Couldn't create it. Try again when you're online.,AI用の住所が作れないとき。英語は未確認
+ai.off.confirm,AIとの接続を切ります。AIからは読み書きできなくなります。,Disconnect AI? It will no longer be able to read or write your records.,AIとの接続を切る前。英語は未確認
+ai.off.failed,切れませんでした。,Couldn't disconnect.,接続が切れないとき。英語は未確認
+ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI record from {date}?,AIの記録をまとめて消す前(1件)。英語は未確認
+ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を消します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
+settings.targets.resetConfirm,自分で変えた目標を、すべて初期値に戻します。よろしいですか?,Reset all the targets you changed back to the defaults?,目標を初期値に戻す前。英語は未確認
+import.confirm,いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?,Replace your current records with the ones in this file?,ファイルを読み込む前。英語は未確認
+import.confirm.lost.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} record that isn't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき・1件)。英語は未確認
+import.confirm.lost.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} records that aren't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき)。英語は未確認
+import.failed,このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。,Couldn't read this file. Choose one made with Export.,読み込めないファイルのとき。英語は未確認

@@ -525,6 +525,37 @@ const WORDS={
 'date.w.6':['土','Sat'],
 'unit.steps.one':['{n}歩','{n} step'],
 'unit.steps.other':['{n}歩','{n} steps'],
+'store.full':['この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。','Couldn\'t save: this device is out of storage. Use Export to keep a backup.'],
+'diary.chat.confirmDelete':['この雑談を消します。よろしいですか?','Delete this note?'],
+'diary.post.confirmDelete':['この日記を消します。写真と、AIのコメントも消えます。よろしいですか?','Delete this diary entry? Its photo and AI comments go too.'],
+'settings.pin.limit':['いつも見る項目は{n}個までです。先にどれかの★を外してください。','You can pin up to {n} items. Remove a star first.'],
+'export.empty':['この期間の記録がありません。','No records in this period.'],
+'cloud.settingsFailed':['設定をクラウドに保存できませんでした。この端末には残っています。','Couldn\'t save your settings to the cloud. They are still on this device.'],
+'cloud.entryRejected':['一部の記録をクラウドに保存できませんでした(1件が大きすぎる、などの理由です)。この端末には残っています。','Some records couldn\'t be saved to the cloud (for example, one is too large). They are still on this device.'],
+'cloud.connectFailed':['つなげませんでした。通信できる所でもう一度お試しください。','Couldn\'t connect. Try again when you\'re online.'],
+'set.replace.confirm':['同じ名前のセット「{name}」があります。置きかえますか?','A set named “{name}” already exists. Replace it?'],
+'set.limit.confirm':['セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?','You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?'],
+'set.delete.confirm':['セット「{name}」を消します。記録は消えません。よろしいですか?','Delete the set “{name}”? Your records stay.'],
+'bulk.close.confirm':['まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?','What you typed in bulk entry isn\'t added to the meal yet. Close anyway?'],
+'myfood.delete.confirm':['「{name}」を消します。これまでの記録は消えません。よろしいですか?','Delete “{name}”? Past records stay.'],
+'set.name.prompt':['セットの名前(次から、まとめて入れられます)','Name this set (add it all at once next time)'],
+'set.name.over':['※1つのセットは{n}品までです。はじめの{n}品を保存します。','A set holds up to {n} items. The first {n} will be saved.'],
+'set.name.default':['{meal}セット','{meal} set'],
+'set.name.saved':['「{name}」を保存しました。食事の＋を押すと出てきます。','Saved “{name}”. Find it under the meal’s + button.'],
+'cloud.start.confirm':['この端末の記録をクラウドにも保存します。よろしいですか?','Also save the records on this device to the cloud?'],
+'cloud.join.prompt':['引き継ぎコード(48桁)を貼り付けてください','Paste your transfer code (48 characters)'],
+'cloud.join.badCode':['コードの形が違います。','That code doesn\'t look right.'],
+'ai.remake.confirm':['作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?','The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?'],
+'ai.make.failed':['作れませんでした。通信できる所でもう一度お試しください。','Couldn\'t create it. Try again when you\'re online.'],
+'ai.off.confirm':['AIとの接続を切ります。AIからは読み書きできなくなります。','Disconnect AI? It will no longer be able to read or write your records.'],
+'ai.off.failed':['切れませんでした。','Couldn\'t disconnect.'],
+'ai.deleteDay.confirm.one':['{date}のAIの記録 {n}件を消します。よろしいですか?','Delete {n} AI record from {date}?'],
+'ai.deleteDay.confirm.other':['{date}のAIの記録 {n}件を消します。よろしいですか?','Delete {n} AI records from {date}?'],
+'settings.targets.resetConfirm':['自分で変えた目標を、すべて初期値に戻します。よろしいですか?','Reset all the targets you changed back to the defaults?'],
+'import.confirm':['いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?','Replace your current records with the ones in this file?'],
+'import.confirm.lost.one':['いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?','Replace your current records with the ones in this file? {n} record that isn\'t in the file will also be deleted from the cloud and your other devices. This can\'t be undone.'],
+'import.confirm.lost.other':['いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?','Replace your current records with the ones in this file? {n} records that aren\'t in the file will also be deleted from the cloud and your other devices. This can\'t be undone.'],
+'import.failed':['このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。','Couldn\'t read this file. Choose one made with Export.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1774,7 +1805,7 @@ const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
 const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),ROWKEYS=keysWhere(f=>f.byKey);
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 let fullNote=false,unsaved=false; // unsaved: 記録の保存にいま失敗している(お知らせは1回だけなので、画面にも1行出しつづける)
-const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert('この端末の保存領域がいっぱいで、保存できませんでした。「書き出す」で控えを取ってください。'),0)}}
+const store=(k,v)=>{const was=unsaved;try{localStorage.setItem(k,v);if(k===KEY)unsaved=false}catch(e){if(k===KEY)unsaved=true;if(!fullNote){fullNote=true;setTimeout(()=>alert(t('store.full')),0)}}
   if(was!==unsaved)setTimeout(()=>softRender(),0)}; // 作り直さない入力欄で変わったときも、上の1行を出し入れする
 const save=()=>{store(KEY,JSON.stringify(S));if(typeof cloudPush==='function')cloudPush()};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2532,7 +2563,7 @@ function saveChat(){const me=cd;if(!me)return;const text=cut($('#ctx').value.tri
     if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(`雑談は1日${CHATMAX}回までです。`);
     n={id,text:'',chat:true,at:nowHM()};ns.push(n)}
   n.text=text;popId=n.id;cd=null;save();closeSheet();render()}
-function delChat(){const me=cd;if(!me||!me.id||!confirm('この雑談を消します。よろしいですか?'))return;
+function delChat(){const me=cd;if(!me||!me.id||!confirm(t('diary.chat.confirmDelete')))return;
   const D=S.days[me.day];if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);cd=null;save();closeSheet();render()}
 function phBox(){const has=pd.nw?true:pd.nw===null?false:pd.ph;
   $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="選んだ写真">`:has?photoImg(pd.id,'f','prevph','いまの写真'):'')+
@@ -2566,7 +2597,7 @@ function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg('写真を�
       if(text||keep){putPost(me.day,me.key,text,keep,ats);render();if(pd===me){me.orig=text;$('#ptx').value=text;if(me.add){$('#padd').value='';me.add=false} // もう一度押しても、二重に足さない
         pmsg(why+'ひとことは保存しました。')}}else if(pd===me)pmsg(why+'ひとことを入れると、文だけ保存できます。')})}
   else{if(me.nw===null){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep)}}
-function delPost(){const me=pd;if(!me||!confirm('この日記を消します。写真と、AIのコメントも消えます。よろしいですか?'))return;
+function delPost(){const me=pd;if(!me||!confirm(t('diary.post.confirmDelete')))return;
   const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();closeSheet();render()}
 function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)return;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(slotName(k,n.post))}の写真</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||'写真')}</div>`;
@@ -2574,7 +2605,7 @@ function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)retu
 
 /* ★の切り替え。画面は作り直さず、押したボタンと件数だけ直す */
 function togglePin(i,b){const p=S.pins,at=p.indexOf(i);
-  if(at>=0)p.splice(at,1);else if(p.length<PINMAX)p.push(i);else return alert(`いつも見る項目は${PINMAX}個までです。先にどれかの★を外してください。`);
+  if(at>=0)p.splice(at,1);else if(p.length<PINMAX)p.push(i);else return alert(t('settings.pin.limit',{n:PINMAX}));
   save();const on=at<0;b.textContent=on?'★':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const n=$('#pinn');if(n)n.textContent=p.length}
 /* 平均に入れる日:食事の記録があり、おやすみでも付け忘れ(下限の半分に届かない)でもない日。今日は下限に届くまで入れない */
 const counted=(k,lo)=>{const d=getDay(k);if(!d.foods.length||isRest(k))return false;const x=totals(d);return !partial(x.t[IX.kcal],lo)&&(k!==TODAY()||netOf(x)>=lo+planUp(k))};
@@ -2899,7 +2930,7 @@ function mdText(n){
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportRead(kind){const days=xDays(xspan);
   // CSVはメモ・おやすみ・予定を行にしないので、食事・運動・体重が無ければ見出しだけのファイルになる
-  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert('この期間の記録がありません。');
+  if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return alert(t('export.empty'));
   const name=APPNAME+'-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
 function vSettings(){
@@ -3073,11 +3104,11 @@ async function cloudFlush(){if(!C||cbusy)return;cbusy=true;
       const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});mergeSettings(cur0.settings);
       while(C.sdirty){const body=JSON.stringify(settingsOut());
         try{await crpc('kr_settings',{p_token:C.token,p_settings:JSON.parse(body)})}
-        catch(e){if(e.message==='net'||e instanceof TypeError)throw e;if(!setNote){setNote=true;setTimeout(()=>alert('設定をクラウドに保存できませんでした。この端末には残っています。'),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
+        catch(e){if(e.message==='net'||e instanceof TypeError)throw e;if(!setNote){setNote=true;setTimeout(()=>alert(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
         C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
     cstat='ok'}catch(e){cstat='off'}
   cbusy=false;
-  if(rejNote){rejNote=false;setTimeout(()=>alert('一部の記録をクラウドに保存できませんでした(1件が大きすぎる、などの理由です)。この端末には残っています。'),0)}}
+  if(rejNote){rejNote=false;setTimeout(()=>alert(t('cloud.entryRejected')),0)}}
 function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
   Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
   Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
@@ -3094,7 +3125,7 @@ async function cloudPull(first){if(!C||cbusy)return;
     cloudPush();if(first)render();else{pend=true;softRender()}}catch(e){cstat='off'}}
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 async function cloudStart(tok){C={token:tok||newToken(),known:{},queue:[]};csave();cstat='';await cloudPull(true);
-  if(cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();alert('つなげませんでした。通信できる所でもう一度お試しください。')}render()}
+  if(cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();alert(t('cloud.connectFailed'))}render()}
 
 /* ===== 引き継ぎコード:やめる前と、入れる前の確認 =====
    コードはこの端末の控え(karada.cloud)にしか無いので、やめると消える。やめる前に見せて、もう一度押してもらう */
@@ -3319,9 +3350,9 @@ function notFound(){const q=cut(fs.q.trim(),LIMITS.nameMax),b=(act,text)=>`<butt
 const SETMAX=LIMITS.setMax;
 /* 同じ名前は置きかえ、直したものは同じ場所に。やめたときは false */
 function putSet(list,orig,set){const at=orig==null?-1:list.findIndex(x=>x.n===orig),dup=list.findIndex((x,i)=>i!==at&&x.n===set.n);
-  if(dup>=0){if(!confirm(`同じ名前のセット「${set.n}」があります。置きかえますか?`))return false;list[dup]=set;if(at>=0)list.splice(at,1)}
+  if(dup>=0){if(!confirm(t('set.replace.confirm',{name:set.n})))return false;list[dup]=set;if(at>=0)list.splice(at,1)}
   else if(at>=0)list[at]=set;
-  else{if(list.length>=SETMAX){if(!confirm(`セットは${SETMAX}個までです。いちばん古い「${list[0].n}」が消えます。よろしいですか?`))return false;list.shift()}list.push(set)}
+  else{if(list.length>=SETMAX){if(!confirm(t('set.limit.confirm',{n:SETMAX,name:list[0].n})))return false;list.shift()}list.push(set)}
   return true}
 const setHead=(st,back)=>`<button class="chip" data-act="${back}">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${st.orig==null?'セットを作る':'セットを直す'}</h3>`;
 const setName=(st,eg)=>`<div class="form"><label for="sn">セットの名前</label><input id="sn" maxlength="${SETNAMEMAX}" placeholder="例:${eg}" value="${esc(st.n)}"></div>`;
@@ -3352,7 +3383,7 @@ function setSave(){const st=fs.set,n=cut(st.n.trim(),20).trim();
   const bad=st.items.findIndex(e=>!e.rough&&!(pf(e.g)>0&&pf(e.g)<=LIMITS.gramsMax));if(bad>=0)return setSay(`「${st.items[bad].n}」の量を入れてください。`,`[data-si="${bad}"]`);
   if(!putSet(S.sets||(S.sets=[]),st.orig,{n,items:st.items.map(e=>({n:e.n,g:e.rough?e.g:pf(e.g),v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;
   save();backToList()}
-function setDel(){const st=fs.set;if(!confirm(`セット「${st.orig}」を消します。記録は消えません。よろしいですか?`))return;S.sets=S.sets.filter(x=>x.n!==st.orig);save();backToList()}
+function setDel(){const st=fs.set;if(!confirm(t('set.delete.confirm',{name:st.orig})))return;S.sets=S.sets.filter(x=>x.n!==st.orig);save();backToList()}
 
 /* 運動のセット */
 const exsKcal=e=>e.mets&&pf(e.min)>0?exKcal(e.mets,pf(e.min)):Math.round(pf(e.kcal))||0;
@@ -3387,7 +3418,7 @@ function exsSave(){const st=xs.set,n=cut(st.n.trim(),20).trim();
   const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=1440?m:null,kcal:exsKcal(e)}});
   if(!putSet(S.exSets,st.orig,{n,items}))return;save();exList();setTop()}
 function exsUse(st){const D=mutDay();st.items.forEach(e=>{popId=uid();D.ex.push({id:popId,n:e.n,mets:e.mets,min:e.min,kcal:e.mets&&e.min?exKcal(e.mets,e.min):e.kcal})});save();closeSheet();render()}
-function exsDrop(name){if(!confirm(`セット「${name}」を消します。記録は消えません。よろしいですか?`))return false;S.exSets=S.exSets.filter(x=>x.n!==name);save();return true}
+function exsDrop(name){if(!confirm(t('set.delete.confirm',{name})))return false;S.exSets=S.exSets.filter(x=>x.n!==name);save();return true}
 /* 量の入力欄・めやすのボタン・栄養の見込み(追加するときと、記録を直すときで共通) */
 /* ===== まとめて入れる:話した言葉・貼り付けた文を、この端末の中だけで読み取る(通信しない) =====
    splitSpoken は、文を [{t:食品の言葉, a:量 か null}] に分ける。量は {n:数, u:単位, mul:倍}。u は 'g'(グラム・ml)か単位の字か ''(数だけ)。
@@ -3555,7 +3586,7 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
     b.lines=b.lines.filter(x=>!x.f&&!x.rough);
     if(b.lines.length){b.text=b.lines.map(x=>x.raw).join('、');bulkDraw();setTop()}else{fs.bulk=null;fs.q='';foodList();setTop()}}}
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
-function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim())&&!confirm('まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?'))return;closeSheet()}
+function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim())&&!confirm(t('bulk.close.confirm')))return;closeSheet()}
 function amountBox(u,dish,g){return `<div class="big"><input id="g" class="num" inputmode="decimal" value="${g}" aria-label="量(グラム)"><span>g</span></div>
     <div class="chips">${u?`<button class="chip" data-act="g" data-g="${u[1]}">${u[0]}(${u[1]}g)</button>${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">半分</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">大盛り(${LIMITS.bigServing}倍)</button>`:''}<button class="chip" data-act="g" data-g="${u[1]*2}">2倍</button>`:''}
       ${(dish?[]:[50,100,150,200]).map(g=>`<button class="chip" data-act="g" data-g="${g}">${g}g</button>`).join('')}</div>
@@ -3631,7 +3662,7 @@ function saveFood(){
   if(ed){fs.catWas=null;return backToList()}
   fs.q='';foodDetail(allFoods().length-1)}
 function delMyFood(){
-  const ed=fs.edit;if(!ed||!confirm(`「${ed.n}」を消します。これまでの記録は消えません。よろしいですか?`))return;
+  const ed=fs.edit;if(!ed||!confirm(t('myfood.delete.confirm',{name:ed.n})))return;
   const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save();pend=true}backToList()} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
   $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を追加</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
@@ -3746,10 +3777,10 @@ document.addEventListener('click',ev=>{
   else if(a==='useset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st){addCopies(st.items,fs.m,`セット「${st.n}」`);listAdded()}}
   else if(a==='unadd')unadd(+d.i);
   else if(a==='relog'){const e=fs.logs[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
-  else if(a==='delset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st&&confirm(`セット「${st.n}」を消します。記録は消えません。よろしいですか?`)){S.sets=S.sets.filter(x=>x.n!==st.n);save();foodList()}}
+  else if(a==='delset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st&&confirm(t('set.delete.confirm',{name:st.n}))){S.sets=S.sets.filter(x=>x.n!==st.n);save();foodList()}}
   else if(a==='saveset'){const m=+d.m,its=getDay(cur).foods.filter(e=>e.m===m);if(its.length<2)return;
-    const n=cut((prompt('セットの名前(次から、まとめて入れられます)'+(its.length>12?'\n※1つのセットは12品までです。はじめの12品を保存します。':''),MEALS[m]+'セット')||'').trim(),20);if(!n)return;
-    if(!putSet(S.sets||(S.sets=[]),null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;save();alert(`「${n}」を保存しました。食事の＋を押すと出てきます。`)}
+    const n=cut((prompt(t('set.name.prompt')+(its.length>SETITEMS?'\n'+t('set.name.over',{n:SETITEMS}):''),t('set.name.default',{meal:MEALS[m]}))||'').trim(),20);if(!n)return;
+    if(!putSet(S.sets||(S.sets=[]),null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e),...linkOf(e)}))}))return;save();alert(t('set.name.saved',{name:n}))}
   else if(a==='react')setReact(d.k,d.id,d.f,d.v);
   else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender()}
   else if(a==='rhint'){S.reactHint=true;save();keepRender()}
@@ -3800,16 +3831,16 @@ document.addEventListener('click',ev=>{
   else if(a==='backex'){exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0}
   else if(a==='min'){$('#min').value=d.m;prevEx()}
   else if(a==='delnote'){const D=mutDay();D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();render()}
-  else if(a==='cstart'){if(confirm('この端末の記録をクラウドにも保存します。よろしいですか?'))cloudStart()}
-  else if(a==='cjoin'){const v=(prompt('引き継ぎコード(48桁)を貼り付けてください')||'').trim().toLowerCase();if(!v)return;if(!/^[0-9a-f]{48}$/.test(v))return alert('コードの形が違います。');joinSheet(v)}
+  else if(a==='cstart'){if(confirm(t('cloud.start.confirm')))cloudStart()}
+  else if(a==='cjoin'){const v=(prompt(t('cloud.join.prompt'))||'').trim().toLowerCase();if(!v)return;if(!/^[0-9a-f]{48}$/.test(v))return alert(t('cloud.join.badCode'));joinSheet(v)}
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cstop'){if(C)stopSheet()}
   else if(a==='cstopgo'){C=null;aiUrl='';csave();closeSheet();render()}
   else if(a==='ccopy'){const el=$('#stopcode');el.select();const ok=()=>{b.textContent='コピーしました'},no=()=>{let done=false;try{done=document.execCommand('copy')}catch(e){}if(done)ok();else b.textContent='コピーできませんでした。上の欄を長押ししてください'};
     navigator.clipboard?navigator.clipboard.writeText(el.value).then(ok,no):no()}
-  else if(a==='aimake'){if(C.ai&&!confirm('作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?'))return;
-    crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>alert('作れませんでした。通信できる所でもう一度お試しください。'))}
-  else if(a==='aioff'){if(confirm('AIとの接続を切ります。AIからは読み書きできなくなります。'))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>alert('切れませんでした。'))}
+  else if(a==='aimake'){if(C.ai&&!confirm(t('ai.remake.confirm')))return;
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>alert(t('ai.make.failed')))}
+  else if(a==='aioff'){if(confirm(t('ai.off.confirm')))crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>alert(t('ai.off.failed')))}
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
   else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}
   else if(a==='hkcopy'){const el=$('#hkurl');if(el){el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>{b.textContent='コピーしました'}).catch(()=>{try{document.execCommand('copy');b.textContent='コピーしました'}catch(e){}})}}
@@ -3825,14 +3856,14 @@ document.addEventListener('click',ev=>{
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
   else if(a==='delfood'||a==='delex')delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
-  else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length&&confirm(`${label(d.k)}のAIの記録 ${rs.length}件を消します。よろしいですか?`))delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id})))}
+  else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length&&confirm(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length})))delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id})))}
   else if(a==='aiseen'){markSeen(aiNew(cur));save();render()}
   else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e);
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=d.k;if(S.guide===2)S.guide=3;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
-  else if(a==='myreset'){if(confirm('自分で変えた目標を、すべて初期値に戻します。よろしいですか?')){S.my={};save();render()}}
+  else if(a==='myreset'){if(confirm(t('settings.targets.resetConfirm'))){S.my={};save();render()}}
   else if(a==='export')download(APPNAME+'-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
   else if(a==='xcsv'||a==='xmd')exportRead(a.slice(1));
@@ -3872,8 +3903,8 @@ document.addEventListener('change',ev=>{const el=ev.target;
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
     if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;keysWhere(f=>f.keep).forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
-    if(confirm('いまの記録を、読み込んだファイルの内容で置きかえます。'+(lost?`ファイルに無い記録${lost}件は、クラウドとほかの端末からも消えます(元に戻せません)。`:'')+'よろしいですか?')){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
-    catch(e){alert('このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。')}};fr.readAsText(el.files[0]);el.value=''}
+    if(confirm(lost?t('import.confirm.lost',{n:lost,count:lost}):t('import.confirm'))){S=nx;migrate();hkSync();cmSee(cmAll());save();render()}}
+    catch(e){alert(t('import.failed'))}};fr.readAsText(el.files[0]);el.value=''}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)userClose(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
 if(!C&&hkSync())save();
