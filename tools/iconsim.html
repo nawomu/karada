@@ -5,7 +5,9 @@
 <title>EatMoveZ アイコンを試す</title>
 <!-- アイコンの形を、指と数字で動かして決めるための道具(アプリの一部ではない)。
      決まった数字は tools/build_icons.py に入れる。アイコンの元はあちら1か所で、ここは試すだけ。
-     動かした数字と写真は、この端末の中だけ。どこにも送らない(写真は保存もしない)。 -->
+     動かした数字と写真は、この端末の中だけ。どこにも送らない(写真は保存もしない)。
+     「動きを作る」を押すと、動き(アニメーション)を作れる:端の形だけをコマに置き、あいだは自動でつなぐ。開いた直後は、今までどおり形だけ。
+     動きの計算は、下の「動き」の所(MOT)1か所。tools/broccoli.html?v=icon&motion=sim も、そこを読んで同じ動きで走る。 -->
 <style>
 :root{--bg:#0c0e0d;--card:#181b19;--ink:#eef1ee;--sub:#a3aca5;--line:#303632;--acc:#74c35e}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -19,6 +21,7 @@ button:disabled{opacity:.4}
 #view{display:flex;gap:12px;align-items:center;justify-content:center}
 #stage{flex:0 1 auto;width:min(62vw,300px,42vh);touch-action:none;user-select:none;-webkit-user-select:none}
 #stage svg{display:block;width:100%;aspect-ratio:1;border-radius:22.5%;touch-action:none}
+body.mot #stage{width:min(56vw,300px,34vh)}
 body.big #stage{width:min(100%,64vh,560px)}body.big #side{display:none}
 #side{flex:none;width:92px;display:grid;gap:6px;justify-items:center;font-size:11px;color:var(--sub);text-align:center}
 #side svg{display:block;margin:0 auto}
@@ -40,6 +43,24 @@ p{color:var(--sub);font-size:13px;margin:6px 0}
 textarea{width:100%;height:120px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 #msg{color:var(--acc);min-height:1.5em}
 label.f{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+/* ここから下は「動きを作る」のときだけ */
+body:not(.mot) .mo,body.mot .ico{display:none!important}
+.sw small{display:block;color:var(--sub);font-size:11px;font-weight:400}
+#strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+#strip button{flex:none;min-width:56px;padding:4px 4px 2px;display:grid;justify-items:center;gap:1px;font-size:11px;line-height:1.3}
+#strip svg{display:block}
+#play{display:flex;gap:8px;align-items:center;margin-top:8px}
+#play button{flex:none;min-width:72px}
+#play input{flex:1;min-width:0;height:40px;margin:0;accent-color:var(--acc)}
+#play span{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#opt{display:flex;gap:6px;overflow-x:auto;margin-top:8px;align-items:center;scrollbar-width:none}#opt::-webkit-scrollbar{display:none}
+#opt button{flex:none}#opt b{flex:none;font-size:12px;font-weight:400;color:var(--sub)}
+.say{color:var(--acc);min-height:1.5em}
+@media(min-width:1000px){   /* 幅の広い画面:左に絵とコマ、右に数字 */
+  body.mot:not(.big){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  body.mot:not(.big) #top{border-bottom:0;max-height:100vh;overflow-y:auto}
+  body.mot:not(.big) #stage{width:min(70%,52vh,520px)}
+}
 </style></head><body>
 <div id="top"><div id="in">
   <div id="view">
@@ -47,13 +68,26 @@ label.f{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;bo
     <div id="side"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
   </div>
   <div id="tabs"></div>
+  <div id="strip" class="mo"></div>
+  <div id="play" class="mo"><button id="pp">再生</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="時間のつまみ"><span id="tt"></span></div>
+  <div id="opt" class="mo"><b>速さ</b><button data-sp="0.25">0.25倍</button><button data-sp="0.5">0.5倍</button><button data-sp="1">1倍</button><button data-sp="2">2倍</button><button data-sp="3">3倍</button><button id="oni">前後をうすく重ねる</button><button id="lp">輪にする</button></div>
 </div></div>
 <main>
-  <div class="bt"><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
+  <div class="bt"><button id="mode">動きを作る</button><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
+  <div class="mo">
+    <h2 id="fhead">コマ</h2>
+    <p>コマには、動きの端の形だけを置きます。あいだの絵は、この道具が自動でつなぎます。上の小さい絵を押してコマを選び、大きい絵の点や下の数字で直してください。</p>
+    <div class="bt"><button id="fadd">コマを足す</button><button id="fdup">写す</button><button id="fl" aria-label="このコマを前へ動かす">← 前へ</button><button id="fr" aria-label="このコマを後ろへ動かす">後ろへ →</button><button id="fdel">消す</button></div>
+    <div class="bt"><button id="fswap">手足を入れかえたコマを足す</button><button id="frun">走りの4コマを用意する</button></div>
+    <div class="row"><b>次のコマまで<small>秒</small></b><button id="fdm" aria-label="次のコマまでの長さを減らす">−</button><input id="fdr" type="range" min="0.02" max="1" step="0.01" aria-label="次のコマまでの長さ"><button id="fdp" aria-label="次のコマまでの長さを増やす">＋</button><input id="fdn" type="number" inputmode="text" step="any" aria-label="次のコマまでの長さの数字"></div>
+    <div class="sw"><b>つなぎ方<small>次のコマまで</small></b><span id="es"></span></div>
+    <div class="say" role="status"></div>
+  </div>
   <p id="hint"></p>
   <div id="rows"></div>
   <h2>はじめの形(押すと入れかわる)</h2>
   <div class="bt" id="pre"></div>
+  <div class="ico">
   <h2>ホーム画面で見る</h2>
   <svg id="home" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="bt"><label class="f">自分の画面の写真を選ぶ<input id="file" type="file" accept="image/*" hidden></label><button id="nophoto" hidden>写真をやめる</button></div>
@@ -62,6 +96,14 @@ label.f{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;bo
   <div class="bt"><button id="copy">数字をコピー</button><button id="load">貼った数字を読む</button><button id="svg">SVG を保存</button></div>
   <div id="msg" role="status"></div>
   <textarea id="out" aria-label="数字" placeholder="「数字をコピー」を押すと、ここにも出ます。Claude に貼ってください。"></textarea>
+  </div>
+  <div class="mo">
+    <h2>動きができたら</h2>
+    <div class="bt"><button id="mcopy">動きをコピー</button><button id="mload">貼った動きを読む</button><button id="mvid">動画を保存</button></div>
+    <div class="say" role="status"></div>
+    <textarea id="mout" aria-label="動き" placeholder="「動きをコピー」を押すと、ここにも出ます。Claude に貼ってください。"></textarea>
+    <p>作りかけは、このブラウザの中に自動で残ります(どこにも送りません)。同じ場所にある <a href="broccoli.html?v=icon&amp;motion=sim" style="color:var(--acc);display:inline-block;padding:10px 0">走るブロッコリーの見本</a> を開くと、ここで作った動きで走ります。動画は、いまの「速さ」のまま撮ります。</p>
+  </div>
 </main>
 <script>
 'use strict';
@@ -117,12 +159,14 @@ for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 
 // 基準線(縦3本・横3本で4等分)と中心線。見るためだけの線で、アイコンの絵には入らない
 const GRID = '<path d="M128 0V512M256 0V512M384 0V512M0 128H512M0 256H512M0 384H512" stroke="#8a8f94" stroke-width="2" fill="none"/>', CEN = '<path d="M256 0V512M0 256H512" stroke="#3d8bff" stroke-width="3" fill="none"/>';
 let cen = false, grid = false;
+let mot = false, M = null, icoS = null;   // 動きを作っているか、その動き、そのあいだ預かっているアイコンの形
 let S = N(), tab = 'line', dark = false, grips = true, mine = [], hist = [], photo = null, slot = [3, 4];
 const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'df') s[k] = +o[k] ? 1 : 0; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } if (o && !('df' in o) && Math.max(Math.abs(s.da), Math.abs(s.ea)) > 30) s.df = 1; return s; };   // 前に残した「目」の形は、自由のまま
 try { const v = JSON.parse(localStorage.getItem('emz.iconsim')); if (v) { S = valid(v.S); mine = (v.mine || []).slice(0, 12).map(valid); } } catch (e) {}
-const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S, mine})); } catch (e) {} };
+const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S: mot ? icoS : S, mine})); if (mot) localStorage.setItem(MOT.KEY, JSON.stringify(M)); } catch (e) {} };   // 動きは、別の名前で残す
+const snap = () => JSON.stringify(mot ? {f: M.frames, x: M.fx, l: M.loop} : S);
 let before = JSON.stringify(S), timer = 0;
-function commit() { clearTimeout(timer); timer = 0; const n = JSON.stringify(S); if (n !== before) { hist.push(before); if (hist.length > 200) hist.shift(); before = n; store(); } $('undo').disabled = !hist.length; }
+function commit() { clearTimeout(timer); timer = 0; if (mot) M.frames[M.sel].s = S; const n = snap(); if (n !== before) { hist.push(before); if (hist.length > 200) hist.shift(); before = n; store(); } $('undo').disabled = !hist.length; }
 const later = () => { clearTimeout(timer); timer = setTimeout(commit, 350); };
 
 /* ---- 形を作る ---- */
@@ -162,8 +206,108 @@ const art = (o, d, z = 1) => { const bg = d ? '#161616' : o.bgc; return `<rect w
 const icon = (o, d, px, round, z) => `<svg viewBox="0 0 512 512" width="${px}" height="${px}" style="border-radius:${round ? '50%' : '22.5%'}">${art(o, d, z)}</svg>`;
 const CART = '<svg viewBox="-80.49 -61.36 138.33 138.33" x="X" y="Y" width="W" height="W"><g stroke-linejoin="round" stroke-linecap="round"><path d="M-51.84 -29L51.84 -29L41.04 29L-38.88 29Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10"/><path d="M-71.99 -44.78L-63.18 -44.78L-54 -29" fill="none" stroke="#EE6C35" stroke-width="15"/><path d="M-19 -1.2L-6 12.8L19 -13.2" fill="none" stroke="BG" stroke-width="10.92"/><circle cx="-24.3" cy="56.89" r="11" fill="#EE6C35"/><circle cx="24.3" cy="56.89" r="11" fill="#EE6C35"/></g></svg>';
 
+/* ---- 動き(コマとコマのあいだを自動でつなぐ。はずみ・汗などの飾りもここ) ----
+   動きの計算は、ここ1か所。tools/broccoli.html も、ここを読んで同じ動きを出す(画面にはさわらない)。
+   形は、上の shapes() と place() をそのまま使う。ここで作るのは「その時間の、形の数字」と、飾りの絵だけ。
+   動き = {loop:輪にするか, frames:[{s:形の数字, d:次のコマまでの秒, e:つなぎ方}], fx:{飾りの数字}} */
+const MOT = (() => {
+  const KEY = 'emz.iconsim.motion', HEAD = 'EatMoveZ うごき ', TAU = Math.PI * 2;
+  const EASES = [['smooth', 'なめらか'], ['line', 'まっすぐ'], ['bounce', 'はずむ']];
+  const ANG = /^(a[123]|da|ea|ba|[al][bf][ab])$/;          // 角度の数字(近いほうへ回す)
+  // 飾り:[名前, 見出し, [[数字の名前, 見出し, 説明, 最小, 最大, 刻み, はじめの数字]…]]。場所は 512 の枠の中
+  const FX = [
+    ['bob', '体の上下のはずみ', [['amt','高さ','上へはねる',0,60,1,11], ['n','回数','1周に何回(走りは2)',1,4,1,2], ['ph','ずらす','1周を360として',-180,180,5,0]]],
+    ['hip', 'お尻のゆれ', [['amt','ゆれ','体が太る・縮む(%)',0,30,1,10], ['n','回数','1周に何回',1,4,1,2], ['ph','ずらす','1周を360として',-180,180,5,0]]],
+    ['head', '頭のおくれ', [['amt','ゆれ','頭が遅れてはずむ',0,20,.5,4]]],
+    ['sweat', '汗', [['x','出る場所 左右','右へ＋',0,512,1,112], ['y','出る場所 上下','下へ＋',0,512,1,128], ['dir','飛ぶ向き','左=180 上=−90 下=90',-180,180,1,-150], ['dist','飛ぶ長さ','',0,250,1,92], ['fall','したたる長さ','下へ落ちる',0,300,1,120],
+      ['n','数','1周に出る数',1,6,1,2], ['life','消えるまで','何周ぶん',1,4,1,2], ['size','大きさ','何倍',.3,3,.05,1.1], ['sp','ばらつき','向きの広がり',0,60,1,24]]],
+    ['dust', '土けむり', [['x','出る場所 左右','右へ＋',0,512,1,150], ['y','出る場所 上下','下へ＋',0,512,1,452], ['dist','流れる長さ','後ろへ',0,250,1,100], ['n','数','',1,4,1,2], ['size','大きさ','何倍',.3,3,.05,1]]]];
+  const INT = /^(n|life)$/;
+  const DROP = 'M-20 0Q-5 -8 3 -8A8 8 0 0 1 3 8Q-5 8 -20 0Z';   // 汗のしずく:左(体から出る側)がとがって細く、右(先)が丸い。飛ぶ向きへ回して置く
+  const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // 毎回同じになる、でたらめな数
+  const fxNew = () => Object.fromEntries(FX.map(([k, , rows]) => [k, Object.assign({on: 1}, Object.fromEntries(rows.map(r => [r[0], r[6]])))]));
+  const frame = (s, d = .16, e = 'smooth') => ({s: copyOf(s), d, e});
+  const make = s => ({v: 1, loop: 1, sel: 0, frames: [frame(s)], fx: fxNew()});
+  function check(v) {            // 貼った動き・残してあった動きを、決まった形にそろえる(読めなければ null)
+    if (!v || !Array.isArray(v.frames) || !v.frames.length) return null;
+    const m = make(BASE);
+    m.frames = v.frames.slice(0, 40).map(f => { f = f || {}; const s = valid(f.s), d = +f.d; for (const k in NUM) s[k] = lim(k, s[k]); return {s, d: Number.isFinite(d) ? clamp(r2(d), .02, 5) : .16, e: EASES.some(x => x[0] === f.e) ? f.e : 'smooth'}; });
+    m.loop = v.loop === 0 || v.loop === false ? 0 : 1; m.sel = clamp(Math.round(+v.sel) || 0, 0, m.frames.length - 1);
+    for (const [k, , rows] of FX) { const a = v.fx && v.fx[k]; if (!a) continue; m.fx[k].on = +a.on ? 1 : 0; for (const r of rows) { const x = +a[r[0]]; if (Number.isFinite(x)) m.fx[k][r[0]] = clamp(INT.test(r[0]) ? Math.round(x) : x, r[3], r[4]); } }
+    return m;
+  }
+  const text = m => HEAD + JSON.stringify({v: 1, loop: m.loop, frames: m.frames, fx: m.fx});
+  const parse = t => { try { t = String(t); return check(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))); } catch (e) { return null; } };
+  const total = m => m.frames.length < 2 ? 0 : m.frames.reduce((a, f, i) => a + (m.loop || i < m.frames.length - 1 ? f.d : 0), 0);   // 1周の秒(輪にしないときは、最後のコマまで)
+  const startOf = (m, i) => m.frames.slice(0, i).reduce((a, f) => a + f.d, 0);
+  const period = m => total(m) || .32;                     // 飾りの1周(コマが1つだけのときは、仮の長さ)
+  function seg(m, t) {           // 時間 → i 番めと j 番めのコマのあいだの、どこ(u=0〜1)か
+    const n = m.frames.length, T = total(m); if (!T) return {i: 0, j: 0, u: 0};
+    t = m.loop ? (t % T + T) % T : clamp(t, 0, T);
+    let i = 0; const last = m.loop ? n - 1 : n - 2;
+    while (i < last && t >= m.frames[i].d) { t -= m.frames[i].d; i++; }
+    return {i, j: (i + 1) % n, u: clamp(t / m.frames[i].d, 0, 1)};
+  }
+  const back = u => 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2;   // はずむ:少し行きすぎてから、戻る
+  function mixS(m, i, j, u) {    // あいだの形。数字は全部つなぐ(角度は近いほうへ回す)。色と切りかえは、前のコマのまま
+    const n = m.frames.length, A = m.frames[i], a = A.s, b = m.frames[j].s, o = Object.assign({}, a);
+    if (!u) return o;
+    const nb = x => m.frames[m.loop ? (x % n + n) % n : clamp(x, 0, n - 1)], P = nb(i - 1), Q = nb(i + 2), u2 = u * u, u3 = u2 * u;
+    for (const k in NUM) {
+      const ang = ANG.test(k), df = (x, y) => ang ? norm(y - x) : y - x, d = df(a[k], b[k]); let v;
+      if (A.e === 'smooth') {   // なめらか:前後のコマも見て、コマの所で速さが途切れないようにつなぐ
+        const m0 = (d / A.d + df(P.s[k], a[k]) / P.d) / 2 * A.d, m1 = (d / A.d + df(b[k], Q.s[k]) / m.frames[j].d) / 2 * A.d;
+        v = a[k] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * d + (u3 - u2) * m1;
+      } else v = a[k] + d * (A.e === 'bounce' ? back(u) : u);
+      o[k] = ang ? norm(v) : lim(k, v);
+    }
+    return o;
+  }
+  function at(m, t) {            // その時間の形(はずみ・ゆれを足したもの)と、飾りに使う数字
+    const g = seg(m, t), o = mixS(m, g.i, g.j, g.u), f = m.fx, ph = t / period(m), R = {o, lift: 0, ph, g};
+    const w = (c, x) => Math.sin(TAU * c * ph + x);
+    if (f.bob.on) { R.lift = f.bob.amt * Math.abs(Math.sin(Math.PI * f.bob.n * ph + f.bob.ph * D)); o.dy -= R.lift; }
+    if (f.hip.on) { const x = f.hip.amt / 100 * w(f.hip.n, f.hip.ph * D); o.bw *= 1 + x; o.bl *= 1 - x * .45; }
+    if (f.head.on) { const a = f.head.amt, c = f.bob.n; o.hy += a * (w(c, -.9) + Math.sin(.9)); o.hd += a * .75 * (w(c / 2, -.6) + Math.sin(.6)); o.fr *= 1 + a * .0075 * (w(c, -1.4) + Math.sin(1.4)); }
+    return R;
+  }
+  function extras(m, R) {        // 飾りの絵。back は体の後ろ、front は体の前。全部が1周でもとに戻るので、輪にしても継ぎ目が出ない
+    const f = m.fx, ph = (R.ph % 1 + 1) % 1; let bk = '', fr = '';
+    if (f.dust.on) { const d = f.dust, st = ph * f.bob.n % 1;   // 土けむり:足を出すたびに1つ出て、後ろへ流れながら大きく薄くなる
+      for (let j = 0; j < d.n; j++) { const a = (st + j) / d.n; bk += `<circle cx="${(d.x - d.dist * a).toFixed(1)}" cy="${(d.y - 22 * a * d.size).toFixed(1)}" r="${((9 + 24 * a) * d.size).toFixed(1)}" fill="#c4baa6" opacity="${(.75 * (1 - a)).toFixed(2)}"/>`; } }
+    if (f.sweat.on) { const s = f.sweat;                        // 汗:出る場所から飛ぶ向きへ出て、だんだん遅くなり、下へしたたる。しずくは、進む向きに丸いほうを向ける
+      for (let j = 0; j < s.n; j++) { const th = (s.dir + s.sp * (rnd(j + 3) * 2 - 1)) * D, e = [Math.cos(th), Math.sin(th)], far = s.dist * (.8 + .4 * rnd(j + 11));
+        for (let i = 0; i < s.life; i++) { const a = ((ph + j / s.n) % 1 + i) / s.life, go = far * (1 - (1 - a) ** 2), vx = e[0] * far * 2 * (1 - a), vy = e[1] * far * 2 * (1 - a) + 2 * s.fall * a;
+          const x = s.x + e[0] * go, y = s.y - R.lift + e[1] * go + s.fall * a * a, rot = Math.hypot(vx, vy) > .01 ? Math.atan2(vy, vx) / D : th / D;
+          fr += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(s.size * (.5 + .5 * Math.min(1, a * 6))).toFixed(2)})" d="${DROP}" fill="#6fc3e6" opacity="${(a < .75 ? 1 : (1 - a) / .25).toFixed(2)}"/>`; } } }
+    return {back: bk, front: fr};
+  }
+  function art(m, t, d, z = 1) { // その時間の絵(512 の枠。地の色つき)
+    const R = at(m, t), o = R.o, bg = d ? '#161616' : o.bgc, x = extras(m, R);
+    return `<rect width="512" height="512" fill="${bg}"/><g transform="translate(256 256) scale(${z}) translate(-256 -256)">${x.back}<g transform="${place(o)}">${shapes(o, bg)}</g>${x.front}</g>`;
+  }
+  /* 出発点:手足を入れかえた形(前の手足と後ろの手足の、角度と曲げを入れかえる)。
+     長さはそろえない。体のひねりで、奥(ab・lb)は短く、手前(af・lf)は長く見えるので、まん中の長さから、手前は1割長く、奥は1割半短くする。 */
+  function swap(s) {
+    const o = copyOf(s);
+    for (const [fa, ne] of [['ab', 'af'], ['lb', 'lf']]) {
+      for (const c of 'ab') { o[ne + c] = s[fa + c]; o[fa + c] = s[ne + c]; }
+      for (const c of 'lm') { const mid = (s[fa + c] + s[ne + c]) / 2; o[ne + c] = r1(mid * 1.1); o[fa + c] = r1(mid * .86); }
+    }
+    return o;
+  }
+  function run4(s, d = .08) {    // 走りの4コマ(仮):接地 → 通過 → 反対の接地 → 通過。通過は、前へ出す足をたたみ、支える足を伸ばす
+    const b = swap(s), pass = (x, y, up) => { const o = copyOf(x), dn = up === 'lb' ? 'lf' : 'lb';
+      for (const k in NUM) if (/^[al][bf][ablm]$/.test(k)) o[k] = r1(ANG.test(k) ? norm(x[k] + norm(y[k] - x[k]) / 2) : (x[k] + y[k]) / 2);
+      o[up + 'a'] = r1(o[up + 'a'] + 14); o[up + 'b'] = -112; o[dn + 'a'] = r1(o[dn + 'a'] - 20); o[dn + 'b'] = -38; return o; };
+    return [frame(s, d), frame(pass(s, b, 'lb'), d), frame(b, d), frame(pass(b, s, 'lf'), d)];
+  }
+  return {KEY, HEAD, EASES, FX, INT, make, frame, check, text, parse, total, startOf, period, seg, mixS, at, art, swap, run4};
+})();
+
 /* ---- つまむ点 ---- */
 function handles() {
+  if (tab === 'fx') return fxHandles();
   if (tab === 'line') return S.mt === 'line' ? [...markPts(S).map((p, i) => ({p, t:'line', i})), ...(S.dn ? dotPts(S).map((p, i) => ({p, t:'dot', i:i + 1})) : [])] : [];
   if (tab === 'arm' || tab === 'leg') return (tab === 'arm' ? ['af','ab'] : ['lf','lb']).flatMap(k => limbPts(S, k).map((p, i) => ({p, t:'limb', k, i})));
   if (tab === 'head') return [{p: mat(S)([256, 118]), t:'xy', a:'hx', b:'hy'}];
@@ -172,6 +316,7 @@ function handles() {
 }
 const put = (k, v) => { S[k] = lim(k, r1(v)); };
 function drag(h, p) {
+  if (h.t === 'fx') return fxDrag(h, p);
   if (h.t === 'line') {
     const P = markPts(S), c = markC(S);
     if (h.i === 0) { put('mx', p[0] - c[0]); put('my', p[1] - c[1]); return; }
@@ -196,7 +341,7 @@ function drag(h, p) {
 let held = null;
 const svg = $('sv'), at = e => { const m = svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
 svg.addEventListener('pointerdown', e => {
-  if (!grips || held) return; const p = at(e), px = 512 / svg.getBoundingClientRect().width;
+  if (!grips || held || (live() && tab !== 'fx')) return; const p = at(e), px = 512 / svg.getBoundingClientRect().width;
   let best = null, bd = 40 * px; for (const h of handles()) { const v = toView(S, h.p), d = Math.hypot(v[0] - p[0], v[1] - p[1]); if (d < bd) { bd = d; best = h; } }
   if (!best) return; commit(); const v = toView(S, best.p); held = {h: best, id: e.pointerId, off: [v[0] - p[0], v[1] - p[1]], s: [S.dx, S.dy], p};
   try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); draw();
@@ -212,11 +357,11 @@ svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', d
 
 /* ---- 画面 ---- */
 function rows() {
-  $('rows').innerHTML = ROWS[tab].map(r => typeof r === 'string' ? `<h2>${r}</h2>`
+  $('rows').innerHTML = tab === 'fx' ? fxRows() : ROWS[tab].map(r => typeof r === 'string' ? `<h2>${r}</h2>`
     : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
     : `<div class="row"${r[6] ? ' data-free="1"' : ''}><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
-  $('tabs').innerHTML = `<button data-off="1" class="${grips ? '' : 'on'}">丸なし</button>` + TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
+  $('tabs').innerHTML = `<button data-off="1" class="${grips ? '' : 'on'}">丸なし</button>` + (mot ? [...TABS, ['fx', 'はずみ・汗']] : TABS).map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
 }
 function sync() {
   document.querySelectorAll('[data-r]').forEach(i => { i.value = S[i.dataset.r]; });
@@ -227,11 +372,14 @@ function sync() {
   document.querySelectorAll('[data-free]').forEach(d => { d.hidden = !S.df; });
 }
 function draw() {
-  let g = ''; if (grips) { const px = 512 / (svg.getBoundingClientRect().width || 300); g = handles().map(h => { const v = toView(S, h.p), root = h.i === 0 || h.t === 'xy' || h.t === 'all'; const c = w => `<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${(9 * px).toFixed(1)}" fill="none" stroke="${w > 3 ? '#000' : root ? '#FF8A4C' : '#fff'}" stroke-width="${(w * px).toFixed(1)}"/>`; return c(4.5) + c(2.2); }).join(''); }
-  svg.innerHTML = art(S, dark) + (grid ? GRID : '') + (cen ? CEN : '') + g;
-  const m = far(S), z = Math.min(1, 512 * .4 / m);
-  $('s1').innerHTML = icon(S, dark, 60) + '四角'; $('s2').innerHTML = icon(S, dark, 60, true, z) + '丸(Android)'; $('s3').innerHTML = icon(S, dark, 28) + '小さい';
-  home(); sync();
+  const lv = live() || tab === 'fx', bg = ground(dark);   // lv:動きの絵(あいだの絵・再生中・飾りを直すとき)
+  let g = ''; if (grips && (!live() || tab === 'fx')) { const px = 512 / (svg.getBoundingClientRect().width || 300); g = handles().map(h => { const v = toView(S, h.p), root = h.i === 0 || h.t === 'xy' || h.t === 'all'; const c = w => `<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${(9 * px).toFixed(1)}" fill="none" stroke="${w > 3 ? '#000' : root ? '#FF8A4C' : '#fff'}" stroke-width="${(w * px).toFixed(1)}"/>`; return c(4.5) + c(2.2); }).join(''); }
+  svg.innerHTML = (lv ? MOT.art(M, mt, dark) : mot ? `<rect width="512" height="512" fill="${bg}"/>${onionArt()}<g transform="${place(S)}">${shapes(S, bg)}</g>` : art(S, dark)) + (grid ? GRID : '') + (cen ? CEN : '') + g;
+  const m = mot ? Math.max(...M.frames.map(f => far(f.s))) : far(S), z = Math.min(1, 512 * .4 / m);
+  const ic = lv ? (px, round, zz) => `<svg viewBox="0 0 512 512" width="${px}" height="${px}" style="border-radius:${round ? '50%' : '22.5%'}">${MOT.art(M, mt, dark, zz)}</svg>` : (px, round, zz) => icon(S, dark, px, round, zz);
+  $('s1').innerHTML = ic(60) + '四角'; $('s2').innerHTML = ic(60, true, z) + '丸(Android)'; $('s3').innerHTML = ic(28) + '小さい';
+  if (mot) { motUI(); if (tab === 'fx') fxSync(); } else home();
+  sync();
 }
 function home() {
   const el = $('home');
@@ -249,8 +397,8 @@ function presets() {
   const b = (o, n, a) => `<button ${a} style="padding:4px 10px 4px 4px;display:flex;align-items:center;gap:8px">${icon(o, false, 40)}${n}</button>`;
   $('pre').innerHTML = PRE.map(([n, o], i) => b(o, n, `data-p="${i}"`)).join('') + mine.map((o, i) => b(o, `残した形${i + 1}`, `data-m="${i}"`) + `<button data-x="${i}" aria-label="残した形${i + 1}を消す">✕</button>`).join('');
 }
-const all = () => { rows(); $('hint').textContent = HINT[tab]; draw(); };
-const say = t => { $('msg').textContent = t; };
+const all = () => { rows(); $('hint').textContent = hint(); draw(); };
+const say = t => { $('msg').textContent = t; document.querySelectorAll('.say').forEach(e => { e.textContent = t; }); };
 // 「丸なし」は丸を全部消す(下の数字はそのまま使える)。部品を選ぶと、その丸が出る
 $('tabs').onclick = e => { if (e.target.closest('[data-off]')) { grips = !grips; e.target.classList.toggle('on', !grips); draw(); return; } const b = e.target.closest('[data-t]'); if (b) { commit(); grips = true; tab = b.dataset.t; all(); document.querySelector('#tabs .on').scrollIntoView({block:'nearest', inline:'center'}); } };
 $('rows').addEventListener('input', e => { const d = e.target.dataset;
@@ -264,7 +412,7 @@ $('rows').addEventListener('click', e => { const b = e.target.closest('button');
 $('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); const d = b.dataset;
   if (d.x) { mine.splice(+d.x, 1); store(); presets(); return; }
   S = copyOf(d.p ? PRE[d.p][1] : mine[d.m]); commit(); draw(); };
-$('undo').onclick = () => { commit(); if (!hist.length) return; before = hist.pop(); S = JSON.parse(before); store(); $('undo').disabled = !hist.length; draw(); };
+$('undo').onclick = () => { commit(); if (!hist.length) return; before = hist.pop(); if (mot) { const v = JSON.parse(before); stop(); M.frames = v.f; M.fx = v.x; M.loop = v.l; M.sel = Math.min(M.sel, M.frames.length - 1); S = M.frames[M.sel].s; mt = MOT.startOf(M, M.sel); mid = false; say(''); } else S = JSON.parse(before); store(); $('undo').disabled = !hist.length; draw(); };
 $('big').onclick = e => { e.target.classList.toggle('on', document.body.classList.toggle('big')); draw(); };
 $('cen').onclick = e => { cen = !cen; e.target.classList.toggle('on', cen); draw(); };
 $('grid').onclick = e => { grid = !grid; e.target.classList.toggle('on', grid); draw(); };
@@ -276,6 +424,151 @@ $('svg').onclick = () => { const a = document.createElement('a'); a.href = URL.c
 $('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image(); im.onload = () => { if (photo) URL.revokeObjectURL(photo.url); photo = {url, w: im.naturalWidth, h: im.naturalHeight}; $('nophoto').hidden = false; home(); }; im.onerror = () => say('写真を開けませんでした。'); im.src = url; e.target.value = ''; };
 $('nophoto').onclick = () => { URL.revokeObjectURL(photo.url); photo = null; $('nophoto').hidden = true; home(); };
 $('home').onclick = e => { if (!photo) return; const r = $('home').getBoundingClientRect(), x = (e.clientX - r.left) * 923 / r.width, y = (e.clientY - r.top) * 923 / r.width; slot = [clamp(Math.round((x - 148) / 213.5), 0, 3), clamp(Math.round((y - 263) / 231.5), 0, 5)]; home(); };
+/* ---- 動きを作る(画面)。計算は上の MOT。ここは、コマの列・再生・飾りの数字・渡し方だけ ---- */
+let mt = 0, playing = false, mid = false, spd = 1, onion = true, mraf = 0, mlast = 0, stash = {hist: [], before: ''}, busy = false;
+const live = () => mot && (playing || mid);                  // あいだの絵を出しているとき(コマは直せない)
+const mT = () => MOT.total(M) || MOT.period(M);
+const hint = () => !mot ? HINT[tab] : tab === 'fx' ? 'はずみと汗は、コマとは別の飾りです。1周ごとにくり返します。だいだいの丸を引くと出る場所が、白い丸を引くと汗の飛ぶ向きと長さが変わります。再生しながらでも直せます。'
+  : live() ? 'いまは、あいだの絵(道具が自動で作った絵)です。直すには、上の小さい絵を押してコマを選んでください。「この絵をコマにする」で、ここにコマを足せます。'
+  : HINT[tab] + (onion && M.frames.length > 1 ? ' うすい青は前のコマ、うすいだいだいは次のコマです。' : '');
+function onionArt() {            // 前後のコマを、うすく重ねる
+  if (!onion || M.frames.length < 2) return '';
+  const n = M.frames.length, i = M.sel, one = (j, c) => { if (!M.loop && (j < 0 || j >= n)) return ''; const o = Object.assign({}, M.frames[(j + n) % n].s, {two: 0, c1: c, mt: 'none', gap: 0}); return `<g opacity=".3" transform="${place(o)}">${shapes(o, '#000')}</g>`; };
+  return one(i - 1, '#3d8bff') + (M.loop && n === 2 ? '' : one(i + 1, '#ff8a4c'));
+}
+function fxHandles() {
+  const f = M.fx, L = MOT.at(M, mt).lift, V = (x, y) => fromView(S, [x, y]), h = [];
+  if (f.sweat.on) { const a = f.sweat.dir * D; h.push({p: V(f.sweat.x, f.sweat.y - L), t: 'fx', k: 'sweat', i: 0}, {p: V(f.sweat.x + Math.cos(a) * f.sweat.dist, f.sweat.y - L + Math.sin(a) * f.sweat.dist), t: 'fx', k: 'sweat', i: 1}); }
+  if (f.dust.on) h.push({p: V(f.dust.x, f.dust.y), t: 'fx', k: 'dust', i: 0});
+  return h;
+}
+function fxDrag(h, p) {
+  const v = toView(S, p), f = M.fx[h.k], L = h.k === 'sweat' ? MOT.at(M, mt).lift : 0;
+  if (h.i === 0) { f.x = clamp(r1(v[0]), 0, 512); f.y = clamp(r1(v[1] + L), 0, 512); return; }
+  const dx = v[0] - f.x, dy = v[1] + L - f.y; f.dist = clamp(r1(Math.hypot(dx, dy)), 0, 250); if (f.dist > 1) f.dir = r1(Math.atan2(dy, dx) / D);
+}
+const fxRow = (a, b) => MOT.FX.find(f => f[0] === a)[2].find(r => r[0] === b);
+const fxSet = (key, v) => { const [a, b] = key.split('.'), r = fxRow(a, b); M.fx[a][b] = clamp(MOT.INT.test(b) ? Math.round(v) : r2(v), r[3], r[4]); };
+const fxGet = key => { const [a, b] = key.split('.'); return M.fx[a][b]; };
+const fxRows = () => MOT.FX.map(([k, n, rs]) => `<h2>${n}</h2><div class="sw"><b>${n}</b><span><button data-fo="${k}" data-v="1">入れる</button><button data-fo="${k}" data-v="0">外す</button></span></div>`
+  + rs.map(r => `<div class="row" data-fx="${k}"><b>${r[1]}<small>${r[2]}</small></b><button data-fk="${k}.${r[0]}" data-d="-1" aria-label="${n} ${r[1]}を減らす">−</button><input type="range" data-fr="${k}.${r[0]}" min="${r[3]}" max="${r[4]}" step="${MOT.INT.test(r[0]) ? 1 : r[5] < 1 ? r[5] / 5 : .1}" aria-label="${n} ${r[1]}"><button data-fk="${k}.${r[0]}" data-d="1" aria-label="${n} ${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-fn="${k}.${r[0]}" step="any" aria-label="${n} ${r[1]}の数字"></div>`).join('')).join('');
+function fxSync() {
+  document.querySelectorAll('[data-fr]').forEach(i => { i.value = fxGet(i.dataset.fr); });
+  document.querySelectorAll('[data-fn]').forEach(i => { if (i !== document.activeElement) i.value = fxGet(i.dataset.fn); });
+  document.querySelectorAll('[data-fo]').forEach(b => b.classList.toggle('on', String(M.fx[b.dataset.fo].on) === b.dataset.v));
+  document.querySelectorAll('[data-fx]').forEach(d => { d.hidden = !M.fx[d.dataset.fx].on; });
+}
+function motUI() {               // コマの列と、選んだコマの数字(再生中は、列を作り直さない)
+  const n = M.frames.length, f = M.frames[M.sel], lv = live();
+  if (!playing) $('strip').innerHTML = M.frames.map((x, i) => `<button data-f="${i}" class="${!lv && i === M.sel ? 'on' : ''}" aria-label="コマ${i + 1}を選ぶ">${icon(x.s, dark, 44)}<span>${i + 1}・${M.loop || i < n - 1 ? x.d + '秒' : '終わり'}</span></button>`).join('');
+  else { const g = MOT.seg(M, mt); [...$('strip').children].forEach((b, i) => b.classList.toggle('on', i === g.i)); }
+  $('fhead').textContent = `コマ${M.sel + 1}(全部で${n}コマ)`;
+  $('fdr').value = f.d; if ($('fdn') !== document.activeElement) $('fdn').value = f.d;
+  document.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', b.dataset.e === f.e));
+  document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === spd));
+  $('fadd').textContent = lv ? 'この絵をコマにする' : 'コマを足す';
+  $('fdel').disabled = n < 2; $('fl').disabled = M.sel === 0; $('fr').disabled = M.sel === n - 1; $('fdup').disabled = $('fswap').disabled = n >= 40; $('fadd').disabled = n >= 40;
+  $('oni').classList.toggle('on', onion); $('lp').classList.toggle('on', !!M.loop); $('pp').classList.toggle('on', playing); $('pp').textContent = playing ? '止める' : '再生';
+  const T = mT(), tm = $('time'); tm.max = T.toFixed(3); tm.value = mt; $('tt').textContent = `${mt.toFixed(2)} / ${T.toFixed(2)}秒`;
+  const h = hint(); if ($('hint').textContent !== h) $('hint').textContent = h;
+}
+function locate() {              // いまの時間が、ちょうどコマの所か。そうなら、そのコマを選ぶ
+  const T = MOT.total(M); let hit = -1;
+  if (M.loop && T && Math.abs(mt - T) < 5e-4) mt = 0;
+  M.frames.forEach((f, i) => { if (hit < 0 && Math.abs(MOT.startOf(M, i) - mt) < 5e-4) hit = i; });
+  if (!T) hit = M.sel;
+  mid = hit < 0; if (mid || hit === M.sel) return;
+  commit(); M.sel = hit; S = M.frames[hit].s;
+}
+function pick(i) { commit(); stop(); M.sel = clamp(i, 0, M.frames.length - 1); S = M.frames[M.sel].s; mt = MOT.startOf(M, M.sel); mid = false; all(); }
+function stop() { playing = false; cancelAnimationFrame(mraf); }
+function tickM(now) {
+  if (!playing) return; const T = mT(); mt += Math.min(.1, (now - mlast) / 1000) * spd; mlast = now;
+  if (!M.loop && MOT.total(M) && mt >= T) { mt = T; stop(); locate(); all(); return; }
+  mt %= T; draw(); mraf = requestAnimationFrame(tickM);
+}
+function play(on) {
+  commit(); stop();
+  if (on) { if (!M.loop && mt >= MOT.total(M) - 1e-6) mt = 0; playing = true; mlast = performance.now(); mraf = requestAnimationFrame(tickM); } else locate();
+  all();
+}
+function setMode(on) {           // 形だけ ⇄ 動きを作る。「1つ戻す」の記録は、別々に持つ
+  if (on === mot) return; commit(); stop();
+  const o = {hist, before}; hist = stash.hist; before = stash.before; stash = o;
+  if (on) {
+    icoS = S; let fresh = false;
+    if (!M) { try { M = MOT.check(JSON.parse(localStorage.getItem(MOT.KEY))); } catch (e) {} if (!M) { M = MOT.make(S); fresh = true; } }
+    mot = true; S = M.frames[M.sel].s; mt = MOT.startOf(M, M.sel); mid = false; before = snap();
+    if (fresh) {                 // はじめてのとき:コマ1は、決まったアイコンの形(元は build_icons.py の SHAPE の1行。ここに写しは持たない)
+      const first = before;
+      fetch('build_icons.py', {cache: 'no-store'}).then(r => r.ok ? r.text() : Promise.reject()).then(py => {
+        const m = py.match(/^SHAPE = r'''\r?\n(.*)\r?\n'''/m); if (!m) throw 0; if (!mot || snap() !== first) return;
+        const s = valid(JSON.parse(m[1])); for (const k in NUM) s[k] = lim(k, s[k]);
+        M.frames[0].s = S = s; before = snap(); store(); all(); say('コマ1に、決まったアイコンの形を入れました。');
+      }).catch(() => { if (mot && snap() === first) say('コマ1は、いま画面にあった形です(決まったアイコンの形は、読めませんでした)。'); });
+    }
+  } else { M.frames[M.sel].s = S; store(); mot = false; S = icoS; if (tab === 'fx') tab = 'line'; }
+  document.body.classList.toggle('mot', mot); $('mode').classList.toggle('on', mot); 
+  say(''); all(); $('undo').disabled = !hist.length; scrollTo(0, 0);
+}
+const changed = t => { S = M.frames[M.sel].s; commit(); all(); say(t); };   // コマを足す・消す・並べかえたあと。先に S を選んだコマへ向けてから、記録する
+$('mode').onclick = () => setMode(!mot);
+$('strip').onclick = e => { const b = e.target.closest('[data-f]'); if (b) pick(+b.dataset.f); };
+$('pp').onclick = () => play(!playing);
+$('time').oninput = e => {       // 時間のつまみ:コマの近くでは、コマにぴったり合わせる
+  if (playing) { commit(); stop(); } const T = MOT.total(M), v = +e.target.value, near = Math.max(.006, T * .015); mt = v;
+  if (T) for (const x of [...M.frames.map((f, i) => MOT.startOf(M, i)), ...(M.loop ? [T] : [])]) if (Math.abs(x - v) < near) mt = x;
+  const was = mid, sel = M.sel; locate(); was !== mid || sel !== M.sel ? all() : draw();
+};
+$('opt').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sp) spd = +b.dataset.sp; else if (b.id === 'oni') onion = !onion; else if (b.id === 'lp') { M.loop = M.loop ? 0 : 1; if (!M.loop) mt = Math.min(mt, MOT.total(M)); commit(); if (!playing) locate(); }
+  draw(); };
+$('es').innerHTML = MOT.EASES.map(([k, n]) => `<button data-e="${k}">${n}</button>`).join('');
+$('es').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { M.frames[M.sel].e = b.dataset.e; commit(); draw(); } };
+const setD = v => { if (Number.isFinite(v)) { M.frames[M.sel].d = clamp(r2(v), .02, 5); if (!live()) mt = MOT.startOf(M, M.sel); draw(); later(); } };
+$('fdr').oninput = e => setD(+e.target.value); $('fdn').oninput = e => setD(parseFloat(e.target.value)); $('fdn').onblur = () => setTimeout(draw);
+$('fdm').onclick = () => setD(M.frames[M.sel].d - .01); $('fdp').onclick = () => setD(M.frames[M.sel].d + .01);
+$('fadd').onclick = () => { commit();
+  if (live()) {                  // あいだの絵を、そのままコマにする(長さは、前と後ろに分ける)
+    stop(); const g = MOT.seg(M, mt), o = MOT.mixS(M, g.i, g.j, g.u), A = M.frames[g.i], d = A.d; for (const k in NUM) o[k] = r1(o[k]);
+    A.d = clamp(r2(d * g.u), .02, 5); M.frames.splice(g.i + 1, 0, {s: o, d: clamp(r2(d - A.d), .02, 5), e: A.e}); M.sel = g.i + 1; mt = MOT.startOf(M, M.sel); mid = false;
+    return changed(`あいだの絵を、コマ${M.sel + 1}にしました。`);
+  }
+  M.frames.push(MOT.frame(S, M.frames[M.sel].d, M.frames[M.sel].e)); M.sel = M.frames.length - 1; mt = MOT.startOf(M, M.sel); changed(`いまの形を写して、最後にコマ${M.sel + 1}を足しました。`); };
+const insert = (s, t) => { commit(); stop(); mid = false; const f = M.frames[M.sel]; M.frames.splice(M.sel + 1, 0, MOT.frame(s, f.d, f.e)); M.sel++; mt = MOT.startOf(M, M.sel); changed(t.replace('N', M.sel + 1)); };
+$('fdup').onclick = () => insert(M.frames[M.sel].s, 'すぐ後ろに、同じ形のコマNを足しました。');
+$('fswap').onclick = () => insert(MOT.swap(M.frames[M.sel].s), '前と後ろの手足を入れかえた形を、コマNに足しました。ここから直してください。');
+$('fdel').onclick = () => { if (M.frames.length < 2) return; commit(); stop(); mid = false; M.frames.splice(M.sel, 1); M.sel = Math.min(M.sel, M.frames.length - 1); mt = MOT.startOf(M, M.sel); changed('コマを消しました。「1つ戻す」で戻せます。'); };
+const move = d => { const i = M.sel, j = i + d; if (j < 0 || j >= M.frames.length) return; commit(); stop(); mid = false; [M.frames[i], M.frames[j]] = [M.frames[j], M.frames[i]]; M.sel = j; mt = MOT.startOf(M, j); changed(''); };
+$('fl').onclick = () => move(-1); $('fr').onclick = () => move(1);
+$('frun').onclick = () => { commit(); stop(); mid = false; M.frames = MOT.run4(M.frames[M.sel].s); M.sel = 0; mt = 0; changed('いまのコマを元に、走りの4コマ(接地・通過・反対の接地・通過)に置きかえました。仮の形です。ここから直してください。「1つ戻す」で戻せます。'); };
+$('rows').addEventListener('input', e => { const d = e.target.dataset, k = d.fr || d.fn; if (!k) return; const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; fxSet(k, v); draw(); later(); });
+$('rows').addEventListener('focusout', e => { if (e.target.dataset.fn) setTimeout(draw); });
+$('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.fk) { const [a, c] = d.fk.split('.'); fxSet(d.fk, fxGet(d.fk) + fxRow(a, c)[5] * d.d); later(); } else if (d.fo) { M.fx[d.fo].on = +d.v; commit(); } else return;
+  draw(); });
+$('mcopy').onclick = () => { commit(); const t = MOT.text(M); $('mout').value = t; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say('動きをコピーしました。Claude に貼ってください。'), () => { $('mout').select(); say('下の字を全部コピーして、Claude に貼ってください。'); }); };
+$('mload').onclick = () => { const v = MOT.parse($('mout').value); if (!v) return say('読めませんでした。上の枠に、「EatMoveZ うごき」から始まる文を全部貼ってから押してください。'); commit(); stop(); M.frames = v.frames; M.fx = v.fx; M.loop = v.loop; M.sel = 0; mt = 0; mid = false; changed(`読みました(${v.frames.length}コマ)。`); };
+$('mvid').onclick = async () => {   // 動画:絵を1枚ずつ canvas に描いて、そのまま録る(できるブラウザだけ)
+  if (busy) return;
+  const type = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  if (!type) return say('このブラウザでは、動画を保存できません。「動きをコピー」の文を Claude に貼ってください。');
+  commit(); stop(); locate(); all(); busy = true; $('mvid').disabled = true; say('動画を撮っています。そのままお待ちください。');
+  try {
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d'), T = MOT.total(M), P = mT(); cv.width = cv.height = 512;
+    const len = (M.loop || !T ? P * clamp(Math.round(3 * spd / P), 1, 60) : T) / spd + (M.loop || !T ? 0 : .5);   // 輪は3秒ぶんくらい、輪でないときは1回と少し
+    const paint = t => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { cx.drawImage(im, 0, 0, 512, 512); ok(); }; im.onerror = ng;
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${MOT.art(M, t, dark)}</svg>`); });
+    await paint(0);
+    const rec = new MediaRecorder(cv.captureStream(30), {mimeType: type, videoBitsPerSecond: 6e6}), parts = [], done = new Promise(ok => { rec.onstop = ok; });
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; rec.start();
+    for (const t0 = performance.now();;) { const t = (performance.now() - t0) / 1000; if (t >= len) break; await paint(t * spd); await new Promise(r => setTimeout(r, 16)); }
+    rec.stop(); await done;
+    const blob = new Blob(parts, {type: type.split(';')[0]}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'eatmovez-motion.' + (/mp4/.test(type) ? 'mp4' : 'webm'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say(`動画を保存しました(${len.toFixed(1)}秒、${Math.round(blob.size / 1024)} KB、${/mp4/.test(type) ? 'MP4' : 'WebM'})。`);
+  } catch (e) { say('動画を作れませんでした。「動きをコピー」の文を Claude に貼ってください。'); }
+  busy = false; $('mvid').disabled = false;
+};
 addEventListener('resize', draw); addEventListener('pagehide', commit);
 presets(); all(); commit();
 </script></body></html>

@@ -10,7 +10,7 @@
      だから、アイコンの形を変えれば、この見本の形も変わる。ここにあるのは、動かし方(時間ごとに、角度や長さの数字をどう変えるか)と、
      見本だけの小道具(マント・胸のZ・包丁・まな板・にんじん・畑)だけ。小道具はアイコンには付けない。
      外の道具・画像・フォント・音は使わない。どこにも送らない。
-     見るための指定:?v=a|b|c|r|e|w|icon(はじまり。r=走るだけ、e=食べて動く、w=暴れる、icon=アイコンの中で走る) ?speed=1〜3(走るだけの速さ) ?fx=0(アイコンの版で、残像・汗・土けむりを消す) ?line=1〜5(セリフ) ?cape=1(マントと胸のZ) ?intro=1(はじめの一言) ?eye=soft|strong(目の光。初めは soft=やさしい) ?t=秒(その時間で止める) ?rm=1(「視差効果を減らす」と同じ、止めた絵) -->
+     見るための指定:?v=a|b|c|r|e|w|icon(はじまり。r=走るだけ、e=食べて動く、w=暴れる、icon=アイコンの中で走る) ?speed=1〜3(走るだけの速さ) ?fx=0(アイコンの版で、残像・汗・土けむりを消す) ?motion=sim(アイコンの版で、iconsim.html の「動きを作る」で作ってこのブラウザに残した動きで走る。sim の代わりに「動きをコピー」の文を入れてもよい) ?line=1〜5(セリフ) ?cape=1(マントと胸のZ) ?intro=1(はじめの一言) ?eye=soft|strong(目の光。初めは soft=やさしい) ?t=秒(その時間で止める) ?rm=1(「視差効果を減らす」と同じ、止めた絵) -->
 <style>
 :root{--bg:#070a08;--card:#181b19;--ink:#eef1ee;--sub:#a3aca5;--line:#303632;--acc:#74c35e}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -36,6 +36,7 @@ button:disabled{opacity:.4}
 <p id="note">絵を押すと、次の場面へ飛びます(「走る」では、速さが変わります)。</p>
 <div class="row"><b>はじまり</b><button data-v="a">畑から</button><button data-v="b">暗闇から</button><button data-v="c">包丁</button><button data-v="r">走る</button><button data-v="e">食べて動く</button><button data-v="w">暴れる</button><button data-v="icon">アイコン</button></div>
 <div class="row" id="speedrow" hidden><b>速さ</b><span id="speeds" style="display:contents"></span></div>
+<div class="row" id="motrow" hidden><b>動き</b><button id="msim">道具で作った動き</button><button id="mpaste">貼った動きを読む</button><button id="moff">元の走り</button><textarea id="mtext" aria-label="貼った動き" placeholder="「EatMoveZ うごき」から始まる文を貼って、「貼った動きを読む」を押します。" style="flex:1 1 100%;height:64px;font:16px/1.4 ui-monospace,Menlo,monospace;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea></div>
 <div class="row"><b>セリフ</b><span id="lines" style="display:contents"></span></div>
 <div class="row"><b>そのほか</b><button id="cape" aria-pressed="false">マントと胸のZ</button><button id="eye"></button><button id="fx" aria-pressed="true" hidden>けむりと汗</button><button id="intro" aria-pressed="false">はじめの一言</button><button id="again">もう一度</button></div>
 </main>
@@ -76,7 +77,9 @@ async function load() {
   // iconsim.html の、はじめの定義から「形を作る」の終わりまで(画面にさわらない所)を、そのまま動かして借りる
   const a = sim.indexOf("'use strict';"), b = sim.indexOf('/* ---- つまむ点');
   if (a < 0 || b < a) throw new Error('iconsim.html の「形を作る」の所が見つかりません');
-  K = new Function(sim.slice(a, b) + '\nreturn {NECK, hip, limbPts, markPts, dotPts, shapes, place};')();
+  K = new Function(sim.slice(a, b) + '\nreturn {NECK, hip, limbPts, markPts, dotPts, shapes, place, MOT};')();
+  const mq = Q.get('motion');               // 道具(iconsim.html)で作った動き。sim なら、同じブラウザに残してある作りかけ。ほかは、貼った文そのもの
+  if (mq === 'sim') useSim(); else if (mq) MO = K.MOT.parse(mq);
   AX = K.NECK[0];                                                        // 足もとの基準(横は首の下、たては足のいちばん下)
   AY = Math.max(...['lb', 'lf'].flatMap(k => K.limbPts(SH, k).map(p => p[1] + SH[k + 'w'] / 2)));
   FIELD = field();
@@ -290,7 +293,14 @@ function rage(t, o, g) {                     // 形の数字 o を動きに合�
 /* ---- 「アイコン」の版:アプリのアイコンそのままの絵(白い地、角の丸い四角、同じ大きさと場所)の中で、その場で走る ----
    phi=0 のこまは、アイコンとまったく同じ絵(ゆれも 0)。置き方は iconsim の place() をそのまま使う。全部が phi の周期で動くので、継ぎ目なく輪になる。 */
 const ICON = {x: 30, y: 44, w: 300};         // 舞台の中の、アイコンの場所と大きさ
+let MO = null;                               // iconsim.html の「動きを作る」で作った動き(あれば、下の決まった走りの代わりに、これで走る。計算は iconsim の MOT)
+function useSim() { try { MO = K.MOT.check(JSON.parse(localStorage.getItem(K.MOT.KEY))); } catch (e) { MO = null; } return MO; }
 function drawIcon(t) {
+  if (MO) {
+    $('sv').innerHTML = `<defs><clipPath id="ic"><rect x="${ICON.x}" y="${ICON.y}" width="${ICON.w}" height="${ICON.w}" rx="${ICON.w * .225}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#000"/>`
+      + `<g clip-path="url(#ic)"><g transform="translate(${ICON.x} ${ICON.y}) scale(${ICON.w / 512})">${K.MOT.art(MO, t, false)}</g></g>`;
+    say.key = 'icon'; $('say').textContent = ''; return;
+  }
   const phi = TAU * ICON_HZ * t, o = runPose(phi), bg = SH.bgc, lift = 11 * Math.abs(Math.sin(phi)), wob = .1 * (Math.sin(2 * phi + 1) - Math.sin(1));
   o.hy = 4 * (Math.sin(2 * phi - .9) + Math.sin(.9)); o.hd += 3 * (Math.sin(phi - .6) + Math.sin(.6)); o.fr = 1 + .03 * (Math.sin(2 * phi - 1.4) + Math.sin(1.4));   // 頭は、体より少し遅れてはずむ
   o.bw = SH.bw * (1 + wob); o.bl = SH.bl * (1 - wob * .45);                 // お尻が、ぷるっ
@@ -451,12 +461,14 @@ function show(t) {                           // t から動かす。止めた絵
 }
 function skip() { if (!ready || still || frozen !== null) return; const T = times();
   if (ver === 'r' && now >= T.off) { speed = (speed + 1) % SPEEDS.length; return buttons(); }   // 走るだけ:押すと、速さが変わる
+  if (ver === 'icon' && MO) return;                                                            // 作った動きのときは、押しても変えない(飾りは、道具のほうで決める)
   if (ver === 'icon' && now >= T.off) { fx = !fx; return buttons(); }                          // アイコン:押すと、けむりと汗を付ける/消す
   now >= T.end + T.off ? show(0) : show([0, ...T.cuts].map(c => c + T.off).find(c => c > now + .05)); }
 function buttons() {
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === ver));
   document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', +b.dataset.s === speed)); $('speedrow').hidden = ver !== 'r';
-  $('fx').hidden = ver !== 'icon'; $('fx').classList.toggle('on', fx); $('fx').setAttribute('aria-pressed', fx);
+  $('motrow').hidden = ver !== 'icon'; $('msim').classList.toggle('on', !!MO); $('moff').classList.toggle('on', !MO);
+  $('fx').hidden = ver !== 'icon' || !!MO; $('fx').classList.toggle('on', fx); $('fx').setAttribute('aria-pressed', fx);
   document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', +b.dataset.l === li));
   $('cape').classList.toggle('on', cape && ver !== 'c'); $('cape').setAttribute('aria-pressed', cape && ver !== 'c'); $('cape').disabled = ver === 'c';
   $('eye').textContent = '目の光:' + (soft ? 'やさしい' : '強い'); $('eye').setAttribute('aria-label', '目の光を切りかえる。いまは' + (soft ? 'やさしい' : '強い'));
@@ -474,6 +486,10 @@ document.addEventListener('click', e => {
   if (d.v) { if (li === (FIRST_LINE[ver] || 0)) li = FIRST_LINE[d.v] || 0; ver = d.v; buttons(); show(0); }   // セリフを自分で選んでいなければ、その版のはじめのセリフにする
   else if (d.s) { speed = +d.s; buttons(); if (!raf) show(now); }
   else if (b && b.id === 'fx') { fx = !fx; buttons(); if (!raf) show(now); }
+  else if (b && /^(msim|mpaste|moff)$/.test(b.id) && ready) {
+    const m = b.id === 'msim' ? useSim() : b.id === 'mpaste' ? K.MOT.parse($('mtext').value) : null; MO = m;
+    $('note').textContent = b.id === 'moff' ? '元の走りに戻しました。' : m ? `作った動きで走ります(${m.frames.length}コマ)。` : b.id === 'msim' ? 'このブラウザには、道具で作った動きが残っていません。iconsim.html の「動きを作る」で作ってください。' : '読めませんでした。「EatMoveZ うごき」から始まる文を、全部貼ってください。';
+    buttons(); show(0); }
   else if (d.l) { li = +d.l; buttons(); const at = times().line + times().off; show(now < at ? now : at); }   // セリフを言う所から、言い直す
   else if (b && b.id === 'cape') { cape = !cape; buttons(); if (!raf) show(now); }
   else if (b && b.id === 'eye') { soft = !soft; buttons(); if (!raf) show(now); }
