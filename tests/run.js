@@ -3387,16 +3387,16 @@ getComputedStyle = () => ({ getPropertyValue: n => VARS[n] || '' });
 test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大きさ・位置・透明度だけを動かし、くり返さない', () => {
   const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
   const sec = v => (/ms$/.test(v) ? parseFloat(v) / 1000 : parseFloat(v));
-  for (const n of ['--jl-t', '--jr-t', '--jl-late', '--up-t', '--press-t']) assert(sec(CSSVAR(n)) > 0 && sec(CSSVAR(n)) <= 0.6, n + '=' + CSSVAR(n));
+  for (const n of ['--jl-t', '--jr-t', '--jl-late', '--up-t', '--press-t', '--run-t']) assert(sec(CSSVAR(n)) > 0 && sec(CSSVAR(n)) <= 0.6, n + '=' + CSSVAR(n));
   assert(sec(CSSVAR('--jl-late')) + sec(CSSVAR('--jr-t')) <= 1, '待ちを入れても1秒以内');
-  for (const k of ['jl', 'jr', 'upin']) {
+  for (const k of ['jl', 'jr', 'upin', 'runin', 'namein']) {
     const frames = css.match(new RegExp('@keyframes ' + k + '\\{((?:[^{}]*\\{[^{}]*\\})+)\\}'));
     assert(frames && css.split('@keyframes ' + k + '{').length === 2, k + ' は1つだけ');
     const props = [...frames[1].matchAll(/\{([^{}]*)\}/g)].flatMap(m => m[1].split(';').filter(Boolean).map(d => d.split(':')[0].trim()));
     assert(props.length && props.every(x => ['scale', 'translate', 'opacity'].includes(x)), k + ': ' + props.join(','));
   }
   assert(css.includes('.jl{animation:jl var(--jl-t) ease-out}') && css.includes('.jr{animation:jr var(--jr-t) ease-out}'));
-  assert(!/animation:[^;}]*\b(jl|jr|upin)\b[^;}]*(infinite|\d)/.test(css), '長さを別に書かない・くり返さない');
+  assert(!/animation:[^;}]*\b(jl|jr|upin|runin|namein)\b[^;}]*(infinite|\d)/.test(css), '長さを別に書かない・くり返さない');
   assert(/\.undo\{[^}]*animation:upin var\(--up-t\) var\(--spring\)\}/.test(css));
   assert(css.includes('button:active{transform:scale(var(--press-s))}') && css.includes('.add:active,nav button:active svg{scale:var(--press)}'));
   assert(/@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{transition:none!important;animation:none!important\}\}/.test(css), '動きを減らす設定では、全部止める');
@@ -3506,6 +3506,11 @@ test('アメリカ向けの入口: 食品・言葉・単位が替わり、ふだ
   assert(find('eggs').every(n => /\begg/i.test(n)) && find('egg').every(n => !/eggplant/i.test(n)));
   assert.strictEqual(ctx.store['karada.v1'], 'さわらない'); assert(ctx.store['karada-us.v1']);
   const jp = load(); assert.deepStrictEqual(jp.json('[REGION,WU.u,wShow(68.03),wRead(68.03)]'), ['jp', 'kg', 68.03, 68.03]);
+});
+test('はじめに: ブロッコ Z が走ってくるのは、開いて最初の1回だけ', () => {
+  const a = load(), h = () => a.run('vWelcome()').includes('wl-name run');
+  assert(a.$('#view').innerHTML.includes('wl-name run'), '開いたとき'); assert(!h(), '作り直し');
+  a.run('wGo(2)'); assert(!h()); a.run('wGo(1)'); assert(!h(), '戻ったとき');
 });
 test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
   const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = a.json('ZLINES');

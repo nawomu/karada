@@ -23,6 +23,7 @@
   --jl-t:.55s;      /* プルルン(絵・丸いボタン・大きい数字)の長さ */
   --jr-t:.5s;       /* 弱め(横に長い字)の長さ */
   --jl-late:.3s;    /* 下の窓が閉じてから動かすときの待ち */
+  --run-t:.6s;      /* 「はじめに」で、ブロッコ Z が走ってきて止まるまで */
   --up-t:.3s;       /* 「元に戻す」の帯が出る長さ */
   --press-t:.12s;   /* 押しこみの速さ */
   --press-s:.95;    /* 押しこみ(ボタンぜんぶ) */
@@ -43,6 +44,8 @@ button:active{transform:scale(var(--press-s))}
 .jr{animation:jr var(--jr-t) ease-out}
 @keyframes jl{0%{scale:1}20%{scale:var(--jl-w,1.22) .78}42%{scale:.84 1.16}62%{scale:min(1.08,var(--jl-w,1.22)) .93}82%{scale:.97 1.03}100%{scale:1}}
 @keyframes jr{0%{scale:1}22%{scale:1.025 .9}45%{scale:.99 1.05}68%{scale:1.006 .98}100%{scale:1}}
+@keyframes runin{0%{translate:-42vw 0}18%{translate:-30vw -14px}36%{translate:-18vw 0;scale:1.08 .92}52%{translate:-7vw -9px;scale:1}68%{translate:9px 0;scale:.84 1.14}84%{translate:-2px 0;scale:1.12 .9}100%{translate:0 0;scale:1}}
+@keyframes namein{0%{scale:.6;opacity:0}45%{scale:1.1 .92;opacity:1}70%{scale:.97 1.04}100%{scale:1}}
 @keyframes upin{from{translate:0 12px;opacity:0}}
 input,select{font:inherit;color:inherit}
 main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
@@ -168,6 +171,7 @@ body.welcome nav{display:none}
 .wl{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
 .wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 10px;font-size:24px}
 .wl-name .logo{width:44px;height:44px}
+.wl-name.run .logo{animation:runin var(--run-t) ease-out} .wl-name.run .wm{animation:namein var(--jl-t) ease-out var(--jl-late) backwards}
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
 /* 減らすペース */
 .pres{border:1px solid var(--move);border-radius:14px;padding:2px 12px 10px;margin:10px 0}.pres-n{margin:8px 0 0;font-size:14px}.pres-n b{font-size:22px;margin:0 2px}
@@ -3342,10 +3346,10 @@ function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LI
 /* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
    タイプと性別・年齢の選ぶ欄は「目標・設定」と同じ部品(typeBody・refBody) */
 const welcomeOn=()=>S.guide!==1&&S.guide!==4&&!C;
-let wstep=1,wanim=true;
+let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコ Z が走ってくる
 function vWelcome(){
   if(!S.guide)S.guide=2;
-  const anim=wanim;wanim=false;
+  const anim=wanim,run=wrun;wanim=wrun=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
   const body=wstep===1?
     `<p class="wl-lead">${t('welcome.lead')}</p>${inBrowserIOS()?`<p class="note" style="margin:0 0 12px;text-align:center">${t('home.first')}</p>`:''}
@@ -3356,7 +3360,7 @@ function vWelcome(){
     ${goalWField(S.hideW)}${paceBody(true)}
     <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${t('welcome.why.course')}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
-  return `<div class="wl"><h1 class="wl-name">${logoMark()}${wordMark()}</h1>
+  return `<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${wordMark()}</h1>
     <div class="wl-step${anim?' in':''}">${body}</div>
     <div class="wl-foot"><p class="wl-dots" role="img" aria-label="${t('welcome.step',{n:wstep,max:2})}"><i${wstep===1?' class="on"':''}></i><i${wstep===2?' class="on"':''}></i></p>
       <button class="go f" data-act="${wstep===1?'wnext':'wstart'}">${wstep===1?t('welcome.next'):t('welcome.start')}</button>
