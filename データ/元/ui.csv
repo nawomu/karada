@@ -842,3 +842,43 @@ ref.basedOn,いまの目安は「{name}」をもとにしています。,Current
 ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
 ref.changes,変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。,"This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.",目標・設定:性別と年齢。英語は未確認
 ref.notCovered,18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。,"There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
+common.kcalBurned,消費カロリー(kcal),Calories burned (kcal),どの画面でも使う言葉。英語は未確認
+common.minLabel,時間(分),Time (min),どの画面でも使う言葉。英語は未確認
+common.min,分,min,どの画面でも使う言葉。英語は未確認
+common.optional,入れなくてもOK,Optional,どの画面でも使う言葉。英語は未確認
+common.approxKcal,約{n}kcal,about {n}kcal,どの画面でも使う言葉。英語は未確認
+common.ariaMinutes,{name}の時間(分),Time of {name} (min),どの画面でも使う言葉。英語は未確認
+ex.set.kinds.one,{n}種目,{n} exercise,運動の画面。英語は未確認
+ex.set.kinds.other,{n}種目,{n} exercises,運動の画面。英語は未確認
+ex.set.note,いつもの運動の組み合わせを、次から1回で記録できます。作るだけでは、記録には入りません。,Log your usual combination of exercises in one tap next time. Creating a set does not add a record.,運動の画面。英語は未確認
+ex.set.eg,筋トレの日,Strength day,運動の画面。英語は未確認
+ex.set.name,運動の名前,Exercise name,運動の画面。英語は未確認
+ex.set.kcalAria,{name}の消費カロリー(kcal),Calories burned by {name} (kcal),運動の画面。英語は未確認
+ex.add,運動を足す,Add exercise,運動の画面。英語は未確認
+ex.addPlus,＋ {label},+ {label},運動の画面。英語は未確認
+ex.set.max.one,1つのセットは{n}件までです。,A set holds up to {n} item.,運動の画面。英語は未確認
+ex.set.max.other,1つのセットは{n}件までです。,A set holds up to {n} items.,運動の画面。英語は未確認
+ex.recent,よく使う,Frequently used,運動の画面。英語は未確認
+ex.ownKcal,消費カロリーの数字を自分で入れる,Enter calories burned yourself,運動の画面。英語は未確認
+ex.otherName,ほかの名前,Other name,運動の画面。英語は未確認
+ex.set.needOne,運動を1つ以上足してください。,Add at least one exercise.,運動の画面。英語は未確認
+ex.set.needMin,「{name}」の時間(分)を入れてください。,Enter the time (min) for “{name}”.,運動の画面。英語は未確認
+ex.needName,運動の名前を入れてください。,Enter the exercise name.,運動の画面。英語は未確認
+ex.set.needKcal,「{name}」の消費カロリーを入れてください。,Enter calories burned for “{name}”.,運動の画面。英語は未確認
+ex.sets.head,セット(押すとまとめて記録),Sets (tap to log all),運動の画面。英語は未確認
+ex.sets.make,＋ 運動のセットを作る,+ Create an exercise set,運動の画面。英語は未確認
+ex.recent.head,よく使う(押すとそのまま記録),Frequently used (tap to log),運動の画面。英語は未確認
+ex.direct.head,数字をそのまま入れる,Enter a number directly,運動の画面。英語は未確認
+ex.direct.note,バイクやゲーム、時計に出た消費カロリーを入れます,"Enter the calories shown by a bike, game or watch",運動の画面。英語は未確認
+ex.direct.nameEg,例:Zwift,e.g. Zwift,運動の画面。英語は未確認
+ex.direct.go,この数字で記録する,Log this number,運動の画面。英語は未確認
+ex.calc.head,時間から計算する,Calculate from time,運動の画面。英語は未確認
+ex.calc.noteHidden,記録した体重で計算します(設定で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in settings). Resting energy is subtracted,運動の画面。英語は未確認
+ex.calc.note,体重 {kg}kg で計算します(設定で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}kg (change in settings). Resting energy is subtracted,運動の画面。英語は未確認
+ex.per30,30分で {n}kcal,{n}kcal per 30 min,運動の画面。英語は未確認
+ex.detail.kcal,消費 kcal,kcal burned,運動の画面。英語は未確認
+ex.detail.mets,メッツ(運動の強さ),METs (intensity),運動の画面。英語は未確認
+ex.detail.go,運動を記録する,Log exercise,運動の画面。英語は未確認
+ex.edit.recalc,時間を変えると、カロリーを計算し直します。,Changing the time recalculates calories.,運動の画面。英語は未確認
+food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
+food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認

@@ -1260,6 +1260,46 @@ const WORDS={
 'ref.needSex':['性別を選ぶまで、年齢を選んでも数字は変わりません。','Choosing an age changes nothing until you choose a sex. '],
 'ref.changes':['変わるのはビタミン・ミネラル・食物繊維などの目安と糖質の目安で、カロリーの目標と、{p}・{f}・{c}は変わりません。自分で書き換えた数字は残ります。','This changes targets for vitamins, minerals, fiber etc. and sugars; the calorie target, {p}, {f} and {c} stay the same. Numbers you edited remain.'],
 'ref.notCovered':['18歳未満・妊娠中・授乳中の方の目安は入っていません。医師や管理栄養士に相談してください。','There are no targets for people under 18, pregnant or breastfeeding. Please ask a doctor or dietitian.'],
+'common.kcalBurned':['消費カロリー(kcal)','Calories burned (kcal)'],
+'common.minLabel':['時間(分)','Time (min)'],
+'common.min':['分','min'],
+'common.optional':['入れなくてもOK','Optional'],
+'common.approxKcal':['約{n}kcal','about {n}kcal'],
+'common.ariaMinutes':['{name}の時間(分)','Time of {name} (min)'],
+'ex.set.kinds.one':['{n}種目','{n} exercise'],
+'ex.set.kinds.other':['{n}種目','{n} exercises'],
+'ex.set.note':['いつもの運動の組み合わせを、次から1回で記録できます。作るだけでは、記録には入りません。','Log your usual combination of exercises in one tap next time. Creating a set does not add a record.'],
+'ex.set.eg':['筋トレの日','Strength day'],
+'ex.set.name':['運動の名前','Exercise name'],
+'ex.set.kcalAria':['{name}の消費カロリー(kcal)','Calories burned by {name} (kcal)'],
+'ex.add':['運動を足す','Add exercise'],
+'ex.addPlus':['＋ {label}','+ {label}'],
+'ex.set.max.one':['1つのセットは{n}件までです。','A set holds up to {n} item.'],
+'ex.set.max.other':['1つのセットは{n}件までです。','A set holds up to {n} items.'],
+'ex.recent':['よく使う','Frequently used'],
+'ex.ownKcal':['消費カロリーの数字を自分で入れる','Enter calories burned yourself'],
+'ex.otherName':['ほかの名前','Other name'],
+'ex.set.needOne':['運動を1つ以上足してください。','Add at least one exercise.'],
+'ex.set.needMin':['「{name}」の時間(分)を入れてください。','Enter the time (min) for “{name}”.'],
+'ex.needName':['運動の名前を入れてください。','Enter the exercise name.'],
+'ex.set.needKcal':['「{name}」の消費カロリーを入れてください。','Enter calories burned for “{name}”.'],
+'ex.sets.head':['セット(押すとまとめて記録)','Sets (tap to log all)'],
+'ex.sets.make':['＋ 運動のセットを作る','+ Create an exercise set'],
+'ex.recent.head':['よく使う(押すとそのまま記録)','Frequently used (tap to log)'],
+'ex.direct.head':['数字をそのまま入れる','Enter a number directly'],
+'ex.direct.note':['バイクやゲーム、時計に出た消費カロリーを入れます','Enter the calories shown by a bike, game or watch'],
+'ex.direct.nameEg':['例:Zwift','e.g. Zwift'],
+'ex.direct.go':['この数字で記録する','Log this number'],
+'ex.calc.head':['時間から計算する','Calculate from time'],
+'ex.calc.noteHidden':['記録した体重で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated from your recorded weight (change in settings). Resting energy is subtracted'],
+'ex.calc.note':['体重 {kg}kg で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated with body weight {kg}kg (change in settings). Resting energy is subtracted'],
+'ex.per30':['30分で {n}kcal','{n}kcal per 30 min'],
+'ex.detail.kcal':['消費 kcal','kcal burned'],
+'ex.detail.mets':['メッツ(運動の強さ)','METs (intensity)'],
+'ex.detail.go':['運動を記録する','Log exercise'],
+'ex.edit.recalc':['時間を変えると、カロリーを計算し直します。','Changing the time recalculates calories.'],
+'food.from.last':['前回の{meal}','Last {meal}'],
+'food.from.set':['セット「{name}」','Set “{name}”'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4098,20 +4138,20 @@ function setDel(){const st=fs.set;if(!confirm(t('set.delete.confirm',{name:st.or
 
 /* 運動のセット */
 const exsKcal=e=>e.mets&&pf(e.min)>0?exKcal(e.mets,pf(e.min)):Math.round(pf(e.kcal))||0;
-const exsSum=its=>{const min=its.reduce((a,e)=>a+(pf(e.min)||0),0);return [`${its.length}種目`,min?`${r1(min)}分`:'',S.hideK?'':`<span class="num">${its.reduce((a,e)=>a+exsKcal(e),0)}</span>kcal`].filter(Boolean).join('・')};
+const exsSum=its=>{const min=its.reduce((a,e)=>a+(pf(e.min)||0),0);return [t('ex.set.kinds',{n:its.length,count:its.length}),min?t('common.minutes',{n:r1(min)}):'',S.hideK?'':`<span class="num">${its.reduce((a,e)=>a+exsKcal(e),0)}</span>kcal`].filter(Boolean).join('・')};
 function exsForm(){const st=xs.set;
-  $('#xbody').innerHTML=setHead(st,'backex')+`<p class="note">いつもの運動の組み合わせを、次から1回で記録できます。作るだけでは、記録には入りません。</p>`+setName(st,'筋トレの日')+
-    `<div style="margin-top:12px">${st.items.map((e,i)=>{const nm=e.n||'運動',min=`<input class="n" data-xi="${i}" data-f="min" inputmode="decimal" value="${esc(e.min??'')}" aria-label="${esc(nm)}の時間(分)"><span>分</span>`,
-      x=`<button class="x" data-act="exsrm" data-j="${i}" aria-label="${esc(nm)}をセットから外す">×</button>`;
-      return e.mets?`<div class="srow"><span class="nm">${esc(e.n)}<small id="xsk-${i}">${S.hideK?'':`約${exsKcal(e)}kcal`}</small></span>${min}${x}</div>`:
-        `<div class="srow"><input class="full" data-xi="${i}" data-f="n" maxlength="30" placeholder="運動の名前" value="${esc(e.n)}" aria-label="運動の名前"><span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${esc(nm)}の消費カロリー(kcal)"><span>kcal</span>${x}</div>`}).join('')}</div>`+
-    (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="exsadd">＋ 運動を足す</button>`:`<p class="note">1つのセットは${SETITEMS}件までです。</p>`)+setFoot(st,'m','exssave','exsdel')}
+  $('#xbody').innerHTML=setHead(st,'backex')+`<p class="note">${t('ex.set.note')}</p>`+setName(st,t('ex.set.eg'))+
+    `<div style="margin-top:12px">${st.items.map((e,i)=>{const nm=e.n||t('common.move'),min=`<input class="n" data-xi="${i}" data-f="min" inputmode="decimal" value="${esc(e.min??'')}" aria-label="${t('common.ariaMinutes',{name:esc(nm)})}"><span>${t('common.min')}</span>`,
+      x=`<button class="x" data-act="exsrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(nm)})}">×</button>`;
+      return e.mets?`<div class="srow"><span class="nm">${esc(e.n)}<small id="xsk-${i}">${S.hideK?'':t('common.approxKcal',{n:exsKcal(e)})}</small></span>${min}${x}</div>`:
+        `<div class="srow"><input class="full" data-xi="${i}" data-f="n" maxlength="30" placeholder="${t('ex.set.name')}" value="${esc(e.n)}" aria-label="${t('ex.set.name')}"><span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${t('ex.set.kcalAria',{name:esc(nm)})}"><span>kcal</span>${x}</div>`}).join('')}</div>`+
+    (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="exsadd">${t('ex.addPlus',{label:t('ex.add')})}</button>`:`<p class="note">${t('ex.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+setFoot(st,'m','exssave','exsdel')}
 function exsOpen(set){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;
   xs.set=set?{orig:set.n,n:set.n,items:set.items.map(e=>({...e}))}:{orig:null,n:'',items:[]};exsForm();setTop()}
 function exsPick(){xs.rec=recentEx();const chip=(a,k,l)=>`<button class="chip" data-act="exspick" data-k="${a}" data-j="${k}">${l}</button>`;
-  $('#xbody').innerHTML=`<button class="chip" data-act="exsback">‹ セットにもどる</button>`+
-    (xs.rec.length?`<h4 class="xh">よく使う</h4><div class="chips" style="flex-wrap:wrap">${xs.rec.map((e,j)=>chip('rec',j,esc(e.n)+(e.min?' '+e.min+'分':''))).join('')}</div>`:'')+
-    `<h4 class="xh">消費カロリーの数字を自分で入れる</h4><div class="chips" style="flex-wrap:wrap">${DIRECT.map((n,j)=>chip('direct',j,n)).join('')}${chip('direct',-1,'ほかの名前')}</div>`+
+  $('#xbody').innerHTML=`<button class="chip" data-act="exsback">${t('food.set.back')}</button>`+
+    (xs.rec.length?`<h4 class="xh">${t('ex.recent')}</h4><div class="chips" style="flex-wrap:wrap">${xs.rec.map((e,j)=>chip('rec',j,esc(e.n)+(e.min?' '+t('common.minutes',{n:e.min}):''))).join('')}</div>`:'')+
+    `<h4 class="xh">${t('ex.ownKcal')}</h4><div class="chips" style="flex-wrap:wrap">${DIRECT.map((n,j)=>chip('direct',j,n)).join('')}${chip('direct',-1,t('ex.otherName'))}</div>`+
     EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="exspick" data-k="ex" data-j="${i}"><span>${EX[i][0]}</span></button>`).join('')).join('');setTop()}
 function exsTake(k,j){const st=xs.set;if(!st||st.items.length>=SETITEMS)return;let e;
   if(k==='rec'){const r=xs.rec[j];e={n:r.n,mets:r.mets??null,min:r.min??null,kcal:r.kcal}}
@@ -4121,11 +4161,11 @@ function exsTake(k,j){const st=xs.set;if(!st||st.items.length>=SETITEMS)return;l
   if(e.mets&&!(e.min&&Math.abs(e.kcal-exKcal(e.mets,e.min))<=1))e.mets=null;
   st.items.push(e);exsForm()}
 function exsSave(){const st=xs.set,n=cut(st.n.trim(),20).trim();
-  if(!n)return setSay('セットの名前を入れてください。','#sn');
-  if(!st.items.length)return setSay('運動を1つ以上足してください。');
+  if(!n)return setSay(t('food.set.needName'),'#sn');
+  if(!st.items.length)return setSay(t('ex.set.needOne'));
   for(let i=0;i<st.items.length;i++){const e=st.items[i],m=pf(e.min),k=Math.round(pf(e.kcal));
-    if(e.mets){if(!(m>0&&m<=1440))return setSay(`「${e.n}」の時間(分)を入れてください。`,`[data-xi="${i}"][data-f="min"]`)}
-    else{if(!e.n.trim())return setSay('運動の名前を入れてください。',`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(`「${e.n}」の消費カロリーを入れてください。`,`[data-xi="${i}"][data-f="kcal"]`)}}
+    if(e.mets){if(!(m>0&&m<=1440))return setSay(t('ex.set.needMin',{name:e.n}),`[data-xi="${i}"][data-f="min"]`)}
+    else{if(!e.n.trim())return setSay(t('ex.needName'),`[data-xi="${i}"][data-f="n"]`);if(!(k>0&&k<LIMITS.kcalMax))return setSay(t('ex.set.needKcal',{name:e.n}),`[data-xi="${i}"][data-f="kcal"]`)}}
   const items=st.items.map(e=>{const m=pf(e.min);return {n:cut(e.n.trim(),LIMITS.nameMax),mets:e.mets,min:m>0&&m<=1440?m:null,kcal:exsKcal(e)}});
   if(!putSet(S.exSets,st.orig,{n,items}))return;save();exList();setTop()}
 function exsUse(st){const D=mutDay();st.items.forEach(e=>{popId=uid();D.ex.push({id:popId,n:e.n,mets:e.mets,min:e.min,kcal:e.mets&&e.min?exKcal(e.mets,e.min):e.kcal})});save();closeSheet();render()}
@@ -4376,7 +4416,7 @@ function delMyFood(){
   const ed=fs.edit;if(!ed||!confirm(t('myfood.delete.confirm',{name:ed.n})))return;
   const at=myAt(ed);if(at>=0){S.myFoods.splice(at,1);save();pend=true}backToList()} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>運動を足す</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ex.add')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
 /* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
 const DIRECTK=['fitbike','zwift','fitboxing','ringfit','bike','pedometer'];
@@ -4388,23 +4428,23 @@ function recentEx(){const seen={},out=[];
     const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
     if(!seen[key]&&out.length<6){seen[key]=1;out.push(e)}}));return out}
 function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
-  (S.exSets.length?'<h4 class="xh">セット(押すとまとめて記録)</h4>':'')+S.exSets.map(st=>`<div class="quick"><button data-act="useexs" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${exsSum(st.items)}</small></button><button class="chip" data-act="editexs" data-n="${esc(st.n)}" aria-label="セット「${esc(st.n)}」を直す">直す</button><button class="x" data-act="delexs" data-n="${esc(st.n)}" aria-label="セット「${esc(st.n)}」を消す">×</button></div>`).join('')+
-  `<button class="btn ghost sq" style="margin-top:8px" data-act="newexs">＋ 運動のセットを作る</button>`+
-  (xs.rec.length?`<h4 class="xh">よく使う(押すとそのまま記録)</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+e.min+'分':''} <small style="color:var(--move);font-weight:700">${S.hideK?'':e.kcal+'kcal'}</small></button>`).join('')}</div>`:'')+
-  `<h4 class="xh">数字をそのまま入れる</h4><p class="note" style="margin:0 0 8px">バイクやゲーム、時計に出た消費カロリーを入れます</p>
+  (S.exSets.length?`<h4 class="xh">${t('ex.sets.head')}</h4>`:'')+S.exSets.map(st=>`<div class="quick"><button data-act="useexs" data-n="${esc(st.n)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${exsSum(st.items)}</small></button><button class="chip" data-act="editexs" data-n="${esc(st.n)}" aria-label="${t('food.set.editAria',{name:esc(st.n)})}">${t('common.edit')}</button><button class="x" data-act="delexs" data-n="${esc(st.n)}" aria-label="${t('food.set.deleteAria',{name:esc(st.n)})}">×</button></div>`).join('')+
+  `<button class="btn ghost sq" style="margin-top:8px" data-act="newexs">${t('ex.sets.make')}</button>`+
+  (xs.rec.length?`<h4 class="xh">${t('ex.recent.head')}</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+t('common.minutes',{n:e.min}):''} <small style="color:var(--move);font-weight:700">${S.hideK?'':e.kcal+'kcal'}</small></button>`).join('')}</div>`:'')+
+  `<h4 class="xh">${t('ex.direct.head')}</h4><p class="note" style="margin:0 0 8px">${t('ex.direct.note')}</p>
   <div class="chips" style="flex-wrap:wrap;padding:0 0 8px">${DIRECT.map(n=>`<button class="chip" data-act="dn" data-n="${n}">${n}</button>`).join('')}</div>
-  <div class="field"><label for="dn">名前</label><input id="dn" style="width:11em;text-align:left" placeholder="例:Zwift" maxlength="30"></div>
-  <div class="field"><label for="dk">消費カロリー(kcal)</label><input id="dk" inputmode="numeric"></div>
-  <div class="field"><label for="dm">時間(分)<br><small style="color:var(--sub)">入れなくてもOK</small></label><input id="dm" inputmode="numeric"></div>
-  <button class="go m" data-act="adddirect">この数字で記録する</button>
-  <h4 class="xh">時間から計算する</h4><p class="note" style="margin:0 0 6px">${S.hideW?'記録した体重':`体重 ${S.weight}kg `}で計算します(設定で変更できます)。じっとしていても使う分は引いています</p>`+
-  EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${EX[i][0]}</span>${S.hideK?'':`<small>30分で <span class="num">${exKcal(EX[i][1],30)}</span>kcal</small>`}</button>`).join('')).join('')}
+  <div class="field"><label for="dn">${t('common.name')}</label><input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" maxlength="30"></div>
+  <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
+  <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
+  <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>
+  <h4 class="xh">${t('ex.calc.head')}</h4><p class="note" style="margin:0 0 6px">${S.hideW?t('ex.calc.noteHidden'):t('ex.calc.note',{kg:S.weight})}</p>`+
+  EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${EX[i][0]}</span>${S.hideK?'':`<small>${t('ex.per30',{n:`<span class="num">${exKcal(EX[i][1],30)}</span>`})}</small>`}</button>`).join('')).join('')}
 function exDetail(i){xs.sel=i;const e=EX[i];
-  $('#xbody').innerHTML=`<button class="chip" data-act="backex">‹ 一覧にもどる</button><h3 style="margin:14px 0 0">${e[0]}</h3>
-    <div class="big"><input id="min" class="num" inputmode="numeric" value="30" aria-label="時間(分)"><span>分</span></div>
-    <div class="chips">${[10,20,30,45,60,90].map(m=>`<button class="chip" data-act="min" data-m="${m}">${m}分</button>`).join('')}</div>
-    <div class="prev" style="grid-template-columns:1fr 1fr"><div><b class="num" id="xk" style="color:var(--move);font-size:26px"></b>消費 kcal</div><div><b class="num">${e[1]}</b>メッツ(運動の強さ)</div></div>
-    <button class="go m" data-act="addex">運動を記録する</button>`;prevEx()}
+  $('#xbody').innerHTML=`<button class="chip" data-act="backex">${t('common.back')}</button><h3 style="margin:14px 0 0">${e[0]}</h3>
+    <div class="big"><input id="min" class="num" inputmode="numeric" value="30" aria-label="${t('common.minLabel')}"><span>${t('common.min')}</span></div>
+    <div class="chips">${[10,20,30,45,60,90].map(m=>`<button class="chip" data-act="min" data-m="${m}">${t('common.minutes',{n:m})}</button>`).join('')}</div>
+    <div class="prev" style="grid-template-columns:1fr 1fr"><div><b class="num" id="xk" style="color:var(--move);font-size:26px"></b>${t('ex.detail.kcal')}</div><div><b class="num">${e[1]}</b>${t('ex.detail.mets')}</div></div>
+    <button class="go m" data-act="addex">${t('ex.detail.go')}</button>`;prevEx()}
 const prevEx=()=>{$('#xk').textContent=kc(exKcal(EX[xs.sel][1],pf($('#min').value)||0))};
 
 /* ===== 記録を直す =====
@@ -4432,10 +4472,10 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
 function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 8px;overflow-wrap:anywhere">${esc(e.n)}</h3>
-    <div class="field"><label for="em">時間(分)${e.mets?'':'<br><small style="color:var(--sub)">入れなくてもOK</small>'}</label><input id="em" inputmode="decimal" value="${e.min??''}"></div>
-    <div class="field"><label for="ek">消費カロリー(kcal)</label><input id="ek" inputmode="numeric" value="${e.kcal}"></div>
-    ${e.mets?'<p class="note" style="margin:0 0 6px">時間を変えると、カロリーを計算し直します。</p>':''}
-    <button class="go m" data-act="upex">この内容に変更する</button></div>`;
+    <div class="field"><label for="em">${t('common.minLabel')}${e.mets?'':`<br><small style="color:var(--sub)">${t('common.optional')}</small>`}</label><input id="em" inputmode="decimal" value="${e.min??''}"></div>
+    <div class="field"><label for="ek">${t('common.kcalBurned')}</label><input id="ek" inputmode="numeric" value="${e.kcal}"></div>
+    ${e.mets?`<p class="note" style="margin:0 0 6px">${t('ex.edit.recalc')}</p>`:''}
+    <button class="go m" data-act="upex">${t('common.apply')}</button></div>`;
   openSheet()}
 // 時間を変えたら計算し直す。元の時間に戻したら、記録していたカロリーに戻す
 function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0)$('#ek').value=m===xs.min?xs.kcal:exKcal(xs.mets,m)}
@@ -4484,8 +4524,8 @@ document.addEventListener('click',ev=>{
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='pick'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;foodDetail(+d.i)}
   else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
-  else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,`前回の${MEALS[fs.m]}`);listAdded()}}
-  else if(a==='useset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st){addCopies(st.items,fs.m,`セット「${st.n}」`);listAdded()}}
+  else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,t('food.from.last',{meal:MEALS[fs.m]}));listAdded()}}
+  else if(a==='useset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st){addCopies(st.items,fs.m,t('food.from.set',{name:st.n}));listAdded()}}
   else if(a==='unadd')unadd(+d.i);
   else if(a==='relog'){const e=fs.logs[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
   else if(a==='delset'){const st=(S.sets||[]).find(x=>x.n===d.n);if(st&&confirm(t('set.delete.confirm',{name:st.n}))){S.sets=S.sets.filter(x=>x.n!==st.n);save();foodList()}}
@@ -4562,7 +4602,7 @@ document.addEventListener('click',ev=>{
   else if(a==='dn'){$('#dn').value=d.n;$('#dk').focus()}
   else if(a==='reex'){const e=xs.rec[+d.j];popId=uid();mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal});save();closeSheet();render()}
   else if(a==='adddirect'){const k=Math.round(pf($('#dk').value)),m=pf($('#dm').value);if(!(k>0&&k<LIMITS.kcalMax))return $('#dk').focus();
-    popId=uid();mutDay().ex.push({id:popId,n:$('#dn').value.trim()||'運動',mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
+    popId=uid();mutDay().ex.push({id:popId,n:$('#dn').value.trim()||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=pf($('#min').value);if(!(min>0))return $('#min').focus();
     const e=EX[xs.sel];popId=uid();mutDay().ex.push({id:popId,n:e[0],mets:e[1],min,kcal:exKcal(e[1],min)});save();closeSheet();render()}
   else if(a==='delfood'||a==='delex')delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);
@@ -4589,7 +4629,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='sq'){fs.sq=el.value;setRows()}
   else if(el.id==='sn'){const d=(fs&&fs.set)||(xs&&xs.set);if(d)d.n=el.value}
   else if(el.dataset.si!=null&&fs&&fs.set){fs.set.items[+el.dataset.si].g=el.value;$('#stot').innerHTML=setKcal()}
-  else if(el.dataset.xi!=null&&xs&&xs.set){const i=+el.dataset.xi,e=xs.set.items[i];e[el.dataset.f]=el.value;if(e.mets){const k=$('#xsk-'+i);if(k&&!S.hideK)k.textContent=`約${exsKcal(e)}kcal`}}
+  else if(el.dataset.xi!=null&&xs&&xs.set){const i=+el.dataset.xi,e=xs.set.items[i];e[el.dataset.f]=el.value;if(e.mets){const k=$('#xsk-'+i);if(k&&!S.hideK)k.textContent=t('common.approxKcal',{n:exsKcal(e)})}}
   else if(el.id==='g')prevFood();
   else if(el.id==='min')prevEx();
   else if(el.id==='em')editMin();
