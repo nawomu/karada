@@ -2546,6 +2546,12 @@ test('読み込み: 暦に無い日の体重とヘルスケアは入れない', 
   const c = a.json("cleanState({days:{},weights:{'2026-13-45':60,'2026-02-30':60,'2026-02-28':60},hk:{'2026-13-45':{steps:1}},hkDone:{'2026-13-45':1}})");
   assert.deepStrictEqual([c.weights, c.hk, c.hkDone], [{ '2026-02-28': 60 }, {}, {}]);
 });
+test('読み込み: 名前の無い自分の食品は入れず、カロリーの無いものは「null」と出さない', () => {
+  const a = load({ guide: 1 });
+  assert.deepStrictEqual(a.json("cleanState({days:{},myFoods:[1,[null],[''],['a']]}).myFoods.map(f=>f[0])"), ['a']);
+  a.run("S.myFoods=cleanState({days:{},myFoods:[['a']]}).myFoods;foodSheet(0);fs.cat=CAT.mine;foodList()");
+  clean(a.els['#flist'].innerHTML, 'マイ食品');
+});
 let failed = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('ok   ' + name); }
