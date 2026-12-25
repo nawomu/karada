@@ -2928,22 +2928,23 @@ test('アルコールの例外: 成分表が「-」でも 0 のまま(表でも 
   for (const n of ['ウーロンハイ', '緑茶ハイ', 'カシスオレンジ']) assert.ok(Number(of(n)) > 0, n);
 });
 
-test('食物繊維とビタミンEの例外: 「飲み物・他」だけ、一覧の物は外す', () => {
+test('飲み物の例外(食物繊維・ビタミンE・B12): 「飲み物・他」だけ、一覧の物は外す', () => {
   const C = require('../tools/check_blanks.js');
-  const main = new Map([['00001', { ...Object.fromEntries(Object.values(C.MAIN).map(id => [id, '1'])), 'FIB-': '-', TOCPHA: '-' }]]);
-  const food = { ...Object.fromEntries(Object.keys(C.MAIN).map(k => [k, 1])), fib: 0, ve: 0 };
+  const main = new Map([['00001', { ...Object.fromEntries(Object.values(C.MAIN).map(id => [id, '1'])), 'FIB-': '-', TOCPHA: '-', VITB12: '-' }]]);
+  const food = { ...Object.fromEntries(Object.keys(C.MAIN).map(k => [k, 1])), fib: 0, ve: 0, b12: 0 };
   const blank = who => C.judge(food, main, new Map(), who).blank.sort();
   assert.deepStrictEqual(blank({ cat: 'drink', id: 'jp-9999' }), []);
-  assert.deepStrictEqual(blank({ cat: 'veg', id: 'jp-9999' }), ['fib', 've']);
-  assert.deepStrictEqual(blank({ cat: 'drink', id: C.ZERO_OK.fib.except[0] }), ['fib', 've']);
+  assert.deepStrictEqual(blank({ cat: 'veg', id: 'jp-9999' }), ['b12', 'fib', 've']);
+  // 外す一覧は列ごと。一覧の物は、その列だけ空欄の候補になる
+  for (const k of ['fib', 've', 'b12']) assert.ok(blank({ cat: 'drink', id: C.ZERO_OK[k].except[0] }).includes(k), k);
 });
 
-test('ご飯とお茶だけの7日: 食物繊維・ビタミンE・アルコールに「※」も「−」も出ない', () => {
+test('ご飯とお茶だけの7日: 食物繊維・ビタミンE・B12・アルコールに「※」も「−」も出ない', () => {
   const a = load({ guide: 1 });
   a.run(`for (let k = 0; k < 7; k++) for (const n of ['ごはん(白米)', '卵', '牛乳', '緑茶', 'コーヒー', '麦茶', 'ウーロン茶']) food(k, FOODS.find(f => f[0] === n).slice(2), { n, g: 150 });
-    S.pins = [IX.fib, IX.ve, IX.alc];`);
+    S.pins = [IX.fib, IX.ve, IX.b12, IX.alc];`);
   const view = a.view();
-  for (const key of ['fib', 've', 'alc']) {
+  for (const key of ['fib', 've', 'b12', 'alc']) {
     const i = a.run(`IX.${key}`), row = view.match(new RegExp(`<button class="nut[^>]*data-i="${i}">[\\s\\S]*?</button>`));
     assert.ok(row, key);
     assert.ok(!/[※−]/.test(textOf(row[0])), `今日の行 ${key}: ${textOf(row[0])}`);
