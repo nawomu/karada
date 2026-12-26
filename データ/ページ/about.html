@@ -4,7 +4,7 @@
 -->
 <style>
 .hero{display:grid;grid-template-columns:1fr 340px;gap:56px;align-items:center;padding:20px 0 0}
-.hero h1{font-size:58px;letter-spacing:.02em;margin:0 0 14px;line-height:1.25}.eyebrow{color:var(--food);font-weight:700;margin:0 0 6px}.hero .sub{font-size:18px;margin:0 0 24px}.hero .note{margin:14px 0 0}
+.hero h1{font-size:58px;letter-spacing:.02em;margin:0 0 14px;line-height:1.25}.nw{display:inline-block}.hero .sub{font-size:18px;margin:0 0 24px}.hero .note{margin:14px 0 0}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:44px 48px;margin-top:22px}.feat section{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}.feat h3{font-size:20px;margin:0 0 6px}
 .shot{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
 .eat{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:center;margin-top:64px}.eat h2{margin-top:0;font-size:28px}
@@ -18,12 +18,11 @@
 </style>
 <main>
 <div class="hero"><div>
-<p class="eyebrow">{{t:app.sub}}</p>
 <h1>食べたら動け。</h1>
 <p class="sub">{{t:app.desc}}</p>
 <a class="go" href="./">アプリを開く</a>
 <p class="note">いまは無料で、広告もありません。ダウンロードはいりません。</p>
-</div><figure class="vid"><video muted loop playsinline preload="metadata" poster="site/run.webp" src="site/run.mp4" aria-label="体重の折れ線が、走るブロッコリーのブロッコ Z になる動画"></video></figure></div>
+</div><figure class="vid"><video muted loop playsinline preload="metadata" poster="site/run.webp" src="site/run.mp4" aria-label="体重の折れ線が、走るブロッコリーのブロッコ Z になる動画"></video><figcaption data-at="9.8">{{t:app.sub}}</figcaption></figure></div>
 
 <div class="aisay"><div>
 <h2>食べたものを話すだけ。計算は、AIにおまかせ。</h2>
@@ -45,8 +44,8 @@
 <section><img class="shot" src="site/shot_diary.webp" alt="今日の日記。昼食のひとことに、AIのコメントが付いている" width="640" height="1247" loading="lazy"><div><h3>日記に、AIのひとこと</h3><p>食事や運動に、写真とひとことを残せます。</p><p>Claude などの AI をつなぐと、記録を読んでコメントしてくれます。<a href="ai.html">つなぎ方を見る</a></p></div></section>
 </div>
 
-<div class="eat"><figure class="vid"><video muted loop playsinline preload="none" poster="site/eat.webp" src="site/eat.mp4" aria-label="ブロッコ Z がたくさん食べて太り、腹筋と縄跳びをして走る動画"></video></figure><div>
-<h2>食べすぎた日があっても、大丈夫です。</h2>
+<div class="eat"><figure class="vid"><video muted loop playsinline preload="none" poster="site/eat.webp" src="site/eat.mp4" aria-label="ブロッコ Z がたくさん食べて太り、腹筋と縄跳びをして走る動画"></video><figcaption data-at="16.4">{{t:app.sub}}</figcaption></figure><div>
+<h2><span class="nw">食べすぎた日が</span><span class="nw">あっても、</span><span class="nw">大丈夫です。</span></h2>
 <p>1日ぴったりを目指さず、数日のバランスで見ます。旅行や体調のわるい日は「おやすみの日」に。飲み会の予定も、先に入れておけます。</p>
 </div></div>
 
@@ -89,7 +88,8 @@
 /* 動画:見えている間だけ、音なしで動かす。「動きを減らす」設定の人には、止まった絵を出し、押したら動く */
 (function(){var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.vid').forEach(function(f){var v=f.querySelector('video'),b=document.createElement('button'),off=still;b.type='button';
-function say(){b.textContent=v.paused?'動かす':'止める'}
+function say(){b.setAttribute('aria-label',v.paused?'動画を動かす':'動画を止める');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="'+(v.paused?'M4 2l12 7-12 7z':'M3 2h4v14H3zM11 2h4v14h-4z')+'"/></svg>'}
+var cap=f.querySelector('figcaption');v.ontimeupdate=function(){f.classList.toggle('end',v.currentTime>=+cap.dataset.at)}; // ロゴが出たら、合言葉も出す
 b.onclick=function(){off=!v.paused;if(off)v.pause();else v.play()};v.onplay=v.onpause=say;say();f.appendChild(b);
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){if(!off){var p=v.play();if(p)p.catch(say)}}else v.pause()},{threshold:.35}).observe(f)})})();
 </script>

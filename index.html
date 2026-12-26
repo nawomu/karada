@@ -1445,9 +1445,10 @@ const WORDS={
 'hk.secret':['このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。','This URL works like a password. Don’t show it. Recreating the AI URL disables this one.'],
 'hk.easy':['ショートカットを入れる','Add the shortcut'],
 'hk.easy1':['上の「コピー」で、URLをコピーする','Tap Copy above to copy the URL'],
-'hk.easy2':['下の「{add}」を押し、開いたファイルをショートカットアプリで開く','Tap “{add}” below and open the file in the Shortcuts app'],
-'hk.easy3':['URLを聞かれるので、コピーしたURLを貼って追加する','When asked for the URL, paste it and add the shortcut'],
+'hk.easy2':['下の「{add}」を押す。ショートカットアプリが開いたら「ショートカットを設定」を押す','Tap “{add}” below. When the Shortcuts app opens, tap “Set Up Shortcut”'],
+'hk.easy3':['コピーしたURLを貼って、「ショートカットを追加」を押す','Paste the copied URL and tap “Add Shortcut”'],
 'hk.easy4':['ショートカットアプリで「EatMoveZ」を1回押す。許可を聞かれたら、歩数とアクティブエネルギーを許可する','In Shortcuts, tap “EatMoveZ” once. When asked, allow Steps and Active Energy, and the network access'],
+'hk.easy5':['このアプリに戻り、ファイルの画面を左上の「×」で閉じる','Come back to this app and close the file screen with × at the top left'],
 'hk.add':['iPhoneに追加する','Add to iPhone'],
 'hk.easyNote':['送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。','It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.'],
 'hk.auto1':['毎日、自動で送る','Send automatically every day'],
@@ -1937,7 +1938,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.64'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.65'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5540,7 +5541,7 @@ function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=
   const lines=(tx,size,color,o={})=>{cardWrap(measure,tx,size,o.w||W,o.max||3).forEach(l=>{text(l,x0,y+size,size,color,o);y+=size*1.45})};
   const card=(title,fn)=>{const bg=rect(P,y,CW-P*2,0,32,'card'),top=y;y+=I-8;if(title){text(title,x0,y+40,40,'ink',{bold:true});y+=68}fn();y+=I-12;bg.h=y-top;y+=24};
   const row=(name,right,size,color)=>{const rw=right?measure(right,size)+24:0,yy=y;lines(name,size,color,{w:W-rw,max:2});if(right)text(right,x1,yy+size,size,'sub',{right:true})};
-  ops.push({op:'logo',x:P+8,y:y+2,w:52,h:52});text(APPNAME,P+72,y+42,40,'ink',{bold:true});ops[ops.length-1].wm=true;y+=64;
+  ops.push({op:'logo',x:P+8,y:y+2,w:52,h:52});text(APPNAME,P+72,y+42,40,'ink',{bold:true});ops[ops.length-1].wm=true;text(t('app.sub'),P+72,y+80,24,'sub');y+=98;
   text(data.date,P+8,y+56,56,'ink',{bold:true});y+=92;
   const sum=data.total;
   if(data.rest||sum||data.weight!=null)card('',()=>{
@@ -6289,7 +6290,7 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   const ok=await aiAlive(mine);if(!still()||ok===null)return again();
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
-const HKFILE='EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)
+const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)。同じ住所の中だと、ホーム画面のアプリが丸ごとファイルの画面になり、戻れない。外の住所なら「×」の付いた画面で開く
 const SITE={about:'about.html',ai:'ai.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
@@ -6303,7 +6304,7 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
      !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{connect:t('ai.connect'),remake:t('ai.remake')}):t('hk.howMake',{connect:t('ai.connect'),make:t('ai.make')})})}</p>`:
      `<h3>${t('hk.dest')}</h3>${urlRow('hkurl',t('hk.dest'),'hkcopy')}
       <p class="note">${t('hk.secret')}</p></div><div><h3>${t('hk.easy')}</h3><ol class="hksteps">
-`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+`      </ol>
+`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+step(t('hk.easy5'))+`      </ol>
       <a class="btn" style="margin:12px 0" href="${HKFILE}">${t('hk.add')}</a><p class="note">${t('hk.easyNote')}</p></div>
       <div><h3>${t('hk.auto1')}</h3><p class="note">${t('hk.step9',{run:b(t('hk.ios.run'))})}</p><p class="note">${t('hk.after')}</p>`)+
     `</div><details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary><p class="note">${t('hk.one')}</p>

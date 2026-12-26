@@ -892,9 +892,10 @@ hk.dest,ヘルスケアの送り先のURL,Destination URL for Health,iPhoneの�
 hk.secret,このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。,This URL works like a password. Don’t show it. Recreating the AI URL disables this one.,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.easy,ショートカットを入れる,"Add the shortcut",iPhoneのヘルスケア。英語は未確認
 hk.easy1,上の「コピー」で、URLをコピーする,"Tap Copy above to copy the URL",iPhoneのヘルスケア。英語は未確認
-hk.easy2,下の「{add}」を押し、開いたファイルをショートカットアプリで開く,"Tap “{add}” below and open the file in the Shortcuts app",iPhoneのヘルスケア。英語は未確認
-hk.easy3,URLを聞かれるので、コピーしたURLを貼って追加する,"When asked for the URL, paste it and add the shortcut",iPhoneのヘルスケア。英語は未確認
+hk.easy2,下の「{add}」を押す。ショートカットアプリが開いたら「ショートカットを設定」を押す,"Tap “{add}” below. When the Shortcuts app opens, tap “Set Up Shortcut”",iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
+hk.easy3,コピーしたURLを貼って、「ショートカットを追加」を押す,"Paste the copied URL and tap “Add Shortcut”",iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
 hk.easy4,ショートカットアプリで「EatMoveZ」を1回押す。許可を聞かれたら、歩数とアクティブエネルギーを許可する,"In Shortcuts, tap “EatMoveZ” once. When asked, allow Steps and Active Energy, and the network access",iPhoneのヘルスケア。英語は未確認
+hk.easy5,このアプリに戻り、ファイルの画面を左上の「×」で閉じる,"Come back to this app and close the file screen with × at the top left",iPhoneのヘルスケア。英語は未確認
 hk.add,iPhoneに追加する,"Add to iPhone",iPhoneのヘルスケア。英語は未確認
 hk.easyNote,送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。,"It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.",iPhoneのヘルスケア。英語は未確認
 hk.auto1,毎日、自動で送る,"Send automatically every day",iPhoneのヘルスケア。英語は未確認

@@ -1276,7 +1276,7 @@ test('ヘルスケア: ほかの運動と両方を数えている日は「重複
   const b = load({ guide: 1 }); b.run(HK + 'hkIn(0,8000,300)'); b.click('hkadd'); assert(!b.view().includes('class="hktwice"'), 'ヘルスケアの分だけなら出ない');
 });
 test('ヘルスケア: 配るショートカットへのリンクは、送り先のURLがあるときだけ出て、ファイルもある', () => {
-  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), a = load({ guide: 1 }), link = 'href="EatMoveZ.shortcut"';
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), a = load({ guide: 1 }), link = 'href="https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut"'; // 外の住所で開く(中の住所だと、ホーム画面のアプリから戻れなくなる)
   a.run("openG.add('sethk')"); assert(!a.run('hkCard()').includes(link));
   a.run("C={token:'x',ai:true,aik:'k'}"); assert(a.run('hkCard()').includes(link));
   assert.strictEqual(fs.readFileSync(path.join(root, 'EatMoveZ.shortcut')).subarray(0, 4).toString(), 'AEA1', '署名ずみの形');
