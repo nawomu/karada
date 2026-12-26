@@ -147,6 +147,9 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
 .aiq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:13px}
 .aiq span{flex:1;min-width:0}
+/* 気づいてほしい知らせの赤い丸。枠の左上の角に重ねる */
+.pip{position:absolute;top:-5px;left:-5px;width:14px;height:14px;border-radius:50%;background:var(--warn);border:2px solid var(--bg)}
+.aiq,.updcard{position:relative}
 .aiq .btn,.ailist .btn{min-height:40px;white-space:nowrap}
 .ailist{margin-top:10px}
 .ailist .btn.all{width:100%;font-size:13px;margin:4px 0 6px}
@@ -280,7 +283,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-ra
 .l7k i.rest::after{width:4px;height:4px}
 
 /* 月のカレンダー */
-.hkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.hkrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.hkrow .brk{flex-basis:100%;height:0;margin-top:-10px}.hkrow:has(.brk){justify-content:flex-start}.hkrow>span{flex:1 1 160px;min-width:0}.hkrow a.chip{text-decoration:none}
 .hkrow small{display:block;font-size:12px;color:var(--sub)}
 .hktwice{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--over-soft);font-size:13px}.hktwice p{margin:0}.hktwice b{display:block;color:var(--over);font-size:14px}.hktwice .chips{flex-wrap:wrap;padding:8px 0 0}.hktwice .chip{min-height:40px}
 .hkrow .chip{flex:none;min-height:40px;color:var(--move);border-color:var(--move)}
@@ -491,7 +495,7 @@ a.csave{display:block;text-align:center;text-decoration:none}
 .newline .tx{flex:1;min-width:0;overflow-wrap:anywhere} .newline small{display:block;font-size:11px;color:var(--sub)}
 .newline.in{animation:fadein .4s ease}
 @keyframes fadein{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}}
-.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .last7 button{position:relative}
 .last7 button .ndot{position:absolute;top:0;right:3px;width:10px;height:10px;border:2px solid var(--bg)}
 .hrow{position:relative}
@@ -500,7 +504,7 @@ a.csave{display:block;text-align:center;text-decoration:none}
 nav button.has-new,nav button.has-upd{position:relative}
 nav button.has-upd::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--warn)}
 .updcard{border-color:var(--food)} .updcard h2{margin:0 0 4px} .updcard .go{margin-top:10px}
-nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--ink)}
+nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--warn)}
 .newline,.ndot,.newtag{transition:opacity .3s,transform .12s} .gone{opacity:0}
 /* 日記の流れ(履歴) */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
@@ -824,6 +828,7 @@ const WORDS={
 'today.trend.same':['いつも通り →','About usual →'],
 'today.ai.wrote':['AIが {n} 書きました。量を確かめてください','AI added {n}. Please check the amounts'],
 'today.ai.checked':['確かめた','Checked'],
+'today.ai.aria':['今日(AIが書いた記録があります)','Today (records added by AI)'],
 'guide.course':['コース','Eating style'],
 'guide.targetHidden':['1日の目安は「{goals}」で変えられます','You can change your daily target in {goals}'],
 'guide.target':['1日の目安は {range} です','Your daily target is {range}'],
@@ -1447,9 +1452,12 @@ const WORDS={
 'hk.easy1':['上の「コピー」で、URLをコピーする','Tap Copy above to copy the URL'],
 'hk.easy2':['下の「{add}」を押す。ショートカットアプリが開いたら「ショートカットを設定」を押す','Tap “{add}” below. When the Shortcuts app opens, tap “Set Up Shortcut”'],
 'hk.easy3':['コピーしたURLを貼って、「ショートカットを追加」を押す','Paste the copied URL and tap “Add Shortcut”'],
-'hk.easy4':['ショートカットアプリで「EatMoveZ」を1回押す。許可を聞かれたら、歩数とアクティブエネルギーを許可する','In Shortcuts, tap “EatMoveZ” once. When asked, allow Steps and Active Energy, and the network access'],
-'hk.easy5':['このアプリに戻り、ファイルの画面を左上の「×」で閉じる','Come back to this app and close the file screen with × at the top left'],
+'hk.easy4':['このアプリに戻り、ファイルの画面を左上の「×」で閉じる','Come back to this app and close the file screen with × at the top left'],
+'hk.easy5':['下の「{run}」を押す。はじめの1回は、歩数・アクティブエネルギー・送信の許可を順に聞かれるので、許可する(「常に許可」「Always Allow」が便利です)','Tap “{run}” below. The first time, allow Steps, Active Energy and sending when asked (“Always Allow” is handy)'],
 'hk.add':['iPhoneに追加する','Add to iPhone'],
+'hk.run':['歩数をもらいに行く','Get my steps'],
+'hk.runNote':['待っているだけでは届きません。押すとショートカットアプリが開いて、いまの歩数とカロリーを送ります。終わったら、左上の「◀」でこのアプリに戻ってください。「No Samples Found」と出たら、その種類の今日の記録がヘルスケアに無いか、許可がまだです。','Nothing arrives just by waiting. This opens Shortcuts and sends your current steps and calories. When it finishes, come back with ◀ at the top left. “No Samples Found” means Health has no record of that kind today, or access is not allowed yet.'],
+'hk.runShort':['いまの分をもらう','Update now'],
 'hk.easyNote':['送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。','It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.'],
 'hk.auto1':['毎日、自動で送る','Send automatically every day'],
 'hk.howto':['自分で作る(追加できないとき・体重も送るとき)','Make it yourself (if adding fails, or to send weight too)'],
@@ -1938,7 +1946,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.65'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.66'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5091,7 +5099,8 @@ function exTrend(end){
   const usual=r0(old*7/n),word=now*100>usual*(100+LIMITS.trendBand)?t('today.trend.more'):now*100<usual*(100-LIMITS.trendBand)?t('today.trend.less'):t('today.trend.same');
   return {now,usual,word};
 }
-const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq"><span>${t('today.ai.wrote',{n:`<b class="num">${t('common.items',{n,count:n})}</b>`})}</span><button class="btn ghost" data-act="aiseen">${t('today.ai.checked')}</button></div>`:''};
+const PIP='<i class="pip" aria-hidden="true"></i>'; // 知らせの赤い丸
+const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq">${PIP}<span>${t('today.ai.wrote',{n:`<b class="num">${t('common.items',{n,count:n})}</b>`})}</span><button class="btn ghost" data-act="aiseen">${t('today.ai.checked')}</button></div>`:''};
 const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFood()||Object.values(S.days).some(d=>d.ex.length);
 const nowMeal=()=>{const h=new Date().getHours();const [b,l,d]=LIMITS.nowMeal;return h<b?0:h<l?1:h<d?2:3};
 /* 「自分のタイプ」の選ぶ欄。案内と「目標」で同じもの。もう一度押すと外れる */
@@ -5638,9 +5647,9 @@ const cmIsNew=c=>!cmSet.has(c.id)&&cmNew().some(x=>x.id===c.id);
 function cmLine(){const u=cmNew(),n=u.length,more=n>cmCount;cmCount=n;if(!n)return '';const k=u[n-1].k;
   return `<button class="newline${more?' in':''}" data-act="cmgo" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">${t('cm.line',{n,count:n})}${k===cur?'':`<small>${t('cm.lineDay',{day:relDay(k)||label(k)})}</small>`}</span><span aria-hidden="true">›</span></button>`}
 /* 下の「今日」の印と、ホーム画面のアイコンの数字(開いている間だけ変わる) */
-function cmMark(){const n=cmNew().length;
-  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='today')return;const on=n>0&&tab!=='today';b.classList.toggle('has-new',on);
-    if(on)b.setAttribute('aria-label',t('cm.todayAria'));else if(b.removeAttribute)b.removeAttribute('aria-label')});
+function cmMark(){const n=cmNew().length,w=aiNew(TODAY()).length;
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='today')return;const on=n+w>0&&tab!=='today';b.classList.toggle('has-new',on);
+    if(on)b.setAttribute('aria-label',n?t('cm.todayAria'):t('today.ai.aria'));else if(b.removeAttribute)b.removeAttribute('aria-label')});
   try{if(navigator.setAppBadge){const p=n?navigator.setAppBadge(n):navigator.clearAppBadge();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 function cmShown(id){if(cmSet.has(id)||cmWait.has(id))return;
   cmWait.set(id,{k:cmAt(),t:setTimeout(()=>{cmWait.delete(id);if(!document.hidden){cmSee([id]);cmPaint()}},2000)})}
@@ -5942,14 +5951,16 @@ function last7(here){
 /* ヘルスケアから運動に入れた記録は、名前でなく番号(hkauto-日付)で見分ける。名前は、記録したときの表示の言葉 */
 const HKN=t('health.recName');
 const isHk=e=>String(e.id).startsWith('hkauto-');
-function hkLine(k,day){const h=(S.hk||{})[k];if(!h)return '';
+/* 一度でも届いた人の今日の画面には、いまの分を取りに行くボタンを出す(iPhone だけ) */
+const hkRunBtn=k=>k===TODAY()&&C&&isIOS()&&Object.keys(S.hk||{}).length?`<a class="chip" href="${HKRUN}">${t('hk.runShort')}</a>`:'';
+function hkLine(k,day){const h=(S.hk||{})[k],run=hkRunBtn(k);if(!h)return run&&`<div class="hkrow"><span><b>${t('common.health')}</b></span>${run}</div>`;
   const got=day.ex.find(isHk),same=got&&got.kcal===h.kcal,other=day.ex.some(e=>!isHk(e));
   const state=()=>{if(!h.kcal)return t('health.stepsOnly');if(same)return t('health.added'); // 両方を数えているときの知らせは hkTwice
     if(!got)return other?t('health.overlapBelow'):t('health.notCounted');
     return S.hideK?t('health.diffHidden'):t('health.diff',{a:got.kcal,b:h.kcal})};
   return `<div class="hkrow"><span><b>${t('common.health')}</b> ${h.steps?t('unit.steps',{n:`<span class="num">${fmtNum(h.steps)}</span>`,count:h.steps}):''}${h.steps&&h.kcal&&!S.hideK?dot():''}${h.kcal&&!S.hideK?t('health.used',{n:`<span class="num">${h.kcal}</span>`}):''}`+
     `<small>${state()}</small></span>`+
-    (h.kcal&&!same?`<button class="chip" data-act="hkadd">${got?t('health.useReceived'):t('health.addToEx')}</button>`:'')+'</div>'}
+    (run&&h.kcal&&!same?'<i class="brk"></i>':'')+(h.kcal&&!same?`<button class="chip" data-act="hkadd">${got?t('health.useReceived'):t('health.addToEx')}</button>`:'')+run+'</div>'}
 /* 重複かもしれない日の知らせ。ヘルスケアの分と、ほかの運動の両方を数えている日に出す。
    届くのは1日の合計だけなので、本当に重なっているかはアプリには分からない。決めるのは人。勝手には外さない。
    「重複していない」を押すと、そのときのほかの運動の番号を hkSeen[日] におぼえて消す。あとから運動を足すと、番号がちがうのでまた出る */
@@ -6156,7 +6167,7 @@ const buildOf=html=>(String(html).match(/\nconst BUILD='([\d.-]{1,20})'/)||[])[1
 function buildNew(v){const n=v===BUILD?'':v;if(n===newBuild)return;newBuild=n;buildPaint();if(tab==='settings')softRender()}
 function buildPaint(){document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='settings')return;b.classList.toggle('has-upd',!!newBuild);
   if(newBuild)b.setAttribute('aria-label',t('upd.aria',{settings:t('common.settings')}));else b.removeAttribute('aria-label')})}
-const buildCard=()=>newBuild?`<div class="card updcard" role="status"><h2>${t('upd.title')}</h2><p class="note">${t('upd.note',{now:BUILD,v:newBuild})}</p><button class="go f" data-act="update">${t('upd.go')}</button></div>`:'';
+const buildCard=()=>newBuild?`<div class="card updcard" role="status">${PIP}<h2>${t('upd.title')}</h2><p class="note">${t('upd.note',{now:BUILD,v:newBuild})}</p><button class="go f" data-act="update">${t('upd.go')}</button></div>`:'';
 /* 目標:自分の数字(タイプ・性別と年齢・栄養の目標・からだ)。設定:アプリの決めごと(表示・名前とID・AI・ヘルスケア・データ・版) */
 function vGoals(){
   const T=targets();
@@ -6295,6 +6306,7 @@ const SITE={about:'about.html',ai:'ai.html',privacy:'privacy.html'}; // ホー�
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
+const HKRUN='shortcuts://run-shortcut?name=EatMoveZ'; // 入れてもらったショートカットを、このアプリから動かす。終わって戻ると cloudPull が読む
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=hkLink();
   const b=x=>`<b>${x}</b>`,search=b(t('hk.ios.search')),today=b(t('hk.ios.today')),step=(tx)=>`        <li>${tx}</li>\n`;
   return setFold('sethk',t('hk.title'),n?t('hk.until',{date:fmtDate(last,'md')}):'',`<div class="sects"><p class="note">${t('hk.intro',{move:t('common.move')})}</p>
@@ -6304,8 +6316,9 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
      !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{connect:t('ai.connect'),remake:t('ai.remake')}):t('hk.howMake',{connect:t('ai.connect'),make:t('ai.make')})})}</p>`:
      `<h3>${t('hk.dest')}</h3>${urlRow('hkurl',t('hk.dest'),'hkcopy')}
       <p class="note">${t('hk.secret')}</p></div><div><h3>${t('hk.easy')}</h3><ol class="hksteps">
-`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+step(t('hk.easy5'))+`      </ol>
-      <a class="btn" style="margin:12px 0" href="${HKFILE}">${t('hk.add')}</a><p class="note">${t('hk.easyNote')}</p></div>
+`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+step(t('hk.easy5',{run:t('hk.run')}))+`      </ol>
+      <a class="btn" style="margin:12px 0" href="${HKFILE}">${t('hk.add')}</a>
+      <a class="btn" style="margin:0 0 12px" href="${HKRUN}">${t('hk.run')}</a><p class="note">${t('hk.runNote')}</p><p class="note">${t('hk.easyNote')}</p></div>
       <div><h3>${t('hk.auto1')}</h3><p class="note">${t('hk.step9',{run:b(t('hk.ios.run'))})}</p><p class="note">${t('hk.after')}</p>`)+
     `</div><details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary><p class="note">${t('hk.one')}</p>
       <ol class="hksteps">

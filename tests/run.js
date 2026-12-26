@@ -1279,6 +1279,9 @@ test('ヘルスケア: 配るショートカットへのリンクは、送り先
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), a = load({ guide: 1 }), link = 'href="https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut"'; // 外の住所で開く(中の住所だと、ホーム画面のアプリから戻れなくなる)
   a.run("openG.add('sethk')"); assert(!a.run('hkCard()').includes(link));
   a.run("C={token:'x',ai:true,aik:'k'}"); assert(a.run('hkCard()').includes(link));
+  assert(a.run('hkCard()').includes('href="shortcuts://run-shortcut?name=EatMoveZ"'), 'アプリから動かすボタン');
+  a.run("tab='today';S.hk={[TODAY()]:{steps:1200,kcal:null}}"); assert(!a.view().includes('run-shortcut'), 'iPhone でなければ、今日の画面には出さない');
+  a.run("navigator.userAgent='iPhone'"); assert(a.view().includes('run-shortcut'), 'iPhone で一度届いたら、今日の画面にも出る');
   assert.strictEqual(fs.readFileSync(path.join(root, 'EatMoveZ.shortcut')).subarray(0, 4).toString(), 'AEA1', '署名ずみの形');
   assert(!/functions\/v1/.test(fs.readFileSync(path.join(root, 'tools/build_shortcut.py'), 'utf8')), '送り先のURLを書かない');
 });
@@ -1494,6 +1497,14 @@ test('新着: 下の「今日」の印は、ほかの画面にいるときだけ
   assert.strictEqual(a.run('mark.on'), true);
   a.run("tab='today'; render()");
   assert.strictEqual(a.run('mark.on'), false);
+});
+test('知らせの赤い丸: AIの記録は枠の角と、ほかの画面にいるときの「今日」に付き、確かめたら消える', () => {
+  const a = load({ guide: 1 });
+  a.run(`var mark={on:false}; var nb={dataset:{v:'today'},classList:{toggle:(c,on)=>{if(c==='has-new')mark.on=on}},setAttribute(){},removeAttribute(){}};
+    document.querySelectorAll=q=>q==='nav button'?[nb]:[]; mutDay().ex.push({id:'ai1',n:'散歩',mets:null,min:null,kcal:80});save();tab='history';render()`);
+  assert.strictEqual(a.run('mark.on'), true);
+  a.run("tab='today';render()"); assert(a.view().includes('<div class="aiq"><i class="pip"') && !a.run('mark.on'));
+  a.click('aiseen'); a.run("tab='history';render()"); assert(!a.run('mark.on'));
 });
 test('新着: 日記に出て約2秒で「見た」になる。その日を離れたときもすぐ「見た」になる', () => {
   const a = load({ guide: 1 });

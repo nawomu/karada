@@ -1,6 +1,6 @@
 """配るショートカット EatMoveZ.shortcut を作る(Mac だけ)。
 使い方: python3 tools/build_shortcut.py
-中身: 送り先のURL(追加するときに本人が貼る) → 今日の歩数の合計 → 今日のアクティブエネルギーの合計 → 受け口へ送る。
+中身: 送り先のURL(追加するときに本人が貼る) → 今日の歩数を送る → 今日のアクティブエネルギーを送る。体重は入れない(ヘルスケアに体重が無い人は、毎回「No Samples Found」が出るため)。
 URLは人ごとの合言葉なので、ここにも、できたファイルにも入れない。署名は Apple の shortcuts コマンドがする(中身が Apple に送られる)。"""
 import os,plistlib,subprocess,tempfile,uuid
 def u(n): return str(uuid.uuid5(uuid.NAMESPACE_URL,'eatmovez/'+n)).upper()
@@ -16,12 +16,14 @@ def find(n,typ,unit,extra={}):
      'WFHKSampleFilteringUnit':unit,**extra}}
 def stat(n,op): return {'WFWorkflowActionIdentifier':'is.workflow.actions.statistics','WFWorkflowActionParameters':{'UUID':u('s'+n),'WFStatisticsOperation':op,'Input':att(out('Health Samples',u('f'+n)))}}
 def field(k,v): return {'WFItemType':0,'WFKey':txt(k),'WFValue':v}
+def post(k,o):
+    return {'WFWorkflowActionIdentifier':'is.workflow.actions.downloadurl','WFWorkflowActionParameters':{'UUID':u('p'+k),'ShowHeaders':False,'WFURL':tok(out('Text',u('url'))),'WFHTTPMethod':'POST','WFHTTPBodyType':'JSON',
+     'WFJSONValues':{'Value':{'WFDictionaryFieldValueItems':[field(k,tok(o))]},'WFSerializationType':'WFDictionaryFieldValue'}}}
+# 1つ取れたら、すぐ送る。データの無い種類があると、そこで全部止まるため(シミュレーターで確認)。ある人の多い順に並べる
 acts=[
  {'WFWorkflowActionIdentifier':'is.workflow.actions.gettext','WFWorkflowActionParameters':{'UUID':u('url'),'WFTextActionText':''}},
- find('steps','Steps','count'),stat('steps','Sum'),
- find('kcal','Active Calories','kcal'),stat('kcal','Sum'),
- {'WFWorkflowActionIdentifier':'is.workflow.actions.downloadurl','WFWorkflowActionParameters':{'UUID':u('post'),'ShowHeaders':False,'WFURL':tok(out('Text',u('url'))),'WFHTTPMethod':'POST','WFHTTPBodyType':'JSON',
-  'WFJSONValues':{'Value':{'WFDictionaryFieldValueItems':[field(k,tok(out('Calculation Result',u('s'+k)))) for k in('steps','kcal')]},'WFSerializationType':'WFDictionaryFieldValue'}}},
+ find('steps','Steps','count'),stat('steps','Sum'),post('steps',out('Calculation Result',u('ssteps'))),
+ find('kcal','Active Calories','kcal'),stat('kcal','Sum'),post('kcal',out('Calculation Result',u('skcal'))),
 ]
 w={'WFWorkflowActions':acts,'WFWorkflowImportQuestions':[{'ActionIndex':0,'Category':'Parameter','ParameterKey':'WFTextActionText','Text':'EatMoveZの「設定 → iPhoneのヘルスケア」でコピーしたURLを、ここに貼ってください。','DefaultValue':''}],
  'WFWorkflowTypes':[],'WFWorkflowInputContentItemClasses':[],'WFWorkflowOutputContentItemClasses':[],'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowHasOutputFallback':False,
