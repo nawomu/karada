@@ -1840,6 +1840,8 @@ test('メーカーの表: 会社・履歴・見つけた品がつながってい
   for (const r of [...log, ...seen]) assert(keys.has(r['記号']), '一覧に無い記号: ' + r['記号']);
   assert(log.every(r => /^20\d\d-\d\d-\d\d$/.test(r['日']))); assert(seen.every(r => r['商品名'] && /^https?:/.test(r['ページ'])));
   assert.strictEqual(new Set(seen.map(r => [r['記号'], r['ページ'], r['商品名']].join('\t'))).size, seen.length, '見つけた品が重なっている');
+  const same = {}; seen.forEach(r => { const k = r['記号'] + ' ' + r['商品名']; same[k] = (same[k] || 0) + 1; });
+  assert.deepStrictEqual(Object.entries(same).filter(([k, n]) => n > 8 || /ブランドサイトへ$|種類別名称$| 商品情報$/.test(k)), [], '商品名でなく、ページの見出し(分類など)を読んでいる');
   const at = f => (read(f).match(/const SB='[^']+',SBK='[^']+'/) || [f])[0]; assert.strictEqual(at('kanri.html'), at('index.html'));
 });
 test('地域の表: 日本とアメリカは同じ列の形で、番号の頭はフォルダ名', () => {

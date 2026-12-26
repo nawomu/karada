@@ -15,10 +15,10 @@ def write(name, rows, head):
     o = io.StringIO(); w = csv.DictWriter(o, head, lineterminator='\n'); w.writeheader(); w.writerows(rows)
     p = os.path.join(JP, name); open(p + '.tmp', 'w', encoding='utf-8-sig', newline='').write(o.getvalue()); os.replace(p + '.tmp', p)   # 途中で止まっても、表が半分にならない
 def title(items):
-    """1品の名前。見出し(h1)がどのページも会社名の会社は、題(title)の頭を使う"""
-    first = collections.Counter(x['name'][0] for x in items if x['name']); plain = lambda s: re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', s)).strip()
-    same = bool(first) and first.most_common(1)[0][1] > max(3, len(items) * .2)
-    return [plain(re.split(r'\s*[|｜│]|\s[–-]\s', x['name'][-1] if same else x['name'][0])[0]) if x['name'] else '' for x in items]
+    """1品の名前。見出し(h1)から順に候補を見て、何ページにも同じ字が出る物(会社名・分類・「ブランドサイトへ」)なら、いちばん出てくるページの少ない候補を使う"""
+    plain = lambda s: re.split(r'\s*[|｜│]|\s[–-]\s', re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', s)).strip())[0].strip()
+    cand = [list(dict.fromkeys(n for n in map(plain, x['name']) if n)) for x in items]; pages = collections.Counter(n for c in cand for n in c)
+    return ['' if not c else c[0] if pages[c[0]] < 3 else min(c, key=lambda n: pages[n]) for c in cand]   # 同じ数なら先の候補
 def take(box, key, seen):
     """控えを見て、まだ表に無い品だけを返す"""
     items = json.load(open(os.path.join(box, key + '.json'), encoding='utf-8')); have = {(r['記号'], r['ページ'], r['商品名']) for r in seen}; new = []
