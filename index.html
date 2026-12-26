@@ -1453,12 +1453,13 @@ const WORDS={
 'hk.easy2':['下の「{add}」を押す。ショートカットアプリが開いたら「ショートカットを設定」を押す','Tap “{add}” below. When the Shortcuts app opens, tap “Set Up Shortcut”'],
 'hk.easy3':['コピーしたURLを貼って、「ショートカットを追加」を押す','Paste the copied URL and tap “Add Shortcut”'],
 'hk.easy4':['このアプリに戻り、ファイルの画面を左上の「×」で閉じる','Come back to this app and close the file screen with × at the top left'],
-'hk.easy5':['下の「{run}」を押す。はじめの1回は、歩数・アクティブエネルギー・送信の許可を順に聞かれるので、許可する(「常に許可」「Always Allow」が便利です)','Tap “{run}” below. The first time, allow Steps, Active Energy and sending when asked (“Always Allow” is handy)'],
+'hk.easy5':['下の「{run}」を押す。ショートカットが動きだす(ショートカットアプリで「EatMoveZ」の再生ボタンを押しても同じです)','Tap “{run}” below. The shortcut starts (the play button on “EatMoveZ” in Shortcuts does the same)'],
+'hk.easy6':['はじめの1回だけ、許可を何度か聞かれる。歩数・アクティブエネルギー・体重を許可し、送信は「常に許可」を押す。送り先の「…supabase.co」は、このアプリの保存先です','The first time only, you are asked for permission a few times. Allow Steps, Active Energy and Weight, then tap “Always Allow” for sending. The “…supabase.co” address is where this app keeps your data'],
 'hk.add':['iPhoneに追加する','Add to iPhone'],
 'hk.run':['歩数をもらいに行く','Get my steps'],
-'hk.runNote':['待っているだけでは届きません。押すとショートカットアプリが開いて、いまの歩数とカロリーを送ります。終わったら、左上の「◀」でこのアプリに戻ってください。「No Samples Found」と出たら、その種類の今日の記録がヘルスケアに無いか、許可がまだです。','Nothing arrives just by waiting. This opens Shortcuts and sends your current steps and calories. When it finishes, come back with ◀ at the top left. “No Samples Found” means Health has no record of that kind today, or access is not allowed yet.'],
+'hk.runNote':['待っているだけでは届きません。押すとショートカットアプリが開いて、いまの歩数・カロリー・体重を送ります。終わったら、左上の「◀」でこのアプリに戻ってください。「No Samples Found」と出たら、その種類の記録がヘルスケアに無いか、許可がまだです(体重の記録が無い人は、最後に出ます。歩数とカロリーは届いています)。','Nothing arrives just by waiting. This opens Shortcuts and sends your current steps, calories and weight. When it finishes, come back with ◀ at the top left. “No Samples Found” means Health has no record of that kind, or access is not allowed yet (without any weight records it appears last; steps and calories have been sent).'],
 'hk.runShort':['いまの分をもらう','Update now'],
-'hk.easyNote':['送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。','It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.'],
+'hk.easyNote':['送るのは、今日の歩数とカロリー、過去30日でいちばん新しい体重です。体重は測った日に入り、もう入っている日は書きかえません。届くと、この欄の見出しに日付が出ます。新しく入れ直すときは、前のショートカットを先に消してください。','It sends today’s steps and calories, and your latest weight from the past 30 days (saved on the day you weighed; an existing weight is kept). Once received, the date appears in this section’s heading. When adding it again, delete the old shortcut first.'],
 'hk.auto1':['毎日、自動で送る','Send automatically every day'],
 'hk.howto':['自分で作る(追加できないとき・体重も送るとき)','Make it yourself (if adding fails, or to send weight too)'],
 'hk.one':['作るショートカットは1つだけです。2から先は、同じ画面の下の「検索」で名前を探して押し、上から順に、たてに並べます。','You make only one shortcut. From step 2 on, search for each name at the bottom of the same screen and tap it, so the blocks line up from top to bottom.'],
@@ -1836,6 +1837,7 @@ const WORDS={
 'upd.aria':['{settings}、新しい版があります','{settings}, a new version is ready'],
 'site.about':['紹介と使い方','About and how to use'],
 'site.ai':['つなぎ方を絵で見る','See how to connect (with pictures)'],
+'site.health':['画像つきの手順を見る','See the steps with pictures'],
 'site.privacy':['プライバシー','Privacy'],
 'carb.total':['合計','total'],
 'nut.kcal':['カロリー','Calories'],
@@ -1946,7 +1948,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.66'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.67'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -6302,21 +6304,22 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
 const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)。同じ住所の中だと、ホーム画面のアプリが丸ごとファイルの画面になり、戻れない。外の住所なら「×」の付いた画面で開く
-const SITE={about:'about.html',ai:'ai.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
+const SITE={about:'about.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
 const HKRUN='shortcuts://run-shortcut?name=EatMoveZ'; // 入れてもらったショートカットを、このアプリから動かす。終わって戻ると cloudPull が読む
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=hkLink();
   const b=x=>`<b>${x}</b>`,search=b(t('hk.ios.search')),today=b(t('hk.ios.today')),step=(tx)=>`        <li>${tx}</li>\n`;
-  return setFold('sethk',t('hk.title'),n?t('hk.until',{date:fmtDate(last,'md')}):'',`<div class="sects"><p class="note">${t('hk.intro',{move:t('common.move')})}</p>
+  return setFold('sethk',t('hk.title'),n?t('hk.until',{date:fmtDate(last,'md')}):'',`<div class="sects"><div><p class="note">${t('hk.intro',{move:t('common.move')})}</p>
+    <div class="duobtn"><a class="btn ghost" href="${SITE.health}">${t('site.health')}</a></div></div>
     <div>${ckBtn('hkauto',S.hkAuto,t('hk.auto'))}
     <p class="note">${t('hk.autoNote')}</p></div><div>`+
     (!C?`<p class="note" style="margin:0">${t('hk.needCloud',{connect:t('ai.connect')})}</p>`:
      !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{connect:t('ai.connect'),remake:t('ai.remake')}):t('hk.howMake',{connect:t('ai.connect'),make:t('ai.make')})})}</p>`:
      `<h3>${t('hk.dest')}</h3>${urlRow('hkurl',t('hk.dest'),'hkcopy')}
       <p class="note">${t('hk.secret')}</p></div><div><h3>${t('hk.easy')}</h3><ol class="hksteps">
-`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+step(t('hk.easy5',{run:t('hk.run')}))+`      </ol>
+`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+step(t('hk.easy5',{run:t('hk.run')}))+step(t('hk.easy6'))+`      </ol>
       <a class="btn" style="margin:12px 0" href="${HKFILE}">${t('hk.add')}</a>
       <a class="btn" style="margin:0 0 12px" href="${HKRUN}">${t('hk.run')}</a><p class="note">${t('hk.runNote')}</p><p class="note">${t('hk.easyNote')}</p></div>
       <div><h3>${t('hk.auto1')}</h3><p class="note">${t('hk.step9',{run:b(t('hk.ios.run'))})}</p><p class="note">${t('hk.after')}</p>`)+

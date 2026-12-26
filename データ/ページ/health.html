@@ -1,0 +1,49 @@
+<!--
+題名: {{app}} を iPhone のヘルスケアとつなぐ — 歩数・カロリー・体重の受け取り方
+説明: iPhone のヘルスケアから、歩数・消費カロリー・体重を {{app}} に送る手順を、本物の画面つきで説明します。
+-->
+<style>
+.pic{position:relative;width:max-content;max-width:100%;margin:16px 0 20px;padding:18px;border-radius:16px;background:var(--card)}.pic>div{position:relative}.pic img{display:block;border-radius:8px;height:auto;max-width:100%}
+.pic i{position:absolute;border:3px solid var(--food);border-radius:10px;box-shadow:0 0 0 2px rgba(12,14,13,.7)}
+.pic b{position:absolute;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--food);color:#0C0E0D;font-size:15px;line-height:26px;text-align:center;font-style:normal}
+.steps{list-style:none;padding:0;counter-reset:s}.steps>li{counter-increment:s;position:relative;padding-left:46px;margin:26px 0}.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;border:2px solid var(--food);color:var(--food);font-weight:700;line-height:28px;text-align:center}
+.steps h3{margin:0 0 4px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:400}
+@media(max-width:640px){.steps>li{padding-left:0}.steps>li::before{position:static;display:block;margin-bottom:6px}}
+.pic{max-width:276px}.pic i em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:14px;color:#F2F5F0}
+</style>
+<main class="doc">
+<h1>{{app}} を iPhone のヘルスケアとつなぐ</h1>
+<p class="lead">歩数・動いて使ったカロリー・体重を、iPhone のヘルスケアから受け取れます。はじめに一度だけ、ショートカットを入れてください。あとは、ボタンを押すだけです。</p>
+
+<h2>ショートカットを入れる</h2>
+<ol class="steps">
+<li><h3>URLをコピーして、「{{t:hk.add}}」を押す</h3><p><a href="./">アプリ</a>の「{{t:common.settings}}」で「iPhoneのヘルスケア」を開きます。URLをコピーしてから、「{{t:hk.add}}」を押します。</p><p class="note">URLはあなた専用です。人に見せないでください。</p></li>
+<li><h3>「“ショートカット”で開く」を押す</h3><figure class="pic"><div><img src="site/health_1.webp" width="240" height="248" loading="lazy" alt="EatMoveZ.shortcut というファイルの画面。下に「ショートカットで開く」がある"><i style="left:20%;top:80.5%;width:60%;height:11%"></i></div></figure></li>
+<li><h3>「ショートカットを設定」を押す</h3><figure class="pic"><div><img src="site/health_2.webp" width="240" height="293" loading="lazy" alt="ショートカットアプリの画面。いちばん下に青い「ショートカットを設定」がある"><i style="left:4%;top:83%;width:92%;height:13.5%"></i></div></figure></li>
+<li><h3>コピーしたURLを貼って、「ショートカットを追加」を押す</h3><figure class="pic"><div><img src="site/health_3.webp" width="240" height="387" loading="lazy" alt="URLを貼る欄と、下に青い「ショートカットを追加」がある画面"><i style="left:1%;top:21.5%;width:98%;height:23%"><b>1</b><em>ここに貼る</em></i><i style="left:4%;top:88.5%;width:92%;height:10%"><b>2</b></i></div></figure></li>
+<li><h3>{{app}} に戻る</h3><p>ファイルの画面が残っていたら、左上の「×」で閉じます。</p></li>
+</ol>
+
+<h2>動かして、許可する</h2>
+<p>入れただけでは、まだ届きません。一度動かすと、許可を順に聞かれます。聞かれるのは、はじめだけです。</p>
+<ol class="steps">
+<li><h3>「{{t:hk.run}}」を押す</h3><p>アプリの「{{t:hk.add}}」のとなりにあります。ショートカットアプリで、右上の再生ボタン(▶)を押しても同じです。</p><figure class="pic"><div><img src="site/health_4.webp" width="240" height="102" loading="lazy" alt="緑の EatMoveZ のショートカット。右上に再生ボタンがある"><i style="left:32%;top:19%;width:16%;height:29%"></i></div></figure></li>
+<li><h3>「1件のトピックをすべて選択」→「続ける」</h3><p>スイッチが緑になったら、下の青いボタンを押します。ボタンの言葉は「許可」のこともあります。</p><figure class="pic"><div><img src="site/health_5.webp" width="240" height="261" loading="lazy" alt="ヘルスケアのデータのアクセスの画面。「1件のトピックをすべて選択」と、歩数のスイッチがある"><i style="left:4%;top:9%;width:92%;height:15%"><b>1</b></i></div></figure><figure class="pic"><div><img src="site/health_6.webp" width="240" height="204" loading="lazy" alt="歩数のスイッチが緑になり、下に青い「続ける」がある"><i style="left:9%;top:70%;width:82%;height:19%"><b>2</b></i></div></figure></li>
+<li><h3>「過去30日間と今後のデータ」→「許可」</h3><figure class="pic"><div><img src="site/health_7.webp" width="240" height="204" loading="lazy" alt="共有する期間を選ぶ画面。「過去30日間と今後のデータ」と「すべての記録済みデータと今後のデータ」、下に「許可」がある"><i style="left:5%;top:1%;width:90%;height:31%"><b>1</b></i><i style="left:7%;top:82%;width:86%;height:17%"><b>2</b></i></div></figure></li>
+<li><h3>送信は「常に許可」</h3><p>送り先の「…supabase.co」は、{{app}} の保存先です。「1度だけ許可」にすると、次もまた聞かれます。</p><figure class="pic"><div><img src="site/health_8.webp" width="240" height="373" loading="lazy" alt="ヘルスケアサンプルの送信を許可するか聞く画面。いちばん下に「常に許可」がある"><i style="left:4%;top:86.5%;width:92%;height:10.5%"></i></div></figure></li>
+<li><h3>アクティブエネルギーと体重も、同じように許可する</h3><p>終わったら、左上の「◀ {{app}}」でアプリに戻ります。運動の欄に、歩数とカロリーが出ます。</p></li>
+</ol>
+
+<h2>次の日からは</h2>
+<p>今日の画面の「{{t:hk.runShort}}」を押すと、いまの分が届きます。自分から取りに行かないと届きません。</p>
+<table><tr><th>送る物</th><th>中身</th></tr>
+<tr><td>歩数・カロリー</td><td>今日の合計です。何度送っても、新しい合計に置きかわります。</td></tr>
+<tr><td>体重</td><td>過去30日の中で、いちばん新しい1件です。測った日に入ります。その日の体重がもう入っていれば、書きかえません。</td></tr></table>
+
+<h2>うまくいかないとき</h2>
+<table><tr><th>出た言葉</th><th>どうするか</th></tr>
+<tr><td>No Samples Found</td><td>その種類の記録がヘルスケアに無いか、許可がまだです。Weight と出たときは、体重の記録が無いだけです。歩数とカロリーは届いています。「OK」で閉じてください。</td></tr>
+<tr><td>No URL Specified</td><td>URLを貼りわすれています。「EatMoveZ」のショートカットを消して、はじめから入れなおしてください。</td></tr>
+<tr><td>ファイルが存在しません</td><td>ショートカットがまだ入っていません。「{{t:hk.add}}」から入れてください。</td></tr></table>
+<p class="note">画面は、2026年12月の iPhone の物です。iOS の版によって、言葉や並びが変わることがあります。</p>
+</main>

@@ -896,12 +896,13 @@ hk.easy1,上の「コピー」で、URLをコピーする,"Tap Copy above to cop
 hk.easy2,下の「{add}」を押す。ショートカットアプリが開いたら「ショートカットを設定」を押す,"Tap “{add}” below. When the Shortcuts app opens, tap “Set Up Shortcut”",iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
 hk.easy3,コピーしたURLを貼って、「ショートカットを追加」を押す,"Paste the copied URL and tap “Add Shortcut”",iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
 hk.easy4,このアプリに戻り、ファイルの画面を左上の「×」で閉じる,Come back to this app and close the file screen with × at the top left,iPhoneのヘルスケア。英語は未確認
-hk.easy5,下の「{run}」を押す。はじめの1回は、歩数・アクティブエネルギー・送信の許可を順に聞かれるので、許可する(「常に許可」「Always Allow」が便利です),"Tap “{run}” below. The first time, allow Steps, Active Energy and sending when asked (“Always Allow” is handy)",iPhoneのヘルスケア。英語は未確認
+hk.easy5,下の「{run}」を押す。ショートカットが動きだす(ショートカットアプリで「EatMoveZ」の再生ボタンを押しても同じです),Tap “{run}” below. The shortcut starts (the play button on “EatMoveZ” in Shortcuts does the same),iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
+hk.easy6,はじめの1回だけ、許可を何度か聞かれる。歩数・アクティブエネルギー・体重を許可し、送信は「常に許可」を押す。送り先の「…supabase.co」は、このアプリの保存先です,"The first time only, you are asked for permission a few times. Allow Steps, Active Energy and Weight, then tap “Always Allow” for sending. The “…supabase.co” address is where this app keeps your data",iPhoneのヘルスケア。iPhoneの本物の画面(2026-12-26)のボタンの名前に合わせた。英語は未確認
 hk.add,iPhoneに追加する,"Add to iPhone",iPhoneのヘルスケア。英語は未確認
 hk.run,歩数をもらいに行く,Get my steps,iPhoneのヘルスケア。英語は未確認
-hk.runNote,待っているだけでは届きません。押すとショートカットアプリが開いて、いまの歩数とカロリーを送ります。終わったら、左上の「◀」でこのアプリに戻ってください。「No Samples Found」と出たら、その種類の今日の記録がヘルスケアに無いか、許可がまだです。,"Nothing arrives just by waiting. This opens Shortcuts and sends your current steps and calories. When it finishes, come back with ◀ at the top left. “No Samples Found” means Health has no record of that kind today, or access is not allowed yet.",iPhoneのヘルスケア。英語は未確認
+hk.runNote,待っているだけでは届きません。押すとショートカットアプリが開いて、いまの歩数・カロリー・体重を送ります。終わったら、左上の「◀」でこのアプリに戻ってください。「No Samples Found」と出たら、その種類の記録がヘルスケアに無いか、許可がまだです(体重の記録が無い人は、最後に出ます。歩数とカロリーは届いています)。,"Nothing arrives just by waiting. This opens Shortcuts and sends your current steps, calories and weight. When it finishes, come back with ◀ at the top left. “No Samples Found” means Health has no record of that kind, or access is not allowed yet (without any weight records it appears last; steps and calories have been sent).",iPhoneのヘルスケア。英語は未確認
 hk.runShort,いまの分をもらう,Update now,iPhoneのヘルスケア。英語は未確認
-hk.easyNote,送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。,"It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.",iPhoneのヘルスケア。英語は未確認
+hk.easyNote,送るのは、今日の歩数とカロリー、過去30日でいちばん新しい体重です。体重は測った日に入り、もう入っている日は書きかえません。届くと、この欄の見出しに日付が出ます。新しく入れ直すときは、前のショートカットを先に消してください。,"It sends today’s steps and calories, and your latest weight from the past 30 days (saved on the day you weighed; an existing weight is kept). Once received, the date appears in this section’s heading. When adding it again, delete the old shortcut first.",iPhoneのヘルスケア。英語は未確認
 hk.auto1,毎日、自動で送る,"Send automatically every day",iPhoneのヘルスケア。英語は未確認
 hk.howto,自分で作る(追加できないとき・体重も送るとき),"Make it yourself (if adding fails, or to send weight too)",iPhoneのヘルスケア。英語は未確認
 hk.one,作るショートカットは1つだけです。2から先は、同じ画面の下の「検索」で名前を探して押し、上から順に、たてに並べます。,"You make only one shortcut. From step 2 on, search for each name at the bottom of the same screen and tap it, so the blocks line up from top to bottom.",iPhoneのヘルスケア。英語は未確認
@@ -1279,5 +1280,6 @@ upd.version,バージョン {v},Version {v},新しい版の知らせ(目標・�
 upd.aria,{settings}、新しい版があります,"{settings}, a new version is ready",新しい版の知らせ(目標・設定)。英語は未確認
 site.about,紹介と使い方,About and how to use,設定の一番下。about.html へのリンク。英語は未確認
 site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつなぐ(設定)。ai.html へのリンク。英語は未確認
+site.health,画像つきの手順を見る,See the steps with pictures,iPhoneのヘルスケアのつなぎ方のページへ。英語は未確認
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
 carb.total,合計,total,栄養素の行。炭水化物に付ける(糖質と食物繊維の合計)。英語は未確認

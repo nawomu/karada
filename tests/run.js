@@ -1754,9 +1754,9 @@ test('自分のタイプ: 同期では、前の版の控えでもほかの端末
 
 /* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
 const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
-test('ホームページ: 4枚は、元(データ/ページ と ui.csv)から作った物と同じ。リンクと絵の行き先があり、AIの道具を全部のせ、アプリからも開ける', () => {
+test('ホームページ: 5枚は、元(データ/ページ と ui.csv)から作った物と同じ。リンクと絵の行き先があり、AIの道具を全部のせ、アプリからも開ける', () => {
   const site = require('../tools/build_site.js'), root = path.join(__dirname, '..'), out = site.generate(), files = Object.keys(out), a = load({ guide: 1 });
-  assert.deepStrictEqual(files.map(f => f.normalize()), ['about.html', 'ai.html', 'terms.html', 'privacy.html']);
+  assert.deepStrictEqual(files.map(f => f.normalize()), ['about.html', 'ai.html', 'health.html', 'terms.html', 'privacy.html']);
   for (const f of files) {
     assert.strictEqual(fs.readFileSync(path.join(root, f), 'utf8'), out[f], `${f} が元とずれている。node tools/build_site.js --write で作り直す`);
     assert(!/\{\{|undefined|NaN/.test(out[f]), f);
