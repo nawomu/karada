@@ -1443,20 +1443,29 @@ const WORDS={
 'hk.howMake':['「{connect}」の「{make}」を押してください。','Tap “{make}” in “{connect}”.'],
 'hk.dest':['ヘルスケアの送り先のURL','Destination URL for Health'],
 'hk.secret':['このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。','This URL works like a password. Don’t show it. Recreating the AI URL disables this one.'],
-'hk.howto':['ショートカットの作り方','How to make the shortcut'],
+'hk.easy':['ショートカットを入れる','Add the shortcut'],
+'hk.easy1':['上の「コピー」で、URLをコピーする','Tap Copy above to copy the URL'],
+'hk.easy2':['下の「{add}」を押し、開いたファイルをショートカットアプリで開く','Tap “{add}” below and open the file in the Shortcuts app'],
+'hk.easy3':['URLを聞かれるので、コピーしたURLを貼って追加する','When asked for the URL, paste it and add the shortcut'],
+'hk.easy4':['ショートカットアプリで「EatMoveZ」を1回押す。許可を聞かれたら、歩数とアクティブエネルギーを許可する','In Shortcuts, tap “EatMoveZ” once. When asked, allow Steps and Active Energy, and the network access'],
+'hk.add':['iPhoneに追加する','Add to iPhone'],
+'hk.easyNote':['送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。','It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.'],
+'hk.auto1':['毎日、自動で送る','Send automatically every day'],
+'hk.howto':['自分で作る(追加できないとき・体重も送るとき)','Make it yourself (if adding fails, or to send weight too)'],
+'hk.one':['作るショートカットは1つだけです。2から先は、同じ画面の下の「検索」で名前を探して押し、上から順に、たてに並べます。','You make only one shortcut. From step 2 on, search for each name at the bottom of the same screen and tap it, so the blocks line up from top to bottom.'],
 'hk.step1':['「ショートカット」アプリで {plus} を押し、新しいショートカットを作る','In the Shortcuts app, tap {plus} to make a new shortcut'],
-'hk.step2':['{search} を入れる。種類は {steps}、「開始日」が {today}','Add {search}. Type: {steps}, Start Date: {today}'],
-'hk.step3':['{calc} を入れ、{sum} にする(これが今日の歩数)','Add {calc} and set it to {sum} (today’s steps)'],
-'hk.step4':['同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー)','Add the same two again with type {energy} (active calories)'],
-'hk.step5':['{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one}','Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}'],
+'hk.step2':['{search} を入れる。種類は {steps}(「Steps」と出ることもあります)。「開始日」は、はじめ「過去7日間」なので {today} に変える','Add {search}. Type: {steps}. Start Date begins as “in the last 7 days”, so change it to {today}'],
+'hk.step3':['{calc} を入れ、「平均」を {sum} に変える(これが今日の歩数)','Add {calc} and change “Average” to {sum} (today’s steps)'],
+'hk.step4':['同じ2つをもう一度入れる。種類は {energy}、「開始日」は {today}、単位は {kcal}、計算は {sum}(これが動いて使ったカロリー)','Add the same two again. Type: {energy}, Start Date: {today}, Unit: {kcal}, statistic: {sum} (active calories)'],
+'hk.step5':['体重も送るとき:{search} をもう1つ入れる。種類は {weight}、「開始日」は {today}、単位は {kg}、並び順序は開始日の新しい順、制限は {one}。ヘルスケアに体重を入れていない方は、ここを飛ばす','To send weight too: add another {search}. Type: {weight}, Start Date: {today}, Unit: {kg}, sort by Start Date with the latest first, limit {one}. Skip this if you don’t keep weight in Health'],
 'hk.step6':['{get} を入れ、URLに上でコピーしたURLを貼る。方法は {post}、本文は {json}','Add {get} and paste the URL copied above. Method {post}, body {json}'],
-'hk.step7':['本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重','Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight'],
+'hk.step7':['本文に「テキスト」の欄を足す。{a} に歩数の計算の結果、{b} にアクティブエネルギーの計算の結果、{c} に体重(飛ばした方は無しで)。計算の結果は2つとも同じ名前なので、「変数を選択」で元の計算を押して選ぶ','Add Text fields to the body: {a} = the steps result, {b} = the active energy result, {c} = weight (leave out if skipped). Both results have the same name, so use Select Variable and tap the calculation itself'],
 'hk.lbNote':['体重は、キログラムの数字で入れます。','The kg value must be in kilograms. If Health shows pounds, convert it before adding.'],
 'hk.step8':['一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する','Run it once by hand. Allow reading Health and network access when asked'],
 'hk.step9':['「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する','In Automation, set this shortcut to {run} when you open an app you use every day'],
 'hk.ios.search':['ヘルスケアサンプルを検索','Find Health Samples'],
 'hk.ios.steps':['歩数','Steps'],
-'hk.ios.today':['今日','Today'],
+'hk.ios.today':['今日である','is today'],
 'hk.ios.calc':['統計を計算','Calculate Statistics'],
 'hk.ios.sum':['合計','Sum'],
 'hk.ios.energy':['アクティブエネルギー','Active Energy'],
@@ -1928,7 +1937,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.63'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.64'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -6280,6 +6289,7 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   const ok=await aiAlive(mine);if(!still()||ok===null)return again();
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
+const HKFILE='EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)
 const SITE={about:'about.html',ai:'ai.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
@@ -6292,14 +6302,16 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
     (!C?`<p class="note" style="margin:0">${t('hk.needCloud',{connect:t('ai.connect')})}</p>`:
      !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{connect:t('ai.connect'),remake:t('ai.remake')}):t('hk.howMake',{connect:t('ai.connect'),make:t('ai.make')})})}</p>`:
      `<h3>${t('hk.dest')}</h3>${urlRow('hkurl',t('hk.dest'),'hkcopy')}
-      <p class="note">${t('hk.secret')}</p>`)+
-    `</div><details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary>
+      <p class="note">${t('hk.secret')}</p></div><div><h3>${t('hk.easy')}</h3><ol class="hksteps">
+`+step(t('hk.easy1'))+step(t('hk.easy2',{add:t('hk.add')}))+step(t('hk.easy3'))+step(t('hk.easy4'))+`      </ol>
+      <a class="btn" style="margin:12px 0" href="${HKFILE}">${t('hk.add')}</a><p class="note">${t('hk.easyNote')}</p></div>
+      <div><h3>${t('hk.auto1')}</h3><p class="note">${t('hk.step9',{run:b(t('hk.ios.run'))})}</p><p class="note">${t('hk.after')}</p>`)+
+    `</div><details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary><p class="note">${t('hk.one')}</p>
       <ol class="hksteps">
 `+step(t('hk.step1',{plus:b('＋')}))+step(t('hk.step2',{search,steps:b(t('hk.ios.steps')),today}))+step(t('hk.step3',{calc:b(t('hk.ios.calc')),sum:b(t('hk.ios.sum'))}))+
-      step(t('hk.step4',{energy:b(t('hk.ios.energy'))}))+step(t('hk.step5',{search,weight:b(t('common.weight')),today,one:b('1')}))+step(t('hk.step6',{get:b(t('hk.ios.get')),post:b('POST'),json:b('JSON')}))+
-      step(t('hk.step7',{a:b('steps'),b:b('kcal'),c:b('kg')})+(WU.u==='lb'?' '+t('hk.lbNote'):''))+step(t('hk.step8'))+step(t('hk.step9',{run:b(t('hk.ios.run'))}))+
-    `      </ol>
-      <p class="note">${t('hk.after')}</p></details></div>`)}
+      step(t('hk.step4',{energy:b(t('hk.ios.energy')),today,kcal:b('kcal'),sum:b(t('hk.ios.sum'))}))+step(t('hk.step5',{search,weight:b(t('common.weight')),today,kg:b('kg'),one:b('1')}))+step(t('hk.step6',{get:b(t('hk.ios.get')),post:b('POST'),json:b('JSON')}))+
+      step(t('hk.step7',{a:b('steps'),b:b('kcal'),c:b('kg')})+(WU.u==='lb'?' '+t('hk.lbNote'):''))+step(t('hk.step8'))+
+    `      </ol></details></div>`)}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
   ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */

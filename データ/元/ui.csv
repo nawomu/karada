@@ -890,20 +890,29 @@ hk.howRemake,AI用のURLを作った端末でこのアプリを一度開くと�
 hk.howMake,「{connect}」の「{make}」を押してください。,Tap “{make}” in “{connect}”.,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.dest,ヘルスケアの送り先のURL,Destination URL for Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.secret,このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。,This URL works like a password. Don’t show it. Recreating the AI URL disables this one.,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.howto,ショートカットの作り方,How to make the shortcut,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.easy,ショートカットを入れる,"Add the shortcut",iPhoneのヘルスケア。英語は未確認
+hk.easy1,上の「コピー」で、URLをコピーする,"Tap Copy above to copy the URL",iPhoneのヘルスケア。英語は未確認
+hk.easy2,下の「{add}」を押し、開いたファイルをショートカットアプリで開く,"Tap “{add}” below and open the file in the Shortcuts app",iPhoneのヘルスケア。英語は未確認
+hk.easy3,URLを聞かれるので、コピーしたURLを貼って追加する,"When asked for the URL, paste it and add the shortcut",iPhoneのヘルスケア。英語は未確認
+hk.easy4,ショートカットアプリで「EatMoveZ」を1回押す。許可を聞かれたら、歩数とアクティブエネルギーを許可する,"In Shortcuts, tap “EatMoveZ” once. When asked, allow Steps and Active Energy, and the network access",iPhoneのヘルスケア。英語は未確認
+hk.add,iPhoneに追加する,"Add to iPhone",iPhoneのヘルスケア。英語は未確認
+hk.easyNote,送るのは、今日の歩数とカロリーです。届くと、この欄の見出しに日付が出ます。前に作りかけたショートカットは、消して大丈夫です。,"It sends today’s steps and calories. Once received, the date appears in this section’s heading. You can delete any shortcut you had started making.",iPhoneのヘルスケア。英語は未確認
+hk.auto1,毎日、自動で送る,"Send automatically every day",iPhoneのヘルスケア。英語は未確認
+hk.howto,自分で作る(追加できないとき・体重も送るとき),"Make it yourself (if adding fails, or to send weight too)",iPhoneのヘルスケア。英語は未確認
+hk.one,作るショートカットは1つだけです。2から先は、同じ画面の下の「検索」で名前を探して押し、上から順に、たてに並べます。,"You make only one shortcut. From step 2 on, search for each name at the bottom of the same screen and tap it, so the blocks line up from top to bottom.",iPhoneのヘルスケア。英語は未確認
 hk.step1,「ショートカット」アプリで {plus} を押し、新しいショートカットを作る,"In the Shortcuts app, tap {plus} to make a new shortcut",iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step2,{search} を入れる。種類は {steps}、「開始日」が {today},"Add {search}. Type: {steps}, Start Date: {today}",iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step3,{calc} を入れ、{sum} にする(これが今日の歩数),Add {calc} and set it to {sum} (today’s steps),iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step4,同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー),Add the same two again with type {energy} (active calories),iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step5,{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one},"Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step2,{search} を入れる。種類は {steps}(「Steps」と出ることもあります)。「開始日」は、はじめ「過去7日間」なので {today} に変える,"Add {search}. Type: {steps}. Start Date begins as “in the last 7 days”, so change it to {today}",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
+hk.step3,{calc} を入れ、「平均」を {sum} に変える(これが今日の歩数),"Add {calc} and change “Average” to {sum} (today’s steps)",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
+hk.step4,同じ2つをもう一度入れる。種類は {energy}、「開始日」は {today}、単位は {kcal}、計算は {sum}(これが動いて使ったカロリー),"Add the same two again. Type: {energy}, Start Date: {today}, Unit: {kcal}, statistic: {sum} (active calories)",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
+hk.step5,体重も送るとき:{search} をもう1つ入れる。種類は {weight}、「開始日」は {today}、単位は {kg}、並び順序は開始日の新しい順、制限は {one}。ヘルスケアに体重を入れていない方は、ここを飛ばす,"To send weight too: add another {search}. Type: {weight}, Start Date: {today}, Unit: {kg}, sort by Start Date with the latest first, limit {one}. Skip this if you don’t keep weight in Health",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
 hk.step6,{get} を入れ、URLに上でコピーしたURLを貼る。方法は {post}、本文は {json},"Add {get} and paste the URL copied above. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step7,本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重,"Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step7,本文に「テキスト」の欄を足す。{a} に歩数の計算の結果、{b} にアクティブエネルギーの計算の結果、{c} に体重(飛ばした方は無しで)。計算の結果は2つとも同じ名前なので、「変数を選択」で元の計算を押して選ぶ,"Add Text fields to the body: {a} = the steps result, {b} = the active energy result, {c} = weight (leave out if skipped). Both results have the same name, so use Select Variable and tap the calculation itself",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
 hk.lbNote,体重は、キログラムの数字で入れます。,"The kg value must be in kilograms. If Health shows pounds, convert it before adding.",アメリカ向けのとき。実機では未確認。英語は未確認
 hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, set this shortcut to {run} when you open an app you use every day",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.search,ヘルスケアサンプルを検索,Find Health Samples,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.steps,歩数,Steps,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.ios.today,今日,Today,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.ios.today,今日である,"is today",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
 hk.ios.calc,統計を計算,Calculate Statistics,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.sum,合計,Sum,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.energy,アクティブエネルギー,Active Energy,iPhoneのヘルスケア(目標・設定)。英語は未確認
