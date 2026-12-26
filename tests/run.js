@@ -764,8 +764,9 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
   const a = load();
   const sushi = search(a, 'すし');
   // 名前で当たる寿司が先。読みでだけ当たるもの(ろー「すしゃ」ぶ)は後ろ
-  assert(sushi[0].startsWith('にぎり寿司') && sushi.slice(0, -2).every(n => /寿司|^すし酢$/.test(n)), sushi.join('/'));
-  assert.deepStrictEqual(sushi.slice(-2), ['豚ロースしゃぶ(ゆで)', 'トマトジュース(食塩入り)']);
+  const isS = n => /寿司|^すし酢$/.test(n), cut = sushi.findIndex(n => !isS(n));
+  assert(sushi[0].startsWith('にぎり寿司') && cut > 10 && !sushi.slice(cut).some(isS), sushi.join('/'));
+  assert(['豚ロースしゃぶ(ゆで)', 'トマトジュース(食塩入り)'].every(n => sushi.indexOf(n) >= cut));
   assert.strictEqual(search(a, 'もつ')[0], '牛ホルモン(小腸)'); assert(search(a, 'もつ').slice(0, 4).includes('もつ鍋'), search(a, 'もつ').join('/'));
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
 });
@@ -773,7 +774,7 @@ test('メーカーの商品: 名前を打つと5番目までに出る。公式�
   const L = require('../tools/foods_lib.js'), D = path.join(__dirname, '..', 'データ/元/jp/');
   const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認'])), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
   assert(rows.length > 350); assert.deepStrictEqual(rows.filter(r => !/^https:\/\/[!-~]+$/.test(r['公式ページ'])).map(r => r['名前']), []);
-  const a = load(), un = x => x.replace(/&amp;/g, '&'), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
+  const a = load(), un = x => x.replace(/&amp;/g, '&').replace(/&#39;/g, "'"), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
   const lost = sold.filter(r => !search(a, r['名前'].replace(/\([^()]*\)$/, '')).map(un).slice(0, 5).includes(r['名前'])); assert.deepStrictEqual(lost.map(r => r['名前']), []);
 });
 test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
@@ -2035,7 +2036,7 @@ test('反応: 気持ちの鍵は server/mcp.ts と同じ', () => {
 });
 
 /* ===== 追加の画面の並びと、セット ===== */
-const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-id="[^"]+"><span>([^<]*)</g)].map(m => m[1].replace(/&amp;/g, '&'));
+const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-id="[^"]+"><span>([^<]*)</g)].map(m => m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
 const heads = a => [...a.$('#flist').innerHTML.matchAll(/<h4 class="xh">([^<]*)</g)].map(m => m[1]);
 const chipNames = a => [...a.$('#fbody').innerHTML.matchAll(/data-act="refood" data-i="\d+">([^<]*) [\d.]+g</g)].map(m => m[1]);
 
@@ -2846,7 +2847,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 103); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 191); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる

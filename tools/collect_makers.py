@@ -12,12 +12,13 @@ NUT = [('kcal', r'(?:エネルギー|熱量|カロリー)'), ('p', r'(?:た[ん�
 def text(h):
     h = re.sub(r'(?is)<(script|style|noscript)\b.*?</\1>', ' ', h)
     h = re.sub(r'(?i)<br\s*/?>|</(p|div|li|tr|td|th|dt|dd|h\d)>', '\n', h)
-    return re.sub(r'[ \t\u3000\xa0]+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h)).translate(Z))
+    return re.sub(r' ?\n[ \n]*', '\n', re.sub(r'[ \t\r\u3000\xa0]+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h)).translate(Z)))
 def labels(t):
     """「○○当たり」の区切りごとに、数字を読む。幅(1~2g)や「未満」は数字にしない"""
     t = re.sub(r'\(\s*糖質\s*/\s*食物繊維\s*\)', '', t)   # 「炭水化物(糖質/食物繊維) 15.1g」の見出しを、糖質の値と読みちがえない
+    t = re.sub(r'\n(?=当た?り|あたり)', '', t)              # 「90g」と「当たり」が別の行の会社がある
     out = []
-    for m in re.finditer(r'(?:エネルギー|熱量|カロリー)[^\d]{0,30}?(\d[\d,]*(?:\.\d+)?) *kcal', t):
+    for m in re.finditer(r'(?:エネルギー|熱量|カロリー)[^\d]{0,30}?(\d[\d,]*(?:\.\d+)?)\.? *kcal', t):
         a = t[max(0, m.start() - 160):m.start()]; b = t[m.start():m.start() + 700]
         nx = re.search(r'(?:エネルギー|熱量)', b[m.end() - m.start():]); b = b[:m.end() - m.start() + nx.start()] if nx else b
         per = re.findall(r'[^\n]{0,40}(?:当り|当たり|あたり)[^\n]{0,30}', a); v = {}
@@ -45,6 +46,59 @@ def maruchan(get, start):
             if L: out.append({'url': 'https://www.maruchan.co.jp' + r['link_pc'] if str(r.get('link_pc', '')).startswith('/') else r.get('link_pc') or start, 'name': [r['product_name']], 'size': [r['product_amount'] or ''], 'labels': L})
         time.sleep(1)
     return out
+# 1ページに何品も並ぶ会社: 記号 → (1品ずつに切る所, 名前の所, 「○○当たり」が品ごとに無い時の基準)
+MANY = {
+    'dydo': (r'<li class="products-nutrition-list-item', r'(?s)_top.*?<div class="_body">(.*?)</div>', ''),
+    'takara': (r'<tr\b', r'(?s)商品名</span>\s*<span class="value">(.*?)</span>', '100mlあたり'),
+    'asahibeer': (r'<tr\b', r'(?s)<td class="name">\s*<p>(.*?)</p>', '100ml当たり'),
+    'cocacola': (r'<h3 class="cmp-title__text">', r'(?s)^(.*?)</h3>', ''),
+    'orion': (r'<tr\b', r'(?s)<td scope="row">(.*?)</td>', '100ml当たり'),
+    'kirinsoft': (r'<tr\b', r'(?s)<t[hd][^>]*>(.*?)</t[hd]>', ''),
+    'iwatsuka': (r'<html', r'(?s)<title>(.*?)</title>', '100g当り'),
+    'hoppy': (r'<tr\b', r'(?s)<t[hd][^>]*>(.*?)</t[hd]>', '100mlあたり'),
+}
+ORION = [('kcal', 4), ('p', 5), ('f', 6), ('c', 7), ('sug', 8), ('fib', 9), ('salt', 10)]
+def num(s, u):
+    """1つの数字だけを読む。幅(0~0.2g)と「未満」は数字にしない"""
+    m = re.fullmatch(r'\s*約?(\d[\d,]*(?:\.\d+)?)\s*' + u + r'\s*', s); return float(m[1].replace(',', '')) if m else None
+def many(key, h, u):
+    """一覧の1品ずつを読む。お酒は純アルコール(g)も(書いていなければ 度数×0.8。どの会社も同じ計算)"""
+    cut, nm, base = MANY[key]; out = []
+    for b in re.split(cut, h)[1:]:
+        m = re.search(nm, b)
+        if not m: continue
+        name = re.sub(r'\s+', ' ', text(m[1]).replace('\n', ' ')).strip(); v = {}; per = base; size = []; one = 0
+        if key in ('orion', 'hoppy'):
+            c = [text(x).strip() for x in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', b)]
+            if len(c) < 6: continue
+            v = {k: num(c[i], '') for k, i in (ORION if key == 'orion' else [('kcal', 2), ('p', 3), ('f', 4), ('sug', 5)]) if i < len(c)}
+            abv = num(c[3 if key == 'orion' else 1], '%?')
+        elif key == 'kirinsoft':
+            c = [text(x).strip() for x in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', b)]
+            if len(c) < 12 or '当たり' not in c[3]: continue
+            v = {k: num(c[i], '') for k, i in (('kcal', 4), ('p', 5), ('f', 6), ('c', 7), ('sug', 8), ('fib', 10), ('salt', 11))}; per = c[3]; abv = None
+        elif key == 'iwatsuka':                 # 「1個包装当り」と「100g当り」の2列。数字が細かく切れている
+            t = text(b); i = t.find('栄養成分表示'); t = re.sub(r'\n', ' ', t[i:i + 500]); t = re.sub(r'(\d) \. ?', r'\1.', t); t = re.sub(r'(\d) (?=\.\d)', r'\1', t); abv = None
+            if i < 0 or '100g当' not in t: continue
+            for k, w in NUT:
+                x = re.search(w + r'\s*(\d[\d.]*)\s*(?:kcal|g)\s*(\d[\d.]*)\s*(?:kcal|g)', t)
+                if x: v[k] = float(x[2].rstrip('.')); one = float(x[1].rstrip('.')) if k == 'kcal' else one
+            if v.get('kcal'): size = [f"1個包装 約{one / v['kcal'] * 100:.3g}g(kcal から計算)"]
+        elif key == 'asahibeer':
+            c = {k: text(x).strip() for k, x in re.findall(r'(?s)<td class="(\w+)">(.*?)</td>', b)}
+            v = {k: num(c.get(w, ''), 'kcal' if k == 'kcal' else 'g') for k, w in (('kcal', 'energy'), ('p', 'protein'), ('f', 'fat'), ('c', 'carb'), ('sug', 'sugar'), ('fib', 'fiber'), ('salt', 'salt'), ('alc', 'alcohol_g'))}
+            abv = num(c.get('alcohol', ''), '%')
+        else:
+            t = re.sub(r'\((kcal|g|mg)\)\n?\s*(\d[\d.]*)(?![\d.]|\s*[~〜-])', r' \2\1', text(b)); abv = None
+            for k, w in NUT:
+                x = re.search(w + r'\s*:?\s*(\d[\d,]*(?:\.\d+)?)(?!\s*(?:\d|[~〜]))\s*(kcal|mg|g)', t)
+                if x: v[k] = float(x[1].replace(',', '')) / (1000 if k == 'salt' and x[2] == 'mg' else 1)
+            x = re.search(r'アルコール分\s*(\d+(?:\.\d+)?)\s*%', t); abv = float(x[1]) if x else None
+            x = re.search(r'[^\n]*(?:当たり|あたり)', t); per = x[0].strip() if x and not base else base
+        v = {k: x for k, x in v.items() if x is not None}
+        if abv is not None and 'alc' not in v: v['alc'] = round(abv * .8, 2)
+        if 'kcal' in v and ('c' in v or 'sug' in v): out.append({'url': u, 'name': [name], 'size': size, 'labels': [{'per': per, 'v': v}]})
+    return out
 def main():
     out, key = sys.argv[1:3]; cap = int(sys.argv[3]) if len(sys.argv) > 3 else 200
     m = next(r for r in csv.DictReader(open(ROOT + '/データ/元/jp/makers.csv', encoding='utf-8-sig')) if r['記号'] == key)
@@ -52,7 +106,10 @@ def main():
     os.makedirs(out, exist_ok=True); start = m['はじめのページ']; host = U.urlsplit(start).netloc
     def get(u):
         r = Q.urlopen(Q.Request(U.quote(u, safe=':/?&=%#+,;@~()'), headers={'User-Agent': AGENT}), timeout=20); b = r.read(20_000_000); cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', b[:3000]) or [0, b'utf-8'])[1].decode()
-        return b.decode(cs, 'replace')
+        try: return b.decode(cs)
+        except UnicodeDecodeError: pass
+        try: return b.decode('cp932')   # 文字の種類が書いていない古いページ
+        except UnicodeDecodeError: return b.decode(cs, 'replace')
     rp = RP.RobotFileParser()
     try: rp.parse(get(f'https://{host}/robots.txt').splitlines())
     except Exception: rp.parse([])
@@ -75,8 +132,9 @@ def main():
             elif walk and walk.match(p): seen.add(v); lists.append(v)
         t = text(h); L = labels(t)
         if key == 'koikeya': got += koikeya(t, u); L = []
+        if key in MANY: got += many(key, h, u); L = []
         if L:
-            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h)] + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]
+            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku') else [])]   # この2社は h1 が分類の名前 + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]
             got.append({'url': u, 'name': [x for x in name if x], 'size': re.findall(r'(?:内容量|規格)[^\n]{0,4}\n?[^\n]{0,40}', t)[:2], 'labels': L})
         time.sleep(max(0, 1 - (time.time() - t0)))
     json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0)

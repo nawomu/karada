@@ -1,7 +1,8 @@
 """メーカーの公式ページから集めた控え(collect_makers.py の json)から、選んだ商品を foods.csv に足す。
 使い方: python3 -I tools/add_maker_foods.py <控えフォルダー> <選んだ一覧> [--write]
-選んだ一覧の1行: 会社の記号|元の名前の一部|kcal|アプリの名前|分類|言いかえ(/区切り)|1食の量|何番目の表示か|表示の基準(g)
-kcal は、同じ名前の別の大きさを取りちがえないための照らし合わせ。1食の量・何番目・基準は、空なら表示から決める。
+選んだ一覧の1行: 会社の記号|元の名前の一部|kcal|アプリの名前|分類|言いかえ(/区切り)|1食の量|何番目の表示か|表示の基準(g)|お酒
+kcal は、同じ名前の別の大きさを取りちがえないための照らし合わせ。1食の量・何番目・基準は、空なら表示から決める。1食の量が2つ以上なら ; で区切る(350ml缶=350;500ml缶=500)。
+お酒の欄に = を書くと、公式に純アルコールの量が無い時だけ、公式の kcal と三大栄養素の差を 7kcal/g で割って出す。
 --write が無ければ、表は変えずに、行と気になる所だけを出す。公式に無い栄養素は空欄のまま(推測で埋めない)。"""
 import csv, datetime, io, json, os, re, sys, unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JP = os.path.join(ROOT, 'データ/元/jp')
@@ -25,7 +26,7 @@ def main():
     for line in open(pick, encoding='utf-8'):
         line = line.rstrip('\n')
         if not line or line[0] == '#': continue
-        co, q, kc, name, cat, alias, unit, nth, base = (line.split('|') + [''] * 9)[:9]
+        co, q, kc, name, cat, alias, unit, nth, base, sake = (line.split('|') + [''] * 10)[:10]; unit = unit.replace(';', '|')
         D.setdefault(co, json.load(open(os.path.join(box, co + '.json'), encoding='utf-8')))
         hit = [(x, l) for x in D[co] for l in x['labels'] if any(q in n for n in x['name']) and l['v'].get('kcal') == float(kc)]
         if not hit: bad.append(f'{co} {q} {kc}: 控えに見つかりません'); continue
@@ -44,16 +45,18 @@ def main():
         r = [''] * len(H)
         for k, a in v.items():
             if k in nut: r[nut[k]] = f'{a / b * 100:.4g}'
+        if sake == '=' and 'alc' not in v and None not in (v.get('p'), v.get('f'), v.get('c')):
+            v = {**v, 'alc': max(0, round((v['kcal'] - 4 * v['p'] - 9 * v['f'] - 4 * v['c']) / 7, 1))}; r[nut['alc']] = f"{v['alc'] / b * 100:.4g}"; per += '(純アルコールは kcal から計算)'
         c = v.get('c'); s, fb = v.get('sug'), v.get('fib')
         if c is None and s is not None and fb is not None: c = s + fb; r[nut['c']] = f'{c / b * 100:.4g}'
         if None in (v.get('p'), v.get('f'), c): look.append(f"{name}: たんぱく質・脂質・炭水化物のどれかが無い {v}")
         else:
-            e = 4 * v['p'] + 9 * v['f'] + 4 * (c - (fb or 0)) + 2 * (fb or 0)
+            e = 4 * v['p'] + 9 * v['f'] + 4 * (c - (fb or 0)) + 2 * (fb or 0) + 7 * v.get('alc', 0)   # お酒は純アルコールも
             if abs(e - v['kcal']) > max(6, v['kcal'] * .08): look.append(f"{name}: kcal {v['kcal']:g} と三大栄養素からの計算 {e:.0f} が離れている {v} 「{per}」")
             if (v['p'] + v['f'] + c) > b * 1.02 and known: bad.append(f'{name}: 足すと重さを超える {v} {b}')
         full = f'{name}({mk[co].split("(")[0]})' if not name.endswith(')') else name[:-1] + f'・{mk[co].split("(")[0]})'
         y = yomi(name)
-        if not re.match('^[ぁ-ゔー0-9]+$', y): bad.append(f'{name}: 読みが作れません {y}')
+        if not re.match('^[ぁ-ゔー]+$', y): bad.append(f'{name}: 読みが作れません {y}')
         if full in used: bad.append(f'{full}: もうあります'); continue
         als = [name.replace(' ', '')] + [a for a in alias.split('/') if a]; keep = []
         for a in dict.fromkeys(als):
