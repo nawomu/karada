@@ -1,0 +1,38 @@
+<!--
+題名: ブロッコZの動画 — {{app}}
+説明: {{app}} のキャラクター、ブロッコZの動画を、全部見られるページです。
+-->
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}.top p{margin:0;color:var(--sub)}
+.mv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 20px;margin:18px 0 0;padding:0;list-style:none}.mv li{margin:0}
+.mv a{display:block;color:var(--ink);text-decoration:none}.mv span{position:relative;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#070a08}
+.mv img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}.mv .tall img{aspect-ratio:9/14;object-position:50% 30%}
+.mv i{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;background:rgba(23,26,24,.86);display:grid;place-items:center}.mv i svg{width:16px;height:16px;fill:var(--ink);margin-left:2px}
+.mv b{display:block;margin:10px 0 2px;font-size:16px;line-height:1.5;text-wrap:balance;word-break:auto-phrase}.mv small{display:block;color:var(--sub);font-size:13px;line-height:1.6}
+dialog{border:0;padding:0;margin:auto;background:none;color:var(--ink);width:min(100vw,460px);max-width:none;max-height:none}dialog::backdrop{background:rgba(5,7,6,.94)}
+dialog video{display:block;width:100%;height:auto;max-height:calc(100dvh - 150px);background:#070a08;border-radius:14px;outline:0}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px}.bar b{flex:1;min-width:0;font-size:16px;line-height:1.4}
+dialog button{font:inherit;font-weight:700;min-width:48px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.nav button{flex:1}
+@media(max-width:640px){.mv{grid-template-columns:1fr 1fr;gap:24px 14px}.top .go{width:100%}.mv b{font-size:15px}}
+</style>
+<main>
+<h1>ブロッコZの動画</h1>
+<div class="top"><a class="go" id="all" href="{{movie1}}">全部つづけて見る</a><p>押した動画から、つづけて流れます。</p></div>
+<h2>アニメ</h2>
+{{movies:アニメ}}
+<h2>ショート動画</h2>
+<p class="note">音が出ます。</p>
+{{movies:ショート}}
+<p class="end" style="text-align:center;margin:56px 0 0"><a class="go" href="./">アプリを開く</a></p>
+</main>
+<dialog id="play" aria-label="動画"><div class="bar"><b></b><button type="button" data-d="x" aria-label="閉じる">×</button></div><video controls playsinline></video><div class="bar nav"><button type="button" data-d="-1">前の動画</button><button type="button" data-d="1">次の動画</button></div></dialog>
+<script>
+/* 押した動画を大きく出し、終わったら次へ。並びは、上の一覧のまま。dialog が無いブラウザでは、ふつうのリンクとして動画が開く */
+(function(){var d=document.getElementById('play'),v=d.querySelector('video'),L=[].slice.call(document.querySelectorAll('.mv a')),n=0;if(!d.showModal)return;
+function go(i){n=(i+L.length)%L.length;var a=L[n];d.querySelector('b').textContent=a.querySelector('b').textContent;v.poster=a.querySelector('img').src;v.src=a.href;var p=v.play();if(p)p.catch(function(){})}
+function open(i,e){e.preventDefault();d.showModal();go(i)}
+L.forEach(function(a,i){a.onclick=function(e){open(i,e)}});document.getElementById('all').onclick=function(e){open(0,e)};
+v.onended=function(){if(n<L.length-1)go(n+1);else d.close()};
+d.onclick=function(e){var k=e.target.dataset&&e.target.dataset.d;if(k==='x'||e.target===d)d.close();else if(k)go(n+ +k)};
+d.onclose=function(){v.pause();v.removeAttribute('src');v.load();L[n].focus()}})();
+</script>

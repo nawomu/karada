@@ -140,11 +140,13 @@ node tests/monkey.js --seeds 20 --steps 1 --sync --rounds 150   # 2台の同期
 ## build_site.js・site_shots.js(ホームページ)
 
 ```sh
-node tools/build_site.js --write   # about・ai・terms・privacy の4枚を、データ/ページ/ から作り直す
+node tools/build_site.js --write   # about・movies・ai・health・terms・privacy の6枚を、データ/ページ/ から作り直す
 node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)を、見本の数字で撮り直す(Chrome と cwebp が要る)
 ```
 
 `ui.csv` の言葉や食品の数、色を変えたときも、`build_site.js --write` を動かします(忘れるとテストが落ちます)。動画は `site/run.mp4`(折れ線から)と `site/eat.mp4`(食べて動く。`tools/broccoli.html?v=e` を撮ったもの)です。
+
+ほかのアニメ(畑から・暗闇から・包丁・暴れる)は `node tools/shoot_brocco.js 版 site/名前.mp4` で撮ります。ショート動画は `tools/out/short_N.mp4` を 540×960 に縮めて `site/short_*.mp4` に置きます。動画のページに出すには、`データ/ページ/動画.csv` に1行足して `build_site.js --write` を動かします。
 
 ## メーカーの公式ページから、商品の栄養成分を集める
 

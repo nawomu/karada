@@ -92,7 +92,7 @@ function draw(t) {
     const pw = 190, ph = pw * 1248 / 640, x = lerp(400, 152, e), y = 188, z = S2 ? 1 + .03 * k : 1;
     front += `<g transform="translate(${f1(x)} ${y}) rotate(${f1((1 - e) * 14)}) translate(${pw / 2} ${ph / 2}) scale(${z.toFixed(3)}) translate(${-pw / 2} ${-ph / 2})"><rect x="-7" y="-7" width="${pw + 14}" height="${f1(ph + 14)}" rx="27" fill="#2b302d"/><rect x="-4.5" y="-4.5" width="${pw + 9}" height="${f1(ph + 9)}" rx="24.5" fill="#000"/><clipPath id="ph"><rect width="${pw}" height="${f1(ph)}" rx="20"/></clipPath><image href="../site/shot_today.webp" width="${pw}" height="${f1(ph)}" clip-path="url(#ph)"/>`;
     if (S2) { const q = pw / 640, ring2 = (x0, y0, w0, h0, c, a) => { const v = outBack(prog(u, a, .3)); return v > 0 ? `<rect x="${f1(x0 * q)}" y="${f1(y0 * q)}" width="${f1(w0 * q)}" height="${f1(h0 * q)}" rx="9" fill="none" stroke="${c}" stroke-width="3" opacity="${clamp(v).toFixed(2)}" transform="translate(${f1((x0 + w0 / 2) * q)} ${f1((y0 + h0 / 2) * q)}) scale(${(1.5 - .5 * v).toFixed(3)}) translate(${f1(-(x0 + w0 / 2) * q)} ${f1(-(y0 + h0 / 2) * q)})"/>` : ''; };
-      front += ring2(72, 500, 128, 86, '#a5e06f', .15) + ring2(246, 500, 148, 86, '#ffa45c', .5); }   // 食べた・運動
+      front += ring2(72, 718, 128, 86, '#a5e06f', .15) + ring2(246, 718, 148, 86, '#ffa45c', .5); }   // 食べた・運動
     front += '</g>';
   }
   // 数字の台本:小さくなったブロッコZの右に、表や棒を出す

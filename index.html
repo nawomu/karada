@@ -226,6 +226,9 @@ body.welcome nav{display:none}
 .wl-foot .btn{width:100%;min-height:44px;margin-top:8px}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
 .wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .wl-dots i.on{background:var(--food)}
+.wtop{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;text-align:left;padding:0 0 12px;margin:0 0 14px;border-bottom:1px dashed var(--line)}
+.wt-l{flex:none;display:flex;flex-direction:column;gap:1px;min-width:96px} .wtop small{font-size:13px;color:var(--sub);line-height:1.5} .wt-l>b{font-size:34px;line-height:1.1} .wt-l i{font-style:normal;font-size:15px;font-weight:400;margin-left:3px;font-family:inherit}
+.wt-l span{font-size:12px;color:var(--sub);line-height:1.5} .wt-l span b{color:var(--ink)} .wt-l em{font-style:normal;font-size:13px;font-weight:700;color:var(--food);line-height:1.7} .wt-r{flex:1;min-width:0}
 .zline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 6px;padding:0 4px;text-align:left;font-size:14px;max-width:100%}
 .zline .logo{width:56px;height:56px;margin:-4px 0;overflow:visible;pointer-events:none} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
@@ -1210,6 +1213,11 @@ const WORDS={
 'weight.goal.range':['約{a}〜{b}週間','about {a}–{b} weeks'],
 'weight.goal.pace':['この{span}のペースだと、目標まで あと{range}','At the pace of the last {span}, {range} to your target'],
 'weight.goal.paceFast':['この{span}のペースだと、目標まで あと{range}。ペースが速めです','At the pace of the last {span}, {range} to your target. The pace is rather fast'],
+'weight.top.week':['7日前より {d}{wu}','{d}{wu} vs. 7 days ago'],
+'weight.top.goal':['目標まで あと {n}{wu}','{n}{wu} to target'],
+'weight.top.add':['今日の体重','Today’s weight'],
+'weight.top.none':['体重を入れると、ここに折れ線が出ます。','Enter your weight to see your line here.'],
+'weight.top.one':['もう1日入れると、折れ線になります。','One more day and a line appears.'],
 'weight.needTwo':['体重を2日分入れると、ここに線が出ます。','Enter your weight on 2 days to see a line here.'],
 'weight.chartAria':['体重の推移','Weight over time'],
 'weight.smoothNote':['太い線は、日々の上下をならしたものです。','The thick line smooths out daily ups and downs.'],
@@ -1967,6 +1975,7 @@ const WORDS={
 'upd.version':['バージョン {v}','Version {v}'],
 'upd.aria':['{settings}、新しい版があります','{settings}, a new version is ready'],
 'site.about':['紹介と使い方','About and how to use'],
+'site.movies':['ブロッコZの動画','Brocco Z videos'],
 'site.ai':['つなぎ方を絵で見る','See how to connect (with pictures)'],
 'site.health':['画像つきの手順を見る','See the steps with pictures'],
 'site.privacy':['プライバシー','Privacy'],
@@ -2091,7 +2100,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.78'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.79'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5538,7 +5547,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn"${cur===TODAY()?' hidden':''} data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
   ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()}${dayStrip(cur)}${aiLine(cur)}
-  <div class="card"><div class="hero">${top}${bar}${nums}</div>
+  <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
   ${any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" aria-hidden="true" style="margin:0 2px 4px">${t('today.span.aria')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
@@ -6095,14 +6104,16 @@ function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)
 function trend(val){const W=S.weights||{},today=TODAY(),T={};let v,p;
   Object.keys(W).filter(k=>k<=today).sort().forEach(k=>{const d=Date.parse(k),x=val?val(k):W[k];v=p==null?x:v+(1-Math.exp(-(d-p)/864e5/7))*(x-v);p=d;T[k]=v});return T}
 /* グラフの下の一言。7日前の値は線の上の値(記録の間は直線で補う)。7日以上離れた記録が無ければ出さない */
-function trendLine(){const T=trend(),all=Object.keys(T),last=all[all.length-1];if(!last)return '';
-  const hw=S.hideW,from=shift(last,hw?-14:-7); // 数字を隠すときは、2週間の向きだけ(週0.05kgまでは横ばい、週1kgを超えて減ると速め)
-  if(all[0]>from)return '';
-  let i=0;while(all[i+1]<=from)i++;const a=all[i],b=all[i+1],P=Date.parse,d=r1((T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a))))*WU.k),old=last<shift(TODAY(),-7);
-  if(hw){const wk=(T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a))))/2;
+// ならした体重が、最後の記録の n 日前からどれだけ変わったか(kg)。n 日以上離れた記録が無ければ null
+function wBack(n){const T=trend(),all=Object.keys(T),last=all[all.length-1],P=Date.parse;if(!last)return null;const from=shift(last,-n);if(all[0]>from)return null;
+  let i=0;while(all[i+1]<=from)i++;const a=all[i],b=all[i+1];return {last,v:T[last],d:T[last]-(T[a]+(T[b]-T[a])*(P(from)-P(a))/(P(b)-P(a)))}}
+const signed=x=>`${x>0?'+':x<0?'−':'±'}${Math.abs(x).toFixed(1)}`; // 増減の数
+function trendLine(){const hw=S.hideW,B=wBack(hw?14:7);if(!B)return ''; // 数字を隠すときは、2週間の向きだけ(週0.05kgまでは横ばい、週1kgを超えて減ると速め)
+  const {last}=B,old=last<shift(TODAY(),-7);
+  if(hw){const wk=B.d/2;
     const tr={trend:`<b>${wk<-1.0001?t('weight.trend.downFast'):wk<-0.05?t('weight.trend.down'):wk>0.05?t('weight.trend.up'):t('weight.trend.flat')}</b>`};
     return `<p class="note">${old?t('weight.trend.until',{date:fmtDate(last,'md'),...tr}):t('weight.trend.recent',tr)}</p>`}
-  const v={kg:`<b class="num">${(T[last]*WU.k).toFixed(1)}</b>`,d:`<b class="num">${d>0?'+':d<0?'−':'±'}${Math.abs(d).toFixed(1)}</b>`};
+  const v={kg:`<b class="num">${(B.v*WU.k).toFixed(1)}</b>`,d:`<b class="num">${signed(r1(B.d*WU.k))}</b>`};
   return `<p class="note">${old?t('weight.smoothOld',{date:fmtDate(last,'md'),...v}):t('weight.smooth',v)}</p>`}
 /* 目標体重の線の文字は、点や線と重ならない角(右上・右下・左上・左下)に置く。pts はグラフ上の座標 */
 function goalLabel(y,line,dots,goal){const at=x=>{let i=1;while(i<line.length-1&&line[i][0]<x)i++;const [x0,y0]=line[i-1],[x1,y1]=line[i];return y0+(y1-y0)*Math.min(1,Math.max(0,(x-x0)/(x1-x0||1)))};
@@ -6128,11 +6139,19 @@ function goalLine(){const g=wShow(S.goalW),W=trend(),today=TODAY(),all=Object.ke
   const wk=ps.map(p=>p.w<-0.05?Math.max(1,Math.round(left/-(p.w*WU.k))):Infinity),lo=Math.min(...wk),hi=Math.max(...wk);
   const range=lo>=52?t('weight.goal.year'):hi>=52?t('weight.goal.toYear',{n:lo}):lo===hi?t('weight.goal.weeks',{n:lo}):t('weight.goal.range',{a:lo,b:hi});
   return head+(fast?t('weight.goal.paceFast',{span,range}):t('weight.goal.pace',{span,range}))}
-function weightCard(day){const W=S.weights||{},today=TODAY(),wd=day&&day<today?day:today,ks=Object.keys(W).filter(k=>k>=shift(today,1-LIMITS.weightDays)&&k<=today).sort();
+const weightKeys=()=>Object.keys(S.weights||{}).filter(k=>k>=shift(TODAY(),1-LIMITS.weightDays)&&k<=TODAY()).sort();
+/* 体重の折れ線。体重のカードと、今日の画面の一番上で使う。h:高さ、top:一番上用(目標の字は出さず、いまの所に丸を付ける) */
+function weightPlot(ks,h=120,top=false){const W=S.weights,vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
+  const T=trend(),Y=v=>h-10-(v-a)/(b-a)*(h-20),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,Y(v)],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),end=tr[tr.length-1];
+  return `<svg viewBox="0 0 320 ${h}" style="width:100%;display:block${top?'':';margin-top:8px'}" ${top?'aria-hidden="true"':`role="img" aria-label="${t('weight.chartAria')}"`}>${goal?`<line x1="10" x2="310" y1="${+Y(goal).toFixed(1)}" y2="${+Y(goal).toFixed(1)}" stroke="var(--ok)" stroke-width="${top?2.5:1.5}" stroke-dasharray="${top?'8 6':'5 4'}"/>`:''}${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:top?3.5:2.5}" fill="var(--sub)"/>`).join('')}<polyline points="${tr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="${top?6:3.5}" stroke-linejoin="round" stroke-linecap="round"/>${top?`<circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="9" fill="var(--ink)"/>`:goal&&!S.hideW?goalLabel(Y(goal),tr,pt,goal):''}</svg>`}
+/* 今日の画面の一番上:いまの体重と折れ線。押すと、下の体重のカードの入力へ移る */
+function weightTop(){const W=S.weights||{},ks=weightKeys(),last=ks[ks.length-1],today=TODAY(),B=wBack(7),left=S.goalW&&last?r1(wShow(trend()[last])-wShow(S.goalW)):0;
+  const sub=!last?'':S.hideW?'':[B&&B.last>=shift(today,-7)?t('weight.top.week',{d:`<b class="num">${signed(r1(B.d*WU.k))}</b>`}):'',left>0?t('weight.top.goal',{n:`<b class="num">${left.toFixed(1)}</b>`}):''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+  return `<button class="wtop" data-act="wtop"><span class="wt-l"><small>${t('common.weight')}${last&&last!==today?` ${fmtDate(last,'slash')}`:''}</small>${last&&!S.hideW?`<b class="num">${r1(wShow(W[last]))}<i>${WU.u}</i></b>`:''}${last===today?'':`<em>＋ ${t('weight.top.add')}</em>`}${sub}</span><span class="wt-r">${ks.length>1?weightPlot(ks,170,true):`<small>${ks.length?t('weight.top.one'):t('weight.top.none')}</small>`}</span></button>`}
+function weightCard(day){const W=S.weights||{},today=TODAY(),wd=day&&day<today?day:today,ks=weightKeys();
   let g=`<p class="note" style="margin:8px 0 0">${t('weight.needTwo')}</p>`,how='';
-  if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),goal=S.goalW,lo=goal?Math.min(mn,goal):mn,hi=goal?Math.max(mx,goal):mx,pad=Math.max(0.5,(hi-lo)*0.15),a=lo-pad,b=hi+pad,d0=Date.parse(ks[0]),span=Math.max(1,(Date.parse(ks[ks.length-1])-d0)/864e5);
-    const T=trend(),xy=(k,v)=>[(Date.parse(k)-d0)/864e5/span*300+10,110-(v-a)/(b-a)*100],pt=ks.map(k=>xy(k,W[k])),tr=ks.map(k=>xy(k,T[k])),df=r1((vs[vs.length-1]-vs[0])*WU.k),sd=k=>fmtDate(k,'slash');
-    g=`<svg viewBox="0 0 320 120" style="width:100%;display:block;margin-top:8px" role="img" aria-label="${t('weight.chartAria')}">${goal?(y=>`<line x1="10" x2="310" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`)(+(110-(goal-a)/(b-a)*100).toFixed(1)):''}${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${pt.length>30?1.5:2.5}" fill="var(--sub)"/>`).join('')}<polyline points="${tr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${goal&&!S.hideW?goalLabel(110-(goal-a)/(b-a)*100,tr,pt,goal):''}</svg>
+  if(ks.length>1){const vs=ks.map(k=>W[k]),mn=Math.min(...vs),mx=Math.max(...vs),df=r1((vs[vs.length-1]-vs[0])*WU.k),sd=k=>fmtDate(k,'slash');
+    g=`${weightPlot(ks)}
     ${S.hideW?'':`<div class="wkl" style="grid-template-columns:1fr 1fr"><span style="text-align:left">${sd(ks[0])} <b class="num">${wShow(vs[0])}</b>${WU.u}</span><span style="text-align:right">${sd(ks[ks.length-1])} <b class="num">${wShow(vs[vs.length-1])}</b>${WU.u}</span></div>`}
     ${trendLine()}`;how=howBox('howw',`<p class="note">${t('weight.smoothNote')}</p>
     <p class="note">${S.hideW?'':t('weight.period',{df:`<b class="num">${df>0?'+':''}${df}</b>`,min:wShow(mn),max:wShow(mx)})}${t('weight.lastDays',{n:LIMITS.weightDays})}</p>`)}
@@ -6452,7 +6471,7 @@ function vSettings(){
     <p class="note">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p></div>${inBrowserIOS()?`<div>${homeBox()}</div>`:''}</div>`)}
   <p class="about">${logoMark()}${nameMark()}</p>
   <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>
-  <p class="sitelinks"><a class="link" href="${SITE.about}">${t('site.about')}</a><button class="link" data-act="terms">${t('terms.title')}</button><a class="link" href="${SITE.privacy}">${t('site.privacy')}</a></p>
+  <p class="sitelinks"><a class="link" href="${SITE.about}">${t('site.about')}</a><a class="link" href="${SITE.movies}">${t('site.movies')}</a><button class="link" data-act="terms">${t('terms.title')}</button><a class="link" href="${SITE.privacy}">${t('site.privacy')}</a></p>
   <p class="note" style="padding:0 6px">${t('upd.version',{v:BUILD})}</p>`;
 }
 
@@ -6527,7 +6546,7 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
 const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)。同じ住所の中だと、ホーム画面のアプリが丸ごとファイルの画面になり、戻れない。外の住所なら「×」の付いた画面で開く
-const SITE={about:'about.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
+const SITE={about:'about.html',movies:'movies.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
@@ -7693,6 +7712,7 @@ document.addEventListener('click',ev=>{
   else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
+  else if(a==='wtop'){const w=$('#wt');if(w){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}}
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
   else if(a==='close')userClose();

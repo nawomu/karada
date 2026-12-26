@@ -638,6 +638,11 @@ weight.goal.weeks,約{n}週間,about {n} weeks,体重のカード。英語は未
 weight.goal.range,約{a}〜{b}週間,about {a}–{b} weeks,体重のカード。英語は未確認
 weight.goal.pace,この{span}のペースだと、目標まで あと{range},"At the pace of the last {span}, {range} to your target",体重のカード。英語は未確認
 weight.goal.paceFast,この{span}のペースだと、目標まで あと{range}。ペースが速めです,"At the pace of the last {span}, {range} to your target. The pace is rather fast",体重のカード。英語は未確認
+weight.top.week,7日前より {d}{wu},{d}{wu} vs. 7 days ago,今日の画面の一番上の体重。英語は未確認
+weight.top.goal,目標まで あと {n}{wu},{n}{wu} to target,今日の画面の一番上の体重。英語は未確認
+weight.top.add,今日の体重,Today’s weight,今日の画面の一番上の体重。英語は未確認
+weight.top.none,体重を入れると、ここに折れ線が出ます。,Enter your weight to see your line here.,今日の画面の一番上の体重。英語は未確認
+weight.top.one,もう1日入れると、折れ線になります。,One more day and a line appears.,今日の画面の一番上の体重。英語は未確認
 weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
 weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
 weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
@@ -1395,6 +1400,7 @@ upd.go,更新する,Update,新しい版の知らせ(目標・設定)。英語は
 upd.version,バージョン {v},Version {v},新しい版の知らせ(目標・設定)。英語は未確認
 upd.aria,{settings}、新しい版があります,"{settings}, a new version is ready",新しい版の知らせ(目標・設定)。英語は未確認
 site.about,紹介と使い方,About and how to use,設定の一番下。about.html へのリンク。英語は未確認
+site.movies,ブロッコZの動画,Brocco Z videos,設定の一番下。movies.html へのリンク。英語は未確認
 site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつなぐ(設定)。ai.html へのリンク。英語は未確認
 site.health,画像つきの手順を見る,See the steps with pictures,iPhoneのヘルスケアのつなぎ方のページへ。英語は未確認
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
