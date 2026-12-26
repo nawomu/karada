@@ -457,7 +457,6 @@ food.sort.lowKcal,低カロリー順,Low calorie first,食品を足す画面。�
 food.noSugg,手元の食品データに合うものがありません,Nothing suitable in your food data,食品を足す画面。英語は未確認
 food.added.msg.one,{meal}に {n}品 入れました,Added {n} item to {meal},食品を足す画面。英語は未確認
 food.added.msg.other,{meal}に {n}品 入れました,Added {n} items to {meal},食品を足す画面。英語は未確認
-food.added.total,計 {n}kcal,total {n}kcal,食品を足す画面。英語は未確認
 food.added.allUndone,入れた分は、すべて戻しました,Everything added was undone,食品を足す画面。英語は未確認
 food.added.again,もう一度入れる,Add again,食品を足す画面。戻した行。英語は未確認
 food.added.againNamed,{name}をもう一度入れる,Add {name} again,食品を足す画面。戻した行の読み上げ。英語は未確認
@@ -1417,3 +1416,14 @@ food.qadd.aria,{name}を、そのままの量で入れる,Add {name} as shown,�
 head.register,登録,Save,×の横の短いボタン。英語は未確認
 head.put,入れる,Add,×の横の短いボタン。英語は未確認
 head.leave,まだ登録していません。閉じると、書いた内容は消えます。,Not saved yet. Closing will discard what you typed.,登録の画面を×で閉じるとき。英語は未確認
+meal.check.one,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
+meal.check.other,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
+meal.title,{meal}に入れた物,In {meal},食事の確認の画面。英語は未確認
+meal.more,‹ もっと入れる,‹ Add more,食事の確認の画面から一覧へ戻るボタン。英語は未確認
+meal.bal,栄養のバランス,Nutrition balance,食事の確認の画面。英語は未確認
+meal.base.meal,この食事,This meal,食事の確認の画面の切りかえ。英語は未確認
+meal.base.day,{day}の全部,{day} so far,食事の確認の画面の切りかえ。英語は未確認
+meal.base.note,1日の目標の{n}分の1を、1食の目安にしています。,One meal is compared with 1/{n} of your daily target.,食事の確認の画面。英語は未確認
+meal.view,バランスを見る,See balance,今日の画面の食事のカード。英語は未確認
+meal.viewNamed,{meal}のバランスを見る,See balance of {meal},今日の画面の食事のカードの読み上げ。英語は未確認
+meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認

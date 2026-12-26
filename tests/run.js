@@ -2403,6 +2403,31 @@ test('続けて入れる: 「元に戻す」はまとめて入れた単位。戻
   a.click('close');
   assert(!a.run("document.body.classList.contains('open')"));
 });
+test('確認の画面: 入れた物の量を直す・消す・戻す。1食の目安は1日の1/3。間食は1日で見る。完了で閉じる', () => {
+  const a = load({ guide: 1 });
+  a.run("food(0,vec({kcal:400,p:10}),{n:'前の品',g:100,m:0,id:'z1'}); foodSheet(0)");
+  assert(a.$('#fbar').innerHTML.includes('確認する(1品)') && a.$('#fbar').innerHTML.includes('400'), '前から入っている物も数える');
+  a.run("addCopies([{n:'次の品',g:50,v:vec({kcal:100})}],0)");
+  assert(a.$('#fbar').innerHTML.includes('確認する(2品)') && a.$('#fbar').innerHTML.includes('450'));
+  a.click('mealview');
+  const body = () => a.$('#fbody').innerHTML;
+  assert(body().includes('前の品') && body().includes('次の品') && body().includes('この食事') && body().includes('3分の1'));
+  assert.strictEqual(a.$('#fadd').hidden, true);
+  assert(a.$('#fbar').innerHTML.includes('完了'));
+  a.click('mealedit', { id: 'z1' });
+  a.$('#g').value = '200'; a.click('upfood');
+  assert(opened(a), '直しても閉じない'); assert.strictEqual(a.run('kcalOf(mealIts())'), 850);
+  assert(body().includes('前の品'), '確認の画面に戻る');
+  a.click('delfood', { id: 'z1' });
+  assert(!body().includes('前の品')); a.click('undo'); assert(body().includes('前の品'));
+  a.click('nbase', { v: 'day' }); assert(!body().includes('3分の1'));
+  a.click('back'); assert(a.$('#fbar').innerHTML.includes('確認する(2品)'));
+  a.click('close'); assert(!opened(a));
+  // 今日の画面から開く。間食は、切りかえを出さない
+  a.run("food(0,vec({kcal:100}),{n:'おやつ',g:100,m:3})"); assert(a.view().includes('data-act="mealview" data-m="3"'));
+  a.click('mealview', { m: '3' }); assert(opened(a) && body().includes('おやつ') && !body().includes('data-act="nbase"'));
+  a.run('closeSheet()');
+});
 test('続けて入れる: 打ってさがして入れたあとは、検索の欄が空になる。カロリーを隠すと数字を出さない', () => {
   const a = load({ hideK: true, days: {} });
   a.run("foodSheet(1)");
@@ -4353,6 +4378,8 @@ test('食品をさがす: 字を打っている間は、上のボタン2つと�
   a.run('foodSheet(0)');
   const st = () => ['#ftwo', '#fsort', '#fquick'].map(q => !!a.$(q).hidden);
   assert(a.$('#fbody').innerHTML.includes('id="ftwo"') && a.$('#fbody').innerHTML.includes('id="fsort"'));
+  assert.deepStrictEqual(st(), [false, true, false], '並べ替えは、ボタンで開くまでたたむ');
+  a.click('sortopen');
   assert.deepStrictEqual(st(), [false, false, false]);
   a.input({ id: 'q', value: 'たま' });
   assert.deepStrictEqual(st(), [true, true, true]);
@@ -4442,7 +4469,7 @@ test('セットの量の欄: 数でない字を打ったまま作り直しても
 const CSSVAR = n => { const m = HTML.match(new RegExp(n + ':([^;]+);')); return m ? m[1].trim() : ''; };
 const JLDOM = `
 var EL = {}, mk = q => ({ q, style: {}, dataset: {}, setAttribute() {}, classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); }, toggle(c, on) { on ? this.s.add(c) : this.s.delete(c); } } });
-document.querySelectorAll = q => /^(nav button\\[|#view \\.sum\\[|#view \\.rem|#fclose$)/.test(q) ? [EL[q] || (EL[q] = mk(q))] : [];
+document.querySelectorAll = q => /^(nav button\\[|#view \\.sum\\[|#view \\.rem|#fgo$)/.test(q) ? [EL[q] || (EL[q] = mk(q))] : [];
 var rebuild = () => { EL = {}; };
 var moving = () => Object.keys(EL).filter(q => EL[q].classList.s.has('jl') || EL[q].classList.s.has('jr')).map(q => q + ' ' + [...EL[q].classList.s].join('.') + ' ' + EL[q].style.animationDelay);
 var VARS = ${JSON.stringify({ '--jl-t': CSSVAR('--jl-t'), '--jr-t': CSSVAR('--jr-t'), '--jl-late': CSSVAR('--jl-late') })};
@@ -4469,7 +4496,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
 });
 test('動き: 下のメニューは、押した絵だけが1回弾む。作り直しではくり返さず、途中なら新しい部品で続きから。日を移る・別の所から移るときは動かない', () => {
   const a = load({ guide: 1 });
@@ -4670,7 +4697,7 @@ test('動き: 「視差効果を減らす」では、何も付けない', () => 
   assert.deepStrictEqual(a.json('moving()'), []);
   assert.strictEqual(a.run('jlNow.length'), 0);
 });
-test('動き: 食品を足すと「完了」が弾み、閉じると、その食事の合計が弱く動く。「少なめ → 範囲内」のときだけ大きい数字も動き、その日に1回まで', () => {
+test('動き: 食品を足すと、下の帯のボタンが弾み、閉じると、その食事の合計が弱く動く。「少なめ → 範囲内」のときだけ大きい数字も動き、その日に1回まで', () => {
   const a = load({ guide: 1 });
   a.run(JLDOM);
   const late = parseFloat(CSSVAR('--jl-late')) * 1000 + 'ms';
@@ -4679,9 +4706,9 @@ test('動き: 食品を足すと「完了」が弾み、閉じると、その食
   a.run('foodSheet(1)');
   assert.deepStrictEqual(a.json('moving()'), [], '開いただけでは動かない');
   a.run("addCopies([{n:'卵',g:100,v:vec({kcal:50})}],1)");
-  assert.deepStrictEqual(a.json('moving()'), ['#fclose jl 0ms']);
-  a.run("EL['#fclose'].classList.s.clear(); unadd(0)"); // 戻すと、ボタンの形が書きかわる(動きの途中なら続ける)
-  assert.deepStrictEqual(a.json('moving()'), ['#fclose jl 0ms']);
+  assert.deepStrictEqual(a.json('moving()'), ['#fgo jl 0ms']);
+  a.run("EL['#fgo'].classList.s.clear(); unadd(0)"); // 戻すと、ボタンの形が書きかわる(動きの途中なら続ける)
+  assert.deepStrictEqual(a.json('moving()'), ['#fgo jl 0ms']);
   a.run('rebuild(); jlNow=[]; closeSheet()');
   assert.deepStrictEqual(a.json('moving()'), [], '全部戻して閉じたら、動かない');
   // 少なめのまま
