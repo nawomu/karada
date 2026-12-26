@@ -24,7 +24,7 @@
   --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#1F5E56; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36; --edge:#667068; /* line=区切りの線。edge=押す所・入れる所の縁(地との差を3以上にして、見えるように) */
   --food:#8CCB5E; --move:#FF9F5A; --move-soft:#3F2616; --move-line:#57371F; --move-deep:#2A1D14;
   --ok:#2FBFB0; --ok-soft:#123630; --warn:#FF5C6C; --warn-soft:#3F1A20;
-  --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
+  --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作と、新しい版の点だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
   /* 押したときの動き(プルルン)の数字は、ここと下の @keyframes jl / jr / upin だけに書く。形は BuyMemoZ の jl・jr と同じ */
   --jl-t:.55s;      /* プルルン(絵・丸いボタン・大きい数字)の長さ */
@@ -191,6 +191,7 @@ body.welcome nav{display:none}
 .wl-name.run .zs{animation:zline .6s ease-out calc(var(--run-t) + .12s)} .wl-name.run .zs+.zs{animation-name:zshine} /* 走ってきたあと、Z のまん中が1回だけキランと光る */
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
 /* 減らすペース */
+.pace .btn{flex:none;max-width:60%;min-height:44px}
 .pres{border:1px solid var(--sub);border-radius:14px;padding:2px 12px 10px;margin:10px 0}.pres-n{margin:8px 0 0;font-size:14px}.pres-n b{font-size:22px;margin:0 2px}
 .kask{border:1px solid var(--sub);border-radius:14px;padding:10px 12px;margin:10px 0}
 .kask-t{margin:0;font-size:14px;font-weight:700}.kask-n{margin:6px 0 0;font-size:14px}.kask-n b{font-size:22px;margin:0 2px}
@@ -471,7 +472,9 @@ a.csave{display:block;text-align:center;text-decoration:none}
 .hrow{position:relative}
 .hrow>span>.ndot{position:absolute;left:-11px;top:15px}
 .newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;line-height:1.6;vertical-align:1px}
-nav button.has-new{position:relative}
+nav button.has-new,nav button.has-upd{position:relative}
+nav button.has-upd::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.updcard{border-color:var(--food)} .updcard h2{margin:0 0 4px} .updcard .go{margin-top:10px}
 nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .newline,.ndot,.newtag{transition:opacity .3s,transform .12s} .gone{opacity:0}
 /* 日記の流れ(履歴) */
@@ -1647,21 +1650,18 @@ const WORDS={
 'pace.chipKcal':['1日 約{n}kcal 少なめ','About {n}kcal less a day'],
 'pace.slow':['ゆっくり','Gentle'],
 'pace.fast':['少し速め','A bit faster'],
-'pace.needSex':['「{title}」で性別を選ぶと、計算できます。','Choose your sex under “{title}” to calculate.'],
 'pace.from':['国の基準で「{name}」が体重を保つとされる量 {need}kcal から、{cut}kcal 少なくします。','{cut}kcal below {need}kcal, the estimate for keeping weight steady (“{name}”).'],
 'pace.change':['いまの目安 {from}kcal → 変えたあと {to}kcal','Now {from}kcal → after {to}kcal'],
-'pace.more':['体重を保つ量から引くので、いまの目安より多くなります。','This is counted from the amount that keeps weight steady, so it is higher than your current target.'],
+'pace.more':['いまの目安より多くなります。体重を保つ量から引いて計算するためです。','This is higher than your current target, because it is counted from the amount that keeps weight steady.'],
 'pace.floor':['下限の {n}kcal にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。','Kept at a minimum of {n}kcal, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.'],
 'pace.floorHidden':['下限の量にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。','Kept at a minimum, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.'],
-'pace.applyHidden':['このペースの目安にする','Use the target for this pace'],
+'pace.applyHidden':['このペースにする','Use this pace'],
 'pace.ownHidden':['カロリーの目安は自分で直してあるので、そのままにします。','You have set your own calorie range, so it is kept.'],
 'pace.elder':['75歳以上の方は、体重を減らす前に、医師などにご相談ください。','If you are 75 or older, please talk to a doctor or other professional before trying to lose weight.'],
 'food.bulk.ok':['「{name}」で合っています','Yes, “{name}” is right'],
 'ref.ageAssumed':['{sex}(年齢は {age} として計算)','{sex} (calculated as age {age})'],
 'ref.ageDefault':['年齢を選んでいないので、{age}として計算しています。','No age is chosen, so {age} is used. '],
 'pace.pickSex':['性別を選ぶと、計算できます。年齢は、選ばなければ {age}として計算します。','Choose your sex to calculate. If you don’t choose an age, {age} is used.'],
-'pace.todo':['減らすペースは、まだ目安に入っていません。{settings}で仕上げる','Your pace of weight loss isn’t in your target yet. Finish in {settings}'],
-'pace.todoHere':['ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。','Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.'],
 'hist.care.wait':['まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます)','Not yet (it appears as meal records build up; today counts once it reaches the lower target)'],
 'hist.care.few':['まだ出せません(食事の記録が、目安の下限の半分に届く日があると出ます)','Not yet (it appears once a day’s meals reach half the lower target)'],
 'today.span.oneDay':['記録が2日分になると、数日をまとめて見られます。','Once you have two days of records, you can see several days together.'],
@@ -1748,6 +1748,19 @@ const WORDS={
 'ai.mail.note':['メールをパソコンで開くと、手順とURLがそのまま使えます。','Open the email on your computer to use the steps and the URL.'],
 'ai.mail.subject':['{app} AI用のURL','{app} AI URL'],
 'ai.mail.body':['{app} を Claude とつなぐ手順(パソコンで)\\n\\n1. このページを開く\\n{page}\\n\\n2. 「追加」から「カスタムコネクターを追加」を選ぶ\\n\\n3. 名前に「{app}」、URLに下を貼り付けて追加する\\n{url}\\n\\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\\n(ログイン用のIDとは別の物です)','Connect {app} to Claude (on a computer)\\n\\n1. Open this page\\n{page}\\n\\n2. Choose “Add”, then “Add custom connector”\\n\\n3. Name it “{app}”, paste this URL and add it\\n{url}\\n\\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\\n(This is not your login ID)'],
+'pace.rowNone':['決めると、1日の目安を計算します','Choose one to work out your daily target'],
+'pace.rowOwn':['カロリーの目安は、自分で直してあります','You have set your own calorie range'],
+'pace.row':['1日の目安は {n}kcal です','Your daily target is {n}kcal'],
+'pace.rowHidden':['1日の目安に入っています','Included in your daily target'],
+'pace.apply':['このペースにする(1日 {n}kcal)','Use this pace ({n}kcal a day)'],
+'pace.stop':['ペースをやめる(1日 {n}kcalに戻す)','Stop this pace (back to {n}kcal a day)'],
+'pace.stopHidden':['ペースをやめる(前の目安に戻す)','Stop this pace (back to your earlier target)'],
+'pace.isNow':['いまのペースです。','This is your current pace.'],
+'upd.title':['新しい版ができました','A new version is ready'],
+'upd.note':['いまの版 {now} → 新しい版 {v}。記録はそのまま残ります。','Version {now} → {v}. Your records stay as they are.'],
+'upd.go':['更新する','Update'],
+'upd.version':['バージョン {v}','Version {v}'],
+'upd.aria':['{settings}、新しい版があります','{settings}, a new version is ready'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1856,6 +1869,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
+const BUILD='12-26.54'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // 記録と文の大きさ
@@ -3207,6 +3221,8 @@ const cleanSets=(v,item)=>(Array.isArray(v)?v:[]).slice(0,SETLOAD).filter(st=>st
 const SETID={head:'st-',id:st=>st.id,withId:(st,id)=>({id,n:st.n,items:st.items}),named:(st,n)=>({...st,n}),body:st=>st.items,max:LIMITS.setName};
 const MYID={head:'xm-',ids:'myIds',id:f=>okMyId(f[MYI])?f[MYI]:undefined,withId:(f,id)=>[...Array.from({length:MYI},(_,i)=>f[i]??null),id],named:(f,n)=>[n,...f.slice(1)],body:f=>Array.from({length:MYI-1},(_,i)=>f[i+1]??null),
   max:LIMITS.nameMax,out:v=>(v||[]).map(f=>f.slice(0,f[MYI-1]==null?MYI-1:MYI))};
+/* 決めたペース:kg 1週間に減らす量 / act 生活の動き / kcal そのとき入れた1日の目安 / from 決める前の目安(やめたときに戻す) */
+const cleanPace=v=>v===null?null:isObj(v)&&LIMITS.paces.includes(v.kg)&&[0,1,2].includes(v.act)&&okKcal(v.kcal)&&okKcal(v.from)?{kg:v.kg,act:v.act,kcal:v.kcal,from:v.from}:undefined;
 const SETTINGS={
   course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
@@ -3247,7 +3263,7 @@ const SETTINGS={
   idHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「IDを作ると、記録を引き継げます」の1行。2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
   hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコ Z のひとことを隠す
-  paceHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「減らすペースは、まだ目安に入っていません」の1行。1=出す / 2=もう出さない
+  pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
 };
 const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
 const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.randomUUID)return c.randomUUID();
@@ -3735,8 +3751,11 @@ function refBody(){const r=cleanRef(S.ref);
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
 /* 減らすペース(「はじめに」と「目標・設定」で同じ部品)。引く元は、いつも性別・年齢・活動量から出した必要量(REF.kcal)。
-   いまの S.kcal からは引かないので、何回押しても二重に引かれない。変えるのはボタンを押したときだけ。選んだペースは画面の中だけで持つ */
-let paceKg=0;
+   いまの S.kcal からは引かないので、何回押しても二重に引かれない。変えるのは、窓のボタンを押したときだけ。
+   画面には1行だけ置き、選ぶのは下から出る窓(選んでも後ろの画面が動かない)。決めたペースは S.pace に持つ */
+let paceKg=0,paceOn=false,paceRef=false; // 窓の中だけ:選んでいるペース / 窓が出ているか / 性別と年齢の欄も出すか
+/* いま効いているペース。目安をあとから別の数にした(手で直した・基準の量にした・ほかの端末で変えた)ときは、効いていないとみる。決めるのは、ここだけ */
+const paceNow=()=>{const p=S.pace;return p&&paceShown()&&!S.my[IX.kcal]&&p.kcal===S.kcal?p:null};
 const paceCut=kg=>Math.round(kg*LIMITS.kcalPerKg/7/10)*10;
 /* いちばん新しい体重の日(今日までで、記録した日のうち最後)。決めるのは、ここだけ(欄・クラウドの取りこみ・減らすペースが読む。図は 流れの図.md の 2) */
 const lastWeightDay=(W=S.weights||{})=>Object.keys(W).filter(d=>d<=TODAY()).sort().pop();
@@ -3748,30 +3767,33 @@ const paceShown=()=>{const w=lastWeight();return !!S.goalW&&w!=null&&S.goalW<w};
 function paceCalc(){const r=cleanRef(S.ref);if(!paceShown()||!LIMITS.paces.includes(paceKg)||!r.sex)return null;
   const list=REF.kcal[r.sex][refAge(r)],need=list[actNow(list)];if(need==null)return null;
   const cut=paceCut(paceKg),floor=LIMITS.kcalFloor[r.sex],floored=need-cut<floor;
-  return {need,cut,floor,floored,to:floored?Math.min(floor,need):need-cut}} // 必要量が下限より低いときに、増やさない
+  return {need,cut,floor,floored,act:actNow(list),to:floored?Math.min(floor,need):need-cut}} // 必要量が下限より低いときに、増やさない
 const paceLabel=kg=>!kg?t('pace.none'):S.hideW&&S.hideK?[t('pace.slow'),t('pace.fast')][LIMITS.paces.indexOf(kg)]:S.hideK?t('pace.chipKg',{kg:wShow(kg)}):S.hideW?t('pace.chipKcal',{n:paceCut(kg)}):t('pace.chip',{kg:wShow(kg),n:paceCut(kg)});
-/* withRef:性別と年齢を、その場で選べるようにする(「はじめに」の2歩目。選ぶ欄が前の画面にあって、見つけられないため)。
-   「目標・設定」は、同じ画面の上に選ぶ欄があるので、場所を伝えるだけ */
-function paceResult(withRef){const r=cleanRef(S.ref),pick=withRef?refRow('sex')+refRow('age'):'';
-  if(!r.sex)return withRef?`<p class="note">${t('pace.pickSex',{age:REFAGE[refAge(cleanRef())][1]})}</p>`+pick:`<p class="note">${t('pace.needSex',{title:t('ref.title')})}</p>`;
+function paceResult(){const r=cleanRef(S.ref),pick=paceRef?refRow('sex')+refRow('age'):'',now=paceNow(),hk=S.hideK;
+  const go=label=>`<button class="go f" style="margin-top:12px" data-act="papply">${label}</button>`;
+  if(!paceKg)return now?go(hk?t('pace.stopHidden'):t('pace.stop',{n:now.from})):hk||S.hideW?'':`<p class="note">${t('pace.note',{wu:WU.u,n:fmtNum(Math.round(LIMITS.kcalPerKg/WU.k/100)*100)})}</p>`;
+  if(!r.sex)return `<p class="note">${t('pace.pickSex',{age:REFAGE[refAge(cleanRef())][1]})}</p>`+pick;
   const list=REF.kcal[r.sex][refAge(r)],c=paceCalc(),own=S.my[IX.kcal];
   const act=pick+`<p class="note">${t('kcalask.act')}</p><div class="chips" role="group" aria-label="${t('kcalask.act')}" style="flex-wrap:wrap;padding-top:0">${actChips(list,actNow(list),'pact')}</div>`;
   const care=(refAge(r)===REFAGE.length-1?`<p class="note">${t('pace.elder')}</p>`:'')+`<p class="note">${t('ref.notCovered')}</p>`;
   if(!c)return act+care;
-  const hk=S.hideK,floor=c.floored?`<p class="note">${hk?t('pace.floorHidden'):t('pace.floor',{n:c.floor})}</p>`:'';
-  const body=own?`<p class="note">${hk?t('pace.ownHidden'):t('kcalask.own',{range:rangeTxt(own[0],own[1],0)})}</p>`:
-    (hk?'':`<p class="note">${t('pace.from',{name:refName(r),need:c.need,cut:c.cut})}</p>${c.to===S.kcal?'':`<p class="pres-n">${t('pace.change',{from:S.kcal,to:`<b class="num">${c.to}</b>`})}</p>`}`)+floor+
-    (c.to===S.kcal?`<p class="note">${t('kcalask.same')}</p>`:(!hk&&c.to>S.kcal?`<p class="note">${t('pace.more')}</p>`:'')+`<button class="btn ghost" style="width:100%;min-height:44px;margin-top:8px" data-act="papply">${hk?t('pace.applyHidden'):t('kcalask.apply',{n:c.to})}</button>`);
-  return act+`<div class="pres" role="status">${body}</div>`+care}
-/* ペースを選んだのに、目安にまだ入れていないか(「はじめる」を押したときに見る) */
-const paceOpen=()=>{if(!paceKg||!paceShown()||S.my[IX.kcal])return false;const c=paceCalc();return !c||c.to!==S.kcal};
-const paceTodo=()=>S.paceHint===1&&paceShown()&&!S.my[IX.kcal];
-/* 今日の画面の1行。設定のペースの欄へ進むか、×で消える。目安に入れたとき・「決めない」にしたときも消える */
-const paceLine=()=>paceTodo()&&cur===TODAY()?`<div class="typeline"><button class="link" data-act="wpace">${t('pace.todo',{settings:t('common.settings')})}</button><button class="x" data-act="wpacex" aria-label="${t('common.close')}">×</button></div>`:'';
-function openPace(){tab='settings';render();const el=$('#view .pace');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
-function paceBody(withRef){if(!paceShown())return '';
-  return `<div class="pace"><p class="typeh">${t('pace.title')}</p>${!withRef&&paceTodo()?`<p class="note" role="status">${t('pace.todoHere')}</p>`:''}<div class="chips" role="group" aria-label="${t('pace.title')}" style="flex-wrap:wrap;padding-top:0">${[0,...LIMITS.paces].map(kg=>`<button class="chip s${paceKg===kg?' on':''}" style="min-height:44px" data-act="pace" data-v="${kg}" aria-pressed="${paceKg===kg}">${paceKg===kg?'✓ ':''}${paceLabel(kg)}</button>`).join('')}</div>`+
-    (paceKg?paceResult(withRef):S.hideK||S.hideW?'':`<p class="note">${t('pace.note',{wu:WU.u,n:fmtNum(Math.round(LIMITS.kcalPerKg/WU.k/100)*100)})}</p>`)+'</div>'}
+  if(own)return act+`<div class="pres" role="status"><p class="note">${hk?t('pace.ownHidden'):t('kcalask.own',{range:rangeTxt(own[0],own[1],0)})}</p></div>`+care;
+  const floor=c.floored?`<p class="note">${hk?t('pace.floorHidden'):t('pace.floor',{n:c.floor})}</p>`:'',same=c.to===S.kcal;
+  const body=(hk?'':(same?'':`<p class="pres-n">${t('pace.change',{from:S.kcal,to:`<b class="num">${c.to}</b>`})}</p>${c.to>S.kcal?`<p class="pres-n">${t('pace.more')}</p>`:''}`)+`<p class="note">${t('pace.from',{name:refName(r),need:c.need,cut:c.cut})}</p>`)+floor;
+  return act+(body?`<div class="pres" role="status">${body}</div>`:'')+(now&&now.kg===paceKg&&same?`<p class="note" role="status">${t('pace.isNow')}</p>`:go(hk?t('pace.applyHidden'):t('pace.apply',{n:c.to})))+care}
+/* 画面に置く1行(「はじめに」と「目標・設定」で同じ部品)。押すと窓が出る */
+const paceShort=kg=>kg&&!S.hideW&&!S.hideK?t('pace.chipKg',{kg:wShow(kg)}):paceLabel(kg);
+function paceRow(){if(!paceShown())return '';const p=paceNow(),v=paceShort(p?p.kg:0);
+  return `<div class="field pace"><span>${t('pace.title')}<br><small style="color:var(--sub)">${!p?(S.my[IX.kcal]?t('pace.rowOwn'):t('pace.rowNone')):S.hideK?t('pace.rowHidden'):t('pace.row',{n:p.kcal})}</small></span><button class="btn ghost" data-act="paceopen" aria-label="${t('pace.title')} ${v}">${v} ›</button></div>`}
+function paceSheet(){const p=paceNow();paceKg=p?p.kg:0;if(p)actPick=p.act;paceRef=welcomeOn()||!cleanRef(S.ref).sex;paceDraw();openSheet();paceOn=true}
+function paceDraw(){const b=$('#sheet .sh-b'),y=b?b.scrollTop:0,had=paceOn?keyOf(document.activeElement):'';
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('pace.title')}</h3>${closeBtn()}</div><div class="sh-b"><div class="chips" role="group" aria-label="${t('pace.title')}" style="flex-wrap:wrap;padding-top:0">${[0,...LIMITS.paces].map(kg=>`<button class="chip s${paceKg===kg?' on':''}" style="min-height:44px" data-act="pace" data-v="${kg}" aria-pressed="${paceKg===kg}">${paceKg===kg?'✓ ':''}${paceLabel(kg)}</button>`).join('')}</div>${paceResult()}</div>`;
+  if(paceOn){const n=$('#sheet .sh-b');if(n)n.scrollTop=y;if(had)focusKey('#sheet '+had)}}
+/* 窓のボタン。決めたら、入れた数と前の数をいっしょに残す。「決めない」は前の目安に戻す */
+function paceApply(){const now=paceNow();
+  if(!paceKg){if(!now)return;S.kcal=now.from;S.pace=null}
+  else{const c=paceCalc();if(!c||S.my[IX.kcal]||!okKcal(c.to))return;S.pace={kg:paceKg,act:c.act,kcal:c.to,from:now?now.from:S.kcal};S.kcal=c.to}
+  kcalAsk=false;save();closeSheet();keepRender()}
 /* 目標体重の欄(「はじめに」と「目標・設定」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標・設定」は消せるように出す) */
 const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${phr(t('settings.goalWHelp'))}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
 /* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
@@ -3799,7 +3821,7 @@ function vWelcome(){
     <div class="card"><h2>${t('type.title')}${t('guide.optional')}</h2>${typeBody()}<p class="note">${phr(t('welcome.why.ref'))}${cleanRef(S.ref).sex?'':t('welcome.refDefault',{name:refName(S.ref)})}</p>${refFold('gref','gtype',t('guide.optional'))}</div>`:
     (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
     <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':wShow(w)??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${phr(t('welcome.why.weight'))}</p>
-    ${goalWField(S.hideW)}${paceBody(true)}
+    ${goalWField(S.hideW)}${paceRow()}
     <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${phr(t('welcome.why.course'))}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   const head=`<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${wordMark()}</h1>
@@ -3814,7 +3836,7 @@ function vWelcome(){
 function wGo(n){wstep=n;wanim=true;render();scrollTo(0,0)}
 /* 大きく見せる文を、言葉の途中で折り返さない。「。」で行を替え、「、」でまとまりを作る。どちらも無い文(英語など)はそのまま */
 const phr=x=>/[。、]/.test(x)?x.match(/[^。]+。?/g).map(l=>`<span class="ph">${l.match(/[^、]+、?/g).map(c=>`<span>${c}</span>`).join('')}</span>`).join(''):x;
-function wDone(state){wid=false;S.guide=state;S.firstHint=S.firstHint||(hasRec()?2:1);if(paceOpen())S.paceHint=1;save();wstep=1;wanim=true;render();scrollTo(0,0)}
+function wDone(state){wid=false;S.guide=state;S.firstHint=S.firstHint||(hasRec()?2:1);save();wstep=1;wanim=true;render();scrollTo(0,0)}
 /* 飛ばした人に残す1行。タイプを選ぶか、×で消える */
 const typeLine=()=>S.guide===4&&cur===TODAY()&&!typeLines().length?`<div class="typeline"><button class="link" data-act="wtype">${t('welcome.typeLine')}</button><button class="x" data-act="wtypex" aria-label="${t('common.close')}">×</button></div>`:'';
 /* 「はじめに」を終えた(飛ばした)あと、記録がまだ無い人への1行。1件記録するか、×で消える。タイプの1行より先に出す */
@@ -3922,7 +3944,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1>${cur===TODAY()?'':`<button class="todaybtn" data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button>`}</div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
-  ${note}${cmLine()}${termsLine()}${paceLine()}${firstLine()||typeLine()||idLine()||homeLine()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card"><div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
@@ -4714,11 +4736,18 @@ function exportRead(kind){const days=xDays(xspan);
   if(!(kind==='csv'?days.some(k=>getDay(k).foods.length||getDay(k).ex.length||SKIPMEALS.some(m=>skipped(k,m))||(S.weights||{})[k]>0||(S.hk||{})[k]||diaryNotes(k).length):days.length))return tell(t('export.empty'));
   const name=APPNAME+'-'+TODAY().replace(/-/g,'')+'.'+kind;
   if(kind==='csv')download(name,csvText(xspan),'text/csv;charset=utf-8');else download(name,mdText(xspan),'text/markdown;charset=utf-8')}
+/* 新しい版の知らせ。newBuild:見つけた新しい版の番号(無ければ空) */
+let newBuild='',buildSeen='';
+const buildOf=html=>(String(html).match(/\nconst BUILD='([\d.-]{1,20})'/)||[])[1]||'';
+function buildNew(v){const n=v===BUILD?'':v;if(n===newBuild)return;newBuild=n;buildPaint();if(tab==='settings')softRender()}
+function buildPaint(){document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='settings')return;b.classList.toggle('has-upd',!!newBuild);
+  if(newBuild)b.setAttribute('aria-label',t('upd.aria',{settings:t('common.settings')}));else b.removeAttribute('aria-label')})}
+const buildCard=()=>newBuild?`<div class="card updcard" role="status"><h2>${t('upd.title')}</h2><p class="note">${t('upd.note',{now:BUILD,v:newBuild})}</p><button class="go f" data-act="update">${t('upd.go')}</button></div>`:'';
 function vSettings(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?t('common.none'):`${r[0]??''}${til()}${r[1]??''}`;
   return `<div class="datebar top"><h1>${t('common.settings')}</h1></div>
-  ${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
+  ${buildCard()}${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
   ${refFold('ref','card nrm rfold',`<small>${refShown(S.ref)}</small>`)}
   <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
     <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand',{n:LIMITS.kcalBand})}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
@@ -4740,7 +4769,7 @@ function vSettings(){
     <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><p class="idp">${t('id.tail',{tail:`<b class="num">${idTail(C.token)}</b>`})}</p><div class="duobtn"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div><div class="sects">
     <div><div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(nowKg())}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div></div>
-    <div>${goalWField()}</div>${paceBody()}
+    <div>${goalWField()}</div>${paceShown()?`<div>${paceRow()}</div>`:''}
     <div><div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
     <div><h3>${t('settings.exRate')}</h3>
@@ -4767,7 +4796,8 @@ function vSettings(){
   <p class="about">${logoMark()}<b>${wordMark()}</b></p>
   <p class="note appsub">${t('app.sub')}</p>
   <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>
-  <button class="link" style="margin:0 6px" data-act="terms">${t('terms.title')}</button>`;
+  <button class="link" style="margin:0 6px" data-act="terms">${t('terms.title')}</button>
+  <p class="note" style="padding:0 6px">${t('upd.version',{v:BUILD})}</p>`;
 }
 
 /* ===== クラウド保存(Supabase) =====
@@ -5202,7 +5232,7 @@ let backWant=null;
 ['touchstart','wheel'].forEach(e=>addEventListener(e,()=>{backWant=null},{passive:true}));
 function backY(y){const at=tab+cur,go=()=>{if(backWant===y&&at===tab+cur&&!document.body.classList.contains('open')&&scrollY!==y)scrollTo(0,y)};
   backWant=y;go();setTimeout(go,60);setTimeout(go,400)}
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');fs=xs=cd=null;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');fs=xs=cd=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
   dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender()}
@@ -5816,6 +5846,7 @@ document.addEventListener('click',ev=>{
   else if(a==='wnext'){if(wstep===2)wGo(3);else if(saveNick($('#nick')))wGo(2)}
   else if(a==='wback')wGo(wstep-1);
   else if(a==='terms')termsSheet();
+  else if(a==='update')location.reload();
   else if(a==='termsok'){S.terms=TERMS;save();if(document.body.classList.contains('open'))closeSheet();wanim=true;render();scrollTo(0,0)}
   else if(a==='wid'){if(!C){wid=true;b.disabled=true;wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
   else if(a==='wstart')wDone(1);
@@ -5826,14 +5857,13 @@ document.addEventListener('click',ev=>{
   else if(a==='wtype')openType();
   else if(a==='wfirst')foodSheet(nowMeal());
   else if(a==='wfirstx'){S.firstHint=2;save();keepRender()}
-  else if(a==='wpace')openPace();
-  else if(a==='wpacex'){S.paceHint=2;save();keepRender()}
-  else if(a==='pace'||a==='pact'){const ae=document.activeElement;if(ae&&['gdw','gw','w'].includes(ae.id))ae.blur(); // 入力中の数字を先に確定する
-    if(a==='pace'){paceKg=+d.v;if(!paceKg&&S.paceHint===1){S.paceHint=2;save()}}else actPick=+d.v;keepRender()}
-  else if(a==='papply'){const c=paceCalc();if(c&&!S.my[IX.kcal]&&okKcal(c.to)){S.kcal=c.to;kcalAsk=false;if(S.paceHint===1)S.paceHint=2;save();keepRender()}}
+  else if(a==='paceopen'){const ae=document.activeElement;if(ae&&['gdw','gw','w'].includes(ae.id))ae.blur();paceSheet()} // 入力中の数字を先に確定する
+  else if(a==='pace'){paceKg=+d.v;paceDraw()}
+  else if(a==='pact'){actPick=+d.v;if(kcalAsk)keepRender();paceDraw()}
+  else if(a==='papply')paceApply();
   else if(a==='wtypex'){S.guide=1;save();keepRender()}
   else if(a==='mytype')toggleType(d.k,d.v);
-  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);if(d.k!=='iron')kcalAsk=!!cleanRef(S.ref).sex;keepRender()}
+  else if(a==='myref'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur();setRef(d.k,d.v);if(d.k!=='iron')kcalAsk=!!cleanRef(S.ref).sex;keepRender();if(paceOn)paceDraw()}
   else if(a==='kact'){if(kcalAsk){actPick=+d.v;keepRender()}}
   else if(a==='kkeep'){kcalAsk=false;keepRender()}
   else if(a==='kapply'){const n=+d.v;if(kcalAsk&&okKcal(n)){S.kcal=n;kcalAsk=false;save();keepRender()}}
@@ -6054,11 +6084,16 @@ setInterval(dayCheck,30000);
 addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){const o=JSON.parse(e.newValue);if(!okState(o)||!o.days)return;S=fromStored(o);migrate();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){const c=JSON.parse(e.newValue||'null');if(okCloud(c))C=c}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 // ホーム画面に置いたときにオフラインでも開けるようにする。裏から戻ったときは、新しい版が出ていれば読み直す
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||location.protocol!=='https:')return;
-  try{const r=await fetch('./',{method:'HEAD',cache:'no-cache'}),lm=r.headers.get('last-modified');if(!r.ok||!lm)return;
+/* 新しい版を確かめる。裏から戻ったとき(back)は、手が空いていれば読み直す。開いたままのときと、入力の途中・窓が開いているときは、
+   勝手に変えずに「設定」に赤い点と「更新する」を出す。資料だけの公開で知らせないように、日付が新しいときだけ中の BUILD をくらべる */
+async function buildCheck(back){if(document.hidden||location.protocol!=='https:')return;
+  try{const r=await fetch('./',{method:'HEAD',cache:'no-cache'}),lm=r.headers.get('last-modified');if(!r.ok||!lm||Date.parse(lm)-Date.parse(document.lastModified)<=1000)return;
     const a=document.activeElement,busy=dlg||document.body.classList.contains('open')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));
     const g=(sessionStorage.getItem('karada.reloaded')||'').split('|'),tried=g[0]===lm&&Date.now()-g[1]<60000; // 同じ版の読み直しは1分に1回まで
-    if(Date.parse(lm)-Date.parse(document.lastModified)>1000&&!busy&&!tried){sessionStorage.setItem('karada.reloaded',lm+'|'+Date.now());location.reload()}}catch(e){}});
+    if(back&&!busy&&!tried){sessionStorage.setItem('karada.reloaded',lm+'|'+Date.now());location.reload();return}
+    if(buildSeen===lm)return;const page=await fetch('./',{cache:'no-cache'});if(!page.ok)return;const v=buildOf(await page.text());buildSeen=lm;if(v)buildNew(v)}catch(e){}}
+document.addEventListener('visibilitychange',()=>buildCheck(true));
+setTimeout(()=>buildCheck(),15e3);setInterval(()=>buildCheck(),15*60e3);
 </script>
 </body>
 </html>

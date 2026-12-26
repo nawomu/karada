@@ -1123,21 +1123,18 @@ pace.chipKg,週に約{kg}{wu},About {kg}{wu} a week,減らすペースの欄。�
 pace.chipKcal,1日 約{n}kcal 少なめ,About {n}kcal less a day,減らすペースの欄。英語は未確認
 pace.slow,ゆっくり,Gentle,減らすペースの欄。英語は未確認
 pace.fast,少し速め,A bit faster,減らすペースの欄。英語は未確認
-pace.needSex,「{title}」で性別を選ぶと、計算できます。,Choose your sex under “{title}” to calculate.,減らすペースの欄。英語は未確認
 pace.from,国の基準で「{name}」が体重を保つとされる量 {need}kcal から、{cut}kcal 少なくします。,"{cut}kcal below {need}kcal, the estimate for keeping weight steady (“{name}”).",減らすペースの欄。英語は未確認
 pace.change,いまの目安 {from}kcal → 変えたあと {to}kcal,Now {from}kcal → after {to}kcal,減らすペースの欄。英語は未確認
-pace.more,体重を保つ量から引くので、いまの目安より多くなります。,"This is counted from the amount that keeps weight steady, so it is higher than your current target.",減らすペースの欄。英語は未確認
+pace.more,いまの目安より多くなります。体重を保つ量から引いて計算するためです。,"This is higher than your current target, because it is counted from the amount that keeps weight steady.",減らすペースの欄。英語は未確認
 pace.floor,下限の {n}kcal にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。,"Kept at a minimum of {n}kcal, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.",減らすペースの欄。英語は未確認
 pace.floorHidden,下限の量にしています。減量の指針で示される量より少なくならないようにするためです。そのぶん、ペースは選んだものよりゆっくりになります。,"Kept at a minimum, so it does not go below the amount in weight-loss guidelines. The pace will be slower than the one you chose.",減らすペースの欄。英語は未確認
-pace.applyHidden,このペースの目安にする,Use the target for this pace,減らすペースの欄。英語は未確認
+pace.applyHidden,このペースにする,Use this pace,減らすペースの欄。英語は未確認
 pace.ownHidden,カロリーの目安は自分で直してあるので、そのままにします。,"You have set your own calorie range, so it is kept.",減らすペースの欄。英語は未確認
 pace.elder,75歳以上の方は、体重を減らす前に、医師などにご相談ください。,"If you are 75 or older, please talk to a doctor or other professional before trying to lose weight.",減らすペースの欄。英語は未確認
 food.bulk.ok,「{name}」で合っています,"Yes, “{name}” is right",話した言葉をまとめて読み取る画面。名前の一部だけ当たった行を、入れる数に入れる前に確かめるボタン。英語は未確認
 ref.ageAssumed,{sex}(年齢は {age} として計算),{sex} (calculated as age {age}),目標・設定:性別と年齢。性別だけ選んだときの、見出しの下の1行。英語は未確認
 ref.ageDefault,年齢を選んでいないので、{age}として計算しています。,"No age is chosen, so {age} is used. ",目標・設定:性別と年齢。性別だけ選んだとき。英語は未確認
 pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなければ {age}として計算します。,"Choose your sex to calculate. If you don’t choose an age, {age} is used.",減らすペースの欄(はじめにの画面)。その場で性別と年齢を選ぶ。英語は未確認
-pace.todo,減らすペースは、まだ目安に入っていません。{settings}で仕上げる,Your pace of weight loss isn’t in your target yet. Finish in {settings},今日の画面の1行(ペースを選んだまま、目安に入れずに始めた人)。英語は未確認
-pace.todoHere,ペースは、まだ目安に入っていません。下でペースを選び、出てくるボタンを押すと入ります。,"Your pace isn’t in your target yet. Choose a pace below, then press the button that appears.",減らすペースの欄(目標・設定)。ペースを選んだまま、目安に入れずに始めた人に出す。英語は未確認
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
 hist.care.few,まだ出せません(食事の記録が、目安の下限の半分に届く日があると出ます),Not yet (it appears once a day’s meals reach half the lower target),履歴の「7日間のふり返り」。記録はあるが、平均に入れられる日が無いとき。英語は未確認
 today.span.oneDay,記録が2日分になると、数日をまとめて見られます。,"Once you have two days of records, you can see several days together.",今日の画面。日数の切りかえの代わり(記録のある日が1日だけのとき)。英語は未確認
@@ -1224,3 +1221,16 @@ terms.care,18歳未満の方、妊娠中・授乳中の方、持病や食事の�
 ai.mail.note,メールをパソコンで開くと、手順とURLがそのまま使えます。,Open the email on your computer to use the steps and the URL.,AIとつなぐ(目標・設定)。英語は未確認
 ai.mail.subject,{app} AI用のURL,{app} AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 「追加」から「カスタムコネクターを追加」を選ぶ\n\n3. 名前に「{app}」、URLに下を貼り付けて追加する\n{url}\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. Choose “Add”, then “Add custom connector”\n\n3. Name it “{app}”, paste this URL and add it\n{url}\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
+pace.rowNone,決めると、1日の目安を計算します,Choose one to work out your daily target,減らすペースの欄。英語は未確認
+pace.rowOwn,カロリーの目安は、自分で直してあります,You have set your own calorie range,減らすペースの欄。英語は未確認
+pace.row,1日の目安は {n}kcal です,Your daily target is {n}kcal,減らすペースの欄。英語は未確認
+pace.rowHidden,1日の目安に入っています,Included in your daily target,減らすペースの欄。英語は未確認
+pace.apply,このペースにする(1日 {n}kcal),Use this pace ({n}kcal a day),減らすペースの欄。英語は未確認
+pace.stop,ペースをやめる(1日 {n}kcalに戻す),Stop this pace (back to {n}kcal a day),減らすペースの欄。英語は未確認
+pace.stopHidden,ペースをやめる(前の目安に戻す),Stop this pace (back to your earlier target),減らすペースの欄。英語は未確認
+pace.isNow,いまのペースです。,This is your current pace.,減らすペースの欄。英語は未確認
+upd.title,新しい版ができました,A new version is ready,新しい版の知らせ(目標・設定)。英語は未確認
+upd.note,いまの版 {now} → 新しい版 {v}。記録はそのまま残ります。,Version {now} → {v}. Your records stay as they are.,新しい版の知らせ(目標・設定)。英語は未確認
+upd.go,更新する,Update,新しい版の知らせ(目標・設定)。英語は未確認
+upd.version,バージョン {v},Version {v},新しい版の知らせ(目標・設定)。英語は未確認
+upd.aria,{settings}、新しい版があります,"{settings}, a new version is ready",新しい版の知らせ(目標・設定)。英語は未確認
