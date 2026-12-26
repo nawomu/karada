@@ -4456,6 +4456,10 @@ test('はじめに: ブロッコ Z が走ってくるのは、開いて最初の
   assert(a.$('#view').innerHTML.includes('wl-name run'), '開いたとき'); assert(!h(), '作り直し');
   a.run('wGo(2)'); assert(!h()); a.run('wGo(1)'); assert(!h(), '戻ったとき');
 });
+test('キャラクターの名前: 日本語の画面では、Z の前後に空白を入れない(ブロッコZ)', () => {
+  const root = path.join(__dirname, '..');
+  for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
+});
 test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
   const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = a.json('ZLINES');
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 30), '短い言葉');

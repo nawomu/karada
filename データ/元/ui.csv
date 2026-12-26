@@ -1184,28 +1184,28 @@ home.first,先にホーム画面に置くと、記録が消えにくくなりま
 dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
-z.any.0,俺を食べて、走れ。,Eat me. Then run.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.1,食べたら動け。,Eat. Then move.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.2,マヨネーズは、ほどほどにな。,Go easy on the mayo.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.3,森に見えるか?ブロッコ Z だ。,Look like a forest? I’m Brocco Z.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.4,カリフラワー?いとこだ。,Cauliflower? My cousin.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.any.5,俺の半分はやる気。残りは茎だ。,Half of me is grit. The rest is stem.,ブロッコ Z のひとこと(いつでも)。人を責めない。英語は未確認
-z.none.0,まだ何も書いてないな。俺でもどうだ?,Nothing logged yet. How about me?,ブロッコ Z のひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.1,1品だけ書けば、今日は勝ちだ。,Log one thing and today’s a win.,ブロッコ Z のひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.2,腹が減っては、走れん。,Can’t run on empty.,ブロッコ Z のひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.ok.0,ちょうどいい。茎までちょうどいい。,Just right. Right down to the stem.,ブロッコ Z のひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.1,いいバランスだ。サラダにしたいくらいだ。,Nice balance. I’d put it in a salad.,ブロッコ Z のひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.2,その調子だ。俺の房もふくらむぜ。,Keep it up. My florets are puffing with pride.,ブロッコ Z のひとこと(範囲内)。人を責めない。英語は未確認
-z.over.0,うまかったなら、それでいい。数日でならそう。,"If it was good, it was good. Even it out over a few days.",ブロッコ Z のひとこと(多め)。人を責めない。英語は未確認
-z.over.1,明日の俺たちが、なんとかする。,Tomorrow’s us will handle it.,ブロッコ Z のひとこと(多め)。人を責めない。英語は未確認
-z.over.2,俺もときどき、ブクブクになる。,"I puff up sometimes, too.",ブロッコ Z のひとこと(多め)。人を責めない。英語は未確認
-z.move.0,いい汗だ。俺のは、ゆで汁だけどな。,Good sweat. Mine’s just cooking water.,ブロッコ Z のひとこと(運動した)。人を責めない。英語は未確認
-z.move.1,走ったな。俺も根っこを捨てて正解だった。,You moved. Glad I ditched my roots.,ブロッコ Z のひとこと(運動した)。人を責めない。英語は未確認
-z.rest.0,休むのも仕事だ。根を張れ。,Rest is work too. Put down roots.,ブロッコ Z のひとこと(おやすみの日)。人を責めない。英語は未確認
-z.rare.0,今日はパセリの気分だ。…うそだ。俺は俺だ。,Feeling like parsley today… Kidding. I’m me.,ブロッコ Z のひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.rare.1,当たりだ。今日はいい日になるぞ。茎の勘だ。,Lucky one. Today’s going to be good. Stem’s intuition.,ブロッコ Z のひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.aria,ブロッコ Z のひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
-z.hide,ブロッコ Z のひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
+z.any.0,俺を食べて、走れ。,Eat me. Then run.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.1,食べたら動け。,Eat. Then move.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.2,マヨネーズは、ほどほどにな。,Go easy on the mayo.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.3,森に見えるか?ブロッコZだ。,Look like a forest? I’m Brocco Z.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.4,カリフラワー?いとこだ。,Cauliflower? My cousin.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.5,俺の半分はやる気。残りは茎だ。,Half of me is grit. The rest is stem.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.none.0,まだ何も書いてないな。俺でもどうだ?,Nothing logged yet. How about me?,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
+z.none.1,1品だけ書けば、今日は勝ちだ。,Log one thing and today’s a win.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
+z.none.2,腹が減っては、走れん。,Can’t run on empty.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
+z.ok.0,ちょうどいい。茎までちょうどいい。,Just right. Right down to the stem.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
+z.ok.1,いいバランスだ。サラダにしたいくらいだ。,Nice balance. I’d put it in a salad.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
+z.ok.2,その調子だ。俺の房もふくらむぜ。,Keep it up. My florets are puffing with pride.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
+z.over.0,うまかったなら、それでいい。数日でならそう。,"If it was good, it was good. Even it out over a few days.",ブロッコZのひとこと(多め)。人を責めない。英語は未確認
+z.over.1,明日の俺たちが、なんとかする。,Tomorrow’s us will handle it.,ブロッコZのひとこと(多め)。人を責めない。英語は未確認
+z.over.2,俺もときどき、ブクブクになる。,"I puff up sometimes, too.",ブロッコZのひとこと(多め)。人を責めない。英語は未確認
+z.move.0,いい汗だ。俺のは、ゆで汁だけどな。,Good sweat. Mine’s just cooking water.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
+z.move.1,走ったな。俺も根っこを捨てて正解だった。,You moved. Glad I ditched my roots.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
+z.rest.0,休むのも仕事だ。根を張れ。,Rest is work too. Put down roots.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
+z.rare.0,今日はパセリの気分だ。…うそだ。俺は俺だ。,Feeling like parsley today… Kidding. I’m me.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
+z.rare.1,当たりだ。今日はいい日になるぞ。茎の勘だ。,Lucky one. Today’s going to be good. Stem’s intuition.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
+z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
+z.hide,ブロッコZのひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
 common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
 hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
@@ -1225,29 +1225,29 @@ aiask.how,カロリーは、まだ入っていません。AIに「{app}の{wait}
 aiask.howOff,カロリーは、まだ入っていません。AIをつなぐと入れてもらえます。押すと、自分で直して入れられます。,"Calories are not in yet. Connect an AI to have them filled in, or tap to enter them yourself.",食事の欄(AIをつないでいないとき)。英語は未確認
 aiask.done,もとの文:「{t}」,Your words: “{t}”,食事の欄。AIが入れたあとに残す文。英語は未確認
 aiask.already,この文は、もうAIが入れてあります。食事の欄で確かめてください。,Your AI has already filled this in. Please check the meal.,直している間にAIが入れたとき。英語は未確認
-type.head.tone,言い方(ブロッコ Z とAI),Tone (Brocco Z and AI),目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
+type.head.tone,言い方(ブロッコZとAI),Tone (Brocco Z and AI),目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
 type.tone.soft,ふつう,Normal,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
 type.tone.hard,ビシッと,Tough,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
-zs.any.0,マヨネーズをしまえ。今すぐだ。,Put the mayo away. Now.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.1,スマホを置け。立て。,Put the phone down. Stand up.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.2,階段を使え。エレベーターは休ませろ。,Take the stairs. Give the lift a day off.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.3,水を飲め。話はそれからだ。,Drink some water. Then we talk.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.4,「明日から」は聞き飽きた。今日やれ。,Heard “starting tomorrow” before. Do it today.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.5,言い訳は、ゆでてから持ってこい。,Boil that excuse before you bring it to me.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.0,書け。話はそれからだ。,Log it. Then we talk.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.1,1品でいい。今書け。,One item is enough. Log it now.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.2,腹が減ったなら食え。食べたら書け。,Hungry? Eat. Then log it.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.0,合格だ。調子に乗るな。,You pass. Don’t get cocky.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.1,やればできるじゃないか。続けろ。,So you can do it. Keep going.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.2,いいバランスだ。崩すなよ。,Good balance. Don’t drop it.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.0,食べたな。よし、歩け。,You ate. Fine. Now walk.,ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.1,済んだことは忘れろ。次の1食で決めろ。,Forget it. Nail the next meal.,ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.2,抜くな。次もちゃんと食え。そのうえで動け。,"Don’t skip. Eat your next meal properly, then move.",ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.0,よく動いた。水を飲め。,Good work. Drink water.,ブロッコ Z のひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.1,汗は裏切らん。マヨネーズは裏切る。,Sweat won’t betray you. Mayo will.,ブロッコ Z のひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.rest.0,休めと言ったら、休め。,I said rest. So rest.,ブロッコ Z のひとこと・ビシッと(おやすみの日)。命令形で短く。体のことは言わない。英語は未確認
-zs.rare.0,今日はほめてやる。…1回だけだ。,I’ll praise you today… Once.,ブロッコ Z のひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
-zs.rare.1,当たりだ。喜べ。そして動け。,Lucky one. Be happy. Then move.,ブロッコ Z のひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.0,マヨネーズをしまえ。今すぐだ。,Put the mayo away. Now.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.1,スマホを置け。立て。,Put the phone down. Stand up.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.2,階段を使え。エレベーターは休ませろ。,Take the stairs. Give the lift a day off.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.3,水を飲め。話はそれからだ。,Drink some water. Then we talk.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.4,「明日から」は聞き飽きた。今日やれ。,Heard “starting tomorrow” before. Do it today.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.5,言い訳は、ゆでてから持ってこい。,Boil that excuse before you bring it to me.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.0,書け。話はそれからだ。,Log it. Then we talk.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.1,1品でいい。今書け。,One item is enough. Log it now.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.2,腹が減ったなら食え。食べたら書け。,Hungry? Eat. Then log it.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.0,合格だ。調子に乗るな。,You pass. Don’t get cocky.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.1,やればできるじゃないか。続けろ。,So you can do it. Keep going.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.2,いいバランスだ。崩すなよ。,Good balance. Don’t drop it.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.0,食べたな。よし、歩け。,You ate. Fine. Now walk.,ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.1,済んだことは忘れろ。次の1食で決めろ。,Forget it. Nail the next meal.,ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.2,抜くな。次もちゃんと食え。そのうえで動け。,"Don’t skip. Eat your next meal properly, then move.",ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.move.0,よく動いた。水を飲め。,Good work. Drink water.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
+zs.move.1,汗は裏切らん。マヨネーズは裏切る。,Sweat won’t betray you. Mayo will.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
+zs.rest.0,休めと言ったら、休め。,I said rest. So rest.,ブロッコZのひとこと・ビシッと(おやすみの日)。命令形で短く。体のことは言わない。英語は未確認
+zs.rare.0,今日はほめてやる。…1回だけだ。,I’ll praise you today… Once.,ブロッコZのひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
+zs.rare.1,当たりだ。喜べ。そして動け。,Lucky one. Be happy. Then move.,ブロッコZのひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
 terms.title,お使いになる前に,Before you start,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.ok,読みました,I have read this,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.line,お使いになる前に、読んでほしいことがあります,Please read this before you continue,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ

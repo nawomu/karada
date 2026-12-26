@@ -30,7 +30,7 @@
   --jl-t:.55s;      /* プルルン(絵・丸いボタン・大きい数字)の長さ */
   --jr-t:.5s;       /* 弱め(横に長い字)の長さ */
   --jl-late:.3s;    /* 下の窓が閉じてから動かすときの待ち */
-  --run-t:.6s;      /* 「はじめに」で、ブロッコ Z が走ってきて止まるまで */
+  --run-t:.6s;      /* 「はじめに」で、ブロッコZが走ってきて止まるまで */
   --up-t:.3s;       /* 「元に戻す」の帯が出る長さ */
   --press-t:.12s;   /* 押しこみの速さ */
   --press-s:.95;    /* 押しこみ(ボタンぜんぶ) */
@@ -1744,7 +1744,7 @@ const WORDS={
 'z.any.0':['俺を食べて、走れ。','Eat me. Then run.'],
 'z.any.1':['食べたら動け。','Eat. Then move.'],
 'z.any.2':['マヨネーズは、ほどほどにな。','Go easy on the mayo.'],
-'z.any.3':['森に見えるか?ブロッコ Z だ。','Look like a forest? I’m Brocco Z.'],
+'z.any.3':['森に見えるか?ブロッコZだ。','Look like a forest? I’m Brocco Z.'],
 'z.any.4':['カリフラワー?いとこだ。','Cauliflower? My cousin.'],
 'z.any.5':['俺の半分はやる気。残りは茎だ。','Half of me is grit. The rest is stem.'],
 'z.none.0':['まだ何も書いてないな。俺でもどうだ?','Nothing logged yet. How about me?'],
@@ -1761,8 +1761,8 @@ const WORDS={
 'z.rest.0':['休むのも仕事だ。根を張れ。','Rest is work too. Put down roots.'],
 'z.rare.0':['今日はパセリの気分だ。…うそだ。俺は俺だ。','Feeling like parsley today… Kidding. I’m me.'],
 'z.rare.1':['当たりだ。今日はいい日になるぞ。茎の勘だ。','Lucky one. Today’s going to be good. Stem’s intuition.'],
-'z.aria':['ブロッコ Z のひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
-'z.hide':['ブロッコ Z のひとことを隠す','Hide Brocco Z’s one-liners'],
+'z.aria':['ブロッコZのひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
+'z.hide':['ブロッコZのひとことを隠す','Hide Brocco Z’s one-liners'],
 'settings.sourceUs':['食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。','Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.'],
 'common.how':['くわしく','Details'],
 'hist.chart.headNet':['7日間ごとの「1日あたりの差し引き」','Net per day in each 7 days'],
@@ -1782,7 +1782,7 @@ const WORDS={
 'aiask.howOff':['カロリーは、まだ入っていません。AIをつなぐと入れてもらえます。押すと、自分で直して入れられます。','Calories are not in yet. Connect an AI to have them filled in, or tap to enter them yourself.'],
 'aiask.done':['もとの文:「{t}」','Your words: “{t}”'],
 'aiask.already':['この文は、もうAIが入れてあります。食事の欄で確かめてください。','Your AI has already filled this in. Please check the meal.'],
-'type.head.tone':['言い方(ブロッコ Z とAI)','Tone (Brocco Z and AI)'],
+'type.head.tone':['言い方(ブロッコZとAI)','Tone (Brocco Z and AI)'],
 'type.tone.soft':['ふつう','Normal'],
 'type.tone.hard':['ビシッと','Tough'],
 'zs.any.0':['マヨネーズをしまえ。今すぐだ。','Put the mayo away. Now.'],
@@ -1948,7 +1948,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.67'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.68'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -4524,7 +4524,7 @@ const exExample=v=>v?t('settings.exRate.example',{ex:LIMITS.exExample,p:v,n:r0(L
 /* 自分のタイプ(本人の申告。どれも任意で、選ばないのがふつうの状態)。AIに渡す文と書き出しに入れるだけで、目標・コース・計算には使わない */
 const TYPES=[['goal',t('type.head.goal'),[['lose',t('type.goal.lose')],['muscle',t('type.goal.muscle')],['keep',t('type.goal.keep')],['health',t('type.goal.health')]]],
   ['pace',t('type.head.pace'),[['easy',t('type.pace.easy')],['normal',t('type.pace.normal')],['serious',t('type.pace.serious')]]],
-  ['tone',t('type.head.tone'),[['soft',t('type.tone.soft')],['hard',t('type.tone.hard')]]], // ブロッコ Z のひとこと(zText)と、つないだAIのコメントの言い方
+  ['tone',t('type.head.tone'),[['soft',t('type.tone.soft')],['hard',t('type.tone.hard')]]], // ブロッコZのひとこと(zText)と、つないだAIのコメントの言い方
   ['tags',t('type.head.tags'),[['lowcarb',t('type.tags.lowcarb')],['protein',t('type.tags.protein')],['veg',t('type.tags.veg')],['alcohol',t('type.tags.alcohol')],['sweets',t('type.tags.sweets')],['eatout',t('type.tags.eatout')],['cook',t('type.tags.cook')]]]];
 const cleanType=x=>{const o={};TYPES.forEach(([k,_l,list])=>{const has=v=>k==='tags'?Array.isArray(x&&x.tags)&&x.tags.includes(v):!!x&&x[k]===v,on=list.map(c=>c[0]).filter(has);if(k!=='tone'||on[0])o[k]=k==='tags'?on:on[0]||''});return o}; // 言い方は、選んだときだけ持つ(クラウドの設定の形を、前の版と同じにするため)
 const typeOn=(y,k,v)=>k==='tags'?y.tags.includes(v):y[k]===v;
@@ -4626,7 +4626,7 @@ const SETTINGS={
   firstHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「まずは1品」の1行。1=出す / 2=もう出さない
   idHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「IDを作ると、記録を引き継げます」の1行。2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
-  hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコ Z のひとことを隠す
+  hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコZのひとことを隠す
   // AI用のURLの鍵を、ログイン用のIDで暗号にした物(aiSeal)。中身は同じIDの端末だけが読める。切ったら null
   aiBox:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>v===null?null:typeof v==='string'&&/^[A-Za-z0-9+/=]{40,200}$/.test(v)?v:undefined},
   pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
@@ -5202,7 +5202,7 @@ function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LI
    タイプと性別・年齢の選ぶ欄は「目標」と同じ部品(typeBody・refBody) */
 const welcomeOn=()=>S.guide!==1&&S.guide!==4&&(!C||wid);
 let wid=false; // 「はじめに」の3歩目でIDを作っているところ・作ったところ(作ったあとも、IDを保存してもらうまで画面を続ける)
-let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコ Z が走ってくる
+let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコZが走ってくる
 /* お使いになる前に(注意書き)。初めての人には「はじめに」の前に1画面、もう使っている人には今日の画面に1行。読んだ版を S.terms に残す。
    「設定」の一番下からは、いつでも読める。言葉の元は ui.csv の terms.* */
 const termsOn=()=>!!TERMS&&S.terms!==TERMS;
@@ -5247,7 +5247,7 @@ const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typel
 const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return '';
   return `<div class="typeline"><button class="link" data-act="${C?'idsheet':'idset'}">${C?t('id.line'):t('id.lineMake')}</button><button class="x" data-act="idx" aria-label="${t('common.close')}">×</button></div>`};
 function openType(){tab='goals';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
-/* ブロッコ Z のひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
+/* ブロッコZのひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
    言葉の元は ui.csv の z.*。人を責める言葉は入れない */
 const ZLINES={any:[0,1,2,3,4,5].map(i=>t('z.any.'+i)),none:[0,1,2].map(i=>t('z.none.'+i)),ok:[0,1,2].map(i=>t('z.ok.'+i)),over:[0,1,2].map(i=>t('z.over.'+i)),move:[0,1].map(i=>t('z.move.'+i)),rest:[t('z.rest.0')],rare:[0,1].map(i=>t('z.rare.'+i))};
 /* 「自分のタイプ」の言い方が「ビシッと」のとき(元は zs.*)。命令形で短く。体つき・体重・人となりは言わない。食事を抜くことはすすめない */
