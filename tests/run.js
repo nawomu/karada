@@ -1797,6 +1797,10 @@ test('動画のページ: 一覧の元(動画.csv)の動画と絵が全部あり
   for (const [f, k, , , p] of rows) { assert(['アニメ', 'ショート'].includes(k)); for (const x of [f + '.mp4', p + '.webp']) assert(fs.statSync(path.join(root, 'site', x)).size < 1.5e6, x); }
   assert.deepStrictEqual(fs.readdirSync(path.join(root, 'site')).filter(f => f.endsWith('.mp4')).sort(), rows.map(r => r[0] + '.mp4').sort());
 });
+test('さがす欄: ブラウザーが覚えている、ほかのサイトの検索の言葉を出さない', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  for (const f of ['index.html', 'kanri.html']) { const L = fs.readFileSync(path.join(root, f), 'utf8').match(/<input[^>]*type="search"[^>]*>?/g) || []; assert(L.length, f); L.forEach(x => assert(x.includes('autocomplete="off"'), f + x)); }
+});
 test('データの一覧(kanri.html): 元の表を全部ならべていて、写しを持たない', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
   const page = fs.readFileSync(path.join(root, 'kanri.html'), 'utf8');
@@ -1805,7 +1809,26 @@ test('データの一覧(kanri.html): 元の表を全部ならべていて、写
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   const src = walk(path.join(root, 'データ/元')).map(f => path.relative(root, f).split(path.sep).join('/')).filter(f => !/\.DS_Store$/.test(f));
   assert.deepStrictEqual(src.filter(f => !files.includes(f.normalize('NFC')) && !files.includes(f)), [], '元の表を足したら、kanri.html の TABLES にも足す');
-  assert(page.length < 30000, 'データを中に書きこんでいないこと(表は開くたびに読む)');
+  assert(page.length < 40000, 'データを中に書きこんでいないこと(表は開くたびに読む)');
+});
+test('管理画面: 列ごとのしぼり込み・数の範囲・並べ替え・隠す列。端末に覚えるのは、列の名前と並べ替えだけ', () => {
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'kanri.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1].replace(/\nif\(\/access_token=[\s\S]*$/, '').replace(/await import\(/g, 'await imp(');
+  const els = {}, el = id => els[id] || (els[id] = { id, innerHTML: '', style: {}, dataset: {}, setAttribute() {}, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, bottom: 0 }) }), store = {};
+  const doc = { getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: el };
+  const k = new Function('document', 'localStorage', 'innerWidth', 'innerHeight', 'imp', src + `
+    for(const t of TABLES)DATA[t.id]={head:[t.key],rows:[]};
+    DATA['foods-jp']={head:['番号','名前','分類','kcal:カロリー'],rows:[['1','鮭','魚','120'],['2','さば','魚','240'],['3','豆腐','豆','60'],['4','謎','','']].map(([a,b,c,d])=>({'番号':a,'名前':b,'分類':c,'kcal:カロリー':d}))};
+    return {go,setF,openPop,popDo,say,F,names:()=>pick().map(x=>x[0]['名前'])}`)(doc, { getItem: x => store[x] ?? null, setItem: (x, v) => { store[x] = v; } }, 1280, 800);
+  const K = 'kcal:カロリー', at = el('x'); k.go('foods-jp');
+  k.setF('分類', { v: new Set(['魚']) }); assert.deepStrictEqual(k.names(), ['鮭', 'さば']);
+  k.setF(K, { min: '200' }); assert.deepStrictEqual(k.names(), ['さば']); k.setF(K, { min: '', max: '200' }); assert.deepStrictEqual(k.names(), ['鮭']);
+  k.openPop('分類', at); assert(/data-v="豆"/.test(el('pl').innerHTML), 'その列でしぼっていても、ほかの値を選べる');
+  k.popDo('off'); assert.deepStrictEqual(k.names(), ['鮭', '豆腐'], '空欄は、数の範囲に入れない');
+  k.setF(K, { max: '' }); assert.deepStrictEqual(k.F['foods-jp'], {}); k.setF('分類', { k: 'empty' }); assert.deepStrictEqual(k.names(), ['謎']); k.setF('分類', { k: 'dup' }); assert.deepStrictEqual(k.names(), ['鮭', 'さば']); k.setF('分類', { k: '' });
+  k.openPop(K, at); k.popDo('down'); const seq = () => [...el('main').innerHTML.matchAll(/<tr data-i="(\d)/g)].map(m => +m[1]); assert.deepStrictEqual(seq(), [1, 0, 2, 3], '空欄はいつも最後');
+  k.openPop('分類', at); k.popDo('hide'); assert(!/data-h="分類"/.test(el('main').innerHTML)); k.openPop('', at); k.popDo('nut'); assert(!/data-h="番号"/.test(el('main').innerHTML) && /data-h="名前"/.test(el('main').innerHTML));
+  assert.deepStrictEqual(JSON.parse(store['karada.kanri'])['foods-jp'], { hide: ['番号', '分類'], sort: K, dir: -1 });
+  k.popDo('all'); assert(/data-h="番号"/.test(el('main').innerHTML));
 });
 test('メーカーの表: 会社・履歴・見つけた品がつながっていて、管理画面のクラウドの行き先もアプリと同じ', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');

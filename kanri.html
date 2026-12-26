@@ -24,14 +24,21 @@ input[type=search]{width:100%;margin-bottom:6px}
 .info{color:var(--sub);font-size:12px;padding:2px 0 4px;min-height:20px}
 .info b{color:var(--ink);font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 6px}
-.chips button{min-height:32px;font-size:12px;padding:0 10px}
+.chips button{min-height:40px;font-size:12px;padding:0 10px}
 main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:13px}
 th,td{padding:5px 9px;border-right:1px solid #1d2025;border-bottom:1px solid #1d2025;text-align:left;max-width:420px;overflow:hidden;text-overflow:ellipsis}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
-thead th{position:sticky;top:0;background:#191c21;z-index:2;cursor:pointer;font-weight:600;height:40px}
-thead th.sel{color:var(--food)}
-thead th small{color:var(--sub);font-weight:400;margin-left:4px}
+thead th{position:sticky;top:0;background:#191c21;z-index:2;font-weight:600;height:40px;padding:0}
+thead th button{width:100%;border:0;border-radius:0;background:none;padding:0 9px;text-align:left;font-weight:600;display:flex;align-items:center;gap:6px;justify-content:space-between}
+thead th button::after{content:"▾";color:var(--sub);font-weight:400;font-size:11px} thead th.sel button,thead th.sel button::after{color:var(--food)}
+thead th:first-child{padding:0 9px}
+#pop{position:fixed;z-index:20;width:min(330px,calc(100vw - 16px));max-height:min(560px,calc(100vh - 16px));display:flex;flex-direction:column;gap:8px;padding:12px;background:#1b1e23;border:1px solid #444b55;border-radius:14px;box-shadow:0 10px 40px #000a}
+#pop h2{margin:0;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px} #pop h2 button{min-width:40px;padding:0}
+#pop .r{display:flex;gap:6px;flex-wrap:wrap} #pop .r>*{flex:1 1 auto;min-width:0;padding:0 8px} #pop .r input{flex:1 1 0} #pop input[type=search]{margin:0;flex:none}
+#pop .l{overflow:auto;min-height:120px;border-top:1px solid var(--line)} #pop .l label{display:flex;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);cursor:pointer}
+#pop .l span{flex:1;min-width:0;overflow-wrap:anywhere} #pop .l small,#pop p{color:var(--sub);font-size:12px;margin:0} #pop input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--food)}
+.chips .on{border-color:var(--food)}
 tbody td:nth-child(2),thead th:nth-child(2){position:sticky;left:0;background:#111317;z-index:1;max-width:46vw}
 thead th:nth-child(2){z-index:3;background:#191c21}
 td.e{background:#2a2114}
@@ -68,12 +75,12 @@ td a{color:#8ab8f0}
 <h1>管理画面 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small><button id="out">ログアウト</button></h1>
 <div class="tabs" id="tabs"></div>
 <div id="tools">
-<input type="search" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
-<div class="bar"><select id="col" aria-label="見る列"></select>
-<button id="fEmpty" aria-pressed="false">空欄だけ</button><button id="fDup" aria-pressed="false">同じ値が2つ以上</button><button id="clear">しぼり込みを外す</button></div>
+<input type="search" autocomplete="off" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
+<div class="bar"><button id="cols" aria-haspopup="dialog"></button><button id="clear">しぼり込みを全部外す</button></div>
 <div class="info" id="info"></div><div class="chips" id="chips"></div>
 </div>
 </header>
+<div id="pop" role="dialog" hidden></div>
 <main id="main"><p class="err">読み込んでいます…</p></main>
 <script>
 'use strict';
@@ -179,40 +186,93 @@ function CHECKS(){
   ];
 }
 /* ===== 画面 ===== */
-const S={tab:'check',q:'',col:'',empty:false,dup:false,sort:null,dir:1,only:null,onlyName:'',limit:300,open:new Set()};
+const S={tab:'check',q:'',only:null,onlyName:'',limit:300,open:new Set()};
+/* 表ごとの見せ方。VIEW=隠す列と並べ替え(この端末に覚える。列の名前だけで、中身は持たない) F=列ごとのしぼり込み(ページを開いている間だけ)
+   F[表][列]={t:この字を含む, min, max, k:'empty'|'full'|'dup', v:選んだ値の Set} */
+const VKEY='karada.kanri',F={};let VIEW={};try{VIEW=JSON.parse(localStorage.getItem(VKEY))||{}}catch(_){}
+const view=()=>{const v=VIEW[S.tab];return v&&Array.isArray(v.hide)?v:(VIEW[S.tab]={hide:[],sort:null,dir:1})};
+const saveView=()=>{try{localStorage.setItem(VKEY,JSON.stringify(VIEW))}catch(_){}};
+const flt=()=>F[S.tab]||(F[S.tab]={});
+const setF=(h,o)=>{const f=flt(),n={...f[h],...o};for(const k in n)if(n[k]===''||n[k]==null||(k==='v'&&!n[k].size))delete n[k];Object.keys(n).length?f[h]=n:delete f[h];S.limit=300;draw()};
+const short=h=>h.replace(/^\w+:/,'');
+const heads=()=>{const t=TABLES.find(t=>t.id===S.tab);return [t.key,...DATA[t.id].head.filter(h=>h!==t.key)]}; // 行の名前になる列を左に固定する
+function isNumCol(h){const d=DATA[S.tab];d.num=d.num||{};return d.num[h]??(d.num[h]=d.rows.some(r=>r[h]!=='')&&d.rows.every(r=>r[h]===''||isNum(r[h])))}
+/* いま出す行。but の列のしぼり込みだけ外す(その列の選ぶ一覧に、ほかの列でしぼった後の数を出すため) */
+function pick(but){
+  const head=heads();let list=DATA[S.tab].rows.map((r,i)=>[r,i]);
+  if(S.only)list=list.filter(x=>S.only.has(x[1]));
+  const base=list;
+  if(S.q){const q=S.q.toLowerCase();list=list.filter(x=>head.some(h=>String(x[0][h]).toLowerCase().includes(q)))}
+  for(const [h,f] of Object.entries(flt())){if(h===but||!head.includes(h))continue;
+    const q=(f.t||'').toLowerCase(),cnt=f.k==='dup'?groupBy(base,x=>x[0][h]):null;
+    list=list.filter(x=>{const v=x[0][h];return (!q||String(v).toLowerCase().includes(q))&&(!f.v||f.v.has(v))&&(f.min==null||v!==''&&+v>=+f.min)&&(f.max==null||v!==''&&+v<=+f.max)&&
+      (f.k!=='empty'||v==='')&&(f.k!=='full'||v!=='')&&(!cnt||v!==''&&cnt.get(v).length>1)})}
+  return list}
 const $=id=>document.getElementById(id);
 const cell=v=>/^https?:/.test(v)?v.split(';').map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(' '):esc(v);
 const isNum=v=>v!==''&&!isNaN(v);
 function tabs(){
   $('tabs').innerHTML=[['check','点検',''],['flow','流れの図',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
 }
-function go(tab,only=null,onlyName=''){Object.assign(S,{tab,q:'',col:'',empty:false,dup:false,sort:null,dir:1,only,onlyName,limit:300,open:new Set()});$('q').value='';draw()}
+function go(tab,only=null,onlyName=''){shut();Object.assign(S,{tab,q:'',only,onlyName,limit:300,open:new Set()});if(only)delete F[tab];$('q').value='';draw()}
 function draw(){
   tabs();$('tools').hidden=S.tab==='check'||S.tab==='flow';
   if(S.tab==='check')return drawChecks();
   if(S.tab==='flow')return drawFlow();
-  const t=TABLES.find(t=>t.id===S.tab),{rows}=DATA[t.id],head=[t.key,...DATA[t.id].head.filter(h=>h!==t.key)]; // 行の名前になる列を左に固定する
-  const col=S.col&&head.includes(S.col)?S.col:'';
-  $('col').innerHTML=`<option value="">列をえらぶ(中身の内訳を見る)</option>`+head.map(h=>`<option${h===col?' selected':''}>${esc(h)}</option>`).join('');
-  $('fEmpty').setAttribute('aria-pressed',S.empty);$('fDup').setAttribute('aria-pressed',S.dup);
-  $('fEmpty').disabled=$('fDup').disabled=!col;
-  let list=rows.map((r,i)=>[r,i]);
-  if(S.only)list=list.filter(x=>S.only.has(x[1]));
-  const count=col?groupBy(list,x=>x[0][col]):null; // しぼり込む前の内訳
-  if(S.q){const q=S.q.toLowerCase();list=list.filter(x=>head.some(h=>String(x[0][h]).toLowerCase().includes(q)))}
-  if(col&&S.empty)list=list.filter(x=>x[0][col]==='');
-  if(col&&S.dup)list=list.filter(x=>x[0][col]!==''&&count.get(x[0][col]).length>1);
-  if(S.sort){const h=S.sort,n=list.every(x=>x[0][h]===''||isNum(x[0][h]));
-    list.sort((a,b)=>{const x=a[0][h],y=b[0][h];if(x===''||y==='')return (x==='')-(y==='');return (n?x-y:String(x).localeCompare(String(y),'ja'))*S.dir})}
-  const numCol=Object.fromEntries(head.map(h=>[h,rows.some(r=>r[h]!=='')&&rows.every(r=>r[h]===''||isNum(r[h]))]));
-  $('info').innerHTML=`<b>${list.length}</b> 行(全部で ${rows.length} 行・${head.length} 列)`+(S.only?` ・ 点検「${esc(S.onlyName)}」の行だけ`:'')+(t.note?` ・ ${esc(t.note)}`:'')+
-    (col?` ・ 「${esc(col)}」は ${count.size} 種類、空欄 ${(count.get('')||[]).length}`:'');
-  $('chips').innerHTML=col&&count.size<=400?[...count].sort((a,b)=>b[1].length-a[1].length).slice(0,24).map(([v,g])=>`<button data-val="${esc(v)}">${v===''?'(空欄)':esc(v.length>18?v.slice(0,18)+'…':v)}<span class="n">${g.length}</span></button>`).join(''):'';
+  const t=TABLES.find(t=>t.id===S.tab),{rows}=DATA[t.id],all=heads(),v=view(),fs=flt(),head=all.filter(h=>h===t.key||!v.hide.includes(h)),list=pick();
+  if(v.sort&&all.includes(v.sort)){const h=v.sort,n=isNumCol(h);
+    list.sort((a,b)=>{const x=a[0][h],y=b[0][h];if(x===''||y==='')return (x==='')-(y==='');return (n?x-y:String(x).localeCompare(String(y),'ja'))*v.dir})}
+  $('info').innerHTML=`<b>${list.length}</b> 行(全部で ${rows.length} 行)`+(S.only?` ・ 点検「${esc(S.onlyName)}」の行だけ`:'')+(t.note?` ・ ${esc(t.note)}`:'');
+  $('cols').innerHTML=`表示する列<span class="n">${head.length} / ${all.length}</span>`;
+  const on=Object.entries(fs).filter(([h])=>all.includes(h));$('clear').disabled=!on.length&&!S.q&&!S.only;
+  $('chips').innerHTML=(v.sort&&all.includes(v.sort)?`<button class="on" data-x="sort">${esc(short(v.sort))} ${v.dir>0?'▲':'▼'} ×</button>`:'')+
+    on.map(([h,f])=>`<button class="on" data-x="${esc(h)}">${esc(short(h))}:${esc(say(f))} ×</button>`).join('');
   const shown=list.slice(0,S.limit);
-  $('main').innerHTML=`<table><thead><tr><th>#</th>${head.map(h=>`<th data-h="${esc(h)}" class="${h===col?'sel':''}">${esc(h.replace(/^\w+:/,''))}${S.sort===h?`<small>${S.dir>0?'▲':'▼'}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
-    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${numCol[h]?'num':''}${v===''?' e':''}${h===col&&v!==''&&count.get(v).length>1?' d':''}">${cell(v)}</td>`}).join('')}</tr>`).join('')+
+  $('main').innerHTML=`<table><thead><tr><th>#</th>${head.map(h=>`<th class="${fs[h]||v.sort===h?'sel':''}"><button data-h="${esc(h)}" aria-haspopup="dialog">${esc(short(h))}${v.sort===h?(v.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>`+
+    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${isNumCol(h)?'num':''}${v===''?' e':''}${v!==''&&fs[h]&&fs[h].k==='dup'?' d':''}">${cell(v)}</td>`}).join('')}</tr>`).join('')+
     `</tbody></table>`+(list.length>shown.length?`<button class="more" id="more">残りの ${list.length-shown.length} 行も出す</button>`:'');
 }
+const KIND={empty:'空欄だけ',full:'空欄でない',dup:'同じ値が2つ以上'};
+const say=f=>[f.t&&`「${f.t}」を含む`,f.min!=null&&f.min+'以上',f.max!=null&&f.max+'以下',KIND[f.k],f.v&&(f.v.size>2?f.v.size+'種類':[...f.v].map(v=>v===''?'(空欄)':v.slice(0,14)).join('・'))].filter(Boolean).join('、');
+/* 見出しを押すと出る窓(並べ替え・しぼり込み・隠す)と、「表示する列」の窓。POP=開いている列の名前。列を選ぶ窓は '' */
+let POP=null;
+function shut(){POP=null;$('pop').hidden=true}
+function openPop(h,at){
+  POP=h;const p=$('pop'),f=flt()[h]||{},b=at.getBoundingClientRect(),v=view();
+  p.setAttribute('aria-label',h?short(h):'表示する列');
+  p.innerHTML=h?`<h2>${esc(short(h))}<button data-p="shut" aria-label="閉じる">×</button></h2>
+<div class="r"><button data-p="up" aria-pressed="${v.sort===h&&v.dir>0}">▲ ${isNumCol(h)?'小さい順':'あいうえお順'}</button><button data-p="down" aria-pressed="${v.sort===h&&v.dir<0}">▼ ${isNumCol(h)?'大きい順':'逆の順'}</button></div>
+${isNumCol(h)?`<div class="r"><input id="pmin" type="number" step="any" placeholder="いくつ以上" aria-label="いくつ以上" value="${esc(f.min??'')}"><input id="pmax" type="number" step="any" placeholder="いくつ以下" aria-label="いくつ以下" value="${esc(f.max??'')}"></div>`:''}
+<div class="r">${Object.entries(KIND).map(([k,n])=>`<button data-p="${k}" aria-pressed="${f.k===k}">${n}</button>`).join('')}</div>
+<input type="search" autocomplete="off" id="pt" placeholder="この字を含む" aria-label="この字を含む" value="${esc(f.t||'')}"><div class="l" id="pl"></div>
+<div class="r"><button data-p="off">しぼり込みを外す</button>${h===heads()[0]?'':'<button data-p="hide">この列を隠す</button>'}</div>`
+  :`<h2>表示する列<button data-p="shut" aria-label="閉じる">×</button></h2><div class="r"><button data-p="all">全部</button>${heads().some(NUT)?'<button data-p="base">栄養素を隠す</button><button data-p="nut">栄養素だけ</button>':''}<button data-p="noempty">空の列を隠す</button></div><div class="l" id="pl"></div>`;
+  p.hidden=false;popList();
+  p.style.left=Math.max(8,Math.min(b.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(b.bottom+4,innerHeight-p.offsetHeight-8))+'px';
+}
+const NUT=h=>/^\w+:/.test(h);
+function popList(){
+  if(!POP){const hide=view().hide;$('pl').innerHTML=heads().map((h,i)=>`<label><input type="checkbox" data-c="${esc(h)}"${hide.includes(h)&&i?'':' checked'}${i?'':' disabled'}><span>${esc(short(h))}</span></label>`).join('');return}
+  const f=flt()[POP]||{},q=(f.t||'').toLowerCase(),all=[...groupBy(pick(POP),x=>x[0][POP])].filter(([v])=>!q||v.toLowerCase().includes(q)||f.v&&f.v.has(v)).sort((a,b)=>b[1].length-a[1].length);
+  $('pl').innerHTML=`<p>${all.length} 種類。選ぶと、その値の行だけになります</p>`+all.slice(0,200).map(([v,g])=>`<label><input type="checkbox" data-v="${esc(v)}"${f.v&&f.v.has(v)?' checked':''}><span>${v===''?'(空欄)':esc(v)}</span><small>${g.length}</small></label>`).join('')+(all.length>200?`<p>多い順に200まで。上の欄に字を打つと、しぼれます</p>`:'');
+}
+function popDo(k){
+  const v=view(),h=POP,all=heads(),rows=DATA[S.tab].rows;
+  if(k==='shut')return shut();
+  if(k==='up'||k==='down'){const d=k==='up'?1:-1;if(v.sort===h&&v.dir===d)v.sort=null;else{v.sort=h;v.dir=d}saveView();draw();return shut()}
+  if(k==='hide'){v.hide=[...new Set([...v.hide,h])];saveView();draw();return shut()}
+  if(k==='off'){setF(h,{t:'',min:'',max:'',k:'',v:null});return shut()}
+  if(KIND[k]){setF(h,{k:(flt()[h]||{}).k===k?'':k});document.querySelectorAll('#pop [data-p]').forEach(b=>{if(KIND[b.dataset.p])b.setAttribute('aria-pressed',(flt()[h]||{}).k===b.dataset.p)});return}
+  v.hide=k==='all'?[]:all.slice(1).filter(k==='base'?NUT:k==='nut'?c=>!NUT(c):c=>v.hide.includes(c)||rows.every(r=>r[c]===''));saveView();draw();popList();
+}
+$('pop').addEventListener('input',e=>{const x=e.target;
+  if(x.id==='pt'){setF(POP,{t:x.value});popList()}
+  else if(x.id==='pmin')setF(POP,{min:x.value});else if(x.id==='pmax')setF(POP,{max:x.value});
+  else if(x.dataset.v!=null){const s=new Set((flt()[POP]||{}).v);x.checked?s.add(x.dataset.v):s.delete(x.dataset.v);setF(POP,{v:s})}
+  else if(x.dataset.c!=null){const v=view();v.hide=x.checked?v.hide.filter(h=>h!==x.dataset.c):[...v.hide,x.dataset.c];saveView();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POP!==null)shut()});
+$('main').addEventListener('scroll',()=>{if(POP)shut()});
 // アプリが止まったときの控え(この端末・このブラウザの分だけ。アプリが localStorage の karada.errlog に残す)
 function errs(){let L=[];try{L=JSON.parse(localStorage.getItem('karada.errlog')||'[]')}catch(_){}
   return `<h2>この端末で起きたエラー(新しい順・20件まで)</h2>`+(L.length?L.slice().reverse().map(e=>`<div class="ck"><span class="c some">!</span><span class="t">${esc(e.m)}<small>${esc(String(e.t).replace('T',' ').slice(0,16))} ・ ${esc(e.at)}</small></span></div>`).join(''):`<div class="ck"><span class="c zero">0</span><span class="t">まだ、ありません<small>アプリが途中で止まると、ここに文と場所が残ります。記録の中身は入りません</small></span></div>`)}
@@ -246,21 +306,22 @@ function drawChecks(){
     all.map(([g,list])=>`<h2>${esc(g)}</h2>`+list.map((c,i)=>`<div class="ck"><span class="c ${c.rows.length?'some':'zero'}">${c.rows.length}</span><span class="t">${esc(c.h)}<small>${esc(c.d)}</small></span>${c.rows.length?`<button data-ck="${esc(g)}|${i}">見る</button>`:''}</div>`).join('')).join('')+errs()+`</div>`;
 }
 document.addEventListener('click',e=>{
+  const pb=e.target.closest('#pop [data-p]');if(pb)return popDo(pb.dataset.p);if(e.target.closest('#pop'))return;
+  const was=POP;if(was!==null)shut();
   if(e.target.closest('td a'))return;
-  const b=e.target.closest('button,th,tr');if(!b)return;
+  const b=e.target.closest('button,tr');if(!b)return;
   if(b.id==='out')return logout();if(b.closest('#login'))return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.ck){const[g,i]=b.dataset.ck.split('|'),c=CHECKS().find(x=>x[0]===g)[1][i];return go(c.t,new Set(c.rows),c.h)}
-  if(b.id==='fEmpty'){S.empty=!S.empty;S.dup=false;return draw()}
-  if(b.id==='fDup'){S.dup=!S.dup;S.empty=false;return draw()}
-  if(b.id==='clear')return go(S.tab);
+  if(b.id==='cols')return was===''?null:openPop('',b);
+  if(b.id==='clear'){delete F[S.tab];return go(S.tab)}
+  if(b.dataset.x){if(b.dataset.x==='sort'){view().sort=null;saveView()}else delete flt()[b.dataset.x];return draw()}
   if(b.id==='more'){S.limit+=1000;return draw()}
-  if(b.dataset.val!=null){S.q=b.dataset.val;$('q').value=S.q;S.empty=b.dataset.val==='';return draw()}
-  if(b.dataset.h){if(S.sort===b.dataset.h)S.dir=-S.dir;else{S.sort=b.dataset.h;S.dir=1}S.col=b.dataset.h;return draw()}
+  if(b.dataset.h)return was===b.dataset.h?null:openPop(b.dataset.h,b);
+  if(was!==null)return; // 窓の外を押したら、閉じるだけ
   if(b.dataset.i){const i=Number(b.dataset.i);S.open.has(i)?S.open.delete(i):S.open.add(i);b.classList.toggle('open')}
 });
 $('q').addEventListener('input',e=>{S.q=e.target.value;S.limit=300;draw()});
-$('col').addEventListener('change',e=>{S.col=e.target.value;S.empty=S.dup=false;draw()});
 /* ===== ログイン。メールとパスワードはクラウドの認証が持つ。この画面は、許可の札(トークン)だけを端末に置く ===== */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',AKEY='karada.admin';   // 元は index.html。食い違いはテストで見つける
 const LOGIN=true;   // false にすると、ログインなしで表だけを見せる(手元で表を見るとき用)

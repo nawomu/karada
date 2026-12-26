@@ -2136,7 +2136,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.84'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.85'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   mealShare:3, // 食事の「バランス」で、1食の目安を1日の目標の何分の1にするか
@@ -9484,7 +9484,7 @@ function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
     (n?`<p class="note" style="margin:8px 0 0">${t('food.freqMeal',{meal:MEALS[fs.m]})}</p>${chips(fs.freq.slice(0,n),0)}`:'')+
     (fs.freq.length>n?`<p class="note" style="margin:8px 0 0">${n?t('food.freqOther'):t('food.freq')}</p>${chips(fs.freq.slice(n),n)}`:'')+
     `<button class="link" style="display:block;min-height:40px;margin-left:auto" data-act="newset">＋ ${t('food.set.new')}</button>`; // 候補を上に出すため、作るボタンは下
-  $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
+  $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
     <div class="two" id="ftwo"><button class="btn ghost" data-act="bulk">${t('food.bulk.title')}</button><button class="btn ghost" data-act="rough">${t('food.rough.title')}</button></div>
     <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
     <div class="chips" id="fsort" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
@@ -9613,7 +9613,7 @@ function setOpen(set){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;
   fs.set=set?{id:set.id,orig:set.n,n:set.n,items:set.items.map(e=>({...e,v:e.v.slice()}))}:{orig:null,n:'',items:[]};fs.sq='';setForm();setTop()}
 function setPick(){fs.sq='';
   $('#fbody').innerHTML=`<button class="chip" data-act="setback">${t('food.set.back')}</button>
-    <input class="search" style="margin-top:12px" id="sq" type="search" placeholder="${t('food.set.searchPh')}" aria-label="${t('food.set.searchAria')}"><div id="slist"></div>`;setRows();setTop()}
+    <input class="search" style="margin-top:12px" id="sq" type="search" autocomplete="off" placeholder="${t('food.set.searchPh')}" aria-label="${t('food.set.searchAria')}"><div id="slist"></div>`;setRows();setTop()}
 function setRows(){const q=fs.sq.trim(),all=allFoods().map((f,i)=>[f,i]),html=([f,i])=>`<button class="pick" data-act="setpick" data-id="${esc(rowKey(f))}"><span>${esc(f[0])}</span><small>${esc(catName(f[1]))}</small></button>`;
   $('#slist').innerHTML=(q?findFoods(all,qForms(q)).map(html).join(''):foodSections(all,fs.m,[]).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||`<p class="empty" style="padding:14px 0">${t('food.set.noMatch')}</p>`}
 function setTake(i){const f=allFoods()[i],st=fs.set;if(!f||!st||st.items.length>=SETITEMS)return;const u=unitOf(f),was=lastGrams(rowKey(f),fs.m);
