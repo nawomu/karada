@@ -2,7 +2,7 @@
 // 画面(index.html)は「まずネットから取り、だめなら前に取った分を出す」。新しい版が出たら、次に開いたときには切り替わる。
 // こわれたときの止め方は README に書いてある。
 const PREFIX = 'karada:';
-const CACHE = PREFIX + 'v6';   // アイコンや manifest を変えたときだけ上げる。index.html の更新では上げなくてよい
+const CACHE = PREFIX + 'v7';   // アイコンや manifest を変えたときだけ上げる。index.html の更新では上げなくてよい
 const BASE = new URL('./', self.location).href;
 const PAGE = BASE;
 const ASSETS = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-mask-512.png'].map(p => BASE + p);
