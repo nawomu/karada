@@ -958,6 +958,14 @@ test('はじめに: 初めての人にだけ出る独立した画面。下のタ
   assert(!a.run("document.body.classList.contains('welcome')"));
   assert(!isWelcome(load(a.store['karada.v1']).view()), '2回目は出ない');
 });
+test('AIとつなぐ: AI用のURLを自分にメールできる。宛先は空で、手順とURLが入る。URLが端末に無いときは出さない', () => {
+  const K = 'b'.repeat(48), a = load({ guide: 1 }); a.run(`C={token:'a'.repeat(48),known:{},queue:[],ai:true,aik:'${K}'};cstat='ok';tab='settings'`);
+  const v = a.view(); assert(v.includes('data-act="aimail" href="mailto:"') && !v.includes(K), '画面には鍵を出さない');
+  const h = a.run('mailHref(aiMail())'), body = decodeURIComponent(h.split('body=')[1]);
+  assert(h.startsWith('mailto:?subject=') && body.includes('/functions/v1/mcp/' + K) && body.includes('https://claude.ai/customize/connectors') && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
+  assert(!body.includes('a'.repeat(48)) && !decodeURIComponent(h.split('&body=')[0]).includes(K), 'ログイン用のIDは入れず、件名に鍵を出さない');
+  a.run('delete C.aik'); assert(!a.view().includes('data-act="aimail"'));
+});
 test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
   const T = (st, ex) => load(st, ex, TERMSON), a = T(); let v = a.view();
   assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|cjoin|wstart)"/.test(v), '進むボタンは1つだけ');

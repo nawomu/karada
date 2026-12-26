@@ -840,7 +840,7 @@ ai.make,AI用のURLを作る,Create AI URL,AIとつなぐ(目標・設定)。英
 ai.remake,AI用のURLを作り直す,Recreate AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
-ai.urlHelp,コピーして、Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。,Copy it and paste it into Claude under “Settings → Connectors → Add custom connector”.,AIとつなぐ(目標・設定)。英語は未確認
+ai.urlHelp,コピーして、パソコンで開いた Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。,Copy it and paste it into Claude on a computer under “Settings → Connectors → Add custom connector”.,AIとつなぐ(目標・設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
 ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
 ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
@@ -1221,3 +1221,6 @@ terms.ai.h,AIの答えは、まちがうことがあります,AI can be wrong,�
 terms.ai,AIをつないだときの数字やコメントは、AIの推定です。記録の一例として、ご自分で確かめてください。,"When you connect an AI, its figures and comments are its own estimates. Treat them as examples and check them yourself.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.care.h,先に、医師などに相談してほしい方,Please ask a doctor first if,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.care,18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。,"You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+ai.mail.note,メールをパソコンで開くと、手順とURLがそのまま使えます。,Open the email on your computer to use the steps and the URL.,AIとつなぐ(目標・設定)。英語は未確認
+ai.mail.subject,{app} AI用のURL,{app} AI URL,AIとつなぐ(目標・設定)。英語は未確認
+ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 「追加」から「カスタムコネクターを追加」を選ぶ\n\n3. 名前に「{app}」、URLに下を貼り付けて追加する\n{url}\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. Choose “Add”, then “Add custom connector”\n\n3. Name it “{app}”, paste this URL and add it\n{url}\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
