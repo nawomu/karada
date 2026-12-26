@@ -114,8 +114,8 @@ function extra(load, all, text) {
   world('AIなし', EMPTYDAYS, [['目標', "openG.add('ailist');tab='settings';render()"]]);
   // 目標・設定
   world('設定', "S.ref={sex:'f',age:'30',iron:'yes'};S.type={goal:'gain',pace:'fast',tags:['veg','night']};S.my={0:[1800,null],1:[null,null],2:[10,20]};S.typeText='x';", [
-    ['目標', "openG.add('type');openG.add('ref');tab='settings';render()"], ['隠す', 'S.hideW=true;S.hideK=true;render()'], ['クラウドoff', "S.hideW=false;C={token:'t'.repeat(48),known:{},queue:[],ai:true};cstat='off';aiUrl='https://x';render()"],
-    ['住所なし', "aiUrl='';render()"], ['やめる', "stopSheet()"], ['やめる残り', "C.queue=[1,2];stopSheet()"], ['つなぐ', "joinSheet('a'.repeat(48))"], ['ヘルスケア', "S.hk={};aiUrl='';render()"], ['ヘルス住所', "C.aik='k';aiUrl='https://x';S.hkAuto=true;render()"], ['AI文', "$('#ait').value=aiText()"], ['md', "$('#ait').value=mdText(30)"], ['AI失敗', "aiSheet();$('#ait').value='zzz';aiPreview()"]]);
+    ['目標', "openG.add('type');openG.add('ref');tab='settings';render()"], ['隠す', 'S.hideW=true;S.hideK=true;render()'], ['クラウドoff', "S.hideW=false;C={token:'t'.repeat(48),known:{},queue:[],ai:true};cstat='off';C.aik='k';render()"],
+    ['URLなし', "delete C.aik;render()"], ['やめる', "stopSheet()"], ['やめる残り', "C.queue=[1,2];stopSheet()"], ['つなぐ', "joinSheet('a'.repeat(48))"], ['リンク', "joinSheet('a'.repeat(48),true)"], ['切りかえ', "switchSheet('b'.repeat(48))"], ['ヘルスケア', "S.hk={};render()"], ['ヘルスURL', "C.aik='k';S.hkAuto=true;render()"], ['AI文', "$('#ait').value=aiText()"], ['md', "$('#ait').value=mdText(30)"], ['AI失敗', "aiSheet();$('#ait').value='zzz';aiPreview()"]]);
   world('設定なし', EMPTYDAYS + "S.ref={};S.type={};", [['目標', "openG.add('type');openG.add('ref');tab='settings';render()"], ['AI文', "$('#ait').value=aiText()+mdText(90)"]]);
   // 食事を足す・量・セット
   world('食事', "S.days={};food(1,vec({kcal:100}),{m:0,n:'卵',g:50});food(2,vec({kcal:100}),{m:0,n:'卵',g:50});food(1,vec({kcal:100}),{m:2,n:'納豆',g:40});S.myFoods=[];S.sets=[];", [

@@ -1,6 +1,7 @@
 {
   "id": "/karada/",
-  "name": "EatMoveZ — 食事と運動の記録",
+  "name": "EatMoveZ — 食事と運動のカロリー管理・ダイエットアプリ",
+  "description": "食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。",
   "short_name": "EatMoveZ",
   "lang": "ja",
   "start_url": "./",

@@ -128,7 +128,7 @@ set.name.saved,「{name}」を保存しました。食事の＋を押すと出�
 cloud.start.confirm,IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?,Create an ID and also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
 cloud.join.prompt,EMZ- で始まるIDを貼り付けてください,Paste your ID (it starts with EMZ-),IDを入れる窓。英語は未確認
 cloud.join.badCode,IDの形が違います。,That ID doesn't look right.,IDの形が違うとき。英語は未確認
-ai.remake.confirm,作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?,The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?,AI用の住所を作り直す前。英語は未確認
+ai.remake.confirm,作り直すと、前のURLは使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しいURLを貼り直してください。よろしいですか?,The old URL will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?,AI用の住所を作り直す前。英語は未確認
 ai.make.failed,作れませんでした。通信できる所でもう一度お試しください。,Couldn't create it. Try again when you're online.,AI用の住所が作れないとき。英語は未確認
 ai.off.confirm,AIとの接続を切ります。AIからは読み書きできなくなります。よろしいですか?,Disconnect AI? It will no longer be able to read or write your records.,AIとの接続を切る前。英語は未確認
 ai.off.failed,切れませんでした。,Couldn't disconnect.,接続が切れないとき。英語は未確認
@@ -276,7 +276,7 @@ welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英�
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.skip,あとで設定する,Skip for now,はじめにの画面(初めて開いたとき)。英語は未確認
-welcome.join,IDを持っている方はこちら,I have an ID,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.join,IDを持っている方はログイン,Log in with my ID,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.step,{n}歩目(全{max}歩),Step {n} of {max},はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.typeLine,自分のタイプを選ぶ,Choose your type,はじめにの画面(初めて開いたとき)。英語は未確認。飛ばした人の、今日の画面の1行
 nick.title,名前とID,Name and ID,ニックネーム(呼び名)。英語は未確認
@@ -288,19 +288,21 @@ id.ask.body,メールやパスワードの登録は要りません。代わり�
 id.ask.cloud,IDを作ると、記録は端末とクラウドの両方に残ります。日記の写真は、この端末だけに残ります。,"With an ID, your records are saved both on this device and in the cloud. Diary photos stay on this device only.",IDの画面(はじめに・目標・設定)。英語は未確認
 id.make,IDを作る,Create my ID,IDの画面(はじめに・目標・設定)。英語は未確認
 id.local,今は作らずに始める,Start without an ID,IDの画面(はじめに・目標・設定)。英語は未確認
-id.made,あなたのIDを作りました,Your ID is ready,IDの画面(はじめに・目標・設定)。英語は未確認
+id.made,ログイン用のIDを作りました,Your login ID is ready,IDの画面(はじめに・目標・設定)。英語は未確認
 id.keep,このIDを自分にメールして、保存してください。,Email this ID to yourself to keep it.,IDの画面(はじめに・目標・設定)。英語は未確認
 id.mail,自分にメール,Email to myself,IDの画面(はじめに・目標・設定)。英語は未確認
 id.send,自分に送る,Send to myself,IDの画面(はじめに・目標・設定)。英語は未確認
-id.use,スマホを替えたときや、パソコンで見るときは、このIDを入れます。,Enter this ID on a new phone or on your computer.,IDの画面(はじめに・目標・設定)。英語は未確認
 id.warn,IDをなくすと、記録を引き継げません。IDを知っている人は記録を見られるので、人に見せないでください。,"If you lose the ID, you can’t move your records. Anyone with the ID can see them, so don’t show it to others.",IDの画面(はじめに・目標・設定)。英語は未確認
 id.later,あとで「{settings}」からも保存できます。,You can also save it later from “{settings}”.,IDの画面(はじめに・目標・設定)。英語は未確認
-id.show,IDを見る・保存する,View or save my ID,IDの画面(はじめに・目標・設定)。英語は未確認
+id.show,IDを見る・自分にメール,View or email my ID,IDの画面(はじめに・目標・設定)。英語は未確認
+id.tail,いまのID(終わりの4文字):{tail},Current ID (last 4 characters): {tail},IDの画面(はじめに・目標・設定)。英語は未確認
+id.what,パソコンやほかのスマホでも、同じ記録を開くためのIDです。自分にメールして、そのメールのリンクを開くと、ログインできます。,"Use this ID to open the same records on a computer or another phone. Email it to yourself, then open the link in that email to log in.",IDの画面(はじめに・目標・設定)。英語は未確認
 id.line,IDを自分にメールして、保存しておきましょう,Email your ID to yourself to keep it safe,IDの画面(はじめに・目標・設定)。英語は未確認
 id.lineMake,IDを作ると、スマホを替えても記録を引き継げます,Create an ID to keep your records when you change phones,IDの画面(はじめに・目標・設定)。英語は未確認
-id.mail.subject,{app}: {name}のID,{app}: ID for {name},IDの画面(はじめに・目標・設定)。英語は未確認
+id.mail.subject,{app} ログイン用のID({name})— {sub},{app} login ID ({name}) — {sub},IDの画面(はじめに・目標・設定)。英語は未確認
 id.mail.me,自分,me,IDの画面(はじめに・目標・設定)。英語は未確認
-id.mail.body,{app} のIDです。なくさないように、このメールを残しておいてください。\n\nID: {id}\n\nアプリ: {url}\n\nほかの端末で使うときや、アプリを入れ直したときは、最初の画面の「{join}」を押して、このIDを貼り付けます。\n\nIDを知っている人は記録を見られます。人に見せないでください。,"This is your {app} ID. Keep this email so you don’t lose it.\n\nID: {id}\n\nApp: {url}\n\nOn another device, or after adding the app again, tap “{join}” on the first screen and paste this ID.\n\nAnyone with the ID can see your records. Don’t show it to others.",IDの画面(はじめに・目標・設定)。英語は未確認
+id.mail.body,{app} — {sub}\n{desc}\n\nログインするリンク(パソコンやほかのスマホで開くと、IDを打たずにログインできます)\n{link}\n\nID: {id}\n(ホーム画面のアイコンから使うときは、アプリの「{join}」を押して、このIDを貼り付けます)\n\nなくさないように、このメールを残しておいてください。リンクとIDを知っている人は、記録を見られます。人に見せたり、転送したりしないでください。\n\nメールをさがすときの言葉: {find},"{app} — {sub}\n{desc}\n\nLogin link (open it on a computer or another phone to log in without typing the ID)\n{link}\n\nID: {id}\n(If you use the Home Screen icon, tap “{join}” in the app and paste this ID)\n\nKeep this email so you don’t lose it. Anyone with the link or the ID can see your records, so don’t show or forward it.\n\nWords to find this email: {find}",IDの画面(はじめに・目標・設定)。英語は未確認
+id.mail.find,健康管理アプリ、カロリー管理アプリ、カロリー計算、ダイエットアプリ、食事管理、食事記録、運動管理、運動記録、体重管理、栄養管理,"health app, calorie counter, diet app, food log, meal tracker, exercise log, workout tracker, weight tracker, nutrition",IDの画面(はじめに・目標・設定)。英語は未確認
 welcome.hello,{name}さん、あと少しです。,"Almost there, {name}.",ニックネーム(呼び名)。英語は未確認
 export.ai.nick,【呼び名】{name}(この名前で呼んでください),[Nickname] {name} (please call me this),ニックネーム(呼び名)。英語は未確認
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
@@ -724,7 +726,8 @@ common.cancel,やめる,Cancel,どの画面でも使う言葉。英語は未確�
 common.delete,削除,Delete,どの画面でも使う言葉。英語は未確認
 common.notSelected,選んでいません,Not selected,どの画面でも使う言葉。英語は未確認
 common.copied,コピーしました,Copied,どの画面でも使う言葉。英語は未確認
-common.transferCode,あなたのID,Your ID,どの画面でも使う言葉。英語は未確認
+common.copy,コピー,Copy,どの画面でも使う言葉。英語は未確認
+common.transferCode,ログイン用のID,Your login ID,どの画面でも使う言葉。英語は未確認
 common.aiGuess,AI推定,AI estimate,どの画面でも使う言葉。英語は未確認
 ref.sex.m,男性,Male,目標・設定:性別と年齢。英語は未確認
 ref.sex.f,女性,Female,目標・設定:性別と年齢。英語は未確認
@@ -827,23 +830,19 @@ settings.restNote,旅行や体調不良などの日は、今日の画面で「{a
 ai.connect,AIとつなぐ,Connect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.offline,通信できていません,Offline,AIとつなぐ(目標・設定)。英語は未確認
 ai.saving,クラウド保存中,Cloud saving on,AIとつなぐ(目標・設定)。英語は未確認
-ai.intro,記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。,"Save records to the cloud to log by just telling an AI such as Claude “I had a beef bowl for lunch”, and let it read your records and advise. Other devices see the same records.",AIとつなぐ(目標・設定)。英語は未確認
-ai.start,IDを作って、クラウドに保存する,Create an ID and save to the cloud,AIとつなぐ(目標・設定)。英語は未確認
-ai.join,IDを入れる,Enter ID,AIとつなぐ(目標・設定)。英語は未確認
-ai.issued,AI用の住所を発行ずみです。,An AI address has been issued. ,AIとつなぐ(目標・設定)。英語は未確認
-ai.notIssued,AI用の住所はまだ作っていません。,No AI address yet. ,AIとつなぐ(目標・設定)。英語は未確認
-ai.secret,住所は合言葉と同じです。人に見せないでください。,The address works like a password. Don’t show it to anyone.,AIとつなぐ(目標・設定)。英語は未確認
-ai.make,AI用の住所を作る,Create AI address,AIとつなぐ(目標・設定)。英語は未確認
-ai.remake,AI用の住所を作り直す,Recreate AI address,AIとつなぐ(目標・設定)。英語は未確認
+ai.intro,Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。はじめに、ログイン用のIDを作ります。,"Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. First, create your login ID.",AIとつなぐ(目標・設定)。英語は未確認
+ai.start,IDを作る,Create my ID,AIとつなぐ(目標・設定)。英語は未確認
+ai.join,IDでログイン,Log in with ID,AIとつなぐ(目標・設定)。英語は未確認
+ai.notIssued,Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。AI用のURLを作って、AI に貼り付けます。,"Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. Create an AI URL and paste it into the AI.",AIとつなぐ(目標・設定)。英語は未確認
+ai.elsewhere,AI用のURLは作ってあります。見られるのは、作った端末だけです。,You already have an AI URL. It can only be seen on the device that created it.,AIとつなぐ(目標・設定)。英語は未確認
+ai.secret,ログイン用のIDとは別の物です。どちらも合言葉と同じなので、人に見せないでください。,"This is different from your login ID. Both work like passwords, so don’t show them to anyone.",AIとつなぐ(目標・設定)。英語は未確認
+ai.make,AI用のURLを作る,Create AI URL,AIとつなぐ(目標・設定)。英語は未確認
+ai.remake,AI用のURLを作り直す,Recreate AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
-ai.url,AI用の住所,AI address,AIとつなぐ(目標・設定)。英語は未確認
-ai.urlHelp,この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この端末は住所をおぼえます。下の「{health}」には、後ろに /health を付けた形でいつも出るので、この画面を人に見せたり、撮って送ったりしないでください。,"Paste this into Claude under “Settings → Connectors → Add custom connector”. This device remembers it. It is always shown under “{health}” below with /health added, so don’t show or send screenshots of this screen.",AIとつなぐ(目標・設定)。英語は未確認
-ai.otherDevice,ほかの端末で同じ記録を使う・やめる,Use on other devices / stop,AIとつなぐ(目標・設定)。英語は未確認
-ai.codeHelp,あなたのIDを、もう一方の端末の「{join}」に貼り付けます。,Paste your ID into “{join}” on the other device.,AIとつなぐ(目標・設定)。英語は未確認
-ai.stopHere,この端末のクラウド保存をやめる,Stop cloud saving on this device,AIとつなぐ(目標・設定)。英語は未確認
+ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
+ai.urlHelp,コピーして、Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。,Copy it and paste it into Claude under “Settings → Connectors → Add custom connector”.,AIとつなぐ(目標・設定)。英語は未確認
+ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
 ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
-ai.manual,つながずに、コピーと貼り付けで使う,"Use by copy and paste, without connecting",AIとつなぐ(目標・設定)。英語は未確認
-ai.manualNote,記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。,"Hand your records to an AI (such as Claude) to ask about them, or import meals you told it. It sends the last 7 days of records and your targets.",AIとつなぐ(目標・設定)。英語は未確認
 ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.importBtn,AIの答えを取り込む,Import the AI’s answer,AIとつなぐ(目標・設定)。英語は未確認
 settings.data,データ,Data,AIとつなぐ(目標・設定)。英語は未確認
@@ -862,21 +861,19 @@ hk.until,{date}まで届いています,Received up to {date},iPhoneのヘルス
 hk.intro,iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「{move}」に出ます。体重は、その日にまだ入れていないときだけ入ります。,"With the iPhone Shortcuts app you can send steps, active calories and weight from Health here. Received steps and calories appear under “{move}” on the Today screen. Weight is filled only if you haven’t entered it that day.",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.auto,届いたカロリーを、毎日そのまま運動に入れる,Add received calories to exercise every day,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.autoNote,通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。,"The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.",iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.needCloud,先に、上の「{connect}」でクラウド保存を始めてください。,Start cloud saving in “{connect}” above first.,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.needUrl,送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。{how},The destination address is built from the AI address. Only the device that created it remembers it. {how},iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.howRemake,この端末は住所をおぼえていないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。,"This device doesn’t remember it, so tap “{remake}” above once (if Claude is connected, paste the new address again).",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.needCloud,先に、上の「{connect}」でIDを作ってください。,Create your ID in “{connect}” above first.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.needUrl,送り先のURLは、AI用のURLから作ります。見られるのは、作った端末だけです。{how},The destination URL is built from the AI URL. It can only be seen on the device that created it. {how},iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.howRemake,この端末では見られないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しいURLを貼り直します)。,"This device can’t show it, so tap “{remake}” above once (if Claude is connected, paste the new URL again).",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.howMake,上の「{make}」を押してください。,Tap “{make}” above.,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.dest,送り先の住所,Destination address,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.destAria,ヘルスケアの送り先の住所,Destination address for Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.copy,住所をコピー,Copy address,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.secret,この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。,This address works like a password. Don’t show it. Only the device that created it remembers it. Recreating it on another device disables the one shown here.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.dest,ヘルスケアの送り先のURL,Destination URL for Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.secret,このURLは合言葉と同じです。人に見せないでください。見られるのは、作った端末だけです。ほかの端末で作り直すと、このURLは使えなくなります。,This URL works like a password. Don’t show it. It can only be seen on the device that created it. Recreating it on another device disables this one.,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.howto,ショートカットの作り方,How to make the shortcut,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step1,「ショートカット」アプリで {plus} を押し、新しいショートカットを作る,"In the Shortcuts app, tap {plus} to make a new shortcut",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step2,{search} を入れる。種類は {steps}、「開始日」が {today},"Add {search}. Type: {steps}, Start Date: {today}",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step3,{calc} を入れ、{sum} にする(これが今日の歩数),Add {calc} and set it to {sum} (today’s steps),iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step4,同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー),Add the same two again with type {energy} (active calories),iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step5,{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one},"Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}",iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step6,{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json},"Add {get} and paste the address above into URL. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.step6,{get} を入れ、URLに上でコピーしたURLを貼る。方法は {post}、本文は {json},"Add {get} and paste the URL copied above. Method {post}, body {json}",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step7,本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重,"Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.lbNote,体重は、キログラムの数字で入れます。,"The kg value must be in kilograms. If Health shows pounds, convert it before adding.",アメリカ向けのとき。実機では未確認。英語は未確認
 hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
@@ -890,18 +887,19 @@ hk.ios.energy,アクティブエネルギー,Active Energy,iPhoneのヘルスケ
 hk.ios.get,URLの内容を取得,Get Contents of URL,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.run,すぐに実行,Run Immediately,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.after,iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。,Health can’t be read while the iPhone is locked. Running on app open is more reliable than running by time. Sending several times in a day only updates that day’s numbers. Only activity up to the last send is received (past days keep what was last sent that day). Screen names may differ by iOS version.,iPhoneのヘルスケア(目標・設定)。英語は未確認
-cloud.stop.title,クラウド保存をやめる,Stop cloud saving,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.lead,やめる前に、IDを保存してください。,Save your ID before stopping. ,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.warn,このIDがないと、クラウドに残る記録は、開くことも消すこともできなくなります。,Without it you can neither open nor delete the records left in the cloud.,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.copy,IDをコピー,Copy ID,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.note,やめると、この端末からIDが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。IDは人に見せないでください。{ai},Stopping removes the ID from this device and stops sending records. Records stay on this device and in the cloud. Don’t show the ID to anyone. {ai},クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.ai,AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。,"The AI address still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.",クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.queue.one,まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。,{n} change has not been sent to the cloud yet. It won’t be sent if you stop.,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.queue.other,まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。,{n} changes have not been sent to the cloud yet. They won’t be sent if you stop.,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.go,IDを保存したので、やめる,"I saved the ID, stop",クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.stop.back,やめないで戻る,Go back without stopping,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.title,IDでつなぐ,Connect with ID,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.lead,つなぐと、この端末の記録はこうなります。,Here is what happens to the records on this device.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.title,ログアウト,Log out,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.warn,ログアウトの前に、このIDを保存してください。IDがないと、クラウドに残る記録は、開くことも消すこともできなくなります。,Save this ID before you log out. Without it you can neither open nor delete the records left in the cloud.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.note,ログアウトすると、この端末の記録を片づけて、最初の画面に戻ります。記録はクラウドに残り、同じIDでログインすると、また開けます。日記の写真は、この端末に残ります。{ai},"Logging out clears the records on this device and returns to the first screen. Your records stay in the cloud, and logging in with the same ID opens them again. Diary photos stay on this device. {ai}",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.ai,AI用のURLは使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。,"The AI URL still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.queue.one,まだクラウドに送れていない記録の変更が{n}件あります。送り終わってから、ログアウトします。,{n} change has not been sent to the cloud yet. It will be sent before logging out.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.queue.other,まだクラウドに送れていない記録の変更が{n}件あります。送り終わってから、ログアウトします。,{n} changes have not been sent to the cloud yet. They will be sent before logging out.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.stop.go,記録はこの端末に残して、クラウド保存だけやめる,Keep the records here and only stop cloud saving,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.out.go,ログアウトする,Log out,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.out.wait,クラウドに送り終わったか、確かめています,Checking that everything is saved in the cloud,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.out.unsent,まだクラウドに送れていない記録があるので、ログアウトしませんでした。通信できる所で、もう一度お試しください。,"Some records are not in the cloud yet, so you were not logged out. Try again when you’re online.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.out.onlyHere,クラウドからは戻せない記録(1年以上前のものなど)がこの端末にあるので、ログアウトしませんでした。先に「{export}」で控えを取ってから、「{stop}」をお使いください。,"This device has records that can’t be restored from the cloud (such as ones over a year old), so you were not logged out. Back them up with “{export}” first, then use “{stop}”.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.title,IDでログイン,Log in with ID,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.lead,ログインすると、この端末の記録はこうなります。,Here is what happens to the records on this device.,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.keep,この端末の記録は{now}残り、クラウドの記録と合わさります,Records on this device{now} stay and are merged with the cloud records,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.now,(いま{n}件), (now {n}),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.send,この端末にだけある記録はクラウドに送られ、同じIDを使うほかの端末にも出ます,Records only on this device are sent to the cloud and appear on other devices using the same ID,クラウド保存をやめる・つなぐ窓。英語は未確認
@@ -910,9 +908,15 @@ cloud.join.settings,クラウドに設定があれば、目標・コース・体
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.typo,IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.empty,この端末には、まだ記録がありません。つなぐと、このIDの記録と設定を、この端末で開けます。,Nothing is logged on this device yet. Connect to open the records and settings saved under this ID.,クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
-cloud.join.emptyTypo,つないだあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。,"If nothing shows up after connecting, the ID may be off by one character. Please check it again.",クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
-cloud.join.go,この内容でつなぐ,Connect like this,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.empty,この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。,Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.,クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
+cloud.join.emptyTypo,ログインしたあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。,"If nothing shows up after logging in, the ID may be off by one character. Please check it again.",クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
+cloud.join.go,この内容でログイン,Log in like this,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.same,このIDで、もうログインしています。,You are already logged in with this ID.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.link,自分が送ったメールのリンクかどうか、ご確認ください。,Please make sure this link came from an email you sent yourself.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.ios,ここはブラウザです。ホーム画面のアイコンから使うときは、アイコンのほうを開いて、このIDを貼り付けてください。,"This is the browser. If you use the Home Screen icon, open the icon and paste this ID there.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.switch.lead,この端末は、いま別のID(終わりが {now})でログイン中です。切りかえると、この端末の記録を片づけて、メールのID(終わりが {next})の記録を開きます。,This device is logged in with a different ID (ending in {now}). Switching clears the records on this device and opens the ones for the ID in the email (ending in {next}).,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.switch.warn,いまの記録は、いまのIDのクラウドに残ります。あとで開けるように、いまのIDを保存してください。,Your current records stay in the cloud under the current ID. Save it so you can open them later.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.switch.go,このIDに切りかえる,Switch to this ID,クラウド保存をやめる・つなぐ窓。英語は未確認
 react.sum.title,コメントへの反応(直近{n}日),Reactions to comments (last {n} days),コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 react.sum.none,まだ付けていません。,None yet.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 react.sum.note,日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。,Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
@@ -1026,7 +1030,9 @@ cm.line.one,AIから新しいコメントが{n}件あります,{n} new comment f
 cm.line.other,AIから新しいコメントが{n}件あります,{n} new comments from AI,AIの新しいコメントの印。英語は未確認
 cm.lineDay,{day}の日記,Diary for {day},AIの新しいコメントの印。英語は未確認
 cm.todayAria,今日(AIの新しいコメントがあります),Today (new AI comments),AIの新しいコメントの印。英語は未確認
-app.title,EatMoveZ — 食事と運動の記録,EatMoveZ — food and exercise log,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+app.title,{app} — {sub},{app} — {sub},固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+app.sub,食事と運動のカロリー管理・ダイエットアプリ,Calorie counter & diet app for food and exercise,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+app.desc,食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。,"A health app to log food and exercise and see calories, nutrition and weight balanced over a few days. No email or password needed.",固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.changed,変更ずみ,Changed,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.focus,重点,Focus,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 common.unknown,不明,unknown,書き出し(CSV・Markdown)。英語は未確認

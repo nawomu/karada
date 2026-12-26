@@ -254,5 +254,22 @@ const N = 260; // 前は控えが200件までで、はみ出した分が次の�
       put(JSON.stringify({ ...JSON.parse(txt), kcal: 1900 })); assert.strictEqual(a.run('S.kcal'), 1900);
       console.log('ok  別のタブからこわれた中身が届いても、いまの記録を使い続ける');
     }
+    { // ログアウト・切りかえ:全部がクラウドにあると確かめたときだけ片づける。「消す」は送らない
+      const out = async (a, act, code) => { a.run('globalThis').setTimeout = f => setTimeout(f, 1); a.run(act === 'cswitch' ? `switchSheet('${code}')` : 'stopSheet()'); a.click(act); await wait(); await new Promise(ok => setTimeout(ok, 400)); await wait(); };
+      const run = async prep => { srv.calls.length = 0; const a = boot(srv, { ...full }); await wait(); await a.run('cloudPull()'); await wait(); if (prep) await prep(a); return a; };
+      const kept = a => a.run('!!C') && Object.keys(a.json('S.days')).length >= Object.keys(want).length && !a.reloads;
+      let a = await run(); await out(a, 'cout');
+      assert(a.reloads === 1 && !a.store['karada.cloud'] && !Object.keys(JSON.parse(a.store['karada.v1']).days).length, '片づけて、開き直す');
+      assert.deepStrictEqual(srv.calls.filter(c => c[0] === 'kr_del'), []); assert.strictEqual(JSON.stringify([...srv.m].sort()), before);
+      const again = boot(srv, { ...a.store }); again.run(`cloudStart('${TOKEN}')`); await wait(); await wait(); assert.strictEqual(Object.keys(again.json('S.days')).length, Object.keys(want).length, 'もう一度ログインすると、記録が戻る');
+      a = await run(b => { srv.net = false; b.run("food(0,ideal(),{id:'late'});save()"); return wait(); }); await out(a, 'cout'); srv.net = true;
+      assert(kept(a) && a.alerts.length === 1, '送れていない記録があれば、片づけない');
+      a = await run(b => { b.run("C.rej=[{op:'put',id:'r',day:day(0),kind:'food',data:{}}]"); }); await out(a, 'cout'); assert(kept(a) && a.alerts.length === 1, '断られた記録があれば、片づけない');
+      const had = [...srv.m]; a = await run(b => { b.run('food(500,ideal(),{});save()'); return wait(); }); await out(a, 'cout'); assert(kept(a) && a.alerts.length === 1, 'サーバーが返さない古い記録があれば、片づけない');
+      srv.m.clear(); had.forEach(([k, v]) => srv.m.set(k, v)); // 古い記録は、この場合だけ
+      a = await run(); a.run('globalThis').setTimeout = f => setTimeout(f, 1); a.run('stopSheet()'); a.click('cout'); a.run('closeSheet()'); await new Promise(ok => setTimeout(ok, 400)); assert(kept(a), '確かめている間に窓を閉じたら、片づけない');
+      a = await run(); await out(a, 'cswitch', 'e'.repeat(48)); assert(a.reloads === 1 && a.run("sessionStorage.getItem('karada.next')") === 'e'.repeat(48) && !a.store['karada.cloud']);
+      console.log('ok  ログアウトと切りかえは、全部がクラウドにあるときだけ片づけ、クラウドの記録は消さない');
+    }
   }
 })().catch(e => { console.error('NG', e.message); process.exit(1); });

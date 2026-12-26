@@ -3080,7 +3080,7 @@
 == 運動だけ JSON.stringify(settingsOut())
 {"course":"std","kcal":2144,"exGoal":300,"exRate":80,"weight":67,"goalW":62,"my":{},"myFoods":[["じぶんの食品",120,5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,45]],"sets":[{"id":"st-956976694422","n":"朝のセット","items":[{"n":"卵","g":50,"v":[140,12,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"外食","g":100,"v":[300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"rough":true}]}],"exSets":[{"id":"st-423247493495","n":"筋トレの日","items":[{"n":"ストレッチ","mets":2.3,"min":10,"kcal":14},{"n":"自由","mets":null,"min":null,"kcal":80}]}],"span":2,"pins":[0,1,2,32,14,16,35,15],"type":{"goal":"","pace":"","tags":[]},"ref":{"sex":"","age":"","iron":""},"nick":"","pid":"","myIds":[["じぶんの食品","xm-168602700788"]],"typeText":"","targets":[[1944,2344],[80.4,160.8],[47.6,83.4],[214.4,268],[750,2500],[380,null],[7.5,null],[9.5,45],[900,2700],[9,100],[1.2,null],[1.7,null],[1.5,60],[100,null],[22,null],[null,16.7],[null,7.5],[16,null],[6,null],[50,null],[240,null],[4,null],[6.5,800],[150,null],[2500,null],[1000,3000],[140,3000],[35,450],[0.9,7],[3.5,11],[10,500],[30,600],[192.4,246],[null,null],[null,null],[2.2,null],[11,null]],"courseName":"バランス(基本)"}
 == 取り込みの窓
-<div class="sh-h"><h3>AIの答えを取り込む</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+<div class="sh-h"><h3>AIの答えを取り込む</h3><button class="xbtn" data-act="close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>
     <textarea id="ait" rows="7" aria-label="AIの答え" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
     <button class="go f" data-act="aiparse">内容を確かめる</button><div id="aires"></div></div>
@@ -3093,5 +3093,5 @@
 == 取り込み 前の年の日付
 <h4 class="xh">2020年1月5日に記録する内容</h4><p class="msg err" style="margin:8px 0">今日から1週間以上はなれた日付です。日付が合っているか確かめてください。</p><div class="item"><span class="nm">パン<small>朝食・100g</small></span><b class="num">100</b></div><p class="note">AIの見積もりなので、数字は目安です。</p><button class="go m" data-act="aiadd">この内容で記録する</button>
 == 手で写す窓
-<div class="sh-h"><h3>AIに渡す文</h3><button class="round" data-act="close" aria-label="閉じる">×</button></div><div class="sh-b">
+<div class="sh-h"><h3>AIに渡す文</h3><button class="xbtn" data-act="close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">自動でコピーできませんでした。下の文を全部選んでコピーしてください。</p><textarea id="aiout" rows="14" readonly></textarea></div>

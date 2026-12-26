@@ -86,7 +86,7 @@ function controls(app) {
   return { acts, fields, open };
 }
 // クラウドと AI の住所は --sync で別に試す。ファイルを選ぶ欄は、ここでは開けない
-const SKIP = new Set(['cstart', 'cjoin', 'cjoingo', 'cstopgo', 'aimake', 'aioff']);
+const SKIP = new Set(['cstart', 'cjoin', 'cjoingo', 'cstopgo', 'cout', 'cswitch', 'aimake', 'aioff']);
 
 function type(app, f) {
   const r = app.r;

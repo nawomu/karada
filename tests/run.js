@@ -30,8 +30,8 @@ function element() {
   };
 }
 /* 読み込んだアプリを1つ返す。state を渡すと、前から保存されていた内容として読ませる */
-function load(state, extra, script, lang) {
-  const store = Object.assign({}, extra), els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
+function load(state, extra, script, lang, hash) {
+  const tabStore = {}, store = Object.assign({}, extra), els = {}, handlers = {}, micro = [], app = { alerts: [], files: [], store, els };
   if (state !== undefined) store['karada.v1'] = typeof state === 'string' ? state : JSON.stringify(state);
   const $el = q => els[q] || (els[q] = element());
   const on = (type, fn) => (handlers[type] || (handlers[type] = [])).push(fn);
@@ -40,7 +40,9 @@ function load(state, extra, script, lang) {
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     document: { querySelector: $el, querySelectorAll: () => [], addEventListener: on, createElement: () => (app.lastCreated = element()), body: element(), activeElement: null, hidden: false },
     addEventListener: on, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, queueMicrotask: f => micro.push(f),
-    requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:', origin: 'https://example.test', pathname: '/karada/' },
+    requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:', origin: 'https://example.test', pathname: '/karada/', search: '', hash: hash || '', reload() { app.reloads = (app.reloads || 0) + 1; } },
+    history: { replaceState() { ctx.location.hash = ''; } },
+    sessionStorage: { getItem: k => (k in tabStore ? tabStore[k] : null), setItem: (k, v) => { tabStore[k] = String(v); }, removeItem: k => { delete tabStore[k]; } },
     alert: m => app.alerts.push(m), confirm: () => true, prompt: () => '',
     Blob: class { constructor(parts) { this.text = parts.join(''); } },
     URL: { createObjectURL: b => { app.files.push(b.text); return 'blob:x'; }, revokeObjectURL() {} },
@@ -637,12 +639,12 @@ test('性別と年齢: 保存・読み込み・同期の形。おかしい値は
 
 /* ===== ID(クラウドの合言葉) ===== */
 const CODE = 'ab'.repeat(24);
-test('クラウドをやめる: 先にコードと注意を見せ、もう一度押すまで消さない', () => {
+test('ログアウト: 先にIDとと注意を見せ、もう一度押すまで消さない', () => {
   const a = load();
   a.run(`C={token:'${CODE}',known:{},queue:[{op:'del',id:'x'}],ai:true}; csave()`);
   a.click('cstop');
   const s = a.sheet();
-  assert(s.includes(CODE) && s.includes('data-act="ccopy"') && s.includes('開くことも消すこともできなくなります') && s.includes('AI用の住所は使えるまま') && s.includes('1件'));
+  assert(s.includes(CODE) && s.includes('data-act="idcopy"') && s.includes('data-act="cout"') && s.includes('開くことも消すこともできなくなります') && s.includes('AI用のURLは使えるまま') && s.includes('1件'));
   assert(a.run('C!==null') && a.store['karada.cloud'], 'まだやめていない');
   a.click('close');
   assert(a.run('C!==null'));
@@ -659,6 +661,7 @@ test('ID: 「はじめに」の3歩目で作ると、そのまま見せて、メ
   const href = v.match(/href="(mailto:[^"]+)"/)[1], body = decodeURIComponent(href.split('body=')[1]);
   assert(href.startsWith('mailto:?subject=') && body.includes('ID: EMZ-' + CODE) && body.includes('https://example.test/karada/') && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
   assert.strictEqual(a.run(`idRead(${JSON.stringify(body)})`), CODE, 'メールの文ごと貼っても通る');
+  assert(body.includes('https://example.test/karada/#id=EMZ-' + CODE + '\n') && body.includes(a.run("t('app.sub')")) && body.includes('健康管理アプリ') && decodeURIComponent(href).includes('カロリー管理'), 'リンクと、何のアプリかと、さがすときの言葉が入る');
   a.click('wstart'); v = a.view();
   assert(!isWelcome(v) && a.run('S.guide') === 1);
   const b = start(); b.click('wstart'); assert(!isWelcome(b.view()) && b.run('C===null'));
@@ -671,6 +674,23 @@ test('ID: 保存していない人には今日の画面に1行。メール・コ
   const two = load({ guide: 1, days: { '2026-03-01': day(1), '2026-03-02': day(2) } }), three = load({ guide: 1, days: { '2026-03-01': day(1), '2026-03-02': day(2), '2026-03-03': day(3) } });
   assert(!two.view().includes('data-act="idset"') && three.view().includes('data-act="idset"'));
   three.click('idx'); assert(!three.view().includes('data-act="idset"') && !load(three.store['karada.v1']).view().includes('data-act="idset"'));
+});
+test('メールのリンク: IDが入った窓が出る。押すまでつながない。画面の上の欄からIDを消す', () => {
+  const L = '#id=EMZ-' + CODE, C0 = t => ({ 'karada.cloud': JSON.stringify({ token: t, known: {}, queue: [] }) });
+  const a = load(undefined, {}, null, null, L);
+  assert(a.sheet().includes('EMZ-' + CODE) && a.sheet().includes('data-act="cjoingo"') && a.sheet().includes('自分が送ったメール') && a.run('C===null') && a.run('location.hash') === '');
+  a.run('var calls=[]; cloudStart=t=>calls.push(t)'); a.click('cjoingo'); assert.deepStrictEqual(a.json('calls'), [CODE]);
+  const b = load({ guide: 1 }, C0('cd'.repeat(24)), null, null, L);
+  assert(b.sheet().includes('data-act="cswitch"') && b.sheet().includes('cdcd') && b.sheet().includes('abab') && b.run('C.token') === 'cd'.repeat(24), '別のIDなら、切りかえを聞く');
+  const c = load({ guide: 1 }, C0(CODE), null, null, L); assert(!c.sheet().includes('cswitch') && !c.sheet().includes('cjoingo'), '同じIDなら、窓は出ない');
+  for (const bad of ['#id=EMZ-123', '#x', '#' + CODE]) assert(!load(undefined, {}, null, null, bad).sheet().includes('cjoingo'), bad);
+});
+test('×とコピー: どの画面でも同じ部品。AI用のURLは伏せて出し、コピーで全部が写る', () => {
+  assert(!/class="round"[^>]*data-act="close"/.test(HTML) && (HTML.match(/class="xbtn"/g) || []).length === 1);
+  const a = load(); a.run("S.guide=1;C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]};tab='settings';var out=[];navigator.clipboard={writeText:x=>{out.push(x);return Promise.resolve()}}");
+  const v = a.view(); assert(v.includes('data-act="aiurlcopy"') && v.includes('data-act="hkcopy"') && !v.includes('secretkey') && !v.includes('data-act="aicopy"'));
+  a.click('aiurlcopy'); a.click('hkcopy');
+  assert(/\/functions\/v1\/mcp\/secretkey$/.test(a.json('out')[0]) && a.json('out')[1] === a.json('out')[0] + '/health' && !a.run('C.kept'));
 });
 test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない・多いものは断る', () => {
   const a = load();
@@ -1162,16 +1182,16 @@ test('ヘルスケア: ほかの運動と両方を数えている日は「重複
 test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出さない', () => {
   const a = load();
   a.run("S.guide=1; C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]}; tab='settings'");
-  assert(a.view().includes('secretkey/health') && a.view().includes('住所をおぼえるのは、作った端末だけです'));
+  assert(a.view().includes('id="hkurl"') && a.run('hkLink()').endsWith('secretkey/health') && a.view().includes('見られるのは、作った端末だけです'));
   srv(a, [], { ai: false });
-  assert(!a.view().includes('secretkey'));
+  assert(!a.view().includes('id="hkurl"') && a.run('hkLink()') === '');
   assert.strictEqual(a.run('C.aik'), undefined);
   srv(a, [], { ai: true });
   const v = a.view();
-  assert(!v.includes('id="hkurl"') && v.includes('住所をおぼえるのは、作った端末だけです'), 'ほかの端末で作り直した後も、古い住所は出ない');
+  assert(!v.includes('id="hkurl"') && v.includes('見られるのは、作った端末だけです'), 'ほかの端末で作り直した後も、古い住所は出ない');
   a.run("C.aik='newkey'; applyServer({rev:3,ai:false,entries:[],settings:{}},false,'old')");
   assert.strictEqual(a.run('C.aik'), 'newkey', '聞いている間に作り直した住所は残す');
-  assert(!a.view().includes('newkey'), 'C.ai が false なら出さない');
+  assert(!a.view().includes('id="hkurl"') && a.run('aiLink()') === '', 'C.ai が false なら出さない');
 });
 
 test('色: あんず色は運動だけ(★・重点・新しいコメントの印・枠には使わない)', () => {
@@ -1547,10 +1567,9 @@ test('AIの名前: 無い・空・21字・文字でないときは「AI」。画
 
 /* ===== アプリの名前 ===== */
 test('名前: 画面・ホーム画面・書き出し・AIに渡す文は EatMoveZ。保存の鍵は前のまま', () => {
-  assert(HTML.includes('<title>EatMoveZ — 食事と運動の記録</title>'));
   assert(HTML.includes('name="apple-mobile-web-app-title" content="EatMoveZ"'));
   const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
-  assert.deepStrictEqual([m.id, m.name, m.short_name], ['/karada/', 'EatMoveZ — 食事と運動の記録', 'EatMoveZ']);
+  assert.deepStrictEqual([m.id, m.name, m.short_name], ['/karada/', load().run("t('app.title',{app:APPNAME,sub:t('app.sub')})"), 'EatMoveZ']);
   const a = load({ guide: 1 });
   assert(a.run('aiText()').includes('記録アプリ「EatMoveZ」'));
   assert(a.run('mdText(30)').startsWith('# EatMoveZ の記録'));
@@ -2199,7 +2218,7 @@ test('続けて入れる: 「元に戻す」はまとめて入れた単位。戻
   a.click('unadd', { i: '0' });
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2, '2回押しても、ほかは消えない');
   a.click('unadd', { i: '1' });
-  assert.deepStrictEqual([a.$('#fclose').textContent, a.run('getDay(TODAY()).foods.length')], ['×', 1]);
+  assert.deepStrictEqual([a.$('#fclose').className, a.$('#fclose').innerHTML.includes('<svg'), a.run('getDay(TODAY()).foods.length')], ['xbtn', true, 1]);
   a.click('close');
   assert(!a.run("document.body.classList.contains('open')"));
 });
@@ -3169,8 +3188,9 @@ test('言葉: 書き出し・AIに渡す文・取り込みの中身は、見本(
   assert(i < 0 && got.length === want.length, `${i + 1}行目が見本と違います\n見本: ${want[i]}\n今  : ${got[i]}\n(わざと変えたときは UPDATE_EXPORTS=1 node tests/run.js)`);
 });
 test('言葉: HTML に直接書いた題名は、辞書の app.title と同じ。下の切り替えは、HTML に言葉を持たない', () => {
-  const row = fs.readFileSync(path.join(__dirname, '..', 'データ', '元', 'ui.csv'), 'utf8').split(/\r?\n/).find(l => l.startsWith('app.title,'));
-  assert.strictEqual(HTML.match(/<title>(.*?)<\/title>/)[1], row.split(',')[1]);
+  const a = load(), title = a.run("t('app.title',{app:APPNAME,sub:t('app.sub')})"), desc = a.run("t('app.desc')"), meta = k => HTML.match(new RegExp(`(?:name|property)="${k}" content="([^"]*)"`))[1];
+  assert.deepStrictEqual([HTML.match(/<title>(.*?)<\/title>/)[1], meta('og:title'), meta('description'), meta('og:description')], [title, title, desc, desc]);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8')).description, desc);
   assert(!/[\u3041-\u30ff\u4e00-\u9fff]/.test(HTML.match(/<nav>([\s\S]*?)<\/nav>/)[1]));
 });
 test('言葉: t は差しこみ、数の形、英語が空なら日本語、知らない鍵は鍵のまま', () => {
@@ -3591,7 +3611,7 @@ test('割合: 80%の計算と、おすすめの印、例の文。前から使っ
   let v = plain(a.view());
   assert(v.includes('おすすめ80%') && v.includes('おすすめは80%です') && v.includes('100%なら300kcal分'));
   a.run('S.exRate=80'); v = plain(a.view());
-  assert(v.includes('80%なら240kcal分') && a.view().includes('style="margin:4px 0" hidden'));
+  assert(v.includes('80%なら240kcal分') && a.view().includes('id="exrec" hidden'));
   a.run('S.exRate=0');
   assert(plain(a.view()).includes('食べてよい分には足しません'));
   assert.strictEqual(a.run('S.exRate=80; exCut(301)'), 241);

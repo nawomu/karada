@@ -35,7 +35,15 @@ p{color:var(--sub);font-size:13px;margin:6px 0}
 .row b{font-size:13.5px;font-weight:600;line-height:1.3}.row small{display:block;color:var(--sub);font-size:11px;font-weight:400}
 .row button{padding:0;font-size:19px}
 .row input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc)}
-.row input[type=number]{width:100%;height:40px;font-size:16px;text-align:right;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+/* いま採用しているアイコンの数字。つまみの上の、その場所に置く。押すと、その数字に戻る */
+.rg{position:relative;padding-top:18px;min-width:0}.rg input{display:block}
+.row .ad{position:absolute;top:-4px;left:clamp(26px,calc(8px + (100% - 16px)*var(--f)),calc(100% - 26px));transform:translateX(-50%);min-width:44px;min-height:28px;padding:0 4px;border:0;background:none;color:#ffd166;font-size:12px;line-height:1;white-space:nowrap}
+.rg i{position:absolute;top:22px;height:32px;width:2px;margin-left:-1px;left:calc(8px + (100% - 16px)*var(--f));background:#ffd166;pointer-events:none}
+.rg.same .ad{color:var(--sub)}.rg.same i{background:var(--sub)}
+.was::after{content:"(今)";font-size:11px;margin-left:3px}
+#ub{display:flex;gap:6px;justify-content:center;margin-top:8px}#ub button:disabled{opacity:.4}
+.row input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+.row input[type=number]{appearance:textfield;width:100%;height:40px;font-size:16px;text-align:right;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .sw{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
 .sw b{font-size:13.5px;font-weight:600}.sw span{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sw input[type=color]{width:64px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
@@ -67,13 +75,14 @@ body:not(.mot) .mo,body.mot .ico{display:none!important}
     <div id="stage"><svg id="sv" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="side"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
   </div>
+  <div id="ub"><button id="undo">↶ 元に戻す</button><button id="base" disabled>今のアイコンに戻す</button></div>
   <div id="tabs"></div>
   <div id="strip" class="mo"></div>
   <div id="play" class="mo"><button id="pp">再生</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="時間のつまみ"><span id="tt"></span></div>
   <div id="opt" class="mo"><b>速さ</b><button data-sp="0.25">0.25倍</button><button data-sp="0.5">0.5倍</button><button data-sp="1">1倍</button><button data-sp="2">2倍</button><button data-sp="3">3倍</button><button id="oni">前後をうすく重ねる</button><button id="lp">輪にする</button></div>
 </div></div>
 <main>
-  <div class="bt"><button id="mode">動きを作る</button><button id="undo">1つ戻す</button><button id="big">大きく</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
+  <div class="bt"><button id="mode">動きを作る</button><button id="big">大きく</button><button id="cen">中心線</button><button id="grid">基準線</button><button id="bg">暗い画面</button><button id="keep">この形を残す</button></div>
   <div class="mo">
     <h2 id="fhead">コマ</h2>
     <p>コマには、動きの端の形だけを置きます。あいだの絵は、この道具が自動でつなぎます。上の小さい絵を押してコマを選び、大きい絵の点や下の数字で直してください。</p>
@@ -160,11 +169,12 @@ for (const t in ROWS) { let g = ''; for (const r of ROWS[t]) { if (typeof r === 
 const GRID = '<path d="M128 0V512M256 0V512M384 0V512M0 128H512M0 256H512M0 384H512" stroke="#8a8f94" stroke-width="2" fill="none"/>', CEN = '<path d="M256 0V512M0 256H512" stroke="#3d8bff" stroke-width="3" fill="none"/>';
 let cen = false, grid = false;
 const UI = {root: 'eye'};                  // 折れ線の、動かさない所。eye=目(と、その手前の線)はそのままで、左上の先が動く。tip=前からの動き(左上から順につながる)
+let ADOPT = null, was = '';                // いま採用しているアイコンの形(build_icons.py の SHAPE から読む)と、前に開いたときに採用していた形
 let mot = false, M = null, icoS = null;   // 動きを作っているか、その動き、そのあいだ預かっているアイコンの形
 let S = N(), tab = 'line', dark = false, grips = true, mine = [], hist = [], photo = null, slot = [3, 4];
 const valid = o => { const s = N(); for (const k in s) if (o && k in o) { if (NUM[k]) { const v = +o[k]; if (Number.isFinite(v)) s[k] = v; } else if (/^(c1|ch|cb|bgc)$/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(o[k])) s[k] = o[k]; } else if (k === 'mt') s[k] = o[k] === 'none' ? 'none' : 'line'; else if (k === 'df') s[k] = +o[k] ? 1 : 0; else if (k === 'dn') s[k] = +o[k] ? 2 : 0; else s[k] = +o[k] ? 1 : 0; } if (o && !('df' in o) && Math.max(Math.abs(s.da), Math.abs(s.ea)) > 30) s.df = 1; return s; };   // 前に残した「目」の形は、自由のまま
-try { const v = JSON.parse(localStorage.getItem('emz.iconsim')); if (v) { S = valid(v.S); mine = (v.mine || []).slice(0, 12).map(valid); } } catch (e) {}
-const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S: mot ? icoS : S, mine})); if (mot) localStorage.setItem(MOT.KEY, JSON.stringify(M)); } catch (e) {} };   // 動きは、別の名前で残す
+try { const v = JSON.parse(localStorage.getItem('emz.iconsim')); if (v) { S = valid(v.S); was = v.base || ''; mine = (v.mine || []).slice(0, 12).map(valid); } } catch (e) {}
+const store = () => { try { localStorage.setItem('emz.iconsim', JSON.stringify({S: mot ? icoS : S, mine, base: ADOPT ? JSON.stringify(ADOPT) : was})); if (mot) localStorage.setItem(MOT.KEY, JSON.stringify(M)); } catch (e) {} };   // 動きは、別の名前で残す
 const snap = () => JSON.stringify(mot ? {f: M.frames, x: M.fx, l: M.loop} : S);
 let before = JSON.stringify(S), timer = 0;
 function commit() { clearTimeout(timer); timer = 0; if (mot) M.frames[M.sel].s = S; const n = snap(); if (n !== before) { hist.push(before); if (hist.length > 200) hist.shift(); before = n; store(); } $('undo').disabled = !hist.length; }
@@ -367,13 +377,19 @@ function rows() {
     : r.ui ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-ui="${r.ui}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.sw ? `<div class="sw"><b>${r.n}</b><span>${r.o.map(([v, n]) => `<button data-sw="${r.sw}" data-v="${v}">${n}</button>`).join('')}</span></div>`
     : r.col ? `<div class="sw" ${'two' in r ? `data-two="${r.two}"` : ''}><b>${r.n}</b><span><input type="color" data-col="${r.col}" aria-label="${r.n}"></span></div>`
-    : `<div class="row"${r[6] ? ' data-free="1"' : ''}><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
+    : `<div class="row"${r[6] ? ' data-free="1"' : ''}><b>${r[1]}<small>${r[2]}</small></b><button data-k="${r[0]}" data-d="-1" aria-label="${r[1]}を減らす">−</button><div class="rg" data-ad="${r[0]}"><button class="ad" data-back="${r[0]}" hidden></button><i hidden></i><input type="range" data-r="${r[0]}" min="${r[3]}" max="${r[4]}" step="${r[5] < 1 ? r[5] / 5 : .1}" aria-label="${NAMES[r[0]]}"></div><button data-k="${r[0]}" data-d="1" aria-label="${r[1]}を増やす">＋</button><input type="number" inputmode="text" data-n="${r[0]}" step="any" aria-label="${NAMES[r[0]]}の数字"></div>`).join('');
   $('tabs').innerHTML = `<button data-off="1" class="${grips ? '' : 'on'}">丸なし</button>` + (mot ? [...TABS, ['fx', 'はずみ・汗']] : TABS).map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
 }
 function sync() {
   document.querySelectorAll('[data-r]').forEach(i => { i.value = S[i.dataset.r]; });
-  document.querySelectorAll('[data-n]').forEach(i => { if (i !== document.activeElement) i.value = S[i.dataset.n]; });
+  document.querySelectorAll('[data-n]').forEach(i => { const v = S[i.dataset.n]; if (i !== document.activeElement) i.value = Math.abs(v) >= 10 ? r1(v) : v; });
   document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', String(S[b.dataset.sw]) === b.dataset.v));
+  if (ADOPT) {
+    document.querySelectorAll('[data-ad]').forEach(d => { const k = d.dataset.ad, v = ADOPT[k], [b, i] = d.children; b.hidden = i.hidden = false; b.textContent = '今 ' + v; b.setAttribute('aria-label', `${NAMES[k]}を、今のアイコンの ${v} に戻す`);
+      d.style.setProperty('--f', clamp((v - NUM[k][3]) / (NUM[k][4] - NUM[k][3]), 0, 1)); d.classList.toggle('same', Math.abs(S[k] - v) < .05); });
+    document.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('was', String(ADOPT[b.dataset.sw]) === b.dataset.v));
+    $('base').disabled = JSON.stringify(S) === JSON.stringify(ADOPT);
+  }
   document.querySelectorAll('[data-ui]').forEach(b => b.classList.toggle('on', UI[b.dataset.ui] === b.dataset.v));
   document.querySelectorAll('[data-col]').forEach(i => { i.value = S[i.dataset.col]; });
   document.querySelectorAll('[data-two]').forEach(d => { d.hidden = +d.dataset.two !== S.two; });
@@ -415,6 +431,7 @@ $('rows').addEventListener('input', e => { const d = e.target.dataset;
 $('rows').addEventListener('focusout', e => { if (e.target.dataset.n) setTimeout(sync); });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.k) { const r = NUM[d.k]; setNum(d.k, lim(d.k, r2(S[d.k] + r[5] * d.d))); later(); }
+  else if (d.back) { commit(); S[d.back] = ADOPT[d.back]; commit(); }   // その数字だけを戻す(ほかの数字は動かさない)
   else if (d.ui) UI[d.ui] = d.v;
   else if (d.sw) { S[d.sw] = d.sw === 'mt' ? d.v : +d.v; commit(); }
   draw(); });
@@ -422,6 +439,7 @@ $('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
   if (d.x) { mine.splice(+d.x, 1); store(); presets(); return; }
   S = copyOf(d.p ? PRE[d.p][1] : mine[d.m]); commit(); draw(); };
 $('undo').onclick = () => { commit(); if (!hist.length) return; before = hist.pop(); if (mot) { const v = JSON.parse(before); stop(); M.frames = v.f; M.fx = v.x; M.loop = v.l; M.sel = Math.min(M.sel, M.frames.length - 1); S = M.frames[M.sel].s; mt = MOT.startOf(M, M.sel); mid = false; say(''); } else S = JSON.parse(before); store(); $('undo').disabled = !hist.length; draw(); };
+$('base').onclick = () => { commit(); S = copyOf(ADOPT); commit(); draw(); };
 $('big').onclick = e => { e.target.classList.toggle('on', document.body.classList.toggle('big')); draw(); };
 $('cen').onclick = e => { cen = !cen; e.target.classList.toggle('on', cen); draw(); };
 $('grid').onclick = e => { grid = !grid; e.target.classList.toggle('on', grid); draw(); };
@@ -501,7 +519,7 @@ function play(on) {
   if (on) { if (!M.loop && mt >= MOT.total(M) - 1e-6) mt = 0; playing = true; mlast = performance.now(); mraf = requestAnimationFrame(tickM); } else locate();
   all();
 }
-function setMode(on) {           // 形だけ ⇄ 動きを作る。「1つ戻す」の記録は、別々に持つ
+function setMode(on) {           // 形だけ ⇄ 動きを作る。「元に戻す」の記録は、別々に持つ
   if (on === mot) return; commit(); stop();
   const o = {hist, before}; hist = stash.hist; before = stash.before; stash = o;
   if (on) {
@@ -547,10 +565,10 @@ $('fadd').onclick = () => { commit();
 const insert = (s, t) => { commit(); stop(); mid = false; const f = M.frames[M.sel]; M.frames.splice(M.sel + 1, 0, MOT.frame(s, f.d, f.e)); M.sel++; mt = MOT.startOf(M, M.sel); changed(t.replace('N', M.sel + 1)); };
 $('fdup').onclick = () => insert(M.frames[M.sel].s, 'すぐ後ろに、同じ形のコマNを足しました。');
 $('fswap').onclick = () => insert(MOT.swap(M.frames[M.sel].s), '前と後ろの手足を入れかえた形を、コマNに足しました。ここから直してください。');
-$('fdel').onclick = () => { if (M.frames.length < 2) return; commit(); stop(); mid = false; M.frames.splice(M.sel, 1); M.sel = Math.min(M.sel, M.frames.length - 1); mt = MOT.startOf(M, M.sel); changed('コマを消しました。「1つ戻す」で戻せます。'); };
+$('fdel').onclick = () => { if (M.frames.length < 2) return; commit(); stop(); mid = false; M.frames.splice(M.sel, 1); M.sel = Math.min(M.sel, M.frames.length - 1); mt = MOT.startOf(M, M.sel); changed('コマを消しました。「元に戻す」で戻せます。'); };
 const move = d => { const i = M.sel, j = i + d; if (j < 0 || j >= M.frames.length) return; commit(); stop(); mid = false; [M.frames[i], M.frames[j]] = [M.frames[j], M.frames[i]]; M.sel = j; mt = MOT.startOf(M, j); changed(''); };
 $('fl').onclick = () => move(-1); $('fr').onclick = () => move(1);
-$('frun').onclick = () => { commit(); stop(); mid = false; M.frames = MOT.run4(M.frames[M.sel].s); M.sel = 0; mt = 0; changed('いまのコマを元に、走りの4コマ(接地・通過・反対の接地・通過)に置きかえました。仮の形です。ここから直してください。「1つ戻す」で戻せます。'); };
+$('frun').onclick = () => { commit(); stop(); mid = false; M.frames = MOT.run4(M.frames[M.sel].s); M.sel = 0; mt = 0; changed('いまのコマを元に、走りの4コマ(接地・通過・反対の接地・通過)に置きかえました。仮の形です。ここから直してください。「元に戻す」で戻せます。'); };
 $('rows').addEventListener('input', e => { const d = e.target.dataset, k = d.fr || d.fn; if (!k) return; const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; fxSet(k, v); draw(); later(); });
 $('rows').addEventListener('focusout', e => { if (e.target.dataset.fn) setTimeout(draw); });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -584,6 +602,12 @@ presets(); all(); commit();
    左上の先と目はそのままで、谷だけを浅くする */
 const gentle = (o, deg) => { const s = copyOf(o), P = markPts(s), x = P[1][0] - P[0][0], q = [P[1][0], P[0][1] + x * Math.tan((deg + s.mr) * D)], t = P[2], r = (a, b) => [r1(Math.hypot(b[0] - a[0], b[1] - a[1]) / s.mk), r1(Math.atan2(b[1] - a[1], b[0] - a[0]) / D - s.mr)];
   [s.l1, s.a1] = r(P[0], q); [s.l2, s.a2] = r(q, t); return s; };
-fetch('build_icons.py', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(py => { const m = py.match(/^SHAPE = r'''\r?\n(.*)\r?\n'''/m); if (!m) return; const o = valid(JSON.parse(m[1]));
-  PRE.unshift(['いまのアイコン', o], ['1本目 38°', gentle(o, 38)], ['1本目 31°', gentle(o, 31)], ['3本目と平行', gentle(o, o.a3)]); presets(); }).catch(() => {});   // ファイルを直接開いたときは、足さないだけ
+fetch('build_icons.py', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(py => { const m = py.match(/^SHAPE = r'''\r?\n(.*)\r?\n'''/m); if (!m) return; const o = valid(JSON.parse(m[1])); for (const k in NUM) o[k] = lim(k, o[k]);
+  ADOPT = o;
+  /* 採用した形が前に開いたときと変わっていたら(初めても)、採用した形から始める。作りかけは消さずに「残した形」へ入れる */
+  if (was !== JSON.stringify(o)) { commit(); const cur = mot ? icoS : S, j = JSON.stringify(cur), first = [N(), o, ...PRE.map(x => x[1]), ...mine].some(x => JSON.stringify(x) === j);
+    if (!first) mine.push(copyOf(cur));
+    if (mot) icoS = copyOf(o); else { S = copyOf(o); commit(); }
+    store(); if (!first) say(`今のアイコンの形から始めます。作りかけは「残した形${mine.length}」に入れました。`); }
+  draw(); PRE.unshift(['いまのアイコン', o], ['1本目 38°', gentle(o, 38)], ['1本目 31°', gentle(o, 31)], ['3本目と平行', gentle(o, o.a3)]); presets(); }).catch(() => {});   // ファイルを直接開いたときは、足さないだけ
 </script></body></html>

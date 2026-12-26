@@ -9,12 +9,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0C0E0D">
-<title>EatMoveZ — 食事と運動の記録</title>
+<title>EatMoveZ — 食事と運動のカロリー管理・ダイエットアプリ</title>
+<meta name="description" content="食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EatMoveZ — 食事と運動のカロリー管理・ダイエットアプリ">
+<meta property="og:description" content="食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。">
+<meta property="og:url" content="https://nawomu.github.io/karada/">
+<meta property="og:image" content="https://nawomu.github.io/karada/icon-512.png">
+<link rel="canonical" href="https://nawomu.github.io/karada/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23ffffff%22/%3E%3Cg transform=%22translate%28256 256%29 scale%280.92%29 translate%28-270 -252%29%22%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M237.9 312.3L191.4 302.1L166.9 344.9%22 stroke=%22%235fa83c%22 stroke-width=%2240.0%22/%3E%3Cpath d=%22M239.9 380.0L200.3 432.6L144.5 401.7%22 stroke=%22%235fa83c%22 stroke-width=%2240.0%22/%3E%3Cpath d=%22M248.5 396.9L310.6 403.4L322.6 461.0%22 stroke=%22%235fa83c%22 stroke-width=%2240.0%22/%3E%3Cpath d=%22M269.0 312.0L247.9 380.0%22 stroke=%22%235fa83c%22 stroke-width=%2276.0%22/%3E%3Cpath d=%22M276.0 322.0L337.1 342.6L368.5 305.5%22 stroke=%22%235fa83c%22 stroke-width=%2240.0%22/%3E%3C/g%3E%3Cpath d=%22M132.0 222.0L215.3 277.0L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308.0L233.0 330.0L304.0 330.0L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287.0L324.6 283.9L328.4 281.1L332.6 278.5L382.0 252.0L410.0 215.0L140.0 185.0Z%22 fill=%22%235fa83c%22/%3E%3Cg fill=%22%235fa83c%22%3E%3Cg transform=%22translate%28276 180%29 rotate%286%29 scale%281.1800 1.1800%29 translate%28-256 -130%29%22%3E%3Cpath d=%22M140 90H370V165H140Z%22/%3E%3Ccircle cx=%22122%22 cy=%22158%22 r=%2246.0%22/%3E%3Ccircle cx=%22152%22 cy=%22104%22 r=%2248.0%22/%3E%3Ccircle cx=%22208%22 cy=%2268%22 r=%2250.0%22/%3E%3Ccircle cx=%22278%22 cy=%2260%22 r=%2252.0%22/%3E%3Ccircle cx=%22342%22 cy=%2292%22 r=%2250.0%22/%3E%3Ccircle cx=%22386%22 cy=%22150%22 r=%2246.0%22/%3E%3Ccircle cx=%22184%22 cy=%22166%22 r=%2240.0%22/%3E%3Ccircle cx=%22254%22 cy=%22176%22 r=%2242.0%22/%3E%3Ccircle cx=%22326%22 cy=%22166%22 r=%2240.0%22/%3E%3C/g%3E%3C/g%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M95.3 126.5L156.5 190.5%22 stroke=%22%23ffffff%22 stroke-width=%2233.8%22/%3E%3Cpath d=%22M156.5 190.5L184.3 129.6%22 stroke=%22%23ffffff%22 stroke-width=%2233.8%22/%3E%3Cpath d=%22M184.3 129.6L245.2 157.6%22 stroke=%22%23ffffff%22 stroke-width=%2233.8%22/%3E%3C/g%3E%3Ccircle cx=%22295.9%22 cy=%22180.9%22 r=%2219.9%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%22344.5%22 cy=%22203.3%22 r=%2219.9%22 fill=%22%23ffffff%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#1F5E56; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36;
+  --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#1F5E56; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36; --edge:#667068; /* line=区切りの線。edge=押す所・入れる所の縁(地との差を3以上にして、見えるように) */
   --food:#8CCB5E; --move:#FF9F5A; --move-soft:#3F2616; --move-line:#57371F; --move-deep:#2A1D14;
   --ok:#2FBFB0; --ok-soft:#123630; --warn:#FF5C6C; --warn-soft:#3F1A20;
   --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作だけ */
@@ -71,7 +78,11 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .last7.strip i.part{background:linear-gradient(to top,var(--food) 5px,transparent 5px)}
 .last7.strip button.tdy{color:var(--ink);font-weight:700}
 .last7.strip button.fut i{border-style:dashed}
-.round{flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px;display:grid;place-items:center}
+.round{flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--edge);font-size:17px;display:grid;place-items:center}
+/* 閉じる(×)。どの画面でも closeBtn() の1つだけ。丸をぬって、縁を太く、×は線で描いて真ん中に */
+.xbtn{flex:none;width:48px;height:48px;border-radius:50%;background:#444A46;border:2px solid #98A29B;color:#fff;display:grid;place-items:center}
+.xbtn svg{width:22px;height:22px;stroke:currentColor;stroke-width:3;stroke-linecap:round;fill:none}
+.xbtn:active{background:#5C635E}
 .todaybtn{font-size:13px;color:var(--ink);border:1px solid var(--ink);border-radius:99px;padding:9px 14px;min-height:40px;margin-left:8px;vertical-align:2px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
@@ -122,13 +133,13 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .aiq .btn,.ailist .btn{min-height:40px;white-space:nowrap}
 .ailist{margin-top:10px}
 .ailist .btn.all{width:100%;font-size:13px;margin:4px 0 6px}
-.ailist .item b small{font-size:10px;font-weight:400;color:var(--sub)}
-.rtag{display:inline-block;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.ailist .item b small{font-size:11px;font-weight:400;color:var(--sub)}
+.rtag{display:inline-block;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap}
 .empty{color:var(--sub);font-size:13px;padding:4px 0}
 .count{text-align:right;margin:4px 0 0}.count.over{color:var(--warn)}
 .bad{flex-basis:100%;width:100%;margin:4px 0 8px;font-size:13px;color:var(--warn);overflow-wrap:anywhere}
 .copyday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-button.copyday{width:100%;min-height:48px;text-align:left;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;padding:8px 14px}
+button.copyday{width:100%;min-height:48px;text-align:left;border:1px solid var(--edge);border-radius:14px;background:none;color:var(--ink);font:inherit;padding:8px 14px}
 button.copyday small{color:var(--sub);white-space:nowrap}
 .copyday .chip{flex:none;min-height:40px}
 .skiprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -144,7 +155,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--over)} .nut .st.under{color:var(--low)}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--over)} .nut.under .bar i{background:var(--low)}
 .grp{font-size:12px;color:var(--sub);font-weight:600;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)} .grp.g0{border-top:0;padding-top:0;margin-top:4px}
-.nut .st small{margin:0 3px 0 1px;font-size:10px}
+.nut .st small{margin:0 3px 0 1px;font-size:11px}
 .ngrp{border-top:1px dashed var(--line);margin-top:6px}
 .ngrp summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;list-style:none}
 .ngrp summary::-webkit-details-marker{display:none}
@@ -158,8 +169,8 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .undo{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008;animation:upin var(--up-t) var(--spring)}
 .undo.out{opacity:0;transition:opacity .5s}
 .undo button{white-space:nowrap;flex:none;color:var(--bg);font-weight:700;padding:8px 4px;min-width:40px;min-height:40px;text-decoration:underline}
-.trow small.ref{display:block;font-size:10px;color:var(--sub)}
-.quick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.trow small.ref{display:block;font-size:11px;color:var(--sub)}
+.quick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--edge);border-radius:14px;background:var(--field)}
 .quick .x{width:40px;height:40px;flex:none;border-radius:50%;color:var(--sub);font-size:16px}
 body.open{overflow:hidden} .sh-b{overscroll-behavior:contain}
 .quick b{display:block;font-size:14px} .quick small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -201,13 +212,21 @@ body.welcome nav{display:none}
 .wkc .col{position:relative;height:100%;display:flex;align-items:flex-end}
 .wkc .col i{display:block;width:100%;border-radius:5px 5px 0 0}
 .wkh{margin:12px 0 0}
-.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;white-space:nowrap;font-size:10px;color:var(--sub);text-align:center;margin-top:4px}
+.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;white-space:nowrap;font-size:11px;color:var(--sub);text-align:center;margin-top:4px}
 @media (max-width:359px){.wkl:not([style]) span:nth-child(odd){visibility:hidden}} /* 320px の画面では日付が隣と重なるので、1つおきに出す(体重のグラフの両はしの日付は消さない。右端の「今」は残る) */
-.nut.key .lb::after{content:var(--w-focus);font-size:10px;background:var(--line);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px}
+.nut.key .lb::after{content:var(--w-focus);font-size:11px;background:var(--line);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px}
+small{font-size:max(11px,.8333em)}
+/* 項目ごとに、線とすき間で区切る(目標・設定のカードの中) */
+.sects>*{margin:0;padding:18px 0;border-top:1px solid var(--line)} .sects>:first-child{padding-top:6px;border-top:0} .sects>:last-child{padding-bottom:0}
+.sects .field{padding:0} .sects .field+.note{margin-top:6px} .sects h3{margin:0 0 6px;font-size:14px} .sects .chips{padding-bottom:0}
+.sects label{font-size:14px;font-weight:700} .sects label small{font-weight:400}
+.appsub{margin:0 0 12px;text-align:center}
+.btn.cpy{display:inline-flex;align-items:center;justify-content:center;gap:6px} .cpy svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.idrow b.mask{user-select:none;-webkit-user-select:none;color:var(--sub)}
 .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 .why{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:10px;text-align:left;font-size:12px;line-height:1.6;color:var(--sub)}
 .why .tx{flex:1;min-width:0}.why .tx>span{display:block}.why .nw{white-space:nowrap}.why b{color:var(--ink)}
-textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:var(--field);color:var(--ink);resize:vertical}
+textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:var(--field);color:var(--ink);resize:vertical}
 .xh{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:700}
 .adv{padding:9px 0 5px;border-top:1px dashed var(--line);font-size:14px}
 .src{padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
@@ -226,7 +245,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 
 .last7{padding:0 0 6px}
 .last7 .sq{display:flex;justify-content:center}
-.last7 button{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;min-height:48px;padding:3px 2px;font-size:10px;line-height:1.2;color:var(--sub);border-radius:10px}
+.last7 button{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;min-height:48px;padding:3px 2px;font-size:11px;line-height:1.2;color:var(--sub);border-radius:10px}
 .last7 button.here{background:var(--line);color:var(--ink)}
 .last7 i,.l7k i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:2px solid var(--line)}
 .last7 i.full,.l7k i.full{background:var(--food);border-color:var(--food)}
@@ -283,39 +302,39 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-ra
 .nrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:4px;align-items:center;width:100%;min-height:44px;padding:5px 0;border-top:1px dashed var(--line);text-align:left;font-size:13px;overflow-wrap:anywhere}
 .nrow small{display:block;font-size:12px;color:var(--sub);line-height:1.35}
 .nrow b{text-align:right;font-size:13px;color:var(--sub)} .nrow b.ok{color:var(--ok)} .nrow b.over{color:var(--over)} .nrow b.under{color:var(--low)}
-.nrow b small{font-size:10px;font-weight:400;color:inherit;line-height:1.3}
+.nrow b small{font-size:11px;font-weight:400;color:inherit;line-height:1.3}
 .nrow.th{position:sticky;top:0;z-index:2;background:var(--card);border-top:0;min-height:28px;font-size:12px;color:var(--sub)}
 .nrow.th span{text-align:right} .nrow.th span:first-child{text-align:left}
 
 /* 設定 */
-.course{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.course{display:block;width:100%;text-align:left;border:2px solid var(--edge);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
 .course.on{border-color:var(--ink);background:var(--line)}
 .course.on b::after{content:" ✓"}
 .course.on small{color:var(--ink)}
 .course b{display:block} .course small{color:var(--sub)}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
-.field input{width:96px;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.field input{width:96px;text-align:right;padding:8px 10px;border:1px solid var(--edge);border-radius:10px;background:var(--field)}
 .trow{display:grid;grid-template-columns:40px minmax(0,1fr) var(--tw) var(--tw);gap:4px;align-items:center;padding:4px 0;font-size:13px}
 .trow{--tw:72px} @media (max-width:350px){.trow{--tw:60px;--tp:4px}} /* 細い画面では、長い名前(Molybdenum など)が欄にかからないように、欄を細くする */
-.trow input{width:100%;min-height:40px;padding:6px var(--tp,8px);border:1px solid var(--line);border-radius:8px;background:var(--field);text-align:right}
+.trow input{width:100%;min-height:40px;padding:6px var(--tp,8px);border:1px solid var(--edge);border-radius:8px;background:var(--field);text-align:right}
 /* 確認・お知らせの小さい窓(ask・tell・askText)。下から出る窓の上にも出る */
 .dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);overflow:auto;overscroll-behavior:contain}
 .dlg[hidden]{display:none}
 .dlgbox{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 16px 16px;animation:pop .16s ease-out}
 .dlgbox p{margin:0 0 16px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
-.dlgbox input{width:100%;min-height:44px;padding:8px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
+.dlgbox input{width:100%;min-height:44px;padding:8px 12px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px}
 .dlgbox .err{color:var(--warn);font-size:13px;margin:0 0 12px}
 .dlgb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .dlgb .btn{min-height:46px;font-weight:700} .dlgb .btn.del{background:var(--warn);color:var(--bg)}
 body.kb .dlg{inset:var(--vvt,0px) 0 auto;height:var(--vvh,100vh)}
 .btn{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost{background:none;border:1px solid var(--edge);color:var(--ink)}
 details summary{cursor:pointer;font-weight:700;min-height:40px;padding:9px 0}
 
 /* タブ */
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,21,19,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);
   display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;max-width:186px;padding:10px 0 8px;font-size:11px;color:var(--sub)}
+nav button{flex:1;max-width:186px;padding:10px 0 8px;font-size:12px;color:var(--sub)}
 nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--food);font-weight:700}
 
@@ -347,11 +366,11 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .fadd li button{flex:none;min-height:40px;min-width:40px;padding:6px 4px 6px 10px;text-decoration:underline;font-weight:700}
 /* .gone は別の所で「消える」に使っているので、戻した行は undone */
 .fadd li.undone span{color:var(--sub);text-decoration:line-through} .fadd li.undone em{flex:none;font-style:normal;font-size:12px;color:var(--sub)}
-.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-size:16px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);font-size:16px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips[style*="flex-wrap:wrap"] .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:left}
-.chip{white-space:nowrap;padding:10px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--field)}
+.chip{white-space:nowrap;padding:10px 14px;border-radius:99px;border:1px solid var(--edge);font-size:13px;background:var(--field)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pick{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .pick small{color:var(--sub);font-size:12px;text-align:right;flex-shrink:0;margin-left:8px}
@@ -360,7 +379,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .myrow .pick span{min-width:0;overflow-wrap:anywhere}
 .myrow .chip{flex:none;min-height:40px}
 .big{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
-.big input{width:130px;font-size:32px;padding:6px 10px;border:2px solid var(--line);border-radius:14px;text-align:right;background:var(--field)}
+.big input{width:130px;font-size:32px;padding:6px 10px;border:2px solid var(--edge);border-radius:14px;text-align:right;background:var(--field)}
 .big input:focus{outline:none;border-color:var(--food)}
 .big input.long{font-size:22px}
 .prev{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
@@ -369,7 +388,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .go{width:100%;padding:14px;border-radius:16px;color:#14100E;font-size:16px;font-weight:700;margin-top:6px}
 .go.f{background:var(--food)} .go.m{background:var(--move)}
 .form label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
-.form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
+.form input{width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .form details{margin-top:12px} .form details summary{padding:12px 0;font-size:13px} .form details .grid2{align-items:end}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -381,13 +400,13 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .quick>button b{overflow-wrap:anywhere}
 .srow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
 .srow .nm{flex:1;min-width:0;overflow-wrap:anywhere} .srow .nm small{display:block;color:var(--sub);font-size:12px}
-.srow input{min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:16px}
+.srow input{min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:10px;background:var(--field);font-size:16px}
 .srow input.n{width:4.6em;text-align:right}
 .srow .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .srow .full{flex:1 1 100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 継ぎ足し日記 */
-.pbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub)}
+.pbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;color:var(--sub)}
 .pbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pbtn.on{color:var(--food);border-color:var(--food)} .move-card .pbtn.on{color:var(--move);border-color:var(--move)}
 .sec-h .pbtn{margin-left:10px}
@@ -397,7 +416,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .pth{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--line)}
 img[data-ph]:not([src]){visibility:hidden}
 .phno{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:2px;text-align:center;font-size:12px;color:var(--sub)}
-.phno.pth{width:40px;height:40px;font-size:9px;line-height:1.3}
+.phno.pth{width:40px;height:40px;padding:0 8px;font-size:11px;line-height:1.2;color:var(--ink)}
 .dpost{padding:12px 0;border-top:1px dashed var(--line)}
 .dh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;overflow-wrap:anywhere}
 .dh h3{flex:1;min-width:0;margin:0;font-size:14px}
@@ -415,7 +434,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .dcm .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .dcm{flex-wrap:wrap}
 .react{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}
-.rb{min-height:40px;min-width:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.rb{min-height:40px;min-width:40px;padding:0 12px;border-radius:99px;border:1px solid var(--edge);font-size:13px;color:var(--sub)}
 .rb[aria-pressed="true"]{border-color:var(--ink);background:var(--line);color:var(--ink)}
 .rhint{margin:0 0 8px;padding:8px 12px 4px;border-radius:12px;background:var(--field)}
 .dempty{margin:0 4px 12px}
@@ -433,7 +452,7 @@ a.csave{display:block;text-align:center;text-decoration:none}
 .cimg{display:block;width:100%;height:auto;margin-top:12px;border-radius:14px;border:1px solid var(--line)}
 .plist{margin:0 0 10px;padding:0 12px 8px;border-radius:12px;background:var(--field)}
 .pedit summary{min-height:44px;padding:12px 0;font-size:13px;color:var(--sub);cursor:pointer}
-.dmark{display:block;width:max-content;margin-top:2px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--sub)}
+.dmark{display:block;width:max-content;margin-top:2px;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--sub)}
 .prevph{display:block;width:100%;height:220px;object-fit:contain;border-radius:14px;background:var(--field)}
 .phbox .phno{height:80px;border-radius:14px;background:var(--field)}
 .phbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .phbtns .btn{min-height:44px}
@@ -449,7 +468,7 @@ a.csave{display:block;text-align:center;text-decoration:none}
 .last7 button .ndot{position:absolute;top:0;right:3px;width:10px;height:10px;border:2px solid var(--bg)}
 .hrow{position:relative}
 .hrow>span>.ndot{position:absolute;left:-11px;top:15px}
-.newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px}
+.newtag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;line-height:1.6;vertical-align:1px}
 nav button.has-new{position:relative}
 nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .newline,.ndot,.newtag{transition:opacity .3s,transform .12s} .gone{opacity:0}
@@ -471,13 +490,13 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .two .btn{min-height:44px;padding:10px 4px;font-size:13px}
-.bulk textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font-family:inherit;line-height:1.6;resize:vertical}
+.bulk textarea{width:100%;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font-family:inherit;line-height:1.6;resize:vertical}
 .bline{margin-top:10px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;animation:fadein .3s ease}
 .bline.chk{border-color:var(--over)} .bline .bwhy{color:var(--over)}
 .bh{display:flex;align-items:center;gap:8px} .bh span{flex:1;min-width:0;overflow-wrap:anywhere} .bh small{display:block;font-size:12px;color:var(--sub)}
 .bh .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .bq{display:flex;align-items:center;gap:6px;margin-top:6px}
-.bq input{width:76px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);text-align:right;font-size:16px}
+.bq input{width:76px;min-height:40px;padding:6px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--field);text-align:right;font-size:16px}
 .bq .bk{flex:1;min-width:0;font-size:12px;color:var(--sub)} .bq .chip{flex:none;min-height:40px}
 </style>
 </head>
@@ -631,7 +650,7 @@ const WORDS={
 'cloud.start.confirm':['IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?','Create an ID and also save the records on this device to the cloud?'],
 'cloud.join.prompt':['EMZ- で始まるIDを貼り付けてください','Paste your ID (it starts with EMZ-)'],
 'cloud.join.badCode':['IDの形が違います。','That ID doesn\'t look right.'],
-'ai.remake.confirm':['作り直すと、前の住所は使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しい住所を貼り直してください。よろしいですか?','The old address will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?'],
+'ai.remake.confirm':['作り直すと、前のURLは使えなくなります。Claudeのコネクターと、iPhoneのショートカットには、新しいURLを貼り直してください。よろしいですか?','The old URL will stop working. Paste the new one into your Claude connector and iPhone shortcut. Continue?'],
 'ai.make.failed':['作れませんでした。通信できる所でもう一度お試しください。','Couldn\'t create it. Try again when you\'re online.'],
 'ai.off.confirm':['AIとの接続を切ります。AIからは読み書きできなくなります。よろしいですか?','Disconnect AI? It will no longer be able to read or write your records.'],
 'ai.off.failed':['切れませんでした。','Couldn\'t disconnect.'],
@@ -779,7 +798,7 @@ const WORDS={
 'welcome.back':['前の画面に戻る','Back to the previous step'],
 'welcome.start':['はじめる','Get started'],
 'welcome.skip':['あとで設定する','Skip for now'],
-'welcome.join':['IDを持っている方はこちら','I have an ID'],
+'welcome.join':['IDを持っている方はログイン','Log in with my ID'],
 'welcome.step':['{n}歩目(全{max}歩)','Step {n} of {max}'],
 'welcome.typeLine':['自分のタイプを選ぶ','Choose your type'],
 'nick.title':['名前とID','Name and ID'],
@@ -791,19 +810,21 @@ const WORDS={
 'id.ask.cloud':['IDを作ると、記録は端末とクラウドの両方に残ります。日記の写真は、この端末だけに残ります。','With an ID, your records are saved both on this device and in the cloud. Diary photos stay on this device only.'],
 'id.make':['IDを作る','Create my ID'],
 'id.local':['今は作らずに始める','Start without an ID'],
-'id.made':['あなたのIDを作りました','Your ID is ready'],
+'id.made':['ログイン用のIDを作りました','Your login ID is ready'],
 'id.keep':['このIDを自分にメールして、保存してください。','Email this ID to yourself to keep it.'],
 'id.mail':['自分にメール','Email to myself'],
 'id.send':['自分に送る','Send to myself'],
-'id.use':['スマホを替えたときや、パソコンで見るときは、このIDを入れます。','Enter this ID on a new phone or on your computer.'],
 'id.warn':['IDをなくすと、記録を引き継げません。IDを知っている人は記録を見られるので、人に見せないでください。','If you lose the ID, you can’t move your records. Anyone with the ID can see them, so don’t show it to others.'],
 'id.later':['あとで「{settings}」からも保存できます。','You can also save it later from “{settings}”.'],
-'id.show':['IDを見る・保存する','View or save my ID'],
+'id.show':['IDを見る・自分にメール','View or email my ID'],
+'id.tail':['いまのID(終わりの4文字):{tail}','Current ID (last 4 characters): {tail}'],
+'id.what':['パソコンやほかのスマホでも、同じ記録を開くためのIDです。自分にメールして、そのメールのリンクを開くと、ログインできます。','Use this ID to open the same records on a computer or another phone. Email it to yourself, then open the link in that email to log in.'],
 'id.line':['IDを自分にメールして、保存しておきましょう','Email your ID to yourself to keep it safe'],
 'id.lineMake':['IDを作ると、スマホを替えても記録を引き継げます','Create an ID to keep your records when you change phones'],
-'id.mail.subject':['{app}: {name}のID','{app}: ID for {name}'],
+'id.mail.subject':['{app} ログイン用のID({name})— {sub}','{app} login ID ({name}) — {sub}'],
 'id.mail.me':['自分','me'],
-'id.mail.body':['{app} のIDです。なくさないように、このメールを残しておいてください。\\n\\nID: {id}\\n\\nアプリ: {url}\\n\\nほかの端末で使うときや、アプリを入れ直したときは、最初の画面の「{join}」を押して、このIDを貼り付けます。\\n\\nIDを知っている人は記録を見られます。人に見せないでください。','This is your {app} ID. Keep this email so you don’t lose it.\\n\\nID: {id}\\n\\nApp: {url}\\n\\nOn another device, or after adding the app again, tap “{join}” on the first screen and paste this ID.\\n\\nAnyone with the ID can see your records. Don’t show it to others.'],
+'id.mail.body':['{app} — {sub}\\n{desc}\\n\\nログインするリンク(パソコンやほかのスマホで開くと、IDを打たずにログインできます)\\n{link}\\n\\nID: {id}\\n(ホーム画面のアイコンから使うときは、アプリの「{join}」を押して、このIDを貼り付けます)\\n\\nなくさないように、このメールを残しておいてください。リンクとIDを知っている人は、記録を見られます。人に見せたり、転送したりしないでください。\\n\\nメールをさがすときの言葉: {find}','{app} — {sub}\\n{desc}\\n\\nLogin link (open it on a computer or another phone to log in without typing the ID)\\n{link}\\n\\nID: {id}\\n(If you use the Home Screen icon, tap “{join}” in the app and paste this ID)\\n\\nKeep this email so you don’t lose it. Anyone with the link or the ID can see your records, so don’t show or forward it.\\n\\nWords to find this email: {find}'],
+'id.mail.find':['健康管理アプリ、カロリー管理アプリ、カロリー計算、ダイエットアプリ、食事管理、食事記録、運動管理、運動記録、体重管理、栄養管理','health app, calorie counter, diet app, food log, meal tracker, exercise log, workout tracker, weight tracker, nutrition'],
 'welcome.hello':['{name}さん、あと少しです。','Almost there, {name}.'],
 'export.ai.nick':['【呼び名】{name}(この名前で呼んでください)','[Nickname] {name} (please call me this)'],
 'today.msg.rest':['おやすみの日です。目安の計算には入れません','Rest day. Not counted toward the target'],
@@ -1227,7 +1248,8 @@ const WORDS={
 'common.delete':['削除','Delete'],
 'common.notSelected':['選んでいません','Not selected'],
 'common.copied':['コピーしました','Copied'],
-'common.transferCode':['あなたのID','Your ID'],
+'common.copy':['コピー','Copy'],
+'common.transferCode':['ログイン用のID','Your login ID'],
 'common.aiGuess':['AI推定','AI estimate'],
 'ref.sex.m':['男性','Male'],
 'ref.sex.f':['女性','Female'],
@@ -1330,23 +1352,19 @@ const WORDS={
 'ai.connect':['AIとつなぐ','Connect AI'],
 'ai.offline':['通信できていません','Offline'],
 'ai.saving':['クラウド保存中','Cloud saving on'],
-'ai.intro':['記録をクラウドにも保存すると、Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。ほかの端末でも同じ記録が見られます。','Save records to the cloud to log by just telling an AI such as Claude “I had a beef bowl for lunch”, and let it read your records and advise. Other devices see the same records.'],
-'ai.start':['IDを作って、クラウドに保存する','Create an ID and save to the cloud'],
-'ai.join':['IDを入れる','Enter ID'],
-'ai.issued':['AI用の住所を発行ずみです。','An AI address has been issued. '],
-'ai.notIssued':['AI用の住所はまだ作っていません。','No AI address yet. '],
-'ai.secret':['住所は合言葉と同じです。人に見せないでください。','The address works like a password. Don’t show it to anyone.'],
-'ai.make':['AI用の住所を作る','Create AI address'],
-'ai.remake':['AI用の住所を作り直す','Recreate AI address'],
+'ai.intro':['Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。はじめに、ログイン用のIDを作ります。','Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. First, create your login ID.'],
+'ai.start':['IDを作る','Create my ID'],
+'ai.join':['IDでログイン','Log in with ID'],
+'ai.notIssued':['Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。AI用のURLを作って、AI に貼り付けます。','Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. Create an AI URL and paste it into the AI.'],
+'ai.elsewhere':['AI用のURLは作ってあります。見られるのは、作った端末だけです。','You already have an AI URL. It can only be seen on the device that created it.'],
+'ai.secret':['ログイン用のIDとは別の物です。どちらも合言葉と同じなので、人に見せないでください。','This is different from your login ID. Both work like passwords, so don’t show them to anyone.'],
+'ai.make':['AI用のURLを作る','Create AI URL'],
+'ai.remake':['AI用のURLを作り直す','Recreate AI URL'],
 'ai.disconnect':['AIとの接続を切る','Disconnect AI'],
-'ai.url':['AI用の住所','AI address'],
-'ai.urlHelp':['この住所を Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。この端末は住所をおぼえます。下の「{health}」には、後ろに /health を付けた形でいつも出るので、この画面を人に見せたり、撮って送ったりしないでください。','Paste this into Claude under “Settings → Connectors → Add custom connector”. This device remembers it. It is always shown under “{health}” below with /health added, so don’t show or send screenshots of this screen.'],
-'ai.otherDevice':['ほかの端末で同じ記録を使う・やめる','Use on other devices / stop'],
-'ai.codeHelp':['あなたのIDを、もう一方の端末の「{join}」に貼り付けます。','Paste your ID into “{join}” on the other device.'],
-'ai.stopHere':['この端末のクラウド保存をやめる','Stop cloud saving on this device'],
+'ai.url':['AI用のURL','AI URL'],
+'ai.urlHelp':['コピーして、Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。','Copy it and paste it into Claude under “Settings → Connectors → Add custom connector”.'],
+'ai.stopHere':['ログアウト','Log out'],
 'ai.diaryNote':['AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。','When connected, the AI can read your diary text (photos are not sent) and comment on posts.'],
-'ai.manual':['つながずに、コピーと貼り付けで使う','Use by copy and paste, without connecting'],
-'ai.manualNote':['記録をAI(Claudeなど)に渡して相談したり、AIに話した食事をここへ取り込めます。渡すのは、今日までの7日間の記録と目標です。','Hand your records to an AI (such as Claude) to ask about them, or import meals you told it. It sends the last 7 days of records and your targets.'],
 'ai.copyBtn':['AIに渡す文をコピー','Copy text for AI'],
 'ai.importBtn':['AIの答えを取り込む','Import the AI’s answer'],
 'settings.data':['データ','Data'],
@@ -1365,21 +1383,19 @@ const WORDS={
 'hk.intro':['iPhoneの「ショートカット」アプリを使うと、ヘルスケアの歩数・動いて使ったカロリー・体重を、ここへ送れます。届いた歩数とカロリーは今日の画面の「{move}」に出ます。体重は、その日にまだ入れていないときだけ入ります。','With the iPhone Shortcuts app you can send steps, active calories and weight from Health here. Received steps and calories appear under “{move}” on the Today screen. Weight is filled only if you haven’t entered it that day.'],
 'hk.auto':['届いたカロリーを、毎日そのまま運動に入れる','Add received calories to exercise every day'],
 'hk.autoNote':['通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。','The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.'],
-'hk.needCloud':['先に、上の「{connect}」でクラウド保存を始めてください。','Start cloud saving in “{connect}” above first.'],
-'hk.needUrl':['送り先の住所は、AI用の住所から作ります。住所をおぼえるのは、作った端末だけです。{how}','The destination address is built from the AI address. Only the device that created it remembers it. {how}'],
-'hk.howRemake':['この端末は住所をおぼえていないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しい住所を貼り直します)。','This device doesn’t remember it, so tap “{remake}” above once (if Claude is connected, paste the new address again).'],
+'hk.needCloud':['先に、上の「{connect}」でIDを作ってください。','Create your ID in “{connect}” above first.'],
+'hk.needUrl':['送り先のURLは、AI用のURLから作ります。見られるのは、作った端末だけです。{how}','The destination URL is built from the AI URL. It can only be seen on the device that created it. {how}'],
+'hk.howRemake':['この端末では見られないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しいURLを貼り直します)。','This device can’t show it, so tap “{remake}” above once (if Claude is connected, paste the new URL again).'],
 'hk.howMake':['上の「{make}」を押してください。','Tap “{make}” above.'],
-'hk.dest':['送り先の住所','Destination address'],
-'hk.destAria':['ヘルスケアの送り先の住所','Destination address for Health'],
-'hk.copy':['住所をコピー','Copy address'],
-'hk.secret':['この住所は合言葉と同じです。人に見せないでください。住所をおぼえるのは、作った端末だけです。ほかの端末で住所を作り直すと、ここに出ている住所は使えなくなります。','This address works like a password. Don’t show it. Only the device that created it remembers it. Recreating it on another device disables the one shown here.'],
+'hk.dest':['ヘルスケアの送り先のURL','Destination URL for Health'],
+'hk.secret':['このURLは合言葉と同じです。人に見せないでください。見られるのは、作った端末だけです。ほかの端末で作り直すと、このURLは使えなくなります。','This URL works like a password. Don’t show it. It can only be seen on the device that created it. Recreating it on another device disables this one.'],
 'hk.howto':['ショートカットの作り方','How to make the shortcut'],
 'hk.step1':['「ショートカット」アプリで {plus} を押し、新しいショートカットを作る','In the Shortcuts app, tap {plus} to make a new shortcut'],
 'hk.step2':['{search} を入れる。種類は {steps}、「開始日」が {today}','Add {search}. Type: {steps}, Start Date: {today}'],
 'hk.step3':['{calc} を入れ、{sum} にする(これが今日の歩数)','Add {calc} and set it to {sum} (today’s steps)'],
 'hk.step4':['同じ2つをもう一度入れ、種類を {energy} にする(これが動いて使ったカロリー)','Add the same two again with type {energy} (active calories)'],
 'hk.step5':['{search} をもう1つ入れる。種類は {weight}、「開始日」が {today}、並べ替えは新しい順、上限は {one}','Add another {search}. Type: {weight}, Start Date: {today}, newest first, limit {one}'],
-'hk.step6':['{get} を入れ、URLに上の住所を貼る。方法は {post}、本文は {json}','Add {get} and paste the address above into URL. Method {post}, body {json}'],
+'hk.step6':['{get} を入れ、URLに上でコピーしたURLを貼る。方法は {post}、本文は {json}','Add {get} and paste the URL copied above. Method {post}, body {json}'],
 'hk.step7':['本文に3つ足す。{a} に歩数の合計、{b} にアクティブエネルギーの合計、{c} に体重','Add 3 fields to the body: {a} = steps total, {b} = active energy total, {c} = weight'],
 'hk.lbNote':['体重は、キログラムの数字で入れます。','The kg value must be in kilograms. If Health shows pounds, convert it before adding.'],
 'hk.step8':['一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する','Run it once by hand. Allow reading Health and network access when asked'],
@@ -1393,18 +1409,19 @@ const WORDS={
 'hk.ios.get':['URLの内容を取得','Get Contents of URL'],
 'hk.ios.run':['すぐに実行','Run Immediately'],
 'hk.after':['iPhoneがロックされている間は、ヘルスケアを読めません。時刻で動かすより、アプリを開いたときに動かすほうが確かです。同じ日に何度送っても、その日の数字が新しくなるだけで、増えません。届くのは最後に送ったときまでの分で、そのあとの歩数とカロリーは入りません(過ぎた日の数字は、その日に最後に送ったときのままです)。画面の名前は、iOSの版で少し違うことがあります。','Health can’t be read while the iPhone is locked. Running on app open is more reliable than running by time. Sending several times in a day only updates that day’s numbers. Only activity up to the last send is received (past days keep what was last sent that day). Screen names may differ by iOS version.'],
-'cloud.stop.title':['クラウド保存をやめる','Stop cloud saving'],
-'cloud.stop.lead':['やめる前に、IDを保存してください。','Save your ID before stopping. '],
-'cloud.stop.warn':['このIDがないと、クラウドに残る記録は、開くことも消すこともできなくなります。','Without it you can neither open nor delete the records left in the cloud.'],
-'cloud.stop.copy':['IDをコピー','Copy ID'],
-'cloud.stop.note':['やめると、この端末からIDが消え、記録を送らなくなります。記録はこの端末にも、クラウドにも残ります。IDは人に見せないでください。{ai}','Stopping removes the ID from this device and stops sending records. Records stay on this device and in the cloud. Don’t show the ID to anyone. {ai}'],
-'cloud.stop.ai':['AI用の住所は使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。','The AI address still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.'],
-'cloud.stop.queue.one':['まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。','{n} change has not been sent to the cloud yet. It won’t be sent if you stop.'],
-'cloud.stop.queue.other':['まだクラウドに送れていない記録の変更が{n}件あります。やめると、この分は送られません。','{n} changes have not been sent to the cloud yet. They won’t be sent if you stop.'],
-'cloud.stop.go':['IDを保存したので、やめる','I saved the ID, stop'],
-'cloud.stop.back':['やめないで戻る','Go back without stopping'],
-'cloud.join.title':['IDでつなぐ','Connect with ID'],
-'cloud.join.lead':['つなぐと、この端末の記録はこうなります。','Here is what happens to the records on this device.'],
+'cloud.stop.title':['ログアウト','Log out'],
+'cloud.stop.warn':['ログアウトの前に、このIDを保存してください。IDがないと、クラウドに残る記録は、開くことも消すこともできなくなります。','Save this ID before you log out. Without it you can neither open nor delete the records left in the cloud.'],
+'cloud.stop.note':['ログアウトすると、この端末の記録を片づけて、最初の画面に戻ります。記録はクラウドに残り、同じIDでログインすると、また開けます。日記の写真は、この端末に残ります。{ai}','Logging out clears the records on this device and returns to the first screen. Your records stay in the cloud, and logging in with the same ID opens them again. Diary photos stay on this device. {ai}'],
+'cloud.stop.ai':['AI用のURLは使えるままで、AIはクラウドの記録を読み書きできます。切りたいときは、先に「{disconnect}」を押してください。','The AI URL still works and the AI can read and write cloud records. To cut it, tap “{disconnect}” first.'],
+'cloud.stop.queue.one':['まだクラウドに送れていない記録の変更が{n}件あります。送り終わってから、ログアウトします。','{n} change has not been sent to the cloud yet. It will be sent before logging out.'],
+'cloud.stop.queue.other':['まだクラウドに送れていない記録の変更が{n}件あります。送り終わってから、ログアウトします。','{n} changes have not been sent to the cloud yet. They will be sent before logging out.'],
+'cloud.stop.go':['記録はこの端末に残して、クラウド保存だけやめる','Keep the records here and only stop cloud saving'],
+'cloud.out.go':['ログアウトする','Log out'],
+'cloud.out.wait':['クラウドに送り終わったか、確かめています','Checking that everything is saved in the cloud'],
+'cloud.out.unsent':['まだクラウドに送れていない記録があるので、ログアウトしませんでした。通信できる所で、もう一度お試しください。','Some records are not in the cloud yet, so you were not logged out. Try again when you’re online.'],
+'cloud.out.onlyHere':['クラウドからは戻せない記録(1年以上前のものなど)がこの端末にあるので、ログアウトしませんでした。先に「{export}」で控えを取ってから、「{stop}」をお使いください。','This device has records that can’t be restored from the cloud (such as ones over a year old), so you were not logged out. Back them up with “{export}” first, then use “{stop}”.'],
+'cloud.join.title':['IDでログイン','Log in with ID'],
+'cloud.join.lead':['ログインすると、この端末の記録はこうなります。','Here is what happens to the records on this device.'],
 'cloud.join.keep':['この端末の記録は{now}残り、クラウドの記録と合わさります','Records on this device{now} stay and are merged with the cloud records'],
 'cloud.join.now':['(いま{n}件)',' (now {n})'],
 'cloud.join.send':['この端末にだけある記録はクラウドに送られ、同じIDを使うほかの端末にも出ます','Records only on this device are sent to the cloud and appear on other devices using the same ID'],
@@ -1413,9 +1430,15 @@ const WORDS={
 'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
 'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
 'cloud.join.typo':['IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。','If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.'],
-'cloud.join.empty':['この端末には、まだ記録がありません。つなぐと、このIDの記録と設定を、この端末で開けます。','Nothing is logged on this device yet. Connect to open the records and settings saved under this ID.'],
-'cloud.join.emptyTypo':['つないだあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。','If nothing shows up after connecting, the ID may be off by one character. Please check it again.'],
-'cloud.join.go':['この内容でつなぐ','Connect like this'],
+'cloud.join.empty':['この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。','Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.'],
+'cloud.join.emptyTypo':['ログインしたあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。','If nothing shows up after logging in, the ID may be off by one character. Please check it again.'],
+'cloud.join.go':['この内容でログイン','Log in like this'],
+'cloud.join.same':['このIDで、もうログインしています。','You are already logged in with this ID.'],
+'cloud.join.link':['自分が送ったメールのリンクかどうか、ご確認ください。','Please make sure this link came from an email you sent yourself.'],
+'cloud.join.ios':['ここはブラウザです。ホーム画面のアイコンから使うときは、アイコンのほうを開いて、このIDを貼り付けてください。','This is the browser. If you use the Home Screen icon, open the icon and paste this ID there.'],
+'cloud.switch.lead':['この端末は、いま別のID(終わりが {now})でログイン中です。切りかえると、この端末の記録を片づけて、メールのID(終わりが {next})の記録を開きます。','This device is logged in with a different ID (ending in {now}). Switching clears the records on this device and opens the ones for the ID in the email (ending in {next}).'],
+'cloud.switch.warn':['いまの記録は、いまのIDのクラウドに残ります。あとで開けるように、いまのIDを保存してください。','Your current records stay in the cloud under the current ID. Save it so you can open them later.'],
+'cloud.switch.go':['このIDに切りかえる','Switch to this ID'],
 'react.sum.title':['コメントへの反応(直近{n}日)','Reactions to comments (last {n} days)'],
 'react.sum.none':['まだ付けていません。','None yet.'],
 'react.sum.note':['日記のコメントの下の「{good}」「{bad}」で、合う・合わないをAIに伝えられます。','Use “{good}” / “{bad}” under diary comments to tell the AI what suits you.'],
@@ -1529,7 +1552,9 @@ const WORDS={
 'cm.line.other':['AIから新しいコメントが{n}件あります','{n} new comments from AI'],
 'cm.lineDay':['{day}の日記','Diary for {day}'],
 'cm.todayAria':['今日(AIの新しいコメントがあります)','Today (new AI comments)'],
-'app.title':['EatMoveZ — 食事と運動の記録','EatMoveZ — food and exercise log'],
+'app.title':['{app} — {sub}','{app} — {sub}'],
+'app.sub':['食事と運動のカロリー管理・ダイエットアプリ','Calorie counter & diet app for food and exercise'],
+'app.desc':['食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。','A health app to log food and exercise and see calories, nutrition and weight balanced over a few days. No email or password needed.'],
 'mark.changed':['変更ずみ','Changed'],
 'mark.focus':['重点','Focus'],
 'common.unknown':['不明','unknown'],
@@ -3229,7 +3254,7 @@ const planOf=k=>{const n=(getDay(k).notes||[]).find(n=>n.plan>0);return n?n.plan
 const planUp=k=>isRest(k)?0:planOf(k); // 目安に足す分(おやすみの日は判定しないので足さない)
 function setPlan(k){const D=mutDay();D.notes=(D.notes||[]).filter(n=>!n.plan);if(k)D.notes.push({id:'plan-'+cur,text:t('plan.chip.kcal',{n:k}),plan:k});save();closeSheet();render()}
 function planSheet(){const now=planOf(cur);
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('plan.title')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('plan.title')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0">${t('plan.intro',{date:label(cur)})}</p>
     <div class="chips">${LIMITS.planSteps.map(n=>`<button class="chip s${now===n?' on':''}" style="min-height:40px" data-act="setplan" data-n="${n}" aria-pressed="${now===n}">${S.hideK?[t('plan.step.small'),t('plan.step.mid'),t('plan.step.big')][LIMITS.planSteps.indexOf(n)]:'+'+n+'kcal'}</button>`).join('')}</div>
     <div class="form"><label for="plankc">${t('plan.other',{max:PLANMAX})}</label><input id="plankc" inputmode="numeric" value="${S.hideK?'':now||''}"></div>
@@ -3575,7 +3600,7 @@ function whySheet(){
     <p style="margin:0;font-size:14px">${hk?[adj?(adj>0?t('why.lowered'):t('why.raised')):'',plan?t('why.planRaised'):'',adj||plan?'':t('why.same'),gap?t('why.gap',{n:LIMITS.gapDays}):adj&&rest>=10?t('why.spread'):''].join(''):(adj||plan?(()=>{const v={base:`<span class="num">${lo0}${til()}${hi0}</span>`,n:`<b class="num">${Math.abs(adj)}</b>`,plan:`<b class="num">${plan}</b>`,now:`<b class="num">${lo}${til()}${hi}</b>`};
       return !adj?t('why.from.plan',v):plan?(adj>0?t('why.from.downPlan',v):t('why.from.upPlan',v)):(adj>0?t('why.from.down',v):t('why.from.up',v))})():t('why.fromSame',{base:`<span class="num">${lo0}${til()}${hi0}</span>`}))+(gap?t('why.gap',{n:LIMITS.gapDays}):adj&&rest>=10?t('why.spreadN',{n:`<span class="num">${r0(rest)}</span>`}):'')}</p>
     <p class="note">${t('why.rule',{pct:LIMITS.carryDay*100,days:LIMITS.carryDays,gap:LIMITS.gapDays,rest:t('common.rest')})}</p>`;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('why.title')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">${h}</div>`;openSheet();
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('why.title')}</h3>${closeBtn()}</div><div class="sh-b">${h}</div>`;openSheet();
 }
 /* 今日の画面で見ている日数ぶんの合計・平均と、繰り越しを反映したカロリーの目安 */
 function viewStats(){
@@ -3710,6 +3735,7 @@ function vWelcome(){
     <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${phr(t('welcome.why.course'))}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   return `<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${wordMark()}</h1>
+    <p class="note appsub">${t('app.sub')}</p>
     <div class="wl-step${anim?' in':''}">${body}</div>
     <div class="wl-foot"><p class="wl-dots" role="img" aria-label="${t('welcome.step',{n:wstep,max:3})}"><i${wstep===1?' class="on"':''}></i><i${wstep===2?' class="on"':''}></i><i${wstep===3?' class="on"':''}></i></p>
       ${wstep<3?`<button class="go f" data-act="wnext">${t('welcome.next')}</button><button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>`:
@@ -3775,8 +3801,8 @@ function dayRow(r,lo,hi,mx,{head,sub,tail=''}){const e=r0(r.eat),l=lo+r.plan,h=h
   return `<button class="hrow" data-act="goto" data-k="${r.k}"><span>${head}</span>
       <span class="bars"><span class="bar"><span class="band" style="left:${(l+exCut(r.ex))/mx*100}%;width:${(hi-lo)/mx*100}%"></span><i style="background:var(--food);width:${e/mx*100}%"></i></span>
       <span class="bar"><i style="background:var(--move);width:${r.ex/mx*100}%"></i></span></span>
-      <span style="text-align:right">${S.hideK?(on?`<b style="font-size:12px;color:${col}">${word}</b>`:'')+`<small style="display:block;font-size:10px;color:var(--sub)">${r.rest?t('common.rest'):sub}</small>`:
-        (on?`<small style="font-size:10px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${word}</small>`:'')+`<b class="num" style="color:${col}">${r.food?net:'—'}</b><small style="display:block;font-size:10px;color:var(--sub)">${r.rest?t('common.rest')+'<br>':''}${sub}</small>`}</span>${tail}</button>`}
+      <span style="text-align:right">${S.hideK?(on?`<b style="font-size:12px;color:${col}">${word}</b>`:'')+`<small style="display:block;font-size:11px;color:var(--sub)">${r.rest?t('common.rest'):sub}</small>`:
+        (on?`<small style="font-size:11px;margin-right:4px;color:${col}"><span class="sr">${t('common.net')}</span>${word}</small>`:'')+`<b class="num" style="color:${col}">${r.food?net:'—'}</b><small style="display:block;font-size:11px;color:var(--sub)">${r.rest?t('common.rest')+'<br>':''}${sub}</small>`}</span>${tail}</button>`}
 /* 運動の目安を数える日:おやすみの日と、はじめて記録した日より前は数えない。見ている範囲の終わりの日(end)は、記録がまだ無くても数える */
 function goalDays(ks,end){const first=Object.keys(S.days).filter(k=>S.days[k].foods.length||S.days[k].ex.length).sort()[0];
   return ks.filter(k=>!isRest(k)&&(k===end||(!!first&&k>=first))).length}
@@ -3972,6 +3998,11 @@ const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 45 422 422" widt
 const LOGOZ={d:'M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2ZM-13.8 -12.9L-0.3 -2.2L15.8 3.9L2.3 -6.8Z',box:[-14.2, -23.1, 30.2, 37.1],c:'#5fa83c',shine:'M-13.8 -12.9L-0.3 -2.2L15.8 3.9L2.3 -6.8Z',name:'M3.21 14L3.21 -23.1L28.63 -23.1L28.63 -17.42L9.84 -17.42L9.84 -7.59L27.24 -7.59L27.24 -2.01L9.84 -2.01L9.84 8.32L28.66 8.32L28.66 14ZM40.9 14.45Q38.26 14.45 36.2 13.55Q34.15 12.66 32.95 10.88Q31.76 9.09 31.76 6.46Q31.76 4.19 32.6 2.71Q33.45 1.23 34.91 0.34Q36.36 -0.54 38.24 -1Q40.12 -1.46 42.14 -1.66Q44.58 -1.94 46.02 -2.15Q47.47 -2.36 48.12 -2.78Q48.76 -3.21 48.76 -4.1L48.76 -4.28Q48.76 -5.47 48.19 -6.36Q47.62 -7.24 46.55 -7.74Q45.48 -8.24 43.93 -8.24Q42.39 -8.24 41.23 -7.74Q40.07 -7.24 39.38 -6.39Q38.68 -5.55 38.53 -4.48L32.5 -4.75Q32.8 -7.34 34.28 -9.21Q35.77 -11.07 38.26 -12.11Q40.75 -13.14 44.03 -13.14Q46.47 -13.14 48.49 -12.56Q50.51 -11.97 51.98 -10.82Q53.44 -9.68 54.24 -7.99Q55.04 -6.29 55.04 -4.08L55.04 14L48.86 14L48.86 10.27L48.71 10.27Q48.12 11.44 47.1 12.39Q46.07 13.35 44.56 13.9Q43.04 14.45 40.9 14.45ZM42.46 9.77Q44.51 9.77 45.91 9.01Q47.32 8.25 48.05 6.99Q48.79 5.73 48.79 4.21L48.79 1.25Q48.49 1.48 47.88 1.65Q47.27 1.82 46.45 1.99Q45.63 2.15 44.72 2.3Q43.81 2.45 42.91 2.57Q41.54 2.77 40.41 3.21Q39.28 3.64 38.59 4.41Q37.91 5.19 37.91 6.41Q37.91 7.45 38.48 8.21Q39.05 8.97 40.07 9.37Q41.09 9.77 42.46 9.77ZM73.92 -12.64L73.92 -7.59L57.79 -7.59L57.79 -12.64ZM62.22 -19.69L68.57 -19.69L68.57 6.41Q68.57 7.82 69.15 8.4Q69.74 8.97 71.26 8.97Q71.83 8.97 72.6 8.95Q73.37 8.92 73.87 8.92L74.1 13.95Q73.35 14.02 72.28 14.05Q71.21 14.07 70.19 14.07Q66.15 14.07 64.19 12.37Q62.22 10.66 62.22 7.23ZM77.82 14L77.82 -23.1L87.43 -23.1L94.62 -3.68Q94.97 -2.61 95.46 -1.05Q95.94 0.5 96.45 2.22Q96.96 3.94 97.41 5.52Q97.86 7.1 98.16 8.2L96.59 8.2Q96.89 7.13 97.33 5.55Q97.76 3.97 98.27 2.24Q98.78 0.5 99.27 -1.05Q99.75 -2.61 100.1 -3.68L107.17 -23.1L116.81 -23.1L116.81 14L110.29 14L110.29 -4.87Q110.29 -6.09 110.32 -7.72Q110.36 -9.36 110.41 -11.17Q110.46 -12.99 110.5 -14.85Q110.53 -16.7 110.56 -18.39L111.31 -18.39Q110.73 -16.5 110.14 -14.55Q109.54 -12.59 108.97 -10.77Q108.39 -8.96 107.91 -7.44Q107.42 -5.92 107.05 -4.87L100.03 14L94.6 14L87.53 -4.87Q87.15 -5.92 86.66 -7.43Q86.16 -8.93 85.57 -10.75Q84.99 -12.57 84.38 -14.52Q83.77 -16.48 83.15 -18.39L84.07 -18.39Q84.09 -16.73 84.13 -14.87Q84.17 -13.02 84.22 -11.2Q84.27 -9.38 84.3 -7.75Q84.34 -6.12 84.34 -4.87L84.34 14ZM134.15 14.6Q130.27 14.6 127.32 12.85Q124.36 11.11 122.73 7.99Q121.1 4.86 121.1 0.73Q121.1 -3.4 122.73 -6.54Q124.36 -9.68 127.32 -11.43Q130.27 -13.19 134.15 -13.19Q138.08 -13.19 141.01 -11.43Q143.94 -9.68 145.57 -6.54Q147.2 -3.4 147.2 0.73Q147.2 4.86 145.57 7.99Q143.94 11.11 141.01 12.85Q138.08 14.6 134.15 14.6ZM134.15 9.34Q136.24 9.34 137.72 8.27Q139.2 7.2 140 5.26Q140.8 3.32 140.8 0.73Q140.8 -1.89 140 -3.83Q139.2 -5.77 137.72 -6.85Q136.24 -7.94 134.15 -7.94Q132.11 -7.94 130.61 -6.85Q129.12 -5.77 128.32 -3.83Q127.53 -1.89 127.53 0.73Q127.53 3.34 128.32 5.27Q129.12 7.2 130.6 8.27Q132.08 9.34 134.15 9.34ZM157.91 14L147.91 -12.64L154.63 -12.64L159.48 1.38Q160.26 3.67 160.93 5.96Q161.6 8.25 162.25 10.56L160.73 10.56Q161.38 8.25 162.02 5.96Q162.67 3.67 163.44 1.38L168.22 -12.64L174.87 -12.64L164.86 14ZM188.55 14.6Q184.57 14.6 181.64 12.83Q178.72 11.06 177.13 7.94Q175.55 4.81 175.55 0.75Q175.55 -3.33 177.17 -6.47Q178.79 -9.6 181.65 -11.4Q184.52 -13.19 188.25 -13.19Q191.04 -13.19 193.34 -12.23Q195.65 -11.27 197.34 -9.47Q199.03 -7.66 199.97 -5.12Q200.9 -2.58 200.9 0.58L200.9 2.35L178.19 2.35L178.19 -1.99L197.71 -1.99L194.88 -0.79Q194.88 -3.06 194.09 -4.71Q193.31 -6.37 191.84 -7.28Q190.37 -8.19 188.33 -8.19Q186.31 -8.19 184.84 -7.26Q183.37 -6.34 182.58 -4.71Q181.78 -3.08 181.78 -0.89L181.78 1.9Q181.78 4.24 182.6 5.98Q183.42 7.73 184.97 8.67Q186.51 9.62 188.68 9.62Q190.22 9.62 191.43 9.16Q192.63 8.7 193.46 7.85Q194.28 7 194.65 5.88L200.55 6.16Q200 8.65 198.34 10.55Q196.67 12.46 194.15 13.53Q191.64 14.6 188.55 14.6Z',at:[217.94, 0.36, 1.08],full:[3.21, -24.59, 232.01, 40.07]};
 // ▲表から作る:LOGO
 const APPNAME='EatMoveZ';
+/* 閉じる(×)とコピーのボタン。どの画面でも、この部品を使う */
+const XICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg>';
+const closeBtn=id=>`<button class="xbtn"${id?` id="${id}"`:''} data-act="close" aria-label="${t('common.close')}">${XICON}</button>`;
+const COPYICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>';
+const copyBtn=act=>`<button class="btn cpy" data-act="${act}">${COPYICON}<span>${t('common.copy')}</span></button>`;
 // 名前をロゴとして出すとき。全部を図形(LOGOZ)で描くので、どの端末でも同じ形。最後の Z は、光の入った形。読み上げは、ふつうの名前
 const wordMark=()=>{const [x,y,k]=LOGOZ.at;return `<span class="wm" role="img" aria-label="${APPNAME}"><svg viewBox="${LOGOZ.full.join(' ')}" aria-hidden="true" focusable="false"><path d="${LOGOZ.name}" fill="currentColor"/><g transform="translate(${x} ${y}) scale(${k})"><path d="${LOGOZ.d}" fill="${LOGOZ.c}"/><path class="zs" d="${LOGOZ.shine}" fill="#fff"/><path class="zs" d="M1 -34L3.4 -6.9L30 -4.5L3.4 -2.1L1 25L-1.4 -2.1L-28 -4.5L-1.4 -6.9Z" fill="#fff" style="transform-origin:1px -4.5px"/></g></svg></span>`};
 const logoMark=()=>LOGO.replace('<svg ','<svg class="logo" aria-hidden="true" focusable="false" '); // 名前の横に添える印。名前は文字で出すので、読み上げからは外す
@@ -4052,7 +4083,7 @@ function cardClear(){if(cs&&cs.url)URL.revokeObjectURL(cs.url);cs=null}
 const CSW=[['weight',t('common.weight')],['nums',t('card.opt.nums')],['photo',t('card.opt.photo')],['words',t('diary.note')]];
 function cardSheet(k){if(!cardHas(k))return;cardClear();cs={day:k,opt:cardDefault(),url:'',file:null,n:0};
   const has={weight:(S.weights||{})[k]>0,nums:true,photo:cardPhotoIds(k).length>0,words:true};
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('card.make')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('card.make')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0">${t('card.note',{day:label(k)})}</p>
     <div class="chips" role="group" aria-label="${t('card.opts')}" style="flex-wrap:wrap">${CSW.filter(([v])=>has[v]).map(([v,l])=>`<button class="chip s csw${cs.opt[v]?' on':''}" data-act="copt" data-k="${v}" aria-pressed="${cs.opt[v]}">${l}</button>`).join('')}</div>
     <p class="note" style="margin:4px 0 8px">${t('card.optsNote')}</p>
@@ -4174,7 +4205,7 @@ function postSheet(key){const n=postOf(cur,key);
   pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add,rem};
   const full=`<textarea id="ptx" rows="4"${had.length?` aria-label="${t('diary.old')}"`:''}>${esc(n?n.text:'')}</textarea>
     <p class="note pcount"><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`${dot()}${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}</p>
     <div class="phbox" id="phbox"></div>
     <input type="file" id="phin" accept="image/*" hidden>
@@ -4194,7 +4225,7 @@ let cd=null; // 書いている雑談 {day,id}(id が無ければ新しく書く
 function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
   if(!n&&(cur>TODAY()||chatsOf(cur).length>=CHATMAX))return;
   cd={day:cur,id:n?n.id:''};const v=n?n.text:'';
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.chat')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.chat')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}${dot()}${t('diary.chat.limit',{n:CHATMAX})}</p>
     <label for="ctx" style="font-size:13px">${t('diary.note')}</label>
     <textarea id="ctx" rows="4">${esc(v)}</textarea>
@@ -4251,7 +4282,7 @@ function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph
 function delPost(){const me=pd;if(!me)return;askDel(t('diary.post.confirmDelete'),()=>{
   const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();closeSheet();render()})}
 function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)return;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.zoom.title',{name:esc(slotName(k,n.post))})}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||t('common.photo'))}</div>`;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.zoom.title',{name:esc(slotName(k,n.post))})}</h3>${closeBtn()}</div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||t('common.photo'))}</div>`;
   openSheet();photoShow()}
 
 /* ★の切り替え。画面は作り直さず、押したボタンと件数だけ直す */
@@ -4310,7 +4341,7 @@ function nutSheet(i,span){
     if(unknownNut(i,miss,ks))h+=`<p class="note">${t('nutsheet.body.noSugg')}</p>`;
     else if(need>0)h+=`<div class="adv" style="margin-top:14px"><b>${t('common.goodToEat')}</b> <span class="sum">${t('common.leftFor',{day:dw,n:`<b class="num">${fmt(need,i)}</b>${unit}`})}</span><div class="chips">${suggChips(suggFor(i,T,allFoods()),i)}</div></div>`;
   }
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${name}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">${h}</div>`;openSheet();
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${name}</h3>${closeBtn()}</div><div class="sh-b">${h}</div>`;openSheet();
 }
 /* 7日間ごとの流れ:今日から7日ずつさかのぼった8つの区間。棒は1日あたりの差し引き、下の細い棒は運動の合計 */
 function wkChart(wk,lo,hi,G){const ws=[];for(let i=7;i>=0;i--)ws.push([i,wk(i*7)]);if(ws.filter(w=>w[1].n).length<2)return '';
@@ -4617,45 +4648,40 @@ function vSettings(){
     <details data-og="course"${openG.has('course')?' open':''}><summary>${t('settings.courses')}</summary>`+
     Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>${t('settings.pct',{name:N[IX.p][1],pct:pct(c.p,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.f][1],pct:pct(c.f,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.c][1],pct:pct(c.c,S.kcal)})}</small></button>`).join('')+
     `<p class="note">${t('settings.courseKeep')}</p></details></div>
-  <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div>
-    <div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
-    <p class="note" style="margin:4px 0 0">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p>
-    <div class="chips" style="padding:10px 0 0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div>
-  <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2></div>${nickField()}
-    <div id="myidcard" style="margin-top:14px">${C?`<button class="btn" style="width:100%;min-height:44px" data-act="idsheet">${t('id.show')}</button>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>
-  <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div>
-    <div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(nowKg())}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div>
-    ${goalWField()}${paceBody()}
-    <div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
-    <p style="margin:8px 0 0;font-size:14px">${t('settings.exRate')}</p>
-    <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
-    <p class="note" id="exex" aria-live="polite" style="margin:4px 0">${exExample(exRate())}</p>
-    <p class="note" id="exrec" style="margin:4px 0"${exRate()===EXREC?' hidden':''}>${t('settings.exRate.recNote',{p:EXREC})}</p>
-    <p class="note" style="margin:4px 0 8px">${t('settings.exRateNote',{rate:EXREC})}</p>
+  <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div><div class="sects">
+    <div><div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
+    <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
+    <div class="chips" style="padding-bottom:0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div></div>
+  <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div><div class="sects"><div>${nickField()}</div>
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><p class="idp">${t('id.tail',{tail:`<b class="num">${idTail(C.token)}</b>`})}</p><div class="duobtn"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
+  <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div><div class="sects">
+    <div><div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(nowKg())}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div></div>
+    <div>${goalWField()}</div>${paceBody()}
+    <div><div class="field"><label for="xg">${t('settings.exGoal')}<br><small style="color:var(--sub)">${t('settings.exGoalHelp',{today:t('today.span.1')})}</small></label><input id="xg" inputmode="numeric" value="${S.exGoal??300}"></div>
     <p class="note">${t('settings.restNote',{action:t('today.rest.on')})}</p></div>
-  <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div>`+
-    (!C?`<p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
-      <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div>`:
-    `<p class="note" style="margin:0 0 10px">${C.ai?t('ai.issued'):t('ai.notIssued')}${t('ai.secret')}</p>
-      <button class="btn" data-act="aimake">${C.ai?t('ai.remake'):t('ai.make')}</button> ${C.ai?`<button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button>`:''}
-      ${aiUrl?`<textarea id="aiurl" rows="3" readonly style="margin-top:10px" aria-label="${t('ai.url')}">${aiUrl}</textarea>
-        <p class="note">${t('ai.urlHelp',{health:t('hk.title')})}</p>`:''}
-      <details><summary>${t('ai.otherDevice')}</summary>
-        <p class="note">${t('ai.codeHelp',{join:t('ai.join')})}</p>
-        <p style="margin:10px 0 0"><button class="btn ghost" data-act="idsheet">${t('id.show')}</button> <button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></p></details>`)+`<p class="note">${t('ai.diaryNote')}</p>`+reactSum()+aiList()+`
-    <details><summary>${t('ai.manual')}</summary>
-      <p class="note">${t('ai.manualNote')}</p>
-      <button class="btn" data-act="aicopy">${t('ai.copyBtn')}</button> <button class="btn ghost" data-act="aiopen">${t('ai.importBtn')}</button></details></div>
+    <div><h3>${t('settings.exRate')}</h3>
+    <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
+    <p class="note" id="exex" aria-live="polite">${exExample(exRate())}</p>
+    <p class="note" id="exrec"${exRate()===EXREC?' hidden':''}>${t('settings.exRate.recNote',{p:EXREC})}</p>
+    <p class="note">${t('settings.exRateNote',{rate:EXREC})}</p></div></div></div>
+  <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2></div><div class="sects">`+
+    (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
+      <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
+     !C.ai?`<div><p class="note" style="margin:0 0 10px">${t('ai.notIssued')}</p><div class="duobtn"><button class="btn" data-act="aimake">${t('ai.make')}</button></div><p class="note">${t('ai.secret')}</p></div>`:
+    `<div><h3>${t('ai.url')}</h3>${aiLink()?`${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p>`:`<p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
+      <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>`)+
+    `<div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div></div>
   ${hkCard()}
   <div class="card"><div class="sec-h"><h2>${t('settings.data')}</h2></div>
-    <p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
-    <button class="btn" data-act="export">${t('settings.export')}</button> <button class="btn ghost" data-act="import">${t('settings.import')}</button>
-    <input type="file" id="imp" accept="application/json" hidden>
-    <p style="margin:16px 0 0;font-size:14px">${t('settings.sheetExport')}</p>
+    <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
+    <div class="duobtn"><button class="btn" data-act="export">${t('settings.export')}</button><button class="btn ghost" data-act="import">${t('settings.import')}</button></div>
+    <input type="file" id="imp" accept="application/json" hidden></div>
+    <div><h3>${t('settings.sheetExport')}</h3>
     <div class="chips" role="group" aria-label="${t('settings.exportSpan')}" style="flex-wrap:wrap">${XSPANS.map(([n,l])=>`<button class="chip s${xspan===n?' on':''}" style="min-height:40px" data-act="xspan" data-n="${n}" aria-pressed="${xspan===n}">${l}</button>`).join('')}</div>
     <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xcsv">${t('settings.csv')}</button> <button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="xmd">${t('settings.md')}</button>
-    <p class="note" style="margin:8px 0 0">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p>${homeBox()}</div>
+    <p class="note">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p></div>${inBrowserIOS()?`<div>${homeBox()}</div>`:''}</div></div>
   <p class="about">${logoMark()}<b>${wordMark()}</b></p>
+  <p class="note appsub">${t('app.sub')}</p>
   <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>`;
 }
 
@@ -4681,7 +4707,7 @@ if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じて�
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
    IDごとに持つのは、A→B→A とつなぎ直したときも、残っている A の古い通信を忘れないため。
    印を下ろす・cstat を書くのは、始めた控えが今も同じときだけ(やめた・つなぎ直した後に、古い通信が新しい側の印を変えない) */
-let cstat='',aiUrl='',rejNote=false,setNote=false,
+let cstat='',rejNote=false,setNote=false,
   setRej=null; // 断られた設定 {c:つなぎ先の控え, body:送った中身, cloud:そのときのクラウドの設定}。どちらも同じうちは送り直さない(大きすぎる設定を、保存のたびに送らない)。開き直すと、1回だけもう一度ためす
 const comm=new Map(),commStart=(kind,c)=>comm.set(c.token,{kind,own:c});
 /* 通信中なので待つか。ちがうIDの古い通信は、保存先が別なので待たない。同じIDなら待つ(同じ記録を2つの通信で送ると、古い内容が後から届くことがある) */
@@ -4712,24 +4738,26 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!DATEKEY.test(e.day)||!e.dat
 /* ids(Set)の記録をまとめて消す。1件ずつ消すと「件数×日数」になり、長く使うと何秒もかかる */
 function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];else if(id.startsWith('hk-')&&S.hk)delete S.hk[id.slice(3)]});
   const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
-function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik+'/health':'';
+/* AI用のURL(作った端末だけが鍵 C.aik を持つ)。画面を撮っても漏れないように、欄には伏せて出し、コピーで渡す */
+const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
+const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
+function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=hkLink();
   const b=x=>`<b>${x}</b>`,search=b(t('hk.ios.search')),today=b(t('hk.ios.today')),step=(tx)=>`        <li>${tx}</li>\n`;
   return `<div class="card"><div class="sec-h"><h2>${t('hk.title')}</h2><span class="sum">${n?t('hk.until',{date:fmtDate(last,'md')}):''}</span></div>
-    <p class="note" style="margin:0 0 10px">${t('hk.intro',{move:t('common.move')})}</p>
-    <div class="chips" style="flex-wrap:wrap;padding-top:0"><button class="chip s${S.hkAuto?' on':''}" style="min-height:44px" data-act="hkauto" aria-pressed="${!!S.hkAuto}">${S.hkAuto?'✓ ':''}${t('hk.auto')}</button></div>
-    <p class="note" style="margin:4px 0 10px">${t('hk.autoNote')}</p>`+
+    <div class="sects"><p class="note">${t('hk.intro',{move:t('common.move')})}</p>
+    <div><div class="chips" style="flex-wrap:wrap;padding-top:0"><button class="chip s${S.hkAuto?' on':''}" style="min-height:44px" data-act="hkauto" aria-pressed="${!!S.hkAuto}">${S.hkAuto?'✓ ':''}${t('hk.auto')}</button></div>
+    <p class="note">${t('hk.autoNote')}</p></div><div>`+
     (!C?`<p class="note" style="margin:0">${t('hk.needCloud',{connect:t('ai.connect')})}</p>`:
      !u?`<p class="note" style="margin:0 0 10px">${t('hk.needUrl',{how:C.ai?t('hk.howRemake',{remake:t('ai.remake')}):t('hk.howMake',{make:t('ai.make')})})}</p>`:
-     `<p style="margin:0 0 4px;font-size:14px">${t('hk.dest')}</p><textarea id="hkurl" rows="3" readonly aria-label="${t('hk.destAria')}">${esc(u)}</textarea>
-      <p style="margin:8px 0 0"><button class="btn" data-act="hkcopy">${t('hk.copy')}</button></p>
+     `<h3>${t('hk.dest')}</h3>${urlRow('hkurl',t('hk.dest'),'hkcopy')}
       <p class="note">${t('hk.secret')}</p>`)+
-    `<details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary>
+    `</div><details data-og="hk"${openG.has('hk')?' open':''}><summary>${t('hk.howto')}</summary>
       <ol class="hksteps">
 `+step(t('hk.step1',{plus:b('＋')}))+step(t('hk.step2',{search,steps:b(t('hk.ios.steps')),today}))+step(t('hk.step3',{calc:b(t('hk.ios.calc')),sum:b(t('hk.ios.sum'))}))+
       step(t('hk.step4',{energy:b(t('hk.ios.energy'))}))+step(t('hk.step5',{search,weight:b(t('common.weight')),today,one:b('1')}))+step(t('hk.step6',{get:b(t('hk.ios.get')),post:b('POST'),json:b('JSON')}))+
       step(t('hk.step7',{a:b('steps'),b:b('kcal'),c:b('kg')})+(WU.u==='lb'?' '+t('hk.lbNote'):''))+step(t('hk.step8'))+step(t('hk.step9',{run:b(t('hk.ios.run'))}))+
     `      </ol>
-      <p class="note">${t('hk.after')}</p></details></div>`}
+      <p class="note">${t('hk.after')}</p></details></div></div>`}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
   ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
@@ -4767,7 +4795,7 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   migrate();keepLinks(was);store(KEY,JSON.stringify(S));
   const seen={...base};SYNCKEYS.forEach(k=>{if(sv[k]!==undefined)seen[k]=got[k]||(SETTINGS[k].ids?SETTINGS[k].out(c[k]):c[k])});Object.assign(seen,Object.fromEntries(IDKEYS.map(k=>SETTINGS[k].ids).filter(i=>got[i]).map(i=>[i,got[i]])));C.sent=J(seen);csave()} // 取りこんだ分は「合わせ済み」としておぼえる(送るのに失敗しても、次に自分の変更と取りちがえない)
 /* AI用の住所が使えるかを、サーバーの答えに合わせる。切られていたら、おぼえている古い住所は捨てる(key は聞く前の住所。聞いている間に作り直した分は残す) */
-function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik;aiUrl=''}}
+function aiState(on,key){C.ai=!!on;if(on===false&&C.aik===key){delete C.aik}}
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
    時差や端末の時計のずれに備えて、5日手前の日から残す(この範囲でも、サーバーから来た記録はサーバーの内容にそろえる) */
 const CLOUDKEEP=LIMITS.cloudKeepDays;
@@ -4848,35 +4876,62 @@ async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token
 
 /* ===== ID(クラウドの合言葉 C.token)=====
    見せるときだけ頭に EMZ- を付ける(BuyMemoZ の BMZ- と同じ考え。メールで探しやすく、入れるときに合っていると分かる)。中身・サーバーへ送る形は48桁のまま */
-const IDHEAD='EMZ-',idText=()=>IDHEAD+C.token,appUrl=()=>location.origin+location.pathname;
+const IDHEAD='EMZ-',idText=()=>IDHEAD+C.token,appUrl=()=>location.origin+location.pathname,idTail=x=>x.slice(-4);
+/* 開くだけでログインの窓が出るリンク。IDは # の後ろに置く(# の後ろは、ページを置いてあるサーバーへ送られない)。受けるのは openLink */
+const loginLink=()=>appUrl()+'#id='+idText();
 /* 貼られた文から48桁を取り出す。頭の EMZ- は有っても無くてもよく、メールの文ごと貼っても通る */
 const idRead=x=>(String(x).toLowerCase().replace(/[^\S\n]/g,'').match(/(?:^|[^0-9a-f])([0-9a-f]{48})(?![0-9a-f])/)||[])[1]||'';
-const idMail=()=>{const v={app:APPNAME,name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),url:appUrl(),join:t('welcome.join')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
+const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),join:t('welcome.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
 function idBody(made){const m=idMail();return `<div class="idbody">${made?`<h2>${t('id.made')}</h2>`:''}<p class="idp">${t('id.keep')}</p>
-  <div class="idrow"><b id="myid" aria-label="${t('common.transferCode')}">${esc(idText())}</b><button class="btn ghost" data-act="idcopy">${t('cloud.stop.copy')}</button></div>
+  ${idRow()}
   <div class="duobtn"><a class="btn" data-act="idmail" href="mailto:?subject=${encodeURIComponent(m.title)}&body=${encodeURIComponent(m.text)}">${t('id.mail')}</a>${typeof navigator!=='undefined'&&navigator.share?`<button class="btn ghost" data-act="idsend">${t('id.send')}</button>`:''}</div>
-  <p class="idp">${t('id.use')}</p><p class="idp"><b>${t('id.warn')}</b></p>${made?`<p class="note">${t('id.later',{settings:t('common.settings')})}</p>`:''}</div>`}
+  <p class="idp">${t('id.what')}</p><p class="idp"><b>${t('id.warn')}</b></p>${made?`<p class="note">${t('id.later',{settings:t('common.settings')})}</p>`:''}</div>`}
 function idSheet(){$('#sheet').innerHTML=sheetHead(t('common.transferCode'))+`<div class="sh-b">${idBody()}</div>`;openSheet()}
 const idKept=()=>{if(C&&!C.kept){C.kept=1;csave()}}; // 送る・コピーする・×のどれかをしたら、今日の画面の1行を出さない
-function copyFrom(b,text,el){const ok=()=>{idKept();b.textContent=t('common.copied')},no=()=>{let done=false;try{if(el.select)el.select();else getSelection().selectAllChildren(el);done=document.execCommand('copy')}catch(e){}if(done)ok();else b.textContent=t('cloud.copyFail')};
+/* text を写す。el は、ボタンで写せないときに手で写してもらう欄(伏せてある欄は、そのときだけ中身を出す) */
+function copyFrom(b,text,el,then){const say=w=>{const x=b.querySelector&&b.querySelector('span');(x||b).textContent=w},ok=()=>{if(then)then();say(t('common.copied'))},no=()=>{let done=false;try{if(el.classList.contains('mask')){el.textContent=text;el.classList.remove('mask')}if(el.select)el.select();else getSelection().selectAllChildren(el);done=document.execCommand('copy')}catch(e){}if(done)ok();else say(t('cloud.copyFail'))};
   navigator.clipboard?navigator.clipboard.writeText(text).then(ok,no):no()}
 
 /* ===== やめる前と、IDを入れる前の確認 =====
    IDはこの端末の控え(karada.cloud)にしか無いので、やめると消える。やめる前に見せて、もう一度押してもらう */
 let joinCode='';
 const sheetBtn=(cls,act,text)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}">${text}</button>`;
-const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div>`;
+const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3>${closeBtn()}</div>`;
+const idRow=()=>`<div class="idrow"><b id="myid" aria-label="${t('common.transferCode')}">${esc(idText())}</b>${copyBtn('idcopy')}</div>`;
 function stopSheet(){const n=(C.queue||[]).length;
-  $('#sheet').innerHTML=sheetHead(t('cloud.stop.title'))+`<div class="sh-b">
-    <p style="margin:0 0 8px;font-size:14px">${t('cloud.stop.lead')}<b>${t('cloud.stop.warn')}</b></p>
-    <textarea id="stopcode" rows="2" readonly aria-label="${t('common.transferCode')}">${esc(idText())}</textarea>
-    ${sheetBtn('btn','ccopy',t('cloud.stop.copy'))}
-    <p class="note">${t('cloud.stop.note',{ai:C.ai?t('cloud.stop.ai',{disconnect:t('ai.disconnect')}):''})}</p>
+  $('#sheet').innerHTML=sheetHead(t('cloud.stop.title'))+`<div class="sh-b"><p class="idp">${t('cloud.stop.note',{ai:C.ai?t('cloud.stop.ai',{disconnect:t('ai.disconnect')}):''})}</p>
+    <p class="idp"><b>${t('cloud.stop.warn')}</b></p>${idRow()}
     ${n?`<p class="note">${t('cloud.stop.queue',{n,count:n})}</p>`:''}
-    ${sheetBtn('btn ghost','cstopgo',t('cloud.stop.go'))}${sheetBtn('btn ghost','close',t('cloud.stop.back'))}</div>`;openSheet()}
+    ${sheetBtn('btn','cout',t('cloud.out.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}
+    <button class="link" style="display:block;margin:12px auto 0" data-act="cstopgo">${t('cloud.stop.go')}</button></div>`;openSheet()}
+/* ログアウトと、IDの切りかえ(図は 流れの図.md の 4-5)。端末の記録を片づけるのは、全部がクラウドにあると確かめたときだけ。
+   返事:''=片づけてよい、'unsent'=まだ送れていない、'onlyHere'=クラウドからは戻せない記録がある(断られた記録、サーバーが返さない古い日の記録) */
+async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),quiet=async()=>{for(let i=0;i<100&&C===c&&commBusy();i++)await nap()};
+  await quiet();if(C!==c||commBusy())return 'unsent';
+  cloudPush();await quiet();
+  if(C!==c||commBusy()||cstat!=='ok'||C.rev==null||C.queue.length||C.sdirty)return 'unsent';
+  const old=shift(TODAY(),-CLOUDKEEP);
+  return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
+/* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
+function deviceClear(next){C=null;csave();S=fromStored({});store(KEY,JSON.stringify(S));if(next)sessionStorage.setItem(NEXTID,next);location.reload()}
+const NEXTID='karada.next'; // 切りかえるID。開き直したあとに1回だけ使う(このタブだけ)
+let leaving=null; // 片づけてよいか確かめている間の控え。窓を閉じたら、片づけない
+async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=b.textContent;b.textContent=t('cloud.out.wait');
+  const no=await cloudAll(c),open=document.body.classList.contains('open')&&$('#myid');leaving=null;
+  if(C!==c||!open)return;
+  if(!no)return deviceClear(next);
+  b.textContent=was;tell(no==='unsent'?t('cloud.out.unsent'):t('cloud.out.onlyHere',{export:t('settings.export'),stop:t('cloud.stop.go')}))}
+/* メールのリンク(#id=…)で開いたとき。IDは、読んだらすぐ画面の上の欄から消す(写真や共有で漏れないように) */
+function openLink(){const v=/^#id=/.test(location.hash||'')?idRead(location.hash):'';if(!v)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!C)joinSheet(v,true);else if(C.token===v)tell(t('cloud.join.same'));else switchSheet(v)}
+function switchSheet(code){joinCode=code;
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.switch.lead',{now:idTail(C.token),next:idTail(code)})}</p><p class="note">${t('cloud.join.link')}</p>
+    <p class="idp" style="margin-top:12px"><b>${t('cloud.switch.warn')}</b></p>${idRow()}
+    ${sheetBtn('btn','cswitch',t('cloud.switch.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet()}
 /* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
-function joinSheet(code){joinCode=code;const n=Object.keys(localEntries()).length;
-  const go=sheetBtn('btn','cjoingo',t('cloud.join.go'))+sheetBtn('btn ghost','close',t('common.cancel'));
+function joinSheet(code,link){joinCode=code;const n=Object.keys(localEntries()).length;
+  const go=`<div class="idrow" style="margin-top:12px"><b>${IDHEAD+code}</b></div>${link?`<p class="note">${t('cloud.join.link')}</p>`:''}${inBrowserIOS()?`<p class="note">${t('cloud.join.ios')}</p>`:''}`+sheetBtn('btn','cjoingo',t('cloud.join.go'))+sheetBtn('btn ghost','close',t('common.cancel'));
   if(!n&&!S.myFoods.length&&!S.sets.length&&!S.exSets.length){ // 新しい端末。合わさる記録が無いので、短く
     $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.join.empty')}</p><p class="note">${t('cloud.join.emptyTypo')}</p>${go}</div>`;return openSheet()}
   $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">
@@ -4923,7 +4978,7 @@ async function aiCopy(btn){const txt=aiText();let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
   if(ok){btn.textContent=t('common.copied');setTimeout(()=>{btn.textContent=t('ai.copyBtn')},1800);return}
   // 自動でコピーできない環境では、文を表示して手でコピーしてもらう
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('export.ai.sheet')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('export.ai.sheet')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${t('export.ai.copyFail')}</p><textarea id="aiout" rows="14" readonly></textarea></div>`;
   $('#aiout').value=txt;openSheet();$('#aiout').select()}
 let ai=null;
@@ -4942,7 +4997,7 @@ function aiParse(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<
 let ss=null; // {day,m}
 const mealItems=()=>getDay(ss.day).foods.filter(e=>e.m===ss.m);
 function saveSetSheet(m){ss={day:cur,m};const its=mealItems();if(!its.length)return;const n=t('set.name.default',{meal:MEALS[m]});
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('set.name.title')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('set.name.title')}</h3>${closeBtn()}</div><div class="sh-b">
     <div class="form"><label for="ssn">${t('set.name.prompt')}</label><input id="ssn" data-max="${SETNAMEMAX}" value="${esc(n)}"></div>${countBox('ssn',SETNAMEMAX,n)}
     ${its.length>SETITEMS?`<p class="note">${t('set.name.over',{n:SETITEMS})}</p>`:''}
     <button class="go f" data-act="savesetgo">${t('common.save')}</button></div>`;openSheet()}
@@ -4953,7 +5008,7 @@ function saveSetGo(){if(!ss)return;const el=$('#ssn'),n=cut(el.value,el.value.le
   putSet('sets',null,{n,items:its.slice(0,SETITEMS).map(e=>({n:e.n,g:e.g,v:e.v.slice(),...roughOf(e),...linkOf(e)}))},()=>{
     ss=null;save();closeSheet();render();tell(t('set.name.saved',{name:n}))})}
 function aiSheet(){ai=null;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ai.importBtn')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ai.importBtn')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${t('import.ai.how',{braces:'{ }'})}</p>
     <textarea id="ait" rows="7" aria-label="${t('import.ai.aria')}" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
     <button class="go f" data-act="aiparse">${t('import.ai.check')}</button><div id="aires"></div></div>`;openSheet()}
@@ -4995,7 +5050,7 @@ function addCopies(its,m,label){if(!its.length)return;const ids=its.map(e=>copyF
   fs.added.push({day:cur,ids,m,n:one?one.n:label,g:one&&!one.rough?amtE(one):null,count:its.length,kcal:kcalOf(its),names:one?'':its.map(e=>e.n).join('、')});
   fs.dirty=true;drawAdded(true)}
 function drawAdded(fresh){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.filter(a=>!a.gone),n=live.reduce((s,a)=>s+a.count,0);
-  if(x){x.textContent=n?t('common.done'):'×';x.className=n?'done':'round';x.setAttribute('aria-label',n?t('common.doneClose'):t('common.close'))}
+  if(x){if(n)x.textContent=t('common.done');else x.innerHTML=XICON;x.className=n?'done':'xbtn';x.setAttribute('aria-label',n?t('common.doneClose'):t('common.close'))}
   if(fresh&&n)jelly('#fclose');else jlRun(); // 入れた瞬間に、行き先(完了)が動く。戻したときは、途中の動きを切らない
   box.hidden=!A.length;
   box.innerHTML=A.length?`<p role="status">${n?`${t('food.added.msg',{meal:MEALS[fs.m],n,count:n})}${S.hideK?'':dot()+t('food.added.total',{n:`<span class="num">${live.reduce((s,a)=>s+a.kcal,0)}</span>`})}`:t('food.added.allUndone')}</p><ul>${A.map((a,i)=>{
@@ -5068,7 +5123,7 @@ function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=ne
   const now=new Map(allFoods().slice(FOODS.length).map(f=>[rowKey(f),f])); // 自分の食品は、直したあとの名前と値で入れる(前の記録は変えない)
   return {freq:mine.concat(other).map(e=>{const f=now.get(recKey(e));return f?{...e,n:f[0],v:rowV(f),...fidProp(ROWFID.get(f))}:e}),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[],st0:heroState(),day0:cur};
-  $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('common.addTo',{name:MEALS[m]}))}<button class="round" id="fclose" data-act="close" aria-label="${t('common.close')}">×</button></div>
+  $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('common.addTo',{name:MEALS[m]}))}${closeBtn('fclose')}</div>
   <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div>`;foodList();openSheet()}
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
    L は [食品, 番号]。見出しと中身の組にして返す */
@@ -5576,7 +5631,7 @@ function delMyFood(){
   const ed=fs.edit;if(!ed)return;askDel(t('myfood.delete.confirm',{name:ed.n}),()=>{
   const at=myAt(ed);if(at>=0){stampMy(S.myFoods[at]);stampSets(S.myFoods[at]);S.myFoods.splice(at,1);save();pend=true}backToList()})} // pend: 後ろの画面の「おすすめの食品」が、番号のずれた古いままにならないように
 function exSheet(){xs={sel:null};
-  $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('ex.add'))}<button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div><div class="sh-b"><div id="xbody"></div></div>`;
+  $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('ex.add'))}${closeBtn()}</div><div class="sh-b"><div id="xbody"></div></div>`;
   exList();openSheet()}
 /* 機器やアプリが出した消費カロリーをそのまま入れるための名前候補 */
 const DIRECTK=['fitbike','zwift','fitboxing','ringfit','bike','pedometer'];
@@ -5617,7 +5672,7 @@ const prevEx=()=>{$('#xk').textContent=kc(exKcal(EX[xs.sel][1],pf($('#min').valu
    記録は id を変えずにその場で書きかえる(同期では「変更」として送られる)。
    開いている間に同期で中身が入れ替わることがあるので、保存するときに id で探し直す */
 const findRec=(key,id)=>getDay(cur)[key].find(e=>e.id===id);
-const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3><button class="round" data-act="close" aria-label="${t('common.close')}">×</button></div>`;
+const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3>${closeBtn()}</div>`;
 const mealChips=m0=>`<div class="chips" style="flex-wrap:wrap;padding:0 0 10px">${MEALS.map((m,i)=>`<button class="chip s${m0===i?' on':''}" data-act="emeal" data-m="${i}" aria-pressed="${m0===i}">${m}</button>`).join('')}</div>`;
 function editRough(e){fs={id:e.id,m:e.m};
   $('#sheet').innerHTML=editHead+`<div class="sh-b"><div class="form">
@@ -5774,22 +5829,24 @@ document.addEventListener('click',ev=>{
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next')});
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cstop'){if(C)stopSheet()}
-  else if(a==='cstopgo'){C=null;aiUrl='';csave();closeSheet();render()}
-  else if(a==='ccopy'){const el=$('#stopcode');copyFrom(b,el.value,el)}
-  else if(a==='idcopy')copyFrom(b,idText(),$('#myid'));
+  else if(a==='cstopgo'){C=null;csave();closeSheet();render()}
+  else if(a==='cout')cloudOut(b);
+  else if(a==='cswitch'){if(joinCode)cloudOut(b,joinCode)}
+  else if(a==='idcopy')copyFrom(b,idText(),$('#myid'),idKept);
+  else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
   else if(a==='idmail')idKept(); // メールの窓は、リンクの働きで開く
   else if(a==='idsend'){const m=idMail();navigator.share(m).then(idKept,()=>{})}
   else if(a==='idsheet'){if(C)idSheet()}
   else if(a==='idset'){tab='settings';render();const el=$('#myidcard');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
   else if(a==='idx'){if(C)idKept();else{S.idHint=2;save()}keepRender()}
   else if(a==='aimake'){const go=()=>
-    crpc('kr_ai_make',{p_token:C.token}).then(k=>{aiUrl=SB+'/functions/v1/mcp/'+k;C.ai=true;C.aik=k;csave();render()}).catch(()=>tell(t('ai.make.failed')));
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();render()}).catch(()=>tell(t('ai.make.failed')));
     if(C.ai)ask(t('ai.remake.confirm'),go);else go()}
-  else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;aiUrl='';delete C.aik;csave();render()}).catch(()=>tell(t('ai.off.failed'))));
+  else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;delete C.aik;csave();render()}).catch(()=>tell(t('ai.off.failed'))));
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
   else if(a==='hkseen'){(S.hkSeen||(S.hkSeen={}))[cur]=hkOthers(getDay(cur));save();keepRender()}
   else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}
-  else if(a==='hkcopy'){const el=$('#hkurl');if(el){el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>{b.textContent=t('common.copied')}).catch(()=>{try{document.execCommand('copy');b.textContent=t('common.copied')}catch(e){}})}}
+  else if(a==='hkcopy')copyFrom(b,hkLink(),$('#hkurl'));
   else if(a==='aicopy')aiCopy(b);
   else if(a==='aiopen')aiSheet();
   else if(a==='aiparse')aiPreview();
@@ -5871,7 +5928,7 @@ function fixedWords(){const nav={today:t('common.today'),history:t('common.histo
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.append(nav[b.dataset.v]));
   const st=document.documentElement&&document.documentElement.style;
   if(st&&st.setProperty){st.setProperty('--w-changed',JSON.stringify(t('mark.changed')));st.setProperty('--w-focus',JSON.stringify(t('mark.focus')))}
-  document.title=t('app.title')}
+  document.title=t('app.title',{app:APPNAME,sub:t('app.sub')})}
 /* こわれていた保存の「読める分」を、型をそろえて使う。そろえる道具(cleanState が使う物)が全部できてから、ここで1回だけ */
 if(broken){if(isObj(got.o))try{S=cleanState({...got.o,days:isObj(got.o.days)?got.o.days:{}});migrate()}catch(e){elog(e.message,'salvage')}
   store(KEY,JSON.stringify(S))}
@@ -5883,11 +5940,14 @@ render();
 function brokenSay(){if(broken)ask(C?t('store.brokenCloud'):t('store.broken'),()=>download(APPNAME+'-broken-'+TODAY()+'.json',broken,'application/json'),{ok:t('settings.export')});
   if(gotC.bad&&!C)tell(t('store.brokenId',{settings:t('common.settings')}))}
 setTimeout(brokenSay,0);
+addEventListener('hashchange',openLink);
 // 裏に回ったら、見せた分は「見た」にする。戻ったら、また見張る
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cmFlush(true);cmPaint()}else cmWatch()});
 // つないでいる端末は、取りこみが先(先に保存して送り始めると、開いたときの取りこみが飛ばされる)
 keepStorage();
-if(C)cloudOpen();
+{let next='';try{next=idRead(sessionStorage.getItem(NEXTID)||'');sessionStorage.removeItem(NEXTID)}catch(e){}
+if(C)cloudOpen();else if(next)cloudStart(next)}
+openLink();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
 setInterval(()=>{if(!document.hidden&&C)cloudPull()},LIMITS.pollMs);
 // 日付が変わったら、開きっぱなしでも「今日」を新しい日にする
