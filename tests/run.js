@@ -990,9 +990,16 @@ test('IDのメール: ログインのリンク、ID、下の方にトップペ�
   assert(L.includes(a.run('loginLink()')) && L.some(x => x.includes(a.run('idText()'))));
   assert(i > L.indexOf(a.run('loginLink()')) && !L[i].includes('#') && !L[i].includes('a'.repeat(48)), 'トップページの行');
 });
+test('はじめに: ログインの入口は1歩目の一番上に1つだけ。2歩目からと、ログインしたあとは出ない', () => {
+  const a = load(), v = a.view();
+  assert.strictEqual(v.split('data-act="cjoin"').length, 2); assert(v.includes('前にも使っていた方') && v.indexOf('data-act="cjoin"') < v.indexOf('id="nick"'));
+  a.click('wnext'); assert(!a.view().includes('data-act="cjoin"'));
+  a.run("wstep=1;C={token:'a'.repeat(48),known:{},queue:[]};wid=true"); assert(!a.run('vWelcome()').includes('data-act="cjoin"'));
+});
 test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
   const T = (st, ex) => load(st, ex, TERMSON), a = T(); let v = a.view();
-  assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|cjoin|wstart)"/.test(v), '進むボタンは1つだけ');
+  assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|wstart)"/.test(v), '進むボタンは1つだけ');
+  assert(v.indexOf('data-act="cjoin"') > 0 && v.indexOf('data-act="cjoin"') < v.indexOf('class="terms"'), '前にも使っていた人は、読む前にログインできる');
   for (const w of ['目安', 'お約束するものではありません', '日本食品標準成分表', '日本人の食事摂取基準', 'AIの推定', '個人差', '妊娠中']) assert(v.includes(w), w);
   a.click('termsok'); v = a.view();
   assert(isWelcome(v) && !v.includes('class="terms"') && v.includes('data-act="wnext"')); assert.strictEqual(JSON.parse(a.store['karada.v1']).terms, 1);

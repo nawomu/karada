@@ -189,6 +189,7 @@ body.welcome nav{display:none}
 .wl-name .logo{width:44px;height:44px}
 .wl-name.run .logo{animation:runin var(--run-t) ease-out} .wl-name.run .wm{animation:namein var(--jl-t) ease-out var(--jl-late) backwards}
 .wl-name.run .zs{animation:zline .6s ease-out calc(var(--run-t) + .12s)} .wl-name.run .zs+.zs{animation-name:zshine} /* 走ってきたあと、Z のまん中が1回だけキランと光る */
+.wl-join{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 16px;padding:10px 10px 10px 16px;border:1px solid var(--line);border-radius:16px;font-size:14px} .wl-join .btn{min-height:44px;margin:0;flex:none}
 .wl-lead{margin:0 4px 16px;font-size:15px;line-height:1.7;text-align:center}
 /* 減らすペース */
 .pace .btn{flex:none;max-width:60%;min-height:44px}
@@ -805,7 +806,7 @@ const WORDS={
 'welcome.back':['前の画面に戻る','Back to the previous step'],
 'welcome.start':['はじめる','Get started'],
 'welcome.skip':['あとで設定する','Skip for now'],
-'welcome.join':['IDを持っている方はログイン','Log in with my ID'],
+'welcome.had':['前にも使っていた方','Used it before?'],
 'welcome.step':['{n}歩目(全{max}歩)','Step {n} of {max}'],
 'welcome.typeLine':['自分のタイプを選ぶ','Choose your type'],
 'nick.title':['名前とID','Name and ID'],
@@ -3814,6 +3815,8 @@ const termsBody=()=>`<ul class="terms">${[[t('terms.what.h'),t('terms.what')],[t
 const vTerms=()=>`<div class="card"><h2 style="margin-bottom:12px">${t('terms.title')}</h2>${termsBody()}</div>`;
 const termsLine=()=>termsOn()&&cur===TODAY()?`<div class="typeline"><button class="link" data-act="terms">${t('terms.line')}</button></div>`:'';
 function termsSheet(){$('#sheet').innerHTML=`<div class="sh-h"><h3>${t('terms.title')}</h3>${closeBtn()}</div><div class="sh-b">${termsBody()}${termsOn()?`<button class="go f" style="margin-top:12px" data-act="termsok">${t('terms.ok')}</button>`:''}</div>`;openSheet()}
+/* 前にも使っていた人の入口。はじめて開いたときの、いちばん上(注意書きの画面と1歩目)に出す */
+const joinTop=()=>C?'':`<div class="wl-join"><span>${t('welcome.had')}</span><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`;
 function vWelcome(){
   const anim=wanim,run=wrun;wanim=wrun=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
@@ -3828,13 +3831,13 @@ function vWelcome(){
     <p class="note">${S.hideK?t('guide.targetHidden',{goals:t('common.goals')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   const head=`<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${wordMark()}</h1>
     <p class="note appsub">${t('app.sub')}</p>`;
-  if(termsOn())return head+`<div class="wl-step">${vTerms()}</div><div class="wl-foot"><button class="go f" data-act="termsok">${t('terms.ok')}</button></div></div>`;
+  if(termsOn())return head+`${joinTop()}<div class="wl-step">${vTerms()}</div><div class="wl-foot"><button class="go f" data-act="termsok">${t('terms.ok')}</button></div></div>`;
   return head+`
-    <div class="wl-step${anim?' in':''}">${body}</div>
+    ${wstep===1?joinTop():''}<div class="wl-step${anim?' in':''}">${body}</div>
     <div class="wl-foot"><p class="wl-dots" role="img" aria-label="${t('welcome.step',{n:wstep,max:3})}"><i${wstep===1?' class="on"':''}></i><i${wstep===2?' class="on"':''}></i><i${wstep===3?' class="on"':''}></i></p>
       ${wstep<3?`<button class="go f" data-act="wnext">${t('welcome.next')}</button><button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>`:
         C?`<button class="go f" data-act="wstart">${t('welcome.start')}</button>`:`<button class="go f" data-act="wid">${t('id.make')}</button><button class="btn ghost" data-act="wstart">${t('id.local')}</button>`}
-      ${wstep===3&&C?'':wstep===1?`<button class="link" data-act="cjoin">${t('welcome.join')}</button>`:`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
+      ${wstep===3&&C||wstep===1?'':`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
 function wGo(n){wstep=n;wanim=true;render();scrollTo(0,0)}
 /* 大きく見せる文を、言葉の途中で折り返さない。「。」で行を替え、「、」でまとまりを作る。どちらも無い文(英語など)はそのまま */
 const phr=x=>/[。、]/.test(x)?x.match(/[^。]+。?/g).map(l=>`<span class="ph">${l.match(/[^、]+、?/g).map(c=>`<span>${c}</span>`).join('')}</span>`).join(''):x;
@@ -5003,7 +5006,7 @@ const IDHEAD='EMZ-',idText=()=>IDHEAD+C.token,appUrl=()=>location.origin+locatio
 const loginLink=()=>appUrl()+'#id='+idText();
 /* 貼られた文から48桁を取り出す。頭の EMZ- は有っても無くてもよく、メールの文ごと貼っても通る */
 const idRead=x=>(String(x).toLowerCase().replace(/[^\S\n]/g,'').match(/(?:^|[^0-9a-f])([0-9a-f]{48})(?![0-9a-f])/)||[])[1]||'';
-const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),top:appUrl(),join:t('welcome.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
+const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),top:appUrl(),join:t('ai.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
 /* 自分にメールするボタン(ログイン用のIDと、AI用のURLで同じ物)。メールの窓は、リンクの働きで開く。宛先は入れない */
 const mailHref=m=>`mailto:?subject=${encodeURIComponent(m.title)}&body=${encodeURIComponent(m.text)}`,mailBtn=(href,act)=>`<a class="btn" data-act="${act}" href="${href}">${t('id.mail')}</a>`;
 const aiMail=()=>{const v={app:APPNAME,url:aiLink(),page:AIADD};return {title:t('ai.mail.subject',v),text:t('ai.mail.body',v).replace(/\\n/g,'\n')}};

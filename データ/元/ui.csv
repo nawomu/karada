@@ -277,7 +277,7 @@ welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英�
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.skip,あとで設定する,Skip for now,はじめにの画面(初めて開いたとき)。英語は未確認
-welcome.join,IDを持っている方はログイン,Log in with my ID,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.had,前にも使っていた方,Used it before?,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.step,{n}歩目(全{max}歩),Step {n} of {max},はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.typeLine,自分のタイプを選ぶ,Choose your type,はじめにの画面(初めて開いたとき)。英語は未確認。飛ばした人の、今日の画面の1行
 nick.title,名前とID,Name and ID,ニックネーム(呼び名)。英語は未確認
