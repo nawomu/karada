@@ -1305,7 +1305,7 @@ test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出�
 
 test('色: あんず色は運動だけ(★・重点・新しいコメントの印・枠には使わない)', () => {
   const css = HTML.slice(HTML.indexOf('<style>'), HTML.indexOf('</style>'));
-  const bad = css.split(/[\n}]/).filter(l => l.includes('var(--move)') && !/\.cut|\.trio \.m|\.add\.m|\.h?go\.m|\.hkrow|\.cal u|\.move-card/.test(l));
+  const bad = css.split(/[\n}]/).filter(l => l.includes('var(--move)') && !/\.cut|\.trio \.m|\.add\.m|\.h?go\.m|\.hkrow|\.cal u|\.move-card|\.fabm \.ex/.test(l));
   assert.deepStrictEqual(bad, []);
 });
 test('目標: 栄養素の分類は、はじめの1つだけ開き、ほかはたたむ。たたんだ中で変えた数を見出しに出す', () => {
@@ -2427,6 +2427,44 @@ test('確認の画面: 入れた物の量を直す・消す・戻す。1食の�
   a.run("food(0,vec({kcal:100}),{n:'おやつ',g:100,m:3})"); assert(a.view().includes('data-act="mealview" data-m="3"'));
   a.click('mealview', { m: '3' }); assert(opened(a) && body().includes('おやつ') && !body().includes('data-act="nbase"'));
   a.run('closeSheet()');
+});
+test('右下の「＋」: どの画面からも食事・運動・体重を選べる。ほかの画面では今日に、今日の画面では開いている日に入る', () => {
+  const a = load({ guide: 1 }), menu = () => a.$('#fabm').innerHTML;
+  assert(/<button class="fab" id="fab"/.test(HTML));
+  a.run("food(0,vec({kcal:300}),{n:'パン',m:0}); cur=day(3); tab='history'; render()");
+  a.click('fab');
+  assert(!a.$('#fabm').hidden && [0, 1, 2, 3, 'ex', 'w'].every(v => menu().includes(`data-v="${v}"`)));
+  assert(menu().includes('300'), 'もう入っている分を出す'); assert.strictEqual((menu().match(/class="now"/g) || []).length, 1);
+  a.click('fab'); assert(a.$('#fabm').hidden, 'もう一度押すと閉じる');
+  a.click('fab'); a.click('fabgo', { v: '2' });
+  assert(a.$('#fabm').hidden && opened(a)); assert.deepStrictEqual(a.json('[fs.m,cur===TODAY(),tab]'), [2, true, 'history']);
+  a.run("closeSheet(); tab='today'; cur=day(3); render()"); a.click('fab');
+  assert(!menu().includes('class="now"') && !menu().includes('300'), '前の日は、その日の中身を出す');
+  a.click('fabgo', { v: '1' }); assert.deepStrictEqual(a.json('[fs.m,cur===day(3)]'), [1, true]); a.run('closeSheet()');
+  a.click('fab'); a.click('fabgo', { v: 'ex' }); assert(opened(a) && a.run('!!xs')); a.run("closeSheet(); tab='goals'; render()");
+  a.click('fab'); a.click('fabgo', { v: 'w' }); assert.deepStrictEqual(a.json('[tab,cur===TODAY()]'), ['today', true]);
+  a.run('S.hideK=true'); a.click('fab'); assert(!menu().includes('kcal') && menu().includes('1品')); a.click('fab');
+});
+test('個数: 同じ物を続けて押すと1行のまま数が増える。−＋で直し、最後の1つを引くと消える。前に食べた物も量を選べる', () => {
+  const a = load({ guide: 1 }), box = () => a.$('#fadd').innerHTML, foods = () => a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g])');
+  a.run("foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>f[0]==='さつま揚げ'))");
+  for (let i = 0; i < 4; i++) a.click('qadd', { id });
+  assert.deepStrictEqual(foods(), [['さつま揚げ', 160]]); assert(box().includes('4枚') && box().includes('160g'), box());
+  assert(a.$('#fbar').innerHTML.includes('確認する(1品)'));
+  const rec = a.run('getDay(TODAY()).foods[0].id');
+  a.click('stepsub', { id: rec, i: '0' }); assert(box().includes('3枚'));
+  a.click('mealview'); assert(a.$('#fbody').innerHTML.includes('3枚')); a.click('stepadd', { id: rec }); assert(a.$('#fbody').innerHTML.includes('4枚'));
+  for (let i = 0; i < 4; i++) a.click('stepsub', { id: rec });
+  assert.deepStrictEqual(foods(), [], '最後の1つを引くと消える'); a.click('undo'); assert.deepStrictEqual(foods(), [['さつま揚げ', 40]]);
+  // 帯から量を直すと、一覧に戻る
+  a.click('back'); a.click('qadd', { id }); a.click('mealedit', { id: a.run('getDay(TODAY()).foods.at(-1).id') }); a.$('#g').value = '100'; a.click('upfood');
+  assert.strictEqual(a.run('fs.view'), null); assert(opened(a) && box().includes('100g') && box().includes('2.5枚'));
+  a.run('closeSheet()');
+  // 前の記録だけにある物:押すと量の画面、＋はそのまま
+  a.run("S.days={}; food(1,vec({kcal:15}),{n:'大根 おでん 1個',g:100,m:0}); foodSheet(0); fs.q='大根'; foodRows()");
+  a.click('logpick', { i: '0' }); assert(a.$('#fbody').innerHTML.includes('大根 おでん 1個') && a.$('#fbody').innerHTML.includes('前と同じ量'));
+  a.$('#g').value = '200'; a.click('addfood'); assert.deepStrictEqual(foods(), [['大根 おでん 1個', 200]]);
+  assert.deepStrictEqual(a.json("['1枚','茶碗1杯','1本(350ml)','大さじ1','1/2本','2枚','半身'].map(l=>unitN(l,3))"), ['3枚', '茶碗3杯', '3本(350ml)', '大さじ3', '1/2本×3', '2枚×3', '半身×3']);
 });
 test('続けて入れる: 打ってさがして入れたあとは、検索の欄が空になる。カロリーを隠すと数字を出さない', () => {
   const a = load({ hideK: true, days: {} });

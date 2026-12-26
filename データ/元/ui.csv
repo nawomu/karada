@@ -481,7 +481,7 @@ food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきま�
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
 food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
 food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
-food.relog,前と同じ {g}g を入れる,Add {g}g like last time,食品を足す画面。英語は未確認
+food.relog,前と同じ {g}g,{g}g like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
 food.per.official,{unit}あたり(公表値),per {unit} (official),重さが公表されていない会社の商品。英語は未確認
 food.per.serving,{unit}({g}g),{unit} ({g} g),食品を足す画面。英語は未確認
@@ -1427,3 +1427,5 @@ meal.base.note,1日の目標の{n}分の1を、1食の目安にしています�
 meal.view,バランスを見る,See balance,今日の画面の食事のカード。英語は未確認
 meal.viewNamed,{meal}のバランスを見る,See balance of {meal},今日の画面の食事のカードの読み上げ。英語は未確認
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認
+fab.open,記録する,Log,右下の「＋」の読み上げ。英語は未確認
+food.prevAmt,前と同じ量,Same as last time,前の記録だけにある食べ物の、量の画面のます。英語は未確認
