@@ -3407,7 +3407,7 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
-  'z.fact.': 'Object.keys(ZFACT)',
+  'z.fact.': 'Object.keys(ZFACT)', 'z.nudge.': 'Object.keys(ZNUDGE)',
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),
 };
@@ -4462,18 +4462,18 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
 test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
-  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT') };
+  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 32), '短い言葉');
   const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
-  only(seen(200), 'none');
-  a.run('flat(0,9000)'); only(seen(200), 'over'); a.run('exr(0,100)'); only(seen(200), 'over', 'move'); a.run('rest(0)'); only(seen(200), 'rest');
+  only(seen(200), 'none', 'nudge');
+  a.run('flat(0,9000)'); only(seen(200), 'over', 'nudge'); a.run('exr(0,100)'); only(seen(200), 'over', 'move'); a.run('rest(0)'); only(seen(200), 'rest');
   const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
 });
 test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、命令形の言葉だけになる。AIに渡す好みにも入る', () => {
-  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT');
+  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT.concat(ZNUDGE)');
   assert(all.every(x => x && !/^zs\./.test(x) && x.length <= 30), '短い言葉');
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');

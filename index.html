@@ -1764,6 +1764,8 @@ const WORDS={
 'z.any.20':['俺くらいになると、マヨなしで呼ばれるから。','At my level, they invite me without the mayo.'],
 'z.any.21':['鍛えてないよ?茎はもともとこう。','Work out? No. The stem’s always been like this.'],
 'z.any.22':['レモンよりビタミンC多いけど、まあ普通でしょ。','More vitamin C than a lemon, but, you know, whatever.'],
+'z.any.23':['お前の食生活、俺に任せてみないか。','Why not leave your meals to me?'],
+'z.any.24':['お前の健康は、俺が管理してやるよ。','I’ll keep an eye on your health.'],
 'z.none.0':['まだ何も書いてないな。俺でもどうだ?','Nothing logged yet. How about me?'],
 'z.none.1':['1品だけ書けば、今日は勝ちだ。','Log one thing and today’s a win.'],
 'z.none.2':['腹が減っては、走れん。','Can’t run on empty.'],
@@ -1788,6 +1790,16 @@ const WORDS={
 'z.move.3':['俺に追いつくとはな。茎が鳴るぜ。','You caught up with me. My stem is tingling.'],
 'z.move.4':['汗か。いい香水だ。','Sweat? Nice cologne.'],
 'z.move.5':['走る理由?止まる理由がなかっただけさ。','Why run? Never found a reason to stop.'],
+'z.nudge.0':['1分でいい。立て。','One minute is enough. Stand up.'],
+'z.nudge.1':['スクワット5回。やってみろ。数えてやる。','Five squats. Go on. I’ll count.'],
+'z.nudge.2':['腕立て10回だ。ひざをついてもいい。','Ten push-ups. Knees down is fine.'],
+'z.nudge.3':['腹筋10回。終わったら、俺に書け。','Ten sit-ups. Then log it with me.'],
+'z.nudge.4':['外に出ろ。歩くんじゃない、早歩きだ。','Get outside. Don’t stroll. Walk fast.'],
+'z.nudge.5':['誰もいないな?よし、10メートルだけ走れ。','Nobody around? Good. Run ten meters.'],
+'z.nudge.6':['5分歩いて、戻ってこい。ほら、10分だ。','Walk five minutes, then come back. There, that’s ten.'],
+'z.nudge.7':['階段があるな。使え。','I see stairs. Use them.'],
+'z.nudge.8':['歯をみがく間、かかとを上げ下げしろ。','Do heel raises while you brush your teeth.'],
+'z.nudge.9':['5分だけだ。嫌ならそこでやめていい。','Just five minutes. Hate it? Then stop there.'],
 'z.rest.0':['休むのも仕事だ。根を張れ。','Rest is work too. Put down roots.'],
 'z.rest.1':['今日は店じまいだ。鍋の火も落とした。','Closed for today. Even the stove is off.'],
 'z.rest.2':['休む勇気のあるやつは、しぶとい。','It takes nerve to rest. You’ll last.'],
@@ -1830,6 +1842,8 @@ const WORDS={
 'z.fact.30':['一口30回。よく噛めと、国も言っている。','Thirty chews a bite. Even the government says so.'],
 'z.fact.31':['運動は、寝る2〜4時間前までに終えておけ。','Finish your workout two to four hours before bed.'],
 'z.fact.32':['2026年、俺は国の指定野菜に入った。出世だ。','In 2026 Japan made me an officially designated vegetable. A promotion.'],
+'z.fact.33':['運動に「最低何分」は無い。短くても、積み重ねれば効く。','There is no minimum workout time. Short bouts add up.'],
+'z.fact.34':['今より1日10分、多く動け。それだけで体にいい。','Move ten more minutes a day than now. That alone does you good.'],
 'z.aria':['ブロッコZのひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.hide':['ブロッコZのひとことを隠す','Hide Brocco Z’s one-liners'],
 'settings.sourceUs':['食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。','Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.'],
@@ -2030,7 +2044,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.70'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.71'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5337,11 +5351,13 @@ const ZLINES={any:zNo('z.any.').map(i=>t('z.any.'+i)),none:zNo('z.none.').map(i=
 const ZHARD={any:zNo('zs.any.').map(i=>t('zs.any.'+i)),none:zNo('zs.none.').map(i=>t('zs.none.'+i)),ok:zNo('zs.ok.').map(i=>t('zs.ok.'+i)),over:zNo('zs.over.').map(i=>t('zs.over.'+i)),move:zNo('zs.move.').map(i=>t('zs.move.'+i)),rest:zNo('zs.rest.').map(i=>t('zs.rest.'+i)),rare:zNo('zs.rare.').map(i=>t('zs.rare.'+i))};
 /* 豆知識(z.fact.*)。言い方がどちらでも同じ言葉。出どころは ui.csv の説明に書く(無いとテストが落ちる) */
 const ZFACT=zNo('z.fact.').map(i=>t('z.fact.'+i));
+/* 運動の記録がまだ無い日の、すぐできる小さい運動(z.nudge.*)。おやすみの日には出さない */
+const ZNUDGE=zNo('z.nudge.').map(i=>t('z.nudge.'+i));
 const ZRARE=8;let zTap=0;
 function zText(state){const Z=cleanType(S.type).tone==='hard'?ZHARD:ZLINES;const d=getDay(cur),day=Math.round(Date.parse(cur)/864e5);
   if(zTap&&zTap%ZRARE===0)return Z.rare[(zTap/ZRARE-1)%Z.rare.length];
   const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],n=day+zTap-Math.floor(zTap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
-  const turn=[own,Z.any,ZFACT].filter(l=>l.length),l=turn[n%turn.length]; // 様子の言葉 → いつでもの言葉 → 豆知識 の順
+  const turn=[own,Z.any,isRest(cur)||d.ex.length?[]:ZNUDGE,ZFACT].filter(l=>l.length),l=turn[n%turn.length]; // 様子の言葉 → いつでもの言葉 → (運動がまだなら)小さい運動 → 豆知識 の順
   return l[Math.floor(n/turn.length)%l.length]}
 const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}">${logoMark()}<span>${text}</span></button>`};
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる

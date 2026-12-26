@@ -1207,6 +1207,8 @@ z.any.19,困るんだよな。弁当に呼ばれすぎて。,"It’s a problem, 
 z.any.20,俺くらいになると、マヨなしで呼ばれるから。,"At my level, they invite me without the mayo.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
 z.any.21,鍛えてないよ?茎はもともとこう。,Work out? No. The stem’s always been like this.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
 z.any.22,レモンよりビタミンC多いけど、まあ普通でしょ。,"More vitamin C than a lemon, but, you know, whatever.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
+z.any.23,お前の食生活、俺に任せてみないか。,Why not leave your meals to me?,ブロッコZのひとこと(いつでも)。阿部さんのセリフ。英語は未確認
+z.any.24,お前の健康は、俺が管理してやるよ。,I’ll keep an eye on your health.,ブロッコZのひとこと(いつでも)。阿部さんのセリフ。英語は未確認
 z.none.0,まだ何も書いてないな。俺でもどうだ?,Nothing logged yet. How about me?,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
 z.none.1,1品だけ書けば、今日は勝ちだ。,Log one thing and today’s a win.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
 z.none.2,腹が減っては、走れん。,Can’t run on empty.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
@@ -1231,6 +1233,16 @@ z.move.2,足音で分かった。あんた、動いたな。,I knew by the foots
 z.move.3,俺に追いつくとはな。茎が鳴るぜ。,You caught up with me. My stem is tingling.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
 z.move.4,汗か。いい香水だ。,Sweat? Nice cologne.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
 z.move.5,走る理由?止まる理由がなかっただけさ。,Why run? Never found a reason to stop.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
+z.nudge.0,1分でいい。立て。,One minute is enough. Stand up.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.1,スクワット5回。やってみろ。数えてやる。,Five squats. Go on. I’ll count.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.2,腕立て10回だ。ひざをついてもいい。,Ten push-ups. Knees down is fine.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.3,腹筋10回。終わったら、俺に書け。,Ten sit-ups. Then log it with me.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.4,外に出ろ。歩くんじゃない、早歩きだ。,Get outside. Don’t stroll. Walk fast.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.5,誰もいないな?よし、10メートルだけ走れ。,Nobody around? Good. Run ten meters.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.6,5分歩いて、戻ってこい。ほら、10分だ。,"Walk five minutes, then come back. There, that’s ten.",ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.7,階段があるな。使え。,I see stairs. Use them.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.8,歯をみがく間、かかとを上げ下げしろ。,Do heel raises while you brush your teeth.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
+z.nudge.9,5分だけだ。嫌ならそこでやめていい。,Just five minutes. Hate it? Then stop there.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
 z.rest.0,休むのも仕事だ。根を張れ。,Rest is work too. Put down roots.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
 z.rest.1,今日は店じまいだ。鍋の火も落とした。,Closed for today. Even the stove is off.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
 z.rest.2,休む勇気のあるやつは、しぶとい。,It takes nerve to rest. You’ll last.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
@@ -1273,6 +1285,8 @@ z.fact.29,食物繊維は、大人で1日およそ20gが目安だ。俺も手伝
 z.fact.30,一口30回。よく噛めと、国も言っている。,Thirty chews a bite. Even the government says so.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp teeth/h-10-002.html(噛ミング30)。英語は未確認
 z.fact.31,運動は、寝る2〜4時間前までに終えておけ。,Finish your workout two to four hours before bed.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp heart/k-01-004.html。英語は未確認
 z.fact.32,2026年、俺は国の指定野菜に入った。出世だ。,In 2026 Japan made me an officially designated vegetable. A promotion.,ブロッコZの豆知識。出どころ: 農畜産業振興機構 野菜情報「ブロッコリーの指定野菜への追加について」(農水省 園芸作物課。令和8年度から)。英語は未確認
+z.fact.33,運動に「最低何分」は無い。短くても、積み重ねれば効く。,There is no minimum workout time. Short bouts add up.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
+z.fact.34,今より1日10分、多く動け。それだけで体にいい。,Move ten more minutes a day than now. That alone does you good.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.hide,ブロッコZのひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
