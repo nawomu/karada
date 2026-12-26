@@ -65,7 +65,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .datebar small{display:block;font-size:12px;color:var(--sub);font-weight:400}
 /* 今日の画面の日付は、下へ送っても上に残す */
 .datebar.stick{position:sticky;top:0;z-index:4;margin:calc(-10px - env(safe-area-inset-top)) -14px 8px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:rgba(12,14,13,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-/* 履歴と目標・設定の見出しも、上に残す(下へ送ったとき、字が iPhone の時計の下にもぐらないように。色は「今日」の帯と同じ) */
+/* 履歴・目標・設定の見出しも、上に残す(下へ送ったとき、字が iPhone の時計の下にもぐらないように。色は「今日」の帯と同じ) */
 .datebar.top{position:sticky;top:0;z-index:4;margin:calc(-10px - env(safe-area-inset-top)) -14px 8px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(12,14,13,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .datebar.stick h1{font-size:17px;text-align:center;line-height:1.25}
 .datebar.stick h1 small{font-size:11px}
@@ -219,7 +219,7 @@ body.welcome nav{display:none}
 @media (max-width:359px){.wkl:not([style]) span:nth-child(odd){visibility:hidden}} /* 320px の画面では日付が隣と重なるので、1つおきに出す(体重のグラフの両はしの日付は消さない。右端の「今」は残る) */
 .nut.key .lb::after{content:var(--w-focus);font-size:11px;background:var(--line);color:var(--ink);border-radius:6px;padding:1px 5px;margin-left:4px}
 small{font-size:max(11px,.8333em)}
-/* 項目ごとに、線とすき間で区切る(目標・設定のカードの中) */
+/* 項目ごとに、線とすき間で区切る(目標と設定のカードの中) */
 .sects>*{margin:0;padding:18px 0;border-top:1px solid var(--line)} .sects>:first-child{padding-top:6px;border-top:0} .sects>:last-child{padding-bottom:0}
 .sects .field{padding:0} .sects .field+.note{margin-top:6px} .sects h3{margin:0 0 6px;font-size:14px} .sects .chips{padding-bottom:0}
 .sects label{font-size:14px;font-weight:700} .sects label small{font-weight:400}
@@ -510,6 +510,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <nav>
   <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></button>
   <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-act="tab" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></button>
   <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 </nav>
 <div class="scrim" data-act="close"></div>
@@ -723,7 +724,8 @@ const WORDS={
 'common.pinned':['いつも見る項目','Pinned'],
 'common.photo':['写真','Photo'],
 'common.health':['ヘルスケア','Health'],
-'common.settings':['目標・設定','Settings'],
+'common.goals':['目標','Goals'],
+'common.settings':['設定','Settings'],
 'common.listSep':['、',', '],
 'common.minutes':['{n}分','{n} min'],
 'common.weightOf':['{day}の体重({wu})','{day}’s weight ({wu})'],
@@ -794,7 +796,7 @@ const WORDS={
 'today.ai.wrote':['AIが {n} 書きました。量を確かめてください','AI added {n}. Please check the amounts'],
 'today.ai.checked':['確かめた','Checked'],
 'guide.course':['コース','Eating style'],
-'guide.targetHidden':['1日の目安は「{settings}」で変えられます','You can change your daily target in {settings}'],
+'guide.targetHidden':['1日の目安は「{goals}」で変えられます','You can change your daily target in {goals}'],
 'guide.target':['1日の目安は {range} です','Your daily target is {range}'],
 'guide.optional':[' (任意)',' (optional)'],
 'welcome.lead':['食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。','Log what you eat and how you move, together. See your balance over a few days, not just one.'],
@@ -899,9 +901,9 @@ const WORDS={
 'today.nut.netOf':['({day}の差し引き)',' (net, {day})'],
 'today.nut.left':['{day}あと{n}','{day}: {n} to go'],
 'today.nut.remain':['残り{n}','{n} left'],
-'today.nut.pinHint':['「{settings}」の☆を押すと、ここに出ます。','Tap ☆ in {settings} to show items here.'],
+'today.nut.pinHint':['「{goals}」の☆を押すと、ここに出ます。','Tap ☆ in {goals} to show items here.'],
 'today.nut.missing':['※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。','※ Some foods or records have no value for that nutrient, so the real amount may be higher.'],
-'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.'],
+'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.'],
 'diary.btn.write':['{name}の写真とひとことを書く','Add a photo and note: {name}'],
 'diary.btn.edit':['{name}の写真とひとことを修正','Edit photo and note: {name}'],
 'diary.sr':['日記: ','Diary: '],
@@ -1187,7 +1189,7 @@ const WORDS={
 'burn.more':['消費より 約{n}kcal 多い','is about {n}kcal above your estimated burn'],
 'burn.same':['消費とほぼ同じ','is about the same as your estimated burn'],
 'burn.compare':['{head}、{cmp}設定です。','{head} {cmp}.'],
-'burn.change':['目安を変えたいときは「{settings}」で直せます。','To change your target, go to {settings}.'],
+'burn.change':['目安を変えたいときは「{goals}」で直せます。','To change your target, go to {goals}.'],
 'burn.error':['体重の水分の上下や、記録していない分で ±数百kcal ずれます。目安として見てください。','Water weight and anything not logged can shift this by a few hundred kcal. Treat it as a guide.'],
 'hist.steps7':['今日までの7日間の歩数','Steps, last 7 days'],
 'hist.stepsAvg':['届いた{n}日の、1日の平均','Daily average of {n} received days'],
@@ -1487,8 +1489,8 @@ const WORDS={
 'ex.direct.nameEg':['例:Zwift','e.g. Zwift'],
 'ex.direct.go':['この数字で記録する','Log this number'],
 'ex.calc.head':['時間から計算する','Calculate from time'],
-'ex.calc.noteHidden':['記録した体重で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated from your recorded weight (change in settings). Resting energy is subtracted'],
-'ex.calc.note':['体重 {kg}{wu} で計算します(設定で変更できます)。じっとしていても使う分は引いています','Calculated with body weight {kg}{wu} (change in settings). Resting energy is subtracted'],
+'ex.calc.noteHidden':['記録した体重で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています','Calculated from your recorded weight (change in {goals}). Resting energy is subtracted'],
+'ex.calc.note':['体重 {kg}{wu} で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています','Calculated with body weight {kg}{wu} (change in {goals}). Resting energy is subtracted'],
 'ex.per30':['30分で {n}kcal','{n}kcal per 30 min'],
 'ex.detail.kcal':['消費 kcal','kcal burned'],
 'ex.detail.mets':['メッツ(運動の強さ)','METs (intensity)'],
@@ -3642,7 +3644,7 @@ function render(){
   const un=unsaved?`<p class="note" role="status" style="color:var(--warn)">${t('store.unsaved',{settings:t('common.settings')})}</p>`:'';
   const first=tab==='today'&&welcomeOn();document.body.classList.toggle('welcome',first);
   if(first&&!S.guide)S.guide=2; // 「出している」の印。画面を作る関数(vWelcome)は、記録を変えない
-  $('#view').innerHTML=first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():vSettings());
+  $('#view').innerHTML=first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():tab==='goals'?vGoals():vSettings());
   photoShow();cmMark();cmWatch();
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
@@ -3707,7 +3709,7 @@ function exTrend(end){
 const aiLine=k=>{const n=aiNew(k).length;return n?`<div class="aiq"><span>${t('today.ai.wrote',{n:`<b class="num">${t('common.items',{n,count:n})}</b>`})}</span><button class="btn ghost" data-act="aiseen">${t('today.ai.checked')}</button></div>`:''};
 const hasFood=()=>Object.values(S.days).some(d=>d.foods.length),hasRec=()=>hasFood()||Object.values(S.days).some(d=>d.ex.length);
 const nowMeal=()=>{const h=new Date().getHours();const [b,l,d]=LIMITS.nowMeal;return h<b?0:h<l?1:h<d?2:3};
-/* 「自分のタイプ」の選ぶ欄。案内と「目標・設定」で同じもの。もう一度押すと外れる */
+/* 「自分のタイプ」の選ぶ欄。案内と「目標」で同じもの。もう一度押すと外れる */
 function typeBody(){const y=cleanType(S.type);
   return `<p class="note">${phr(t('type.note'))}</p>`+
     TYPES.map(([k,l,list])=>{const h=k==='tags'?t('type.many',{name:l}):l;return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${list.map(([v,st])=>{const on=typeOn(y,k,v);return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="mytype" data-k="${k}" data-v="${v}" data-l="${st}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`}).join('')}
@@ -3718,7 +3720,7 @@ function toggleType(k,v){const y=cleanType(S.type);
   S.type=cleanType(y);save(); // 作り直さず、その場で印だけ変える(開いた欄と、入力中の体重をそのままにする)
   document.querySelectorAll('[data-act="mytype"]').forEach(b=>{const on=typeOn(S.type,b.dataset.k,b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+b.dataset.l});
   const s=$('#typesum');if(s)s.textContent=typeSum()}
-/* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標・設定」で同じもの */
+/* 「目標値のもとにする性別と年齢」の選ぶ欄。案内と「目標」で同じもの */
 /* 性別か年齢を選び直した直後だけ、カロリーの目安も見直すかを聞く(受けたときだけ変える。黙っては書きかえない)。
    数字は国の基準の推定エネルギー必要量(データ/元/jp/energy.csv)=体重を保つ量。減らしたい人(目的を「体重を落としたい」にした人)には、そのまま入れるボタンを出さない。
    たんぱく質・脂質・炭水化物はカロリーの割合なので、一緒に動く。手で直した目標(S.my)はそのまま */
@@ -3736,7 +3738,7 @@ function kcalOffer(){const r=cleanRef(S.ref);if(!kcalAsk||!r.sex)return '';
     <p class="note">${t('kcalask.now',{n:S.kcal,d:(d>0?'+':d<0?'−':'±')+Math.abs(d)})}</p>
     ${why?`<p class="note">${why}</p>`:`<button class="btn ghost" style="width:100%;min-height:44px" data-act="kapply" data-v="${n}">${t('kcalask.apply',{n})}</button>`}
     <button class="btn ghost" style="width:100%;min-height:44px;margin-top:8px" data-act="kkeep">${t('kcalask.keep')}</button></div>`}
-/* 性別・年齢・鉄を選ぶ1行。「目標・設定」「はじめに」の欄と、減らすペースの中で、同じ部品を使う */
+/* 性別・年齢・鉄を選ぶ1行。「目標」「はじめに」の欄と、減らすペースの中で、同じ部品を使う */
 const REFROWS={sex:[t('ref.sex'),REFSEX],age:[t('ref.age'),REFAGE],iron:[t('ref.iron'),REFIRON]};
 function refRow(k){const r=cleanRef(S.ref),[h,list]=REFROWS[k];
   return `<p class="typeh">${h}</p><div class="chips" role="group" aria-label="${h}" style="flex-wrap:wrap;padding-top:0">${[...list,['',t('ref.dontChoose')]].map(([v,st])=>{const on=r[k]===v;return `<button class="chip s${on?' on':''}" style="min-height:44px" data-act="myref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${on?'✓ ':''}${st}</button>`}).join('')}</div>`}
@@ -3750,7 +3752,7 @@ function refBody(){const r=cleanRef(S.ref);
     `<p class="note">${r.sex?t('ref.using',{name:refLabel(r)})+(r.age?'':t('ref.ageDefault',{age:REFAGE[refAge(r)][1]})):t('ref.basedOn',{name:refLabel()})+(S.hideK?'':t('ref.basedOnKcal',{n:S.kcal}))+(r.age?t('ref.needSex'):'')}${t('ref.changes',{p:N[IX.p][1],f:N[IX.f][1],c:N[IX.c][1]})}</p>
     <p class="note">${t('ref.notCovered')}</p>`}
 const refFold=(key,cls,sum)=>`<details${cls?` class="${cls}"`:''} data-og="${key}"${openG.has(key)?' open':''}><summary>${t('ref.title')}${sum}</summary>${refBody()}</details>`;
-/* 減らすペース(「はじめに」と「目標・設定」で同じ部品)。引く元は、いつも性別・年齢・活動量から出した必要量(REF.kcal)。
+/* 減らすペース(「はじめに」と「目標」で同じ部品)。引く元は、いつも性別・年齢・活動量から出した必要量(REF.kcal)。
    いまの S.kcal からは引かないので、何回押しても二重に引かれない。変えるのは、窓のボタンを押したときだけ。
    画面には1行だけ置き、選ぶのは下から出る窓(選んでも後ろの画面が動かない)。決めたペースは S.pace に持つ */
 let paceKg=0,paceOn=false,paceRef=false; // 窓の中だけ:選んでいるペース / 窓が出ているか / 性別と年齢の欄も出すか
@@ -3781,7 +3783,7 @@ function paceResult(){const r=cleanRef(S.ref),pick=paceRef?refRow('sex')+refRow(
   const floor=c.floored?`<p class="note">${hk?t('pace.floorHidden'):t('pace.floor',{n:c.floor})}</p>`:'',same=c.to===S.kcal;
   const body=(hk?'':(same?'':`<p class="pres-n">${t('pace.change',{from:S.kcal,to:`<b class="num">${c.to}</b>`})}</p>${c.to>S.kcal?`<p class="pres-n">${t('pace.more')}</p>`:''}`)+`<p class="note">${t('pace.from',{name:refName(r),need:c.need,cut:c.cut})}</p>`)+floor;
   return act+(body?`<div class="pres" role="status">${body}</div>`:'')+(now&&now.kg===paceKg&&same?`<p class="note" role="status">${t('pace.isNow')}</p>`:go(hk?t('pace.applyHidden'):t('pace.apply',{n:c.to})))+care}
-/* 画面に置く1行(「はじめに」と「目標・設定」で同じ部品)。押すと窓が出る */
+/* 画面に置く1行(「はじめに」と「目標」で同じ部品)。押すと窓が出る */
 const paceShort=kg=>kg&&!S.hideW&&!S.hideK?t('pace.chipKg',{kg:wShow(kg)}):paceLabel(kg);
 function paceRow(){if(!paceShown())return '';const p=paceNow(),v=paceShort(p?p.kg:0);
   return `<div class="field pace"><span>${t('pace.title')}<br><small style="color:var(--sub)">${!p?(S.my[IX.kcal]?t('pace.rowOwn'):t('pace.rowNone')):S.hideK?t('pace.rowHidden'):t('pace.row',{n:p.kcal})}</small></span><button class="btn ghost" data-act="paceopen" aria-label="${t('pace.title')} ${v}">${v} ›</button></div>`}
@@ -3794,19 +3796,19 @@ function paceApply(){const now=paceNow();
   if(!paceKg){if(!now)return;S.kcal=now.from;S.pace=null}
   else{const c=paceCalc();if(!c||S.my[IX.kcal]||!okKcal(c.to))return;S.pace={kg:paceKg,act:c.act,kcal:c.to,from:now?now.from:S.kcal};S.kcal=c.to}
   kcalAsk=false;save();closeSheet();keepRender()}
-/* 目標体重の欄(「はじめに」と「目標・設定」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標・設定」は消せるように出す) */
+/* 目標体重の欄(「はじめに」と「目標」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標」は消せるように出す) */
 const goalWField=(hide=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${phr(t('settings.goalWHelp'))}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
-/* ニックネームの欄。はじめにの画面と「目標・設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
+/* ニックネームの欄。はじめにの画面と「設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
 let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
 const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="off" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
 function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LIMITS.nickname))return false;S.nick=cleanNick(nickDraft);nickDraft=null;save();return true}
 /* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
-   タイプと性別・年齢の選ぶ欄は「目標・設定」と同じ部品(typeBody・refBody) */
+   タイプと性別・年齢の選ぶ欄は「目標」と同じ部品(typeBody・refBody) */
 const welcomeOn=()=>S.guide!==1&&S.guide!==4&&(!C||wid);
 let wid=false; // 「はじめに」の3歩目でIDを作っているところ・作ったところ(作ったあとも、IDを保存してもらうまで画面を続ける)
 let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコ Z が走ってくる
 /* お使いになる前に(注意書き)。初めての人には「はじめに」の前に1画面、もう使っている人には今日の画面に1行。読んだ版を S.terms に残す。
-   「目標・設定」の一番下からは、いつでも読める。言葉の元は ui.csv の terms.* */
+   「設定」の一番下からは、いつでも読める。言葉の元は ui.csv の terms.* */
 const termsOn=()=>!!TERMS&&S.terms!==TERMS;
 const termsBody=()=>`<ul class="terms">${[[t('terms.what.h'),t('terms.what')],[t('terms.result.h'),t('terms.result')],[t('terms.src.h'),REGION==='us'?t('terms.srcUs'):t('terms.src')],[t('terms.ai.h'),t('terms.ai')],[t('terms.care.h'),t('terms.care')]].map(([h,x])=>`<li><b>${h}</b>${x}</li>`).join('')}</ul>`;
 const vTerms=()=>`<div class="card"><h2 style="margin-bottom:12px">${t('terms.title')}</h2>${termsBody()}</div>`;
@@ -3823,7 +3825,7 @@ function vWelcome(){
     <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':wShow(w)??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${phr(t('welcome.why.weight'))}</p>
     ${goalWField(S.hideW)}${paceRow()}
     <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${phr(t('welcome.why.course'))}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
-    <p class="note">${S.hideK?t('guide.targetHidden',{settings:t('common.settings')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
+    <p class="note">${S.hideK?t('guide.targetHidden',{goals:t('common.goals')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   const head=`<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${wordMark()}</h1>
     <p class="note appsub">${t('app.sub')}</p>`;
   if(termsOn())return head+`<div class="wl-step">${vTerms()}</div><div class="wl-foot"><button class="go f" data-act="termsok">${t('terms.ok')}</button></div></div>`;
@@ -3846,7 +3848,7 @@ const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typel
 /* IDの1行。作ったのにまだ保存していない人と、3日以上記録したのに作っていない人にだけ。押すとIDの窓か設定へ、×で消える */
 const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return '';
   return `<div class="typeline"><button class="link" data-act="${C?'idsheet':'idset'}">${C?t('id.line'):t('id.lineMake')}</button><button class="x" data-act="idx" aria-label="${t('common.close')}">×</button></div>`};
-function openType(){tab='settings';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
+function openType(){tab='goals';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
 /* ブロッコ Z のひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
    言葉の元は ui.csv の z.*。人を責める言葉は入れない */
 const ZLINES={any:[0,1,2,3,4,5].map(i=>t('z.any.'+i)),none:[0,1,2].map(i=>t('z.none.'+i)),ok:[0,1,2].map(i=>t('z.ok.'+i)),over:[0,1,2].map(i=>t('z.over.'+i)),move:[0,1].map(i=>t('z.move.'+i)),rest:[t('z.rest.0')],rare:[0,1].map(i=>t('z.rare.'+i))};
@@ -4011,12 +4013,12 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
       <span class="st ${st}"><b class="num" style="color:var(--ink)">${hid?(rest?'—':kword(v,lo,hi)):fmt(v,i)}</b><small>${hid?'':n[2]}</small>${miss[i]?'※':''} ${txt}${!hid&&(st==='under'&&txt!==WORD.under?`<span class="sr">${WORD.under}</span>`:st==='ok'&&txt!==WORD.ok?`<span class="sr">${WORD.ok}</span>`:'')||''}</span></button>`}};
   // いつも見る項目は上に並べ、残りは分類ごとにたたむ(たたんだ中の不足・超過は見出しに件数を出す)
-  h+=`<h3 class="grp g0">${t('common.pinned')}</h3>`+(S.pins.map(i=>row(i).h).join('')||`<div class="empty">${t('today.nut.pinHint',{settings:t('common.settings')})}</div>`);
+  h+=`<h3 class="grp g0">${t('common.pinned')}</h3>`+(S.pins.map(i=>row(i).h).join('')||`<div class="empty">${t('today.nut.pinHint',{goals:t('common.goals')})}</div>`);
   GROUPS.forEach(([gn,ids],gi)=>{const R=ids.filter(i=>!S.pins.includes(i)).map(row);if(!R.length)return;
     const ns=has?R.filter(r=>r.short).length:0,no=R.filter(r=>r.st==='over').length,key='nut'+gi;
     h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${t('grp.'+gn)}${t('common.open')}${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join(dot())}</small></summary>${R.map(r=>r.h).join('')}</details>`});
   h+=(anyMiss?`<p class="note">${t('today.nut.missing')}</p>`:'')+
-    `<p class="note">${t('today.nut.note',{settings:t('common.settings')})}</p></div>`;
+    `<p class="note">${t('today.nut.note',{goals:t('common.goals')})}</p></div>`;
   return h;
 }
 /* ===== 日記の画面 ===== */
@@ -4035,7 +4037,7 @@ function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===i
   if(f==='em')feelOpen='';popId=null;save();keepRender()}
 /* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
 const reactHint=()=>S.reactHint?'':`<div class="note rhint">${t('react.hint',{good:t('react.good'),bad:t('react.bad')})}<br><button class="link" data-act="rhint">${t('react.ok')}</button></div>`;
-/* 目標・設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
+/* 設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
 function reactSum(){const today=TODAY(),from=shift(today,1-LIMITS.feedbackDays),m=new Map();let n=0;
   Object.keys(S.days).filter(k=>k>=from&&k<=today).forEach(k=>(S.days[k].notes||[]).forEach(c=>{if(!isCm(c))return;n++;if(!c.gb)return;const o=m.get(aiName(c))||[0,0];o[c.gb>0?0:1]++;m.set(aiName(c),o)}));
   if(!n)return '';
@@ -4528,7 +4530,7 @@ function burnCard(){if(!hasFood())return '';const B=burnStats(),r10=x=>Math.roun
   const weight=S.hideW?t('burn.wDays',{n:span}):t('burn.wSmooth',{kg:`<b class="num">${kg>0?'+':kg<0?'−':'±'}${Math.abs(kg*WU.k).toFixed(1)}</b>`,n:span});
   return head+`<p style="margin:0;font-size:14px">${t('burn.avg',{weeks:weeksOf(LIMITS.burnDays),n:`<b class="num">${r10(eat)}</b>`,weight})}<br>${t('burn.use',{n:`<b class="num" style="font-size:22px">${u}</b>`})}</p>`+
     (d==null?'':`<p style="margin:8px 0 0;font-size:14px">${(v=>t('burn.compare',v))({head:x?t('burn.headEx',{range:`<span class="num">${lo}${til()}${hi}</span>`,x:`<b class="num">${x}</b>`}):t('burn.head',{range:`<span class="num">${lo}${til()}${hi}</span>`}),cmp:d?(d<0?t('burn.less',{n:`<b class="num">${Math.abs(d)}</b>`}):t('burn.more',{n:`<b class="num">${Math.abs(d)}</b>`})):t('burn.same')})}</p>
-    <p class="note">${t('burn.change',{settings:t('common.settings')})}</p>`)+
+    <p class="note">${t('burn.change',{goals:t('common.goals')})}</p>`)+
     `<p class="note">${t('burn.error')}</p></div>`}
 /* 直近7日の記録のマス(右端が今日)。連続日数は数えない。付け忘れの判定はカレンダーと同じで、今日はまだ途中なので食事があれば塗る */
 const L7={full:t('today.l7.full'),part:t('today.l7.part'),rest:t('common.rest'),'':t('common.noEntry')};
@@ -4743,11 +4745,12 @@ function buildNew(v){const n=v===BUILD?'':v;if(n===newBuild)return;newBuild=n;bu
 function buildPaint(){document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='settings')return;b.classList.toggle('has-upd',!!newBuild);
   if(newBuild)b.setAttribute('aria-label',t('upd.aria',{settings:t('common.settings')}));else b.removeAttribute('aria-label')})}
 const buildCard=()=>newBuild?`<div class="card updcard" role="status"><h2>${t('upd.title')}</h2><p class="note">${t('upd.note',{now:BUILD,v:newBuild})}</p><button class="go f" data-act="update">${t('upd.go')}</button></div>`:'';
-function vSettings(){
+/* 目標:自分の数字(タイプ・性別と年齢・栄養の目標・からだ)。設定:アプリの決めごと(表示・名前とID・AI・ヘルスケア・データ・版) */
+function vGoals(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?t('common.none'):`${r[0]??''}${til()}${r[1]??''}`;
-  return `<div class="datebar top"><h1>${t('common.settings')}</h1></div>
-  ${buildCard()}${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
+  return `<div class="datebar top"><h1>${t('common.goals')}</h1></div>
+  ${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
   ${refFold('ref','card nrm rfold',`<small>${refShown(S.ref)}</small>`)}
   <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
     <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand',{n:LIMITS.kcalBand})}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
@@ -4761,12 +4764,6 @@ function vSettings(){
     <details data-og="course"${openG.has('course')?' open':''}><summary>${t('settings.courses')}</summary>`+
     Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>${t('settings.pct',{name:N[IX.p][1],pct:pct(c.p,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.f][1],pct:pct(c.f,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.c][1],pct:pct(c.c,S.kcal)})}</small></button>`).join('')+
     `<p class="note">${t('settings.courseKeep')}</p></details></div>
-  <div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div><div class="sects">
-    <div><div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
-    <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
-    <div class="chips" style="padding-bottom:0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div></div>
-  <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div><div class="sects"><div>${nickField()}</div>
-    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><p class="idp">${t('id.tail',{tail:`<b class="num">${idTail(C.token)}</b>`})}</p><div class="duobtn"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div><div class="sects">
     <div><div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(nowKg())}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div></div>
     <div>${goalWField()}</div>${paceShown()?`<div>${paceRow()}</div>`:''}
@@ -4776,7 +4773,16 @@ function vSettings(){
     <div class="chips" role="group" aria-label="${t('settings.exRate')}" style="flex-wrap:wrap">${EXRATES.map(v=>`<button class="chip s${exRate()===v?' on':''}" style="min-height:40px" data-act="exrate" data-v="${v}" aria-pressed="${exRate()===v}">${exLabel(v)} ${v}%</button>`).join('')}</div>
     <p class="note" id="exex" aria-live="polite">${exExample(exRate())}</p>
     <p class="note" id="exrec"${exRate()===EXREC?' hidden':''}>${t('settings.exRate.recNote',{p:EXREC})}</p>
-    <p class="note">${t('settings.exRateNote',{rate:EXREC})}</p></div></div></div>
+    <p class="note">${t('settings.exRateNote',{rate:EXREC})}</p></div></div></div>`;
+}
+function vSettings(){
+  return `<div class="datebar top"><h1>${t('common.settings')}</h1></div>
+  ${buildCard()}<div class="card"><div class="sec-h"><h2>${t('settings.display')}</h2></div><div class="sects">
+    <div><div class="chips" role="group" aria-label="${t('settings.hide.aria')}" style="flex-wrap:wrap;padding-top:0">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>`<button class="chip s${S[k]?' on':''}" style="min-height:44px" data-act="hide" data-k="${k}" aria-pressed="${!!S[k]}">${S[k]?'✓ ':''}${l}</button>`).join('')}</div>
+    <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
+    <div class="chips" style="padding-bottom:0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div></div>
+  <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div><div class="sects"><div>${nickField()}</div>
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><p class="idp">${t('id.tail',{tail:`<b class="num">${idTail(C.token)}</b>`})}</p><div class="duobtn"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2></div><div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
@@ -4931,7 +4937,7 @@ function recvWelcome(){if(!wid){S.guide=1;S.firstHint=2}}
 /* まだ送っていない操作・断られた記録を、受けた内容の上にのせ直す */
 function recvRedo(ops){const last=new Map();ops.forEach(q=>{last.delete(q.id);last.set(q.id,q)}); // 同じ記録は最後の操作だけ(順番はそのまま)
   delLocals(new Set(last.keys()));last.forEach(q=>{if(q.op!=='del')putLocal(q.id,q)})}
-/* 目標・設定の流れ:クラウドの設定を使う。mine=初めてつないだときの、この端末の食品とセット */
+/* 設定の流れ:クラウドの設定を使う。mine=初めてつないだときの、この端末の食品とセット */
 function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent(sv,cleanState({days:{},...sv}),settingsOut()));if(mine&&useSettings(sv,mine))C.sdirty=true} // 足した分があれば、あとで送る
 /* 体重の流れ:計算に使う体重を、いちばん新しい日の体重にする(先の日付は使わない。欄と同じ決まり) */
 function recvWeight(ws){const lw=lastWeight(ws);if(lw!=null)S.weight=lw}
@@ -5779,7 +5785,7 @@ function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
   <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
   <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
   <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>
-  <h4 class="xh">${t('ex.calc.head')}</h4><p class="note" style="margin:0 0 6px">${S.hideW?t('ex.calc.noteHidden'):t('ex.calc.note',{kg:wShow(nowKg())})}</p>`+
+  <h4 class="xh">${t('ex.calc.head')}</h4><p class="note" style="margin:0 0 6px">${S.hideW?t('ex.calc.noteHidden',{goals:t('common.goals')}):t('ex.calc.note',{goals:t('common.goals'),kg:wShow(nowKg())})}</p>`+
   EXG.map(([h,ids])=>`<h4 class="xh">${h}</h4>`+ids.map(i=>`<button class="pick" data-act="pickex" data-i="${i}"><span>${EX[i][0]}</span>${S.hideK?'':`<small>${t('ex.per30',{n:`<span class="num">${exKcal(EX[i][1],30)}</span>`})}</small>`}</button>`).join('')).join('')}
 function exDetail(i){xs.sel=i;const e=EX[i];
   $('#xbody').innerHTML=`<button class="chip" data-act="backex">${t('common.back')}</button><h3 style="margin:14px 0 0">${e[0]}</h3>
@@ -5991,7 +5997,7 @@ document.addEventListener('click',ev=>{
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
-    S.course=d.k;save();if(tab!=='settings')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
+    S.course=d.k;save();if(tab!=='goals')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
   else if(a==='myreset')ask(t('settings.targets.resetConfirm'),()=>{S.my={};save();render()});
   else if(a==='export')download(APPNAME+'-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
@@ -6050,7 +6056,7 @@ document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===22
   if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)userClose(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
    <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
-function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),settings:t('common.settings')};
+function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),goals:t('common.goals'),settings:t('common.settings')};
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.append(nav[b.dataset.v]));
   const st=document.documentElement&&document.documentElement.style;
   if(st&&st.setProperty){st.setProperty('--w-changed',JSON.stringify(t('mark.changed')));st.setProperty('--w-focus',JSON.stringify(t('mark.focus')))}

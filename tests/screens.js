@@ -42,6 +42,7 @@ function extra(load, all, text) {
       try { a.run(code); } catch (e) { out.push(`== ${name}/${label}\nerror: ${e.message}`); continue; }
       const got = Object.entries(a.els).map(([q, e]) => [q, [e.innerHTML, e.textContent].filter(Boolean).join(' ')]).filter(x => x[1]).sort((x, y) => (x[0] < y[0] ? -1 : 1));
       for (const [q, h] of got) out.push(`== ${name}/${label} ${q}\n${text(h)}`);
+      if (a.run("tab==='settings'&&!document.body.classList.contains('open')")) { a.run("tab='goals'"); out.push(`== ${name}/${label} 目標の画面\n${text(a.view())}`); a.run("tab='settings';render()"); } // 設定を見る所では、目標の画面も控える
       if (a.lastCreated && a.lastCreated.innerHTML) out.push(`== ${name}/${label} new\n${text(a.lastCreated.innerHTML)}`);
       if (a.alerts.length) out.push(`== ${name}/${label} alert\n${a.alerts.join('\n')}`);
     }
@@ -162,8 +163,8 @@ function snapshot(load, raw) {
   view('今日');
   a.run('cur=day(1)'); view('昨日'); a.run('cur=day(-2)'); view('2日後(予定)'); a.run('cur=day(5)'); view('おやすみの日'); a.run('cur=TODAY()');
   a.run('S.hideK=true; S.hideW=true'); view('今日・数字を隠す'); a.run("tab='history'"); view('履歴・数字を隠す'); a.run("tab='today'; S.hideK=false; S.hideW=false");
-  a.run("tab='history'; S.span=7"); view('履歴'); a.run('calShift(-1)'); view('履歴・先月'); a.run("calShift(1); hview='diary'"); view('履歴・日記'); a.run("hview='sum'; tab='settings'"); view('目標・設定');
-  a.run("S.ref={sex:'f',age:'30',iron:'yes'}; S.type={goal:'lose',pace:'easy',tags:['veg']}; S.my={1:[90,150]}; C={token:'t'.repeat(48),known:{},queue:[],ai:false}"); view('目標・設定(クラウド)');
+  a.run("tab='history'; S.span=7"); view('履歴'); a.run('calShift(-1)'); view('履歴・先月'); a.run("calShift(1); hview='diary'"); view('履歴・日記'); a.run("hview='sum'; tab='settings'"); view('設定'); a.run("tab='goals'"); view('目標');
+  a.run("S.ref={sex:'f',age:'30',iron:'yes'}; S.type={goal:'lose',pace:'easy',tags:['veg']}; S.my={1:[90,150]}; C={token:'t'.repeat(48),known:{},queue:[],ai:false}"); view('目標(選んだあと)'); a.run("tab='settings'"); view('設定(クラウド)');
   a.run("C=null; S.my={}; S.ref={}; tab='today'");
   const empty = load(); add('はじめ', empty.view()); empty.run("tab='history'"); add('はじめ・履歴', empty.view());
   for (let m = 0; m < 4; m++) sheet('食事を足す' + m, `foodSheet(${m})`, ['#sheet', '#fbody', '#flist'], LISTMAX * 3);

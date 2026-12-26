@@ -196,7 +196,8 @@ common.nutrients,栄養素,Nutrients,どの画面でも使う言葉。英語は�
 common.pinned,いつも見る項目,Pinned,どの画面でも使う言葉。英語は未確認
 common.photo,写真,Photo,どの画面でも使う言葉。英語は未確認
 common.health,ヘルスケア,Health,どの画面でも使う言葉。英語は未確認
-common.settings,目標・設定,Settings,どの画面でも使う言葉。英語は未確認
+common.goals,目標,Goals,下のメニューと画面の見出し。英語は未確認
+common.settings,設定,Settings,どの画面でも使う言葉。英語は未確認
 common.listSep,、,", ",どの画面でも使う言葉。英語は未確認
 common.minutes,{n}分,{n} min,どの画面でも使う言葉。英語は未確認
 common.weightOf,{day}の体重({wu}),{day}’s weight ({wu}),どの画面でも使う言葉。英語は未確認
@@ -267,7 +268,7 @@ today.trend.same,いつも通り →,About usual →,目安の計算の窓。英
 today.ai.wrote,AIが {n} 書きました。量を確かめてください,AI added {n}. Please check the amounts,目安の計算の窓。英語は未確認
 today.ai.checked,確かめた,Checked,目安の計算の窓。英語は未確認
 guide.course,コース,Eating style,はじめての案内(今日の画面)。英語は未確認
-guide.targetHidden,1日の目安は「{settings}」で変えられます,You can change your daily target in {settings},はじめての案内(今日の画面)。英語は未確認
+guide.targetHidden,1日の目安は「{goals}」で変えられます,You can change your daily target in {goals},はじめての案内(今日の画面)。英語は未確認
 guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
 guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
 welcome.lead,食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。,"Log what you eat and how you move, together. See your balance over a few days, not just one.",はじめにの画面(初めて開いたとき)。英語は未確認
@@ -372,9 +373,9 @@ today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の
 today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語は未確認
 today.nut.left,{day}あと{n},{day}: {n} to go,今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
-today.nut.pinHint,「{settings}」の☆を押すと、ここに出ます。,Tap ☆ in {settings} to show items here.,今日の画面。英語は未確認
+today.nut.pinHint,「{goals}」の☆を押すと、ここに出ます。,Tap ☆ in {goals} to show items here.,今日の画面。英語は未確認
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
-today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{settings}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {settings}.,今日の画面。英語は未確認
+today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.,今日の画面。英語は未確認
 diary.btn.write,{name}の写真とひとことを書く,Add a photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.btn.edit,{name}の写真とひとことを修正,Edit photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.sr,日記: ,Diary: ,日記(今日の画面と日記の流れ)。英語は未確認
@@ -660,7 +661,7 @@ burn.less,消費より 約{n}kcal 少ない,is about {n}kcal below your estimate
 burn.more,消費より 約{n}kcal 多い,is about {n}kcal above your estimated burn,記録から見た消費カロリーのカード。英語は未確認
 burn.same,消費とほぼ同じ,is about the same as your estimated burn,記録から見た消費カロリーのカード。英語は未確認
 burn.compare,{head}、{cmp}設定です。,{head} {cmp}.,記録から見た消費カロリーのカード。英語は未確認
-burn.change,目安を変えたいときは「{settings}」で直せます。,"To change your target, go to {settings}.",記録から見た消費カロリーのカード。英語は未確認
+burn.change,目安を変えたいときは「{goals}」で直せます。,"To change your target, go to {goals}.",記録から見た消費カロリーのカード。英語は未確認
 burn.error,体重の水分の上下や、記録していない分で ±数百kcal ずれます。目安として見てください。,Water weight and anything not logged can shift this by a few hundred kcal. Treat it as a guide.,記録から見た消費カロリーのカード。英語は未確認
 hist.steps7,今日までの7日間の歩数,"Steps, last 7 days",履歴の画面。英語は未確認
 hist.stepsAvg,届いた{n}日の、1日の平均,Daily average of {n} received days,履歴の画面。英語は未確認
@@ -960,8 +961,8 @@ ex.direct.note,エアロバイクやゲーム、スマートウォッチ(Apple W
 ex.direct.nameEg,例:Zwift,e.g. Zwift,運動の画面。英語は未確認
 ex.direct.go,この数字で記録する,Log this number,運動の画面。英語は未確認
 ex.calc.head,時間から計算する,Calculate from time,運動の画面。英語は未確認
-ex.calc.noteHidden,記録した体重で計算します(設定で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in settings). Resting energy is subtracted,運動の画面。英語は未確認
-ex.calc.note,体重 {kg}{wu} で計算します(設定で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}{wu} (change in settings). Resting energy is subtracted,運動の画面。英語は未確認
+ex.calc.noteHidden,記録した体重で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
+ex.calc.note,体重 {kg}{wu} で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}{wu} (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.per30,30分で {n}kcal,{n}kcal per 30 min,運動の画面。英語は未確認
 ex.detail.kcal,消費 kcal,kcal burned,運動の画面。英語は未確認
 ex.detail.mets,メッツ(運動の強さ),METs (intensity),運動の画面。英語は未確認

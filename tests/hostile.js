@@ -43,7 +43,7 @@ function cleanScreen(a, where) {
 }
 /* いまの記録で、開ける画面とシートを全部開く */
 const SCREENS = [
-  "tab='today';cur=TODAY();render()", "S.span=7;render()", "cur=day(1);render()", "cur=TODAY();tab='history';hview='sum';render()", "hview='flow';render()", "hview='sum';tab='settings';openG.add('type');openG.add('ref');openG.add('ailist');render()",
+  "tab='today';cur=TODAY();render()", "S.span=7;render()", "cur=day(1);render()", "cur=TODAY();tab='history';hview='sum';render()", "hview='flow';render()", "hview='sum';tab='settings';openG.add('type');openG.add('ref');openG.add('ailist');render()", "tab='goals';render()",
   'whySheet()', 'planSheet()', 'nutSheet(IX.kcal)', 'nutSheet(IX.p,7)', 'foodSheet(0)', "foodSheet(1);fs.q='xss';foodRows()", "foodSheet(0);fs.q=S.myFoods[0]?S.myFoods[0][0]:'';foodRows()",
   "foodSheet(0);fs.cat=CAT.mine;foodList()", 'foodSheet(0);foodDetail(S.myFoods.length?FOODS.length:0)', 'foodSheet(0);newFoodForm(S.myFoods.length?0:null)', "foodSheet(0);setOpen(S.sets[0])", "foodSheet(0);roughForm(S.sets[0]?S.sets[0].items[0].n:'')",
   "foodSheet(0);fs.bulk={text:S.myFoods[0]?S.myFoods[0][0]:'',lines:null};bulkDraw();fs.bulk.lines=parseBulk(fs.bulk.text,0);bulkList()",

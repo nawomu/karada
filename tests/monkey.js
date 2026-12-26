@@ -82,7 +82,7 @@ function controls(app) {
     if (t.attrs['data-act']) acts.push({ ...datasetOf(t.attrs) });
     if (t.tag === 'input' || t.tag === 'textarea') fields.push({ id: t.attrs.id || '', data: datasetOf(t.attrs), type: t.attrs.type || t.tag, value: t.attrs.value, max: +t.attrs.maxlength || 0 });
   }
-  if (!open) for (const v of ['today', 'history', 'settings']) acts.push({ act: 'tab', v });
+  if (!open) for (const v of ['today', 'history', 'goals', 'settings']) acts.push({ act: 'tab', v });
   return { acts, fields, open };
 }
 // クラウドと AI の住所は --sync で別に試す。ファイルを選ぶ欄は、ここでは開けない
@@ -243,7 +243,7 @@ function check(app) {
   // 画面:いま出ている物と、3つの画面
   const screens = [['いまの画面', shownHTML(app)]];
   const tab = app.run('tab');
-  for (const v of ['today', 'history', 'settings']) { app.run(`tab='${v}'`); screens.push([v, app.view()]); }
+  for (const v of ['today', 'history', 'goals', 'settings']) { app.run(`tab='${v}'`); screens.push([v, app.view()]); }
   app.run(`tab='${tab}';render()`);
   for (const [where, html] of screens) {
     try { h.clean(html, where); } catch (e) { bad.push(`画面に出てはいけない字: ${e.message.slice(0, 160)}`); }

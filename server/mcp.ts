@@ -1,5 +1,5 @@
 // karada の AI の受け口(MCP)。Claude などの AI から、記録を読み、食事・運動・体重・ひとことを書き込む。
-// 住所: /functions/v1/mcp/<AI専用の鍵>。後ろに /health を付けると、iPhone のショートカットからヘルスケアの数字を受け取る。鍵はアプリの「目標・設定 → AIとつなぐ」で作る。消す・直すはアプリ側だけ。
+// 住所: /functions/v1/mcp/<AI専用の鍵>。後ろに /health を付けると、iPhone のショートカットからヘルスケアの数字を受け取る。鍵はアプリの「設定 → AIとつなぐ」で作る。消す・直すはアプリ側だけ。
 // これは Supabase の Edge Function `mcp` に置いてあるものの控え。
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
