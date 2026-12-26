@@ -103,7 +103,7 @@ def main():
     out, key = sys.argv[1:3]; cap = int(sys.argv[3]) if len(sys.argv) > 3 else 200
     m = next(r for r in csv.DictReader(open(ROOT + '/データ/元/jp/makers.csv', encoding='utf-8-sig')) if r['記号'] == key)
     if '断る' in m['状態']: sys.exit(m['会社'] + ' は自動の読みこみを断っているので読まない')
-    os.makedirs(out, exist_ok=True); start = m['はじめのページ']; host = U.urlsplit(start).netloc
+    os.makedirs(out, exist_ok=True); starts = m['はじめのページ'].split(';'); start = starts[0]; host = U.urlsplit(start).netloc
     def get(u):
         r = Q.urlopen(Q.Request(U.quote(u, safe=':/?&=%#+,;@~()'), headers={'User-Agent': AGENT}), timeout=20); b = r.read(20_000_000); cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', b[:3000]) or [0, b'utf-8'])[1].decode()
         try: return b.decode(cs)
@@ -116,7 +116,7 @@ def main():
     if key == 'maruchan':
         got = maruchan(get, start); json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0); return print(f'{key}: 栄養成分のある商品 {len(got)}')
     walk, item = (re.compile('^' + m[k] + '$') if m[k] else None for k in ('たどるページ', '商品のページ'))
-    seen, lists, items, got, n, bad = {start}, [start], [], [], 0, 0
+    seen, lists, items, got, n, bad = set(starts), starts[:], [], [], 0, 0
     while (lists or items) and n < cap and bad < 8:
         u = items.pop(0) if items and (not lists or len(items) > 25) else lists.pop(0)
         if not rp.can_fetch(AGENT, u): continue
@@ -134,7 +134,7 @@ def main():
         if key == 'koikeya': got += koikeya(t, u); L = []
         if key in MANY: got += many(key, h, u); L = []
         if L:
-            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku') else [])]   # この2社は h1 が分類の名前 + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]
+            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku') else [])] + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]   # この2社は h1 が分類の名前。h1 が絵だけの会社は、題から
             got.append({'url': u, 'name': [x for x in name if x], 'size': re.findall(r'(?:内容量|規格)[^\n]{0,4}\n?[^\n]{0,40}', t)[:2], 'labels': L})
         time.sleep(max(0, 1 - (time.time() - t0)))
     json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0)

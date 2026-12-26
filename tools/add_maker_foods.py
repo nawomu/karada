@@ -1,7 +1,8 @@
 """メーカーの公式ページから集めた控え(collect_makers.py の json)から、選んだ商品を foods.csv に足す。
 使い方: python3 -I tools/add_maker_foods.py <控えフォルダー> <選んだ一覧> [--write]
 選んだ一覧の1行: 会社の記号|元の名前の一部|kcal|アプリの名前|分類|言いかえ(/区切り)|1食の量|何番目の表示か|表示の基準(g)|お酒
-kcal は、同じ名前の別の大きさを取りちがえないための照らし合わせ。1食の量・何番目・基準は、空なら表示から決める。1食の量が2つ以上なら ; で区切る(350ml缶=350;500ml缶=500)。
+kcal は、同じ名前の別の大きさを取りちがえないための照らし合わせ。言いかえの頭に ! を付けると、商品名だけの言いかえを作らない(「生姜焼き定食」のように、どの店にもある料理の名前)。
+1食の量・何番目・基準は、空なら表示から決める。1食の量が2つ以上なら ; で区切る(350ml缶=350;500ml缶=500)。
 お酒の欄に = を書くと、公式に純アルコールの量が無い時だけ、公式の kcal と三大栄養素の差を 7kcal/g で割って出す。
 --write が無ければ、表は変えずに、行と気になる所だけを出す。公式に無い栄養素は空欄のまま(推測で埋めない)。"""
 import csv, datetime, io, json, os, re, sys, unicodedata
@@ -12,6 +13,7 @@ YOMI = json.load(open(os.path.join(ROOT, 'tools/maker_yomi.json'), encoding='utf
 def yomi(n):
     for k in sorted(YOMI, key=len, reverse=True): n = n.replace(k, YOMI[k])
     n = ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヴ' else c for c in n)
+    n = re.sub(r'(?<= )[SMLR]$', lambda m: {'S': 'えす', 'M': 'えむ', 'L': 'える', 'R': 'あーる'}[m[0]], n)   # 大きさ
     return re.sub(r'[\s・()~&!、。.%-]', '', n)
 def rows(path):
     raw = open(path, encoding='utf-8-sig', newline='').read(); return raw, list(csv.reader(io.StringIO(raw)))
@@ -58,7 +60,7 @@ def main():
         y = yomi(name)
         if not re.match('^[ぁ-ゔー]+$', y): bad.append(f'{name}: 読みが作れません {y}')
         if full in used: bad.append(f'{full}: もうあります'); continue
-        als = [name.replace(' ', '')] + [a for a in alias.split('/') if a]; keep = []
+        als = ([] if alias[:1] == '!' else [name.replace(' ', '')]) + [a for a in alias.lstrip('!').split('/') if a]; keep = []
         for a in dict.fromkeys(als):
             if a in al or a in used: look.append(f'{full}: 言いかえ「{a}」は {al.get(a, a)} にあるので付けない')
             elif not re.search(r'[()]', a): keep.append(a); al[a] = full

@@ -150,7 +150,7 @@ node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)�
 
 ## メーカーの公式ページから、商品の栄養成分を集める
 
-`collect_makers.py`(読む)→ `add_maker_foods.py`(`foods.csv` に足す)。手順と決まりは [データの決まり.md](../データの決まり.md) の「メーカーの商品を足す手順」。`maker_yomi.json` は、商品名の漢字・英字の読みです。
+`collect_makers.py`(商品ごとのページを読む)か `collect_shops.py`(1つの表に全部の品が並ぶ店を読む)→ `add_maker_foods.py`(`foods.csv` に足す)。手順と決まりは [データの決まり.md](../データの決まり.md) の「メーカーの商品を足す手順」。`maker_yomi.json` は、商品名の漢字・英字の読みです。
 
 ## 縦のショート動画
 

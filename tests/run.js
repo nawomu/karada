@@ -2562,7 +2562,7 @@ test('まとめて読み取り: 前置き・後ろの言い回し・定食・数
     'とんかつ定食ご飯大盛り': 'とんかつ(ロース) 120 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 225', '焼肉定食と唐揚げ': '焼肉(1人前) 200 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150 + とりから揚げ 90',
     'ヤクルト1000': 'ヤクルト1000 100', 'ヤクルト2本': 'Newヤクルト 130', 'R-1飲んだ': 'R-1 ドリンク 112', 'R-1ヨーグルト1個': 'R-1 ヨーグルト 112', '6Pチーズ1個': 'プロセスチーズ 18',
     'お寿司10貫': 'にぎり寿司(1人前) 329', '回転寿司で8皿': 'にぎり寿司(1人前) 526', 'ケンタッキー2ピース': 'フライドチキン(1個) 222', 'アーモンドミルク': 'アーモンド効果(砂糖不使用) 200 ?', 'サバ缶': 'さば水煮缶 95 ?', 'お茶漬け': 'お茶漬け 306', '6枚切り食パン1枚': '食パン 60',
-    'ハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', 'すき家で牛丼並とサラダ': '牛丼(並) 384 + グリーンサラダ 122', 'ラーメン並と半チャーハン': 'しょうゆラーメン 357 + チャーハン 125', 'ミラノ風ドリアと小エビのサラダ': 'ドリア 417 + グリーンサラダ 122',
+    'ハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', 'すき家で牛丼並とサラダ': '牛丼 並盛(すき家) 100 + グリーンサラダ 122', 'ラーメン並と半チャーハン': 'しょうゆラーメン 357 + チャーハン 125', 'ミラノ風ドリアと小エビのサラダ': 'ドリア 417 + グリーンサラダ 122',
     'ファミレスでハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', '刺身5切れ': '刺身盛り合わせ 147', 'とんこつラーメンさつまいも': 'とんこつラーメン 319 + さつまいも 100', '牛丼昆布の佃煮': '牛丼(並) 384 + 昆布の佃煮 15', 'みそ汁とごはん': '味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150', 'にぎり寿司 まぐろ3かん': 'にぎり寿司 まぐろ(1貫) 105', '寿司 サーモン2貫とえび1貫': 'にぎり寿司 サーモン(1貫) 70 + にぎり寿司 えび(1貫) 34', 'まぐろ握り2貫': 'にぎり寿司 まぐろ(1貫) 70', 'いくら2貫': 'いくら軍艦(1貫) 72', 'おにぎり 鮭': 'おにぎり 鮭 110', 'ラーメン 餃子': 'しょうゆラーメン 357 + ぎょうざ 100', 'カフェラテL': 'カフェラテ 230', 'グラスワイン1杯とチーズ': '赤ワイン 120 ? + プロセスチーズ 18', '芋焼酎のお湯割り2杯': '焼酎 120', '1000kcal食べた': '×1000kcal', '500キロカロリー': '×500キロカロリー', '冷奴と枝豆': '木綿豆腐 150 + 枝豆 45',
   })) { const got = a.json(`parseBulk(${JSON.stringify(q)},1).map(l=>(l.f?l.f[0]+' '+Math.round(l.g):'×'+l.raw)+(l.unsure?' ?':''))`).join(' + '); if (got !== want) bad.push(`${q}: ${got}(期待 ${want})`); }
   assert.deepStrictEqual(bad, []);
@@ -2847,7 +2847,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 191); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 886); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる
@@ -3606,7 +3606,7 @@ test('入力: 目標の欄は 10000 まで。こえたら、理由を出して�
 });
 test('入力: 自分の食品の栄養素も、上限をこえたら理由を出して保存しない', () => {
   const a = load({ guide: 1 }), max = a.run('LIMITS.nutMax');
-  assert(a.run('Math.max(...FOODS.flatMap(f=>f.slice(FV).map(v=>v||0)))') < max, '表の食品は、どれも入る');
+  assert(a.run('FOODS.reduce((m,f)=>f.slice(FV).reduce((x,v)=>Math.max(x,v||0),m),0)') < max, '表の食品は、どれも入る');
   const put = v => { a.run('foodSheet(0);newFoodForm(null)'); a.$('#nf-n').value = 'x'; a.$('#nf-0').value = '100'; a.$('#nf-per').value = ''; a.$('#nf-1').value = v; a.click('savefood'); };
   put(String(max + 1)); assert.strictEqual(a.run('S.myFoods.length'), 0); assert(a.$('#nf-1')._bad.textContent.includes(String(max)));
   put(String(max)); assert.strictEqual(a.run('S.myFoods[0][2]'), max);
@@ -3617,6 +3617,17 @@ test('一本化: 端末の保存を読む所は readStored の1か所。使っ�
   const names = new Set([...code.matchAll(/(?:const|let|function|,)\s*([A-Za-z_$][\w$]*)\s*(?:=(?!=)|\()/g)].map(m => m[1])), count = {};
   for (const w of HTML.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/ .*$/gm, '').match(/[A-Za-z_$][\w$]*/g)) count[w] = (count[w] || 0) + 1;
   assert.deepStrictEqual([...names].filter(n => count[n] === 1), []);
+});
+test('食品を決める: 店の名前と品を続けて言う・打つ。大きさは、公式の数字がある品に替える', () => {
+  const a = load({ guide: 1 }), one = s => a.json('parseBulk(' + JSON.stringify(s) + ',0).map(l=>l.f?l.f[0]+" "+l.g:"(なし)")').join(' + ');
+  for (const [s, want] of Object.entries({
+    'すき家の牛丼': '牛丼 並盛(すき家) 100', 'すき家の牛丼大盛': '牛丼 大盛(すき家) 100', 'すき家の牛丼特盛': '牛丼 特盛(すき家) 100', '松屋の牛めし小盛': '牛めし 小盛(松屋) 100',
+    'セブンのツナマヨおにぎり': '手巻おにぎり ツナマヨネーズ(セブン-イレブン) 100', 'ローソンの肉まん': '肉まん(ローソン) 100',
+    '牛丼': '牛丼(並) 384', '家でカレー': 'カレーライス 460', '定食': '(なし)',
+  })) assert.strictEqual(one(s), want, s);
+  for (const [q, want] of [['セブンのおにぎり', '手巻おにぎり'], ['ローソンのサンドイッチ', 'サンド(ローソン)'], ['ファミマのおでん', 'おでん 大根(ファミリーマート)'], ['すき家', '牛丼 並盛(すき家)']]) {
+    a.run('foodSheet(0);fs.q=' + JSON.stringify(q) + ';foodRows()'); assert(a.$('#flist').innerHTML.includes(want), q);
+  }
 });
 test('入力: 食品の量は 5000g まで(足すときも直すときも)', () => {
   const a = load({ guide: 1 });

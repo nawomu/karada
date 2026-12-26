@@ -50,3 +50,30 @@ sapporo,サッポロビール,https://www.sapporobeer.jp/product/,,,整備中で
 tohato,東ハト,https://www.tohato.jp/products/caramelcorn/,,,栄養成分が載っていない,2026-12-27,文字では載っていない。包装を写す
 akagi,赤城乳業,https://www.akagi.com/products/,,,栄養成分が載っていない,2026-12-27,商品の一覧が動きで出るので読めていない
 kirinsoft,キリン,https://products.kirin.co.jp/softdrink/nutrition/softdrink/,,,読める,2026-12-27,1ページに何品も並ぶ
+sej,セブン-イレブン,https://www.sej.co.jp/products/a/bento/kanto/;https://www.sej.co.jp/products/a/sandwich/kanto/;https://www.sej.co.jp/products/a/bread/kanto/;https://www.sej.co.jp/products/a/sweets/kanto/;https://www.sej.co.jp/products/a/donut/kanto/;https://www.sej.co.jp/products/a/men/kanto/;https://www.sej.co.jp/products/a/pasta/kanto/;https://www.sej.co.jp/products/a/gratin/kanto/;https://www.sej.co.jp/products/a/salad/kanto/;https://www.sej.co.jp/products/a/sushi/kanto/;https://www.sej.co.jp/products/a/dailydish/kanto/;https://www.sej.co.jp/products/a/frozen_foods/kanto/;https://www.sej.co.jp/products/a/onigiri/kanto/;https://www.sej.co.jp/products/a/hotsnack/;https://www.sej.co.jp/products/a/oden/;https://www.sej.co.jp/products/a/chukaman/;https://www.sej.co.jp/products/a/sevencafe/,,/products/a/item/\d+/(kanto/)?,読める,2026-12-27,関東の品。毎週入れかわる
+lawson,ローソン,https://www.lawson.co.jp/recommend/original/rice/,/recommend/original/(bakery|bento|chilledbento|chukaman|coffee|dessert|fry|gateau|gratin|konamono|noodle|oden|pasta|rice|salad|sandwich|sushi|machikadochubo|kenkosnack)/,/recommend/original/detail/\d+_\d+\.html,読める,2026-12-27,毎週入れかわる
+topvalu,トップバリュ(イオン),https://www.topvalu.net/items/,/items/category/\d+,/items/detail/\d+,読める,2026-12-27,
+pasco,敷島製パン(Pasco),https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_brand[]=超熟&_filter_cond_brand[]=eq;https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_category2[]=イングリッシュマフィン&_filter_cond_category2[]=eq;https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_category2[]=ベーグル&_filter_cond_category2[]=eq;https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_category2[]=食パン&_filter_cond_category2[]=eq;https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_category2[]=ロールパン&_filter_cond_category2[]=eq;https://www.pasconet.co.jp/products/search/?_filter=product_post&_filter_value_category2[]=菓子パン&_filter_cond_category2[]=eq,,/products/\d+/index\.html,読める,2026-12-27,collect_shops.py で読む
+kewpie,キユーピー,https://www.kewpie.co.jp/products/,/products/(search/\?(tags|categories)=\d+),/products/detail/\d+/,読める,2026-12-27,
+family,ファミリーマート,https://www.family.co.jp/goods/safety/friedfoods.html;https://www.family.co.jp/goods/safety/chukaman.html;https://www.family.co.jp/goods/safety/oden.html;https://www.family.co.jp/goods/safety/cafe.html,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)。おにぎりなどの数字は載っていない
+ringer,リンガーハット,https://www.ringerhut.jp/quality/allergy-nutrition_value/,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+fujipan,フジパン,https://www.fujipan.co.jp/product/lineup/index.html,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+nippon,日本ハム,https://www.nipponham.co.jp/products/ingredients_list/,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+subway,サブウェイ,https://subway.co.jp/menu/category/sandwich/,,/menu/[a-z0-9-]+/,読める,2026-12-27,collect_shops.py で読む
+misdo,ミスド,https://www.misterdonut.jp/m_menu/eiyou/eiyou.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+ichibanya,CoCo壱番屋,https://www.ichibanya.co.jp/menu/pdf/nutrition.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+freshness,フレッシュネスバーガー,https://www.freshnessburger.co.jp/pdf/seibun.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+matsuya,松屋,https://www.matsuyafoods.co.jp/matsuya/pdf/261222_nutritional_matsuya.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)。PDF の名前は日付で変わる。入口は /matsuya/safety/allergen.html
+sukiya,すき家,https://images.zensho.co.jp/materials/sukiya/allergen/nutrition.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+nakau,なか卯,https://images.zensho.co.jp/materials/nakau/allergen/nutrition.pdf,,,読める,2026-12-27,1つの表に全部の品が並ぶ(collect_shops.py)
+yoshinoya,吉野家,https://www.yoshinoya.com/,,,読めていない,2026-12-27,文字の中に数字が見つからない。「吉野家」は一般の牛丼へつないだ
+sushiro,スシロー,https://www.akindo-sushiro.co.jp/,,,読めていない,2026-12-27,文字の中に数字が見つからない
+skylark,すかいらーく(ガスト),https://www.skylark.co.jp/,,,読めていない,2026-12-27,文字の中に数字が見つからない
+saizeriya,サイゼリヤ,https://www.saizeriya.co.jp/,,,読めていない,2026-12-27,検索が動きで出る
+marugame,丸亀製麺,https://jp.marugame.com/,,,読めていない,2026-12-27,文字の中に数字が見つからない
+burgerking,バーガーキング,https://www.burgerking.co.jp/,,,読めていない,2026-12-27,文字の中に数字が見つからない
+kfc,ケンタッキー,https://www.kfc.co.jp/,,,読めていない,2026-12-27,栄養の PDF が絵で、文字が無い
+kurasushi,くら寿司,https://www.kurasushi.co.jp/,,,栄養成分が載っていない,2026-12-27,カロリーだけ
+hamazushi,はま寿司,https://www.hama-sushi.co.jp/,,,読めていない,2026-12-27,栄養の PDF が開けない(403)
+komeda,コメダ珈琲店,https://www.komeda.co.jp/,,,栄養成分が載っていない,2026-12-27,カロリーが中心
+doutor,ドトール,https://www.doutor.co.jp/,,,読めていない,2026-12-27,検索のフォームで出る。読む道具はまだ作っていない
