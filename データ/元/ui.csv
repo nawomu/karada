@@ -519,7 +519,6 @@ food.wasteOn,{part}をのぞくと、食べる所は {g}g です。,Edible part 
 food.wasteOff,{part}をのぞいた、食べる所の重さです。,"Weight of the edible part, without {part}.",上のボタンを押していないとき。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
-food.double,2倍,2x,食品の量を決める画面。英語は未確認
 food.rough.required,{name}(必ず),{name} (required),カロリーだけの記録。英語は未確認
 food.rough.default,外食,Eating out,名前を空にしたときの記録の名前。保存する。英語は未確認
 food.rough.namePh,空なら「{name}」(例:飲み会、コンビニ弁当),"Blank = “{name}” (e.g. party, store lunch box)",カロリーだけの記録。英語は未確認

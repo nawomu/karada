@@ -2851,10 +2851,10 @@ test('重さが公表されていない食品: g を出さず個数で数え、1
 test('食べない所: さや・殻・皮ごと量ったときは、食べる所の g に直して記録する', () => {
   const a = load({ guide: 1 }), id = a.run("rowKey(FOODS.find(f=>f[0]==='枝豆'))"), body = () => a.$('#fbody').innerHTML, foods = () => a.json('getDay(TODAY()).foods.map(e=>[e.n,e.g])');
   assert.deepStrictEqual(a.json(`WASTE['${id}']`), ['さや', 50]);
-  a.run('foodSheet(3)'); a.click('pick', { id }); assert(body().includes('さやつき')); assert(/data-g="45">小鉢1杯/.test(body())); assert(a.$('#wnote').textContent.includes('さやをのぞいた'));
-  a.run("$('#g').value='200';prevFood()"); assert(a.$('#prev').innerHTML.includes('236'));
+  a.run('foodSheet(3)'); a.click('pick', { id }); assert(body().includes('さやつき')); assert(/小鉢1杯/.test(body())); assert.deepStrictEqual(a.json('fs.szn'), [1]); assert(a.$('#wnote').textContent.includes('さやをのぞいた'));
+  a.run("$('#g').value='200';fs.typed=true;szSync();prevFood()"); assert(a.$('#prev').innerHTML.includes('236'));
   a.run("$('#amt').outerHTML=''"); a.click('waste'); const h = a.$('#amt').outerHTML;
-  assert(/value="200"/.test(h) && /aria-pressed="true"/.test(h) && /data-g="90">小鉢1杯/.test(h) && !/id="prev"/.test(h), h);
+  assert(/value="200"/.test(h) && /aria-pressed="true"/.test(h) && /szadd/.test(h) && !/id="prev"/.test(h), h);
   assert(a.$('#prev').innerHTML.includes('118')); assert(a.$('#wnote').textContent.includes('100g'));
   a.click('addfood'); assert.deepStrictEqual(foods(), [['枝豆', 100]]);
   // 直すときは、食べる所の g から始まる。食べない所の無い食品には出ない
@@ -3235,6 +3235,24 @@ test('入力欄のマイク: 聞き取った文を欄に入れるだけ。使え
   a.run('closeSheet()'); assert.strictEqual(a.run('mic'), null, '閉じたら止まる');
 });
 
+test('量: 大きさごとに、飲んだ数だけ押して入れられる(350mlを3本、500mlを2本)', () => {
+  const a = load({ guide: 1 }), n = () => a.json('fs.szn'), g = () => String(a.$('#g').value), i = a.run("FOODS.findIndex(f=>f[0]==='ビール')");
+  a.run(`foodSheet(2);foodDetail(${i})`);
+  assert.deepStrictEqual(a.json('fs.sz.slice(0,2)'), [['350ml缶', 350], ['500ml缶', 500]]); assert.strictEqual(n()[0], 1, 'はじめは、ふだんの1本');
+  a.click('szadd', { i: '0' }); a.click('szadd', { i: '0' }); a.click('szadd', { i: '1' }); a.click('szadd', { i: '1' }); assert.strictEqual(g(), '2050');
+  a.click('szsub', { i: '1' }); assert.strictEqual(g(), '1550'); a.click('szadd', { i: '1' }); a.click('addfood');
+  const e = a.json('getDay(cur).foods[0]'); assert.deepStrictEqual([e.n, e.g], ['ビール', 2050]);
+  a.run(`editFood('${e.id}')`); assert.deepStrictEqual(n().slice(0, 2), [3, 2], '直す画面でも、合計から本数を出す');
+  a.run(`mutDay().foods=[];save();foodSheet(3);foodDetail(${i})`); a.click('szadd', { i: '1' }); assert.strictEqual(g(), '500', '見本の1本は、ほかの大きさを押したら替わる');
+  a.run("foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='卵'))"); a.click('szadd', { i: '0' }); assert.strictEqual(g(), '100', '大きさが1つの食品も、押した数で入る');
+  a.run("$('#g').value='120';szSync()"); assert.deepStrictEqual(n(), [0], 'ちょうどにならない量は、数を出さない');
+});
+test('まとめて入れる: 大きさと本数を話しても、本数どおりに読む', () => {
+  const a = load({ guide: 1 }), r = q => a.json(`parseBulk(${JSON.stringify(q)},2).map(l=>[l.f&&l.f[0],l.g])`);
+  for (const q of ['ビール350ml缶3本と500ml缶2本', 'ビールを350ml3本、500ml2本', 'ビール350mlを3本と500mlを2本飲んだ']) assert.deepStrictEqual(r(q), [['ビール', 1050], ['ビール', 1000]], q);
+  assert.deepStrictEqual(r('ビール3本'), [['ビール', 1050]]); assert.deepStrictEqual(r('ビール2杯'), [['ビール', 800]]); assert.deepStrictEqual(r('赤ワイン1本'), [['赤ワイン', 750]]); assert.deepStrictEqual(r('赤ワイン2杯'), [['赤ワイン', 240]]);
+  assert.deepStrictEqual(r('ビール350mlと200mlの牛乳'), [['ビール', 350], ['牛乳', 200]]); assert.deepStrictEqual(r('ビール350ml、いや500ml'), [['ビール', 500]]);
+});
 test('一覧の「＋」: 量の画面を通らずに、書いてある量のまま1回で入る', () => {
   const a = load({ guide: 1 }); a.run("foodSheet(1);fs.q='納豆';foodRows()"); const id = a.run("FID[FOODS.findIndex(f=>f[0]==='納豆')]");
   assert(a.$('#flist').innerHTML.includes(`data-act="qadd" data-id="${id}"`)); a.click('qadd', { id });

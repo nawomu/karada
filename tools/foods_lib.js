@@ -64,14 +64,14 @@ function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1];
   const ctx = vm.createContext({});
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
-  for (const h of ['const WORDS={', 'const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const BUILDS=[', 'const UNIT={']) run(cut(src, h, ';'));
+  for (const h of ['const WORDS={', 'const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const BUILDS=[', 'const UNIT={', 'const UNIT2={']) run(cut(src, h, ';'));
   for (const h of ['const kana=', 'const KANAS=', 'const ALIAS=[']) run(cut(src, h, ';'));
   run(cut(src, 'const SPELL=', ';')); run(cut(src, 'const subLines=', ';'));
   run(cut(src, 'function qForms(', '}'));
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
   return {
-    WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), BUILDS: get('BUILDS'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
+    WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), BUILDS: get('BUILDS'), UNIT: get('UNIT'), UNIT2: get('UNIT2'), START: get('START'), ALIAS: get('ALIAS'),
     lengths: vm.runInContext('FOODS.map(f=>f.length)', ctx).slice(),
     kana: vm.runInContext('kana', ctx),
     subLines: s => Array.from(vm.runInContext('subLines', ctx)(s)), // ロゴの下の字の分け方

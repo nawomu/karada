@@ -248,8 +248,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [], waste = {};
-  let extraPortions = 0;
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [], waste = {}, sizes = {};
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
     if (!new RegExp(`^${region}-\\d{4,}$`).test(id)) errors.push(`${at}: 番号の形が ${region}-0001 ではありません`);
@@ -282,8 +281,8 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       if (!m || !(Number(m[2]) > 0)) { errors.push(`${at}: 1食の量は「1個=80」の形で書きます「${p}」`); return null; }
       return [m[1], Number(m[2])];
     }).filter(Boolean);
-    if (ps.length) unit[id] = ps[0]; // アプリが持てるのは1つ。最初のものを使う
-    extraPortions += Math.max(0, ps.length - 1);
+    if (ps.length) unit[id] = ps[0]; // ふだんの1食の量は、最初のもの。2つめからは、ほかの大きさ(UNIT2)
+    if (ps.length > 1) sizes[id] = ps.slice(1);
     // 重さ = ふつうは空欄。「不明」は、会社が重さを公表していない品。1食分の値をそのまま 100 として持ち、アプリは g を出さずに個数で数える
     if (r['重さ'] === '不明') {
       if (ps.length !== 1 || !/^[1-9]\d*(個|本|枚|袋|食|杯|パック)$/.test(ps[0][0]) || ps[0][1] !== 100) errors.push(`${at}: 重さが「不明」の食品は、1食の量を「1個=100」の形(個数=100 を1つだけ)で書きます`);
@@ -347,8 +346,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     else if (Object.hasOwn(oldName, o)) errors.push(`${at}: 前の名前「${o}」が2つの食品にあります`);
     else oldName[o] = id;
   }
-  if (extraPortions) warns.push(`1食の量の2つめより後 ${extraPortions} 件は、まだアプリに渡していません`);
-  return { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste };
+  return { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste, sizes };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -374,10 +372,10 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste }, kana, cat = x => x) {
+function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste, sizes }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
-    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ`,
+    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst UNIT2=${JSON.stringify(sizes)}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ`,
     ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',' + one : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
@@ -408,7 +406,8 @@ function generateRegion(region, foodsFile) {
   const rows = d.table.rows.filter(r => r['状態'] !== '廃止');
   // 食品のほかに、番号・前の名前・はじめの候補も作る。分類は、アプリの記号にまとめる
   const cats = readCategories(d.table.rows, readWords(N, errors), errors, L.regionFiles(region).categories), starters = foodsFile ? [] : readStarters(d.table.rows, errors, L.regionFiles(region).starters); // foodsFile は、試験で別の表を読むとき
-  const blocks = errors.length ? {} : { ...foodBlocks(d, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows) }) };
+  // ほかの大きさは、まだ渡さない(3000件をこえるので、使う形を決めてから)
+  const blocks = errors.length ? {} : { ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows) }) };
   return { errors, warns, N, ...d, rows, coverage, sanity: sanity(N, d.foods), blocks };
 }
 
@@ -420,7 +419,7 @@ const lockFile = files.lock || FILES.lock;
 
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
-const { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
+const { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste, sizes } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
 // 控えは全部の地域の分をまとめて作る。アプリに入っていない地域でも、番号のまちがいがあれば書きこまない
 const oldLock = readLock(lockFile);
 for (const l of oldLock.split('\n').filter(Boolean)) if (!L.regions().some(id => l.startsWith(id + '-'))) errors.push(`ids.lock: 「${l.split('\t').join(' ')}」の地域の表がありません`);
@@ -484,7 +483,7 @@ const blocks = {
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
-  ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste }, app.kana, catOf),
+  ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste, sizes }, app.kana, catOf),
   ...idBlocks({ fids, oldName, starters, builds, motos: motoIds(table.rows) }),
 };
 const summary = [
@@ -516,7 +515,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({WORDS,FOODS,FID,OLDNAME,UNIT,START,BUILDS,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({WORDS,FOODS,FID,OLDNAME,UNIT,UNIT2,START,BUILDS,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -530,7 +529,7 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['WORDS', 'N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START', 'BUILDS']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
+  for (const k of ['WORDS', 'N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START', 'BUILDS', 'UNIT2']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }
