@@ -7712,7 +7712,7 @@ document.addEventListener('click',ev=>{
   else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
-  else if(a==='wtop'){const w=$('#wt');if(w){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}}
+  else if(a==='wtop'){const w=$('#wt');if(w&&w.scrollIntoView){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}}
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
   else if(a==='close')userClose();
