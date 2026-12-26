@@ -6,6 +6,7 @@
      台本は下の SCRIPTS の1か所。shoot_short.js も、音を合わせるためにここを読む。?t=秒 で、その1こまだけを見る -->
 <style>html,body{margin:0;background:#000;height:100%;overflow:hidden}svg{display:block;height:100vh;width:100vw}</style></head><body>
 <svg id="sv" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="f_gundan.js"></script>
 <script>
 'use strict';
 const BEAT = .5;                              // 1拍の秒数(120)。場面は拍で切る
@@ -15,18 +16,23 @@ const SCRIPTS = {                             // 台本。[何拍目から, 場�
     [28, 'run', '今日からだ。', '走るぞ。'], [32, 'logo'], [38, 'end']],
   2: [[0, 'hey', 'お前の食生活、', '俺に任せてみないか。'], [5, 'ask', 'お前の健康は、', '俺が管理してやるよ。'], [9, 'eat', 'お前は、', '食うだけでいい。'],
     [14, 'stare', '……いや、', '動け。'], [17, 'write', '食べたら書け。', '動いたら書け。'], [21, 'app', '数えるのは、', 'このアプリだ。'], [25, 'see', '見れば、', 'わかる。'],
-    [28, 'run', '走るぞ。', 'ついてこい。'], [32, 'logo'], [38, 'end']]};
+    [28, 'run', '走るぞ。', 'ついてこい。'], [32, 'logo'], [38, 'end']],
+  3: [[0, 'gang', '出たな。', 'F軍団。'], [4, 'boss', '動くの?', 'めんどくせえ。'], [8, 'hero', 'そこまでだ。'], [11, 'throw', '食え!', 'もっと食え!'], [17, 'yum', '……', 'うまい。'],
+    [20, 'but', 'だが、', '食ったら動け。'], [24, 'squat', 'スクワット、', '5回。'], [31, 'run', 'F軍団も、', '走った。'], [35, 'logo'], [41, 'end']]};
 const SCENES = SCRIPTS[typeof NO === 'undefined' ? new URLSearchParams(location.search).get('s') || 1 : NO];   // NO は shoot_short.js が渡す
+const FOE = SCENES.some(s => s[1] === 'gang'), FSAY = ['boss', 'throw'];   // F軍団が出る台本か、F軍団がしゃべる場面
+const THROW = [[0, .8], [1, 1.2], [2, 1.55], [3, 1.85], [4, 2.1], [0, 2.3]], LAND = .3;   // 投げる食べ物と、投げる時間(着くのは .4 秒あと)。ブロッコZが降りる時間
+const SAY = n => n === 'hero' ? .4 : .08;       // 場面が始まってから、しゃべり出すまでの秒数
 const CHAR = .045;                            // 1字を打つ秒数
 const END = SCENES[SCENES.length - 1][0] * BEAT;
-let B, K, SH, AY, tag = '';                      // tag:ロゴの下の1行(元は ui.csv の app.sub)
+let B, K, SH, AY, LW, tag = '';                  // LW:名前の幅。tag:ロゴの下の1行(元は ui.csv の app.sub。「・」は出さない)
 async function load() {
   const get = async f => { const r = await fetch(f, {cache: 'no-store'}); if (!r.ok) throw Error(f); return r.text(); };
   const src = await get('broccoli.html'), a = src.indexOf("'use strict';"), b = src.indexOf('/* ---- 動かす ---- */');
   if (a < 0 || b < a) throw Error('broccoli.html の形が変わっています');
   B = new Function(src.slice(a, b) + `\nconst buttons=()=>{},Q=new URLSearchParams('');$('speeds')||document.body.insertAdjacentHTML('beforeend','<i id="speeds" hidden></i>');
-    return {load,runPose:p=>runPose(p),FOODS,ring,outBack,outCubic,inCubic,prog,clamp,lerp,rnd,f1,logoArt,get:()=>({K,SH,AY})};`)();
-  await B.load(); ({K, SH, AY} = B.get());
+    return {load,runPose:p=>runPose(p),FOODS,ring,outBack,outCubic,inCubic,prog,clamp,lerp,rnd,f1,logoArt,get:()=>({K,SH,AY,LW:NB[2]*ZK})};`)();
+  await B.load(); ({K, SH, AY, LW} = B.get());
 }
 const at = n => SCENES.find(s => s[1] === n)[0] * BEAT;
 const ARM = {down: {aba: -16, abb: 14, afa: 18, afb: 14}, hip: {aba: -52, abb: 98, afa: 18, afb: 14}, point: {aba: -52, abb: 98, afa: 96, afb: -4}, eat: {aba: 50, abb: 60, afa: 88, afb: 50}, up: {aba: -52, abb: 98, afa: 128, afb: 14}};
@@ -34,9 +40,9 @@ function draw(t) {
   const {ring, outBack, outCubic, inCubic, prog, clamp, lerp, rnd, f1} = B, W = 360, H = 640, BG = '#070a08', D = Math.PI / 180, TAU = Math.PI * 2;
   let i = SCENES.length - 2; while (i > 0 && t < SCENES[i][0] * BEAT) i--;
   const [b0, name, ...lines] = SCENES[i], t0 = b0 * BEAT, u = t - t0, len = SCENES[i + 1][0] * BEAT - t0;
-  const typed = Math.max(0, (u - .08) / CHAR), all = lines.join('').length, talking = all && typed < all + 2;
+  const typed = Math.max(0, (u - SAY(name)) / CHAR), all = lines.join('').length, talking = all && typed < all + 2;
   // 形:立ち姿。腕は場面ごとに、前の形から 0.18 秒で移る
-  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
+  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point', hero: 'hip', throw: 'eat', yum: 'hip', but: 'point', squat: 'point'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
   let o = Object.assign({}, SH, {ba: 0, lba: -10, lbb: 0, lfa: 12, lfb: 0}), s = .74, cx = 180, fy = 560, lift = 0, rot = 0, art = '', back = '', front = '', shake = 0, wob = 0;
   const A = ARM[prev], Z = ARM[arms[name] || 'down']; for (const k in Z) o[k] = lerp(A[k], Z[k], w);
   o.hy = 2.5 * Math.sin(t * TAU / BEAT / 2);                        // 息
@@ -62,32 +68,56 @@ function draw(t) {
       front += ring2(72, 500, 128, 86, '#a5e06f', .15) + ring2(246, 500, 148, 86, '#ffa45c', .5); }   // 食べた・運動
     front += '</g>';
   }
+  // F軍団の台本:投げられた物を全部食べて太り、スクワットで戻る
+  let hide = false, fat = 0; const J = (a, d = 5) => ring(u - a, 4, d), bob = j => 5 * Math.sin(t * TAU / BEAT / 2 + j);
+  if (name === 'gang') { hide = true; const G = [[2, 272, 536, .42, .3], [1, 116, 548, .52, .05], [0, 78, 622, .33, .55], [3, 272, 622, .33, .8]];
+    G.forEach(([n, x, y, k, a]) => { const e = prog(u, a, .28); if (e > 0) front += FG.guy(n, x, y + (1 - outBack(e)) * 420, k, {by: bob(n), jig: 1.4 * J(a + .22), hr: [0, 8 * Math.sin(t * 6 + n)], hl: [0, 8 * Math.cos(t * 6 + n)]}); });
+    shake = 5 * Math.exp(-9 * Math.max(0, u - .25)) * (u > .25); }
+  if (name === 'boss') { hide = true; const e = outCubic(prog(u, 0, .25)), h = outBack(prog(u, .75, .35)) * (1 - .25 * Math.max(0, Math.sin((u - 1.1) * 14)) * (u > 1.1));
+    front += FG.guy(1, 184, lerp(690, 800, e), lerp(.8, 1.02, e), {by: bob(0), hr: [-122 * h, -18 * h], jig: .25 * Math.sin(u * 14) * (u > 1.1)}); }
+  if (name === 'hero') { const e = prog(u, 0, LAND), v = Math.max(0, u - LAND), up = v < .45 ? 70 * 4 * (v / .45) * (1 - v / .45) : 0; s = .56; cx = 98; lift = (1 - inCubic(e)) * 900; wob = .3 * J(LAND, 6); shake = 11 * Math.exp(-6 * v) * (v > 0);
+    back += FG.guy(1, 272, 566 - up, .5, {jig: 1.6 * J(LAND + .45), slip: 26 * prog(v, .1, .1) * (1 - prog(v, .8, .1)), hl: [42, -up * .4], hr: [-18, -up * .4]});
+    if (v > 0 && v < .5) back += `<ellipse cx="98" cy="563" rx="${f1(60 + 420 * v)}" ry="${f1(8 + 40 * v)}" fill="none" stroke="#dfe6c8" stroke-width="${f1(7 * (1 - v * 2))}"/>`; }
+  if (name === 'throw') { s = .56; cx = 98; const d = K.dotPts(o), M = [(d[0][0] + d[1][0]) / 2 + 6, (d[0][1] + d[1][1]) / 2 + 58]; let p = 0, th = 0;
+    THROW.forEach(([n, a], j) => { const v = (u - a) / .4, q = Math.min(v, 1); p += J(a + .4, 7); th += Math.exp(-(((u - a) / .09) ** 2)); fat += outBack(prog(u, a + .4, .2)) / THROW.length;
+      if (v > 0 && v < 1.2) art += `<g transform="translate(${f1(lerp(M[0] + (j % 2 ? 390 : 230), M[0], q))} ${f1(lerp(M[1] + 60, M[1], q) - 150 * Math.sin(Math.PI * q))}) rotate(${f1((1 - q) * 260)}) scale(${f1(v < 1 ? 1 : 1 - (v - 1) / .2)})">${FG.FOOD[n]}</g>`; });
+    p = clamp(p, -1, 1.2); o.hh = 1 - .08 * p; o.hw = 1 + .06 * p; wob = .3 * p;
+    back += FG.guy(1, 272, 566, .5, {food: false, hl: [-34 * th, -84 * th + 40], hr: [0, 40 - 60 * th], tilt: -7 * th, jig: .8 * th}); }
+  if (name === 'yum') { fat = 1; const z = outCubic(prog(u, .1, .6)); s = lerp(.56, 1.3, z); fy = lerp(560, 800, z); cx = lerp(98, 168, z); o.hd = SH.hd + 10 * Math.sin(Math.PI * prog(u, .75, .35)); }
+  if (name === 'but') { fat = 1; s = .74; cx = 145; wob = .2 * land; o.ba += 6 * outCubic(prog(u, 0, .25)); if (u > .45) shake = 5 * Math.exp(-8 * (u - .45)); }
+  let cnt = 0; if (name === 'squat') { const v = u - 2 * BEAT, c = v / BEAT; cnt = v >= 0 ? Math.min(5, Math.floor(c) + 1) : 0; const dn = v > 0 && c < 5 ? (1 - Math.cos(TAU * c)) / 2 : 0, bounce = Math.sin(TAU * c) * (v > 0 && c < 5);
+    fat = 1 - clamp(v > 0 ? c / 5 : 0); s = .5; cx = 178; fy = 498; Object.assign(o, {lba: lerp(-10, -58, dn), lbb: 58 * dn, lfa: lerp(12, 64, dn), lfb: -64 * dn, afa: lerp(20, 92, dn), afb: 0, aba: lerp(-16, 70, dn), abb: 10}); wob = .08 * bounce;
+    [[0, 48, 626, .3], [1, 135, 626, .3], [2, 224, 626, .3], [3, 312, 626, .3]].forEach(([n, x, y, k], j) => { const q = v > 0 && c < 5 ? (1 - Math.cos(TAU * (c - .06 * (j + 1)))) / 2 * (c > .06 * (j + 1)) : 0; back += FG.guy(n, x, y, k, {sq: q, food: false, jig: 1.1 * bounce, hl: [40, 10 + 14 * q], hr: [-40, 10 + 14 * q]}); }); }
   if (name === 'run' || name === 'logo') {
     const R = name === 'run', stop = Math.max(0, t - at('logo')), run = R ? outCubic(prog(u, 0, .25)) : 0, phi = R ? TAU * 3 * u : 0;   // 3回転×2秒:ちょうどアイコンの形で止まる
     o = B.runPose(phi); lift = K.bounce(o, phi, 9, run); const q = R ? 0 : outCubic(prog(u, .35, .5));
     if (!R) { o.hx += 28 * ring(stop, 2.6, 5); o.hd += 16 * ring(stop - .05, 2.6, 4.5); o.ba += 9 * ring(stop, 2.6, 6); wob = .22 * ring(stop - .04, 5, 6); shake = 8 * Math.exp(-9 * stop); }
     s = lerp(.8, .62, q); fy = lerp(560, 392, q); cx = R ? lerp(150, 180, outCubic(prog(u, 0, .4))) : 180;
+    if (FOE) { const g = R ? 0 : 420 * inCubic(prog(u, 0, .45)); s = R ? .6 : lerp(.6, .62, q); if (R) cx = 252; else cx = lerp(252, 180, outCubic(prog(u, .1, .5)));   // F軍団が、うしろから付いてくる。ロゴの前に走りぬける
+      if (g < 419) [[0, 34, 516, .3], [2, 112, 512, .3], [1, 62, 604, .4], [3, 146, 606, .32]].forEach(([n, x, y, k], j) => { const a = phi + j * 1.3, c = Math.sin(a), up = Math.abs(Math.cos(a)); front += FG.guy(n, x + g + 5 * Math.sin(t * 3 + j), y - 12 * up, k, {food: false, fl: [14, -46 * Math.max(0, c)], fr: [14, -46 * Math.max(0, -c)], hl: [34, 30 * c + 16], hr: [-34, -30 * c + 16], tilt: 7, jig: .9 * Math.cos(a * 2)}); }); }
     if (R) { const fl = Math.floor(t * 24); for (let j = 0; j < 22; j++) { const x = rnd(j + fl * 31) * (W + 80), y = 210 + rnd(j * 7 + fl) * 340; back += `<path d="M${f1(x)} ${f1(y)}h${f1(-40 - 90 * rnd(j + fl * 3))}" stroke="#cfe8c0" stroke-width="2" stroke-linecap="round" opacity=".28"/>`; }
       for (let j = 0; j < 3; j++) { const a = (t * 6 % 1 + j) / 3; back += `<circle cx="${f1(118 - 130 * a)}" cy="${f1(552 - 40 * a)}" r="${f1(9 + 30 * a)}" fill="#7a6a55" opacity="${(.5 * (1 - a)).toFixed(2)}"/>`; } }
   }
-  o.bw = SH.bw * (1 + wob); o.bl = SH.bl * (1 - wob * .3);
+  o.bw = SH.bw * (1 + wob + 1.5 * fat); o.bl = SH.bl * (1 - wob * .3);
   // うしろ:探偵の部屋。ブラインドのすき間から入る光と、足もとの影
   const day = name === 'run' || name === 'logo' ? 0 : 1, sway = 3 * Math.sin(t * .7);
   let room = ''; if (day) for (let j = 0; j < 9; j++) room += `<path d="M${f1(-30 + sway)} ${206 + j * 40}L390 ${150 + j * 40}v15L${f1(-30 + sway)} ${221 + j * 40}Z" fill="#cfe3b4" opacity=".085"/>`;
-  room += `<ellipse cx="${f1(cx)}" cy="${f1(fy + 3)}" rx="${f1(112 * s * (1 - lift / 90))}" ry="${f1(12 * s)}" fill="#000" opacity=".55"/>`;
+  if (!hide) room += `<ellipse cx="${f1(cx)}" cy="${f1(fy + 3)}" rx="${f1(112 * s * (1 - lift / 90))}" ry="${f1(12 * s)}" fill="#000" opacity=".55"/>`;
   const sh = [shake * Math.sin(t * 83), shake * Math.sin(t * 97 + 1)];
   // 字:上の3分の1(下と右は、投稿サイトのボタンが重なる)。打っていくが、行の場所は動かさない
   let cap = '', c0 = 0; const big = name === 'stare' ? 1.06 : 1, fs = 43 * big, y0 = name === 'good' ? 142 : lines.length > 1 ? 104 : 128;
   lines.forEach((l, j) => { const n = clamp(Math.floor(typed) - c0, 0, l.length); c0 += l.length; const f = Math.min(fs, 318 / l.length), hot = j === lines.length - 1;
-    if (n) cap += `<text x="${f1(180 - l.length * f / 2)}" y="${f1(y0 + j * 54)}" font-size="${f1(f)}" fill="${hot ? '#fff' : '#dfe6da'}" stroke="${BG}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${l.slice(0, n)}</text>`; });
+    if (n) cap += `<text x="${f1(180 - l.length * f / 2)}" y="${f1(y0 + j * 54)}" font-size="${f1(f)}" fill="${FSAY.includes(name) ? '#f7c95a' : hot ? '#fff' : '#dfe6da'}" stroke="${BG}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${l.slice(0, n)}</text>`; });
+  if (cnt) { const q = prog(u - 2 * BEAT - (cnt - 1) * BEAT, 0, .16); cap += `<text transform="translate(180 248) scale(${(1.5 - .5 * outBack(q)).toFixed(3)})" text-anchor="middle" font-size="84" fill="#8fd46a" stroke="${BG}" stroke-width="10" paint-order="stroke">${cnt}</text>`; }
   let logo = ''; if (name === 'logo') { const v = u - .6, g = prog(v, 0, .45), h = prog(v, .7, .4);
     if (g > 0) logo += `<g transform="translate(180 460) scale(1.22) translate(-180 -338)">${B.logoArt(g, v)}</g>`;
-    if (h > 0) logo += `<text x="180" y="502" text-anchor="middle" font-size="14.6" font-weight="700" fill="#cdd5cb" opacity="${h.toFixed(2)}">${tag}</text>`; }
+    if (h > 0) logo += `<text x="${f1(180 - LW * .61)}" y="489" textLength="${f1(LW * 1.22)}" font-size="${(LW * 1.22 / (tag.length - .5)).toFixed(2)}" font-weight="400" fill="#8f9892" opacity="${h.toFixed(2)}">${tag}</text>`; }
+  const foot = name === 'squat' ? Math.max(...['lb', 'lf'].map(k => K.limbPts(o, k)[2][1] + o[k + 'w'] / 2)) : AY;
   document.getElementById('sv').innerHTML = `<rect width="${W}" height="${H}" fill="${BG}"/><g transform="translate(${f1(sh[0])} ${f1(sh[1])})">${room}${back}`
-    + `<g transform="translate(${f1(cx - 276 * s)} ${f1(fy - (AY + lift) * s)}) scale(${s.toFixed(4)})">${K.shapes(o, BG)}${art}</g>${front}</g>`
+    + (hide ? '' : `<g transform="translate(${f1(cx - 276 * s)} ${f1(fy - (foot + lift) * s)}) scale(${s.toFixed(4)})">${K.shapes(o, BG)}${art}</g>`) + `${front}</g>`
     + `<g font-family="'Hiragino Sans',sans-serif" font-weight="800">${cap}${logo}</g>`;
 }
 const Q = new URLSearchParams(location.search);
-load().then(async () => { const m = (await (await fetch('../データ/元/ui.csv')).text()).split('\n').find(l => l.startsWith('app.sub,')); if (!m) throw Error('ui.csv に app.sub がありません'); tag = m.split(',')[1]; window.ready = true;
+load().then(async () => { const m = (await (await fetch('../データ/元/ui.csv')).text()).split('\n').find(l => l.startsWith('app.sub,')); if (!m) throw Error('ui.csv に app.sub がありません'); tag = m.split(',')[1].replace('・', '\u2002'); window.ready = true;
   if (Q.has('rec')) return; if (Q.has('t')) return draw(+Q.get('t')); const s = performance.now(); (function f() { draw((performance.now() - s) / 1000 % END); requestAnimationFrame(f); })(); }).catch(e => { document.body.textContent = '読めません: ' + e.message; window.failed = e.message; });
 </script></body></html>

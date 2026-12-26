@@ -5,7 +5,8 @@
    文の元は データ/ページ/<名前>.html。頭と下のナビ・見た目は データ/ページ/_枠.html。5枚は手で直さない。
    二重に持たないように、次の形で元から読む:
      {{t:鍵}} 画面の言葉(ui.csv の日本語)  {{n:foods|ex|nut}} 食品(100品きざみで切り捨て)・運動・栄養素の数  {{tool:名前}} AIの受け口の道具の名前(server/mcp.ts)
-     {{app}} 名前  {{base}} 公開先のURL  {{aiadd}} Claude のコネクターのページ  {{root}} 画面の色  {{host8}} 受け口の住所の初め  {{logo}}・{{word}} ロゴ */
+     {{app}} 名前  {{base}} 公開先のURL  {{aiadd}} Claude のコネクターのページ  {{root}} 画面の色  {{host8}} 受け口の住所の初め  {{logo}}・{{word}} ロゴ
+     {{sub1}}・{{sub2}} ロゴの下の「何のアプリか」(1行・2行) */
 'use strict';
 const { fs, path, ROOT, loadApp } = require('./foods_lib.js');
 const PAGES = ['about', 'ai', 'health', 'terms', 'privacy'], DIR = path.join(ROOT, 'データ', 'ページ');
@@ -23,6 +24,8 @@ function generate() {
     logo: one(html, /\nconst LOGO='(<svg[^']+<\/svg>)'/, 'LOGO').replace('<svg ', '<svg class="logo" aria-hidden="true" '),
     word: `<svg class="word" viewBox="${Z.full.join(' ')}" aria-hidden="true"><path d="${Z.name}" fill="currentColor"/><g transform="translate(${x} ${y}) scale(${k})"><path d="${Z.d}" fill="${Z.c}"/></g></svg>`,
   };
+  const subs = app.subLines(words.map?.get('app.sub')?.[0] ?? words.get('app.sub')[0]);
+  val.sub1 = subs.join('\u2002'); val.sub2 = subs.join('<br>'); // ロゴの下の字:大きいロゴは1行、小さいロゴは2行(「・」は出さない)
   const num = { foods: (Math.floor(app.FOODS.length / 100) * 100).toLocaleString('en-US'), ex: read('データ', '運動一覧.csv').trim().split('\n').length - 1, nut: app.N.length };
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fill = (text, own, at) => text.replace(/\{\{([^{}]+)\}\}/g, (all, k2) => {

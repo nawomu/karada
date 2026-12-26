@@ -66,7 +66,7 @@ function loadApp() {
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
   for (const h of ['const WORDS={', 'const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const UNIT={']) run(cut(src, h, ';'));
   for (const h of ['const kana=', 'const KANAS=', 'const ALIAS=[']) run(cut(src, h, ';'));
-  run(cut(src, 'const SPELL=', ';'));
+  run(cut(src, 'const SPELL=', ';')); run(cut(src, 'const subLines=', ';'));
   run(cut(src, 'function qForms(', '}'));
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
@@ -74,6 +74,7 @@ function loadApp() {
     WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
     lengths: vm.runInContext('FOODS.map(f=>f.length)', ctx).slice(),
     kana: vm.runInContext('kana', ctx),
+    subLines: s => Array.from(vm.runInContext('subLines', ctx)(s)), // ロゴの下の字の分け方
     // 渡した言いかえの表で、打った言葉の候補を作る(アプリの qForms そのもの)
     forms: (alias, word) => { ctx.ALIAS2 = alias; return Array.from(vm.runInContext(`ALIAS=ALIAS2;SPELL=ALIAS.filter(x=>x[2]===3).map(([a,b])=>[kana(a),kana(b)]);qForms(${JSON.stringify(word)})`, ctx), a => Array.from(a)); },
   };

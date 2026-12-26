@@ -152,4 +152,4 @@ node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)�
 
 ## 縦のショート動画
 
-`node tools/shoot_short.js` で、`tools/short.html` の動きを撮り、音を付けて `tools/out/short_1.mp4`(1080×1920)にします。セリフと場面の長さは `short.html` の `SCRIPTS` だけで変えます。別の台本は `--script 2` で選びます。`--still 1,2.5` を付けると、その秒のこまだけを並べた絵になります。
+`node tools/shoot_short.js` で、`tools/short.html` の動きを撮り、音を付けて `tools/out/short_1.mp4`(1080×1920)にします。セリフと場面の長さは `short.html` の `SCRIPTS` だけで変えます。別の台本は `--script 2` で選びます。敵キャラクター「F軍団」の絵の元は `f_gundan.js` です。`--still 1,2.5` を付けると、その秒のこまだけを並べた絵になります。

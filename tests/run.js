@@ -1772,6 +1772,10 @@ test('ホームページ: 5枚は、元(データ/ページ と ui.csv)から作
   assert(mcp.includes(`websiteUrl: "${base}about.html"`), 'server/mcp.ts の websiteUrl が canonical とちがう(直したら配置もする)');
   assert(mcp.includes(`serverInfo: { name: "${a.run('APPNAME')}", title: "${a.run('APPNAME')}"`), '受け口が名乗る名前が、アプリの名前とちがう');
   for (const w of ['app.sub', 'app.desc']) assert(out['about.html'].includes(a.run(`t('${w}')`)));
+  // ロゴの下の字の決まり(仕様書 6-3):言葉は app.sub のまま、「・」だけ出さない。2行に分ける所は1か所
+  const sub = a.json('subLines()'); assert.deepStrictEqual([sub.length, sub.join('・')], [2, a.run("t('app.sub')")]);
+  assert.deepStrictEqual(a.json("subLines('Calorie counter & diet app for food and exercise')"), ['Calorie counter & diet app', 'for food and exercise']);
+  assert(out['about.html'].includes(`<small>${sub.join('<br>')}</small>`) && out['about.html'].includes(`${sub.join('\u2002')}</figcaption>`) && a.run('nameMark()').includes(`<small>${sub.join('<br>')}</small>`));
   a.run("tab='settings'"); for (const u of Object.values(a.json('SITE'))) assert(a.view().includes(`href="${u}"`) && files.includes(u), 'アプリの設定からのリンク: ' + u);
 });
 test('データの一覧(kanri.html): 元の表を全部ならべていて、写しを持たない', () => {
