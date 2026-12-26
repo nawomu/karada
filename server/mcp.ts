@@ -13,7 +13,7 @@ async function rpc(fn: string, args: unknown) {
 }
 // 栄養素の並びはアプリ(index.html の N)と同じ
 const N = ["kcal", "p", "f", "c", "ca", "mg", "fe", "zn", "a", "d", "b1", "b2", "b6", "vc", "fib", "sat", "salt", "nia", "pa", "bio", "fol", "b12", "ve", "vk", "pot", "phos", "iod", "se", "cu", "mn", "cr", "mo", "sug", "chol", "alc", "n3", "n6"];
-const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat", c: "g carbohydrate", ca: "mg calcium", mg: "mg magnesium", fe: "mg iron", zn: "mg zinc", a: "µg vitamin A", d: "µg vitamin D", b1: "mg vitamin B1", b2: "mg vitamin B2", b6: "mg vitamin B6", vc: "mg vitamin C", fib: "g fibre", sat: "g saturated fat", salt: "g salt", nia: "mg niacin equivalents", pa: "mg pantothenic acid", bio: "µg biotin", fol: "µg folate", b12: "µg vitamin B12", ve: "mg vitamin E (alpha-tocopherol)", vk: "µg vitamin K", pot: "mg potassium", phos: "mg phosphorus", iod: "µg iodine", se: "µg selenium", cu: "mg copper", mn: "mg manganese", cr: "µg chromium", mo: "µg molybdenum", sug: "g sugars and starch (available carbohydrate, excluding fibre)", chol: "mg cholesterol", alc: "g pure alcohol", n3: "g omega-3 fatty acids", n6: "g omega-6 fatty acids" };
+const UNIT: Record<string, string> = { kcal: "kcal", p: "g protein", f: "g fat", c: "g total carbohydrate (net carbs + fibre)", ca: "mg calcium", mg: "mg magnesium", fe: "mg iron", zn: "mg zinc", a: "µg vitamin A", d: "µg vitamin D", b1: "mg vitamin B1", b2: "mg vitamin B2", b6: "mg vitamin B6", vc: "mg vitamin C", fib: "g fibre", sat: "g saturated fat", salt: "g salt", nia: "mg niacin equivalents", pa: "mg pantothenic acid", bio: "µg biotin", fol: "µg folate", b12: "µg vitamin B12", ve: "mg vitamin E (alpha-tocopherol)", vk: "µg vitamin K", pot: "mg potassium", phos: "mg phosphorus", iod: "µg iodine", se: "µg selenium", cu: "mg copper", mn: "mg manganese", cr: "µg chromium", mo: "µg molybdenum", sug: "g net carbs (糖質: total carbohydrate minus fibre)", chol: "mg cholesterol", alc: "g pure alcohol", n3: "g omega-3 fatty acids", n6: "g omega-6 fatty acids" };
 // 栄養素は「何番目か」でなく記号で指す
 const IX: Record<string, number> = Object.fromEntries(N.map((k, i) => [k, i]));
 const MEALS = ["朝食", "昼食", "夕食", "間食"], MEAL_EN = ["breakfast", "lunch", "dinner", "snack"];
@@ -24,6 +24,14 @@ const EXRATES = [100, 80, 50, 0];
 const EXREC = 80, EXOLD = 75;   // EXOLD は前の版のおすすめ。残っていたら EXREC として数える
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 日本時間
 const shift = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+// 炭水化物 = 糖質 + 食物繊維。2つ分かれば残りを出す(アプリの carbOf と同じ。違うとテストが落ちる)
+function carbOf(v: any[], i: number) {
+  const c = v[IX.c], s = v[IX.sug], b = v[IX.fib], r2 = (x: number) => Math.round(x * 100) / 100;
+  if (i === IX.sug) return c != null && b != null ? Math.max(0, r2(c - b)) : c != null && s != null ? Math.min(c, s) : s;
+  if (i === IX.fib) return b ?? (c != null && s != null ? Math.max(0, r2(c - s)) : b);
+  if (i === IX.c) return c ?? (s != null && b != null ? r2(s + b) : c);
+  return v[i];
+}
 const str = (v: unknown, n: number) => (typeof v === "string" ? Array.from(v.trim().replace(/\p{Surrogate}/gu, "")).slice(0, n).join("") : "");
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : null);
 const day = (v: unknown) => { if (v === undefined || v === null || v === "") return today(); if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))) throw new Refused("date must look like 2026-01-31."); return v; };
@@ -65,6 +73,15 @@ function waitingRequests(es: any[]) {
   return w.length ? { waiting_requests: w.slice(0, 20).map((e) => { const old = askFoods(es, e.id).map((f) => f.data.n); return { request_id: e.id, date: e.day, meal: MEAL_EN[askOf(e)!], text: e.data.text, ...(old.length ? { already_saved: old } : {}) }; }) } : {};
 }
 
+// 食品の表に足す候補:アプリでさがして無かった言葉(設定の miss)と、直近60日に、食品の番号(fid)なしで入った物(AI が調べて入れた物・カロリーだけの物・手で書いた物)
+function missingFoods(es: any[], s: any, t: string) {
+  const from = shift(t, 1 - MISSDAYS), by = new Map<string, any>();
+  for (const e of es) { if (e.kind !== "food" || e.day < from || e.day > t || e.data.fid || !e.data.n) continue; const x = by.get(e.data.n), g = +e.data.g || 100;
+    if (x) { x.times++; if (e.day > x.last) x.last = e.day; } else by.set(e.data.n, { name: str(e.data.n, LIMITS.nameMax), times: 1, last: e.day, g, kcal: Math.round((e.data.v?.[IX.kcal] ?? 0) * g / 100) }); }
+  const searched = (Array.isArray(s.miss) ? s.miss : []).filter((x: any) => typeof x?.w === "string").slice(0, 60).map((x: any) => ({ word: str(x.w, LIMITS.nameMax), times: num(x.n) || 1, last: x.d })), named = [...by.values()].sort((a, b) => b.times - a.times || (a.last < b.last ? 1 : -1)).slice(0, 60);
+  return searched.length || named.length ? { not_in_food_list: { ...(searched.length ? { searched_but_not_found: searched } : {}), ...(named.length ? { recorded_by_name_only: named } : {}), note: `Foods the app's own food list may lack: words the user searched for in vain, and foods of the last ${MISSDAYS} days saved by name only (by an AI, as calories only, or typed by hand). Use it only when the user asks which foods to add; do not bring it up otherwise.` } } : {};
+}
+
 // 直近30日のコメントへの反応のまとめ。AIの名前ごとのグー・ブーの数と、新しいものから5件ずつ。反応が1つも無ければ出さない
 function feedback(es: any[], t: string) {
   const from = shift(t, 1 - LIMITS.feedbackDays), by: Record<string, { good: number; not_for_me: number }> = {};
@@ -76,6 +93,7 @@ function feedback(es: any[], t: string) {
 }
 
 // ▼数え方(アプリの index.html の dayKind・counted・logged と同じ決まり。図と表は 流れの図.md の 7-1。テストがここから ▲ までを読んで、同じ見本を両方に通す。型は : any だけにする)
+const MISSDAYS = 60;   // 足す候補を見る日数
 const PARTLY = LIMITS.partly, PLANMAX = LIMITS.planMax;
 const partial = (eaten: any, lo: any) => eaten < lo * PARTLY;
 // 食べなかった食事の番号。記録は note の skip(朝0・昼1・夕2。間食には無い)。その食事に食べ物があれば、印は無いものとみる
@@ -147,14 +165,14 @@ async function call(name: string, a: any, key: string, st0: any) {
       const sk = skippedMeals(es);   // 利用者が「食べなかった」を付けた食事
       if (!es.length) { days.push({ date: d, recorded: false }); continue; }
       const tot: Record<string, number> = {}, unknown: string[] = [];
-      N.forEach((k, j) => { let sum = 0, miss = false; for (const f of foods) { const v = f.data.v?.[j]; if (v == null) miss = true; else sum += v * f.data.g / 100; } tot[k] = r1(sum); if (miss && foods.length) unknown.push(k); });
+      N.forEach((k, j) => { let sum = 0, miss = false; for (const f of foods) { const v = carbOf(f.data.v ?? [], j); if (v == null) miss = true; else sum += v * f.data.g / 100; } tot[k] = r1(sum); if (miss && foods.length) unknown.push(k); });
       days.push({ date: d, ...(foods.length ? { eaten_total: tot } : { food_recorded: false }), ...(unknown.length ? { some_foods_lack_values_for: unknown } : {}), burned_by_exercise_kcal: ex.reduce((x, e) => x + (e.data.kcal || 0), 0),
         foods: foods.map((f) => ({ id: f.id, meal: MEAL_EN[f.data.m] ?? "snack", name: f.data.n, g: f.data.g, kcal: Math.round((f.data.v?.[IX.kcal] ?? 0) * f.data.g / 100) })),
         exercise: ex.map((e) => ({ id: e.id, name: e.data.n, kcal: e.data.kcal, ...(e.data.min ? { minutes: e.data.min } : {}) })), ...(w ? { weight_kg: w.data.kg } : {}), ...(hk ? { iphone_health: { ...(hk.data.steps ? { steps: hk.data.steps } : {}), ...(hk.data.kcal ? { active_energy_kcal: hk.data.kcal } : {}), note: "From the iPhone Health app for the whole day, everyday movement included. Not part of burned_by_exercise_kcal unless the user added it as exercise." } } : {}), ...(sk.length ? { skipped_meals: sk.map((m: number) => MEAL_EN[m]) } : {}), ...(notes.length ? { notes } : {}), ...diaryOf(ns, ex) });
     }
     const lo = T?.[IX.kcal]?.[0] ?? 0, exRate = s.exRate === EXOLD ? EXREC : EXRATES.includes(s.exRate) ? s.exRate : 100;
     return { today: t, from, can_edit_and_delete: s.aiEdit === true, week_review: { last_7_days: week(st.entries as any[], t, 0, lo, exRate), the_7_days_before: week(st.entries as any[], t, 7, lo, exRate), note: "avg_* use the same days as the app (days_averaged): days with food recorded, without rest days and days below half of the lower kcal target (likely incomplete), and today only once it has reached the target. When the user marked at least one of breakfast, lunch and dinner as not eaten (skipped_meals) and the others are recorded or marked too, the day is complete: it counts however small the total is, today included; a day with all three not eaten counts as a day with 0 kcal." }, body_weight_kg: lw?.data.kg ?? s.weight ?? null, course: s.courseName ?? null, ...(typeof s.typeText === "string" && s.typeText.trim() ? { user_type: str(s.typeText, 200) } : {}), exercise_goal_kcal_per_day: s.exGoal || null, exercise_subtracted_percent: exRate,
-      daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", ...waitingRequests(st.entries as any[]), ...feedback(st.entries as any[], t), days };
+      daily_targets: T ? Object.fromEntries(N.map((k, j) => [k, { unit: UNIT[k], min: T[j]?.[0] ?? null, max: T[j]?.[1] ?? null }])) : "not set yet: the user has not opened the app since connecting", ...waitingRequests(st.entries as any[]), ...feedback(st.entries as any[], t), ...missingFoods(st.entries as any[], s, t), days };
   }
   if (name === "add_food") {
     // 頼みごとへの答えのとき:日と食事は、頼みごとのほうを使う
@@ -289,7 +307,7 @@ async function one(m: any, key: string, st: any) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.7", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.8", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {

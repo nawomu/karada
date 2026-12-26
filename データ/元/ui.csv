@@ -1079,7 +1079,7 @@ export.md.week,今日までの7日間のまとめ,Summary of the last 7 days,書
 export.md.noWeek,この7日間の記録はありません,No records in these 7 days,書き出し(CSV・Markdown)。英語は未確認
 export.md.rest, おやすみの日, Rest day,書き出し(CSV・Markdown)。英語は未確認
 export.md.plan, 多めに食べる予定 +{n}kcal, Planned to eat more +{n}kcal,書き出し(CSV・Markdown)。英語は未確認
-export.md.totalNet,合計: 差し引き {net}kcal(食事 {eat}kcal)・{p}・{f}・{c}・運動 {ex}kcal,Total: net {net}kcal (food {eat}kcal) · {p} · {f} · {c} · exercise {ex}kcal,書き出し(CSV・Markdown)。英語は未確認
+export.md.totalNet,合計: 差し引き {net}kcal(食事 {eat}kcal)・{p}・{f}・{c}〈{sug}・{fib}〉・運動 {ex}kcal,Total: net {net}kcal (food {eat}kcal) · {p} · {f} · {c} [{sug} + {fib}] · exercise {ex}kcal,書き出し(CSV・Markdown)。英語は未確認
 export.md.totalEx,合計: 食事の記録なし・運動 {ex}kcal,Total: no meals logged · exercise {ex}kcal,書き出し(CSV・Markdown)。英語は未確認
 export.md.nutrient,{name} {v},{name} {v},書き出し(CSV・Markdown)。英語は未確認
 export.md.weight,体重: {n}{wu},Weight: {n}{wu},書き出し(CSV・Markdown)。英語は未確認
@@ -1102,7 +1102,7 @@ export.ai.noRecord,{date} 記録なし{rest}{plan},{date} No records{rest}{plan}
 export.ai.restMark,(おやすみの日),(rest day),AIに渡す文。英語は未確認
 export.ai.planMark,(多めに食べる予定 +{n}kcal),(planned to eat more +{n}kcal),AIに渡す文。英語は未確認
 export.ai.partial,{v}以上(一部の記録に数値なし),{v} or more (some records lack values),AIに渡す文。英語は未確認
-export.ai.day,{date}{rest}{plan} 食事 {eat}kcal({p} {f} {c} {fib} {salt}) / 運動 {ex}kcal,{date}{rest}{plan} Food {eat}kcal ({p} {f} {c} {fib} {salt}) / Exercise {ex}kcal,AIに渡す文。英語は未確認
+export.ai.day,{date}{rest}{plan} 食事 {eat}kcal({p} {f} {c}〈{sug}・{fib}〉 {salt}) / 運動 {ex}kcal,{date}{rest}{plan} Food {eat}kcal ({p} {f} {c} [{sug} + {fib}] {salt}) / Exercise {ex}kcal,AIに渡す文。英語は未確認
 export.ai.nutrient,{name}{v},{name} {v},AIに渡す文。英語は未確認
 export.ai.rough,{name}(ざっくり {n}kcal),{name} (rough {n}kcal),AIに渡す文。英語は未確認
 export.ai.healthNote,(ヘルスケアの数字は、通勤や家事もふくむ1日ぶんの動きです。「{move}」には、そこに書いてある分だけを数えています),(Health app numbers cover the whole day’s activity including commuting and housework. “{move}” counts only what is written there),AIに渡す文。英語は未確認
@@ -1264,3 +1264,4 @@ upd.aria,{settings}、新しい版があります,"{settings}, a new version is 
 site.about,紹介と使い方,About and how to use,設定の一番下。about.html へのリンク。英語は未確認
 site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつなぐ(設定)。ai.html へのリンク。英語は未確認
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
+carb.total,合計,total,栄養素の行。炭水化物に付ける(糖質と食物繊維の合計)。英語は未確認

@@ -91,6 +91,7 @@ async function contract() {
   if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
   await requests({ store, call, failPut: n => { failAt = n; } });
   await edits({ store, call, setSettings: v => { settings = v; }, failPut: n => { failAt = n; } });
+  await missing({ store, call, setSettings: v => { settings = v; }, failPut: n => { failAt = n; } });
   await gate({ store, post, call, setSettings: v => { settings = v; }, setBroken: v => { broken = v; }, pullsOf: () => pulls });
 }
 
@@ -129,6 +130,21 @@ async function edits({ store, call, setSettings, failPut }) {
   // 1日の上限
   for (let i = 0; i < 27; i++) store.set('u' + i, { id: 'u' + i, day, kind: 'note', data: { text: '', undo: { act: 'del', id: 'q', kind: 'food', data: {}, on: day } } });
   await no('delete_record', { id: f1.id, name: '生八つ橋' }, /At most 30/, '1日の上限'); setSettings({});
+}
+
+/* 食品の表に足す候補:さがして無かった言葉と、食品の番号なしで入った物だけを出す */
+async function missing({ store, call, setSettings }) {
+  const want = (ok, msg) => { if (!ok) err('足す候補', msg); };
+  const a = makeHarness().load({ guide: 1 }), day = a.run('day(1)'), old = a.run('day(70)'); store.clear();
+  const put = (id, d, data) => store.set(id, { id, day: d, kind: 'food', data: { m: 0, g: 200, v: [150], ...data } });
+  setSettings({}); put('a1', day, { n: 'バナナ', fid: 'jp-0372' });
+  want(!(await call('get_records', {})).not_in_food_list, '候補が無いのに出ています');
+  put('a2', day, { n: 'パエリア' }); put('a3', a.run('TODAY()'), { n: 'パエリア' }); put('a4', day, { n: '謎の菓子' }); put('a5', old, { n: '古い物' });
+  setSettings({ miss: [{ w: 'ばにらもなか', n: 2, d: day }, { w: 5 }] });
+  const m = (await call('get_records', { days: 1 })).not_in_food_list;
+  want(canon(m.searched_but_not_found) === canon([{ word: 'ばにらもなか', times: 2, last: day }]), canon(m));
+  want(canon(m.recorded_by_name_only.map(x => [x.name, x.times, x.g, x.kcal])) === canon([['パエリア', 2, 200, 300], ['謎の菓子', 1, 200, 300]]), canon(m));
+  setSettings({}); store.clear();
 }
 
 /* 受け口の入口。読めなかったときと、鍵が切られたときの返し方・読む回数・「食べなかった」 */

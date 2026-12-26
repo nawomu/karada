@@ -764,8 +764,8 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
   const a = load();
   const sushi = search(a, 'すし');
   // 名前で当たる寿司が先。読みでだけ当たるもの(ろー「すしゃ」ぶ)は後ろ
-  assert(sushi[0].startsWith('にぎり寿司') && sushi.slice(0, -1).every(n => n.includes('寿司')), sushi.join('/'));
-  assert.strictEqual(sushi[sushi.length - 1], '豚ロースしゃぶ(ゆで)');
+  assert(sushi[0].startsWith('にぎり寿司') && sushi.slice(0, -2).every(n => /寿司|^すし酢$/.test(n)), sushi.join('/'));
+  assert.deepStrictEqual(sushi.slice(-2), ['豚ロースしゃぶ(ゆで)', 'トマトジュース(食塩入り)']);
   assert.deepStrictEqual(search(a, 'もつ').slice(0, 2), ['牛ホルモン(小腸)', 'もつ鍋']);
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
 });
@@ -2273,6 +2273,15 @@ test('自分の食品: 1食の重さは、記録の値に混ざらない。混�
   a.run('foodSheet(0)'); a.click('refood', { i: '0' });
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.v)'), [v, v]);
 });
+test('炭水化物: 糖質と食物繊維の合計。2つ分かれば残りを出し、1つだけなら推測しない。3つはひとまとまりで並ぶ。受け口も同じ', () => {
+  const a = load({ guide: 1 }), of = (c, s, b) => a.json(`(()=>{const v=N.map(()=>null);v[IX.c]=${c};v[IX.sug]=${s};v[IX.fib]=${b};return CARB.map(i=>carbOf(v,i)??null)})()`);
+  assert.deepStrictEqual(of(5, null, 2), [5, 3, 2]); assert.deepStrictEqual(of(5, 3, null), [5, 3, 2]); assert.deepStrictEqual(of(null, 3, 2), [5, 3, 2]);
+  assert.deepStrictEqual(of(5, null, null), [5, null, null]); assert.deepStrictEqual(of(37.1, 38.1, 1.5), [37.1, 35.6, 1.5]); assert.deepStrictEqual(of(2, 3, null), [2, 2, 0]);
+  assert.deepStrictEqual(a.json('FOODS.filter(f=>f[IX.c+FV]!=null&&f[IX.fib+FV]!=null&&f[IX.fib+FV]<=f[IX.c+FV]&&Math.abs(f[IX.sug+FV]+f[IX.fib+FV]-f[IX.c+FV])>0.011).map(f=>f[0])'), []);
+  a.run('S.pins=[IX.fib,IX.p]'); assert.deepStrictEqual(a.json('pinIds().map(i=>N[i][0])'), ['c', 'sug', 'fib', 'p']); assert.deepStrictEqual(a.json('restIds([IX.kcal,IX.c,IX.sug,IX.fib,IX.salt]).map(i=>N[i][0])'), ['kcal', 'salt']);
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'server/mcp.ts'), 'utf8').match(/function carbOf[\s\S]*?\n}/)[0].replace(/: (any\[\]|number)/g, '');
+  assert.strictEqual(a.json(`(()=>{const mine=carbOf,srv=(()=>{${ts};return carbOf})(),X=[null,0,1.2,5,9];for(const c of X)for(const s of X)for(const b of X){const v=N.map(()=>null);v[IX.c]=c;v[IX.sug]=s;v[IX.fib]=b;for(const i of [0,...CARB])if((mine(v,i)??null)!==(srv(v,i)??null))return [c,s,b,i].join()}return ''})()`), '');
+});
 test('セットの同期: 運動のセットを知らない版が送った設定では消さない。ほかの端末の分は合わさる', () => {
   const a = load();
   a.run("S.exSets=[{n:'こちら',items:[]}]; C={token:'x',sent:JSON.stringify(settingsOut())}");
@@ -2478,7 +2487,7 @@ test('食品を決める: 番号の付いた代表は、その順で先に出て
   assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
 });
 test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
-  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byDry', 'byShortName', 'byTable']);
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byBase', 'byDry', 'byShortName', 'byTable']);
   assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
