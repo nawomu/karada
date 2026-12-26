@@ -49,11 +49,13 @@ footer{border-top:1px solid var(--line);padding-top:12px;padding-bottom:calc(env
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:44px 48px;margin-top:22px}.feat section{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}.feat h3{font-size:20px;margin:0 0 6px}
 .shot{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
 .eat{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:center;margin-top:64px}.eat h2{margin-top:0;font-size:28px}
+.aisay{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:64px}.aisay h2{margin-top:0;font-size:30px;line-height:1.4;text-wrap:balance}
+.talk p{margin:0 0 12px;padding:14px 18px;border-radius:20px;font-size:16px;line-height:1.7}.talk .me{background:var(--food);color:#14100E;margin-left:36px;border-bottom-right-radius:6px}.talk .ai{border:1px solid var(--line);margin-right:36px;border-bottom-left-radius:6px}.talk .note{padding:0 4px;font-size:13px;margin:0}
 .start{display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px}.end{text-align:center;margin:56px 0 0}
 @media(max-width:900px){.feat{grid-template-columns:1fr}}
 @media(max-width:640px){.hero{display:block;padding-top:8px}.hero h1{font-size:42px;margin-bottom:10px}.hero .sub{font-size:16px;margin-bottom:18px}.hero .go{width:100%}.hero .vid{width:250px;margin:28px auto 0}
 .feat{gap:32px}.feat section{grid-template-columns:140px 1fr;gap:16px}.feat h3{font-size:18px}.feat p{font-size:15px;line-height:1.7}
-.eat{display:block;margin-top:52px}.eat .vid{width:250px;margin:18px auto 0}.eat h2{font-size:23px;margin-top:22px}.start{grid-template-columns:1fr}}
+.aisay{display:block;margin-top:52px}.aisay h2{font-size:24px}.talk{margin-top:22px}.eat{display:block;margin-top:52px}.eat .vid{width:250px;margin:18px auto 0}.eat h2{font-size:23px;margin-top:22px}.start{grid-template-columns:1fr}}
 </style>
 <main>
 <div class="hero"><div>
@@ -64,9 +66,21 @@ footer{border-top:1px solid var(--line);padding-top:12px;padding-bottom:calc(env
 <p class="note">いまは無料で、広告もありません。ダウンロードはいりません。</p>
 </div><figure class="vid"><video muted loop playsinline preload="metadata" poster="site/run.webp" src="site/run.mp4" aria-label="体重の折れ線が、走るブロッコリーのブロッコ Z になる動画"></video></figure></div>
 
+<div class="aisay"><div>
+<h2>食べたものを話すだけ。計算は、AIにおまかせ。</h2>
+<p>Claude などの AI をつなぐと、アプリを開かなくても記録できます。「今日の朝食は、これをこのくらい、材料はこれ」と話すだけです。AI がカロリーと栄養素を見積もって、EatMoveZ に入れます。運動も「30分歩いた」と話せば、消費カロリーまで入ります。</p>
+<p>アプリで入れるときも、ざっくりで大丈夫です。カロリーが分からなければ、名前だけ入れておけば、あとで AI がまとめて計算します。</p>
+<p>記録を読んで「昨日は少し多めでした。今日は軽めに」のように、教えてもらうこともできます。</p>
+<p><a href="ai.html">AI のつなぎ方を見る</a></p>
+</div><div class="talk" role="group" aria-label="AIとのやりとりの例">
+<p class="me">今日の朝食は、パエリアを茶碗1杯と、八つ橋を3切れ。パエリアは、えびとあさりと鶏肉が入ってた。</p>
+<p class="ai">朝食に2品を入れました。<br>・パエリア 茶碗1杯 約260kcal<br>・八つ橋 3切れ 約207kcal<br>たんぱく質などの栄養素も、一緒に入れました。</p>
+<p class="note">やりとりの例です。量とカロリーは、AI の見積もりです。</p>
+</div></div>
+
 <h2>できること</h2>
 <div class="feat">
-<section><img class="shot" src="site/shot_talk.webp" alt="話した文から、ごはん・納豆・味噌汁・卵が読み取られた画面" width="640" height="1247" loading="lazy"><div><h3>話すだけで、まとめて入る</h3><p>「ごはん150グラム、納豆1パック、味噌汁」。キーボードのマイクで話すと、品と量に分かれます。</p><p>食品は1,100品以上あります。</p></div></section>
+<section><img class="shot" src="site/shot_talk.webp" alt="話した文から、ごはん・納豆・味噌汁・卵が読み取られた画面" width="640" height="1247" loading="lazy"><div><h3>話すだけで、まとめて入る</h3><p>「ごはん150グラム、納豆1パック、味噌汁」。マイクを押して話すと、品と量に分かれます。</p><p>食品は1,100品以上あります。</p></div></section>
 <section><img class="shot" src="site/shot_today.webp" alt="今日の画面。食べた分、運動で消費した分、差し引きのカロリーが並ぶ" width="640" height="1247" loading="lazy"><div><h3>食べた分と、動いた分</h3><p>食事と運動を、ひとつの画面で見られます。運動した分は、差し引いて出ます。</p><p>食べすぎた日は、次の何日かで少しずつ調整します。</p></div></section>
 <section><img class="shot" src="site/shot_history.webp" alt="体重のグラフ。毎日の点と、ならした線、目標の線" width="640" height="1247" loading="lazy"><div><h3>体重は、流れで見る</h3><p>毎日の小さな上下をならして、線にします。</p><p>次の区切りまで、あと何キロかも分かります。</p></div></section>
 <section><img class="shot" src="site/shot_diary.webp" alt="今日の日記。昼食のひとことに、AIのコメントが付いている" width="640" height="1247" loading="lazy"><div><h3>日記に、AIのひとこと</h3><p>食事や運動に、写真とひとことを残せます。</p><p>Claude などの AI をつなぐと、記録を読んでコメントしてくれます。<a href="ai.html">つなぎ方を見る</a></p></div></section>

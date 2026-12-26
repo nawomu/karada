@@ -454,6 +454,8 @@ food.added.msg.one,{meal}に {n}品 入れました,Added {n} item to {meal},食
 food.added.msg.other,{meal}に {n}品 入れました,Added {n} items to {meal},食品を足す画面。英語は未確認
 food.added.total,計 {n}kcal,total {n}kcal,食品を足す画面。英語は未確認
 food.added.allUndone,入れた分は、すべて戻しました,Everything added was undone,食品を足す画面。英語は未確認
+food.added.again,もう一度入れる,Add again,食品を足す画面。戻した行。英語は未確認
+food.added.againNamed,{name}をもう一度入れる,Add {name} again,食品を足す画面。戻した行の読み上げ。英語は未確認
 food.added.undone,戻しました,Undone,食品を足す画面。英語は未確認
 food.section.habit,ほかにも{meal}で食べたもの,Also eaten at {meal},食品を足す画面。英語は未確認
 food.section.start,{meal}の候補,Suggestions for {meal},食品を足す画面。英語は未確認
@@ -539,7 +541,7 @@ food.why.noWeight,重さが公表されていない商品なので、数で確�
 food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.note,iPhone のキーボードのマイクで、話して入れることもできます。貼り付けもできます。読み取りは、この端末の中だけで行います。,"You can also dictate with the iPhone keyboard microphone, or paste. Reading happens only on this device.",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.note,マイクを押すと、話して入れることもできます。貼り付けもできます。文の読み取りは、この端末の中だけで行います。,"Tap the microphone to speak, or paste. The text is read only on this device.",話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.read,読み取る,Read,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.sum,合わせて {n}kcal,{n}kcal in total,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.none,食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。,Couldn’t find a food name. Try separating items with commas.,話した言葉をまとめて読み取る画面。英語は未確認
@@ -1173,10 +1175,16 @@ settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodDa
 common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
 hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
 hist.chart.headEx,7日間ごとの「運動の合計」(日付は、はじまりの日),Exercise total in each 7 days (dates = first day),履歴のグラフの見出し。英語は未確認
+mic.aria,声で入れる,Speak,入力欄のマイク。英語は未確認
+mic.listening,聞いています。話してください。,Listening. Please speak.,入力欄のマイク。英語は未確認
+mic.nothing,聞き取れませんでした。もう一度、マイクを押してください。,I could not hear anything. Tap the microphone again.,入力欄のマイク。英語は未確認
+mic.keyboard,キーボードのマイクを押して、話してください。マイクが出ないときは、iPhone の「設定」→「一般」→「キーボード」で「音声入力」をオンにします。,"Tap the microphone on the keyboard and speak. If there is none, turn on Dictation in iPhone Settings → General → Keyboard.",ホーム画面から開いた iPhone。設定の言葉と英語は未確認
+mic.off,このブラウザでは、声で入れられません。マイクが許可されているかを確かめてください。,This browser cannot take voice input. Please check that the microphone is allowed.,入力欄のマイク。英語は未確認
 aiask.name,AIにまかせた文,Text left for AI,「AIにまかせる」の文を消すとき。英語は未確認
 aiask.btn,AIにまかせる,Leave it to AI,まとめて入れる欄。英語は未確認
 aiask.note,文のまま残して、あとでAIにカロリーを計算してもらいます。材料や量は、ざっくりで大丈夫です。,Keeps your words as they are so your AI can work out the calories later. Rough ingredients and amounts are fine.,まとめて入れる欄。英語は未確認
 aiask.connect,{settings}の「{ai}」でAIをつなぐと、文のまま残して、AIに計算してもらうこともできます。,Connect an AI under “{ai}” in {settings} to leave your words for it to work out.,まとめて入れる欄(AIをつないでいないとき)。英語は未確認
+aiask.later,名前だけ入れる(カロリーはあとで),Add the name only (calories later),食品が見つからないとき・カロリーだけの画面。AI待ちで残す。英語は未確認
 aiask.wait,AI待ち,Waiting for AI,食事の欄。AIがまだ計算していない文の印。英語は未確認
 aiask.how,カロリーは、まだ入っていません。AIに「{app}の{wait}を入れて」と話すと入ります。,Calories are not in yet. Tell your AI: “Fill in ‘{wait}’ in {app}.”,食事の欄(AI待ちの説明)。英語は未確認
 aiask.howOff,カロリーは、まだ入っていません。AIをつなぐと入れてもらえます。押すと、自分で直して入れられます。,"Calories are not in yet. Connect an AI to have them filled in, or tap to enter them yourself.",食事の欄(AIをつないでいないとき)。英語は未確認

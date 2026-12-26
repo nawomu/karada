@@ -38,7 +38,8 @@ function load(state, extra, script, lang, hash) {
   const on = (type, fn) => (handlers[type] || (handlers[type] = [])).push(fn);
   const ctx = {
     console, Date: FixedDate,
-    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    // Object.keys(localStorage) で保存の名前が並ぶのは、本物と同じ
+    localStorage: new Proxy({ getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }, { ownKeys: () => [...new Set([...Object.keys(store), 'getItem', 'setItem', 'removeItem'])], getOwnPropertyDescriptor: (o, k) => k in o ? { ...Object.getOwnPropertyDescriptor(o, k), configurable: true } : { value: store[k], enumerable: true, configurable: true } }),
     document: { querySelector: $el, querySelectorAll: () => [], addEventListener: on, createElement: () => (app.lastCreated = element()), body: element(), activeElement: null, hidden: false },
     addEventListener: on, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, queueMicrotask: f => micro.push(f),
     requestAnimationFrame: () => 0, scrollTo() {}, scrollY: 0, navigator: {}, location: { protocol: 'file:', origin: 'https://example.test', pathname: '/karada/', search: '', hash: hash || '', reload() { app.reloads = (app.reloads || 0) + 1; } },
@@ -2009,10 +2010,10 @@ test('くせ: この食事で1回でも記録したものがボタンに出る�
     food(1,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1}); food(2,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1});`);
   assert.deepStrictEqual(a.json('habitFoods(0).map(e=>[e.n,e.g])'), [['コーヒー', 200], ['食パン', 60]]);
   a.run('foodSheet(0)');
-  assert.deepStrictEqual(chipNames(a), ['コーヒー', '食パン', 'うどん(ゆで)']);
+  assert.deepStrictEqual(chipNames(a), ['コーヒー(ブラック)', '食パン', 'うどん(ゆで)']);
   assert(a.$('#fbody').innerHTML.includes('朝食でよく食べるもの') && a.$('#fbody').innerHTML.includes('ほかの食事でよく食べるもの'));
   const names = listed(a);
-  assert(names.indexOf('コーヒー') >= a.json('startNames(0)').length, 'ボタンに出した物は、候補でくり返さない');
+  assert(names.indexOf('コーヒー(ブラック)') >= a.json('startNames(0)').length, 'ボタンに出した物は、候補でくり返さない');
   assert.strictEqual(names.length, new Set(names).size);
   a.click('refood', { i: '0' });
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['コーヒー', 200, 0]]);
@@ -2036,10 +2037,10 @@ test('セットを作る: 記録なしで作り、直し、使い、消せる', 
   a.input({ id: 'sn', value: '朝のドリンク' });
   a.click('setsave');
   assert.strictEqual(a.run('S.sets.length'), 0, '空のセットは保存しない');
-  for (const n of ['じぶんの粉', '豆乳', 'コーヒー']) { a.click('setadd'); a.click('setpick', { id: id(n) }); }
+  for (const n of ['じぶんの粉', '豆乳', 'コーヒー(ブラック)']) { a.click('setadd'); a.click('setpick', { id: id(n) }); }
   a.input({ dataset: { si: '1' }, value: '１５０' });
   a.click('setsave');
-  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>[e.n,e.g,e.v.length])])'), [['朝のドリンク', [['じぶんの粉', 25, 37], ['豆乳', 150, 37], ['コーヒー', a.run("UNIT[FID[FOODS.findIndex(f=>f[0]==='コーヒー')]][1]"), 37]]]]);
+  assert.deepStrictEqual(a.json('S.sets.map(t=>[t.n,t.items.map(e=>[e.n,e.g,e.v.length])])'), [['朝のドリンク', [['じぶんの粉', 25, 37], ['豆乳', 150, 37], ['コーヒー(ブラック)', a.run("UNIT[FID[FOODS.findIndex(f=>f[0]==='コーヒー(ブラック)')]][1]"), 37]]]]);
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '作るだけでは記録しない');
   a.click('editset', setId(a, 'sets', '朝のドリンク'));
   a.input({ id: 'sn', value: '朝セット' });
@@ -2312,6 +2313,9 @@ test('続けて入れる: 「元に戻す」はまとめて入れた単位。戻
   assert(a.$('#fadd').innerHTML.includes('戻しました'));
   a.click('unadd', { i: '0' });
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2, '2回押しても、ほかは消えない');
+  assert(a.$('#fadd').innerHTML.includes('もう一度入れる')); a.click('readd', { i: '0' }); a.click('readd', { i: '0' });
+  assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['前からある物', 'ランチ', 'a', 'b'], '押しまちがいは、同じ中身で入れ直せる。2回押しても増えない');
+  a.click('unadd', { i: '0' });
   a.click('unadd', { i: '1' });
   assert.deepStrictEqual([a.$('#fclose').className, a.$('#fclose').innerHTML.includes('<svg'), a.run('getDay(TODAY()).foods.length')], ['xbtn', true, 1]);
   a.click('close');
@@ -2382,11 +2386,11 @@ test('見つからないとき: 打った言葉を持ったまま、カロリー
 /* ===== まとめて入れる ===== */
 const parsed = (a, t, m = 0) => a.json(`parseBulk(${JSON.stringify(t)},${m}).map(l=>[l.f?l.f[0]:null,l.f?l.g:null])`);
 const BULK = [
-  ['ごはん150グラム、納豆1パック、コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
-  ['コーヒー1杯とバナナ1本', [['コーヒー', 150], ['バナナ', 100]]],
-  ['ごはん150グラム納豆1パックコーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]], // 区切り無し
-  ['ごはん納豆コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
-  ['ごはん 納豆 コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー', 150]]],
+  ['ごはん150グラム、納豆1パック、コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー(ブラック)', 150]]],
+  ['コーヒー1杯とバナナ1本', [['コーヒー(ブラック)', 150], ['バナナ', 100]]],
+  ['ごはん150グラム納豆1パックコーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー(ブラック)', 150]]], // 区切り無し
+  ['ごはん納豆コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー(ブラック)', 150]]],
+  ['ごはん 納豆 コーヒー', [['ごはん(白米)', 150], ['納豆', 45], ['コーヒー(ブラック)', 150]]],
   ['ホエイプロテイン 30g', [['ホエイプロテイン*', 30]]],
   ['ごはん１５０ｇ，納豆２パック', [['ごはん(白米)', 150], ['納豆', 90]]],
   ['150gのごはん', [['ごはん(白米)', 150]]],
@@ -2401,17 +2405,17 @@ const BULK = [
   ['豆乳200ml、MCTオイル大さじ1', [['豆乳', 200], ['MCTオイル', 14]]],
   ['卵2', [['卵', 100]]],
   ['おにぎり二つ', [['おにぎり', 200]]],
-  ['コーヒー2杯と牛乳コップ半分', [['コーヒー', 300], ['牛乳', 100]]],
-  ['バナナ一本　と　コーヒーいっぱい', [['バナナ', 100], ['コーヒー', 150]]],
+  ['コーヒー2杯と牛乳コップ半分', [['コーヒー(ブラック)', 300], ['牛乳', 100]]],
+  ['バナナ一本　と　コーヒーいっぱい', [['バナナ', 100], ['コーヒー(ブラック)', 150]]],
   ['ご飯茶碗1杯と味噌汁と焼き鮭', [['ごはん(白米)', 150], ['味噌汁(豆腐とわかめ)', 216], ['鮭(焼き)', 60]]],
   ['ご飯と味噌汁と納豆', [['ごはん(白米)', 150], ['味噌汁(豆腐とわかめ)', 216], ['納豆', 45]]],
   ['豆腐とわかめの味噌汁', [['味噌汁(豆腐とわかめ)', 216]]],
   ['とんかつととうもろこし', [['とんかつ(ロース)', 120], ['とうもろこし(ゆで)', 80]]],
-  ['えーとコーヒー飲みました。', [['コーヒー', 150]]],
+  ['えーとコーヒー飲みました。', [['コーヒー(ブラック)', 150]]],
   ['今日の朝ごはんは、バナナは1本を食べました', [['バナナ', 100]]],
   ['6枚切り食パン1枚', [['食パン', 60]]],
   ['ビール500ml', [['ビール', 500]]],
-  ['なぞの料理とコーヒー', [[null, null], ['コーヒー', 150]]],
+  ['なぞの料理とコーヒー', [[null, null], ['コーヒー(ブラック)', 150]]],
   ['ふしぎな物体', [[null, null]]],
   ['十六茶', [[null, null]]],
   ['ヨーグルトとオリゴ糖', [['プレーンヨーグルト', 100], [null, null]]],
@@ -2421,7 +2425,7 @@ const BULK = [
   ['ツナ缶1かん', [['ツナ缶(水煮)', 70]]],
   ['にぎり寿司 まぐろ3かん', [['にぎり寿司 まぐろ(1貫)', 105]]],
   ['バナナ2ほん', [['バナナ', 200]]],
-  ['卵3こ、食パン2まい、コーヒー3ばい', [['卵', 150], ['食パン', 120], ['コーヒー', 450]]],
+  ['卵3こ、食パン2まい、コーヒー3ばい', [['卵', 150], ['食パン', 120], ['コーヒー(ブラック)', 450]]],
   ['🍙おにぎり2個', [['おにぎり', 200]]],
   ['かんぱち', [['かんぱち(刺身)', 75]]], // 名前の頭が数え方と同じでも、食品として読む
   ['ぽん酢', [['ぽん酢しょうゆ', 18]]],
@@ -2485,7 +2489,7 @@ test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
 test('まとめて読み取り: 前置き・後ろの言い回し・定食・数字の入った名前(200例の点検で見つけた物)', () => {
   const a = load(), bad = [];
   for (const [q, want] of Object.entries({
-    '食パン1枚とコーヒー飲んで': '食パン 60 + コーヒー 150', 'コンビニのおにぎり': 'おにぎり 100', '昨日の残りのカレー': 'カレーライス 460', '母の肉じゃが': '肉じゃが 150', 'セブンの鮭おにぎりとお茶': 'おにぎり 鮭 110 + 緑茶 150 ?',
+    '食パン1枚とコーヒー飲んで': '食パン 60 + コーヒー(ブラック) 150', 'コンビニのおにぎり': 'おにぎり 100', '昨日の残りのカレー': 'カレーライス 460', '母の肉じゃが': '肉じゃが 150', 'セブンの鮭おにぎりとお茶': 'おにぎり 鮭 110 + 緑茶 150 ?',
     'カニのサラダ': 'グリーンサラダ 122 ?', '豆腐とわかめの味噌汁': '味噌汁(豆腐とわかめ) 216', '牛丼つゆだく': '牛丼(並) 384', '鶏むね肉200g焼いたやつ': '鶏むね(皮なし) 200', '軽めにサラダ': 'グリーンサラダ 122',
     'とんかつ定食ご飯大盛り': 'とんかつ(ロース) 120 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 225', '焼肉定食と唐揚げ': '焼肉(1人前) 200 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150 + とりから揚げ 90',
     'ヤクルト1000': 'ヤクルト1000 100', 'ヤクルト2本': 'Newヤクルト 130', 'R-1飲んだ': 'R-1 ドリンク 112', 'R-1ヨーグルト1個': 'R-1 ヨーグルト 112', '6Pチーズ1個': 'プロセスチーズ 18',
@@ -2560,7 +2564,7 @@ test('まとめて入れる: 食事の名前で始まる文、つなぎの「に
   const want = {
     '夕飯は焼き鮭': [['鮭(焼き)', 60]], 'おやつにプリン': [['プリン', 100]], '間食はりんご': [['りんご', 120]],
     'ご飯に納豆': [['ごはん(白米)', 150], ['納豆', 45]], '食パン2枚にバター': [['食パン', 120], ['バター', 12]],
-    'パンを食べてコーヒー': [['食パン', 60], ['コーヒー', 150]], 'ご飯大盛りで唐揚げ3個くらい': [['ごはん(白米)', 225], ['とりから揚げ', 90]],
+    'パンを食べてコーヒー': [['食パン', 60], ['コーヒー(ブラック)', 150]], 'ご飯大盛りで唐揚げ3個くらい': [['ごはん(白米)', 225], ['とりから揚げ', 90]],
     'ビール350ml缶2本': [['ビール', 700]], '500ml缶のビール': [['ビール', 500]], 'かに缶1缶': [['かに缶', 110]],
     'トースト1枚': [['食パン(トースト)', 55]], 'にんじん2本': [['にんじん', 300]],
   };
@@ -3065,6 +3069,61 @@ test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1�
   const lines = re => APPSRC.split('\n').filter(l => re.test(l) && !/^const (WORD|CAT)=|'少し多め'/.test(l)).map(l => l.slice(0, 100));
   assert.deepStrictEqual(lines(/['`](多め|少なめ|範囲内)['`]|<(i|b|small|span[^>]*)>(多め|少なめ|範囲内)[ <]/), []);
   assert.deepStrictEqual(lines(/['"](料理|飲み物・他|マイ食品)['"]/), []);
+});
+
+test('日付の並び: 右端が明日、その左が今日。曜日で出し、「今日」だけ言葉にする。左は最初の記録か4週間前まで', () => {
+  const a = load({ guide: 1 }), cells = () => [...a.run('dayStrip(cur)').matchAll(/data-k="([^"]+)" aria-label="[^"]*"><i class="([^"]*)">([^<]*)<\/i>([^<]*)</g)].map(m => m.slice(1));
+  let c = cells(); const last = c.length - 1;
+  assert.strictEqual(c[last][0], a.run('day(-1)')); assert.strictEqual(c[last - 1][0], a.run('TODAY()')); assert.strictEqual(c[0][0], a.run('day(28)'));
+  assert.strictEqual(c[last - 1][3], '今日'); c.forEach((x, i) => { if (i !== last - 1) assert(/^[日月火水木金土]$/.test(x[3]), x.join()); });
+  const m1 = c.find(x => x[0].endsWith('-01')); assert(m1[1].includes('m1') && /^\d+\/1$/.test(m1[2]), '1日は月も出す');
+  a.run('food(60,ideal(),{m:0})'); assert.strictEqual(cells()[0][0], a.run('day(60)'));
+  for (const n of [-100, -5, 100, 700]) { a.run(`cur=day(${n})`); const k = cells().map(x => x[0]); assert(k.includes(a.run('cur')) && k.length <= 430, '見ている日が並びにある ' + n); assert.strictEqual(new Set(k).size, k.length); }
+  a.run('cur=TODAY()'); assert(/todaybtn" hidden/.test(a.view())); a.run('cur=day(1)'); assert(/todaybtn" data-act/.test(a.view()));
+});
+
+test('名前: 表の名前を直した食品は、前の名前の記録も今の名前で出す。同じ名前の自分の食品やカロリーだけの記録は変えない', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:4}),{n:'コーヒー',g:150,m:0})");
+  assert(a.view().includes('コーヒー(ブラック)')); assert.strictEqual(a.run('getDay(TODAY()).foods[0].n'), 'コーヒー', '記録は書きかえない');
+  assert.strictEqual(a.run("foodNm({n:'コーヒー',rough:true})"), 'コーヒー'); assert.strictEqual(a.run("foodNm({n:'牛丼'})"), '牛丼');
+  a.run("S.myFoods=[['コーヒー',50]]"); assert.strictEqual(a.run("foodNm({n:'コーヒー'})"), 'コーヒー');
+});
+
+test('保存: 注意書きを読んだあとに開き直しても、「こわれている」としない。どの設定の項目も、そのままの値で通る', () => {
+  const T = st => load(st, undefined, TERMSON), a = T(); a.click('termsok');
+  const kept = a.store['karada.v1'], b = T(kept); assert.strictEqual(JSON.parse(kept).terms, 1);
+  assert.deepStrictEqual(Object.keys(b.store).filter(k => k.includes('.broken-')), []); assert.strictEqual(b.run('broken'), undefined);
+  // 項目を足したときの見落としを防ぐ:clean を通した値は、どれも okState を通る
+  assert.deepStrictEqual(b.json("Object.entries({terms:TERMS,firstHint:1,idHint:2,homeHint:2,aiBox:'A'.repeat(60),nick:'あ',pid:'12345678-abcd',guide:1,hideW:true,hideK:true,hideZ:true,hkAuto:true,reactHint:true,span:7,kcal:1800,exGoal:200,exRate:50,weight:60,goalW:55}).filter(([k,v])=>!okState({[k]:v})).map(x=>x[0])"), []);
+  const old = '{"days":{},"terms":1}', c = load(kept, { 'karada.v1.broken-1': old, 'karada.v1.broken-2': old, 'karada.v1.broken-0': '{こわれ' }, TERMSON);
+  assert.deepStrictEqual(Object.keys(c.store).filter(k => k.includes('.broken-')).sort(), ['karada.v1.broken-0', 'karada.v1.broken-2'], '本当にこわれた物と、いちばん新しい写しは残す');
+});
+test('今日の記録の行: 数字に kcal を付け、「ざっくり」は出さない。合計は食事の名前のすぐ右', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:7}),{n:'八つ橋',g:100,m:0,rough:true})"); const v = a.view();
+  assert(/朝食<\/h2><span class="sum num" data-ms="0">7 kcal/.test(v)); assert(v.includes('7<small class="ku">kcal</small>') && !v.includes('rtag">ざっくり'));
+  a.run('S.hideK=true'); assert(!a.view().includes('class="ku"'));
+});
+test('入力欄のマイク: 聞き取った文を欄に入れるだけ。使えない所では、キーボードのマイクを案内する', () => {
+  const a = load({ guide: 1 }); a.run("foodSheet(0)"); assert(a.$('#fbody').innerHTML.includes('data-act="mic" data-for="q"'));
+  a.run("var foc=0,said=[],evs=[];micSay=(i,x)=>said.push(x);$('#q').focus=()=>foc++;$('#q').isConnected=true;$('#q').dispatchEvent=e=>evs.push(1);var Event=function(){}");
+  a.click('mic', { for: 'q' }); assert.strictEqual(a.run('foc'), 1); assert.strictEqual(a.run('mic'), null, '音声認識が無いブラウザ');
+  a.run("var last;window.webkitSpeechRecognition=function(){last=this;this.start=()=>{this.on=1};this.abort=()=>{this.on=0}}");
+  a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 1); assert.strictEqual(a.run('last.lang'), 'ja-JP');
+  a.run("last.onresult({results:[[{transcript:'納豆。'}]]})"); assert.strictEqual(a.run("$('#q').value"), '納豆'); assert.strictEqual(a.run('evs.length'), 1);
+  a.run('last.onend()'); assert.strictEqual(a.run('mic'), null); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '記録はしない');
+  a.click('mic', { for: 'q' }); a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 0, 'もう一度押すと止まる');
+  a.click('mic', { for: 'q' }); a.run("last.onerror({error:'service-not-allowed'})"); assert.strictEqual(a.run('foc'), 2);
+  a.run("last=null;navigator.userAgent='iPhone';navigator.standalone=true"); a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last'), null, 'ホーム画面のアプリでは始めない'); assert.strictEqual(a.run('foc'), 3);
+});
+
+test('AIにまかせる: 見つからない物とカロリーだけの画面から、名前だけを「AI待ち」で残せる', () => {
+  const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null).map(n=>[n.text,n.ask])");
+  a.run("food(0,ideal(),{m:1});foodSheet(0);fs.q=' 八つ橋 '"); a.click('nfask'); assert.deepStrictEqual(asks(), [['八つ橋', 0]]);
+  a.run("foodSheet(2);roughForm('八つ橋')"); assert(a.$('#fbody').innerHTML.includes('data-act="roughask"'));
+  a.run("$('#rg-n').value='  '"); a.click('roughask'); assert.strictEqual(asks().length, 1, '空では残さない');
+  a.run("$('#rg-n').value='団子2本'"); a.click('roughask'); assert.deepStrictEqual(asks()[1], ['団子2本', 2]);
+  assert(a.view().includes('団子2本'));
+  a.run("foodSheet(0);fs.bulk={text:'',lines:[{}]};roughForm('x',0)"); assert(!a.$('#fbody').innerHTML.includes('roughask'), '読み取りの途中の1行には出さない');
 });
 
 test('一本化: 上限と決め打ちの数は LIMITS に理由つきで置く', () => {
@@ -3833,7 +3892,7 @@ test('飲み物の例外(食物繊維・ビタミンE・B12): 「飲み物・他
 
 test('ご飯とお茶だけの7日: 食物繊維・ビタミンE・B12・アルコールに「※」も「−」も出ない', () => {
   const a = load({ guide: 1 });
-  a.run(`for (let k = 0; k < 7; k++) for (const n of ['ごはん(白米)', '卵', '牛乳', '緑茶', 'コーヒー', '麦茶', 'ウーロン茶']) food(k, FOODS.find(f => f[0] === n).slice(2), { n, g: 150 });
+  a.run(`for (let k = 0; k < 7; k++) for (const n of ['ごはん(白米)', '卵', '牛乳', '緑茶', 'コーヒー(ブラック)', '麦茶', 'ウーロン茶']) food(k, FOODS.find(f => f[0] === n).slice(2), { n, g: 150 });
     S.pins = [IX.fib, IX.ve, IX.b12, IX.alc];`);
   const view = a.view();
   for (const key of ['fib', 've', 'b12', 'alc']) {
@@ -4074,7 +4133,7 @@ test('キーボード: 出ている間は、見えている範囲を CSS に渡�
   assert(!a.run("document.body.classList.contains('kb')"), '指で拡大しているときは、キーボードではない');
   // CSS:シートは見えている範囲に収め、主なボタン(足す・読み取る・はじめる)を下に出す。いちばん下には押す所を置かない
   const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert(/body\.kb \.sheet\{top:calc\(var\(--vvt,0px\) \+ 6px\);bottom:auto;height:calc\(var\(--vvh,86vh\) - 6px\);padding-bottom:22px\}/.test(css));
+  assert(/body\.kb \.sheet\{top:calc\(var\(--vvt,0px\) \+ 6px\);bottom:auto;height:calc\(var\(--vvh,86vh\) - 6px\);padding-bottom:10px\}/.test(css));
   assert(/body\.kb \.sh-b \.go,body\.kb \.sh-b \.kbstick\{position:sticky;bottom:0/.test(css));
   assert(/body\.kb \.wl-foot\{bottom:var\(--kb,0px\);padding-bottom:22px\}/.test(css));
   assert(/class="btn ghost kbstick"[^>]*data-act="bulkread"/.test(APPSRC), '「読み取る」も下に出す');
