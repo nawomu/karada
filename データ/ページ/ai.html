@@ -1,0 +1,74 @@
+<!--
+題名: {{app}} を Claude とつなぐ — AIのつなぎ方
+説明: {{app}} を Claude などの AI とつなぐ手順を、画面の絵つきで説明します。「カスタムコネクタを追加」がどこにあるかも分かります。
+-->
+<style>
+.pic{position:relative;width:max-content;max-width:100%;margin:16px 0 20px;padding:18px;border-radius:16px;background:var(--card)}.pic>div{position:relative}.pic img{display:block;border-radius:8px;height:auto;max-width:100%}
+.pic i{position:absolute;border:3px solid var(--food);border-radius:10px;box-shadow:0 0 0 2px rgba(12,14,13,.7)}
+.pic b{position:absolute;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--food);color:#0C0E0D;font-size:15px;line-height:26px;text-align:center;font-style:normal}
+.steps{list-style:none;padding:0;counter-reset:s}.steps>li{counter-increment:s;position:relative;padding-left:46px;margin:26px 0}.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;border:2px solid var(--food);color:var(--food);font-weight:700;line-height:28px;text-align:center}
+.steps h3{margin:0 0 4px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:400}
+@media(max-width:640px){.steps>li{padding-left:0}.steps>li::before{position:static;display:block;margin-bottom:6px}}
+</style>
+<main class="doc">
+<h1>{{app}} を Claude とつなぐ</h1>
+<p class="lead">「昼に牛丼を食べた」と Claude に話すだけで、記録できます。記録を読んで、次に何を食べるとよいかも答えてくれます。</p>
+<p>パソコンでつなぐのがおすすめです。</p>
+
+<h2>はじめに、{{app}} でAI用のURLを作る</h2>
+<ol>
+<li><a href="./">アプリ</a>の「{{t:common.settings}}」を開き、「{{t:ai.connect}}」まで進みます。</li>
+<li>「{{t:ai.start}}」が出たら、先に押します。</li>
+<li>「{{t:ai.make}}」を押して、出てきたURLをコピーします。</li>
+</ol>
+<p>スマホで作ったときは、「{{t:id.mail}}」を押すと、手順とURLをパソコンへ送れます。</p>
+
+<h2>つぎに、Claude に入れる</h2>
+<ol class="steps">
+<li><h3>「プラグイン」を開く</h3><p><a href="{{aiadd}}" rel="noopener">Claude のページ</a>を開きます。Claude のアプリでは、左のメニューの「プラグイン」です。</p><p class="note">「設定」の中にも「プラグイン」がありますが、そこには「追加」のボタンがありません。左のメニューのほうを開いてください。</p>
+<figure class="pic"><div><img src="site/claude_1.webp" width="246" height="170" alt="Claude の左のメニュー。検索、プロジェクト、ライブラリ、スケジュール済みタスクの下に「プラグイン」がある"><i style="left:0.5%;top:79%;width:98%;height:21%"></i></div></figure></li>
+<li><h3>右上の「追加」→「カスタムコネクタを追加」</h3><p>一覧の中に {{app}} はありません。右上の「追加」を押すと、メニューが出ます。</p>
+<figure class="pic"><div><img src="site/claude_2.webp" width="239" height="252" alt="右上の「追加」を押したメニュー。上から2番目に「カスタムコネクタを追加」がある"><i style="left:67.5%;top:1.5%;width:32%;height:17%"><b>1</b></i><i style="left:3%;top:30.5%;width:93%;height:14%"><b>2</b></i></div></figure></li>
+<li><h3>「サーバーURL」に貼り付ける</h3><p>コピーしたURLを貼り付けて「続ける」を押します。「名前」の欄には <b>{{app}}</b> と入れて、「追加」を押します。</p><p class="note">名前を入れておくと、あとで一覧から見つけやすくなります。ほかの欄は、変えなくて大丈夫です。</p></li>
+<li><h3>話しかけてみる</h3><p>新しいチャットで「{{app}} の記録を見せて」と話します。使ってよいかを聞かれたら、許可します。</p></li>
+</ol>
+<p>一度つなぐと、同じアカウントのスマホの Claude でも使えます。</p>
+<p class="note">Claude の画面は、変わることがあります(絵は2026年12月のものです)。つなげる数は、Claude のプランで変わることがあります。確かめているのは Claude だけです。</p>
+
+<h2 id="which">一覧で見つからないとき</h2>
+<p>「プラグイン」の画面で「マイプラグイン」を開き、「コネクタ」を押すと、つないだ物だけになります。</p>
+<figure class="pic"><div><img src="site/claude_3.webp" width="226" height="130" alt="「マイプラグイン」の画面。検索の下に「すべて」「コネクタ」「Skills」が並ぶ"><i style="left:32%;top:72%;width:37%;height:24%"></i></div></figure>
+<p>名前を入れずにつなぐと、{{app}} は下の名前で出ることがあります。2行目が「カスタムコネクタ」で、<b>{{host8}}</b> から始まる住所なら、{{app}} です。</p>
+<figure class="pic"><div><img src="site/claude_4.webp" width="352" height="56" alt="一覧の中の {{app}}。「Dyecbyihaejwekvamdlj MCP」という名前で、下に「カスタムコネクタ」と出ている"></div></figure>
+<p>分かる名前に変えるには、右の「…」から一度消して、名前を「{{app}}」にして、つなぎ直します。{{app}} の記録は消えません。URLは、アプリの「{{t:ai.connect}}」でもう一度コピーできます。</p>
+
+<h2>話しかけ方の例</h2>
+<ul>
+<li>「昼に牛丼の並を食べた。{{app}} に入れて」</li>
+<li>「30分歩いた。記録して」</li>
+<li>「この3日間を見て、今日の夜は何を食べるといい？」</li>
+<li>「{{app}} の{{t:aiask.wait}}を入れて」(「{{t:aiask.btn}}」で残した文を、AI が計算して入れます)</li>
+<li>「今日の日記にコメントして」</li>
+</ul>
+
+<h2>AI ができること</h2>
+<table>
+<tr><th>Claude の画面の名前</th><th>すること</th></tr>
+<tr><td>{{tool:get_records}}</td><td>記録・目標・日記の文を読む(いちどに31日まで)</td></tr>
+<tr><td>{{tool:add_food}}</td><td>食べた物を入れる</td></tr>
+<tr><td>{{tool:add_exercise}}</td><td>運動を入れる</td></tr>
+<tr><td>{{tool:set_weight}}</td><td>体重を入れる(同じ日の値は置きかわります)</td></tr>
+<tr><td>{{tool:leave_note}}</td><td>アプリに、ひとことを残す</td></tr>
+<tr><td>{{tool:add_comment}}</td><td>日記にコメントする</td></tr>
+</table>
+<p>食事や運動の記録を消すことと、日記の写真を見ることはできません。まちがって入った物は、アプリで直せます。</p>
+
+<h2>AI用のURLは、人に見せないでください</h2>
+<p>このURLを知っている人は、あなたの記録を読んだり、書き足したりできます。{{t:common.transferCode}}とは別の物です。</p>
+<p>見られたかもしれないときは、アプリの「{{t:ai.connect}}」で「{{t:ai.remake}}」を押します。前のURLは使えなくなるので、Claude に入れた古いほうを消して、新しいURLでつなぎ直してください。やめるときは「{{t:ai.disconnect}}」です。</p>
+
+<h2>うまくいかないとき</h2>
+<h3>「カスタムコネクタを追加」が見つかりません</h3><p>「プラグイン」を開いた画面の、右上の「追加」の中にあります。スマホで見つからないときは、パソコンのブラウザで開いてください。</p>
+<h3>つないだのに、使ってくれません</h3><p>「{{app}} で」と付けて話してください。チャットの「＋」の中で、コネクタが切れていないかも見てください。</p>
+<h3>前は使えたのに、使えなくなりました</h3><p>AI用のURLを作り直すと、前のURLは使えなくなります。新しいURLで、つなぎ直してください。</p>
+</main>

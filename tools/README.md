@@ -136,3 +136,12 @@ node tests/hostile.js             # 意地悪な入力
 node tests/monkey.js --seed 7 --steps 690 --trace   # でたらめ操作(同じ種なら同じ操作)
 node tests/monkey.js --seeds 20 --steps 1 --sync --rounds 150   # 2台の同期
 ```
+
+## build_site.js・site_shots.js(ホームページ)
+
+```sh
+node tools/build_site.js --write   # about・ai・terms・privacy の4枚を、データ/ページ/ から作り直す
+node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)を、見本の数字で撮り直す(Chrome と cwebp が要る)
+```
+
+`ui.csv` の言葉や食品の数、色を変えたときも、`build_site.js --write` を動かします(忘れるとテストが落ちます)。動画は `site/run.mp4`(折れ線から)と `site/eat.mp4`(食べて動く。`tools/broccoli.html?v=e` を撮ったもの)です。

@@ -1,0 +1,81 @@
+<!--
+題名: {{app}} — {{t:app.sub}}
+説明: {{t:app.desc}}
+-->
+<style>
+.hero{display:grid;grid-template-columns:1fr 340px;gap:56px;align-items:center;padding:20px 0 0}
+.hero h1{font-size:58px;letter-spacing:.02em;margin:0 0 14px;line-height:1.25}.eyebrow{color:var(--food);font-weight:700;margin:0 0 6px}.hero .sub{font-size:18px;margin:0 0 24px}.hero .note{margin:14px 0 0}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:44px 48px;margin-top:22px}.feat section{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}.feat h3{font-size:20px;margin:0 0 6px}
+.shot{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
+.eat{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:center;margin-top:64px}.eat h2{margin-top:0;font-size:28px}
+.start{display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px}.end{text-align:center;margin:56px 0 0}
+@media(max-width:900px){.feat{grid-template-columns:1fr}}
+@media(max-width:640px){.hero{display:block;padding-top:8px}.hero h1{font-size:42px;margin-bottom:10px}.hero .sub{font-size:16px;margin-bottom:18px}.hero .go{width:100%}.hero .vid{width:250px;margin:28px auto 0}
+.feat{gap:32px}.feat section{grid-template-columns:140px 1fr;gap:16px}.feat h3{font-size:18px}.feat p{font-size:15px;line-height:1.7}
+.eat{display:block;margin-top:52px}.eat .vid{width:250px;margin:18px auto 0}.eat h2{font-size:23px;margin-top:22px}.start{grid-template-columns:1fr}}
+</style>
+<main>
+<div class="hero"><div>
+<p class="eyebrow">{{t:app.sub}}</p>
+<h1>食べたら動け。</h1>
+<p class="sub">{{t:app.desc}}</p>
+<a class="go" href="./">アプリを開く</a>
+<p class="note">いまは無料で、広告もありません。ダウンロードはいりません。</p>
+</div><figure class="vid"><video muted loop playsinline preload="metadata" poster="site/run.webp" src="site/run.mp4" aria-label="体重の折れ線が、走るブロッコリーのブロッコ Z になる動画"></video></figure></div>
+
+<h2>できること</h2>
+<div class="feat">
+<section><img class="shot" src="site/shot_talk.webp" alt="話した文から、ごはん・納豆・味噌汁・卵が読み取られた画面" width="640" height="1247" loading="lazy"><div><h3>話すだけで、まとめて入る</h3><p>「ごはん150グラム、納豆1パック、味噌汁」。キーボードのマイクで話すと、品と量に分かれます。</p><p>食品は{{n:foods}}品以上あります。</p></div></section>
+<section><img class="shot" src="site/shot_today.webp" alt="今日の画面。食べた分、運動で消費した分、差し引きのカロリーが並ぶ" width="640" height="1247" loading="lazy"><div><h3>食べた分と、動いた分</h3><p>食事と運動を、ひとつの画面で見られます。運動した分は、差し引いて出ます。</p><p>食べすぎた日は、次の何日かで少しずつ調整します。</p></div></section>
+<section><img class="shot" src="site/shot_history.webp" alt="体重のグラフ。毎日の点と、ならした線、目標の線" width="640" height="1247" loading="lazy"><div><h3>体重は、流れで見る</h3><p>毎日の小さな上下をならして、線にします。</p><p>次の区切りまで、あと何キロかも分かります。</p></div></section>
+<section><img class="shot" src="site/shot_diary.webp" alt="今日の日記。昼食のひとことに、AIのコメントが付いている" width="640" height="1247" loading="lazy"><div><h3>日記に、AIのひとこと</h3><p>食事や運動に、写真とひとことを残せます。</p><p>Claude などの AI をつなぐと、記録を読んでコメントしてくれます。<a href="ai.html">つなぎ方を見る</a></p></div></section>
+</div>
+
+<div class="eat"><figure class="vid"><video muted loop playsinline preload="none" poster="site/eat.webp" src="site/eat.mp4" aria-label="ブロッコ Z がたくさん食べて太り、腹筋と縄跳びをして走る動画"></video></figure><div>
+<h2>食べすぎた日があっても、大丈夫です。</h2>
+<p>1日ぴったりを目指さず、数日のバランスで見ます。旅行や体調のわるい日は「おやすみの日」に。飲み会の予定も、先に入れておけます。</p>
+</div></div>
+
+<h2>使い方</h2>
+<ol>
+<li><b>食べたら「＋」。</b>名前をさがすか、「{{t:food.bulk.title}}」で話します。細かく分からない外食は、カロリーだけでも入れられます。</li>
+<li><b>動いたら、運動の「＋」。</b>{{n:ex}}種類から選んで、分数を入れます。</li>
+<li><b>数字を見る。</b>あとどのくらい食べられるかと、足りない栄養素が出ます。栄養素は{{n:nut}}種類です。</li>
+</ol>
+
+<h2>ほかにも</h2>
+<ul>
+<li>よく食べる物は、1回押すだけで入ります。いつもの組み合わせは「セット」にできます</li>
+<li>iPhone のヘルスケアから、歩数・消費カロリー・体重を受け取れます</li>
+<li>体重やカロリーの数字は、隠せます</li>
+<li>ブロッコ Z の言い方を「ビシッと」にできます</li>
+<li>1日分を、1枚の画像にできます</li>
+<li>記録は、表計算のファイルに書き出せます</li>
+</ul>
+
+<h2>始め方</h2>
+<div class="start">
+<div><h3>iPhone</h3><p>Safari で<a href="./">アプリを開き</a>、共有ボタンから「ホーム画面に追加」を選びます。</p></div>
+<div><h3>Android</h3><p>Chrome で<a href="./">アプリを開き</a>、メニューから「ホーム画面に追加」を選びます。</p></div>
+<div><h3>パソコン</h3><p>ブラウザで<a href="./">アプリを開く</a>だけです。</p></div>
+</div>
+<p>スマホとパソコンで同じ記録を使うときは、アプリの「{{t:common.settings}}」→「{{t:nick.title}}」で{{t:common.transferCode}}を作ります。</p>
+
+<h2>よくある質問</h2>
+<h3>お金はかかりますか？</h3><p>いまは無料です。AI をつなぐときは、その AI のサービスの料金やきまりに従います。</p>
+<h3>メールアドレスやパスワードはいりますか？</h3><p>いりません。開いたらすぐ使えます。</p>
+<h3>スマホを替えたら、記録はどうなりますか？</h3><p>{{t:common.transferCode}}を作っておくと、新しいスマホでも同じ記録を開けます。日記の写真だけは、撮った端末に残ります。</p>
+<h3>カロリーの数字は、どこから来ていますか？</h3><p>{{t:terms.src}}</p>
+<h3>記録は、だれかに見られますか？</h3><p>IDを作るまでは、記録はお使いの端末の中だけにあります。作ったあとのことは「<a href="privacy.html">プライバシー</a>」に書きました。</p>
+
+<div class="card"><p>数字は目安です。使いはじめる前に「<a href="terms.html">{{t:terms.title}}</a>」もお読みください。</p></div>
+<p class="end"><a class="go" href="./">アプリを開く</a></p>
+</main>
+<script>
+/* 動画:見えている間だけ、音なしで動かす。「動きを減らす」設定の人には、止まった絵を出し、押したら動く */
+(function(){var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.vid').forEach(function(f){var v=f.querySelector('video'),b=document.createElement('button'),off=still;b.type='button';
+function say(){b.textContent=v.paused?'動かす':'止める'}
+b.onclick=function(){off=!v.paused;if(off)v.pause();else v.play()};v.onplay=v.onpause=say;say();f.appendChild(b);
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){if(!off){var p=v.play();if(p)p.catch(say)}}else v.pause()},{threshold:.35}).observe(f)})})();
+</script>

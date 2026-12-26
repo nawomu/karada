@@ -178,6 +178,7 @@ body.open{overflow:hidden} .sh-b{overscroll-behavior:contain}
 .quick b{display:block;font-size:14px} .quick small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.quick{display:block}
 .quick>button:not(.x){min-height:40px}
+.sitelinks{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:0 6px} a.link,a.btn{display:inline-flex;align-items:center;justify-content:center} a.btn{text-decoration:none;color:inherit}
 .link{min-height:40px;min-width:40px;font-size:12px;color:var(--sub);text-decoration:underline;padding:8px 0 0}
 .gtype{border-top:1px dashed var(--line)} .gtype summary{font-size:14px}
 .typeh{margin:10px 0 4px;font-size:14px}
@@ -1750,7 +1751,7 @@ const WORDS={
 'terms.care':['18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。','You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.'],
 'ai.mail.note':['メールをパソコンで開くと、手順とURLがそのまま使えます。','Open the email on your computer to use the steps and the URL.'],
 'ai.mail.subject':['{app} AI用のURL','{app} AI URL'],
-'ai.mail.body':['{app} を Claude とつなぐ手順(パソコンで)\\n\\n1. このページを開く\\n{page}\\n\\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\\n\\n3. 「サーバーURL」に下を貼り付けて「続ける」、そのまま「追加」を押す\\n{url}\\n\\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\\n\\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\\n(ログイン用のIDとは別の物です)','Connect {app} to Claude (on a computer)\\n\\n1. Open this page\\n{page}\\n\\n2. At the top right, choose “Add”, then “Add custom connector”\\n(In the Claude app, open “Plugins” on the left first)\\n\\n3. Paste this into the server URL, press “Continue”, then “Add”\\n{url}\\n\\nIf an older {app} connection is still listed, remove it from its “…” menu.\\n\\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\\n(This is not your login ID)'],
+'ai.mail.body':['{app} を Claude とつなぐ手順(パソコンで)\\n\\n1. このページを開く\\n{page}\\n\\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\\n\\n3. 「サーバーURL」に下を貼り付けて「続ける」、名前を「{app}」にして「追加」を押す\\n{url}\\n\\n絵つきの説明\\n{guide}\\n\\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\\n\\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\\n(ログイン用のIDとは別の物です)','Connect {app} to Claude (on a computer)\\n\\n1. Open this page\\n{page}\\n\\n2. At the top right, choose “Add”, then “Add custom connector”\\n(In the Claude app, open “Plugins” on the left first)\\n\\n3. Paste this into the server URL, press “Continue”, set the name to “{app}”, then “Add”\\n{url}\\n\\nGuide with pictures (Japanese)\\n{guide}\\n\\nIf an older {app} connection is still listed, remove it from its “…” menu.\\n\\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\\n(This is not your login ID)'],
 'pace.rowNone':['決めると、1日の目安を計算します','Choose one to work out your daily target'],
 'pace.rowOwn':['カロリーの目安は、自分で直してあります','You have set your own calorie range'],
 'pace.row':['1日の目安は {n}kcal です','Your daily target is {n}kcal'],
@@ -1764,6 +1765,9 @@ const WORDS={
 'upd.go':['更新する','Update'],
 'upd.version':['バージョン {v}','Version {v}'],
 'upd.aria':['{settings}、新しい版があります','{settings}, a new version is ready'],
+'site.about':['紹介と使い方','About and how to use'],
+'site.ai':['つなぎ方を絵で見る','See how to connect (with pictures)'],
+'site.privacy':['プライバシー','Privacy'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -1872,7 +1876,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.55'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.56'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // 記録と文の大きさ
@@ -4794,7 +4798,7 @@ function vSettings(){
      !C.ai?`<div><p class="note" style="margin:0 0 10px">${t('ai.notIssued')}</p><div class="duobtn"><button class="btn" data-act="aimake">${t('ai.make')}</button></div><p class="note">${t('ai.secret')}</p></div>`:
     `<div><h3>${t('ai.url')}</h3>${aiLink()?`${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>`:`<p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
       <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>`)+
-    `<div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div></div>
+    `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div></div>
   ${hkCard()}
   <div class="card"><div class="sec-h"><h2>${t('settings.data')}</h2></div>
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
@@ -4807,7 +4811,7 @@ function vSettings(){
   <p class="about">${logoMark()}<b>${wordMark()}</b></p>
   <p class="note appsub">${t('app.sub')}</p>
   <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>
-  <button class="link" style="margin:0 6px" data-act="terms">${t('terms.title')}</button>
+  <p class="sitelinks"><a class="link" href="${SITE.about}">${t('site.about')}</a><button class="link" data-act="terms">${t('terms.title')}</button><a class="link" href="${SITE.privacy}">${t('site.privacy')}</a></p>
   <p class="note" style="padding:0 6px">${t('upd.version',{v:BUILD})}</p>`;
 }
 
@@ -4881,6 +4885,7 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   const ok=await aiAlive(mine);if(!still()||ok===null)return again();
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
+const SITE={about:'about.html',ai:'ai.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
@@ -5027,7 +5032,7 @@ const idRead=x=>(String(x).toLowerCase().replace(/[^\S\n]/g,'').match(/(?:^|[^0-
 const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),top:appUrl(),join:t('ai.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
 /* 自分にメールするボタン(ログイン用のIDと、AI用のURLで同じ物)。メールの窓は、リンクの働きで開く。宛先は入れない */
 const mailHref=m=>`mailto:?subject=${encodeURIComponent(m.title)}&body=${encodeURIComponent(m.text)}`,mailBtn=(href,act)=>`<a class="btn" data-act="${act}" href="${href}">${t('id.mail')}</a>`;
-const aiMail=()=>{const v={app:APPNAME,url:aiLink(),page:AIADD};return {title:t('ai.mail.subject',v),text:t('ai.mail.body',v).replace(/\\n/g,'\n')}};
+const aiMail=()=>{const v={app:APPNAME,url:aiLink(),page:AIADD,guide:appUrl().replace(/[^/]*$/,'')+SITE.ai};return {title:t('ai.mail.subject',v),text:t('ai.mail.body',v).replace(/\\n/g,'\n')}};
 function idBody(made){const m=idMail();return `<div class="idbody">${made?`<h2>${t('id.made')}</h2>`:''}<p class="idp">${t('id.keep')}</p>
   ${idRow()}
   <div class="duobtn">${mailBtn(mailHref(m),'idmail')}${typeof navigator!=='undefined'&&navigator.share?`<button class="btn ghost" data-act="idsend">${t('id.send')}</button>`:''}</div>

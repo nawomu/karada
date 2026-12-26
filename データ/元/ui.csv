@@ -1221,7 +1221,7 @@ terms.care.h,先に、医師などに相談してほしい方,Please ask a docto
 terms.care,18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。,"You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 ai.mail.note,メールをパソコンで開くと、手順とURLがそのまま使えます。,Open the email on your computer to use the steps and the URL.,AIとつなぐ(目標・設定)。英語は未確認
 ai.mail.subject,{app} AI用のURL,{app} AI URL,AIとつなぐ(目標・設定)。英語は未確認
-ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\n\n3. 「サーバーURL」に下を貼り付けて「続ける」、そのまま「追加」を押す\n{url}\n\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. At the top right, choose “Add”, then “Add custom connector”\n(In the Claude app, open “Plugins” on the left first)\n\n3. Paste this into the server URL, press “Continue”, then “Add”\n{url}\n\nIf an older {app} connection is still listed, remove it from its “…” menu.\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
+ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\n\n3. 「サーバーURL」に下を貼り付けて「続ける」、名前を「{app}」にして「追加」を押す\n{url}\n\n絵つきの説明\n{guide}\n\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. At the top right, choose “Add”, then “Add custom connector”\n(In the Claude app, open “Plugins” on the left first)\n\n3. Paste this into the server URL, press “Continue”, set the name to “{app}”, then “Add”\n{url}\n\nGuide with pictures (Japanese)\n{guide}\n\nIf an older {app} connection is still listed, remove it from its “…” menu.\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
 pace.rowNone,決めると、1日の目安を計算します,Choose one to work out your daily target,減らすペースの欄。英語は未確認
 pace.rowOwn,カロリーの目安は、自分で直してあります,You have set your own calorie range,減らすペースの欄。英語は未確認
 pace.row,1日の目安は {n}kcal です,Your daily target is {n}kcal,減らすペースの欄。英語は未確認
@@ -1235,3 +1235,6 @@ upd.note,いまの版 {now} → 新しい版 {v}。記録はそのまま残り�
 upd.go,更新する,Update,新しい版の知らせ(目標・設定)。英語は未確認
 upd.version,バージョン {v},Version {v},新しい版の知らせ(目標・設定)。英語は未確認
 upd.aria,{settings}、新しい版があります,"{settings}, a new version is ready",新しい版の知らせ(目標・設定)。英語は未確認
+site.about,紹介と使い方,About and how to use,設定の一番下。about.html へのリンク。英語は未確認
+site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつなぐ(設定)。ai.html へのリンク。英語は未確認
+site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認

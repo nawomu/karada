@@ -963,7 +963,7 @@ test('AIとつなぐ: AI用のURLを自分にメールできる。宛先は空�
   const K = 'b'.repeat(48), a = load({ guide: 1 }); a.run(`C={token:'a'.repeat(48),known:{},queue:[],ai:true,aik:'${K}'};cstat='ok';tab='settings'`);
   const v = a.view(); assert(v.includes('data-act="aimail" href="mailto:"') && !v.includes(K), '画面には鍵を出さない');
   const h = a.run('mailHref(aiMail())'), body = decodeURIComponent(h.split('body=')[1]);
-  assert(h.startsWith('mailto:?subject=') && body.includes('/functions/v1/mcp/' + K) && body.includes('https://claude.ai/customize/connectors') && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
+  assert(h.startsWith('mailto:?subject=') && body.includes('/functions/v1/mcp/' + K) && body.includes('https://claude.ai/customize/connectors') && body.includes('/ai.html') && body.includes('\n') && !body.includes('\\n') && !/[{}]/.test(body));
   assert(!body.includes('a'.repeat(48)) && !decodeURIComponent(h.split('&body=')[0]).includes(K), 'ログイン用のIDは入れず、件名に鍵を出さない');
   a.run('delete C.aik'); assert(!a.view().includes('data-act="aimail"'));
 });
@@ -1715,6 +1715,21 @@ test('自分のタイプ: 同期では、前の版の控えでもほかの端末
 
 /* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
 const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
+test('ホームページ: 4枚は、元(データ/ページ と ui.csv)から作った物と同じ。リンクと絵の行き先があり、AIの道具を全部のせ、アプリからも開ける', () => {
+  const site = require('../tools/build_site.js'), root = path.join(__dirname, '..'), out = site.generate(), files = Object.keys(out), a = load({ guide: 1 });
+  assert.deepStrictEqual(files.map(f => f.normalize()), ['about.html', 'ai.html', 'terms.html', 'privacy.html']);
+  for (const f of files) {
+    assert.strictEqual(fs.readFileSync(path.join(root, f), 'utf8'), out[f], `${f} が元とずれている。node tools/build_site.js --write で作り直す`);
+    assert(!/\{\{|undefined|NaN/.test(out[f]), f);
+    for (const [, u] of out[f].matchAll(/ (?:href|src|poster)="([^"]+)"/g)) if (!/^https?:/.test(u)) assert(u === './' || fs.existsSync(path.join(root, u.split('#')[0])), `${f}: 行き先が無い ${u}`);
+    for (const g of files) assert(out[f].includes(`href="${g}"`), `${f} から ${g} へ行けない`);
+    assert(!/mailto:|sb_publishable|[0-9a-f]{48}/.test(out[f]), `${f}: 連絡先や鍵を入れない`);
+  }
+  for (const k of ['what', 'result', 'src', 'ai', 'care']) assert(out['terms.html'].includes(a.run(`t('terms.${k}')`)), 'アプリの注意書きと同じ文: ' + k);
+  assert(Object.keys(site.serverTools()).length >= 6); for (const t of Object.values(site.serverTools())) assert(out['ai.html'].includes(`<td>${t}</td>`), 'AIの受け口の道具を足したら、ai.html の表にも足す: ' + t);
+  for (const w of ['app.sub', 'app.desc']) assert(out['about.html'].includes(a.run(`t('${w}')`)));
+  a.run("tab='settings'"); for (const u of Object.values(a.json('SITE'))) assert(a.view().includes(`href="${u}"`) && files.includes(u), 'アプリの設定からのリンク: ' + u);
+});
 test('データの一覧(kanri.html): 元の表を全部ならべていて、写しを持たない', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
   const page = fs.readFileSync(path.join(root, 'kanri.html'), 'utf8');
