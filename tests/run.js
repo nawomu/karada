@@ -3407,6 +3407,7 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
+  'z.fact.': 'Object.keys(ZFACT)',
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),
 };
@@ -4461,25 +4462,43 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
 test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
-  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = a.json('ZLINES');
-  assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 30), '短い言葉');
+  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT') };
+  assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 32), '短い言葉');
   const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
-  const only = (got, ...ks) => { const ok = ks.concat('any', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
-  only(seen(120), 'none');
-  a.run('flat(0,9000)'); only(seen(120), 'over'); a.run('exr(0,100)'); only(seen(120), 'over', 'move'); a.run('rest(0)'); only(seen(120), 'rest');
+  const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
+  only(seen(200), 'none');
+  a.run('flat(0,9000)'); only(seen(200), 'over'); a.run('exr(0,100)'); only(seen(200), 'over', 'move'); a.run('rest(0)'); only(seen(200), 'rest');
   const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
 });
 test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、命令形の言葉だけになる。AIに渡す好みにも入る', () => {
-  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat();
+  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT');
   assert(all.every(x => x && !/^zs\./.test(x) && x.length <= 30), '短い言葉');
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');
   a.run("S.type=cleanType({tone:'hard'})");
-  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.includes(say()), say()); a.click('znext'); } }
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('znext'); } }
   assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
   a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
+});
+test('ブロッコ Z の豆知識: 出どころが書いてあり、数字の話は、いまの食品の表と合っている', () => {
+  const rows = require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ', '元', 'ui.csv')).rows.filter(r => r.key.startsWith('z.fact.'));
+  assert(rows.length >= 30); assert.deepStrictEqual(rows.filter(r => !/出どころ: \S/.test(r['メモ'])).map(r => r.key), []);
+  const a = load(), v = (name, k) => { const x = a.json(`(FOODS.find(f=>f[0]===${JSON.stringify(name)})||[])[2+N.findIndex(n=>n[0]===${JSON.stringify(k)})]`); assert(typeof x === 'number', name + ' ' + k); return x; };
+  const r = (k, x, y) => v(x, k) / v(y, k), near = (x, y, d) => Math.abs(x - y) <= d;
+  const facts = {
+    'ゆでると、俺': r('vc', 'ブロッコリー(ゆで)', 'ブロッコリー(生)') < .5 && r('vc', 'ブロッコリー(レンジ)', 'ブロッコリー(生)') > .9,
+    '赤パプリカ': r('vc', '赤パプリカ', 'ピーマン') > 2, 'いちご': near(r('vc', 'いちご', 'みかん'), 1.9, .1),
+    '鶏もも': near(r('kcal', '鶏もも(皮なし)', '鶏もも(皮あり)'), .6, .03), '納豆': r('fib', '納豆', 'ごぼう') > 1,
+    'マヨネーズ': near(v('マヨネーズ', 'f'), 75, 3), 'すいか': r('kcal', 'すいか', 'バナナ') < .5, 'オリーブ油': near(r('kcal', 'オリーブオイル', 'サラダ油'), 1, .02),
+    '玄米': near(r('kcal', '玄米ごはん', 'ごはん(白米)'), 1, .04) && r('b1', '玄米ごはん', 'ごはん(白米)') > 2, '焼きのり': near(v('焼きのり', 'p'), 40, 3),
+    '枝豆': near(r('p', '枝豆', '卵'), 1, .1), 'クロワッサン': near(r('kcal', 'クロワッサン', '食パン'), 1.6, .05), 'ミニトマト': near(r('vc', 'ミニトマト', 'トマト'), 2, .2),
+    'じゃがいもは、チップス': near(r('kcal', 'ポテトチップス', 'じゃがいも'), 9, .4), 'そば': near(r('p', 'そば(ゆで)', 'うどん(ゆで)'), 1.8, .06), '乾いた高野豆腐': near(v('高野豆腐(乾)', 'p'), 50, 3),
+    '減塩しょうゆ': near(r('salt', '減塩しょうゆ', '醤油'), .6, .05), '木綿豆腐': r('p', '木綿豆腐', '絹ごし豆腐') > 1, '芽キャベツ': r('vc', '芽キャベツ(ゆで)', 'キャベツ') > 2,
+  };
+  assert.deepStrictEqual(Object.keys(facts).filter(k => !facts[k]), [], '表の数字と合わない話');
+  const fromTable = rows.filter(x => x['メモ'].includes('foods.csv')); assert.deepStrictEqual(fromTable.filter(x => !Object.keys(facts).some(k => x.ja.startsWith(k))).map(x => x.ja), [], '確かめ方の無い話');
 });
 test('AIにまかせる: 文が「AI待ち」で残り、合計に入らず、直せて、消せて、元に戻せる', () => {
   const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null)");
