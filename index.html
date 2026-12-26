@@ -1364,13 +1364,13 @@ const WORDS={
 'ai.start':['IDを作る','Create my ID'],
 'ai.join':['IDでログイン','Log in with ID'],
 'ai.notIssued':['Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。AI用のURLを作って、AI に貼り付けます。','Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. Create an AI URL and paste it into the AI.'],
-'ai.elsewhere':['AI用のURLは作ってあります。見られるのは、作った端末だけです。','You already have an AI URL. It can only be seen on the device that created it.'],
+'ai.elsewhere':['AI用のURLは作ってあります。作った端末でこのアプリを一度開くと、ここでもコピーできます。','You already have an AI URL. Open this app once on the device that created it and you can copy it here too.'],
 'ai.secret':['ログイン用のIDとは別の物です。どちらも合言葉と同じなので、人に見せないでください。','This is different from your login ID. Both work like passwords, so don’t show them to anyone.'],
 'ai.make':['AI用のURLを作る','Create AI URL'],
 'ai.remake':['AI用のURLを作り直す','Recreate AI URL'],
 'ai.disconnect':['AIとの接続を切る','Disconnect AI'],
 'ai.url':['AI用のURL','AI URL'],
-'ai.urlHelp':['コピーして、パソコンで開いた Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。','Copy it and paste it into Claude on a computer under “Settings → Connectors → Add custom connector”.'],
+'ai.urlHelp':['コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。','Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).'],
 'ai.stopHere':['ログアウト','Log out'],
 'ai.diaryNote':['AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。','When connected, the AI can read your diary text (photos are not sent) and comment on posts.'],
 'ai.copyBtn':['AIに渡す文をコピー','Copy text for AI'],
@@ -1392,11 +1392,11 @@ const WORDS={
 'hk.auto':['届いたカロリーを、毎日そのまま運動に入れる','Add received calories to exercise every day'],
 'hk.autoNote':['通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。','The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.'],
 'hk.needCloud':['先に、上の「{connect}」でIDを作ってください。','Create your ID in “{connect}” above first.'],
-'hk.needUrl':['送り先のURLは、AI用のURLから作ります。見られるのは、作った端末だけです。{how}','The destination URL is built from the AI URL. It can only be seen on the device that created it. {how}'],
-'hk.howRemake':['この端末では見られないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しいURLを貼り直します)。','This device can’t show it, so tap “{remake}” above once (if Claude is connected, paste the new URL again).'],
+'hk.needUrl':['送り先のURLは、AI用のURLから作ります。{how}','The destination URL is built from the AI URL. {how}'],
+'hk.howRemake':['AI用のURLを作った端末でこのアプリを一度開くと、ここにも出ます。その端末がないときは、上の「{remake}」を押してください(Claudeには、新しいURLを貼り直します)。','Open this app once on the device that created the AI URL and it will appear here. If you no longer have it, tap “{remake}” above (then paste the new URL into Claude).'],
 'hk.howMake':['上の「{make}」を押してください。','Tap “{make}” above.'],
 'hk.dest':['ヘルスケアの送り先のURL','Destination URL for Health'],
-'hk.secret':['このURLは合言葉と同じです。人に見せないでください。見られるのは、作った端末だけです。ほかの端末で作り直すと、このURLは使えなくなります。','This URL works like a password. Don’t show it. It can only be seen on the device that created it. Recreating it on another device disables this one.'],
+'hk.secret':['このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。','This URL works like a password. Don’t show it. Recreating the AI URL disables this one.'],
 'hk.howto':['ショートカットの作り方','How to make the shortcut'],
 'hk.step1':['「ショートカット」アプリで {plus} を押し、新しいショートカットを作る','In the Shortcuts app, tap {plus} to make a new shortcut'],
 'hk.step2':['{search} を入れる。種類は {steps}、「開始日」が {today}','Add {search}. Type: {steps}, Start Date: {today}'],
@@ -1750,7 +1750,7 @@ const WORDS={
 'terms.care':['18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。','You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.'],
 'ai.mail.note':['メールをパソコンで開くと、手順とURLがそのまま使えます。','Open the email on your computer to use the steps and the URL.'],
 'ai.mail.subject':['{app} AI用のURL','{app} AI URL'],
-'ai.mail.body':['{app} を Claude とつなぐ手順(パソコンで)\\n\\n1. このページを開く\\n{page}\\n\\n2. 「追加」から「カスタムコネクターを追加」を選ぶ\\n\\n3. 名前に「{app}」、URLに下を貼り付けて追加する\\n{url}\\n\\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\\n(ログイン用のIDとは別の物です)','Connect {app} to Claude (on a computer)\\n\\n1. Open this page\\n{page}\\n\\n2. Choose “Add”, then “Add custom connector”\\n\\n3. Name it “{app}”, paste this URL and add it\\n{url}\\n\\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\\n(This is not your login ID)'],
+'ai.mail.body':['{app} を Claude とつなぐ手順(パソコンで)\\n\\n1. このページを開く\\n{page}\\n\\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\\n\\n3. 「サーバーURL」に下を貼り付けて「続ける」、そのまま「追加」を押す\\n{url}\\n\\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\\n\\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\\n(ログイン用のIDとは別の物です)','Connect {app} to Claude (on a computer)\\n\\n1. Open this page\\n{page}\\n\\n2. At the top right, choose “Add”, then “Add custom connector”\\n(In the Claude app, open “Plugins” on the left first)\\n\\n3. Paste this into the server URL, press “Continue”, then “Add”\\n{url}\\n\\nIf an older {app} connection is still listed, remove it from its “…” menu.\\n\\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\\n(This is not your login ID)'],
 'pace.rowNone':['決めると、1日の目安を計算します','Choose one to work out your daily target'],
 'pace.rowOwn':['カロリーの目安は、自分で直してあります','You have set your own calorie range'],
 'pace.row':['1日の目安は {n}kcal です','Your daily target is {n}kcal'],
@@ -1872,7 +1872,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.54'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.55'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // 記録と文の大きさ
@@ -3266,6 +3266,8 @@ const SETTINGS={
   idHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「IDを作ると、記録を引き継げます」の1行。2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
   hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコ Z のひとことを隠す
+  // AI用のURLの鍵を、ログイン用のIDで暗号にした物(aiSeal)。中身は同じIDの端末だけが読める。切ったら null
+  aiBox:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>v===null?null:typeof v==='string'&&/^[A-Za-z0-9+/=]{40,200}$/.test(v)?v:undefined},
   pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
 };
 const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
@@ -4785,7 +4787,7 @@ function vSettings(){
     <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
     <div class="chips" style="padding-bottom:0"><button class="chip s${S.hideZ?' on':''}" style="min-height:44px" data-act="hide" data-k="hideZ" aria-pressed="${!!S.hideZ}">${S.hideZ?'✓ ':''}${t('z.hide')}</button></div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('nick.title')}</h2><span class="sum">${C?(cstat==='off'?t('ai.offline'):t('ai.saving')):''}</span></div><div class="sects"><div>${nickField()}</div>
-    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><p class="idp">${t('id.tail',{tail:`<b class="num">${idTail(C.token)}</b>`})}</p><div class="duobtn"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('ai.connect')}</h2></div><div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
@@ -4862,7 +4864,23 @@ function putLocal(id,e){if(!KINDS.includes(e.kind)||!DATEKEY.test(e.day)||!e.dat
 /* ids(Set)の記録をまとめて消す。1件ずつ消すと「件数×日数」になり、長く使うと何秒もかかる */
 function delLocals(ids){ids.forEach(id=>{if(id.startsWith('w-')&&S.weights)delete S.weights[id.slice(2)];else if(id.startsWith('hk-')&&S.hk)delete S.hk[id.slice(3)]});
   const keep=e=>!ids.has(e.id);Object.values(S.days).forEach(d=>{d.foods=d.foods.filter(keep);d.ex=d.ex.filter(keep);if(d.notes)d.notes=d.notes.filter(keep)})}
-/* AI用のURL(作った端末だけが鍵 C.aik を持つ)。画面を撮っても漏れないように、欄には伏せて出し、コピーで渡す */
+/* AI用のURL。鍵 C.aik は端末ごとにおぼえ、同じIDの端末どうしは S.aiBox(暗号)で分け合う。画面を撮っても漏れないように、欄には伏せて出し、コピーで渡す */
+const aiCrypt=async token=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('emz-ai:'+token)),'AES-GCM',false,['encrypt','decrypt']);
+async function aiSeal(k,token){const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aiCrypt(token),new TextEncoder().encode(k)));return btoa(String.fromCharCode(...iv,...x))}
+async function aiOpen(box,token){try{const b=Uint8Array.from(atob(box),c=>c.charCodeAt(0)),k=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await aiCrypt(token),b.slice(12)));return /^[0-9a-f]{48}$/.test(k)?k:''}catch(e){return ''}}
+/* その鍵がいま使えるか。使える true / もう使えない false / 分からない(圏外など) null */
+async function aiAlive(k){try{const r=await fetch(SB+'/functions/v1/mcp/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"jsonrpc":"2.0","id":1,"method":"ping"}'});return r.ok?true:r.status===404?false:null}catch(e){return null}}
+/* クラウドとやりとりしたあと、AI用の鍵を端末どうしでそろえる。使えると確かめた鍵だけを、おぼえるか、分け合う */
+let aiShared='';
+async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!crypto.subtle)return;
+  const mine=c.aik||'',box=S.aiBox||'',mark=box+'|'+mine;if(mark===aiShared)return;aiShared=mark;
+  const still=()=>C===c&&c.ai&&(c.aik||'')===mine&&(S.aiBox||'')===box,again=()=>{if(aiShared===mark)aiShared=''};
+  const k=box?await aiOpen(box,c.token):'';if(k&&k===mine)return;
+  if(k){const ok=await aiAlive(k);if(!still())return again();if(ok===null)return again();if(ok){c.aik=k;csave();pend=true;softRender();return}}
+  if(!mine)return;
+  const ok=await aiAlive(mine);if(!still()||ok===null)return again();
+  if(!ok){delete c.aik;csave();pend=true;softRender();return}
+  const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
@@ -4989,7 +5007,7 @@ async function cloudPull(first){if(!C||commBusy())return;
     commStart('recv',c); // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
       if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{commEnd(c)}
-    cstat='ok';if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
+    cstat='ok';setTimeout(aiShare,0);if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
     cloudPush();if(first)render();else{pend=true;softRender()}return true}catch(e){if(C===c)cstat='off'}}
 /* 開いたとき。受けた内容を入れたときは、applyServer の中で hkSync が済んでいる。入れなかったとき(圏外・前と同じ)だけ、ここで合わせる */
 const cloudOpen=()=>cloudPull().then(done=>{if(!done&&hkSync()){save();softRender()}});
@@ -5967,6 +5985,7 @@ document.addEventListener('click',ev=>{
   else if(a==='cout')cloudOut(b);
   else if(a==='cswitch'){if(joinCode)cloudOut(b,joinCode)}
   else if(a==='idcopy')copyFrom(b,idText(),$('#myid'),idKept);
+  else if(a==='idcopyset')copyFrom(b,idText(),$('#idmask'),idKept);
   else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
   else if(a==='aimail')b.href=mailHref(aiMail()); // URLは画面では伏せているので、押したときに入れる
   else if(a==='idmail')idKept(); // メールの窓は、リンクの働きで開く
@@ -5975,9 +5994,9 @@ document.addEventListener('click',ev=>{
   else if(a==='idset'){tab='settings';render();const el=$('#myidcard');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
   else if(a==='idx'){if(C)idKept();else{S.idHint=2;save()}keepRender()}
   else if(a==='aimake'){const go=()=>
-    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();render()}).catch(()=>tell(t('ai.make.failed')));
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();render();aiShare()}).catch(()=>tell(t('ai.make.failed')));
     if(C.ai)ask(t('ai.remake.confirm'),go);else go()}
-  else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;delete C.aik;csave();render()}).catch(()=>tell(t('ai.off.failed'))));
+  else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;delete C.aik;csave();S.aiBox=null;save();render()}).catch(()=>tell(t('ai.off.failed'))));
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
   else if(a==='hkseen'){(S.hkSeen||(S.hkSeen={}))[cur]=hkOthers(getDay(cur));save();keepRender()}
   else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}

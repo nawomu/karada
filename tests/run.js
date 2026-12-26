@@ -53,6 +53,7 @@ function load(state, extra, script, lang, hash) {
   vm.createContext(ctx);
   (script || SCRIPT).runInContext(ctx);
   app.handlers = handlers;
+  app.put = o => Object.assign(ctx, o); // ブラウザにある道具を足す(暗号・通信)
   app.run = code => vm.runInContext(code, ctx);
   app.json = code => { const s = app.run(`JSON.stringify(${code})`); return s === undefined ? undefined : JSON.parse(s); };
   app.$ = $el;
@@ -984,6 +985,27 @@ test('目標と設定: 別の画面。自分の数字は目標、アプリの決
   assert(!/目標・設定/.test(JSON.stringify(a.json('WORDS'))), '前の名前で案内しない');
   a.click('idset'); assert.strictEqual(a.run('tab'), 'settings');
 });
+test('AI用のURL: 同じIDの端末どうしは、暗号にした鍵でそろう。使えない鍵・ちがうID・圏外では、消したり書きかえたりしない', async () => {
+  const K1 = '1'.repeat(48), K2 = '2'.repeat(48), T = 'a'.repeat(48), calls = [];
+  let live = K1, net = true;
+  const mk = (tok, aik) => { const a = load({ guide: 1 }); a.webcrypto = require('crypto').webcrypto; a.pingFetch = async u => { const k = u.split('/').pop(); calls.push(k); if (!net) throw new TypeError('net'); return { ok: k === live, status: k === live ? 200 : 404 }; };
+    a.put({ crypto: a.webcrypto, fetch: a.pingFetch, TextEncoder, TextDecoder, btoa, atob, Uint8Array });
+    a.run(`C={token:'${tok}',ai:true,${aik ? `aik:'${aik}',` : ''}known:{},queue:[],rev:1}; cloudPush=()=>{}`); return a; };
+  const a = mk(T, K1); await a.run('aiShare()'); const box = a.run('S.aiBox');
+  assert(/^[A-Za-z0-9+/=]{40,200}$/.test(box) && !box.includes(K1) && !Buffer.from(box, 'base64').toString('latin1').includes(K1), '鍵がそのまま見えない');
+  assert.strictEqual(a.json('settingsOut()').aiBox, box); assert(!JSON.stringify(a.json('settingsOut()')).includes(K1));
+  const b = mk(T); b.run(`S.aiBox=${JSON.stringify(box)}`); await b.run('aiShare()'); assert.strictEqual(b.run('C.aik'), K1); assert(b.run('aiLink()').endsWith(K1));
+  const n = calls.length; await b.run('aiShare()'); assert.strictEqual(calls.length, n, '変わっていなければ、聞きに行かない');
+  const c = mk('b'.repeat(48)); c.run(`S.aiBox=${JSON.stringify(box)}`); await c.run('aiShare()'); assert(!c.run('C.aik'), 'ちがうIDでは開かない');
+  live = K2; const d = mk(T, K2); d.run(`S.aiBox=${JSON.stringify(box)}`); await d.run('aiShare()'); assert.strictEqual(d.run('C.aik'), K2); assert.notStrictEqual(d.run('S.aiBox'), box, '作り直した鍵で上書きする');
+  b.run(`S.aiBox=${JSON.stringify(d.run('S.aiBox'))}`); await b.run('aiShare()'); assert.strictEqual(b.run('C.aik'), K2, '古い鍵の端末も、新しい鍵になる');
+  net = false; const e = mk(T, K1); await e.run('aiShare()'); assert.strictEqual(e.run('C.aik'), K1); assert(!e.run('S.aiBox')); net = true; await e.run('aiShare()'); assert(!e.run('C.aik'), '使えないと分かった鍵は捨てる');
+});
+test('ID: 設定の画面から、伏せたままコピーできる', async () => {
+  const a = load({ guide: 1 }), T = 'c'.repeat(44) + '1234'; a.run(`C={token:'${T}',known:{},queue:[]};tab='settings';var out=[];navigator.clipboard={writeText:x=>{out.push(x);return Promise.resolve()}}`);
+  const v = a.view(); assert(v.includes('data-act="idcopyset"') && v.includes('EMZ-••••1234') && !v.includes(T));
+  a.click('idcopyset'); await 0; assert.deepStrictEqual(a.json('out'), ['EMZ-' + T]); assert(a.run('C.kept'));
+});
 test('IDのメール: ログインのリンク、ID、下の方にトップページのURL(IDの付かないもの)が載る', () => {
   const a = load({ guide: 1 }); a.run("C={token:'a'.repeat(48),known:{},queue:[]}");
   const L = a.run('idMail().text').split('\n'), top = a.run('appUrl()'), i = L.indexOf(top);
@@ -1235,13 +1257,13 @@ test('ヘルスケア: ほかの運動と両方を数えている日は「重複
 test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出さない', () => {
   const a = load();
   a.run("S.guide=1; C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]}; tab='settings'");
-  assert(a.view().includes('id="hkurl"') && a.run('hkLink()').endsWith('secretkey/health') && a.view().includes('見られるのは、作った端末だけです'));
+  assert(a.view().includes('id="hkurl"') && a.run('hkLink()').endsWith('secretkey/health') && a.view().includes('AI用のURLを作り直すと、このURLは使えなくなります'));
   srv(a, [], { ai: false });
   assert(!a.view().includes('id="hkurl"') && a.run('hkLink()') === '');
   assert.strictEqual(a.run('C.aik'), undefined);
   srv(a, [], { ai: true });
   const v = a.view();
-  assert(!v.includes('id="hkurl"') && v.includes('見られるのは、作った端末だけです'), 'ほかの端末で作り直した後も、古い住所は出ない');
+  assert(!v.includes('id="hkurl"') && v.includes('作った端末でこのアプリを一度開くと'), 'ほかの端末で作り直した後も、古い住所は出ない');
   a.run("C.aik='newkey'; applyServer({rev:3,ai:false,entries:[],settings:{}},false,'old')");
   assert.strictEqual(a.run('C.aik'), 'newkey', '聞いている間に作り直した住所は残す');
   assert(!a.view().includes('id="hkurl"') && a.run('aiLink()') === '', 'C.ai が false なら出さない');
@@ -2968,7 +2990,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};giveIds(S)");
+  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);

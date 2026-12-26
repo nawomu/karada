@@ -835,13 +835,13 @@ ai.intro,Claude などの AI に「昼に牛丼を食べた」と話すだけで
 ai.start,IDを作る,Create my ID,AIとつなぐ(目標・設定)。英語は未確認
 ai.join,IDでログイン,Log in with ID,AIとつなぐ(目標・設定)。英語は未確認
 ai.notIssued,Claude などの AI に「昼に牛丼を食べた」と話すだけで記録でき、AI が記録を読んで助言できます。AI用のURLを作って、AI に貼り付けます。,"Tell an AI such as Claude “I had a beef bowl for lunch” to log it, and let it read your records and advise. Create an AI URL and paste it into the AI.",AIとつなぐ(目標・設定)。英語は未確認
-ai.elsewhere,AI用のURLは作ってあります。見られるのは、作った端末だけです。,You already have an AI URL. It can only be seen on the device that created it.,AIとつなぐ(目標・設定)。英語は未確認
+ai.elsewhere,AI用のURLは作ってあります。作った端末でこのアプリを一度開くと、ここでもコピーできます。,You already have an AI URL. Open this app once on the device that created it and you can copy it here too.,AIとつなぐ(目標・設定)。英語は未確認
 ai.secret,ログイン用のIDとは別の物です。どちらも合言葉と同じなので、人に見せないでください。,"This is different from your login ID. Both work like passwords, so don’t show them to anyone.",AIとつなぐ(目標・設定)。英語は未確認
 ai.make,AI用のURLを作る,Create AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.remake,AI用のURLを作り直す,Recreate AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
-ai.urlHelp,コピーして、パソコンで開いた Claude の「設定 → コネクター → カスタムコネクターを追加」に貼り付けます。,Copy it and paste it into Claude on a computer under “Settings → Connectors → Add custom connector”.,AIとつなぐ(目標・設定)。英語は未確認
+ai.urlHelp,コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。,"Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).",AIとつなぐ(目標・設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
 ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
 ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
@@ -863,11 +863,11 @@ hk.intro,iPhoneの「ショートカット」アプリを使うと、ヘルス�
 hk.auto,届いたカロリーを、毎日そのまま運動に入れる,Add received calories to exercise every day,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.autoNote,通勤や家事もふくむ数字なので、目標や手で入れた運動と重なることがあります。ほかの運動がある日は入れません。過ぎた日にも入り、オフにしても記録は残ります。,"The number includes commuting and housework, so it may overlap with goals or exercise you enter. It is not added on days with other exercise. Past days are filled too, and records stay if you turn it off.",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.needCloud,先に、上の「{connect}」でIDを作ってください。,Create your ID in “{connect}” above first.,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.needUrl,送り先のURLは、AI用のURLから作ります。見られるのは、作った端末だけです。{how},The destination URL is built from the AI URL. It can only be seen on the device that created it. {how},iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.howRemake,この端末では見られないので、上の「{remake}」を一度押してください(Claudeにつないでいる場合は、新しいURLを貼り直します)。,"This device can’t show it, so tap “{remake}” above once (if Claude is connected, paste the new URL again).",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.needUrl,送り先のURLは、AI用のURLから作ります。{how},The destination URL is built from the AI URL. {how},iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.howRemake,AI用のURLを作った端末でこのアプリを一度開くと、ここにも出ます。その端末がないときは、上の「{remake}」を押してください(Claudeには、新しいURLを貼り直します)。,"Open this app once on the device that created the AI URL and it will appear here. If you no longer have it, tap “{remake}” above (then paste the new URL into Claude).",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.howMake,上の「{make}」を押してください。,Tap “{make}” above.,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.dest,ヘルスケアの送り先のURL,Destination URL for Health,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.secret,このURLは合言葉と同じです。人に見せないでください。見られるのは、作った端末だけです。ほかの端末で作り直すと、このURLは使えなくなります。,This URL works like a password. Don’t show it. It can only be seen on the device that created it. Recreating it on another device disables this one.,iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.secret,このURLは合言葉と同じです。人に見せないでください。AI用のURLを作り直すと、このURLは使えなくなります。,This URL works like a password. Don’t show it. Recreating the AI URL disables this one.,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.howto,ショートカットの作り方,How to make the shortcut,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step1,「ショートカット」アプリで {plus} を押し、新しいショートカットを作る,"In the Shortcuts app, tap {plus} to make a new shortcut",iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.step2,{search} を入れる。種類は {steps}、「開始日」が {today},"Add {search}. Type: {steps}, Start Date: {today}",iPhoneのヘルスケア(目標・設定)。英語は未確認
@@ -1221,7 +1221,7 @@ terms.care.h,先に、医師などに相談してほしい方,Please ask a docto
 terms.care,18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。,"You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 ai.mail.note,メールをパソコンで開くと、手順とURLがそのまま使えます。,Open the email on your computer to use the steps and the URL.,AIとつなぐ(目標・設定)。英語は未確認
 ai.mail.subject,{app} AI用のURL,{app} AI URL,AIとつなぐ(目標・設定)。英語は未確認
-ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 「追加」から「カスタムコネクターを追加」を選ぶ\n\n3. 名前に「{app}」、URLに下を貼り付けて追加する\n{url}\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. Choose “Add”, then “Add custom connector”\n\n3. Name it “{app}”, paste this URL and add it\n{url}\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
+ai.mail.body,{app} を Claude とつなぐ手順(パソコンで)\n\n1. このページを開く\n{page}\n\n2. 右上の「追加」から「カスタムコネクタを追加」を選ぶ\n(Claude のアプリでは、左の「プラグイン」を開いた画面の右上)\n\n3. 「サーバーURL」に下を貼り付けて「続ける」、そのまま「追加」を押す\n{url}\n\n前につないだ {app} が残っていたら、そちらは「…」から消してください。\n\nこのURLを知っている人は、記録を見たり書いたりできます。人に見せたり、転送したりしないでください。つないだあとは、このメールを消して大丈夫です。\n(ログイン用のIDとは別の物です),"Connect {app} to Claude (on a computer)\n\n1. Open this page\n{page}\n\n2. At the top right, choose “Add”, then “Add custom connector”\n(In the Claude app, open “Plugins” on the left first)\n\n3. Paste this into the server URL, press “Continue”, then “Add”\n{url}\n\nIf an older {app} connection is still listed, remove it from its “…” menu.\n\nAnyone with this URL can read and write your records, so don’t show or forward it. You can delete this email once connected.\n(This is not your login ID)",AIとつなぐ(目標・設定)。英語は未確認
 pace.rowNone,決めると、1日の目安を計算します,Choose one to work out your daily target,減らすペースの欄。英語は未確認
 pace.rowOwn,カロリーの目安は、自分で直してあります,You have set your own calorie range,減らすペースの欄。英語は未確認
 pace.row,1日の目安は {n}kcal です,Your daily target is {n}kcal,減らすペースの欄。英語は未確認
