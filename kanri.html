@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>EatMoveZ データの一覧</title>
+<title>EatMoveZ 管理画面</title>
 <!-- データを表で見るための画面(管理用)。データは持たない。データ/元/ の表を、開くたびに読んで並べるだけ。
+     見てよい人かどうか(LOGIN が true のとき)は、クラウドの kr_admin() が決める(server/admin.sql)。ログインが通るまで、表は読まない。
      表を足すときは、下の TABLES に1行足す。点検を足すときは CHECKS に1つ足す。 -->
 <style>
 :root{color-scheme:dark;--bg:#0b0c0e;--card:#15171b;--line:#24272d;--ink:#e8eaed;--sub:#8b9199;--ok:#4fbfa8;--over:#e6c95a;--low:#b9a7e6;--food:#8fd16a}
@@ -54,9 +55,17 @@ tbody tr:hover td{background:#1c2129}
 #flow code{background:#1c2129;border-radius:4px;padding:0 4px;font-size:12px}
 #flow .mm{background:#14181d;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:560px}
 #flow pre{white-space:pre-wrap;font-size:12px;color:var(--sub)}
+td a{color:#8ab8f0}
+#login{max-width:380px;margin:8vh auto 0;padding:0 18px 60px;display:grid;gap:10px}
+#login h2{font-size:20px;margin:0}#login p{margin:0;color:var(--sub);font-size:13px}
+#login input{width:100%;min-height:48px;font-size:16px}#login label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+#login .go{background:var(--food);color:#10210a;border:0;min-height:48px;font-weight:700;font-size:16px}
+#login #msg{color:var(--over);min-height:20px}
+#out{margin-left:auto;font-size:12px;font-weight:400}
+[hidden]{display:none!important}
 </style></head><body>
-<header>
-<h1>データの一覧 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small></h1>
+<header hidden>
+<h1>管理画面 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small><button id="out">ログアウト</button></h1>
 <div class="tabs" id="tabs"></div>
 <div id="tools">
 <input type="search" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
@@ -72,10 +81,12 @@ tbody tr:hover td{background:#1c2129}
 const SRC='データ/元/';
 const TABLES=[
  {id:'foods-jp',name:'食品(日本)',file:SRC+'jp/foods.csv',key:'名前'},
+ {id:'makers-jp',name:'メーカー',file:SRC+'jp/makers.csv',key:'会社',after:makerCols,note:'「アプリの品数」「最後に見た日」「次に見る日」は、食品の表と履歴から、開くたびに数えた物'},
+ {id:'log-jp',name:'メーカーを調べた履歴',file:SRC+'jp/maker_log.csv',key:'記号'},
+ {id:'seen-jp',name:'公式で見つけた品',file:SRC+'jp/maker_seen.csv',key:'商品名',note:'「見終わった日」が空の行は、まだ足すか決めていない新しい品'},
  {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
  {id:'ui',name:'画面の言葉',file:SRC+'ui.csv',key:'key',add:r=>({'画面':r.key.split('.')[0],'字数(日)':[...r.ja].length,'字数(英)':r.en.length})},
  {id:'words-jp',name:'言いかえ(日本)',file:SRC+'jp/words.csv',key:'打つ言葉'},
- {id:'makers-jp',name:'メーカーの公式ページ(日本)',file:SRC+'jp/makers.csv',key:'記号'},
  {id:'words-us',name:'言いかえ(アメリカ)',file:SRC+'us/words.csv',key:'打つ言葉'},
  {id:'nutrients',name:'栄養素',file:SRC+'nutrients.csv',key:'記号'},
  {id:'targets',name:'目標値',file:SRC+'jp/targets.csv',key:'key'},
@@ -98,6 +109,14 @@ function parseCsv(text){ // "" で囲んだ中の , と改行も読む
     else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
   if(cell!==''||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.length>1||r[0]!=='');
+}
+// メーカーの表に、ほかの表から数えた列を足す(表には書かない)
+function makerCols(d){
+  const last={},n={};for(const r of DATA['log-jp'].rows)if(!(last[r['記号']]>r['日']))last[r['記号']]=r['日'];
+  for(const r of DATA['foods-jp'].rows)if(r['状態']!=='廃止'&&r['グループ'])n[r['グループ']]=(n[r['グループ']]||0)+1;
+  const add=['アプリの品数','最後に見た日','次に見る日'];d.head=[...d.head.slice(0,3),'状態',...add,...d.head.slice(3).filter(h=>h!=='状態')];
+  for(const r of d.rows){const l=last[r['記号']]||'',k=+r['見る間隔(日)'];r[add[0]]=String(n[r['会社'].split('(')[0]]||0);r[add[1]]=l;
+    r[add[2]]=l&&k?new Date(Date.parse(l)+k*864e5).toISOString().slice(0,10):''}
 }
 const DATA={}; // id → {head:[], rows:[{…}]}
 async function load(t){
@@ -162,6 +181,7 @@ function CHECKS(){
 /* ===== 画面 ===== */
 const S={tab:'check',q:'',col:'',empty:false,dup:false,sort:null,dir:1,only:null,onlyName:'',limit:300,open:new Set()};
 const $=id=>document.getElementById(id);
+const cell=v=>/^https?:/.test(v)?v.split(';').map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(' '):esc(v);
 const isNum=v=>v!==''&&!isNaN(v);
 function tabs(){
   $('tabs').innerHTML=[['check','点検',''],['flow','流れの図',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
@@ -190,7 +210,7 @@ function draw(){
   $('chips').innerHTML=col&&count.size<=400?[...count].sort((a,b)=>b[1].length-a[1].length).slice(0,24).map(([v,g])=>`<button data-val="${esc(v)}">${v===''?'(空欄)':esc(v.length>18?v.slice(0,18)+'…':v)}<span class="n">${g.length}</span></button>`).join(''):'';
   const shown=list.slice(0,S.limit);
   $('main').innerHTML=`<table><thead><tr><th>#</th>${head.map(h=>`<th data-h="${esc(h)}" class="${h===col?'sel':''}">${esc(h.replace(/^\w+:/,''))}${S.sort===h?`<small>${S.dir>0?'▲':'▼'}</small>`:''}</th>`).join('')}</tr></thead><tbody>`+
-    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${numCol[h]?'num':''}${v===''?' e':''}${h===col&&v!==''&&count.get(v).length>1?' d':''}">${esc(v)}</td>`}).join('')}</tr>`).join('')+
+    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${numCol[h]?'num':''}${v===''?' e':''}${h===col&&v!==''&&count.get(v).length>1?' d':''}">${cell(v)}</td>`}).join('')}</tr>`).join('')+
     `</tbody></table>`+(list.length>shown.length?`<button class="more" id="more">残りの ${list.length-shown.length} 行も出す</button>`:'');
 }
 // アプリが止まったときの控え(この端末・このブラウザの分だけ。アプリが localStorage の karada.errlog に残す)
@@ -222,11 +242,13 @@ async function drawFlow(){
 }
 function drawChecks(){
   const all=CHECKS();
-  $('main').innerHTML=`<div id="checks"><p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+
+  $('main').innerHTML=`<div id="checks">${CLOUD?`<h2>クラウドの数(だれの記録かは出しません)</h2><p class="info">使っている人 <b>${CLOUD.spaces}</b>(7日以内 <b>${CLOUD.active7}</b>・AI につないだ人 <b>${CLOUD.spaces_ai}</b>) ・ 記録 <b>${CLOUD.entries}</b> 件(${esc(Object.entries(CLOUD.kinds).map(([k,n])=>k+' '+n).join('、'))})</p>`:''}<p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+
     all.map(([g,list])=>`<h2>${esc(g)}</h2>`+list.map((c,i)=>`<div class="ck"><span class="c ${c.rows.length?'some':'zero'}">${c.rows.length}</span><span class="t">${esc(c.h)}<small>${esc(c.d)}</small></span>${c.rows.length?`<button data-ck="${esc(g)}|${i}">見る</button>`:''}</div>`).join('')).join('')+errs()+`</div>`;
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('td a'))return;
   const b=e.target.closest('button,th,tr');if(!b)return;
+  if(b.id==='out')return logout();if(b.closest('#login'))return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.ck){const[g,i]=b.dataset.ck.split('|'),c=CHECKS().find(x=>x[0]===g)[1][i];return go(c.t,new Set(c.rows),c.h)}
   if(b.id==='fEmpty'){S.empty=!S.empty;S.dup=false;return draw()}
@@ -239,5 +261,39 @@ document.addEventListener('click',e=>{
 });
 $('q').addEventListener('input',e=>{S.q=e.target.value;S.limit=300;draw()});
 $('col').addEventListener('change',e=>{S.col=e.target.value;S.empty=S.dup=false;draw()});
-Promise.all(TABLES.map(load)).then(draw).catch(e=>{$('main').innerHTML=`<p class="err">${esc(e.message)}<br>このページは、サーバーの上で開いてください(ファイルを直接開くと、表を読めません)。</p>`});
+/* ===== ログイン。メールとパスワードはクラウドの認証が持つ。この画面は、許可の札(トークン)だけを端末に置く ===== */
+const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',AKEY='karada.admin';   // 元は index.html。食い違いはテストで見つける
+const LOGIN=false;   // クラウドに server/admin.sql を入れて、阿部さんの登録に許可をつけたら true にする。それまではログインなしで表だけを見せる
+let ses=null,CLOUD=null;try{ses=JSON.parse(localStorage.getItem(AKEY))}catch(_){}
+const keep=s=>{ses=s;try{s?localStorage.setItem(AKEY,JSON.stringify(s)):localStorage.removeItem(AKEY)}catch(_){}};
+async function api(path,body,tok){const q=await fetch(SB+path,{method:'POST',headers:{'content-type':'application/json',apikey:SBK,...(tok?{authorization:'Bearer '+tok}:{})},body:JSON.stringify(body||{})});
+  const j=await q.json().catch(()=>null);if(!q.ok)throw Object.assign(new Error((j&&(j.error_code||j.msg||j.message))||q.status),{status:q.status});return j}
+const token=async(kind,body)=>{const j=await api('/auth/v1/token?grant_type='+kind,body);keep({a:j.access_token,r:j.refresh_token,t:Date.now()+(j.expires_in-60)*1000})};
+async function enter(){   // 札が古ければ取り直し、見てよい人かをクラウドに聞く
+  if(!LOGIN)return show();
+  if(!ses)return login();
+  try{if(Date.now()>ses.t)await token('refresh_token',{refresh_token:ses.r});CLOUD=await api('/rest/v1/rpc/kr_admin',{},ses.a)}
+  catch(e){if(e.status===400||e.status===401||e.status===403){keep(null);return login('もう一度ログインしてください。')}return login('つながりませんでした。電波のある所で、もう一度お試しください。')}
+  if(!CLOUD.ok)return login('ログインはできました。まだ見る許可がついていません。',true);
+  show();
+}
+async function show(){
+  document.querySelector('header').hidden=false;$('out').hidden=!LOGIN;$('main').innerHTML='<p class="err">読み込んでいます…</p>';
+  try{await Promise.all(TABLES.map(load));for(const t of TABLES)if(t.after)t.after(DATA[t.id]);go('foods-jp')}
+  catch(e){$('main').innerHTML=`<p class="err">${esc(e.message)}<br>このページは、サーバーの上で開いてください(ファイルを直接開くと、表を読めません)。</p>`}
+}
+function login(msg='',wait=false,first=false){
+  document.querySelector('header').hidden=true;
+  $('main').innerHTML=`<form id="login"><h2>EatMoveZ 管理画面</h2><p>${first?'メールアドレスと、これから使うパスワード(12文字以上)を決めてください。':'許可された人だけが見られます。'}</p>
+<label>メールアドレス<input id="lm" type="email" autocomplete="username" required></label>
+<label>パスワード<input id="lp" type="password" autocomplete="${first?'new-password':'current-password'}" minlength="${first?12:1}" required></label>
+<button class="go">${first?'登録する':'ログイン'}</button><button type="button" id="sw">${first?'ログインに戻る':'はじめて使う(登録)'}</button><p id="msg" role="status">${esc(msg)}</p></form>`;
+  $('sw').onclick=()=>login('',false,!first);
+  $('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('.go'),email=$('lm').value.trim(),password=$('lp').value;if(b.disabled)return;b.disabled=true;$('msg').textContent='';
+    try{if(first){await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password});return login('確認のメールを送りました。メールの中のリンクを1回押してから、ここでログインしてください。')}
+      await token('password',{email,password});await enter()}
+    catch(x){b.disabled=false;$('msg').textContent={invalid_credentials:'メールアドレスかパスワードが違います。',email_not_confirmed:'確認のメールのリンクを、まだ押していません。',weak_password:'もっと長いパスワードにしてください。',over_email_send_rate_limit:'メールを続けて送れません。しばらくしてからお試しください。',user_already_exists:'もう登録してあります。ログインしてください。'}[x.message]||'うまくいきませんでした。電波を確かめて、もう一度お試しください。'}};
+}
+function logout(){if(ses)api('/auth/v1/logout',{},ses.a).catch(()=>{});keep(null);for(const k in DATA)delete DATA[k];login()}
+if(/access_token=|error=/.test(location.hash)){const ok=/access_token=/.test(location.hash);history.replaceState(null,'',location.pathname);keep(null);login(ok?'登録できました。ログインしてください。':'リンクの期限が切れています。もう一度、登録からお試しください。')}else enter();
 </script></body></html>

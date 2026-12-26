@@ -775,7 +775,9 @@ test('メーカーの商品: 名前を打つと5番目までに出る。公式�
   const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認'])), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
   assert(rows.length > 350); assert.deepStrictEqual(rows.filter(r => !/^https:\/\/[!-~]+$/.test(r['公式ページ'])).map(r => r['名前']), []);
   const a = load(), un = x => x.replace(/&amp;/g, '&').replace(/&#39;/g, "'"), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
-  const lost = sold.filter(r => !search(a, r['名前'].replace(/\([^()]*\)$/, '')).map(un).slice(0, 5).includes(r['名前'])); assert.deepStrictEqual(lost.map(r => r['名前']), []);
+  const base = r => r['名前'].replace(/\([^()]*\)$/, ''), hit = (r, q) => search(a, q).map(un).slice(0, 5).includes(r['名前']), many = r => sold.filter(x => base(x) === base(r)).length > 2;
+  // 同じ名前の品が3つ以上の店にある(豚汁)ときは、「店の名前 品の名前」で出ればよい
+  const lost = sold.filter(r => !hit(r, base(r)) && !(many(r) && hit(r, r['グループ'] + ' ' + base(r)))); assert.deepStrictEqual(lost.map(r => r['名前']), []);
 });
 test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
   const a = load({ guide: 1 }), folds = () => [...a.view().matchAll(/<details class="card nrm set" data-og="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? '+' : ''));
@@ -1804,6 +1806,18 @@ test('データの一覧(kanri.html): 元の表を全部ならべていて、写
   const src = walk(path.join(root, 'データ/元')).map(f => path.relative(root, f).split(path.sep).join('/')).filter(f => !/\.DS_Store$/.test(f));
   assert.deepStrictEqual(src.filter(f => !files.includes(f.normalize('NFC')) && !files.includes(f)), [], '元の表を足したら、kanri.html の TABLES にも足す');
   assert(page.length < 30000, 'データを中に書きこんでいないこと(表は開くたびに読む)');
+});
+test('メーカーの表: 会社・履歴・見つけた品がつながっていて、管理画面のクラウドの行き先もアプリと同じ', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const [mk, log, seen] = ['makers', 'maker_log', 'maker_seen'].map(f => LIB.readTable(path.join(root, 'データ/元/jp', f + '.csv')).rows);
+  const keys = new Set(mk.map(m => m['記号'])); assert.strictEqual(keys.size, mk.length, '記号が重なっている');
+  assert.strictEqual(new Set(mk.map(m => m['会社'] + m['はじめのページ'])).size, mk.length, '会社が重なっている');
+  const ST = ['読める', '載っていない・見つからない', 'まだ調べていない', '読めていない', '自動の読みこみを断る', 'カロリーだけ'];
+  for (const m of mk) { assert(ST.includes(m['状態']), m['会社'] + ' ' + m['状態']); if (m['状態'] === '読める') assert(fs.existsSync(path.join(root, 'tools', m['読む道具'] + '.py')) && +m['見る間隔(日)'] > 0, m['会社'] + ' の読む道具か間隔が無い'); }
+  for (const r of [...log, ...seen]) assert(keys.has(r['記号']), '一覧に無い記号: ' + r['記号']);
+  assert(log.every(r => /^20\d\d-\d\d-\d\d$/.test(r['日']))); assert(seen.every(r => r['商品名'] && /^https?:/.test(r['ページ'])));
+  assert.strictEqual(new Set(seen.map(r => [r['記号'], r['ページ'], r['商品名']].join('\t'))).size, seen.length, '見つけた品が重なっている');
+  const at = f => (read(f).match(/const SB='[^']+',SBK='[^']+'/) || [f])[0]; assert.strictEqual(at('kanri.html'), at('index.html'));
 });
 test('地域の表: 日本とアメリカは同じ列の形で、番号の頭はフォルダ名', () => {
   assert.deepStrictEqual(LIB.regions(), ['jp', 'us']);
@@ -2847,7 +2861,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 886); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 1364); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる

@@ -41,6 +41,17 @@ def pasco(u, h):
     for tr in re.findall(r'(?s)<tr>(.*?)</tr>', h):
         c = cells(tr)
         if len(c) == 12 and '当たり' in c[1]: yield item(u, c[0], ('kcal', 'p', 'f', 'c', 'sug', 'fib', 'salt', 'sat'), c[2:10], c[1])
+def cards(cut, nm, more):
+    """1ページに何品も並ぶ会社: 1品ずつに切り、名前と「エネルギー:○kcal」の並びを読む"""
+    def go(u, h):
+        for b in re.split(cut, h)[1:]:
+            n = re.search(nm, b); L = CM['labels'](plain(b))
+            if n and L: L[0]['per'] = L[0]['per'] or '1個当たり'; yield {'url': u, 'name': [nk(more + plain(n[1]).replace('\n', ''))], 'size': [], 'labels': L[:1]}
+    return go
+def vie(u, pages):
+    """ヴィ・ド・フランス: 品名のあとに、アレルギーの○と材料が続く。五十音の見出し(ア)も外す"""
+    for x in rows(u, pages):
+        if x: x['name'] = [re.sub(r'^[ア-ン] ', '', re.split(r' ○', x['name'][0])[0])]; yield x
 def pdf(b):
     try: import pypdf
     except ImportError: sys.path += [os.environ.get('PYPDF', '')] + glob.glob(os.path.expanduser('~/Library/Python/*/lib/python/site-packages')); import pypdf
@@ -72,7 +83,9 @@ def gyudon(u, pages):
                 continue
             for x in g:
                 if x[0] == '行': yield item(u, (n[0] + ' ' + x[1]).strip(), PFC, x[2])
-READ = {'ringer': ringer, 'fujipan': fujipan, 'nippon': nippon, 'family': family, 'subway': subway, 'pasco': pasco, 'misdo': rows, 'ichibanya': rows, 'freshness': rows, 'matsuya': rows, 'sukiya': gyudon, 'nakau': gyudon}
+READ = {'ringer': ringer, 'fujipan': fujipan, 'nippon': nippon, 'family': family, 'subway': subway, 'pasco': pasco, 'misdo': rows, 'ichibanya': rows, 'freshness': rows, 'matsuya': rows, 'sukiya': gyudon, 'nakau': gyudon, 'matsunoya': rows, 'vie': vie,
+        'saintgermain': cards(r'<div class="menu_pack">', r'(?s)<div class="menu_name\w*"[^>]*>(.*?)</div>', ''), 'danone': cards(r'modal_products__header pc-only"', r'(?s)__title"[^>]*>(.*?)</h3>', 'オイコス ')}
+PDFS = (rows, gyudon, vie)   # PDF の表を読む物。入口が PDF の並ぶページなら、そこは読みとばして、中の PDF へ進む
 def main():
     out, key = sys.argv[1:3]; m = next(r for r in csv.DictReader(open(ROOT + '/データ/元/jp/makers.csv', encoding='utf-8-sig')) if r['記号'] == key)
     if '断る' in m['状態']: sys.exit(m['会社'] + ' は自動の読みこみを断っているので読まない')
@@ -86,7 +99,7 @@ def main():
             except Exception: rp[host].parse([])
         if not rp[host].can_fetch(AGENT, u): print('読まない(robots.txt)', u); continue
         b = get(u); h = '' if b[:4] == b'%PDF' else b.decode('utf-8', 'replace')
-        got += [x for x in READ[key](u, h or pdf(b)) if x]
+        if not (h and READ[key] in PDFS): got += [x for x in READ[key](u, h or pdf(b)) if x]
         if m['商品のページ']:
             for a in re.findall(r'href="([^"#]+)"', h):
                 v = U.urljoin(u, html.unescape(a)); s = U.urlsplit(v)

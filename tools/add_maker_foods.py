@@ -43,7 +43,7 @@ def main():
             unit = unit.replace('@', f"{o['v']['kcal'] / v['kcal'] * 100:.3g}"); look.append(f'{name}: 1つ分の重さは kcal から計算 {unit}')
         if not unit: unit = f'{u or "1個"}={b:g}' if b else (re.sub('カップ|箱|容器', '個', u) or '1個') + '=100'
         known = bool(b); b = b or 100
-        if b == 100 and known and unit == '1個=100': bad.append(f'{name}: 1食の量を書いてください({per})')
+        if b == 100 and known and unit == '1個=100': unit = '1個=100' if re.search('1個', per) else bad.append(f'{name}: 1食の量を書いてください({per})')
         r = [''] * len(H)
         for k, a in v.items():
             if k in nut: r[nut[k]] = f'{a / b * 100:.4g}'

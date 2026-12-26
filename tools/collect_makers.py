@@ -17,6 +17,7 @@ def labels(t):
     """「○○当たり」の区切りごとに、数字を読む。幅(1~2g)や「未満」は数字にしない"""
     t = re.sub(r'\(\s*糖質\s*/\s*食物繊維\s*\)', '', t)   # 「炭水化物(糖質/食物繊維) 15.1g」の見出しを、糖質の値と読みちがえない
     t = re.sub(r'\n(?=当た?り|あたり)', '', t)              # 「90g」と「当たり」が別の行の会社がある
+    t = re.sub(r'\n?\((kcal|mg|g)\)\n(\d[\d,.]*)(?=\n|$)', r' \2\1', t)   # 「たんぱく質(g)」と「14.7」が別の行の会社がある
     out = []
     for m in re.finditer(r'(?:エネルギー|熱量|カロリー)[^\d]{0,30}?(\d[\d,]*(?:\.\d+)?)\.? *kcal', t):
         a = t[max(0, m.start() - 160):m.start()]; b = t[m.start():m.start() + 700]
@@ -25,6 +26,7 @@ def labels(t):
         for k, w in NUT:
             x = re.search(w + r'(?!酸)[^\d\n]{0,14}\n?[^\d\n]{0,14}\n?\s*(\d[\d,]*(?:\.\d+)?)(?!\s*(?:\d|[~〜-]\s*\d))\s*(kcal|mg|g|µg|μg)', b)
             if x: v[k] = float(x[1].replace(',', '')); u = x[2]; v[k] = round(v[k] / 1000, 4) if k == 'salt' and u == 'mg' else v[k]
+        if 'c' not in v and {'sug', 'fib'} <= set(v): v['c'] = round(v['sug'] + v['fib'], 2)   # 炭水化物は、糖質と食物繊維の合計(大戸屋)
         if {'p', 'f', 'c'} <= set(v): out.append({'per': (per[-1].strip() if per else ''), 'v': v})
     return out
 def koikeya(t, u):
@@ -46,6 +48,13 @@ def maruchan(get, start):
             if L: out.append({'url': 'https://www.maruchan.co.jp' + r['link_pc'] if str(r.get('link_pc', '')).startswith('/') else r.get('link_pc') or start, 'name': [r['product_name']], 'size': [r['product_amount'] or ''], 'labels': L})
         time.sleep(1)
     return out
+def myojo(get, start):
+    """明星食品:商品の一覧は、ページが使っている /api/ の返事(JSON)で読む。中身は1品ずつのページから"""
+    ids, page = [], 1
+    while True:
+        r = json.loads(get(U.urljoin(start, f'/api/v1.1/ja_jp/products/list?company=myojofoods&is_official=true&page={page}')))['products']; ids += [x['id'] for x in r]; time.sleep(1)
+        if len(r) < 100: return [U.urljoin(start, f'/products/items/{i}/') for i in dict.fromkeys(ids)]
+        page += 1
 # 1ページに何品も並ぶ会社: 記号 → (1品ずつに切る所, 名前の所, 「○○当たり」が品ごとに無い時の基準)
 MANY = {
     'dydo': (r'<li class="products-nutrition-list-item', r'(?s)_top.*?<div class="_body">(.*?)</div>', ''),
@@ -115,8 +124,9 @@ def main():
     except Exception: rp.parse([])
     if key == 'maruchan':
         got = maruchan(get, start); json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0); return print(f'{key}: 栄養成分のある商品 {len(got)}')
+    more = myojo(get, start) if key == 'myojo' else []
     walk, item = (re.compile('^' + m[k] + '$') if m[k] else None for k in ('たどるページ', '商品のページ'))
-    seen, lists, items, got, n, bad = set(starts), starts[:], [], [], 0, 0
+    seen, lists, items, got, n, bad = set(starts + more), starts[:], more, [], 0, 0
     while (lists or items) and n < cap and bad < 8:
         u = items.pop(0) if items and (not lists or len(items) > 25) else lists.pop(0)
         if not rp.can_fetch(AGENT, u): continue
@@ -130,7 +140,9 @@ def main():
             p = s.path + ('?' + s.query if s.query else '')
             if item and item.match(p): seen.add(v); items.append(v)
             elif walk and walk.match(p): seen.add(v); lists.append(v)
-        t = text(h); L = labels(t)
+        t = text(h)
+        if key == 'yakult': t = re.sub(r'(当たり\)\n)[\s\S]*?(?=\n(?:熱量|エネルギー)[^\n]*\n\(kcal\)\n\d)', r'\1', t)   # 見出しだけの並びが先にあり、そのあとに「名前・単位・数字」がある
+        L = labels(t)
         if key == 'koikeya': got += koikeya(t, u); L = []
         if key in MANY: got += many(key, h, u); L = []
         if L:
