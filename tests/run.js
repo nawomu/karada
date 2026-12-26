@@ -3407,8 +3407,8 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
-  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
-  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),
+  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
+  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
 const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
@@ -4465,8 +4465,8 @@ test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押�
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 30), '短い言葉');
   const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
   const only = (got, ...ks) => { const ok = ks.concat('any', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
-  only(seen(60), 'none');
-  a.run('flat(0,9000)'); only(seen(60), 'over'); a.run('exr(0,100)'); only(seen(80), 'over', 'move'); a.run('rest(0)'); only(seen(60), 'rest');
+  only(seen(120), 'none');
+  a.run('flat(0,9000)'); only(seen(120), 'over'); a.run('exr(0,100)'); only(seen(120), 'over', 'move'); a.run('rest(0)'); only(seen(120), 'rest');
   const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
@@ -4477,7 +4477,7 @@ test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');
   a.run("S.type=cleanType({tone:'hard'})");
-  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 40; i++) { assert(all.includes(say()), say()); a.click('znext'); } }
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.includes(say()), say()); a.click('znext'); } }
   assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
   a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
 });

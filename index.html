@@ -225,7 +225,7 @@ body.welcome nav{display:none}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
 .wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .wl-dots i.on{background:var(--food)}
 .zline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 6px;padding:0 4px;text-align:left;font-size:14px;max-width:100%}
-.zline .logo{width:34px;height:34px} .zline span{position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
+.zline .logo{width:34px;height:34px} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
@@ -1747,20 +1747,56 @@ const WORDS={
 'z.any.3':['森に見えるか?ブロッコZだ。','Look like a forest? I’m Brocco Z.'],
 'z.any.4':['カリフラワー?いとこだ。','Cauliflower? My cousin.'],
 'z.any.5':['俺の半分はやる気。残りは茎だ。','Half of me is grit. The rest is stem.'],
+'z.any.6':['ハードボイルド?ああ、固めにゆでてくれ。','Hard-boiled? Sure. Keep me crunchy.'],
+'z.any.7':['昨日のことは忘れた。鍋の中だったかもな。','Yesterday? I forget. Might have been in a pot.'],
+'z.any.8':['明日の予定?湯気に聞いてくれ。','Plans for tomorrow? Ask the steam.'],
+'z.any.9':['俺に惚れるなよ。ゆで時間は短いんだ。','Don’t fall for me. I only cook for two minutes.'],
+'z.any.10':['怖いもの?ひとつだけある。ゆですぎだ。','Afraid? Of one thing. Overcooking.'],
+'z.any.11':['危険な香り?にんにく炒めのことか。','Smell danger? That’s just the garlic.'],
+'z.any.12':['追っ手か?いや、ドレッシングだ。','Being followed? No. Just dressing.'],
+'z.any.13':['運は信じない。信じるのは茎と足だけだ。','I don’t believe in luck. Just stems and legs.'],
+'z.any.14':['顔色が悪い?もともと緑だ。','I look pale? I’ve always been green.'],
+'z.any.15':['泣いてない。湯気が目にしみただけだ。','I’m not crying. It’s the steam.'],
+'z.any.16':['名を聞かれたら、野菜とだけ答えてくれ。','If anyone asks, say I’m just a vegetable.'],
+'z.any.17':['冷蔵庫の夜は長い。考えごとにはいい。','Nights in the fridge are long. Good for thinking.'],
+'z.any.18':['また緑が濃いって言われた。今週3回目。','Someone said I look extra green. Third time this week.'],
+'z.any.19':['困るんだよな。弁当に呼ばれすぎて。','It’s a problem, really. Every lunch box wants me.'],
+'z.any.20':['俺くらいになると、マヨなしで呼ばれるから。','At my level, they invite me without the mayo.'],
+'z.any.21':['鍛えてないよ?茎はもともとこう。','Work out? No. The stem’s always been like this.'],
+'z.any.22':['レモンよりビタミンC多いけど、まあ普通でしょ。','More vitamin C than a lemon, but, you know, whatever.'],
 'z.none.0':['まだ何も書いてないな。俺でもどうだ?','Nothing logged yet. How about me?'],
 'z.none.1':['1品だけ書けば、今日は勝ちだ。','Log one thing and today’s a win.'],
 'z.none.2':['腹が減っては、走れん。','Can’t run on empty.'],
+'z.none.3':['白いページか。嫌いじゃない。','A blank page. I don’t mind those.'],
+'z.none.4':['急がなくていい。俺は朝からずっと緑だ。','No rush. I’ve been green all day.'],
+'z.none.5':['ヒントをやろう。飲み物1杯でも、立派な記録だ。','Here’s a tip: one drink counts as a log.'],
 'z.ok.0':['ちょうどいい。茎までちょうどいい。','Just right. Right down to the stem.'],
 'z.ok.1':['いいバランスだ。サラダにしたいくらいだ。','Nice balance. I’d put it in a salad.'],
 'z.ok.2':['その調子だ。俺の房もふくらむぜ。','Keep it up. My florets are puffing with pride.'],
+'z.ok.3':['見事だ。俺の出番がないじゃないか。','Nicely done. You left me nothing to do.'],
+'z.ok.4':['狙って当てたのか?いい腕だ。','Did you aim for that? Nice shot.'],
+'z.ok.5':['祝杯だ。ゆで汁でよければ、おごる。','A toast. The cooking water’s on me.'],
 'z.over.0':['うまかったなら、それでいい。数日でならそう。','If it was good, it was good. Even it out over a few days.'],
 'z.over.1':['明日の俺たちが、なんとかする。','Tomorrow’s us will handle it.'],
 'z.over.2':['俺もときどき、ブクブクになる。','I puff up sometimes, too.'],
+'z.over.3':['事件か?いや、ただのごちそうだ。','A case? No. Just a good meal.'],
+'z.over.4':['うまい物には、勝てない日もある。','Some days, good food wins.'],
+'z.over.5':['気にするな。道は長い。鍋は深い。','Don’t worry. The road is long. The pot is deep.'],
 'z.move.0':['いい汗だ。俺のは、ゆで汁だけどな。','Good sweat. Mine’s just cooking water.'],
 'z.move.1':['走ったな。俺も根っこを捨てて正解だった。','You moved. Glad I ditched my roots.'],
+'z.move.2':['足音で分かった。あんた、動いたな。','I knew by the footsteps. You moved.'],
+'z.move.3':['俺に追いつくとはな。茎が鳴るぜ。','You caught up with me. My stem is tingling.'],
+'z.move.4':['汗か。いい香水だ。','Sweat? Nice cologne.'],
+'z.move.5':['走る理由?止まる理由がなかっただけさ。','Why run? Never found a reason to stop.'],
 'z.rest.0':['休むのも仕事だ。根を張れ。','Rest is work too. Put down roots.'],
+'z.rest.1':['今日は店じまいだ。鍋の火も落とした。','Closed for today. Even the stove is off.'],
+'z.rest.2':['休む勇気のあるやつは、しぶとい。','It takes nerve to rest. You’ll last.'],
+'z.rest.3':['動かない日も、根は伸びている。','Even on still days, roots grow.'],
 'z.rare.0':['今日はパセリの気分だ。…うそだ。俺は俺だ。','Feeling like parsley today… Kidding. I’m me.'],
 'z.rare.1':['当たりだ。今日はいい日になるぞ。茎の勘だ。','Lucky one. Today’s going to be good. Stem’s intuition.'],
+'z.rare.2':['俺の正体?…つぼみの集まりだ。本当さ。','My secret? I’m a bunch of flower buds. True story.'],
+'z.rare.3':['ここだけの話、キャベツは親戚だ。','Between us, cabbage is family.'],
+'z.rare.4':['運がいいな。固ゆでの俺は、めったに出ない。','Lucky you. The hard-boiled me is rare.'],
 'z.aria':['ブロッコZのひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.hide':['ブロッコZのひとことを隠す','Hide Brocco Z’s one-liners'],
 'settings.sourceUs':['食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。','Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.'],
@@ -1791,20 +1827,33 @@ const WORDS={
 'zs.any.3':['水を飲め。話はそれからだ。','Drink some water. Then we talk.'],
 'zs.any.4':['「明日から」は聞き飽きた。今日やれ。','Heard “starting tomorrow” before. Do it today.'],
 'zs.any.5':['言い訳は、ゆでてから持ってこい。','Boil that excuse before you bring it to me.'],
+'zs.any.6':['考えるな。まず靴をはけ。','Don’t think. Shoes on.'],
+'zs.any.7':['泣き言は鍋に言え。俺は忙しい。','Tell it to the pot. I’m busy.'],
+'zs.any.8':['背中で語るな。足で語れ。','Don’t let your back do the talking. Use your feet.'],
+'zs.any.9':['椅子に別れを告げろ。今だ。','Say goodbye to the chair. Now.'],
+'zs.any.10':['ドレッシングを置け。手は見える所にだ。','Drop the dressing. Hands where I can see them.'],
+'zs.any.11':['運に頼るな。足に頼れ。','Don’t count on luck. Count on your legs.'],
 'zs.none.0':['書け。話はそれからだ。','Log it. Then we talk.'],
 'zs.none.1':['1品でいい。今書け。','One item is enough. Log it now.'],
 'zs.none.2':['腹が減ったなら食え。食べたら書け。','Hungry? Eat. Then log it.'],
+'zs.none.3':['黙秘か?飲み物だけでも白状しろ。','Staying silent? Confess the drink, at least.'],
 'zs.ok.0':['合格だ。調子に乗るな。','You pass. Don’t get cocky.'],
 'zs.ok.1':['やればできるじゃないか。続けろ。','So you can do it. Keep going.'],
 'zs.ok.2':['いいバランスだ。崩すなよ。','Good balance. Don’t drop it.'],
+'zs.ok.3':['いい腕だ。次も外すな。','Good shot. Don’t miss the next one.'],
 'zs.over.0':['食べたな。よし、歩け。','You ate. Fine. Now walk.'],
 'zs.over.1':['済んだことは忘れろ。次の1食で決めろ。','Forget it. Nail the next meal.'],
 'zs.over.2':['抜くな。次もちゃんと食え。そのうえで動け。','Don’t skip. Eat your next meal properly, then move.'],
+'zs.over.3':['隠すな。書け。俺は味方だ。','Don’t hide it. Log it. I’m on your side.'],
 'zs.move.0':['よく動いた。水を飲め。','Good work. Drink water.'],
 'zs.move.1':['汗は裏切らん。マヨネーズは裏切る。','Sweat won’t betray you. Mayo will.'],
+'zs.move.2':['いい走りだ。後ろを見るな。前を見ろ。','Good run. Don’t look back. Eyes front.'],
+'zs.move.3':['勝利の味を覚えておけ。水だ。','Remember how winning tastes. It’s water.'],
 'zs.rest.0':['休めと言ったら、休め。','I said rest. So rest.'],
+'zs.rest.1':['今日の任務は休むことだ。遂行しろ。','Your mission today is rest. Carry it out.'],
 'zs.rare.0':['今日はほめてやる。…1回だけだ。','I’ll praise you today… Once.'],
 'zs.rare.1':['当たりだ。喜べ。そして動け。','Lucky one. Be happy. Then move.'],
+'zs.rare.2':['固ゆでで頼む。俺の注文はそれだけだ。','Hard-boiled. That’s my only order.'],
 'terms.title':['お使いになる前に','Before you start'],
 'terms.ok':['読みました','I have read this'],
 'terms.line':['お使いになる前に、読んでほしいことがあります','Please read this before you continue'],
@@ -1948,7 +1997,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.68'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.69'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5249,13 +5298,15 @@ const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return 
 function openType(){tab='goals';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
 /* ブロッコZのひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
    言葉の元は ui.csv の z.*。人を責める言葉は入れない */
-const ZLINES={any:[0,1,2,3,4,5].map(i=>t('z.any.'+i)),none:[0,1,2].map(i=>t('z.none.'+i)),ok:[0,1,2].map(i=>t('z.ok.'+i)),over:[0,1,2].map(i=>t('z.over.'+i)),move:[0,1].map(i=>t('z.move.'+i)),rest:[t('z.rest.0')],rare:[0,1].map(i=>t('z.rare.'+i))};
+const zNo=p=>Object.keys(WORDS).filter(k=>k.startsWith(p)).map((k,i)=>i); // 言葉の数は表から数える。足すときは ui.csv に 0 からの続き番号で足すだけ
+const ZLINES={any:zNo('z.any.').map(i=>t('z.any.'+i)),none:zNo('z.none.').map(i=>t('z.none.'+i)),ok:zNo('z.ok.').map(i=>t('z.ok.'+i)),over:zNo('z.over.').map(i=>t('z.over.'+i)),move:zNo('z.move.').map(i=>t('z.move.'+i)),rest:zNo('z.rest.').map(i=>t('z.rest.'+i)),rare:zNo('z.rare.').map(i=>t('z.rare.'+i))};
 /* 「自分のタイプ」の言い方が「ビシッと」のとき(元は zs.*)。命令形で短く。体つき・体重・人となりは言わない。食事を抜くことはすすめない */
-const ZHARD={any:[0,1,2,3,4,5].map(i=>t('zs.any.'+i)),none:[0,1,2].map(i=>t('zs.none.'+i)),ok:[0,1,2].map(i=>t('zs.ok.'+i)),over:[0,1,2].map(i=>t('zs.over.'+i)),move:[0,1].map(i=>t('zs.move.'+i)),rest:[t('zs.rest.0')],rare:[0,1].map(i=>t('zs.rare.'+i))};
+const ZHARD={any:zNo('zs.any.').map(i=>t('zs.any.'+i)),none:zNo('zs.none.').map(i=>t('zs.none.'+i)),ok:zNo('zs.ok.').map(i=>t('zs.ok.'+i)),over:zNo('zs.over.').map(i=>t('zs.over.'+i)),move:zNo('zs.move.').map(i=>t('zs.move.'+i)),rest:zNo('zs.rest.').map(i=>t('zs.rest.'+i)),rare:zNo('zs.rare.').map(i=>t('zs.rare.'+i))};
 const ZRARE=8;let zTap=0;
 function zText(state){const Z=cleanType(S.type).tone==='hard'?ZHARD:ZLINES;const d=getDay(cur),day=Math.round(Date.parse(cur)/864e5);
   if(zTap&&zTap%ZRARE===0)return Z.rare[(zTap/ZRARE-1)%Z.rare.length];
-  const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],any=Z.any,n=day+zTap;
+  const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],any=Z.any,n=day+zTap-Math.floor(zTap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
+ 
   return own.length&&n%2===0?own[(n/2)%own.length]:any[Math.floor(n/2)%any.length]}
 const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}">${logoMark()}<span>${text}</span></button>`};
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる
