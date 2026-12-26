@@ -776,6 +776,19 @@ test('メーカーの商品: 名前を打つと5番目までに出る。公式�
   const a = load(), un = x => x.replace(/&amp;/g, '&'), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
   const lost = sold.filter(r => !search(a, r['名前'].replace(/\([^()]*\)$/, '')).map(un).slice(0, 5).includes(r['名前'])); assert.deepStrictEqual(lost.map(r => r['名前']), []);
 });
+test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
+  const a = load({ guide: 1 }), folds = () => [...a.view().matchAll(/<details class="card nrm set" data-og="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? '+' : ''));
+  a.run(`C={token:'${'c'.repeat(48)}',known:{},queue:[],ai:true,aik:'${'b'.repeat(48)}'};cstat='ok';tab='settings'`);
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai', 'sethk', 'setdata']);
+  assert(a.view().includes(a.run("t('ai.saving')")), '閉じていても、今の様子が見える');
+  a.run("openG.add('setai')"); a.click('aiedit'); assert.strictEqual(a.run('S.aiEdit'), true);
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai+', 'sethk', 'setdata'], '押しても、開いた欄は開いたまま');
+  assert(/class="ckb" data-act="aiedit" aria-pressed="true"/.test(a.view()));
+  a.click('idset'); assert(folds().includes('setid+')); a.run('openHome()'); assert(folds().includes('setdata+'));
+});
+test('ボタンの形のリンクは、地と同じ色の字にならない', () => {
+  assert(!/a\.btn\{[^}]*color:inherit/.test(HTML), '.btn の字の色を消してしまう');
+});
 test('さがす: 漢字の名前は、読みを打っても出る(途中まででもよい)', () => {
   const a = load();
   for (const [q, n] of [['しょうろんぽう', '小籠包(4個)'], ['しょうろん', '小籠包(4個)'], ['さんおんとう', '三温糖'], ['こくもつす', '穀物酢'],
