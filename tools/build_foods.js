@@ -211,12 +211,12 @@ function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region
     if (!r['呼び名'] || r['呼び名'].length > 7) errors.push(`${at}: 呼び名は1〜7字です(ボタンに入る長さ)`);
     if (b[4].some(p => p[0] === r['呼び名'])) errors.push(`${at}: 同じ料理に、同じ呼び名があります`);
     if (!ids.length || ids.some(id => !live.has(id))) { errors.push(`${at}: 番号の食品がありません`); continue; }
-    if (!['', '1'].includes(r['いつも'])) errors.push(`${at}: いつもは空欄か1です`);
+    if (!['', '1', '2'].includes(r['いつも'])) errors.push(`${at}: いつもは空欄か、1(かならず入る)か、2(はじめは1つ入っていて、減らせる)です`);
     const m = r['1つの量'].match(/^([^=]+)=([\d.]+(?:\|[\d.]+)*)$/), u = r['1つの量'] ? m && [m[1], m[2].split('|').map(Number)] : ids.length === 1 && unit[ids[0]] && [unit[ids[0]][0], [unit[ids[0]][1]]];
     if (!u || u[1].length !== ids.length || u[1].some(g => !(g > 0 && g <= 500))) { errors.push(`${at}: 1つの量は「1個=80」の形で、番号と同じ数だけ書きます`); continue; }
     b[4].push([r['呼び名'], u[0], ids.map((id, i) => [id, u[1][i]]), +r['いつも'] || 0]);
   }
-  for (const b of out.values()) if (b[4].filter(p => !p[3]).length < 3) errors.push(`builds.csv: ${b[1]}の具が3つより少ないです`);
+  for (const b of out.values()) if (b[4].filter(p => p[3] !== 1).length < 3) errors.push(`builds.csv: ${b[1]}の具が3つより少ないです`);
   return [...out.values()];
 }
 
