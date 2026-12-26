@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'データ', '元
 
 // 国(地域)ごとの表は データ/元/<地域>/ に置く。フォルダ名がそのまま番号の頭(jp-0001、us-0001)になる。
 // 栄養素の表 nutrients.csv は全部の地域で1つ
-const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv'), starters: path.join(SRC, id, 'starters.csv'), categories: path.join(SRC, id, 'categories.csv') });
+const regionFiles = id => ({ id, foods: path.join(SRC, id, 'foods.csv'), words: path.join(SRC, id, 'words.csv'), starters: path.join(SRC, id, 'starters.csv'), categories: path.join(SRC, id, 'categories.csv'), builds: path.join(SRC, id, 'builds.csv'), parts: path.join(SRC, id, 'parts.csv') });
 const regions = () => fs.readdirSync(SRC, { withFileTypes: true }).filter(d => d.isDirectory() && /^[a-z]{2}$/.test(d.name)).map(d => d.name).sort();
 const APP_REGION = 'jp'; // いま index.html に入っている地域
 const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), lock: path.join(SRC, 'ids.lock'), ui: path.join(SRC, 'ui.csv'), categories: path.join(SRC, APP_REGION, 'categories.csv'), ...regionFiles(APP_REGION) };
@@ -64,14 +64,14 @@ function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1];
   const ctx = vm.createContext({});
   const run = c => vm.runInContext(c.replace(/^const /, 'var '), ctx);
-  for (const h of ['const WORDS={', 'const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const UNIT={']) run(cut(src, h, ';'));
+  for (const h of ['const WORDS={', 'const N=[', 'const _=null', 'const GROUPS=', 'const KEYN=', 'const PINS=', 'const STD=[', 'const REF={', 'const FOODS=[', 'const FID=[', 'const OLDNAME={', 'const START=[', 'const BUILDS=[', 'const UNIT={']) run(cut(src, h, ';'));
   for (const h of ['const kana=', 'const KANAS=', 'const ALIAS=[']) run(cut(src, h, ';'));
   run(cut(src, 'const SPELL=', ';')); run(cut(src, 'const subLines=', ';'));
   run(cut(src, 'function qForms(', '}'));
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
   return {
-    WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
+    WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), BUILDS: get('BUILDS'), UNIT: get('UNIT'), START: get('START'), ALIAS: get('ALIAS'),
     lengths: vm.runInContext('FOODS.map(f=>f.length)', ctx).slice(),
     kana: vm.runInContext('kana', ctx),
     subLines: s => Array.from(vm.runInContext('subLines', ctx)(s)), // ロゴの下の字の分け方

@@ -1302,7 +1302,7 @@ test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出�
 
 test('色: あんず色は運動だけ(★・重点・新しいコメントの印・枠には使わない)', () => {
   const css = HTML.slice(HTML.indexOf('<style>'), HTML.indexOf('</style>'));
-  const bad = css.split(/[\n}]/).filter(l => l.includes('var(--move)') && !/\.cut|\.trio \.m|\.add\.m|\.go\.m|\.hkrow|\.cal u|\.move-card/.test(l));
+  const bad = css.split(/[\n}]/).filter(l => l.includes('var(--move)') && !/\.cut|\.trio \.m|\.add\.m|\.h?go\.m|\.hkrow|\.cal u|\.move-card/.test(l));
   assert.deepStrictEqual(bad, []);
 });
 test('目標: 栄養素の分類は、はじめの1つだけ開き、ほかはたたむ。たたんだ中で変えた数を見出しに出す', () => {
@@ -3235,6 +3235,32 @@ test('入力欄のマイク: 聞き取った文を欄に入れるだけ。使え
   a.run('closeSheet()'); assert.strictEqual(a.run('mic'), null, '閉じたら止まる');
 });
 
+test('一覧の「＋」: 量の画面を通らずに、書いてある量のまま1回で入る', () => {
+  const a = load({ guide: 1 }); a.run("foodSheet(1);fs.q='納豆';foodRows()"); const id = a.run("FID[FOODS.findIndex(f=>f[0]==='納豆')]");
+  assert(a.$('#flist').innerHTML.includes(`data-act="qadd" data-id="${id}"`)); a.click('qadd', { id });
+  assert.deepStrictEqual(a.json('getDay(cur).foods.map(f=>[f.n,f.g,f.m,f.fid])'), [['納豆', 45, 1, id]]); assert.strictEqual(a.run('fs.q'), '', '打った言葉を消して、次を打てる');
+  a.run("fs.sort=IX.p;foodRows()"); assert(!a.$('#flist').innerHTML.includes('data-act="qadd"'), '100gあたりで並べているときは出さない');
+  // 下の主なボタンは、×の横にも出る。画面を足したら HGO にも足す
+  const H = a.json('HGO'), src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), acts = [...src.matchAll(/class="go [^>]*data-act="([a-z]+)"/g)].map(m => m[1]).concat([...src.matchAll(/setFoot\(st,'.','([a-z]+)'/g)].map(m => m[1]));
+  assert.deepStrictEqual(acts.filter(x => !H[x] && !['papply', 'termsok', 'wnext', 'wstart', 'wid', 'cshare', 'update', 'aiparse'].includes(x)), []);
+});
+test('具のある料理: おでんをさがすと具を選べて、押した数だけ入り、1品の記録になる', () => {
+  const a = load({ guide: 1 }), B = a.json('BUILDS'), html = () => a.$('#fbody').innerHTML, q = x => { a.run(`foodSheet(2);fs.q=${JSON.stringify(x)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const w of ['おでん', '鍋', '味噌汁', 'みそしる', '豚汁', 'すきやき', 'しゃぶしゃぶ', 'オデン']) assert(/^<button class="pick bldp" data-act="build"/.test(q(w)), w);
+  for (const w of ['卵', '鍋焼きうどん', 'お']) assert(!q(w).includes('data-act="build"'), w);
+  assert(!q('おでん').includes('おでんのもと'), '料理の素は、食べた物ではない'); assert(q('おでんのもと').includes('おでんのもと'), '名前でさがせば出る');
+  a.click('build', { id: 'oden' }); assert(html().includes('disabled')); assert(!html().includes('<input'), 'キーボードを出さない');
+  const at = n => B[0][4].findIndex(p => p[0] === n), tap = (n, k = 1) => { while (k--) a.click('bldadd', { i: String(at(n)) }); };
+  tap('大根', 3); tap('卵'); tap('もち巾着'); a.click('bldsub', { i: String(at('大根')) }); a.click('bldgo');
+  const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'おでん(大根2・卵・もち巾着)'); assert.strictEqual(f[0].m, 2); assert.strictEqual(f[0].g, 250);
+  const kc = a.run("[['jp-1337',160],['jp-0153',50],['jp-1247',15],['jp-0319',25]].reduce((s,[i,g])=>s+foodOf(i)[IX.kcal+FV]*g/100,0)"); assert(Math.abs(f[0].v[0] * 2.5 - kc) < .05, 'カロリーは具の足し算');
+  assert(q('おでん').includes('大根2'), '次からは、同じ中身を1回で入れられる');
+  // みそ汁は、だしと味噌がはじめから入る。具の名前には出さない。長い名前は40字まで
+  a.run("foodSheet(0);fs.q='みそ汁';foodRows()"); a.click('build', { id: 'miso' }); const M = B.find(b => b[0] === 'miso'); assert(html().includes('だし・味噌'));
+  M[4].forEach((p, i) => { if (!p[3]) a.click('bldadd', { i: String(i) }); }); a.click('bldgo');
+  const m = a.json('getDay(cur).foods').pop(); assert(m.n.length <= 40 && /ほか\)$/.test(m.n), m.n); assert(m.g > 162); assert(!/だし|味噌・/.test(m.n));
+  assert.deepStrictEqual(B.flatMap(b => b[4].flatMap(p => p[2].map(x => x[0]))).filter(id => a.run(`foodOf('${id}')==null`)), []);
+});
 test('AIにまかせる: 見つからない物とカロリーだけの画面から、名前だけを「AI待ち」で残せる', () => {
   const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null).map(n=>[n.text,n.ask])");
   a.run("food(0,ideal(),{m:1});foodSheet(0);fs.q=' 八つ橋 '"); a.click('nfask'); assert.deepStrictEqual(asks(), [['八つ橋', 0]]);

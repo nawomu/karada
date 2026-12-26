@@ -1400,3 +1400,15 @@ site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつ�
 site.health,画像つきの手順を見る,See the steps with pictures,iPhoneのヘルスケアのつなぎ方のページへ。英語は未確認
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
 carb.total,合計,total,栄養素の行。炭水化物に付ける(糖質と食物繊維の合計)。英語は未確認
+build.open,具を選ぶ,Pick what you had,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.note,食べた具を、食べた数だけ押してください。,Tap each item as many times as you ate it.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.always,{list}は、はじめから入っています。, {list}: already included.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.none,具を選んでください,Pick at least one,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.whole,選ばずに、1人前で入れる,Add one serving without picking,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.more,ほか, etc.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.add.aria,{name}を1つ増やす。いま{n},Add one {name}. Now {n},具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.sub.aria,{name}を1つ減らす,Remove one {name},具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+food.qadd.aria,{name}を、そのままの量で入れる,Add {name} as shown,一覧の「＋」。英語は未確認
+head.register,登録,Save,×の横の短いボタン。英語は未確認
+head.put,入れる,Add,×の横の短いボタン。英語は未確認
+head.leave,まだ登録していません。閉じると、書いた内容は消えます。,Not saved yet. Closing will discard what you typed.,登録の画面を×で閉じるとき。英語は未確認
