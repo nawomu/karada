@@ -90,7 +90,45 @@ async function contract() {
   const T = mix.json('targets()');
   if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
   await requests({ store, call, failPut: n => { failAt = n; } });
+  await edits({ store, call, setSettings: v => { settings = v; }, failPut: n => { failAt = n; } });
   await gate({ store, post, call, setSettings: v => { settings = v; }, setBroken: v => { broken = v; }, pullsOf: () => pulls });
+}
+
+/* AIが直す・消す:許したときだけ、番号と名前が合う1件だけ。元の中身が控えに残り、アプリで戻すと元どおり */
+async function edits({ store, call, setSettings, failPut }) {
+  const want = (ok, msg) => { if (!ok) err('AIが直す・消す', msg); };
+  const a = makeHarness().load({ guide: 1 }), day = a.run('day(0)');
+  a.run("S.days={};food(0,vec({kcal:1,p:2}),{m:0});food(0,vec({kcal:300}),{m:1});S.days[TODAY()].ex.push({id:'e1',n:'歩く',mets:null,min:30,kcal:100},{id:'e2',n:'泳ぐ',mets:null,min:30,kcal:200});S.days[TODAY()].notes=[{id:'post-x',text:'楽しい',post:'x:e2',at:'09:00'}]");
+  for (const [id, e] of (store.clear(), Object.entries(a.json('localEntries()')))) store.set(id, { id, ...e });
+  const snap = () => canon([...store.values()].sort((x, y) => (x.id < y.id ? -1 : 1))), first = snap();
+  const no = async (name, args, re, msg) => { const b = snap(); let e = ''; try { await call(name, args); } catch (x) { e = x.message; } want(re.test(e) && snap() === b, `${msg}: ${e || '断らない'}${snap() === b ? '' : '(記録が変わった)'}`); };
+  setSettings({});
+  let d = (await call('get_records', { days: 1 })), fs2 = d.days[0].foods; want(d.can_edit_and_delete === false && fs2.every(f => f.id), '番号が無い、または許していないのに許した扱い');
+  const [f1, f2] = fs2;
+  await no('delete_record', f1, /not allowed/, '許していないとき'); await no('update_record', { id: f1.id, name: f1.name, kcal: 5 }, /not allowed/, '許していないとき');
+  for (const bad of [1, 'true']) { setSettings({ aiEdit: bad }); await no('delete_record', { id: f1.id, name: f1.name }, /not allowed/, 'true でない値'); }
+  setSettings({ aiEdit: true });
+  want((await call('get_records', { days: 1 })).can_edit_and_delete === true, '許したのに、許した扱いにならない');
+  await no('delete_record', { id: 'none', name: f1.name }, /must be the id/, '無い番号'); await no('delete_record', { id: 'post-x', name: '' }, /must be the id/, '日記');
+  await no('delete_record', { id: f1.id, name: '別の物' }, /does not match/, '名前ちがい'); await no('delete_record', { id: 'e2', name: '泳ぐ' }, /diary/, '日記の付いた運動');
+  await no('update_record', { id: f1.id, name: f1.name }, /nothing to change/i, '変える所なし'); await no('update_record', { id: f1.id, name: f1.name, kcal: -1 }, /kcal is not valid/, 'マイナス');
+  await no('update_record', { id: 'e1', name: '歩く', g: 5 }, /exercise/, '運動の重さ'); await no('update_record', { id: f1.id, name: f1.name, meal: 'x' }, /meal/, '食事');
+  failPut(1); await no('delete_record', { id: f1.id, name: f1.name }, /./, '消す途中の失敗');
+  const u = await call('update_record', { id: f1.id, name: f1.name, new_name: '生八つ橋', g: 75, kcal: 200, p: 3, f: 1, c: 40, by: 'Claude' });
+  want(u.after.kcal === 200 && u.after.g === 75 && u.after.name === '生八つ橋' && u.before.name === f1.name, '直した中身が違います: ' + canon(u));
+  await call('delete_record', { id: f2.id, name: f2.name }); await call('update_record', { id: 'e1', name: '歩く', kcal: 150, minutes: 40 });
+  d = (await call('get_records', { days: 1 })).days[0];
+  want(d.foods.length === 1 && d.eaten_total.kcal === 200 && d.burned_by_exercise_kcal === 350 && !d.notes, '直した・消したあとの合計が違います: ' + canon([d.foods, d.eaten_total && d.eaten_total.kcal, d.burned_by_exercise_kcal, d.notes]));
+  await no('delete_record', { id: f2.id, name: f2.name }, /must be the id/, '2回目');
+  // アプリに取りこんで、全部戻す
+  a.run('S.days={}'); a.run('globalThis').__e = JSON.stringify([...store.values()]); a.run('recvEntries(JSON.parse(__e))');
+  for (const e of store.values()) want(canon(a.json('localEntries()')[e.id].data) === canon(e.data), `${e.kind} を、アプリが変えて読みます: ${canon(e.data).slice(0, 200)}`);
+  want(a.json('undosOf(TODAY())').length === 3, '控えが3件ない');
+  for (const n of a.json('undosOf(TODAY()).map(n=>n.id)')) a.run(`undoBack(TODAY(),${JSON.stringify(n)})`);
+  want(canon(Object.entries(a.json('localEntries()')).map(([id, e]) => ({ id, ...e })).sort((x, y) => (x.id < y.id ? -1 : 1))) === first, '戻しても、元と同じになりません');
+  // 1日の上限
+  for (let i = 0; i < 27; i++) store.set('u' + i, { id: 'u' + i, day, kind: 'note', data: { text: '', undo: { act: 'del', id: 'q', kind: 'food', data: {}, on: day } } });
+  await no('delete_record', { id: f1.id, name: '生八つ橋' }, /At most 30/, '1日の上限'); setSettings({});
 }
 
 /* 受け口の入口。読めなかったときと、鍵が切られたときの返し方・読む回数・「食べなかった」 */

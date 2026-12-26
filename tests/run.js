@@ -3014,11 +3014,40 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);giveIds(S)");
+  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);
   assert.deepStrictEqual(b.json('settingsOut()'), out);
+});
+
+test('AIが直した・消した記録: その日の画面に出て、元に戻せる。30日で控えが消え、ふつうのメモや平均には入らない', () => {
+  const a = load({ guide: 1 }), day = a.run('TODAY()'), old = a.run('shift(TODAY(),-LIMITS.undoDays)');
+  a.run("S.days={};food(0,vec({kcal:200}),{m:0});food(0,vec({kcal:300}),{m:1})");
+  const f = a.json(`S.days['${day}'].foods`), body = x => { const { id, ...y } = x; return y; };
+  // 1つ目は消され(同じ番号の控えになる)、2つ目は直された
+  a.run(`S.days['${day}'].foods=[{...S.days['${day}'].foods[1],n:'直した名前',g:50}];S.days['${day}'].notes=${JSON.stringify([
+    { id: f[0].id, text: '', undo: { act: 'del', id: f[0].id, kind: 'food', data: body(f[0]), on: day }, at: '08:00', by: 'Claude' },
+    { id: 'undo-a1', text: '', undo: { act: 'edit', id: f[1].id, kind: 'food', data: body(f[1]), on: day }, at: '08:01' }])}`);
+  // 端末に読み込み直しても、クラウドの形にしても、控えはそのまま
+  const kept = a.json(`cleanState(JSON.parse(JSON.stringify(S))).days['${day}'].notes`);
+  assert.deepStrictEqual(kept, a.json(`S.days['${day}'].notes`));
+  assert.deepStrictEqual(a.json(`localEntries()['undo-a1'].data.undo.data`), body(f[1]));
+  a.run("cur=TODAY();tab='today';render()"); const v = a.view();
+  assert.strictEqual(v.split('data-act="aiundo"').length - 1, 2); assert(!v.includes('data-act="delnote"'), 'ふつうのメモには出さない');
+  a.click('aiundo', { id: f[0].id }); a.click('aiundo', { id: 'undo-a1' });
+  const now = a.json(`S.days['${day}']`);
+  assert.deepStrictEqual(now.foods.map(x => x.id).sort(), f.map(x => x.id).sort());
+  for (const x of f) assert.deepStrictEqual(body(now.foods.find(y => y.id === x.id)), body(x));
+  assert.deepStrictEqual(now.notes, []); assert(!a.view().includes('data-act="aiundo"'));
+  // 30日たった控えは消える。壊れた控えは、控えとして読まない
+  a.run(`S.days['${day}'].notes=[{id:'u1',text:'',undo:{act:'del',id:'x',kind:'food',data:{},on:'${old}'}},{id:'u2',text:'',undo:{act:'del',id:'y',kind:'food',data:{},on:'${day}'}}]`);
+  assert.strictEqual(a.run('undoOld()'), true); assert.deepStrictEqual(a.json(`S.days['${day}'].notes.map(n=>n.id)`), ['u2']); assert.strictEqual(a.run('undoOld()'), false);
+  for (const u of [null, 1, {}, { act: 'x', id: 'a', kind: 'food', data: {}, on: day }, { act: 'del', id: '<b>', kind: 'food', data: {}, on: day }, { act: 'del', id: 'a', kind: 'note', data: {}, on: day }]) assert.deepStrictEqual(a.json(`undoX(${JSON.stringify({ undo: u })})`), {});
+  // 設定のボタン。はじめはオフ
+  assert.strictEqual(load().json('S.aiEdit'), false);
+  a.run("C={token:'a'.repeat(48),ai:true,known:{},queue:[],rev:1};cloudPush=()=>{};tab='settings';render()"); assert(a.view().includes('data-act="aiedit" aria-pressed="false"'));
+  a.click('aiedit'); assert(a.view().includes('data-act="aiedit" aria-pressed="true"')); assert.strictEqual(a.json('settingsOut()').aiEdit, true);
 });
 
 test('一本化: 端末の読み込みとクラウドの取りこみで、記録の形が同じになる', () => {
@@ -3616,6 +3645,19 @@ test('長さの上限: 欄は打つ手を止めず、こえたまま保存する
   a.input({ id: 'rg-n', value: 'え'.repeat(41), dataset: { max: '40' } });
   assert.strictEqual(a.$('#rg-n-c').textContent, '41/40字', '字数の所は数だけ(理由の文は、欄の下に1回だけ)');
   assert(a.$('#rg-n-c').classList.contains('over'), 'こえたことは色で知らせる');
+});
+test('セットに保存: 食事の記録から、選んだ物だけを入れる。名前の欄はそのまま。0品と上限こえは保存しない', () => {
+  const a = load({ guide: 1 }), max = a.run('LIMITS.setItems');
+  a.run("for(let i=0;i<4;i++)food(0,vec({kcal:100+i}),{m:0,id:'s'+i,n:'品'+i});S.sets=[]");
+  a.click('saveset', { m: '0' }); assert.strictEqual(a.sheet().split('data-act="sspick"').length - 1, 4); assert.strictEqual(a.run('ss.on.size'), 4);
+  a.$('#ssn').value = 'いつもの'; a.click('sspick', { id: 's1' }); a.click('sspick', { id: 's3' }); a.click('sspick', { id: 's3' }); a.click('sspick', { id: 's0' });
+  a.click('savesetgo'); assert.deepStrictEqual(a.json('S.sets.map(s=>[s.n,s.items.map(e=>e.n)])'), [['いつもの', ['品2', '品3']]]);
+  assert.strictEqual(a.run('getDay(cur).foods.length'), 4, '記録は減らない');
+  a.click('saveset', { m: '0' }); for (const i of [0, 1, 2, 3]) a.click('sspick', { id: 's' + i });
+  assert(a.run('ssGo()').includes('disabled')); a.click('savesetgo'); assert.strictEqual(a.run('S.sets.length'), 1);
+  a.run(`for(let i=0;i<${max};i++)food(0,vec({kcal:1}),{m:1,id:'t'+i});food(0,vec({kcal:1}),{m:1,id:'tz'})`);
+  a.click('saveset', { m: '1' }); assert.strictEqual(a.run('ss.on.size'), max); a.click('sspick', { id: 'tz' }); assert.strictEqual(a.run("ss.on.has('tz')"), false);
+  a.click('sspick', { id: 't0' }); a.click('sspick', { id: 'tz' }); assert.strictEqual(a.run("ss.on.has('tz')"), true);
 });
 test('長さの上限: 日記とひとことは、こえた文を切って保存せず、残したまま知らせる', () => {
   const a = load({ guide: 1 });

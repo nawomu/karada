@@ -122,7 +122,11 @@ bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っ�
 myfood.delete.confirm,「{name}」を削除します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
 set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときのシート。英語は未確認
 set.name.title,セットに保存,Save as a set,食事の欄の記録をセットにするシート。英語は未確認
-set.name.over,※1つのセットは{n}品までです。はじめの{n}品を保存します。,A set holds up to {n} items. The first {n} will be saved.,同じシート(品数が多いとき)。英語は未確認
+set.name.pick,セットに入れる物(押すと、外したり戻したりできます),Items in this set (tap to add or remove),食事の記録をセットにするシート。英語は未確認
+set.name.save.one,{n}品をセットに保存する,Save {n} item,同じシートのボタン。英語は未確認
+set.name.save.other,{n}品をセットに保存する,Save {n} items,同じシートのボタン。英語は未確認
+set.name.none,入れる物を選んでください,Choose items,同じシートのボタン(1つも選んでいないとき)。英語は未確認
+set.name.over,※1つのセットは{n}品までです。,A set holds up to {n} items.,同じシート(品数が多いとき)。英語は未確認
 set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認
 set.name.saved,「{name}」を保存しました。食事の＋を押すと出てきます。,Saved “{name}”. Find it under the meal’s + button.,セットを保存したあと。英語は未確認
 cloud.start.confirm,IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?,Create an ID and also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
@@ -351,8 +355,8 @@ today.trend.to,この日まで7日,7 days to this day,今日の画面。英語�
 today.trend.hidden,{span}を、ふだんの7日と比べています,{span} compared with your usual week,今日の画面。英語は未確認
 today.trend.shown,{span}で {now} kcal・ふだんは7日で {usual} kcal,{span}: {now} kcal · usual week: {usual} kcal,今日の画面。英語は未確認
 today.ex.byNumber,数字で入力,Entered as a number,今日の画面。英語は未確認
-today.saveSet.one,この{n}品をセットに保存,Save {n} item as a set,今日の画面。英語は未確認
-today.saveSet.other,この{n}品をセットに保存,Save these {n} items as a set,今日の画面。英語は未確認
+today.saveSet.one,選んでセットに保存,Save as a set,今日の画面。英語は未確認
+today.saveSet.other,選んでセットに保存,Choose items to save as a set,今日の画面。英語は未確認
 today.lastDays.one,この{n}日間,Last {n} day,今日の画面。英語は未確認
 today.lastDays.other,この{n}日間,These {n} days,今日の画面。英語は未確認
 today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は未確認
@@ -845,6 +849,13 @@ ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設�
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.urlHelp,コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。,"Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).",AIとつなぐ(目標・設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
+aiedit.allow,AIに、直す・消すのを許す,Let AI edit and delete,AIとつなぐ(設定)。英語は未確認
+aiedit.note,食事と運動を、頼んだ物だけ1件ずつ直したり消したりできます。元の中身は{n}日のあいだ、その日の画面から戻せます。,"AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.",AIとつなぐ(設定)。英語は未確認
+aiedit.card.one,AIが直した・消した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認
+aiedit.card.other,AIが直した・消した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認
+aiedit.deleted,AIが消した物,Deleted by AI,今日の画面。英語は未確認
+aiedit.before,AIが直す前,Before AI’s change,今日の画面。英語は未確認
+aiedit.days,{n}日のあいだ、元に戻せます。,You can restore these for {n} days.,今日の画面。英語は未確認
 ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
 ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.importBtn,AIの答えを取り込む,Import the AI’s answer,AIとつなぐ(目標・設定)。英語は未確認
