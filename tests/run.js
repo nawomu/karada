@@ -984,6 +984,12 @@ test('目標と設定: 別の画面。自分の数字は目標、アプリの決
   assert(!/目標・設定/.test(JSON.stringify(a.json('WORDS'))), '前の名前で案内しない');
   a.click('idset'); assert.strictEqual(a.run('tab'), 'settings');
 });
+test('IDのメール: ログインのリンク、ID、下の方にトップページのURL(IDの付かないもの)が載る', () => {
+  const a = load({ guide: 1 }); a.run("C={token:'a'.repeat(48),known:{},queue:[]}");
+  const L = a.run('idMail().text').split('\n'), top = a.run('appUrl()'), i = L.indexOf(top);
+  assert(L.includes(a.run('loginLink()')) && L.some(x => x.includes(a.run('idText()'))));
+  assert(i > L.indexOf(a.run('loginLink()')) && !L[i].includes('#') && !L[i].includes('a'.repeat(48)), 'トップページの行');
+});
 test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
   const T = (st, ex) => load(st, ex, TERMSON), a = T(); let v = a.view();
   assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|cjoin|wstart)"/.test(v), '進むボタンは1つだけ');

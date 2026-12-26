@@ -830,7 +830,7 @@ const WORDS={
 'id.lineMake':['IDを作ると、スマホを替えても記録を引き継げます','Create an ID to keep your records when you change phones'],
 'id.mail.subject':['{app} ログイン用のID({name})— {sub}','{app} login ID ({name}) — {sub}'],
 'id.mail.me':['自分','me'],
-'id.mail.body':['{app} — {sub}\\n{desc}\\n\\nログインするリンク(パソコンやほかのスマホで開くと、IDを打たずにログインできます)\\n{link}\\n\\nID: {id}\\n(ホーム画面のアイコンから使うときは、アプリの「{join}」を押して、このIDを貼り付けます)\\n\\nなくさないように、このメールを残しておいてください。リンクとIDを知っている人は、記録を見られます。人に見せたり、転送したりしないでください。\\n\\nメールをさがすときの言葉: {find}','{app} — {sub}\\n{desc}\\n\\nLogin link (open it on a computer or another phone to log in without typing the ID)\\n{link}\\n\\nID: {id}\\n(If you use the Home Screen icon, tap “{join}” in the app and paste this ID)\\n\\nKeep this email so you don’t lose it. Anyone with the link or the ID can see your records, so don’t show or forward it.\\n\\nWords to find this email: {find}'],
+'id.mail.body':['{app} — {sub}\\n{desc}\\n\\nログインするリンク(パソコンやほかのスマホで開くと、IDを打たずにログインできます)\\n{link}\\n\\nID: {id}\\n(ホーム画面のアイコンから使うときは、アプリの「{join}」を押して、このIDを貼り付けます)\\n\\nなくさないように、このメールを残しておいてください。リンクとIDを知っている人は、記録を見られます。人に見せたり、転送したりしないでください。\\n\\n{app} のトップページ\\n{top}\\n\\nメールをさがすときの言葉: {find}','{app} — {sub}\\n{desc}\\n\\nLogin link (open it on a computer or another phone to log in without typing the ID)\\n{link}\\n\\nID: {id}\\n(If you use the Home Screen icon, tap “{join}” in the app and paste this ID)\\n\\nKeep this email so you don’t lose it. Anyone with the link or the ID can see your records, so don’t show or forward it.\\n\\n{app} home page\\n{top}\\n\\nWords to find this email: {find}'],
 'id.mail.find':['健康管理アプリ、カロリー管理アプリ、カロリー計算、ダイエットアプリ、食事管理、食事記録、運動管理、運動記録、体重管理、栄養管理','health app, calorie counter, diet app, food log, meal tracker, exercise log, workout tracker, weight tracker, nutrition'],
 'welcome.hello':['{name}さん、あと少しです。','Almost there, {name}.'],
 'export.ai.nick':['【呼び名】{name}(この名前で呼んでください)','[Nickname] {name} (please call me this)'],
@@ -5003,7 +5003,7 @@ const IDHEAD='EMZ-',idText=()=>IDHEAD+C.token,appUrl=()=>location.origin+locatio
 const loginLink=()=>appUrl()+'#id='+idText();
 /* 貼られた文から48桁を取り出す。頭の EMZ- は有っても無くてもよく、メールの文ごと貼っても通る */
 const idRead=x=>(String(x).toLowerCase().replace(/[^\S\n]/g,'').match(/(?:^|[^0-9a-f])([0-9a-f]{48})(?![0-9a-f])/)||[])[1]||'';
-const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),join:t('welcome.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
+const idMail=()=>{const v={app:APPNAME,sub:t('app.sub'),desc:t('app.desc'),name:cleanNick(S.nick||'')||t('id.mail.me'),id:idText(),link:loginLink(),top:appUrl(),join:t('welcome.join'),find:t('id.mail.find')};return {title:t('id.mail.subject',v),text:t('id.mail.body',v).replace(/\\n/g,'\n')}};
 /* 自分にメールするボタン(ログイン用のIDと、AI用のURLで同じ物)。メールの窓は、リンクの働きで開く。宛先は入れない */
 const mailHref=m=>`mailto:?subject=${encodeURIComponent(m.title)}&body=${encodeURIComponent(m.text)}`,mailBtn=(href,act)=>`<a class="btn" data-act="${act}" href="${href}">${t('id.mail')}</a>`;
 const aiMail=()=>{const v={app:APPNAME,url:aiLink(),page:AIADD};return {title:t('ai.mail.subject',v),text:t('ai.mail.body',v).replace(/\\n/g,'\n')}};
