@@ -204,8 +204,10 @@ function step(app, ctx) {
   }
   if (x < 0.985) { // 開き直す
     // 案内の段階(guide)は、画面を描くと進むので比べない
+    // ヘルスケアの分は、開いたときに hkSync が運動へ入れる(ほかの運動を消した日など)。同じ処理をしてから比べる。端末に残した物(app.store)は、そのまま
+    const store = { ...app.store }; app.run('hkSync()');
     const before = canon({ ...app.json('S'), guide: 0 });
-    const next = device(r, { ...app.store });
+    const next = device(r, store);
     const d = firstDiff(before, canon({ ...next.json('S'), guide: 0 }));
     ctx.app = next;
     if (d) throw new Error(`開き直すと変わる: ${d}`);
