@@ -1859,7 +1859,7 @@ const WORDS={
 'z.fact.46':['鶏むね100gで、たんぱく質は約23g。皮は外せ。','100 g of chicken breast has about 23 g of protein. Lose the skin.'],
 'z.fact.47':['枝豆は小鉢1杯で、たんぱく質5g。つまみなら、これだ。','A small bowl of edamame has 5 g of protein. That is your snack.'],
 'z.fact.48':['卵1個と納豆1パックで、たんぱく質は13gをこえる。','One egg and a pack of natto: over 13 g of protein.'],
-'z.fact.49':['朝に卵、昼に鶏むね100g、夜に豆腐1丁。それで50gだ。','Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.'],
+'z.fact.49':['卵1個、鶏むね100g、豆腐1丁で、たんぱく質は50gだ。','Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.'],
 'z.fact.50':['ツナ缶は、水煮を選べ。カロリーは油漬の約4分の1だ。','Pick tuna in water. About a quarter of the calories of tuna in oil.'],
 'z.fact.51':['ビタミンCは1日100mg。赤パプリカ半分で足りる。','You need 100 mg of vitamin C a day. Half a red pepper does it.'],
 'z.fact.52':['レンジの俺を80g食え。それで1日のビタミンCだ。','Eat 80 g of me, microwaved. That is your vitamin C for the day.'],
@@ -2066,7 +2066,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.73'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.74'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -6767,9 +6767,9 @@ function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day]
 // 「元に戻す」の押しまちがいを直す。同じ記録(同じ id)を、そのまま入れ直す
 function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)return;const D=S.days[a.day]||(S.days[a.day]={foods:[],ex:[]});D.foods=D.foods.filter(e=>!a.ids.includes(e.id)).concat(a.old);
   if(D.notes)D.notes=D.notes.filter(n=>n.skip!==a.m);a.gone=false;save();fs.dirty=true;drawAdded()}
-/* 入力欄のマイク。ブラウザの音声認識で聞き取り、欄に文字を入れる(入れるだけで、記録はしない)。
-   iPhone のホーム画面から開いたアプリでは、音声認識が使えない(WebKit bug 225298)。使えないときは、欄を選んでキーボードを出し、キーボードのマイクを案内する。
-   iPhone は、押した流れの中でしかキーボードを出せないので、使えないと分かっている所では先に欄を選ぶ */
+/* 入力欄のマイク。ブラウザの音声認識で聞き取り、欄に文字を入れる(入れるだけで、記録はしない)。作りは BuyMemoZ の＋の画面にそろえた。
+   どこで開いていても、まず始めてみる(ホーム画面の iPhone では使えないと決めつけて試さずにいたら、BuyMemoZ では使えていた)。始められなかったときだけ、キーボードのマイクを案内する。
+   黙ると止まるブラウザがあるので、もう一度押すまで聞き続ける。1分だれも話さなければ止める */
 const MICICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 const micWrap=(id,field)=>`<div class="micw">${field}<button class="micb" data-act="mic" data-for="${id}" aria-label="${t('mic.aria')}" aria-pressed="false">${MICICON}</button></div>`;
 let mic=null;
@@ -6777,18 +6777,31 @@ function micMark(){document.querySelectorAll('.micb').forEach(b=>{const on=!!mic
 function micSay(id,text){const el=$('#'+id),w=el&&el.closest&&el.closest('.micw');if(!w)return;let p=w.nextElementSibling;
   if(!p||!p.classList.contains('michint')){if(!text)return;p=document.createElement('p');p.className='note michint';p.setAttribute('role','status');w.after(p)}
   if(text)p.textContent=text;else p.remove()}
-function micStop(){const m=mic;mic=null;if(m){micSay(m.forId,'');try{m.abort()}catch{}}micMark()}
-function micKeyboard(id){micStop();const el=$('#'+id);if(el)el.focus();micSay(id,isIOS()?t('mic.keyboard'):t('mic.off'))}
+function micStop(){const m=mic;mic=null;if(m){micSay(m.forId,'');try{m.stop()}catch{}}micMark()}
+// why:ブラウザが返した理由。画面の写真だけで原因が分かるように、うしろに小さく添える
+function micKeyboard(id,why){micStop();const el=$('#'+id);if(el)el.focus();micSay(id,(isIOS()?t('mic.keyboard'):t('mic.off'))+(why?` (${why})`:''))}
+const micJoin=(a,b)=>!a||!b?a||b:a+(/[。、．,.\s]$/.test(a)?'':'、')+b;
 function micTap(id){const el=$('#'+id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!el)return;
   if(mic)return micStop();
-  if(!SR||(isIOS()&&!inBrowserIOS()))return micKeyboard(id);
-  let m;try{m=new SR()}catch{return micKeyboard(id)}
-  const head=id==='bulk'&&el.value.trim()?el.value.trim()+'、':'';let got='';mic=m;m.forId=id;m.lang=LANG==='en'?'en-US':'ja-JP';m.interimResults=true;m.continuous=false;
-  m.onresult=e=>{if(mic!==m||!el.isConnected)return;got=[...e.results].map(r=>r[0].transcript).join('').trim();el.value=head+(id==='q'?got.replace(/[。、．.]+$/,''):got);el.dispatchEvent(new Event('input',{bubbles:true}))};
-  m.onerror=e=>{if(mic!==m)return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'].includes(e.error))micKeyboard(id)};
-  m.onend=()=>{if(mic!==m)return;mic=null;micMark();micSay(id,got?'':t('mic.nothing'))};
-  try{m.start()}catch{return micKeyboard(id)}
-  micMark();micSay(id,t('mic.listening'))}
+  if(!SR)return micKeyboard(id);
+  let m;try{m=new SR()}catch(e){return micKeyboard(id,e&&e.name)}
+  let base='',wrote=null,from=0,live=false,quick=0,t0=Date.now(),heard=t0;
+  // 続けて聞く。Android は続けて聞くと同じ言葉が重なるので、1文ずつにして始め直す
+  mic=m;m.forId=id;m.lang=LANG==='en'?'en-US':'ja-JP';m.interimResults=true;m.continuous=!/Android/.test(navigator.userAgent||'');
+  m.onstart=()=>{live=true};
+  m.onresult=e=>{if(mic!==m)return;const f=$('#'+id);if(!f)return micStop();const R=[...e.results].map(r=>(r[0]&&r[0].transcript||'').trim());live=true;heard=Date.now();quick=0;
+    if(id==='q'){const x=(R[R.length-1]||'').replace(/[。、．.]+$/,'');if(!x)return;f.value=x} // さがす欄は、最後に言った言葉だけ
+    else{if(f.value!==wrote){base=f.value.trim();from=e.resultIndex||0}f.value=wrote=R.slice(from).reduce(micJoin,base)} // 途中で手で直したら、直した文の続きに足す
+    micMark();f.dispatchEvent(new Event('input',{bubbles:true}));if(f.value!==wrote)wrote=f.value};
+  m.onerror=e=>{if(mic!==m)return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'].includes(e.error))micKeyboard(id,e.error)};
+  m.onend=()=>{if(mic!==m)return;const now=Date.now();if(now-t0<1500&&heard<t0+1)quick++;
+    if(quick>2)return micKeyboard(id,'end');
+    if(!$('#'+id)||document.hidden)return micStop();
+    if(now-heard>60000){micStop();return micSay(id,t('mic.nothing'))}
+    wrote=null;t0=now;try{m.start()}catch(e){micKeyboard(id,e&&e.name)}};
+  try{m.start()}catch(e){return micKeyboard(id,e&&e.name)}
+  if(el.blur)el.blur();micMark();micSay(id,t('mic.listening'));
+  setTimeout(()=>{if(mic===m&&!live)micSay(id,(isIOS()?t('mic.keyboard'):t('mic.off'))+' (wait)')},6000)}
 /* キーボードは勝手に出さない(iPhone では、出すと一覧と「入れた分」が隠れる)。マウスのある端末だけ、検索の欄に戻す */
 const finePointer=()=>typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches;
 // 一覧の上で押して入れたとき:打った言葉があれば消して、一覧の先頭に戻す。無ければ、並びも位置もそのまま

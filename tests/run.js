@@ -3218,13 +3218,21 @@ test('入力欄のマイク: 聞き取った文を欄に入れるだけ。使え
   const a = load({ guide: 1 }); a.run("foodSheet(0)"); assert(a.$('#fbody').innerHTML.includes('data-act="mic" data-for="q"'));
   a.run("var foc=0,said=[],evs=[];micSay=(i,x)=>said.push(x);$('#q').focus=()=>foc++;$('#q').isConnected=true;$('#q').dispatchEvent=e=>evs.push(1);var Event=function(){}");
   a.click('mic', { for: 'q' }); assert.strictEqual(a.run('foc'), 1); assert.strictEqual(a.run('mic'), null, '音声認識が無いブラウザ');
-  a.run("var last;window.webkitSpeechRecognition=function(){last=this;this.start=()=>{this.on=1};this.abort=()=>{this.on=0}}");
+  a.run("var last;window.webkitSpeechRecognition=function(){last=this;this.start=()=>{this.on=(this.on||0)+1};this.stop=()=>{this.on=0}}");
   a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 1); assert.strictEqual(a.run('last.lang'), 'ja-JP');
   a.run("last.onresult({results:[[{transcript:'納豆。'}]]})"); assert.strictEqual(a.run("$('#q').value"), '納豆'); assert.strictEqual(a.run('evs.length'), 1);
-  a.run('last.onend()'); assert.strictEqual(a.run('mic'), null); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '記録はしない');
-  a.click('mic', { for: 'q' }); a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 0, 'もう一度押すと止まる');
-  a.click('mic', { for: 'q' }); a.run("last.onerror({error:'service-not-allowed'})"); assert.strictEqual(a.run('foc'), 2);
-  a.run("last=null;navigator.userAgent='iPhone';navigator.standalone=true"); a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last'), null, 'ホーム画面のアプリでは始めない'); assert.strictEqual(a.run('foc'), 3);
+  a.run("last.onresult({resultIndex:1,results:[[{transcript:'納豆。'}],[{transcript:'卵'}]]})"); assert.strictEqual(a.run("$('#q').value"), '卵', '最後に言った言葉でさがす');
+  a.run('last.onend()'); assert.strictEqual(a.run('last.on'), 2, '黙って止まっても、続けて聞く'); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0, '記録はしない');
+  a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 0, 'もう一度押すと止まる'); assert.strictEqual(a.run('mic'), null);
+  a.click('mic', { for: 'q' }); a.run("last.onerror({error:'service-not-allowed'})"); assert.strictEqual(a.run('foc'), 2); assert(a.run('said[said.length-1]').includes('(service-not-allowed)'));
+  // ホーム画面から開いた iPhone でも、決めつけずに始めてみる。すぐ終わるのをくり返すときだけ、キーボードへ
+  a.run("last=null;navigator.userAgent='iPhone';navigator.standalone=true"); a.click('mic', { for: 'q' }); assert.strictEqual(a.run('last.on'), 1); assert.strictEqual(a.run('last.continuous'), true);
+  a.run('last.onend();last.onend()'); assert.strictEqual(a.run('foc'), 2); a.run('last.onend()'); assert.strictEqual(a.run('foc'), 3); assert.strictEqual(a.run('mic'), null);
+  // まとめて入れる欄は、前の文に足していく。途中で手で直したら、その続きに足す
+  a.run("bulkAct('bulk',{});$('#bulk').value='ごはん';$('#bulk').dispatchEvent=()=>{}"); a.click('mic', { for: 'bulk' });
+  a.run("last.onresult({resultIndex:0,results:[[{transcript:'納豆'}]]});last.onresult({resultIndex:1,results:[[{transcript:'納豆'}],[{transcript:'卵'}]]})"); assert.strictEqual(a.run("$('#bulk').value"), 'ごはん、納豆、卵');
+  a.run("$('#bulk').value='ごはん、卵2個';last.onresult({resultIndex:2,results:[[{transcript:'納豆'}],[{transcript:'卵'}],[{transcript:'みそ汁'}]]})"); assert.strictEqual(a.run("$('#bulk').value"), 'ごはん、卵2個、みそ汁');
+  a.run('closeSheet()'); assert.strictEqual(a.run('mic'), null, '閉じたら止まる');
 });
 
 test('AIにまかせる: 見つからない物とカロリーだけの画面から、名前だけを「AI待ち」で残せる', () => {
@@ -4502,10 +4510,12 @@ test('ブロッコ Z の豆知識: 出どころが書いてあり、数字の話
     '減塩しょうゆ': near(r('salt', '減塩しょうゆ', '醤油'), .6, .05), '木綿豆腐': r('p', '木綿豆腐', '絹ごし豆腐') > 1, '芽キャベツ': r('vc', '芽キャベツ(ゆで)', 'キャベツ') > 2,
     'ダブチと': v('ダブルチーズバーガー', 'kcal') + v('マックフライポテトM', 'kcal') + v('マクドナルドのコーラM', 'kcal') === 1015, 'ポテトM': near(r('kcal', 'マックフライポテトM', 'ダブルチーズバーガー'), .9, .02),
     '木綿豆腐は1丁': v('木綿豆腐', 'p') * 3 === 21, '鶏むね100g': near(v('鶏むね(皮なし)', 'p'), 23, .5), '枝豆は小鉢': near(v('枝豆', 'p') * .45, 5, .3), '卵1個と納豆': v('卵', 'p') * .5 + v('納豆', 'p') * .45 > 13,
-    '朝に卵': near(v('卵', 'p') * .5 + v('鶏むね(皮なし)', 'p') + v('木綿豆腐', 'p') * 3, 50, .5), 'ツナ缶': near(r('kcal', 'ツナ缶(水煮)', 'ツナ缶(油漬)'), .25, .03), 'ビタミンCは1日': v('赤パプリカ', 'vc') * .7 > 100, 'レンジの俺': v('ブロッコリー(レンジ)', 'vc') * .8 > 100, 'ビタミンDは1日': v('生鮭(白鮭)', 'd') * .8 > 9,
+    '卵1個、鶏むね': near(v('卵', 'p') * .5 + v('鶏むね(皮なし)', 'p') + v('木綿豆腐', 'p') * 3, 50, .5), 'ツナ缶': near(r('kcal', 'ツナ缶(水煮)', 'ツナ缶(油漬)'), .25, .03), 'ビタミンCは1日': v('赤パプリカ', 'vc') * .7 > 100, 'レンジの俺': v('ブロッコリー(レンジ)', 'vc') * .8 > 100, 'ビタミンDは1日': v('生鮭(白鮭)', 'd') * .8 > 9,
     'ご飯1杯': (v('ごはん(白米)', 'c') - v('ごはん(白米)', 'fib')) * 1.5 > 50 && v('ごはん(白米)', 'sug') * 1.5 > 50, 'しらたき': v('しらたき', 'fib') / v('しらたき', 'c') > .9, 'おからパウダー': near(v('おからパウダー', 'fib') / v('おからパウダー', 'c'), .8, .05),
   };
   assert.deepStrictEqual(Object.keys(facts).filter(k => !facts[k]), [], '表の数字と合わない話');
+  // ひとことは1つだけ出る。量を言うなら、何の量かも同じ文の中で言う
+  assert.deepStrictEqual(rows.filter(x => /\d(g|mg|µg)/.test(x.ja) && !/たんぱく質|糖質|糖類|食物繊維|ビタミン|脂質|塩/.test(x.ja)).map(x => x.ja), [], '何の量か分からない話');
   const fromTable = rows.filter(x => x['メモ'].includes('foods.csv')); assert.deepStrictEqual(fromTable.filter(x => !Object.keys(facts).some(k => x.ja.startsWith(k))).map(x => x.ja), [], '確かめ方の無い話');
   // 宣伝の動画(tools/short.html)に出す数字も、同じ表と照らす
   const sh = fs.readFileSync(path.join(__dirname, '..', 'tools', 'short.html'), 'utf8'), { SET, CARB } = new Function(sh.match(/const SET = [^\n]+/)[0] + ';return {SET,CARB}')();

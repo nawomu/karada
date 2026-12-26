@@ -1301,7 +1301,7 @@ z.fact.45,木綿豆腐は1丁300gで、たんぱく質21gだ。,A 300 g block of
 z.fact.46,鶏むね100gで、たんぱく質は約23g。皮は外せ。,100 g of chicken breast has about 23 g of protein. Lose the skin.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
 z.fact.47,枝豆は小鉢1杯で、たんぱく質5g。つまみなら、これだ。,A small bowl of edamame has 5 g of protein. That is your snack.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。実45g。英語は未確認
 z.fact.48,卵1個と納豆1パックで、たんぱく質は13gをこえる。,One egg and a pack of natto: over 13 g of protein.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.49,朝に卵、昼に鶏むね100g、夜に豆腐1丁。それで50gだ。,"Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.49,卵1個、鶏むね100g、豆腐1丁で、たんぱく質は50gだ。,"Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
 z.fact.50,ツナ缶は、水煮を選べ。カロリーは油漬の約4分の1だ。,Pick tuna in water. About a quarter of the calories of tuna in oil.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
 z.fact.51,ビタミンCは1日100mg。赤パプリカ半分で足りる。,You need 100 mg of vitamin C a day. Half a red pepper does it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
 z.fact.52,レンジの俺を80g食え。それで1日のビタミンCだ。,"Eat 80 g of me, microwaved. That is your vitamin C for the day.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
