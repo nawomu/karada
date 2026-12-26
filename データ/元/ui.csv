@@ -513,6 +513,9 @@ food.set.needAmount,「{name}」の量を入れてください({max}gまで)。,
 food.set.needCount,「{name}」の数を入れてください({max}{unit}まで)。,Enter the number of “{name}” (up to {max} {unit}).,セットの画面。個数で数える食品。英語は未確認
 food.grams,量(グラム),Amount (g),食品の量を決める画面。英語は未確認
 food.count,数,Number,食品の量を決める画面。個数で数える食品。英語は未確認
+food.withWaste,{part}つき,With {part},食品の量を決める画面。さや・殻・皮・骨ごと量った重さか。英語は未確認
+food.wasteOn,{part}をのぞくと、食べる所は {g}g です。,Edible part without {part}: {g} g.,上のボタンを押したとき。英語は未確認
+food.wasteOff,{part}をのぞいた、食べる所の重さです。,"Weight of the edible part, without {part}.",上のボタンを押していないとき。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
 food.double,2倍,2x,食品の量を決める画面。英語は未確認
@@ -849,6 +852,10 @@ ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設�
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.urlHelp,コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。,"Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).",AIとつなぐ(目標・設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
+miss.title.one,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認
+miss.title.other,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認
+miss.note,さがして見つからなかった言葉です。食品を増やす手がかりにします。IDを作った人は、クラウドにも保存します。,"Words you searched for that were not found. They help us add foods. If you made an ID, they are also saved to the cloud.",設定。英語は未確認
+miss.clear,この一覧を消す,Clear this list,設定。英語は未確認
 aiedit.allow,AIに、直す・消すのを許す,Let AI edit and delete,AIとつなぐ(設定)。英語は未確認
 aiedit.note,食事と運動を、頼んだ物だけ1件ずつ直したり消したりできます。元の中身は{n}日のあいだ、その日の画面から戻せます。,"AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.",AIとつなぐ(設定)。英語は未確認
 aiedit.card.one,AIが直した・消した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認

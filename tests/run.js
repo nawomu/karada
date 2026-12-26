@@ -2797,6 +2797,37 @@ test('重さが公表されていない食品: g を出さず個数で数え、1
   assert.deepStrictEqual(a.json('N.flatMap((_,i)=>suggFor(i,targets(),FOODS.filter(f=>cntOf(rowKey(f)))))'), []);
   a.run("S.myFoods=[['ファミチキ',...vec({kcal:200})]];giveIds(S)"); assert.strictEqual(a.run('amtOf(rowKey(allFoods()[FOODS.length]),80)'), '80g');
 });
+test('食べない所: さや・殻・皮ごと量ったときは、食べる所の g に直して記録する', () => {
+  const a = load({ guide: 1 }), id = a.run("rowKey(FOODS.find(f=>f[0]==='枝豆'))"), body = () => a.$('#fbody').innerHTML, foods = () => a.json('getDay(TODAY()).foods.map(e=>[e.n,e.g])');
+  assert.deepStrictEqual(a.json(`WASTE['${id}']`), ['さや', 50]);
+  a.run('foodSheet(3)'); a.click('pick', { id }); assert(body().includes('さやつき')); assert(/data-g="45">小鉢1杯/.test(body())); assert(a.$('#wnote').textContent.includes('さやをのぞいた'));
+  a.run("$('#g').value='200';prevFood()"); assert(a.$('#prev').innerHTML.includes('236'));
+  a.run("$('#amt').outerHTML=''"); a.click('waste'); const h = a.$('#amt').outerHTML;
+  assert(/value="200"/.test(h) && /aria-pressed="true"/.test(h) && /data-g="90">小鉢1杯/.test(h) && !/id="prev"/.test(h), h);
+  assert(a.$('#prev').innerHTML.includes('118')); assert(a.$('#wnote').textContent.includes('100g'));
+  a.click('addfood'); assert.deepStrictEqual(foods(), [['枝豆', 100]]);
+  // 直すときは、食べる所の g から始まる。食べない所の無い食品には出ない
+  a.click('editfood', { id: a.run('getDay(TODAY()).foods[0].id') }); assert(/value="100"/.test(a.$('#sheet').innerHTML) && /aria-pressed="false"/.test(a.$('#sheet').innerHTML));
+  a.click('waste'); a.run("$('#g').value='300'"); a.click('upfood'); assert.deepStrictEqual(foods(), [['枝豆', 150]]);
+  a.run('foodSheet(3)'); a.click('pick', { id: a.run("rowKey(FOODS.find(f=>f[0]==='アボカド'))") }); a.run("$('#g').value='70'"); a.click('waste'); assert(/value="100"/.test(a.$('#amt').outerHTML), '打っていなければ1食ぶんのまま'); a.run("$('#g').value='100'"); a.click('waste'); assert(/value="70"/.test(a.$('#amt').outerHTML));
+  a.run('foodSheet(3)'); a.click('pick', { id: a.run("rowKey(FOODS.find(f=>f[0]==='牛乳'))") }); assert(!body().includes('data-act="waste"')); assert.strictEqual(a.run('fs.wo'), false);
+});
+test('食べない所: 表の書きまちがいは、道具が止める', () => {
+  const bad = (name, v) => renamedApp(list => { list.find(r => r['名前'] === name)['食べない所'] = v; }).errors.join('\n');
+  assert.strictEqual(bad('枝豆', 'さや=50'), ''); for (const v of ['さや', '50', 'さや=0', 'さや=100', 'さや=5.5']) assert(bad('枝豆', v).includes('食べない所'), v); assert(bad('ビッグマック', '骨=10').includes('食べない所'));
+});
+test('見つからなかった食べ物: 言葉をためて、設定に出し、消せる', () => {
+  const a = load({ guide: 1 }), miss = () => a.json('S.miss');
+  a.run("foodSheet(1);fs.q='ぬぬぬ';foodRows()"); assert.deepStrictEqual(miss(), [], '打っただけでは入れない');
+  a.click('nfrough'); assert.deepStrictEqual(miss().map(x => [x.w, x.n]), [['ぬぬぬ', 1]]);
+  a.run("missAdd('ぬぬぬ');missAdd('ヌヌヌ')"); assert.strictEqual(miss().length, 1); assert.strictEqual(miss()[0].n, 1, '同じ日は1回');
+  a.run("missAdd('ぬぬぬぬ')"); assert.deepStrictEqual(miss().map(x => x.w), ['ぬぬぬぬ'], '続きを打ったら長いほう'); a.run("missAdd('ぬ')"); assert.strictEqual(miss().length, 1);
+  a.run("S.miss[0].d='2020-01-01';missAdd('ぬぬぬぬ')"); assert.strictEqual(miss()[0].n, 2);
+  a.run("S.miss.push({w:'枝豆',n:1,d:TODAY()})"); assert.deepStrictEqual(a.json('missOpen().map(x=>x.w)'), ['ぬぬぬぬ'], '今は見つかる物は出さない');
+  a.run("tab='settings';render()"); assert(a.view().includes('ぬぬぬぬ')); a.click('missclear'); assert.deepStrictEqual(miss(), []); assert(!a.view().includes('data-act="missclear"'));
+  a.run("for(let i=0;i<99;i++)missAdd('ぬぬ'+String.fromCharCode(0x4e00+i))"); assert.strictEqual(miss().length, a.run('LIMITS.missMax'));
+  assert.deepStrictEqual(a.json("cleanMiss([null,{w:1},{w:' ',d:TODAY()},{w:'x',d:'だめ'}])"), []);
+});
 test('重さが公表されていない食品: 表の書きまちがいは、道具が止める', () => {
   const bad = (col, v) => renamedApp(list => { list.find(r => r['名前'] === 'ビッグマック')[col] = v; }).errors.join('\n');
   assert.strictEqual(bad('重さ', '不明'), ''); assert(bad('重さ', '200').includes('重さは空欄か')); assert(bad('1食の量', '1個=200').includes('重さが「不明」')); assert(bad('1食の量', 'Mサイズ=100').includes('重さが「不明」'));
@@ -3014,7 +3045,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;giveIds(S)");
+  a.run("S.course='protein';S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);

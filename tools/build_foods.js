@@ -219,7 +219,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [];
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [], waste = {};
   let extraPortions = 0;
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -260,6 +260,12 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       if (ps.length !== 1 || !/^[1-9]\d*(個|本|枚|袋|食|杯|パック)$/.test(ps[0][0]) || ps[0][1] !== 100) errors.push(`${at}: 重さが「不明」の食品は、1食の量を「1個=100」の形(個数=100 を1つだけ)で書きます`);
       noWeight.push(id);
     } else if (r['重さ']) errors.push(`${at}: 重さは空欄か「不明」です`);
+    // 食べない所 = 「さや=50」の形。栄養の値は食べる所だけなので、さや・殻・皮・骨ごと量ったときに引く割合(%)。成分表の廃棄率
+    if (r['食べない所']) {
+      const m = r['食べない所'].match(/^([^=|]{1,6})=([1-9]\d?)$/);
+      if (!m || r['重さ']) errors.push(`${at}: 食べない所は「さや=50」の形(1〜99%)で書きます。重さが「不明」の食品には書けません「${r['食べない所']}」`);
+      else waste[id] = [m[1], Number(m[2])];
+    }
     for (const a of list(r['言いかえ'])) alias.push([a, name, 1]);
     // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品。
     // 「豆腐」のように書くと、その食品に決める(グループごとに1品まで)。「豚肉=1」のように番号を付けると、決めずに、番号の順で先に見せて確かめてもらう
@@ -313,7 +319,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     else oldName[o] = id;
   }
   if (extraPortions) warns.push(`1食の量の2つめより後 ${extraPortions} 件は、まだアプリに渡していません`);
-  return { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight };
+  return { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -339,10 +345,10 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight }, kana, cat = x => x) {
+function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
-    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分`,
+    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ`,
     ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',' + one : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
@@ -383,7 +389,7 @@ const lockFile = files.lock || FILES.lock;
 
 /* ===== 表を読む ===== */
 const { N, extras: nutrients } = readNutrients(errors);
-const { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
+const { table, foods, unit, alias, readings, fids, oldName, groups, tops, noWeight, waste } = readFoods(L.APP_REGION, N, errors, warns, files.foods);
 // 控えは全部の地域の分をまとめて作る。アプリに入っていない地域でも、番号のまちがいがあれば書きこまない
 const oldLock = readLock(lockFile);
 for (const l of oldLock.split('\n').filter(Boolean)) if (!L.regions().some(id => l.startsWith(id + '-'))) errors.push(`ids.lock: 「${l.split('\t').join(' ')}」の地域の表がありません`);
@@ -447,7 +453,7 @@ const blocks = {
     `const PINS=[${nutrients.pins}];`].join('\n'),
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
-  ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight }, app.kana, catOf),
+  ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste }, app.kana, catOf),
   ...idBlocks({ fids, oldName, starters }),
 };
 const summary = [
