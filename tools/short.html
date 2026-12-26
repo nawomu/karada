@@ -18,10 +18,35 @@ const SCRIPTS = {                             // 台本。[何拍目から, 場�
     [14, 'stare', '……いや、', '動け。'], [17, 'write', '食べたら書け。', '動いたら書け。'], [21, 'app', '数えるのは、', 'このアプリだ。'], [25, 'see', '見れば、', 'わかる。'],
     [28, 'run', '走るぞ。', 'ついてこい。'], [32, 'logo'], [38, 'end']],
   3: [[0, 'gang', '出たな。', 'F軍団。'], [4, 'boss', '動くの?', 'めんどくせえ。'], [8, 'hero', 'そこまでだ。'], [11, 'throw', '食え!', 'もっと食え!'], [17, 'yum', '……', 'うまい。'],
-    [20, 'but', 'だが、', '食ったら動け。'], [24, 'squat', 'スクワット、', '5回。'], [31, 'run', 'F軍団も、', '走った。'], [35, 'logo'], [41, 'end']]};
+    [20, 'but', 'だが、', '食ったら動け。'], [24, 'squat', 'スクワット、', '5回。'], [31, 'run', 'F軍団も、', '走った。'], [35, 'logo'], [41, 'end']],
+  4: [[0, 'hey', 'そのセット、', '何カロリーだ?'], [4, 'sum', 'ひとつずつ、', '足すぞ。'], [15, 'stare', '……', '1,015だ。'], [18, 'write', '食うな、とは言わない。', '知って食え。'],
+    [22, 'app', '足し算は、', 'アプリがやる。'], [26, 'run', '食ったら、', '走るぞ。'], [30, 'logo'], [36, 'end']],
+  5: [[0, 'hey', '炭水化物に、', '騙されるな。'], [4, 'carb', '炭水化物は、', '糖質と食物繊維の合計。'], [11, 'same', '数字は近くても、', '中身がちがう。'], [18, 'rice', 'ご飯1杯で、', '糖質は50gをこえる。'],
+    [22, 'fat', '余った糖は、', '脂肪にもなる。'], [27, 'ask', '敵は糖質じゃない。', 'とりすぎだ。'], [31, 'good', '糖質を見ろ。'], [33, 'run', '食ったら、', '走るぞ。'], [37, 'logo'], [43, 'end']],
+  6: [[0, 'hey', 'たんぱく質、', '足りてるか?'], [4, 'goal', '1日の目安は、', 'これだけだ。'], [10, 'prot', '食い物で言うと、', 'こうだ。'], [19, 'day', '朝昼夜に、', '分けて食え。'],
+    [31, 'good', '卵、鶏、豆腐。', '迷ったら、これだ。'], [35, 'run', '食ったら、', '走るぞ。'], [39, 'logo'], [45, 'end']],
+  7: [[0, 'hey', 'ビタミンCは、', '1日100mg。'], [4, 'vc', 'どれか1つで、', '足りる。'], [12, 'stare', '最後のは、', '俺だ。'], [16, 'ask', 'ビタミンDは、', '1日9µg。'],
+    [20, 'vd', '魚を食え。', '1品で足りる。'], [27, 'sun', '日光でも、', '体が作る。'], [32, 'run', '外を、', '走るぞ。'], [36, 'logo'], [42, 'end']]};
 const SCENES = SCRIPTS[typeof NO === 'undefined' ? new URLSearchParams(location.search).get('s') || 1 : NO];   // NO は shoot_short.js が渡す
 const FOE = SCENES.some(s => s[1] === 'gang'), FSAY = ['boss', 'throw'];   // F軍団が出る台本か、F軍団がしゃべる場面
 const THROW = [[0, .8], [1, 1.2], [2, 1.55], [3, 1.85], [4, 2.1], [0, 2.3]], LAND = .3;   // 投げる食べ物と、投げる時間(着くのは .4 秒あと)。ブロッコZが降りる時間
+const HITS = {sum: [1, 2, 3, 4.1], carb: [.8, 1.8], same: [.5, 1.6], rice: [.25], fat: [.5, .8, 1.1, 1.4, 1.7], goal: [.5, 1.2], prot: [.6, 1.5, 2.4], day: [.6, 1.3, 2, 2.7, 3.5], vc: [.5, 1.3, 2.1], vd: [.5, 1.3]};   // 絵が出る時間(音もここを読む)
+/* 動画に出す数字。カロリーは食品の表(foods.csv)の、お店の公表値。糖質は「炭水化物 − 食物繊維」(100gあたり。成分表 八訂)。表と合っているかは tests/run.js が見る */
+const SET = [['ダブルチーズバーガー', 460, 0], ['ポテト M', 410, 1], ['コーラ M', 145, 2]], CARB = [['食パン', 46.4, 4.2], ['おからパウダー', 52.3, 43.6]];
+/* 1食分の中身の表。[名前, 値, 絵, 元の食品と重さ(g)]。値が表と合っているかは tests/run.js が見る */
+const LIST = {prot: ['p', 'g', [['枝豆 小鉢1杯', 5.2, 'bean', [['枝豆', 45]]], ['木綿豆腐 1丁', 21, 'tofu', [['木綿豆腐', 300]]], ['鶏むね 100g', 23.3, 'meat', [['鶏むね(皮なし)', 100]]]], '枝豆は実45g、鶏むねは皮なし。成分表(八訂)'], day: ['p', 'g', [['朝 卵1個と納豆', 13.5, 'egg', [['卵', 50], ['納豆', 45]]], ['昼 鶏むね 100g', 23.3, 'meat', [['鶏むね(皮なし)', 100]]], ['夜 木綿豆腐 1丁', 21, 'tofu', [['木綿豆腐', 300]]], ['ご飯 3杯', 11.3, 'rice', [['ごはん(白米)', 450]]]], '腎臓の病気がある人は、医師の指示に従ってください', 69], vc: ['vc', 'mg', [['赤パプリカ 半分', 119, 'pap', [['赤パプリカ', 70]]], ['ゴールドキウイ 1個', 119, 'kiwi', [['ゴールドキウイ', 85]]], ['ブロッコリー 80g', 112, 'broc', [['ブロッコリー(レンジ)', 80]]]], 'ブロッコリーは電子レンジ。成分表(八訂)から計算'], vd: ['d', 'µg', [['生鮭 1切れ', 25.6, 'fish', [['生鮭(白鮭)', 80]]], ['さば缶 半分', 10.4, 'can', [['さば水煮缶', 95]]]], '鮭80g、さば水煮缶95g。成分表(八訂)から計算']};
+const el = (x, y, a, b, c, m = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${m}/>`, pa = (d, c, m = '') => `<path d="${d}" fill="${c}" ${m}/>`;
+const ART = {   // まん中が 0,0、だいたい 90 の四角
+  bean: pa('M-44 14Q-34 -22 0 -24Q36 -22 44 -6Q30 22 -4 24Q-30 26 -44 14Z', '#6fae3f') + [-20, 3, 25].map(x => el(x, 0, 11, 12, '#a5d66b')).join(''),
+  tofu: pa('M-42 -12L-12 -30L42 -18L12 2Z', '#fff') + pa('M-42 -12L12 2V36L-42 20Z', '#ece9dc') + pa('M12 2L42 -18V14L12 36Z', '#d6d2c2'),
+  meat: pa('M-42 8Q-44 -24 -8 -28Q34 -32 42 -4Q44 20 16 26Q-34 34 -42 8Z', '#f2b7a4') + pa('M-28 2Q-6 -14 26 -10M-24 14Q0 2 30 4', 'none', 'stroke="#fbded4" stroke-width="5" stroke-linecap="round"'),
+  egg: pa('M-18 -30Q8 -26 6 6Q2 26 -18 26Q-40 26 -42 4Q-40 -26 -18 -30Z', '#f7ead6') + '<rect x="-2" y="-2" width="44" height="32" rx="5" fill="#fff"/>' + [[8, 8], [20, 6], [32, 10], [12, 20], [26, 20]].map(p => el(p[0], p[1], 6, 4.5, '#b9803e')).join(''),
+  rice: pa('M-34 0Q-30 -30 0 -34Q30 -30 34 0Z', '#fbfaf4') + pa('M-40 0H40Q34 32 14 36H-14Q-34 32 -40 0Z', '#3f6ea8'),
+  pap: pa('M-4 -24Q-40 -30 -38 2Q-34 34 -12 32Q0 36 12 32Q34 34 38 2Q40 -30 4 -24Z', '#e23d2e') + pa('M-4 -22Q-2 -36 8 -40L14 -34Q6 -30 5 -22Z', '#5c9a3a') + pa('M-24 -10Q-28 4 -22 16', 'none', 'stroke="#ff8d7d" stroke-width="5" stroke-linecap="round"'),
+  kiwi: el(0, 0, 38, 34, '#9a7a45') + el(0, 0, 33, 29, '#f0c93a') + el(0, 0, 11, 9, '#fbf3cf') + [...Array(10)].map((_, i) => el((19 * Math.cos(i * .628)).toFixed(1), (16 * Math.sin(i * .628)).toFixed(1), 2.4, 2.4, '#3a2a12')).join(''),
+  broc: pa('M-10 4H10L14 36H-14Z', '#8cc65f') + [[-22, -4], [22, -4], [-12, -20], [12, -20], [0, -6]].map(p => el(p[0], p[1], 17, 15, '#5fa93c')).join(''),
+  fish: pa('M-42 12Q-30 -28 20 -26Q44 -22 42 -8Q20 -10 6 6Q-10 26 -34 26Z', '#ff9a6b') + pa('M-24 12Q-12 -10 14 -14M-10 16Q0 0 24 -6', 'none', 'stroke="#ffd0b5" stroke-width="4" stroke-linecap="round"') + pa('M-42 12L-34 26Q-10 26 6 6Q20 -10 42 -8L42 -2Q22 -2 10 12Q-8 34 -38 33Z', '#8b98a3'),
+  can: pa('M-36 -16V20Q-36 32 0 32Q36 32 36 20V-16Z', '#5b86b5') + el(0, -16, 36, 12, '#dfe6ea') + el(0, -16, 28, 8, '#b9c4cb') + pa('M-36 0Q0 14 36 0V12Q0 26 -36 12Z', '#e9eef1')};
 const SAY = n => n === 'hero' ? .4 : .08;       // 場面が始まってから、しゃべり出すまでの秒数
 const CHAR = .045;                            // 1字を打つ秒数
 const END = SCENES[SCENES.length - 1][0] * BEAT;
@@ -36,13 +61,15 @@ async function load() {
 }
 const at = n => SCENES.find(s => s[1] === n)[0] * BEAT;
 const ARM = {down: {aba: -16, abb: 14, afa: 18, afb: 14}, hip: {aba: -52, abb: 98, afa: 18, afb: 14}, point: {aba: -52, abb: 98, afa: 96, afb: -4}, eat: {aba: 50, abb: 60, afa: 88, afb: 50}, up: {aba: -52, abb: 98, afa: 128, afb: 14}};
+const thingFat = (x, y, r, t) => { let d = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, q = r * (1 + .06 * Math.sin(i * 2.1 + t * 10)); d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * .88 * Math.sin(a)).toFixed(1); }   // 脂のかたまり
+  return `<path d="${d}Z" fill="#f3d98a" stroke="#f3d98a" stroke-width="${(r * .25).toFixed(1)}" stroke-linejoin="round"/><text x="${x}" y="${(y + r * .34).toFixed(1)}" text-anchor="middle" font-size="${(r * .95).toFixed(1)}" font-weight="800" font-family="'Hiragino Sans',sans-serif" fill="#9a7426">脂</text>`; };
 function draw(t) {
   const {ring, outBack, outCubic, inCubic, prog, clamp, lerp, rnd, f1} = B, W = 360, H = 640, BG = '#070a08', D = Math.PI / 180, TAU = Math.PI * 2;
   let i = SCENES.length - 2; while (i > 0 && t < SCENES[i][0] * BEAT) i--;
   const [b0, name, ...lines] = SCENES[i], t0 = b0 * BEAT, u = t - t0, len = SCENES[i + 1][0] * BEAT - t0;
   const typed = Math.max(0, (u - SAY(name)) / CHAR), all = lines.join('').length, talking = all && typed < all + 2;
   // 形:立ち姿。腕は場面ごとに、前の形から 0.18 秒で移る
-  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point', hero: 'hip', throw: 'eat', yum: 'hip', but: 'point', squat: 'point'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
+  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point', hero: 'hip', throw: 'eat', yum: 'hip', but: 'point', squat: 'point', sum: 'point', carb: 'point', same: 'point', rice: 'up', fat: 'hip', goal: 'point', prot: 'point', day: 'point', vc: 'point', vd: 'point', sun: 'up'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
   let o = Object.assign({}, SH, {ba: 0, lba: -10, lbb: 0, lfa: 12, lfb: 0}), s = .74, cx = 180, fy = 560, lift = 0, rot = 0, art = '', back = '', front = '', shake = 0, wob = 0;
   const A = ARM[prev], Z = ARM[arms[name] || 'down']; for (const k in Z) o[k] = lerp(A[k], Z[k], w);
   o.hy = 2.5 * Math.sin(t * TAU / BEAT / 2);                        // 息
@@ -68,6 +95,27 @@ function draw(t) {
       front += ring2(72, 500, 128, 86, '#a5e06f', .15) + ring2(246, 500, 148, 86, '#ffa45c', .5); }   // 食べた・運動
     front += '</g>';
   }
+  // 数字の台本:小さくなったブロッコZの右に、表や棒を出す
+  const say = (x, y, z, c, tx, a = 'start', w = 800) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${z}" font-weight="${w}" fill="${c}" text-anchor="${a}" font-family="'Hiragino Sans',sans-serif">${tx}</text>`, note = tx => say(238, 584, 9.5, '#8f9892', tx, 'middle', 400);
+  const pop = (n, j) => u > HITS[n][j] ? outBack(prog(u, HITS[n][j], .24)) : 0, pane = (y, h, k) => `<rect x="${f1(134 + 240 * (1 - k))}" y="${y}" width="212" height="${h}" rx="14" fill="#1b211d"/>`;
+  const bar = (y, sug, fib, max, k) => { sug = +sug; const w = 188 / max; return `<rect x="146" y="${y}" width="${f1(sug * w * k)}" height="26" rx="5" fill="#ffa45c"/><rect x="${f1(146 + sug * w * k)}" y="${y}" width="${f1(fib * w * k)}" height="26" rx="5" fill="#7cc152"/>` + (k > .9 ? (sug > 12 || max < 20 && sug ? say(152, y + 18, 13, '#1a0f05', `糖質 ${sug}g`) : '') + (fib > 9 || max < 20 && fib ? say(146 + 188 * (sug + fib) / max - 6, y + 18, 13, '#0b1607', `食物繊維 ${fib}g`, 'end') : '') : ''); };
+  if (['sum', 'carb', 'same', 'goal'].includes(name) || LIST[name]) { const e = outBack(prog(u, 0, .35)); s = lerp(.76, .4, e); cx = lerp(172, 66, e); o.afa = 104 + 4 * Math.sin(t * 9); }
+  if (name === 'sum') { let tot = 0; SET.forEach(([n, kc, fd], j) => { const k = pop('sum', j), y = 196 + j * 88; if (k <= 0) return; tot += Math.round(kc * outCubic(prog(u, HITS.sum[j], .4)));
+      front += `<g transform="translate(${f1((1 - k) * 260)} 0)">${pane(y, 78, 1)}<g transform="translate(172 ${y + 40}) scale(.55)">${FG.FOOD[fd]}</g>${say(334, y + 27, 13, '#dfe6da', n, 'end')}${say(334, y + 61, 27, '#fff', kc + '<tspan font-size="13" fill="#a3aca5"> kcal</tspan>', 'end')}</g>`; });
+    const k = pop('sum', 3); if (u > HITS.sum[0]) front += say(346, 474, 14, '#a3aca5', '合計', 'end') + `<g transform="translate(346 522) scale(${f1(1 + .25 * Math.max(0, k) * (1 - prog(u, HITS.sum[3] + .15, .3)))})">${say(0, 0, k > 0 ? 50 : 38, k > 0 ? '#f7c95a' : '#fff', tot.toLocaleString('en-US') + '<tspan font-size="17"> kcal</tspan>', 'end')}</g>`;
+    front += note('お店の公表値(2026年12月に確認)'); }
+  if (LIST[name]) { const [, un, rows, nt, goal] = LIST[name], n = rows.length, h = n > 3 ? 62 : 78, st = n > 3 ? 70 : 96; let tot = 0;
+    rows.forEach(([nm, v, art], j) => { const k = pop(name, j), y = (n > 3 ? 186 : 200) + j * st; if (k <= 0) return; tot += v * outCubic(prog(u, HITS[name][j], .4));
+      front += `<g transform="translate(${f1((1 - k) * 260)} 0)">${pane(y, h, 1)}<g transform="translate(169 ${y + h / 2}) scale(${n > 3 ? .55 : .62})">${ART[art]}</g>${say(334, y + h * .36, 13, '#dfe6da', nm, 'end')}${say(334, y + h * .8, n > 3 ? 23 : 27, '#fff', (un === 'g' ? v.toFixed(1) : v) + `<tspan font-size="13" fill="#a3aca5"> ${un}</tspan>`, 'end')}</g>`; });
+    if (goal && u > HITS[name][0]) { const k = pop(name, n), z = 1 + .25 * Math.max(0, k) * (1 - prog(u, HITS[name][n] + .15, .3)); front += say(346, 484, 13, '#a3aca5', '合計', 'end') + `<g transform="translate(346 530) scale(${f1(z)})">${say(0, 0, k > 0 ? 50 : 38, k > 0 ? '#f7c95a' : '#fff', Math.round(Math.min(tot, goal)) + '<tspan font-size="17"> g</tspan>', 'end')}</g>`; }
+    front += note(nt); }
+  if (name === 'goal') { [['男性', '65'], ['女性', '50']].forEach(([a, b], j) => { const k = pop('goal', j), y = 214 + j * 130; if (k > 0) front += `<g transform="translate(${f1((1 - k) * 260)} 0)">${pane(y, 110, 1)}${say(152, y + 66, 20, '#dfe6da', a)}${say(334, y + 74, 52, '#fff', b + '<tspan font-size="20" fill="#a3aca5"> g</tspan>', 'end')}</g>`; }); front += note('18〜64歳。国の食事摂取基準(2025年版)'); }
+  if (name === 'sun') { s = .6; cx = 104; const k = outBack(prog(u, 0, .4)); back += `<g transform="translate(274 250) scale(${f1(k)}) rotate(${f1(t * 24)})">${[...Array(12)].map((_, i) => `<rect x="-5" y="-82" width="10" height="24" rx="5" fill="#f7c95a" transform="rotate(${i * 30})"/>`).join('')}<circle r="46" fill="#f7c95a"/></g>`; }
+  if (name === 'carb') [[10, 0], [0, 10]].forEach(([a, b], j) => { const k = pop('carb', j), y = 214 + j * 140; if (k > 0) front += `<g transform="translate(${f1((1 - k) * 260)} 0)">${pane(y, 120, 1)}${say(146, y + 34, 17, '#fff', '炭水化物')}${say(334, y + 36, 26, '#fff', '10g', 'end')}${bar(y + 52, a, b, 10, 1)}${say(240, y + 103, 12, '#a3aca5', `糖質 ${a}g + 食物繊維 ${b}g`, 'middle', 600)}</g>`; });
+  if (name === 'same') { CARB.forEach(([n, c, f], j) => { const k = pop('same', j), y = 214 + j * 140; if (k > 0) front += `<g transform="translate(${f1((1 - k) * 260)} 0)">${pane(y, 120, 1)}${say(146, y + 28, 15, '#fff', n)}${say(334, y + 50, 13, '#a3aca5', `炭水化物 <tspan font-size="20" fill="#fff">${c}g</tspan>`, 'end')}${bar(y + 64, f1(c - f), f, 52.3, outCubic(prog(u, HITS.same[j] + .2, .5)))}${say(146, y + 109, 11.5, '#a3aca5', `糖質 ${f1(c - f)}g・食物繊維 ${f}g`, 'start', 600)}</g>`; }); front += note('100gあたり。日本食品標準成分表(八訂)から計算'); }
+  if (name === 'rice') { const k = pop('rice', 0); s = .6; cx = 92; if (k > 0) front += `<g transform="translate(262 ${f1(430 - 300 * (1 - k))}) scale(1.25)"><path d="M-58 0Q-54 -52 0 -58Q54 -52 58 0Z" fill="#fbfaf4"/><g fill="#e6e3d6"><ellipse cx="-20" cy="-30" rx="6" ry="3"/><ellipse cx="8" cy="-42" rx="6" ry="3"/><ellipse cx="26" cy="-22" rx="6" ry="3"/><ellipse cx="-4" cy="-18" rx="6" ry="3"/></g><path d="M-66 0H66Q60 48 26 56H-26Q-60 48 -66 0Z" fill="#3f6ea8"/><path d="M-22 56H22V64H-22Z" fill="#35608f"/><path d="M-60 14H60" stroke="#dfe6f0" stroke-width="4"/></g>`; front += note('ご飯 150g。成分表(八訂)から計算'); }
+  if (name === 'fat') { s = .5; cx = 84; let g = 0; HITS.fat.forEach((a, j) => { const v = (u - a) / .35; if (v > 0) g += outBack(Math.min(1, prog(u, a + .3, .2))) / 5; if (v > 0 && v < 1) front += `<rect x="-11" y="-11" width="22" height="22" rx="4" fill="#fff" stroke="#cfd6da" stroke-width="2" transform="translate(${f1(lerp(200 + 28 * j, 262, v))} ${f1(lerp(190, 452, v * v))}) rotate(${f1(v * 200 + j * 40)})"/>`; });
+    back += thingFat(262, 470, 34 + 46 * g, t); }
   // F軍団の台本:投げられた物を全部食べて太り、スクワットで戻る
   let hide = false, fat = 0; const J = (a, d = 5) => ring(u - a, 4, d), bob = j => 5 * Math.sin(t * TAU / BEAT / 2 + j);
   if (name === 'gang') { hide = true; const G = [[2, 272, 536, .42, .3], [1, 116, 548, .52, .05], [0, 78, 622, .33, .55], [3, 272, 622, .33, .8]];

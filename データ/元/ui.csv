@@ -1287,6 +1287,27 @@ z.fact.31,運動は、寝る2〜4時間前までに終えておけ。,Finish you
 z.fact.32,2026年、俺は国の指定野菜に入った。出世だ。,In 2026 Japan made me an officially designated vegetable. A promotion.,ブロッコZの豆知識。出どころ: 農畜産業振興機構 野菜情報「ブロッコリーの指定野菜への追加について」(農水省 園芸作物課。令和8年度から)。英語は未確認
 z.fact.33,運動に「最低何分」は無い。短くても、積み重ねれば効く。,There is no minimum workout time. Short bouts add up.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
 z.fact.34,今より1日10分、多く動け。それだけで体にいい。,Move ten more minutes a day than now. That alone does you good.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
+z.fact.35,"ダブチとポテトMとコーラMで、1,015kcalだ。","Double cheeseburger, medium fries, medium cola: 1,015 kcal.",ブロッコZの豆知識。出どころ: foods.csv(マクドナルド公式の栄養の表。2026-12-26 に確認)。英語は未確認
+z.fact.36,ポテトMは、ダブチの約9割のカロリーだ。おまけじゃない。,Medium fries have about 90% of a double cheeseburger’s calories. Not just a side.,ブロッコZの豆知識。出どころ: foods.csv(マクドナルド公式の栄養の表。2026-12-26 に確認)。英語は未確認
+z.fact.37,コーラMの糖類は、約37gだ。飲み物も、数に入れろ。,A medium cola has about 37 g of sugars. Drinks count too.,ブロッコZの豆知識。出どころ: マクドナルド公式の栄養の表(2026-12-26 に確認)。英語は未確認
+z.fact.38,ご飯1杯150gで、糖質は50gをこえる。,A 150 g bowl of rice has over 50 g of net carbs.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.39,炭水化物は、糖質と食物繊維の合計だ。糖質を見ろ。,Carbs are net carbs plus fiber. Look at the net carbs.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp food/ye-018.html。英語は未確認
+z.fact.40,しらたきの炭水化物は、ほとんど食物繊維だ。,The carbs in shirataki are almost all fiber.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.41,おからパウダーの炭水化物は、8割が食物繊維だ。,About 80% of the carbs in okara powder are fiber.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.42,余った糖は、インスリンの働きで脂肪にもなる。,"With insulin at work, surplus sugar can end up as fat.",ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp metabolic/ym-011.html。英語は未確認
+z.fact.43,糖質は敵じゃない。とりすぎが敵だ。,Net carbs are not the enemy. Too much is.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp food/ye-018.html(炭水化物の目標は、エネルギーの50〜65%)。英語は未確認
+z.fact.44,たんぱく質は1日、男性65g、女性50gが目安だ。,"Protein a day: 65 g for men, 50 g for women.",ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp dictionary/food/ye-044.html(18〜64歳の推奨量)。英語は未確認
+z.fact.45,木綿豆腐は1丁300gで、たんぱく質21gだ。,A 300 g block of firm tofu has 21 g of protein.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.46,鶏むね100gで、たんぱく質は約23g。皮は外せ。,100 g of chicken breast has about 23 g of protein. Lose the skin.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.47,枝豆は小鉢1杯で、たんぱく質5g。つまみなら、これだ。,A small bowl of edamame has 5 g of protein. That is your snack.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。実45g。英語は未確認
+z.fact.48,卵1個と納豆1パックで、たんぱく質は13gをこえる。,One egg and a pack of natto: over 13 g of protein.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.49,朝に卵、昼に鶏むね100g、夜に豆腐1丁。それで50gだ。,"Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.50,ツナ缶は、水煮を選べ。カロリーは油漬の約4分の1だ。,Pick tuna in water. About a quarter of the calories of tuna in oil.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
+z.fact.51,ビタミンCは1日100mg。赤パプリカ半分で足りる。,You need 100 mg of vitamin C a day. Half a red pepper does it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
+z.fact.52,レンジの俺を80g食え。それで1日のビタミンCだ。,"Eat 80 g of me, microwaved. That is your vitamin C for the day.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
+z.fact.53,ビタミンDは1日9µg。鮭1切れで足りる。,You need 9 µg of vitamin D a day. One piece of salmon does it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
+z.fact.54,ビタミンDは、日光を浴びると体でも作られる。,Sunlight lets your body make vitamin D too.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp dictionary/food/ye-027.html。英語は未確認
+z.fact.55,ビタミンDには上限がある。1日100µg。サプリは量を見ろ。,Vitamin D has a limit: 100 µg a day. Check your supplements.,ブロッコZの豆知識。出どころ: 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.hide,ブロッコZのひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認

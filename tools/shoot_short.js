@@ -6,7 +6,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), PORT = 10000 + process.pid % 5000 * 8, FPS = 30, JOBS = 3, args = process.argv.slice(2), si = args.indexOf('--still'), ni = args.indexOf('--script'), NO = ni >= 0 ? args[ni + 1] : '1';
 const stills = si >= 0 ? args[si + 1].split(',').map(Number) : null, out = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : path.join(__dirname, 'out', `short_${NO}.mp4`));
-const html = fs.readFileSync(path.join(__dirname, 'short.html'), 'utf8'), { SCENES, BEAT, CHAR, END, THROW, LAND, FSAY, SAY } = new Function('NO', html.slice(html.indexOf('const BEAT'), html.indexOf('let B, K')) + 'return {SCENES,BEAT,CHAR,END,THROW,LAND,FSAY,SAY}')(NO);
+const html = fs.readFileSync(path.join(__dirname, 'short.html'), 'utf8'), { SCENES, BEAT, CHAR, END, THROW, LAND, FSAY, SAY, HITS } = new Function('NO', html.slice(html.indexOf('const BEAT'), html.indexOf('let B, K')) + 'return {SCENES,BEAT,CHAR,END,THROW,LAND,FSAY,SAY,HITS}')(NO);
 const type = { '.html': 'text/html', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { try { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); const b = fs.readFileSync(f); r.setHeader('content-type', type[path.extname(f)] || 'text/plain; charset=utf-8'); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(PORT, '127.0.0.1');
 const wait = ms => new Promise(r => setTimeout(r, ms)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'emzs-'));
@@ -39,6 +39,7 @@ function sound(file) {
   for (const [n, nm, ...l] of SCENES) l.join('').split('').forEach((c, i) => { if (!/[。、…]/.test(c)) blip(n * BEAT + SAY(nm) + i * CHAR, FSAY.includes(nm) ? 120 : 185); });
   hit(.22, .9);
   if (has('eat')) [.95, 1.35, 1.7].forEach(x => hit(b('eat') * BEAT + x + .45, .4)); if (has('write')) hit(b('write') * BEAT + .08 + 7 * CHAR, .8); if (has('see')) { bell(b('see') * BEAT + .2, 76); bell(b('see') * BEAT + .55, 81); }
+  for (const [n, nm] of SCENES) (HITS[nm] || []).forEach((x, i) => { hit(n * BEAT + x + (nm === 'fat' ? .3 : 0), (nm === 'sum' && i === 3 || nm === 'day' && i === 4) ? 1 : .4); bell(n * BEAT + x, 69 + [0, 4, 7, 12, 14][i], .11, 4); });
   if (has('gang')) { [.52, .72, .97].forEach(x => hit(x, .5)); hit(b('hero') * BEAT + LAND, 1.1); hit(b('hero') * BEAT + LAND + .45, .6); THROW.forEach(([, a]) => { brush(b('throw') * BEAT + a, .22, 14); hit(b('throw') * BEAT + a + .4, .45); }); hit(b('but') * BEAT + .45, .8);
     for (let i = 0; i < 5; i++) { hit((b('squat') + 2 + i) * BEAT, .5); bell((b('squat') + 2 + i) * BEAT, 69 + [0, 2, 4, 7, 12][i], .14, 5); } }
   hit(b('logo') * BEAT, 1); bass(b('logo') * BEAT, 33, 2.4, .6); [57, 64, 67, 71].forEach((m, i) => bell(b('logo') * BEAT + .02 * i, m, .07, 1.4)); [88, 93].forEach((m, i) => bell(b('logo') * BEAT + 1.5 + i * .09, m, .08, 3));   // Z が光る

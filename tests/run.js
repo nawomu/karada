@@ -4470,8 +4470,8 @@ test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押�
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 32), '短い言葉');
   const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
-  only(seen(200), 'none', 'nudge');
-  a.run('flat(0,9000)'); only(seen(200), 'over', 'nudge'); a.run('exr(0,100)'); only(seen(200), 'over', 'move'); a.run('rest(0)'); only(seen(200), 'rest');
+  only(seen(Z.fact.length * 5), 'none', 'nudge');
+  a.run('flat(0,9000)'); only(seen(Z.fact.length * 5), 'over', 'nudge'); a.run('exr(0,100)'); only(seen(Z.fact.length * 5), 'over', 'move'); a.run('rest(0)'); only(seen(Z.fact.length * 5), 'rest');
   const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
@@ -4500,9 +4500,19 @@ test('ブロッコ Z の豆知識: 出どころが書いてあり、数字の話
     '枝豆': near(r('p', '枝豆', '卵'), 1, .1), 'クロワッサン': near(r('kcal', 'クロワッサン', '食パン'), 1.6, .05), 'ミニトマト': near(r('vc', 'ミニトマト', 'トマト'), 2, .2),
     'じゃがいもは、チップス': near(r('kcal', 'ポテトチップス', 'じゃがいも'), 9, .4), 'そば': near(r('p', 'そば(ゆで)', 'うどん(ゆで)'), 1.8, .06), '乾いた高野豆腐': near(v('高野豆腐(乾)', 'p'), 50, 3),
     '減塩しょうゆ': near(r('salt', '減塩しょうゆ', '醤油'), .6, .05), '木綿豆腐': r('p', '木綿豆腐', '絹ごし豆腐') > 1, '芽キャベツ': r('vc', '芽キャベツ(ゆで)', 'キャベツ') > 2,
+    'ダブチと': v('ダブルチーズバーガー', 'kcal') + v('マックフライポテトM', 'kcal') + v('マクドナルドのコーラM', 'kcal') === 1015, 'ポテトM': near(r('kcal', 'マックフライポテトM', 'ダブルチーズバーガー'), .9, .02),
+    '木綿豆腐は1丁': v('木綿豆腐', 'p') * 3 === 21, '鶏むね100g': near(v('鶏むね(皮なし)', 'p'), 23, .5), '枝豆は小鉢': near(v('枝豆', 'p') * .45, 5, .3), '卵1個と納豆': v('卵', 'p') * .5 + v('納豆', 'p') * .45 > 13,
+    '朝に卵': near(v('卵', 'p') * .5 + v('鶏むね(皮なし)', 'p') + v('木綿豆腐', 'p') * 3, 50, .5), 'ツナ缶': near(r('kcal', 'ツナ缶(水煮)', 'ツナ缶(油漬)'), .25, .03), 'ビタミンCは1日': v('赤パプリカ', 'vc') * .7 > 100, 'レンジの俺': v('ブロッコリー(レンジ)', 'vc') * .8 > 100, 'ビタミンDは1日': v('生鮭(白鮭)', 'd') * .8 > 9,
+    'ご飯1杯': (v('ごはん(白米)', 'c') - v('ごはん(白米)', 'fib')) * 1.5 > 50 && v('ごはん(白米)', 'sug') * 1.5 > 50, 'しらたき': v('しらたき', 'fib') / v('しらたき', 'c') > .9, 'おからパウダー': near(v('おからパウダー', 'fib') / v('おからパウダー', 'c'), .8, .05),
   };
   assert.deepStrictEqual(Object.keys(facts).filter(k => !facts[k]), [], '表の数字と合わない話');
   const fromTable = rows.filter(x => x['メモ'].includes('foods.csv')); assert.deepStrictEqual(fromTable.filter(x => !Object.keys(facts).some(k => x.ja.startsWith(k))).map(x => x.ja), [], '確かめ方の無い話');
+  // 宣伝の動画(tools/short.html)に出す数字も、同じ表と照らす
+  const sh = fs.readFileSync(path.join(__dirname, '..', 'tools', 'short.html'), 'utf8'), { SET, CARB } = new Function(sh.match(/const SET = [^\n]+/)[0] + ';return {SET,CARB}')();
+  assert.deepStrictEqual(SET.map(x => x[1]), ['ダブルチーズバーガー', 'マックフライポテトM', 'マクドナルドのコーラM'].map(n => v(n, 'kcal'))); assert(sh.includes(`'${SET.reduce((s, x) => s + x[1], 0).toLocaleString('en-US')}だ。'`));
+  assert.deepStrictEqual(CARB.map(x => x.slice(1)), CARB.map(x => [v(x[0], 'c'), v(x[0], 'fib')]));
+  const LIST = new Function(sh.match(/const LIST = [^\n]+/)[0] + ';return LIST')();
+  for (const [k, , list, , sum] of Object.values(LIST)) { let t = 0; for (const [n, val, , of] of list) { const x = of.reduce((s, [f, g]) => s + v(f, k) * g / 100, 0); t += x; assert(near(x, val, .0501), `${n}: 表では ${x}`); } if (sum) assert.strictEqual(Math.round(t), sum); }
 });
 test('AIにまかせる: 文が「AI待ち」で残り、合計に入らず、直せて、消せて、元に戻せる', () => {
   const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null)");
