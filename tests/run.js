@@ -1727,6 +1727,11 @@ test('ホームページ: 4枚は、元(データ/ページ と ui.csv)から作
   }
   for (const k of ['what', 'result', 'src', 'ai', 'care']) assert(out['terms.html'].includes(a.run(`t('terms.${k}')`)), 'アプリの注意書きと同じ文: ' + k);
   assert(Object.keys(site.serverTools()).length >= 6); for (const t of Object.values(site.serverTools())) assert(out['ai.html'].includes(`<td>${t}</td>`), 'AIの受け口の道具を足したら、ai.html の表にも足す: ' + t);
+  // 公開先の住所の元は、index.html の canonical。ドメインを変えるときに、直し忘れをここで見つける
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), mcp = fs.readFileSync(path.join(root, 'server/mcp.ts'), 'utf8'), base = /<link rel="canonical" href="([^"]+)"/.exec(html)[1];
+  assert(html.includes(`property="og:url" content="${base}"`) && html.includes(`property="og:image" content="${base}icon-512.png"`), 'index.html の og の住所が canonical とちがう');
+  assert(mcp.includes(`websiteUrl: "${base}about.html"`), 'server/mcp.ts の websiteUrl が canonical とちがう(直したら配置もする)');
+  assert(mcp.includes(`serverInfo: { name: "${a.run('APPNAME')}", title: "${a.run('APPNAME')}"`), '受け口が名乗る名前が、アプリの名前とちがう');
   for (const w of ['app.sub', 'app.desc']) assert(out['about.html'].includes(a.run(`t('${w}')`)));
   a.run("tab='settings'"); for (const u of Object.values(a.json('SITE'))) assert(a.view().includes(`href="${u}"`) && files.includes(u), 'アプリの設定からのリンク: ' + u);
 });
