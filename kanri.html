@@ -263,7 +263,7 @@ $('q').addEventListener('input',e=>{S.q=e.target.value;S.limit=300;draw()});
 $('col').addEventListener('change',e=>{S.col=e.target.value;S.empty=S.dup=false;draw()});
 /* ===== ログイン。メールとパスワードはクラウドの認証が持つ。この画面は、許可の札(トークン)だけを端末に置く ===== */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',AKEY='karada.admin';   // 元は index.html。食い違いはテストで見つける
-const LOGIN=false;   // クラウドに server/admin.sql を入れて、阿部さんの登録に許可をつけたら true にする。それまではログインなしで表だけを見せる
+const LOGIN=true;   // false にすると、ログインなしで表だけを見せる(手元で表を見るとき用)
 let ses=null,CLOUD=null;try{ses=JSON.parse(localStorage.getItem(AKEY))}catch(_){}
 const keep=s=>{ses=s;try{s?localStorage.setItem(AKEY,JSON.stringify(s)):localStorage.removeItem(AKEY)}catch(_){}};
 async function api(path,body,tok){const q=await fetch(SB+path,{method:'POST',headers:{'content-type':'application/json',apikey:SBK,...(tok?{authorization:'Bearer '+tok}:{})},body:JSON.stringify(body||{})});
@@ -289,7 +289,7 @@ function login(msg='',wait=false,first=false){
 <label>パスワード<input id="lp" type="password" autocomplete="${first?'new-password':'current-password'}" minlength="${first?12:1}" required></label>
 <button class="go">${first?'登録する':'ログイン'}</button><button type="button" id="sw">${first?'ログインに戻る':'はじめて使う(登録)'}</button><p id="msg" role="status">${esc(msg)}</p></form>`;
   $('sw').onclick=()=>login('',false,!first);
-  $('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('.go'),email=$('lm').value.trim(),password=$('lp').value;if(b.disabled)return;b.disabled=true;$('msg').textContent='';
+  $('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('.go'),email=$('lm').value.trim(),password=$('lp').value;if(b.disabled)return;if(first&&password.length<12){$('msg').textContent='パスワードは12文字以上にしてください。';return}b.disabled=true;$('msg').textContent='';
     try{if(first){await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password});return login('確認のメールを送りました。メールの中のリンクを1回押してから、ここでログインしてください。')}
       await token('password',{email,password});await enter()}
     catch(x){b.disabled=false;$('msg').textContent={invalid_credentials:'メールアドレスかパスワードが違います。',email_not_confirmed:'確認のメールのリンクを、まだ押していません。',weak_password:'もっと長いパスワードにしてください。',over_email_send_rate_limit:'メールを続けて送れません。しばらくしてからお試しください。',user_already_exists:'もう登録してあります。ログインしてください。'}[x.message]||'うまくいきませんでした。電波を確かめて、もう一度お試しください。'}};
