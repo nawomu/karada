@@ -155,3 +155,5 @@ node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)�
 ## 縦のショート動画
 
 `node tools/shoot_short.js` で、`tools/short.html` の動きを撮り、音を付けて `tools/out/short_1.mp4`(1080×1920)にします。セリフと場面の長さは `short.html` の `SCRIPTS` だけで変えます。別の台本は `--script 2` で選びます。敵キャラクター「F軍団」の絵の元は `f_gundan.js` です。`--still 1,2.5` を付けると、その秒のこまだけを並べた絵になります。
+
+台本8に出るカーティZ(姉妹アプリ BuyMemoZ のキャラクター)の絵と画面は `tools/carty/` にあります。元は `~/ClaudeCode/kaimono` の `promo/cartyz_set/` と `tools/short/` で、その写しです(使うことは阿部さんの許可ずみ、2026-12-27)。直すときは元を直してもらい、写し直します。目の形・色・場所は変えず、オレンジ #EE6C35 は濃くしません。

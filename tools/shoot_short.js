@@ -5,9 +5,10 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), PORT = 10000 + process.pid % 5000 * 8, FPS = 30, JOBS = 3, args = process.argv.slice(2), si = args.indexOf('--still'), ni = args.indexOf('--script'), NO = ni >= 0 ? args[ni + 1] : '1';
+const VOL = { 8: .45 }[NO] || 1;   // 音の大きさ。阿部さん「あんまりうるさいとびっくりしちゃう」で、台本8からは小さくする(約 -27 LUFS)
 const stills = si >= 0 ? args[si + 1].split(',').map(Number) : null, out = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : path.join(__dirname, 'out', `short_${NO}.mp4`));
-const html = fs.readFileSync(path.join(__dirname, 'short.html'), 'utf8'), { SCENES, BEAT, CHAR, END, THROW, LAND, FSAY, SAY, HITS } = new Function('NO', html.slice(html.indexOf('const BEAT'), html.indexOf('let B, K')) + 'return {SCENES,BEAT,CHAR,END,THROW,LAND,FSAY,SAY,HITS}')(NO);
-const type = { '.html': 'text/html', '.webp': 'image/webp' };
+const html = fs.readFileSync(path.join(__dirname, 'short.html'), 'utf8'), { SCENES, BEAT, CHAR, END, THROW, LAND, FSAY, SAY, HITS, CSAY } = new Function('NO', html.slice(html.indexOf('const BEAT'), html.indexOf('let B, K')) + 'return {SCENES,BEAT,CHAR,END,THROW,LAND,FSAY,SAY,HITS,CSAY}')(NO);
+const type = { '.html': 'text/html', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { try { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); const b = fs.readFileSync(f); r.setHeader('content-type', type[path.extname(f)] || 'text/plain; charset=utf-8'); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(PORT, '127.0.0.1');
 const wait = ms => new Promise(r => setTimeout(r, ms)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'emzs-'));
 async function shoot(job, times) {
@@ -32,19 +33,20 @@ function sound(file) {
   const hit = (t, v = .8) => { let ph = 0; put(t, .5, x => { ph += 2 * Math.PI * (46 + 90 * Math.exp(-28 * x)) / R; return v * Math.exp(-8 * x) * Math.sin(ph) + .25 * v * noise() * Math.exp(-45 * x); }); };
   const blip = (t, f) => put(t, .05, x => .1 * Math.exp(-60 * x) * Math.sin(2 * Math.PI * f * x) + .03 * noise() * Math.exp(-120 * x));
   const bell = (t, midi, v = .12, d = 3) => put(t, 1.8, x => v * Math.exp(-d * x) * Math.min(1, x / .004) * (Math.sin(2 * Math.PI * 440 * 2 ** ((midi - 69) / 12) * x) + .3 * Math.sin(2 * Math.PI * 880 * 2 ** ((midi - 69) / 12) * x) * Math.exp(-4 * x)));
-  const has = n => SCENES.some(s => s[1] === n), b = n => has(n) ? SCENES.find(s => s[1] === n)[0] : -1, quiet = has('stare') ? ['stare', 'write'] : ['yum', 'but'], line = [33, 36, 40, 42, 43, 42, 40, 36];   // 歩くベース(ラ・ド・ミ・ファ#・ソ…)
+  const has = n => SCENES.some(s => s[1] === n), b = n => has(n) ? SCENES.find(s => s[1] === n)[0] : -1, quiet = has('none') ? ['none', 'carty'] : has('stare') ? ['stare', 'write'] : ['yum', 'but'], line = [33, 36, 40, 42, 43, 42, 40, 36];   // 歩くベース(ラ・ド・ミ・ファ#・ソ…)
   for (let i = 0; i < b('logo'); i++) { if (i >= b(quiet[0]) && i < b(quiet[1])) continue;       // 「目をそらすな」の間は、音楽が止まる
     const fast = i >= b('run'); bass(i * BEAT, line[i % 8]); if (fast) bass((i + .5) * BEAT, line[i % 8] + 12, .3, .3);
     brush(i * BEAT, .07, 26); if (i % 2) brush(i * BEAT, .2, 18); brush((i + .66) * BEAT, .07, 34); if (fast) hit(i * BEAT, .45); }
-  for (const [n, nm, ...l] of SCENES) l.join('').split('').forEach((c, i) => { if (!/[。、…]/.test(c)) blip(n * BEAT + SAY(nm) + i * CHAR, FSAY.includes(nm) ? 120 : 185); });
+  for (const [n, nm, ...l] of SCENES) l.join('').split('').forEach((c, i) => { if (!/[。、…]/.test(c)) blip(n * BEAT + SAY(nm) + i * CHAR, FSAY.includes(nm) ? 120 : CSAY.includes(nm) ? 150 : 185); });
   hit(.22, .9);
   if (has('eat')) [.95, 1.35, 1.7].forEach(x => hit(b('eat') * BEAT + x + .45, .4)); if (has('write')) hit(b('write') * BEAT + .08 + 7 * CHAR, .8); if (has('see')) { bell(b('see') * BEAT + .2, 76); bell(b('see') * BEAT + .55, 81); }
   for (const [n, nm] of SCENES) (HITS[nm] || []).forEach((x, i) => { hit(n * BEAT + x + (nm === 'fat' ? .3 : 0), (nm === 'sum' && i === 3 || nm === 'day' && i === 4) ? 1 : .4); bell(n * BEAT + x, 69 + [0, 4, 7, 12, 14][i], .11, 4); });
   if (has('gang')) { [.52, .72, .97].forEach(x => hit(x, .5)); hit(b('hero') * BEAT + LAND, 1.1); hit(b('hero') * BEAT + LAND + .45, .6); THROW.forEach(([, a]) => { brush(b('throw') * BEAT + a, .22, 14); hit(b('throw') * BEAT + a + .4, .45); }); hit(b('but') * BEAT + .45, .8);
     for (let i = 0; i < 5; i++) { hit((b('squat') + 2 + i) * BEAT, .5); bell((b('squat') + 2 + i) * BEAT, 69 + [0, 2, 4, 7, 12][i], .14, 5); } }
+  if (has('carty')) { hit(b('carty') * BEAT + LAND, 1.1); bell(b('tip') * BEAT + .3, 76); bell(b('tip') * BEAT + .7, 81); }
   hit(b('logo') * BEAT, 1); bass(b('logo') * BEAT, 33, 2.4, .6); [57, 64, 67, 71].forEach((m, i) => bell(b('logo') * BEAT + .02 * i, m, .07, 1.4)); [88, 93].forEach((m, i) => bell(b('logo') * BEAT + 1.5 + i * .09, m, .08, 3));   // Z が光る
   let max = 0; for (const v of a) max = Math.max(max, Math.abs(v)); const buf = Buffer.alloc(44 + N * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(R, 24); buf.writeUInt32LE(R * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 2, 40);
-  for (let i = 0; i < N; i++) buf.writeInt16LE(Math.round(Math.tanh(a[i] * 1.1 / Math.max(.6, max) * 1.2) * 27000 * Math.min(1, (N - i) / (R * .25))), 44 + i * 2); fs.writeFileSync(file, buf);
+  for (let i = 0; i < N; i++) buf.writeInt16LE(Math.round(Math.tanh(a[i] * 1.1 / Math.max(.6, max) * 1.2) * 27000 * VOL * Math.min(1, (N - i) / (R * .25))), 44 + i * 2); fs.writeFileSync(file, buf);
 }
 (async () => {
   const list = stills ? stills.map((t, i) => [i, t]) : Array.from({ length: Math.round(END * FPS) }, (_, i) => [i, i / FPS]), jobs = stills ? 1 : JOBS, n = Math.ceil(list.length / jobs);

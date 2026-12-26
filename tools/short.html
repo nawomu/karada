@@ -26,11 +26,13 @@ const SCRIPTS = {                             // 台本。[何拍目から, 場�
   6: [[0, 'hey', 'たんぱく質、', '足りてるか?'], [4, 'goal', '1日の目安は、', 'これだけだ。'], [10, 'prot', '食い物で言うと、', 'こうだ。'], [19, 'day', '朝昼夜に、', '分けて食え。'],
     [31, 'good', '卵、鶏、豆腐。', '迷ったら、これだ。'], [35, 'run', '食ったら、', '走るぞ。'], [39, 'logo'], [45, 'end']],
   7: [[0, 'hey', 'ビタミンCは、', '1日100mg。'], [4, 'vc', 'どれか1つで、', '足りる。'], [12, 'stare', '最後のは、', '俺だ。'], [16, 'ask', 'ビタミンDは、', '1日9µg。'],
-    [20, 'vd', '魚を食え。', '1品で足りる。'], [27, 'sun', '日光でも、', '体が作る。'], [32, 'run', '外を、', '走るぞ。'], [36, 'logo'], [42, 'end']]};
+    [20, 'vd', '魚を食え。', '1品で足りる。'], [27, 'sun', '日光でも、', '体が作る。'], [32, 'run', '外を、', '走るぞ。'], [36, 'logo'], [42, 'end']],
+  8: [[0, 'hey', '今夜は、', 'しょうが焼きだ。'], [4, 'none', '……', '肉が、ない。'], [8, 'carty', 'もう、リストに', '入っている。'], [13, 'list', 'AIとも、', '連動してる。'], [18, 'family', 'グループで、', '家族でも使えるぜ。'],
+    [23, 'tip', '買い物するなら、', 'このアプリがおすすめだ。'], [28, 'oops', '……', '財布を、忘れた。'], [32, 'run', '走って、', '取ってこい。'], [36, 'logo'], [42, 'end']]};
 const SCENES = SCRIPTS[typeof NO === 'undefined' ? new URLSearchParams(location.search).get('s') || 1 : NO];   // NO は shoot_short.js が渡す
-const FOE = SCENES.some(s => s[1] === 'gang'), FSAY = ['boss', 'throw'];   // F軍団が出る台本か、F軍団がしゃべる場面
+const FOE = SCENES.some(s => s[1] === 'gang'), FSAY = ['boss', 'throw'], CSAY = ['carty', 'list', 'family', 'tip', 'oops'], PAL = SCENES.some(s => s[1] === 'carty');   // F軍団が出る台本か、F軍団がしゃべる場面、カーティZ(姉妹アプリ BuyMemoZ)がしゃべる場面、カーティZが出る台本か
 const THROW = [[0, .8], [1, 1.2], [2, 1.55], [3, 1.85], [4, 2.1], [0, 2.3]], LAND = .3;   // 投げる食べ物と、投げる時間(着くのは .4 秒あと)。ブロッコZが降りる時間
-const HITS = {sum: [1, 2, 3, 4.1], carb: [.8, 1.8], same: [.5, 1.6], rice: [.25], fat: [.5, .8, 1.1, 1.4, 1.7], goal: [.5, 1.2], prot: [.6, 1.5, 2.4], day: [.6, 1.3, 2, 2.7, 3.5], vc: [.5, 1.3, 2.1], vd: [.5, 1.3]};   // 絵が出る時間(音もここを読む)
+const HITS = {sum: [1, 2, 3, 4.1], carb: [.8, 1.8], same: [.5, 1.6], rice: [.25], fat: [.5, .8, 1.1, 1.4, 1.7], goal: [.5, 1.2], prot: [.6, 1.5, 2.4], day: [.6, 1.3, 2, 2.7, 3.5], vc: [.5, 1.3, 2.1], vd: [.5, 1.3], list: [1.1], family: [1.1]};   // 絵が出る時間(音もここを読む)
 /* 動画に出す数字。カロリーは食品の表(foods.csv)の、お店の公表値。糖質は「炭水化物 − 食物繊維」(100gあたり。成分表 八訂)。表と合っているかは tests/run.js が見る */
 const SET = [['ダブルチーズバーガー', 460, 0], ['ポテト M', 410, 1], ['コーラ M', 145, 2]], CARB = [['食パン', 46.4, 4.2], ['おからパウダー', 52.3, 43.6]];
 /* 1食分の中身の表。[名前, 値, 絵, 元の食品と重さ(g)]。値が表と合っているかは tests/run.js が見る */
@@ -50,7 +52,7 @@ const ART = {   // まん中が 0,0、だいたい 90 の四角
 const SAY = n => n === 'hero' ? .4 : .08;       // 場面が始まってから、しゃべり出すまでの秒数
 const CHAR = .045;                            // 1字を打つ秒数
 const END = SCENES[SCENES.length - 1][0] * BEAT;
-let B, K, SH, AY, LW, tag = '';                  // LW:名前の幅。tag:ロゴの下の1行(元は ui.csv の app.sub。「・」は出さない)
+let B, K, SH, AY, LW, tag = '', CT = {};                  // LW:名前の幅。tag:ロゴの下の1行(元は ui.csv の app.sub。「・」は出さない)
 async function load() {
   const get = async f => { const r = await fetch(f, {cache: 'no-store'}); if (!r.ok) throw Error(f); return r.text(); };
   const src = await get('broccoli.html'), a = src.indexOf("'use strict';"), b = src.indexOf('/* ---- 動かす ---- */');
@@ -58,9 +60,13 @@ async function load() {
   B = new Function(src.slice(a, b) + `\nconst buttons=()=>{},Q=new URLSearchParams('');$('speeds')||document.body.insertAdjacentHTML('beforeend','<i id="speeds" hidden></i>');
     return {load,runPose:p=>runPose(p),FOODS,ring,outBack,outCubic,inCubic,prog,clamp,lerp,rnd,f1,logoArt,get:()=>({K,SH,AY,LW:NB[2]*ZK})};`)();
   await B.load(); ({K, SH, AY, LW} = B.get());
+  if (PAL) { for (const n of ['stand', 'point', 'talk', 'oops']) CT[n] = (await get(`carty/carty_${n}.svg`)).replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');   // 絵の元は BuyMemoZ。足もとのまん中が 0,0
+    const m = CT.talk.match(/<ellipse cx="1.5" cy="82"[^>]*><\/ellipse>/)[0]; CT.say = m; await Promise.all(['e15_0.webp', 'e15_1.webp', 'list_0.webp', 'list_1.webp', 'icon.svg', 'logo_white.png'].map(f => { const i = new Image(); i.src = 'carty/' + f; return i.decode(); })); }
 }
 const at = n => SCENES.find(s => s[1] === n)[0] * BEAT;
 const ARM = {down: {aba: -16, abb: 14, afa: 18, afb: 14}, hip: {aba: -52, abb: 98, afa: 18, afb: 14}, point: {aba: -52, abb: 98, afa: 96, afb: -4}, eat: {aba: 50, abb: 60, afa: 88, afb: 50}, up: {aba: -52, abb: 98, afa: 128, afb: 14}};
+/* カーティZ。talk=true で口だけを開いた形に替える(腕・目はそのまま) */
+const carty = (n, x, y, k, talk, rot = 0) => { let g = CT[n]; if (talk) { const w = g.replace(/<path d="M(?:-13 82Q6 88 19 73|-9 84H12)"[^>]*><\/path>/, CT.say); if (w === g) throw Error('カーティZの口が見つかりません'); g = w; } return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)}) rotate(${rot.toFixed(1)})">${g}</g>`; };
 const thingFat = (x, y, r, t) => { let d = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, q = r * (1 + .06 * Math.sin(i * 2.1 + t * 10)); d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * .88 * Math.sin(a)).toFixed(1); }   // 脂のかたまり
   return `<path d="${d}Z" fill="#f3d98a" stroke="#f3d98a" stroke-width="${(r * .25).toFixed(1)}" stroke-linejoin="round"/><text x="${x}" y="${(y + r * .34).toFixed(1)}" text-anchor="middle" font-size="${(r * .95).toFixed(1)}" font-weight="800" font-family="'Hiragino Sans',sans-serif" fill="#9a7426">脂</text>`; };
 function draw(t) {
@@ -69,7 +75,7 @@ function draw(t) {
   const [b0, name, ...lines] = SCENES[i], t0 = b0 * BEAT, u = t - t0, len = SCENES[i + 1][0] * BEAT - t0;
   const typed = Math.max(0, (u - SAY(name)) / CHAR), all = lines.join('').length, talking = all && typed < all + 2;
   // 形:立ち姿。腕は場面ごとに、前の形から 0.18 秒で移る
-  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point', hero: 'hip', throw: 'eat', yum: 'hip', but: 'point', squat: 'point', sum: 'point', carb: 'point', same: 'point', rice: 'up', fat: 'hip', goal: 'point', prot: 'point', day: 'point', vc: 'point', vd: 'point', sun: 'up'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
+  const arms = {hey: 'hip', eat: 'eat', good: 'down', ask: 'point', stare: 'hip', write: 'up', app: 'point', see: 'point', hero: 'hip', throw: 'eat', yum: 'hip', but: 'point', squat: 'point', sum: 'point', carb: 'point', same: 'point', rice: 'up', fat: 'hip', goal: 'point', prot: 'point', day: 'point', vc: 'point', vd: 'point', sun: 'up', none: 'hip', carty: 'hip'}, prev = arms[(SCENES[i - 1] || [])[1]] || 'down', w = outBack(prog(u, 0, .22));
   let o = Object.assign({}, SH, {ba: 0, lba: -10, lbb: 0, lfa: 12, lfb: 0}), s = .74, cx = 180, fy = 560, lift = 0, rot = 0, art = '', back = '', front = '', shake = 0, wob = 0;
   const A = ARM[prev], Z = ARM[arms[name] || 'down']; for (const k in Z) o[k] = lerp(A[k], Z[k], w);
   o.hy = 2.5 * Math.sin(t * TAU / BEAT / 2);                        // 息
@@ -146,6 +152,22 @@ function draw(t) {
     if (R) { const fl = Math.floor(t * 24); for (let j = 0; j < 22; j++) { const x = rnd(j + fl * 31) * (W + 80), y = 210 + rnd(j * 7 + fl) * 340; back += `<path d="M${f1(x)} ${f1(y)}h${f1(-40 - 90 * rnd(j + fl * 3))}" stroke="#cfe8c0" stroke-width="2" stroke-linecap="round" opacity=".28"/>`; }
       for (let j = 0; j < 3; j++) { const a = (t * 6 % 1 + j) / 3; back += `<circle cx="${f1(118 - 130 * a)}" cy="${f1(552 - 40 * a)}" r="${f1(9 + 30 * a)}" fill="#7a6a55" opacity="${(.5 * (1 - a)).toFixed(2)}"/>`; } }
   }
+  // カーティZの台本
+  if (PAL) { const open = talking && Math.sin(typed * 1.6) > -.2, sway = 1.6 * Math.sin(t * TAU / BEAT / 4), cs = (x, y, k) => `<ellipse cx="${f1(x)}" cy="${f1(y + 3)}" rx="${f1(62 * k)}" ry="${f1(8 * k)}" fill="#000" opacity=".5"/>`;
+    if (name === 'none') { const e = outBack(prog(u, 0, .3)); s = .5; cx = 92; o.hd = SH.hd + 9 * outCubic(prog(u, .5, .4)); const X = 250 + (1 - e) * 200;   // 空の冷蔵庫
+      back += `<g transform="translate(${f1(X)} 236)"><ellipse cx="0" cy="327" rx="92" ry="9" fill="#000" opacity=".5"/><rect x="-62" y="0" width="124" height="324" rx="12" fill="#cfd6d8"/><rect x="-52" y="10" width="104" height="304" rx="7" fill="#f6f4dc"/><rect x="-52" y="10" width="104" height="10" rx="5" fill="#fffef2"/>${[92, 166, 240].map(y => `<rect x="-52" y="${y}" width="104" height="5" fill="#b9c6ca"/>`).join('')}<rect x="-46" y="262" width="92" height="46" rx="6" fill="#dfe8e8" stroke="#b9c6ca" stroke-width="2"/><path d="M62 4L92 -8V338L62 322Z" fill="#aeb8bb"/><path d="M67 60L87 56V66L67 70ZM67 170L87 170V180L67 180Z" fill="#8f9a9e"/></g>`; }
+    if (name === 'carty') { const e = prog(u, 0, LAND), v = Math.max(0, u - LAND); s = .5; cx = 84; wob = .25 * J(LAND, 6); shake = 9 * Math.exp(-6 * v) * (v > 0); o.hd = SH.hd - 6 * J(LAND, 5);
+      front += cs(248, 562, .95) + carty('stand', 248, 562 - (1 - inCubic(e)) * 900, .95, open, sway - 5 * J(LAND, 6));
+      if (v > 0 && v < .5) back += `<ellipse cx="248" cy="563" rx="${f1(60 + 420 * v)}" ry="${f1(8 + 40 * v)}" fill="none" stroke="#f3c3a8" stroke-width="${f1(7 * (1 - v * 2))}"/>`; }
+    if (name === 'list' || name === 'family') { hide = true; const L = name === 'list', e = L ? outBack(prog(u, 0, .38)) : 1, pw = 176, ph = pw * 1688 / 780, x = lerp(400, 166, e), y = 182, q = pw / 780, a = HITS[name][0], v = prog(u, a, .2), f = L ? 'e15' : 'list', R = L ? [24, 218, 732, 377] : [24, 408, 732, 68], z = outBack(prog(u, a + .1, .3));
+      front += cs(76, 556, .5) + carty('point', 76, 556, .5, open, sway);
+      front += `<g transform="translate(${f1(x)} ${y})"><rect x="-7" y="-7" width="${pw + 14}" height="${f1(ph + 14)}" rx="25" fill="#3a3733"/><rect x="-4.5" y="-4.5" width="${pw + 9}" height="${f1(ph + 9)}" rx="22.5" fill="#000"/><clipPath id="cp"><rect width="${pw}" height="${f1(ph)}" rx="18"/></clipPath><g clip-path="url(#cp)"><image href="carty/${f}_0.webp" width="${pw}" height="${f1(ph)}"/><image href="carty/${f}_1.webp" width="${pw}" height="${f1(ph)}" opacity="${v.toFixed(2)}"/></g>`
+        + (z > 0 ? `<rect x="${f1(R[0] * q)}" y="${f1(R[1] * q)}" width="${f1(R[2] * q)}" height="${f1(R[3] * q)}" rx="6" fill="none" stroke="#EE6C35" stroke-width="3" opacity="${clamp(z).toFixed(2)}"/>` : '') + '</g>' + say(180, 596, 11, '#a3aca5', L ? 'AIにつなぐには、BuyMemoZ のIDを作ります' : '1つのリストを、みんなで見られます', 'middle', 400); }
+    if (name === 'tip') { hide = true; const e = outBack(prog(u, .15, .35)), h = prog(u, .7, .3); front += cs(104, 556, .85) + carty('point', 104, 556, .85, open, sway);
+      front += `<g transform="translate(272 270) scale(${f1(e * 100) / 100})"><rect x="-52" y="-52" width="104" height="104" rx="24" fill="#fff"/><image href="carty/icon.svg" x="-42" y="-42" width="84" height="84"/></g><g opacity="${h.toFixed(2)}"><image href="carty/logo_white.png" x="202" y="436" width="140" height="40"/>${say(272, 496, 14, '#fff', 'buymemoz.com', 'middle', 600)}</g>`; }
+    if (name === 'oops') { hide = true; const z = outCubic(prog(u, .1, .6)); front += carty('oops', 180, lerp(562, 700, z), lerp(.95, 1.45, z), open, 0); }
+    if (name === 'run' || name === 'logo') { const g = name === 'run' ? 0 : 420 * inCubic(prog(u, 0, .45)); s = name === 'run' ? .6 : lerp(.6, s, outCubic(prog(u, .1, .5))); cx = name === 'run' ? 234 : lerp(234, 180, outCubic(prog(u, .1, .5)));   // 走る2人。ロゴの前に走りぬける
+      if (g < 419) { const a = TAU * 3 * u, up = Math.abs(Math.sin(a)); front += cs(78 + g, 560, .6) + carty('oops', 78 + g, 560 - 20 * up, .62, false, 9 + 4 * Math.sin(a)); } } }
   o.bw = SH.bw * (1 + wob + 1.5 * fat); o.bl = SH.bl * (1 - wob * .3);
   // うしろ:探偵の部屋。ブラインドのすき間から入る光と、足もとの影
   const day = name === 'run' || name === 'logo' ? 0 : 1, sway = 3 * Math.sin(t * .7);
@@ -155,12 +177,12 @@ function draw(t) {
   // 字:上の3分の1(下と右は、投稿サイトのボタンが重なる)。打っていくが、行の場所は動かさない
   let cap = '', c0 = 0; const big = name === 'stare' ? 1.06 : 1, fs = 43 * big, y0 = name === 'good' ? 142 : lines.length > 1 ? 104 : 128;
   lines.forEach((l, j) => { const n = clamp(Math.floor(typed) - c0, 0, l.length); c0 += l.length; const f = Math.min(fs, 318 / l.length), hot = j === lines.length - 1;
-    if (n) cap += `<text x="${f1(180 - l.length * f / 2)}" y="${f1(y0 + j * 54)}" font-size="${f1(f)}" fill="${FSAY.includes(name) ? '#f7c95a' : hot ? '#fff' : '#dfe6da'}" stroke="${BG}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${l.slice(0, n)}</text>`; });
+    if (n) cap += `<text x="${f1(180 - l.length * f / 2)}" y="${f1(y0 + j * 54)}" font-size="${f1(f)}" fill="${CSAY.includes(name) ? '#EE6C35' : FSAY.includes(name) ? '#f7c95a' : hot ? '#fff' : '#dfe6da'}" stroke="${BG}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${l.slice(0, n)}</text>`; });
   if (cnt) { const q = prog(u - 2 * BEAT - (cnt - 1) * BEAT, 0, .16); cap += `<text transform="translate(180 248) scale(${(1.5 - .5 * outBack(q)).toFixed(3)})" text-anchor="middle" font-size="84" fill="#8fd46a" stroke="${BG}" stroke-width="10" paint-order="stroke">${cnt}</text>`; }
   let logo = ''; if (name === 'logo') { const v = u - .6, g = prog(v, 0, .45), h = prog(v, .7, .4);
     if (g > 0) logo += `<g transform="translate(180 460) scale(1.22) translate(-180 -338)">${B.logoArt(g, v)}</g>`;
     if (h > 0) logo += `<text x="${f1(180 - LW * .61)}" y="489" textLength="${f1(LW * 1.22)}" font-size="${(LW * 1.22 / (tag.length - .5)).toFixed(2)}" font-weight="400" fill="#8f9892" opacity="${h.toFixed(2)}">${tag}</text>`; }
-  const foot = name === 'squat' ? Math.max(...['lb', 'lf'].map(k => K.limbPts(o, k)[2][1] + o[k + 'w'] / 2)) : AY;
+  const foot = ['squat', 'none', 'carty'].includes(name) ? Math.max(...['lb', 'lf'].map(k => K.limbPts(o, k)[2][1] + o[k + 'w'] / 2)) : AY;
   document.getElementById('sv').innerHTML = `<rect width="${W}" height="${H}" fill="${BG}"/><g transform="translate(${f1(sh[0])} ${f1(sh[1])})">${room}${back}`
     + (hide ? '' : `<g transform="translate(${f1(cx - 276 * s)} ${f1(fy - (foot + lift) * s)}) scale(${s.toFixed(4)})">${K.shapes(o, BG)}${art}</g>`) + `${front}</g>`
     + `<g font-family="'Hiragino Sans',sans-serif" font-weight="800">${cap}${logo}</g>`;
