@@ -7,7 +7,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const scriptOf = html => new vm.Script(html.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
-const SCRIPT = scriptOf(HTML);
+const TERMSON = scriptOf(HTML);   // 注意書きが出る、そのままのアプリ
+const SCRIPT = scriptOf(HTML.replace('const TERMS=1;', 'const TERMS=0;'));   // ほかのテストは、注意書きを読んだあとの画面から始める
 /* 手で書いた部分だけのスクリプト(▼表から作る〜▲ の生成ブロックを除く) */
 const APPSRC = HTML.match(/<script>([\s\S]*)<\/script>/)[1].replace(/\/\/ ▼表から作る[\s\S]*?\/\/ ▲表から作る[^\n]*\n/g, '');
 const NOW = new Date(2026, 2, 15, 12, 0).getTime(); // 2026-03-15(日) 12:00
@@ -956,6 +957,19 @@ test('はじめに: 初めての人にだけ出る独立した画面。下のタ
   assert(!isWelcome(v) && v.includes('class="datebar') && !v.includes('data-act="wtype"'));
   assert(!a.run("document.body.classList.contains('welcome')"));
   assert(!isWelcome(load(a.store['karada.v1']).view()), '2回目は出ない');
+});
+test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
+  const T = (st, ex) => load(st, ex, TERMSON), a = T(); let v = a.view();
+  assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|cjoin|wstart)"/.test(v), '進むボタンは1つだけ');
+  for (const w of ['目安', 'お約束するものではありません', '日本食品標準成分表', '日本人の食事摂取基準', 'AIの推定', '個人差', '妊娠中']) assert(v.includes(w), w);
+  a.click('termsok'); v = a.view();
+  assert(isWelcome(v) && !v.includes('class="terms"') && v.includes('data-act="wnext"')); assert.strictEqual(JSON.parse(a.store['karada.v1']).terms, 1);
+  assert(!T(a.store['karada.v1']).view().includes('class="terms"'), '2回目は出ない');
+  const b = T({ guide: 1 }); v = b.view(); assert(!isWelcome(v) && v.includes('data-act="terms"') && v.includes('class="datebar'), '使っている人は止めない');
+  b.click('terms'); assert(b.sheet().includes('class="terms"') && b.sheet().includes('data-act="termsok"')); b.click('termsok'); assert(!b.view().includes('data-act="terms"'));
+  b.run("tab='settings'"); assert(b.view().includes('data-act="terms"')); b.click('terms'); assert(b.sheet().includes('class="terms"') && !b.sheet().includes('data-act="termsok"'));
+  assert.strictEqual(T({ guide: 1, terms: 99 }).run('termsOn()'), true, '知らない版は、読んでいないとみる');
+  assert(!('terms' in b.json('settingsOut()')), '端末ごとの印で、クラウドには送らない');
 });
 test('はじめに: 飛ばすと次からは出ず、今日の画面には1行だけ残る。タイプを選ぶか×で消え、設定から直せる', () => {
   const a = load(); a.view(); a.click('wskip');
@@ -2848,14 +2862,14 @@ test('一本化: その日の様子(dayKind)が、アプリと受け口で同じ
   const lo = a.json('targets()[0][0]');
   // 食事ごとに:何もない・少し・下限の半分ちょうど・下限ちょうど・食べなかった・印のあとで食べ物を足した。間食は 無い・1000kcal
   const meal = [null, 100, lo / 2, lo, 'skip', 'both'];
-  for (const today of [true, false]) for (const rest of [false, true]) for (const plan of [0, 500]) for (const burn of [0, 400]) for (const snack of [0, 1000])
-    for (const b of meal) for (const l of meal) for (const d of meal) {
+  for (const today of [true, false]) for (const rest of [false, true]) for (const plan of [0, 500]) for (const burn of [0, 400]) for (const snack of [0, 1000]) for (const wait of ['', 'wait', 'done'])
+    for (const b of wait ? [null, lo / 2, 'skip'] : meal) for (const l of meal) for (const d of meal) {
       const k = today ? 0 : 1;
       a.run(`S.days={};S.exRate=80;[${JSON.stringify(b)},${JSON.stringify(l)},${JSON.stringify(d)}].forEach((x,m)=>{if(x==='skip'||x==='both')skip(${k},m);if(x==='both')food(${k},vec({kcal:50}),{m});else if(x>0)food(${k},vec({kcal:x}),{m})});`
-        + (snack ? `food(${k},vec({kcal:${snack}}),{m:3});` : '') + (burn ? `exr(${k},${burn});` : '') + (plan ? `plan(${k},${plan});` : '') + (rest ? `rest(${k});` : ''));
+        + (snack ? `food(${k},vec({kcal:${snack}}),{m:3});` : '') + (burn ? `exr(${k},${burn});` : '') + (plan ? `plan(${k},${plan});` : '') + (rest ? `rest(${k});` : '') + (wait ? `note(${k},{id:'ask-t1',text:'x',ask:2${wait === 'done' ? ',done:true' : ''}});` : ''));
       const [want, es] = a.json(`[dayKind(day(${k}),targets()[0][0]),Object.values(localEntries()).filter(e=>e.day===day(${k}))]`);
       const got = server.dayKind(es, today, lo, 80);
-      if (got !== want) assert.fail(`${JSON.stringify({ today, rest, plan, burn, snack, b, l, d })}: アプリ ${want} / 受け口 ${got}`);
+      if (got !== want) assert.fail(`${JSON.stringify({ today, rest, wait, plan, burn, snack, b, l, d })}: アプリ ${want} / 受け口 ${got}`);
       seen[today ? 'today' : 'past'][want] = 1;
     }
   assert.deepStrictEqual(Object.keys(seen.past).sort(), ['none', 'ok', 'part', 'rest']);
@@ -3147,6 +3161,7 @@ const KEYFAMILIES = {
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']",
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
+  ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
 const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
@@ -4202,6 +4217,43 @@ test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押�
   const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
+});
+test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、命令形の言葉だけになる。AIに渡す好みにも入る', () => {
+  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat();
+  assert(all.every(x => x && !/^zs\./.test(x) && x.length <= 30), '短い言葉');
+  assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
+  assert(!all.includes(say()), '選ぶ前は、ふつう');
+  a.run("S.type=cleanType({tone:'hard'})");
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 40; i++) { assert(all.includes(say()), say()); a.click('znext'); } }
+  assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
+  a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
+});
+test('AIにまかせる: 文が「AI待ち」で残り、合計に入らず、直せて、消せて、元に戻せる', () => {
+  const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null)");
+  a.run("S.days={};foodSheet(1);bulkAct('bulk',{})");
+  assert(!a.$('#fbody').innerHTML.includes('data-act="bulkask"'), 'AIをつないでいないときは、ボタンを出さない');
+  a.run("C={token:'t'.repeat(48),known:{},queue:[],ai:true};cstat='ok';bulkDraw()");
+  assert(a.$('#fbody').innerHTML.includes('data-act="bulkask"'));
+  a.run("$('#bulk').value='  ';bulkAct('bulkask',{})"); assert.strictEqual(asks().length, 0, '空では残さない');
+  a.run("$('#bulk').value='あ'.repeat(LIMITS.bulkText+1);bulkAct('bulkask',{})"); assert.strictEqual(asks().length, 0, '長すぎる文は切らずに止める');
+  a.run("toggleSkip(1);foodSheet(1);bulkAct('bulk',{});$('#bulk').value='鶏むね肉を手のひらくらい<b>';bulkAct('bulkask',{})");
+  let [n] = asks(); assert.strictEqual(asks().length, 1); assert.strictEqual(n.ask, 1); assert(/^ask-[A-Za-z0-9]{1,30}$/.test(n.id)); assert(/^\d\d:\d\d$/.test(n.at));
+  assert.strictEqual(a.run('skipped(cur,1)'), false, '「食べなかった」は外れる');
+  assert.strictEqual(a.run('totals(getDay(cur)).t[0]'), 0); assert(a.view().includes('AI待ち') && a.view().includes('&lt;b&gt;') && !a.view().includes('くらい<b>'));
+  assert.deepStrictEqual(a.json('getDay(cur).notes.filter(isMemo)'), [], 'ふつうのメモには出さない');
+  a.click('askedit', { id: n.id }); a.run("$('#bulk').value='ごはん軽く1杯';bulkAct('bulkask',{})");
+  assert.deepStrictEqual(asks().map(x => [x.id, x.text]), [[n.id, 'ごはん軽く1杯']], '直しても1件のまま');
+  a.click('askdel', { id: n.id }); assert.strictEqual(asks().length, 0); a.click('undo'); assert.strictEqual(asks()[0].id, n.id);
+  // 自分で読み取って入れたら、待ちは消える
+  a.click('askedit', { id: n.id }); a.run("$('#bulk').value='ごはん150g';bulkAct('bulkread',{});fs.bulk.lines.forEach(l=>l.unsure=false);bulkAct('bulkadd',{})");
+  assert.strictEqual(asks().length, 0); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
+  // 直している間にAIが済ませたら、書きかえない
+  a.run("getDay(cur).notes.push({id:'ask-z',text:'もと',ask:1,at:'12:00'});render()"); a.click('askedit', { id: 'ask-z' });
+  a.run("getDay(cur).notes.find(n=>n.id==='ask-z').done=true;$('#bulk').value='べつ';bulkAct('bulkask',{})");
+  assert.deepStrictEqual(asks().map(x => [x.text, x.done]), [['もと', true]]); assert(a.view().includes('もとの文'));
+  // 600字まで、同期と読み込みで切れない
+  const long = 'あ'.repeat(a.run('LIMITS.bulkText')); assert.strictEqual(a.json(`cleanNote({text:'${long}',ask:0,at:'09:00'})`).text.length, long.length);
+  assert.deepStrictEqual(a.json("cleanNote({text:'x',ask:9,done:true})"), { text: 'x' });
 });
 test('動き: 「視差効果を減らす」では、何も付けない', () => {
   const a = load({ guide: 1 });

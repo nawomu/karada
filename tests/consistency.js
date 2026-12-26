@@ -31,7 +31,7 @@ async function contract() {
   // アプリの時計(固定)に合わせる。受け口は日本時間の今日を使う
   const NOWMS = h.getNow();
   const store = new Map();
-  let settings = {}, handler = null, pulls = 0, broken = null;   // broken: 読むときに起こす失敗('net'=つながらない、500=サーバーの失敗、'off'=鍵が切られた)
+  let settings = {}, handler = null, pulls = 0, broken = null, failAt = 0;   // broken: 読むときに起こす失敗('net'=つながらない、500=サーバーの失敗、'off'=鍵が切られた)
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOWMS); } static now() { return NOWMS; } }
   const reply = x => Promise.resolve(new Response(JSON.stringify(x)));
   const ctx = vm.createContext({
@@ -39,6 +39,7 @@ async function contract() {
     Deno: { env: { get: () => 'x' }, serve: f => { handler = f; } },
     fetch: (url, init) => {
       const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
+      if (fn === '_kr_ai_put' && failAt && --failAt === 0) return Promise.resolve(new Response('{}', { status: 500 }));
       if (fn === '_kr_ai_put') { store.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); return reply({}); }
       if (fn === '_kr_ai_pull') { pulls++; if (broken === 'net') return Promise.reject(new TypeError('net')); if (broken === 500) return Promise.resolve(new Response('<html>', { status: 500 })); if (broken === 'off') return reply(null); }
       if (fn === '_kr_ai_pull') return reply({ entries: [...store.values()], settings });
@@ -88,10 +89,42 @@ async function contract() {
   }
   const T = mix.json('targets()');
   if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
+  await requests({ store, call, failPut: n => { failAt = n; } });
   await gate({ store, post, call, setSettings: v => { settings = v; }, setBroken: v => { broken = v; }, pullsOf: () => pulls });
 }
 
 /* 受け口の入口。読めなかったときと、鍵が切られたときの返し方・読む回数・「食べなかった」 */
+/* 「AIにまかせる」:待ちの一覧を渡す → 答えると食べ物が入り済みになる → もう一度は入らない → 途中で失敗しても、二重に入らない */
+async function requests({ store, call, failPut }) {
+  const want = (ok, msg) => { if (!ok) err('AIにまかせる', msg); }, no = async (args, re, msg) => { const n = store.size; let e = ''; try { await call('add_food', args); } catch (x) { e = x.message; } want(re.test(e) && store.size === n, `${msg}: ${e || '通ってしまいました'}`); };
+  const h = makeHarness(), a = h.load({ guide: 1 }), day = a.run('day(1)');
+  a.run("S.days={};food(1,vec({kcal:3000}),{m:0});note(1,{id:'ask-aa1',text:'鶏むね肉を手のひらくらい、ごはん軽く1杯',ask:1,at:'12:10'});note(1,{id:'ask-aa2',text:'カレー',ask:2,at:'19:00'})");
+  const fill = () => { store.clear(); for (const [id, e] of Object.entries(a.json('localEntries()'))) store.set(id, { id, ...e }); }; fill();
+  let got = await call('get_records', { days: 1 });
+  want(canon(got.waiting_requests.map(w => [w.request_id, w.date, w.meal])) === canon([['ask-aa1', day, 'lunch'], ['ask-aa2', day, 'dinner']]), `待ちの一覧が違います: ${canon(got.waiting_requests)}`);
+  got = await call('get_records', { days: 3 }); want(!got.days.some(d => (d.notes || []).length), '待ちの文が、ふつうのメモにも出ています');
+  want(got.week_review.last_7_days.days_averaged === 0, '待ちが残る日を、平均に入れています');
+  const items = [{ meal: 'snack', name: '鶏むね肉', g: 100, kcal: 170 }, { meal: 'snack', name: 'ごはん', g: 120, kcal: 187 }];
+  await no({ request_id: 'ask-none', items }, /not among/, '無い番号'); await no({ request_id: 'w-' + day, items }, /not among/, '頼みごとでない番号');
+  await no({ request_id: 'ask-aa1', items: Array(21).fill(items[0]) }, /at most 20/, '21品');
+  // 2品目で失敗 → 1品だけ入り、待ちのまま。もう一度送ると、残りだけ入って済みになる
+  failPut(2); let msg = ''; try { await call('add_food', { request_id: 'ask-aa1', items }); } catch (e) { msg = e.message; } failPut(0);
+  const foods = () => [...store.values()].filter(e => e.id.startsWith('aiaa1-'));
+  want(/Already saved/.test(msg) && foods().length === 1 && !store.get('ask-aa1').data.done, `途中の失敗: ${msg}`);
+  want(canon((await call('get_records', {})).waiting_requests[0].already_saved) === canon(['鶏むね肉']), '途中まで入った物を伝えていません');
+  await call('add_food', { date: '2020-01-01', request_id: 'ask-aa1', items });
+  want(foods().length === 2 && foods().every(e => e.day === day && e.data.m === 1) && store.get('ask-aa1').data.done === true && store.get('ask-aa1').data.text.startsWith('鶏むね肉'), `答えが違います: ${canon(foods())}`);
+  await no({ request_id: 'ask-aa1', items }, /already answered/, '2回目の答え');
+  // 済みの印を付ける所で失敗 → もう一度送っても、食べ物は増えない
+  failPut(2); try { await call('add_food', { request_id: 'ask-aa2', items: [{ meal: 'dinner', name: 'カレー', kcal: 700 }] }); want(false, '失敗を伝えていません'); } catch (e) { want(/marked as done/.test(e.message), e.message); } failPut(0);
+  await call('add_food', { request_id: 'ask-aa2', items: [{ meal: 'dinner', name: 'カレー', kcal: 700 }] });
+  want([...store.values()].filter(e => e.data.n === 'カレー').length === 1, '食べ物が二重に入りました');
+  got = await call('get_records', { days: 3 }); want(!got.waiting_requests && got.week_review.last_7_days.days_averaged === 1, '済んだあとも、待ちが残っています');
+  // アプリが取りこんでも、形が変わらない
+  for (const e of store.values()) { a.run('globalThis').__e = JSON.stringify(e); a.run('{const e=JSON.parse(__e);delLocals(new Set([e.id]));putLocal(e.id,e)}'); want(canon(a.json('localEntries()')[e.id].data) === canon(e.data), `アプリが変えて読みます: ${e.id}`); }
+  a.run('cur=day(1)'); want(a.view().includes('もとの文') && a.view().includes('AI推定') && !a.run('asking(cur)'), 'アプリの画面に、入った物が出ません');
+}
+
 async function gate({ store, setSettings, setBroken, pullsOf, post, call }) {
   const tool = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
   const textOf = m => JSON.parse(m.result.content[0].text);

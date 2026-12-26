@@ -1175,3 +1175,49 @@ settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodDa
 common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
 hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
 hist.chart.headEx,7日間ごとの「運動の合計」(日付は、はじまりの日),Exercise total in each 7 days (dates = first day),履歴のグラフの見出し。英語は未確認
+aiask.name,AIにまかせた文,Text left for AI,「AIにまかせる」の文を消すとき。英語は未確認
+aiask.btn,AIにまかせる,Leave it to AI,まとめて入れる欄。英語は未確認
+aiask.note,文のまま残して、あとでAIにカロリーを計算してもらいます。材料や量は、ざっくりで大丈夫です。,Keeps your words as they are so your AI can work out the calories later. Rough ingredients and amounts are fine.,まとめて入れる欄。英語は未確認
+aiask.connect,{settings}の「{ai}」でAIをつなぐと、文のまま残して、AIに計算してもらうこともできます。,Connect an AI under “{ai}” in {settings} to leave your words for it to work out.,まとめて入れる欄(AIをつないでいないとき)。英語は未確認
+aiask.wait,AI待ち,Waiting for AI,食事の欄。AIがまだ計算していない文の印。英語は未確認
+aiask.how,カロリーは、まだ入っていません。AIに「{app}の{wait}を入れて」と話すと入ります。,Calories are not in yet. Tell your AI: “Fill in ‘{wait}’ in {app}.”,食事の欄(AI待ちの説明)。英語は未確認
+aiask.howOff,カロリーは、まだ入っていません。AIをつなぐと入れてもらえます。押すと、自分で直して入れられます。,"Calories are not in yet. Connect an AI to have them filled in, or tap to enter them yourself.",食事の欄(AIをつないでいないとき)。英語は未確認
+aiask.done,もとの文:「{t}」,Your words: “{t}”,食事の欄。AIが入れたあとに残す文。英語は未確認
+aiask.already,この文は、もうAIが入れてあります。食事の欄で確かめてください。,Your AI has already filled this in. Please check the meal.,直している間にAIが入れたとき。英語は未確認
+type.head.tone,言い方(ブロッコ Z とAI),Tone (Brocco Z and AI),目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
+type.tone.soft,ふつう,Normal,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
+type.tone.hard,ビシッと,Tough,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
+zs.any.0,マヨネーズをしまえ。今すぐだ。,Put the mayo away. Now.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.1,スマホを置け。立て。,Put the phone down. Stand up.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.2,階段を使え。エレベーターは休ませろ。,Take the stairs. Give the lift a day off.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.3,水を飲め。話はそれからだ。,Drink some water. Then we talk.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.4,「明日から」は聞き飽きた。今日やれ。,Heard “starting tomorrow” before. Do it today.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.any.5,言い訳は、ゆでてから持ってこい。,Boil that excuse before you bring it to me.,ブロッコ Z のひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.0,書け。話はそれからだ。,Log it. Then we talk.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.1,1品でいい。今書け。,One item is enough. Log it now.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.none.2,腹が減ったなら食え。食べたら書け。,Hungry? Eat. Then log it.,ブロッコ Z のひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.0,合格だ。調子に乗るな。,You pass. Don’t get cocky.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.1,やればできるじゃないか。続けろ。,So you can do it. Keep going.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.ok.2,いいバランスだ。崩すなよ。,Good balance. Don’t drop it.,ブロッコ Z のひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.0,食べたな。よし、歩け。,You ate. Fine. Now walk.,ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.1,済んだことは忘れろ。次の1食で決めろ。,Forget it. Nail the next meal.,ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.over.2,抜くな。次もちゃんと食え。そのうえで動け。,"Don’t skip. Eat your next meal properly, then move.",ブロッコ Z のひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
+zs.move.0,よく動いた。水を飲め。,Good work. Drink water.,ブロッコ Z のひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
+zs.move.1,汗は裏切らん。マヨネーズは裏切る。,Sweat won’t betray you. Mayo will.,ブロッコ Z のひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
+zs.rest.0,休めと言ったら、休め。,I said rest. So rest.,ブロッコ Z のひとこと・ビシッと(おやすみの日)。命令形で短く。体のことは言わない。英語は未確認
+zs.rare.0,今日はほめてやる。…1回だけだ。,I’ll praise you today… Once.,ブロッコ Z のひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
+zs.rare.1,当たりだ。喜べ。そして動け。,Lucky one. Be happy. Then move.,ブロッコ Z のひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
+terms.title,お使いになる前に,Before you start,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.ok,読みました,I have read this,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.line,お使いになる前に、読んでほしいことがあります,Please read this before you continue,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.what.h,記録と、目安のアプリです,A log and a guide,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.what,カロリー・栄養・運動の数字は目安です。食べ物の作り方や量で、実際とは変わります。病気の診断や治療のためのものではありません。,"Calorie, nutrition and exercise figures are estimates. Real values vary with recipe and portion. This app is not for diagnosing or treating illness.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.result.h,結果には、個人差があります,Results vary,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.result,目安のとおりに続けても、やせることや体調がよくなることを、お約束するものではありません。,Following the guide does not guarantee weight loss or better health.,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.src.h,数字の元は、公開されているデータです,Figures come from public data,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.src,食品は日本の「日本食品標準成分表(八訂)増補2023年」と、会社が公表している数字。目標は国の「日本人の食事摂取基準(2025年版)」。運動はメッツ表。料理の多くは、材料を足し合わせた目安です。,"Foods: Standard Tables of Food Composition in Japan (8th revised edition, 2023 supplement) and figures published by companies. Targets: Dietary Reference Intakes for Japanese (2025). Exercise: METs table. Most dishes are estimates built from ingredients.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.srcUs,食品はアメリカ農務省の食品データ(FoodData Central)。目標は日本の「日本人の食事摂取基準(2025年版)」。運動はメッツ表。,"Foods: U.S. Department of Agriculture, FoodData Central. Targets: Dietary Reference Intakes for Japanese (2025). Exercise: METs table.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.ai.h,AIの答えは、まちがうことがあります,AI can be wrong,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.ai,AIをつないだときの数字やコメントは、AIの推定です。記録の一例として、ご自分で確かめてください。,"When you connect an AI, its figures and comments are its own estimates. Treat them as examples and check them yourself.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.care.h,先に、医師などに相談してほしい方,Please ask a doctor first if,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
+terms.care,18歳未満の方、妊娠中・授乳中の方、持病や食事の悩みがある方。体調が悪いときは、無理をせずに休んでください。,"You are under 18, pregnant or breastfeeding, or have a health condition or concerns about eating. If you feel unwell, rest.",お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
