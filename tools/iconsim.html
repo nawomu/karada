@@ -41,7 +41,7 @@ p{color:var(--sub);font-size:13px;margin:6px 0}
 .rg i{position:absolute;top:22px;height:32px;width:2px;margin-left:-1px;left:calc(8px + (100% - 16px)*var(--f));background:#ffd166;pointer-events:none}
 .rg.same .ad{color:var(--sub)}.rg.same i{background:var(--sub)}
 .was::after{content:"(今)";font-size:11px;margin-left:3px}
-#ub{display:flex;gap:6px;justify-content:center;margin-top:8px}#ub button:disabled{opacity:.4}
+#ub,#gos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#ub button:disabled{opacity:.4}#ub button{padding:0 8px;font-size:14px}
 .row input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
 .row input[type=number]{appearance:textfield;width:100%;height:40px;font-size:16px;text-align:right;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .sw{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -75,7 +75,8 @@ body:not(.mot) .mo,body.mot .ico{display:none!important}
     <div id="stage"><svg id="sv" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="side"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
   </div>
-  <div id="ub"><button id="undo">↶ 元に戻す</button><button id="base" disabled>今のアイコンに戻す</button></div>
+  <div id="ub"><button id="undo">↶ 元に戻す</button><button id="base" disabled>今のアイコンに戻す</button><button id="go" class="ico" aria-pressed="false">▶ 走らせる</button></div>
+  <div id="gos" class="ico" hidden></div>
   <div id="tabs"></div>
   <div id="strip" class="mo"></div>
   <div id="play" class="mo"><button id="pp">再生</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="時間のつまみ"><span id="tt"></span></div>
@@ -217,6 +218,24 @@ const art = (o, d, z = 1) => { const bg = d ? '#161616' : o.bgc; return `<rect w
 const icon = (o, d, px, round, z) => `<svg viewBox="0 0 512 512" width="${px}" height="${px}" style="border-radius:${round ? '50%' : '22.5%'}">${art(o, d, z)}</svg>`;
 const CART = '<svg viewBox="-80.49 -61.36 138.33 138.33" x="X" y="Y" width="W" height="W"><g stroke-linejoin="round" stroke-linecap="round"><path d="M-51.84 -29L51.84 -29L41.04 29L-38.88 29Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10"/><path d="M-71.99 -44.78L-63.18 -44.78L-54 -29" fill="none" stroke="#EE6C35" stroke-width="15"/><path d="M-19 -1.2L-6 12.8L19 -13.2" fill="none" stroke="BG" stroke-width="10.92"/><circle cx="-24.3" cy="56.89" r="11" fill="#EE6C35"/><circle cx="24.3" cy="56.89" r="11" fill="#EE6C35"/></g></svg>';
 
+/* ---- 走る(元はここ1か所。上の「走らせる」と、tools/broccoli.html の動画が使う) ----
+   phi=0 が、アイコンとまったく同じ形。半周で、手足の前と後ろが入れかわる。
+   手足の長さはそろえない。体のひねりで、奥(ab・lb)は短く、手前(af・lf)は長く見える。 */
+const RUNS = [['ふつう', 5 / 3, 2], ['速い', 2.5, 7], ['爆速', 4, 13]];   // 名前、1秒に手足が回る回数、前のめりの角度
+function runPose(S, phi) {
+  const u = (1 + Math.cos(phi)) / 2, o = Object.assign({}, S), mixN = (a, b) => a + (b - a) * u;
+  for (const [far, near] of [['ab', 'af'], ['lb', 'lf']]) {
+    for (const c of 'ab') { o[near + c] = mixN(S[far + c], S[near + c]); o[far + c] = mixN(S[near + c], S[far + c]); }
+    for (const c of 'lm') { const mid = (S[far + c] + S[near + c]) / 2; o[near + c] = mixN(mid * 1.1, S[near + c]); o[far + c] = mixN(mid * .86, S[far + c]); }
+  }
+  return o;
+}
+// はずみを足して、体が浮く高さを返す。前のめりになり、頭は体より少し遅れてついてくる(run は強さ 0〜1)
+function bounce(o, phi, lean, run) {
+  o.ba -= lean * run; o.hy = 5 * Math.sin(2 * phi - .9) * run; o.hd += 4 * Math.sin(phi - .6) * run; o.fr = 1 + .03 * Math.sin(2 * phi - 1.4) * run;
+  return 12 * Math.abs(Math.sin(phi)) * run;
+}
+
 /* ---- 動き(コマとコマのあいだを自動でつなぐ。はずみ・汗などの飾りもここ) ----
    動きの計算は、ここ1か所。tools/broccoli.html も、ここを読んで同じ動きを出す(画面にはさわらない)。
    形は、上の shapes() と place() をそのまま使う。ここで作るのは「その時間の、形の数字」と、飾りの絵だけ。
@@ -357,7 +376,7 @@ function drag(h, p) {
 let held = null;
 const svg = $('sv'), at = e => { const m = svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
 svg.addEventListener('pointerdown', e => {
-  if (!grips || held || (live() && tab !== 'fx')) return; const p = at(e), px = 512 / svg.getBoundingClientRect().width;
+  if (going || !grips || held || (live() && tab !== 'fx')) return; const p = at(e), px = 512 / svg.getBoundingClientRect().width;
   let best = null, bd = 40 * px; for (const h of handles()) { const v = toView(S, h.p), d = Math.hypot(v[0] - p[0], v[1] - p[1]); if (d < bd) { bd = d; best = h; } }
   if (!best) return; commit(); const v = toView(S, best.p); held = {h: best, id: e.pointerId, off: [v[0] - p[0], v[1] - p[1]], s: [S.dx, S.dy], p};
   try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); draw();
@@ -395,7 +414,27 @@ function sync() {
   document.querySelectorAll('[data-two]').forEach(d => { d.hidden = +d.dataset.two !== S.two; });
   document.querySelectorAll('[data-free]').forEach(d => { d.hidden = !S.df; });
 }
+// 走らせる:いまの形のまま、その場で走る。つまみを動かすと、走ったまま形が変わる。「元に戻す」の記録や、残した形には関係しない
+let going = false, pace = 0, turn = 0, glast = 0;
+function paintRun() {
+  const o = runPose(S, turn * 2 * Math.PI), up = bounce(o, turn * 2 * Math.PI, RUNS[pace][2], 1) * o.k;
+  const pic = (z = 1) => { const bg = ground(dark); return `<rect width="512" height="512" fill="${bg}"/><g transform="translate(256 256) scale(${z}) translate(-256 -256)"><g transform="translate(0 ${r2(-up)})"><g transform="${place(o)}">${shapes(o, bg)}</g></g></g>`; };
+  const ic = (px, round, z) => `<svg viewBox="0 0 512 512" width="${px}" height="${px}" style="border-radius:${round ? '50%' : '22.5%'}">${pic(z)}</svg>`;
+  svg.innerHTML = pic() + (grid ? GRID : '') + (cen ? CEN : '');
+  $('s1').innerHTML = ic(60) + '四角'; $('s2').innerHTML = ic(60, true, Math.min(1, 512 * .4 / far(S))) + '丸(Android)'; $('s3').innerHTML = ic(28) + '小さい';
+}
+function goTick(now) { if (!going) return; turn = (turn + Math.min(.1, (now - glast) / 1000) * RUNS[pace][1]) % 1; glast = now; paintRun(); requestAnimationFrame(goTick); }
+function setGo(on) {
+  if (on === going) return; going = on; turn = 0;
+  $('go').textContent = on ? '■ 止める' : '▶ 走らせる'; $('go').classList.toggle('on', on); $('go').setAttribute('aria-pressed', on); $('gos').hidden = !on;
+  if (on) { glast = performance.now(); requestAnimationFrame(goTick); } draw();
+}
+$('go').onclick = () => setGo(!going);
+$('gos').onclick = e => { const b = e.target.closest('button'); if (b) { pace = +b.dataset.g; paces(); } };
+const paces = () => { $('gos').innerHTML = RUNS.map((r, i) => `<button data-g="${i}" class="${i === pace ? 'on' : ''}" aria-pressed="${i === pace}">${r[0]}</button>`).join(''); };
+paces();
 function draw() {
+  if (going) { paintRun(); home(); sync(); return; }
   const lv = live() || tab === 'fx', bg = ground(dark);   // lv:動きの絵(あいだの絵・再生中・飾りを直すとき)
   let g = ''; if (grips && (!live() || tab === 'fx')) { const px = 512 / (svg.getBoundingClientRect().width || 300); g = handles().map(h => { const v = toView(S, h.p), root = h.i === 0 || h.t === 'xy' || h.t === 'all'; const c = w => `<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="${(9 * px).toFixed(1)}" fill="none" stroke="${w > 3 ? '#000' : root ? '#FF8A4C' : '#fff'}" stroke-width="${(w * px).toFixed(1)}"/>`; return c(4.5) + c(2.2); }).join(''); }
   svg.innerHTML = (lv ? MOT.art(M, mt, dark) : mot ? `<rect width="512" height="512" fill="${bg}"/>${onionArt()}<g transform="${place(S)}">${shapes(S, bg)}</g>` : art(S, dark)) + (grid ? GRID : '') + (cen ? CEN : '') + g;
@@ -520,7 +559,7 @@ function play(on) {
   all();
 }
 function setMode(on) {           // 形だけ ⇄ 動きを作る。「元に戻す」の記録は、別々に持つ
-  if (on === mot) return; commit(); stop();
+  if (on === mot) return; setGo(false); commit(); stop();
   const o = {hist, before}; hist = stash.hist; before = stash.before; stash = o;
   if (on) {
     icoS = S; let fresh = false;

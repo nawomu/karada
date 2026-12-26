@@ -48,7 +48,7 @@ const LINES = ['「俺を食べて、走れ。」', '「ほどよく食べて、
   '「俺を食べて走れば痩せるぜ、健康になるぜ。」', '「さあ、お食べ。」', '「脂肪を、破壊。」', '「食べたら動け。」', 'Eat. Then move.'];
 const TALK = [['あなたの体重。', 'この先は、きっと…'], ['Your weight.', 'And from here…']];   // 「折れ線から」の版で、線と点に付ける言葉
 const FIRST_LINE = {c: 4, w: 5, e: 6, l: 6};             // その版を選んだときに、はじめに出すセリフ(ほかの版は1番)
-const SPEEDS = [['ふつう', 5 / 3], ['速い', 2.5], ['爆速', 4]];   // 走るだけの版:名前と、1秒に手足が回る回数
+let SPEEDS = [];                             // 走るだけの版:名前、1秒に手足が回る回数、前のめりの角度(元は iconsim.html の RUNS)
 const ICON_HZ = 3.125;                       // アイコンの版:1秒に手足が回る回数(1秒25こまで撮ると、8こまで1周して、継ぎ目なく輪になる)
 const OPENING = '健康のためなら、死ねる。';   // はじめの一言(仮の文。人の名前は入れない。出どころと、使ってよいかは、まだ確かめていない)
 const INTRO = 2.6;                           // はじめの一言を出している秒数
@@ -83,7 +83,8 @@ async function load() {
   // iconsim.html の、はじめの定義から「形を作る」の終わりまで(画面にさわらない所)を、そのまま動かして借りる
   const a = sim.indexOf("'use strict';"), b = sim.indexOf('/* ---- つまむ点');
   if (a < 0 || b < a) throw new Error('iconsim.html の「形を作る」の所が見つかりません');
-  K = new Function(sim.slice(a, b) + '\nreturn {NECK, hip, limbPts, markPts, dotPts, shapes, place, MOT};')();
+  K = new Function(sim.slice(a, b) + '\nreturn {RUNS, runPose, bounce, NECK, hip, limbPts, markPts, dotPts, shapes, place, MOT};')();
+  SPEEDS = K.RUNS; $('speeds').innerHTML = SPEEDS.map((s, i) => `<button data-s="${i}">${s[0]}</button>`).join(''); buttons();
   const mq = Q.get('motion');               // 道具(iconsim.html)で作った動き。sim なら、同じブラウザに残してある作りかけ。ほかは、貼った文そのもの
   if (mq === 'sim') useSim(); else if (mq) MO = K.MOT.parse(mq);
   AX = K.NECK[0];                                                        // 足もとの基準(横は首の下、たては足のいちばん下)
@@ -91,16 +92,7 @@ async function load() {
   FIELD = field();
 }
 
-/* ---- 走る形:phi=0 が、アイコンとまったく同じ形。半周で、手足の前と後ろが入れかわる ----
-   手足の長さはそろえない。体のひねりで、奥(ab・lb)は短く、手前(af・lf)は長く見える。 */
-function runPose(phi) {
-  const u = (1 + Math.cos(phi)) / 2, o = Object.assign({}, SH);
-  for (const [far, near] of [['ab', 'af'], ['lb', 'lf']]) {
-    for (const c of 'ab') { o[near + c] = lerp(SH[far + c], SH[near + c], u); o[far + c] = lerp(SH[near + c], SH[far + c], u); }
-    for (const c of 'lm') { const mid = (SH[far + c] + SH[near + c]) / 2; o[near + c] = lerp(mid * 1.1, SH[near + c], u); o[far + c] = lerp(mid * .86, SH[far + c], u); }
-  }
-  return o;
-}
+const runPose = phi => K.runPose(SH, phi);   // 走る形と、はずみの計算は iconsim.html(ここに写しを持たない)
 const TUCK = {aba: -8, abb: 0, afa: 8, afb: 0, lba: -4, lbb: 0, lfa: 4, lfb: 0, ba: 0};   // 土の中にいるときの、気をつけの形(角度だけ)
 
 /* ---- 時間割(秒。はじめの一言を入れたときは、そのぶん後ろへずれる) ---- */
@@ -422,12 +414,10 @@ function draw(t) {
   if (ver === 'icon') return drawIcon(t);
   if (ver === 'l') return drawBolt(t, T);
   const A = ver === 'a', C = ver === 'c', R = ver === 'r', E = ver === 'e', V = ver === 'w', INP = R || V, lvl = R ? speed : 2, g = geom(t, T), tau = t - T.stop, toLogo = prog(t, T.logo, .7);
-  const hz = R ? SPEEDS[speed][1] : RAGE_HZ, pw = R ? [0, .45, 1][speed] : V ? .6 : g.p, lean = R ? [2, 7, 13][speed] : V ? 10 : 7;   // pw は、速さの強さ(線やゆれに使う)
+  const hz = R ? SPEEDS[speed][1] : RAGE_HZ, pw = R ? [0, .45, 1][speed] : V ? .6 : g.p, lean = R ? SPEEDS[speed][2] : V ? 10 : 7;   // pw は、速さの強さ(線やゆれに使う)
   const run = R ? 1 : t > T.run && t < T.stop ? Math.sin(Math.PI * g.p) ** .5 : 0, phi = R ? TAU * hz * t : V ? TAU * hz * Math.min(t, T.stop) : TAU * 8 * g.p ** 1.25;
   const o = runPose(phi);
-  let sink = 0, lift = 12 * Math.abs(Math.sin(phi)) * run, clip = false, glow = 0, sparks = [], dark = 0, zoom = 1, shake = (R ? .5 : 1.2) * run + 3 * run * pw, back = '', front = '', inner = '', hidden = false, rot = 0, piv = [AX, AY], off = 0, fat = 0, ghosts = '';
-  // 走る:前のめり。頭は体より少し遅れてついてくる
-  o.ba -= lean * run; o.hy = 5 * Math.sin(2 * phi - .9) * run; o.hd += 4 * Math.sin(phi - .6) * run; o.fr = 1 + .03 * Math.sin(2 * phi - 1.4) * run;
+  let sink = 0, lift = K.bounce(o, phi, lean, run), clip = false, glow = 0, sparks = [], dark = 0, zoom = 1, shake = (R ? .5 : 1.2) * run + 3 * run * pw, back = '', front = '', inner = '', hidden = false, rot = 0, piv = [AX, AY], off = 0, fat = 0, ghosts = '';
   // 急に止まる:体が先に止まり、頭のもこもこが遅れて揺れる。お尻も、ぷるっ
   o.hx += 30 * ring(tau, 2.6, 5); o.hd += 16 * ring(tau - .05, 2.6, 4.5); o.fr += .1 * ring(tau - .12, 4.2, 3.5); o.hh = 1 - .06 * ring(tau - .08, 4.2, 4);
   o.ba += 9 * ring(tau, 2.6, 6); let wob = ring(tau - .04, 5, 6) * .2;
@@ -562,10 +552,9 @@ function buttons() {
   $('intro').classList.toggle('on', intro); $('intro').setAttribute('aria-pressed', intro);
 }
 $('lines').innerHTML = LINES.map((s, i) => `<button data-l="${i}" aria-label="セリフ${i + 1}:${s}">${i + 1}</button>`).join('');
-$('speeds').innerHTML = SPEEDS.map((s, i) => `<button data-s="${i}">${s[0]}</button>`).join('');
 if (/^(b|c|r|e|w|l|icon)$/.test(Q.get('v') || '')) ver = Q.get('v');
 li = LINES[Q.get('line') - 1] ? Q.get('line') - 1 : FIRST_LINE[ver] || 0;
-if (SPEEDS[Q.get('speed') - 1]) speed = Q.get('speed') - 1;
+if (/^[123]$/.test(Q.get('speed') || '')) speed = Q.get('speed') - 1;
 fx = Q.get('fx') !== '0';
 soft = Q.get('eye') !== 'strong'; cape = Q.get('cape') === '1'; intro = Q.get('intro') === '1';
 document.addEventListener('click', e => {
