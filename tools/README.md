@@ -145,3 +145,7 @@ node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)�
 ```
 
 `ui.csv` の言葉や食品の数、色を変えたときも、`build_site.js --write` を動かします(忘れるとテストが落ちます)。動画は `site/run.mp4`(折れ線から)と `site/eat.mp4`(食べて動く。`tools/broccoli.html?v=e` を撮ったもの)です。
+
+## メーカーの公式ページから、商品の栄養成分を集める
+
+`collect_makers.py`(読む)→ `add_maker_foods.py`(`foods.csv` に足す)。手順と決まりは [データの決まり.md](../データの決まり.md) の「メーカーの商品を足す手順」。`maker_yomi.json` は、商品名の漢字・英字の読みです。

@@ -11,7 +11,7 @@ const APP_REGION = 'jp'; // いま index.html に入っている地域
 const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), lock: path.join(SRC, 'ids.lock'), ui: path.join(SRC, 'ui.csv'), categories: path.join(SRC, APP_REGION, 'categories.csv'), ...regionFiles(APP_REGION) };
 
 // foods.csv の、栄養素より前の列。栄養素の列は「記号:名前(単位)」で、nutrients.csv の順にならぶ
-const FIXED = ['番号', '名前', '前の名前', '読み', '分類', 'グループ', '代表', '1食の量', '重さ', '食べない所', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', 'メモ'];
+const FIXED = ['番号', '名前', '前の名前', '読み', '分類', 'グループ', '代表', '1食の量', '重さ', '食べない所', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', '公式ページ', 'メモ'];
 const nutHeader = n => `${n[0]}:${n[1]}(${n[2]})`;
 
 /* ===== CSV ===== */
@@ -75,7 +75,7 @@ function loadApp() {
     lengths: vm.runInContext('FOODS.map(f=>f.length)', ctx).slice(),
     kana: vm.runInContext('kana', ctx),
     // 渡した言いかえの表で、打った言葉の候補を作る(アプリの qForms そのもの)
-    forms: (alias, word) => { ctx.ALIAS2 = alias; return Array.from(vm.runInContext(`ALIAS=ALIAS2;qForms(${JSON.stringify(word)})`, ctx), a => Array.from(a)); },
+    forms: (alias, word) => { ctx.ALIAS2 = alias; return Array.from(vm.runInContext(`ALIAS=ALIAS2;SPELL=ALIAS.filter(x=>x[2]===3).map(([a,b])=>[kana(a),kana(b)]);qForms(${JSON.stringify(word)})`, ctx), a => Array.from(a)); },
   };
 }
 

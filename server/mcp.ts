@@ -73,13 +73,13 @@ function waitingRequests(es: any[]) {
   return w.length ? { waiting_requests: w.slice(0, 20).map((e) => { const old = askFoods(es, e.id).map((f) => f.data.n); return { request_id: e.id, date: e.day, meal: MEAL_EN[askOf(e)!], text: e.data.text, ...(old.length ? { already_saved: old } : {}) }; }) } : {};
 }
 
-// 食品の表に足す候補:アプリでさがして無かった言葉(設定の miss)と、直近60日に、食品の番号(fid)なしで入った物(AI が調べて入れた物・カロリーだけの物・手で書いた物)
+// 食品の表に足す候補:アプリでさがして無かった言葉(設定の miss)と、直近60日に、食品の表の番号(fid)なしで入った物(AI が調べて入れた物・カロリーだけの物・手で書いた物・自分で登録した食品 xm-)
 function missingFoods(es: any[], s: any, t: string) {
   const from = shift(t, 1 - MISSDAYS), by = new Map<string, any>();
-  for (const e of es) { if (e.kind !== "food" || e.day < from || e.day > t || e.data.fid || !e.data.n) continue; const x = by.get(e.data.n), g = +e.data.g || 100;
+  for (const e of es) { if (e.kind !== "food" || e.day < from || e.day > t || (e.data.fid && !String(e.data.fid).startsWith("xm-")) || !e.data.n) continue; const x = by.get(e.data.n), g = +e.data.g || 100;
     if (x) { x.times++; if (e.day > x.last) x.last = e.day; } else by.set(e.data.n, { name: str(e.data.n, LIMITS.nameMax), times: 1, last: e.day, g, kcal: Math.round((e.data.v?.[IX.kcal] ?? 0) * g / 100) }); }
-  const searched = (Array.isArray(s.miss) ? s.miss : []).filter((x: any) => typeof x?.w === "string").slice(0, 60).map((x: any) => ({ word: str(x.w, LIMITS.nameMax), times: num(x.n) || 1, last: x.d })), named = [...by.values()].sort((a, b) => b.times - a.times || (a.last < b.last ? 1 : -1)).slice(0, 60);
-  return searched.length || named.length ? { not_in_food_list: { ...(searched.length ? { searched_but_not_found: searched } : {}), ...(named.length ? { recorded_by_name_only: named } : {}), note: `Foods the app's own food list may lack: words the user searched for in vain, and foods of the last ${MISSDAYS} days saved by name only (by an AI, as calories only, or typed by hand). Use it only when the user asks which foods to add; do not bring it up otherwise.` } } : {};
+  const searched = (Array.isArray(s.miss) ? s.miss : []).filter((x: any) => typeof x?.w === "string").slice(0, 60).map((x: any) => ({ word: str(x.w, LIMITS.nameMax), times: num(x.n) || 1, last: x.d })), named = [...by.values()].sort((a, b) => b.times - a.times || b.last.localeCompare(a.last)).slice(0, 60);
+  return searched.length || named.length ? { not_in_food_list: { ...(searched.length ? { searched_but_not_found: searched } : {}), ...(named.length ? { recorded_by_name_only: named } : {}), note: `Foods the app's own food list may lack: words the user searched for in vain, and foods of the last ${MISSDAYS} days saved by name only (by an AI, as calories only, typed by hand, or registered by the user as their own food). Use it only when the user asks which foods to add; do not bring it up otherwise.` } } : {};
 }
 
 // 直近30日のコメントへの反応のまとめ。AIの名前ごとのグー・ブーの数と、新しいものから5件ずつ。反応が1つも無ければ出さない
@@ -307,7 +307,7 @@ async function one(m: any, key: string, st: any) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.8", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.9", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {

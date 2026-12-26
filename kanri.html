@@ -75,6 +75,7 @@ const TABLES=[
  {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
  {id:'ui',name:'画面の言葉',file:SRC+'ui.csv',key:'key',add:r=>({'画面':r.key.split('.')[0],'字数(日)':[...r.ja].length,'字数(英)':r.en.length})},
  {id:'words-jp',name:'言いかえ(日本)',file:SRC+'jp/words.csv',key:'打つ言葉'},
+ {id:'makers-jp',name:'メーカーの公式ページ(日本)',file:SRC+'jp/makers.csv',key:'記号'},
  {id:'words-us',name:'言いかえ(アメリカ)',file:SRC+'us/words.csv',key:'打つ言葉'},
  {id:'nutrients',name:'栄養素',file:SRC+'nutrients.csv',key:'記号'},
  {id:'targets',name:'目標値',file:SRC+'jp/targets.csv',key:'key'},

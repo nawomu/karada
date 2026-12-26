@@ -139,11 +139,11 @@ async function missing({ store, call, setSettings }) {
   const put = (id, d, data) => store.set(id, { id, day: d, kind: 'food', data: { m: 0, g: 200, v: [150], ...data } });
   setSettings({}); put('a1', day, { n: 'バナナ', fid: 'jp-0372' });
   want(!(await call('get_records', {})).not_in_food_list, '候補が無いのに出ています');
-  put('a2', day, { n: 'パエリア' }); put('a3', a.run('TODAY()'), { n: 'パエリア' }); put('a4', day, { n: '謎の菓子' }); put('a5', old, { n: '古い物' });
+  put('a2', day, { n: 'パエリア' }); put('a3', a.run('TODAY()'), { n: 'パエリア' }); put('a4', day, { n: '謎の菓子' }); put('a6', day, { n: '自分の飲み物', fid: 'xm-abc123' }); put('a5', old, { n: '古い物' });
   setSettings({ miss: [{ w: 'ばにらもなか', n: 2, d: day }, { w: 5 }] });
   const m = (await call('get_records', { days: 1 })).not_in_food_list;
   want(canon(m.searched_but_not_found) === canon([{ word: 'ばにらもなか', times: 2, last: day }]), canon(m));
-  want(canon(m.recorded_by_name_only.map(x => [x.name, x.times, x.g, x.kcal])) === canon([['パエリア', 2, 200, 300], ['謎の菓子', 1, 200, 300]]), canon(m));
+  want(canon(m.recorded_by_name_only.map(x => [x.name, x.times, x.g, x.kcal])) === canon([['パエリア', 2, 200, 300], ['謎の菓子', 1, 200, 300], ['自分の飲み物', 1, 200, 300]]), canon(m));
   setSettings({}); store.clear();
 }
 

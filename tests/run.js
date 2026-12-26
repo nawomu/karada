@@ -769,6 +769,13 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
   assert.deepStrictEqual(search(a, 'もつ').slice(0, 2), ['牛ホルモン(小腸)', 'もつ鍋']);
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
 });
+test('メーカーの商品: 名前を打つと5番目までに出る。公式ページのURLがある', () => {
+  const L = require('../tools/foods_lib.js'), D = path.join(__dirname, '..', 'データ/元/jp/');
+  const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認'])), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
+  assert(rows.length > 350); assert.deepStrictEqual(rows.filter(r => !/^https:\/\/[!-~]+$/.test(r['公式ページ'])).map(r => r['名前']), []);
+  const a = load(), un = x => x.replace(/&amp;/g, '&'), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
+  const lost = sold.filter(r => !search(a, r['名前'].replace(/\([^()]*\)$/, '')).map(un).slice(0, 5).includes(r['名前'])); assert.deepStrictEqual(lost.map(r => r['名前']), []);
+});
 test('さがす: 漢字の名前は、読みを打っても出る(途中まででもよい)', () => {
   const a = load();
   for (const [q, n] of [['しょうろんぽう', '小籠包(4個)'], ['しょうろん', '小籠包(4個)'], ['さんおんとう', '三温糖'], ['こくもつす', '穀物酢'],
@@ -915,9 +922,9 @@ test('隠す(カロリー): 今日・履歴・シートに kcal の数字が出�
   });
   assert(seen > 80);
   // 目安と差し引きの数字そのものも出ない
-  a.run('S.days={}; S.span=2; flat(1,2977); exr(1,313); flat(0,1867); exr(0,291)');
+  a.run('S.days={}; S.span=2; flat(1,2977); exr(1,313); flat(0,1867); exr(0,1291)');
   const v = a.json('viewStats()'), net = a.run('netOf(totals(getDay(TODAY())))');
-  const nums = [1867, 291, net, v.lo, v.hi, v.lo0, v.hi0].map(String);
+  const nums = [1867, 1291, net, v.lo, v.hi, v.lo0, v.hi0].map(String);
   screens(a, (where, h) => {
     if (where.startsWith('内訳') && !/^内訳(7日)?0$/.test(where)) return; // ほかの栄養素は g や mg の数字が出る
     const s = textOf(h) + attrsOf(h);
@@ -1977,7 +1984,7 @@ test('反応: 気持ちの鍵は server/mcp.ts と同じ', () => {
 });
 
 /* ===== 追加の画面の並びと、セット ===== */
-const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-id="[^"]+"><span>([^<]*)</g)].map(m => m[1]);
+const listed = a => [...a.$('#flist').innerHTML.matchAll(/data-act="pick" data-id="[^"]+"><span>([^<]*)</g)].map(m => m[1].replace(/&amp;/g, '&'));
 const heads = a => [...a.$('#flist').innerHTML.matchAll(/<h4 class="xh">([^<]*)</g)].map(m => m[1]);
 const chipNames = a => [...a.$('#fbody').innerHTML.matchAll(/data-act="refood" data-i="\d+">([^<]*) [\d.]+g</g)].map(m => m[1]);
 
@@ -2788,7 +2795,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 92); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 103); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる

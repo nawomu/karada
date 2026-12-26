@@ -1,0 +1,20 @@
+﻿記号,会社,はじめのページ,たどるページ,商品のページ,状態,見た日,メモ
+calbee,カルビー,https://www.calbee.co.jp/products/,/products/(brand|category|search|list)?[^#]*,/products/detail/\?p=\d+,読める,2026-12-26,
+koikeya,湖池屋,https://koikeya.co.jp/commodity/,,/[a-z_]+/index\.html,読める,2026-12-26,1ページに何品も並ぶ
+nissin,日清食品,https://www.nissin.com/jp/product/items/,,/jp/product/items/\d+/,読める,2026-12-26,
+otsuka,大塚製薬,https://www.otsuka.co.jp/products/nutraceutical/,,/products/nutraceutical/[^/]+/,読める,2026-12-26,1ページに何品も並ぶ
+meiji,明治,https://www.meiji.co.jp/products/,/products/[^#]*,/products/[^#]+/\d+\.html,読める,2026-12-26,
+morinaga,森永製菓,https://www.morinaga.co.jp/products/,/products/list\.php\?id=\d+,/products/detail\.php\?id=[\w-]+,読める,2026-12-26,
+lotte,ロッテ,https://www.lotte.co.jp/products/,/products/catalogue/[^#]*,/products/catalogue/.+/detail\d+\.html,読める,2026-12-26,
+glico,江崎グリコ,https://www.glico.com/jp/product/,/jp/product/[a-z_]+/,/jp/product/[a-z_]+/[^/#]+/(\d+/)?,読める,2026-12-26,
+bourbon,ブルボン,https://www.bourbon.co.jp/product/,/product/(category|brand)[^#]*,/product/detail/\d+[^#]*,読める,2026-12-26,
+maruchan,東洋水産(マルちゃん),https://www.maruchan.co.jp/products/,,,読める,2026-12-26,一覧はページの中の /products/api/ から読む
+acecook,エースコック,https://www.acecook.co.jp/products/,/products/\?[^#]*,/products/\d+/,読める,2026-12-26,
+sanyo,サンヨー食品,https://www.sanyofoods.co.jp/products/,/products_search/[^#]*,/products/[^#?]+,読める,2026-12-26,
+itoen,伊藤園,https://www.itoen.jp/products/,/products/(brand|category)/[^#]*,/products/\d+/,読める,2026-12-26,
+yamazaki,山崎製パン,https://www.yamazakipan.co.jp/product/,/product/\d+/index\.html,/product/\d+/(?!index)[^/#]+\.html,栄養成分が載っていない,2026-12-26,商品ページに栄養成分の表示が無い。包装を写す
+nichirei,ニチレイフーズ,https://www.nichireifoods.co.jp/product/,/product/(frozenfood|retortpouch|ice)/[^#]*,/product/detail/sho_id\d+/,読める,2026-12-26,
+ajif,味の素冷凍食品,https://www.ffa.ajinomoto.com/products/,/products/[a-z_]+/,/products/detail/id/\d+,読める,2026-12-26,
+kameda,亀田製菓,https://www.kamedaseika.co.jp/,/(products?|item|brand)[^#]*,/(products?|item)/[^#]*\d+[^#]*,読める,2026-12-26,
+suntory,サントリー,https://products.suntory.co.jp/,,,自動の読みこみを断る,2026-12-26,無理に読まない。阿部さんが包装を写す・手で見る
+asahi,アサヒ飲料,https://www.asahiinryo.co.jp/products/,,,自動の読みこみを断る,2026-12-26,無理に読まない
