@@ -227,7 +227,7 @@ body.welcome nav{display:none}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
 .wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .wl-dots i.on{background:var(--food)}
 .zline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 6px;padding:0 4px;text-align:left;font-size:14px;max-width:100%}
-.zline .logo{width:34px;height:34px} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
+.zline .logo{width:56px;height:56px;margin:-4px 0;overflow:visible;pointer-events:none} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
@@ -2091,7 +2091,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-26.77'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-26.78'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがして見つからなかった食べ物
@@ -5216,7 +5216,7 @@ function render(){
   const first=tab==='today'&&welcomeOn();document.body.classList.toggle('welcome',first);
   if(first&&!S.guide)S.guide=2; // 「出している」の印。画面を作る関数(vWelcome)は、記録を変えない
   $('#view').innerHTML=first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():tab==='goals'?vGoals():vSettings());
-  photoShow();cmMark();cmWatch();
+  photoShow();cmMark();cmWatch();zWake(false);
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
   if(tab==='today'&&!first)stripPlace();
@@ -5696,6 +5696,44 @@ function vFlow(){
 const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 45 422 422" width="422" height="422"><g transform="translate(256 256) scale(0.92) translate(-270 -252)"><mask id="emz2d99f27bl" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="2512" height="2512"><rect x="-1000" y="-1000" width="2512" height="2512" fill="#fff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M68.6 151.4L126.4 204.4" stroke="#000" stroke-width="33.8"/><path d="M126.4 204.4L174.3 162.9" stroke="#000" stroke-width="33.8"/><path d="M174.3 162.9L224.2 180.1" stroke="#000" stroke-width="33.8"/></g><circle cx="277.0" cy="198.4" r="19.9" fill="#000"/><circle cx="327.5" cy="215.9" r="19.9" fill="#000"/></mask><g mask="url(#emz2d99f27bl)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M252.5 314.5L192.3 303.5L169.0 349.9" stroke="#5fa83c" stroke-width="40.0"/><path d="M239.9 380.0L200.3 432.6L144.5 401.7" stroke="#5fa83c" stroke-width="40.0"/><path d="M248.5 396.9L310.6 403.4L322.6 461.0" stroke="#5fa83c" stroke-width="40.0"/><path d="M269.0 312.0L247.9 380.0" stroke="#5fa83c" stroke-width="76.0"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" stroke="#5fa83c" stroke-width="40.0"/></g><path d="M132.0 222.0L215.3 277.0L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308.0L233.0 330.0L304.0 330.0L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287.0L324.6 283.9L328.4 281.1L332.6 278.5L382.0 252.0L410.0 215.0L140.0 185.0Z" fill="#5fa83c"/><g fill="#5fa83c"><g transform="translate(276 180) rotate(6) scale(1.1800 1.1800) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46.0"/><circle cx="152" cy="104" r="48.0"/><circle cx="208" cy="68" r="50.0"/><circle cx="278" cy="60" r="52.0"/><circle cx="342" cy="92" r="50.0"/><circle cx="386" cy="150" r="46.0"/><circle cx="184" cy="166" r="40.0"/><circle cx="254" cy="176" r="42.0"/><circle cx="326" cy="166" r="40.0"/></g></g></g></g></svg>';
 const LOGOZ={d:'M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2ZM-13.8 -12.9L-0.3 -2.2L15.8 3.9L2.3 -6.8Z',box:[-14.2, -23.1, 30.2, 37.1],c:'#5fa83c',shine:'M-13.8 -12.9L-0.3 -2.2L15.8 3.9L2.3 -6.8Z',name:'M3.21 14L9.75 -23.1L36 -23.1L34.85 -16.6L16.25 -16.6L14.72 -7.91L31.9 -7.91L30.78 -1.56L13.6 -1.56L12 7.5L30.6 7.5L29.45 14ZM41.94 14.47Q39.33 14.47 37.43 13.59Q35.53 12.71 34.66 10.92Q33.8 9.14 34.26 6.51Q34.66 4.24 35.75 2.75Q36.83 1.25 38.44 0.34Q40.04 -0.57 41.99 -1.05Q43.95 -1.54 46.02 -1.74Q48.48 -1.96 49.95 -2.18Q51.42 -2.41 52.13 -2.84Q52.84 -3.28 52.99 -4.13L53.02 -4.28Q53.2 -5.32 52.82 -6.07Q52.45 -6.82 51.56 -7.24Q50.68 -7.66 49.31 -7.66Q47.94 -7.66 46.82 -7.24Q45.7 -6.82 44.95 -6.06Q44.21 -5.3 43.89 -4.3L37.03 -4.55Q37.8 -7.21 39.63 -9.13Q41.46 -11.05 44.21 -12.09Q46.96 -13.14 50.45 -13.14Q53.04 -13.14 55.05 -12.54Q57.06 -11.95 58.36 -10.79Q59.67 -9.63 60.16 -7.94Q60.66 -6.24 60.27 -4.03L57.09 14L49.95 14L50.6 10.27L50.48 10.27Q49.56 11.53 48.35 12.48Q47.13 13.43 45.56 13.95Q43.99 14.47 41.94 14.47ZM44.89 9.34Q46.66 9.34 48.08 8.68Q49.51 8.02 50.4 6.88Q51.3 5.73 51.55 4.31L52.03 1.6Q51.7 1.77 51.11 1.94Q50.53 2.1 49.78 2.25Q49.03 2.4 48.18 2.53Q47.34 2.67 46.49 2.8Q45.19 2.99 44.08 3.41Q42.98 3.82 42.25 4.53Q41.53 5.24 41.34 6.31Q41.18 7.25 41.57 7.94Q41.96 8.62 42.81 8.98Q43.67 9.34 44.89 9.34ZM82.08 -12.64L81.07 -6.89L63.96 -6.89L64.98 -12.64ZM70.6 -19.69L77.97 -19.69L73.46 5.88Q73.23 7.2 73.68 7.74Q74.14 8.27 75.61 8.27Q76.18 8.27 77.03 8.26Q77.88 8.25 78.33 8.22L77.54 13.95Q76.76 14.02 75.55 14.05Q74.33 14.07 73.14 14.07Q68.83 14.07 67.05 12.31Q65.27 10.54 65.91 6.9ZM81.52 14L88.06 -23.1L99.36 -23.1L102.43 -5.87Q102.59 -4.7 102.8 -2.96Q103 -1.21 103.19 0.73Q103.39 2.67 103.53 4.44Q103.68 6.21 103.77 7.43L101.95 7.43Q102.44 6.21 103.21 4.44Q103.98 2.67 104.86 0.74Q105.73 -1.19 106.54 -2.94Q107.35 -4.7 107.93 -5.87L116.97 -23.1L128.27 -23.1L121.73 14L114.21 14L117.32 -3.6Q117.53 -4.85 117.88 -6.58Q118.22 -8.31 118.62 -10.3Q119.02 -12.29 119.43 -14.32Q119.84 -16.35 120.18 -18.17L121 -18.17Q120.11 -16.18 119.13 -14.09Q118.15 -11.99 117.23 -10.02Q116.3 -8.04 115.5 -6.39Q114.7 -4.75 114.13 -3.6L104.77 14L98.52 14L95.3 -3.6Q95.13 -4.72 94.9 -6.38Q94.67 -8.04 94.42 -10Q94.16 -11.97 93.93 -14.07Q93.69 -16.18 93.44 -18.17L94.44 -18.17Q94.12 -16.38 93.81 -14.35Q93.5 -12.32 93.22 -10.33Q92.93 -8.33 92.66 -6.59Q92.39 -4.85 92.17 -3.6L89.06 14ZM139.53 14.6Q135.49 14.6 132.79 12.85Q130.08 11.11 128.95 8Q127.82 4.89 128.55 0.73Q129.29 -3.45 131.52 -6.58Q133.75 -9.7 137.07 -11.45Q140.39 -13.19 144.43 -13.19Q148.46 -13.19 151.17 -11.45Q153.87 -9.7 155 -6.58Q156.13 -3.45 155.39 0.73Q154.66 4.89 152.43 8Q150.2 11.11 146.88 12.85Q143.56 14.6 139.53 14.6ZM140.58 8.65Q142.42 8.65 143.92 7.68Q145.43 6.7 146.48 4.92Q147.52 3.14 147.95 0.73Q148.38 -1.74 147.96 -3.52Q147.54 -5.3 146.38 -6.27Q145.22 -7.24 143.38 -7.24Q141.56 -7.24 140.05 -6.27Q138.53 -5.3 137.48 -3.52Q136.43 -1.74 136 0.73Q135.57 3.14 135.99 4.92Q136.41 6.7 137.59 7.68Q138.76 8.65 140.58 8.65ZM163.96 14L158.8 -12.64L166.54 -12.64L168.62 0.68Q168.97 3.09 169.22 5.51Q169.46 7.92 169.68 10.39L167.98 10.39Q169.07 7.92 170.15 5.51Q171.24 3.09 172.41 0.68L179.09 -12.64L186.76 -12.64L172.2 14ZM196.3 14.6Q192.24 14.6 189.56 12.83Q186.89 11.06 185.81 7.94Q184.73 4.81 185.45 0.73Q186.17 -3.35 188.38 -6.49Q190.59 -9.63 193.83 -11.41Q197.06 -13.19 200.92 -13.19Q203.79 -13.19 205.98 -12.22Q208.18 -11.25 209.59 -9.44Q211 -7.64 211.5 -5.11Q212 -2.58 211.45 0.55L211.1 2.55L187.84 2.55L188.67 -2.13L208.36 -2.13L204.82 -0.99Q205.18 -3.03 204.73 -4.5Q204.28 -5.97 203.11 -6.78Q201.93 -7.59 200.06 -7.59Q198.22 -7.59 196.74 -6.78Q195.27 -5.97 194.29 -4.51Q193.31 -3.06 192.96 -1.06L192.39 2.17Q192.02 4.29 192.49 5.83Q192.97 7.38 194.24 8.21Q195.51 9.05 197.48 9.05Q198.87 9.05 200.05 8.65Q201.23 8.25 202.12 7.49Q203.01 6.73 203.54 5.71L210.19 6.01Q209.22 8.55 207.16 10.48Q205.1 12.41 202.29 13.5Q199.49 14.6 196.3 14.6Z',at:[229.08, 0.36, 1.08],full:[3.21, -24.59, 243.15, 40.07]};
 // ▲表から作る:LOGO
+// ▼表から作る:ZRUN (ここは自動で作る。手で直さない。直すのは tools/build_icons.py と tools/build_run.js。直したら node tools/build_run.js --write)
+const ZRUN={art:'<g transform="translate(0 ~)"><g transform="translate(256 256) scale(0.92) translate(-270 -252)"><mask id="zrun" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="2512" height="2512"><rect x="-1000" y="-1000" width="2512" height="2512" fill="#fff"/><g fill="none" stroke-linecap="round"><path d="M68.6 ~L126.4 ~" stroke="#000000" stroke-width="33.8"/><path d="M126.4 ~L174.3 ~" stroke="#000000" stroke-width="33.8"/><path d="M174.3 ~L224.2 ~" stroke="#000000" stroke-width="33.8"/></g><circle cx="277" cy="~" r="19.9" fill="#000000"/><circle cx="327.5" cy="~" r="19.9" fill="#000000"/></mask><g mask="url(#zrun)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M252.5 ~L~ ~L~ ~" stroke="#5fa83c" stroke-width="40"/><path d="M~ ~L~ ~L~ ~" stroke="#5fa83c" stroke-width="40"/><path d="M~ ~L~ ~L~ ~" stroke="#5fa83c" stroke-width="40"/><path d="M269 ~L~ ~" stroke="#5fa83c" stroke-width="76"/><path d="M277.9 ~L~ ~L~ ~" stroke="#5fa83c" stroke-width="40"/></g><path d="M132 ~L~ ~L~ ~L~ ~L~ ~L~ ~L~ ~L231.2 ~L232.1 ~L232.5 ~L233 ~L304 ~L309.9 ~L311.4 ~L~ ~L~ ~L~ ~L~ ~L~ ~L~ ~L~ ~L382 ~L410 ~L140 ~Z" fill="#5fa83c"/><g fill="#5fa83c"><g transform="translate(276 ~) rotate(~) scale(1.18 1.18) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46"/><circle cx="152" cy="104" r="48"/><circle cx="208" cy="68" r="50"/><circle cx="278" cy="60" r="52"/><circle cx="342" cy="92" r="50"/><circle cx="386" cy="150" r="46"/><circle cx="184" cy="166" r="40"/><circle cx="254" cy="176" r="42"/><circle cx="326" cy="166" r="40"/></g></g></g></g></g>',run:[[0,148,201,201,159,159,176,195,212,315,192,304,169,350,238,379,198,432,142,401,246,396,308,403,320,460,312,246,379,322,346,347,377,310,218,216,277,220,280,223,283,226,286,228,290,230,294,299,303,308,330,330,307,303,313,298,315,294,318,290,321,287,324,284,328,281,332,278,248,211,181,176,4],[-14,155,208,208,166,166,183,202,219,315,194,330,192,380,238,379,216,440,155,429,246,396,304,422,297,481,312,246,379,322,329,373,374,352,225,215,277,219,280,223,283,226,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,329,282,333,279,255,218,188,183,7],[-19,155,208,208,167,167,184,202,220,315,237,372,277,398,238,379,262,435,215,469,246,396,273,457,222,495,312,246,379,322,259,393,302,421,226,215,278,219,280,223,283,225,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,329,282,333,279,256,219,189,184,9],[-14,148,201,201,160,160,177,195,213,315,294,355,334,336,238,379,290,402,283,456,246,396,223,462,158,450,312,246,379,322,207,341,205,395,219,216,277,219,280,223,283,226,286,228,290,230,294,299,303,308,330,330,307,303,313,298,315,294,318,290,321,287,324,284,328,281,332,278,249,212,182,177,10],[0,148,201,201,159,159,176,195,212,315,307,334,334,301,238,379,292,385,303,437,246,396,204,453,145,420,312,246,379,322,206,309,181,358,218,216,277,220,280,223,283,226,286,228,290,230,294,299,303,308,330,330,307,303,313,298,315,294,318,290,321,287,324,284,328,281,332,278,248,211,181,176,8],[-14,155,208,208,166,166,183,202,219,315,294,355,334,336,238,379,290,402,283,456,246,396,223,462,158,450,312,246,379,322,207,341,205,395,225,215,277,219,280,223,283,226,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,329,282,333,279,255,218,188,183,5],[-19,155,208,208,167,167,184,202,220,315,237,372,277,398,238,379,262,435,215,469,246,396,273,457,222,495,312,246,379,322,259,393,302,421,226,215,278,219,280,223,283,225,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,329,282,333,279,256,219,189,184,3],[-14,148,201,201,160,160,177,195,213,315,194,330,192,380,238,379,216,440,155,429,246,396,304,422,297,481,312,246,379,322,329,373,374,352,219,216,277,219,280,223,283,226,286,228,290,230,294,299,303,308,330,330,307,303,313,298,315,294,318,290,321,287,324,284,328,281,332,278,249,212,182,177,2]],stand:[[0,151,204,204,163,163,180,198,216,315,215,363,204,414,256,383,242,447,229,510,265,400,280,461,300,516,312,264,383,322,318,382,361,403,222,215,277,219,280,223,283,226,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,328,281,333,279,252,215,185,180,3],[0,160,213,213,172,172,189,207,225,319,210,363,194,412,256,387,242,451,229,514,265,404,280,465,300,520,316,264,387,326,324,382,369,398,231,215,282,219,284,222,287,225,291,228,294,230,298,303,307,312,334,334,311,307,313,302,316,298,318,295,321,291,325,289,329,286,333,284,261,224,194,189,3]],mad:[[-6,151,204,204,163,163,180,198,216,315,197,339,238,371,256,383,242,447,229,510,265,400,322,425,326,484,312,264,383,322,344,352,306,381,222,215,277,219,280,223,283,226,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,328,281,333,279,252,215,185,180,12],[-6,151,204,204,163,163,180,198,216,315,192,325,224,366,256,383,198,414,194,478,265,400,280,461,300,516,312,264,383,322,349,335,319,373,222,215,277,219,280,223,283,226,287,228,290,230,294,299,303,308,330,330,307,303,313,298,316,294,318,291,321,287,325,284,328,281,333,279,252,215,185,180,-7]]};
+// ▲表から作る:ZRUN
+/* ===== 動くブロッコZ(今日の画面のひとこと) =====
+   いつもは軽いジョグ。ときどきダッシュか、立ち止まって一息。押すとダッシュ、続けて何度も押すとプンプン。
+   食べた量や体重では、動きを変えない(怒られている、と感じさせない)。
+   電池のため:見えていないとき・窓を開いているときは描かない。さわらずに ZREST ミリ秒たつと立ち止まって、描くのをやめる。
+   端末の「視差効果を減らす」では、止まった絵のまま */
+const ZMODE={jog:{pose:'run',hz:1.5,ms:[5000,9000]},dash:{pose:'run',hz:3.6,ms:[1100,1500],lean:9},stand:{pose:'stand',hz:.5,ms:[1800,2600]},mad:{pose:'mad',hz:3,ms:[1700,1700]}};
+const ZREST=45000,ZSTEP=30,ZMIX=160,ZANGRY=5; // 描く間かく、形をつなぐ長さ(ミリ秒)、プンプンになる回数
+let zm=null,zOn=false,zSeen=0,zPokes=[];
+const zGo=(k,now)=>{const [a,b]=ZMODE[k].ms;zm={k,t:now,end:now+a+Math.random()*(b-a),ph:zm&&ZMODE[k].pose===ZMODE[zm.k].pose?zm.ph:0,from:zm&&zm.v,v:zm&&zm.v,last:now}};
+const zNext=k=>k!=='jog'?'jog':Math.random()<.65?'dash':'stand';
+// 飾り:ダッシュは後ろへ流れる線、プンプンは頭の上の湯気
+function zFx(k,now){const f=v=>v.toFixed(1),u=(n,ms)=>((now/ms+n)%1+1)%1;
+  if(k==='dash')return `<g stroke="#8B958D" stroke-width="13" stroke-linecap="round">${[[.0,250],[.4,345],[.7,430]].map(([n,y])=>{const a=u(n,300),x=95-130*a;return `<path d="M${f(x)} ${y}h${f(-60*(1-a)-10)}" opacity="${f(1-a)}"/>`}).join('')}</g>`;
+  if(k==='mad')return `<g fill="#EEF1EE">${[[0,120,-1],[.5,400,1]].map(([n,x,d])=>{const a=u(n,560);return `<path transform="translate(${f(x+d*46*a)} ${f(62-70*a)}) scale(${f(.7+.7*a)})" opacity="${f(Math.min(1,2.2*(1-a)))}" d="M-22 12a15 15 0 0 1 2-29a19 19 0 0 1 35-2a15 15 0 0 1 9 28a14 14 0 0 1-22 7a14 14 0 0 1-24-4Z"/>`}).join('')}</g>`;
+  return ''}
+function zDraw(el,now){const m=ZMODE[zm.k],L=ZRUN[m.pose];zm.ph=(zm.ph+m.hz*Math.min(100,now-zm.last)/1000)%1;zm.last=now;
+  const x=zm.ph*L.length,i=Math.floor(x)%L.length,j=(i+1)%L.length,a=m.pose==='run'?x-Math.floor(x):(1-Math.cos(Math.PI*(x-Math.floor(x))))/2,w=zm.from?Math.min(1,(now-zm.t)/ZMIX):1;
+  zm.v=L[i].map((p,n)=>{const q=p+(L[j][n]-p)*a;return w<1?zm.from[n]+(q-zm.from[n])*w:q});
+  let n=0;el.innerHTML=`<g transform="rotate(${((m.lean||0)*w).toFixed(1)} 256 440)">${ZRUN.art.replace(/~/g,()=>zm.v[n++].toFixed(1))}</g>${zFx(zm.k,now)}`}
+function zTick(){const el=!document.hidden&&tab==='today'&&$('#sheet').inert&&$('#view .zline .logo'),now=Date.now();
+  if(!el){zOn=false;return}
+  const b=el.getBoundingClientRect(),sleep=now-zSeen>ZREST;
+  if(b.bottom<0||b.top>innerHeight){zOn=false;return}
+  if(sleep&&zm.k!=='stand')zGo('stand',now);
+  else if(!sleep&&now>=zm.end)zGo(zNext(zm.k),now);
+  if(now-zm.last>=ZSTEP||!el.dataset.z){zDraw(el,now);el.dataset.z='1'}
+  if(sleep&&now-zm.t>ZMIX*2){zOn=false;return} // 立った形で止める
+  requestAnimationFrame(zTick)}
+// さわった・スクロールした・画面を描いたときに呼ぶ。もう動いていれば、休むまでの時間をのばすだけ
+function zWake(touched=true){if(calm()||S.hideZ||typeof requestAnimationFrame!=='function'||typeof innerHeight!=='number')return;const now=Date.now();if(touched||!zSeen)zSeen=now;if(zOn)return;
+  if(!zm||(zm.k==='stand'&&touched))zGo('jog',now);zm.last=now;zOn=true;requestAnimationFrame(zTick)}
+// ブロッコZを押した:ダッシュ。3秒のうちに何度も押すと、プンプン
+function zPoke(){const now=Date.now();zPokes=zPokes.filter(x=>now-x<3000);zPokes.push(now);if(calm())return;zWake();if(!zm)return;
+  if(zPokes.length>=ZANGRY){zPokes=[];zGo('mad',now)}else if(zm.k!=='mad')zGo('dash',now)}
+['pointerdown','scroll','keydown'].forEach(ev=>addEventListener(ev,()=>zWake(),{passive:true}));document.addEventListener('visibilitychange',()=>zWake());
 const APPNAME='EatMoveZ';
 /* 閉じる(×)とコピーのボタン。どの画面でも、この部品を使う */
 const XICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg>';
@@ -6929,7 +6967,7 @@ function backY(y){const at=tab+cur,go=()=>{if(backWant===y&&at===tab+cur&&!docum
 function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();fs=xs=cd=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
-  dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender()}
+  dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was)zWake()}
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});
@@ -7408,7 +7446,7 @@ const szSum=(z,n)=>Math.round(z.reduce((s,x,i)=>s+x[1]*(n[i]||0),0)*100)/100;
 const szTiles=()=>fs.sz.map(([l,x],i)=>cntTile(i,esc(l),fs.cnt?'＋':x+'g',fs.szn[i],'szadd','szsub')).join('');
 function szSync(){fs.szn=szFit(pf($('#g').value)||0);fs.szt=true}
 function szTap(i,d){const n=fs.szn;if(!fs.sz[i])return;if(d>0&&!n[i]&&!fs.szt)n.fill(0);fs.szt=true;fs.typed=false; // 開いたときに入っている数は見本なので、ほかの大きさを押したら、そちらに替える
-  n[i]=Math.min(50,Math.max(0,n[i]+d));$('#g').value=szSum(fs.sz,n);prevFood()}
+  n[i]=Math.min(50,Math.max(0,n[i]+d));$('#g').value=szSum(fs.sz,n);prevFood();bldJelly(i)}
 function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];return `<div id="amt"><div class="big"><input id="g" class="num" inputmode="decimal" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
     ${fs.sz.length?`<div class="bldg szs" id="szs">${szTiles()}</div>`:''}
     <div class="chips">${c?`<button class="chip" data-act="g" data-g="${c.n/2}">${t('food.half')}</button>`:u?`${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">${t('food.half')}</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">${t('food.big',{n:LIMITS.bigServing})}</button>`:''}`:''}
@@ -7488,6 +7526,7 @@ function buildFood(b,n){const L=b[4].map((p,i)=>[p,p[3]===1?1:n[i]||0]).filter(x
   return {n:nm(k),g:Math.round(g*10)/10,v}}
 function buildOpen(id){const b=BUILDS.find(x=>x[0]===id);if(!b)return;const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;micStop();fs.bld={b,n:buildInit(b,fs.q)};buildDraw();setTop()}
 /* 押すと1つ増え、左下の − で1つ減るタイル。具を選ぶ画面と、量の画面(大きさ×数)で使う */
+const bldJelly=i=>jelly(`.bldt:has([data-i="${i}"])`); // 押したますが、プルンとする(具・大きさで共通)
 const cntTile=(i,name,small,n,add,del)=>`<div class="bldt${n?' on':''}"><button data-act="${add}" data-i="${i}" aria-label="${t('build.add.aria',{name,n:n||0})}"><b>${name}</b>${n?`<em class="num">${n}</em>`:`<small>${small}</small>`}</button>${n?`<button class="mi" data-act="${del}" data-i="${i}" aria-label="${t('build.sub.aria',{name})}">−</button>`:''}</div>`;
 function buildDraw(){const {b,n}=fs.bld,any=Object.values(n).some(x=>x>0),always=b[4].filter(p=>p[3]===1).map(p=>p[0]),whole=b[3]&&foodOf(b[3]);
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button><h3 style="margin:14px 0 0">${b[1]}</h3>
@@ -7495,7 +7534,7 @@ function buildDraw(){const {b,n}=fs.bld,any=Object.values(n).some(x=>x>0),always
     <div class="bldg">${b[4].map((p,i)=>p[3]===1?'':cntTile(i,p[0],`${p[1]}${S.hideK?'':`<br><span class="num">${r0(partKcal(p))}</span>kcal`}`,n[i],'bldadd','bldsub')).join('')}</div>
     ${whole?`<button class="btn ghost sq" style="margin-top:12px" data-act="pick" data-id="${b[3]}">${t('build.whole')}</button>`:''}
     <div class="bldf"><button class="go f" data-act="bldgo"${any?'':' disabled'}>${any?t('common.addTo',{name:MEALS[fs.m]})+(S.hideK?'':` <span class="num">${kcalOf([buildFood(b,n)])}</span>kcal`):t('build.none')}</button></div>`}
-function buildTap(i,d){const n=fs.bld.n;n[i]=Math.min(30,Math.max(0,(n[i]||0)+d));buildDraw()}
+function buildTap(i,d){const n=fs.bld.n;n[i]=Math.min(30,Math.max(0,(n[i]||0)+d));buildDraw();bldJelly(i)}
 function buildGo(){const {b,n}=fs.bld;if(!Object.values(n).some(x=>x>0))return;const e=buildFood(b,n);if(!(e.g>0&&e.g<=LIMITS.gramsMax))return;fs.bld=null;fs.q='';fs.y=0;addCopies([e],fs.m);backToList()}
 function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 function saveFood(){
@@ -7621,7 +7660,7 @@ document.addEventListener('click',ev=>{
   else if(a==='wid'){if(!C){wid=true;b.disabled=true;wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
   else if(a==='wstart')wDone(1);
   else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
-  else if(a==='znext'){zTap++;keepRender();jelly('#view .zline .logo')}
+  else if(a==='znext'){zTap++;keepRender();zPoke();jelly('#view .zline .logo');jelly('#view .zline span','jr')}
   else if(a==='whome')openHome();
   else if(a==='whomex'){S.homeHint=2;save();keepRender()}
   else if(a==='wtype')openType();

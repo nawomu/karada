@@ -3262,6 +3262,22 @@ test('さがす: 食べた人の言葉で、材料より先に食べる物が出
   top('唐揚げ定食'); a.click('build', { id: 'teishoku' }); assert.deepStrictEqual(a.json("Object.keys(fs.bld.n).filter(i=>fs.bld.n[i]).map(i=>fs.bld.b[4][i][0])"), ['ご飯', '味噌汁', '唐揚げ']);
   a.click('bldsub', { i: '0' }); a.click('bldadd', { i: '2' }); a.click('bldgo'); assert.strictEqual(a.json('getDay(cur).foods[0].n'), '定食(味噌汁・唐揚げ2)');
 });
+test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同じ。押すとダッシュ、続けて5回でプンプン。さわらないと立ち止まって、描くのをやめる', () => {
+  require('child_process').execFileSync('node', [path.join(__dirname, '..', 'tools', 'build_run.js'), '--check'], { stdio: 'pipe' });
+  const a = load({ guide: 1 }), Z = a.json('ZRUN'), n = Z.art.split('~').length - 1;
+  for (const k of ['run', 'stand', 'mad']) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
+  a.run(`var RAF=[],NOW=1e12,EL={innerHTML:'',dataset:{},getBoundingClientRect:()=>({top:10,bottom:60})},oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
+    document.querySelector=q=>q==='#view .zline .logo'?EL:oldQ(q);$('#sheet').inert=true;zOn=false;zm=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
+  a.run('zWake();step(0);step(40)'); assert.strictEqual(a.run('zm.k'), 'jog'); assert(/<mask/.test(a.run('EL.innerHTML')) && !/~|NaN|undefined/.test(a.run('EL.innerHTML')));
+  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zm.k'), 'dash');
+  a.run('for(let i=0;i<4;i++){NOW+=200;zPoke()}step(40)'); assert.strictEqual(a.run('zm.k'), 'mad'); assert(!/~|NaN|undefined/.test(a.run('EL.innerHTML')));
+  a.run('zPoke()'); assert.strictEqual(a.run('zm.k'), 'mad', 'プンプンの途中で押しても、切らない');
+  a.run('for(let i=0;i<3000&&RAF.length;i++)step(33)'); assert.deepStrictEqual(a.json('[zm.k,zOn,RAF.length]'), ['stand', false, 0], '1分ほどで休む');
+  a.run('zWake(false);step(33);for(let i=0;i<30&&RAF.length;i++)step(33)'); assert.strictEqual(a.run('zOn'), false, '画面を作り直しただけでは、起きない');
+  a.run('zWake();step(33)'); assert.strictEqual(a.run('zm.k'), 'jog');
+  a.run("$('#sheet').inert=false;step(33)"); assert.strictEqual(a.run('zOn'), false, '窓を開いている間は描かない');
+  a.run("matchMedia=()=>({matches:true});zm=null;zWake();zPoke()"); assert.strictEqual(a.run('zm'), null, '動きを減らす設定では、動かない');
+});
 test('一覧の「＋」: 量の画面を通らずに、書いてある量のまま1回で入る', () => {
   const a = load({ guide: 1 }); a.run("foodSheet(1);fs.q='納豆';foodRows()"); const id = a.run("FID[FOODS.findIndex(f=>f[0]==='納豆')]");
   assert(a.$('#flist').innerHTML.includes(`data-act="qadd" data-id="${id}"`)); a.click('qadd', { id });
@@ -4411,7 +4427,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fclose'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
 });
 test('動き: 下のメニューは、押した絵だけが1回弾む。作り直しではくり返さず、途中なら新しい部品で続きから。日を移る・別の所から移るときは動かない', () => {
   const a = load({ guide: 1 });
