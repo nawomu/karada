@@ -3606,14 +3606,23 @@ test('具のある料理: おでんをさがすと具を選べて、押した数
   const m = a.json('getDay(cur).foods').pop(); assert(m.n.length <= 40 && /ほか\)$/.test(m.n), m.n); assert(m.g > 162); assert(!/だし|味噌・/.test(m.n));
   assert.deepStrictEqual(B.flatMap(b => b[4].flatMap(p => p[2].map(x => x[0]))).filter(id => a.run(`foodOf('${id}')==null`)), []);
 });
-test('AIにまかせる: 見つからない物とカロリーだけの画面から、名前だけを「AI待ち」で残せる', () => {
-  const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null).map(n=>[n.text,n.ask])");
-  a.run("food(0,ideal(),{m:1});foodSheet(0);fs.q=' 八つ橋 '"); a.click('nfask'); assert.deepStrictEqual(asks(), [['八つ橋', 0]]);
-  a.run("foodSheet(2);roughForm('八つ橋')"); assert(a.$('#fbody').innerHTML.includes('data-act="roughask"'));
-  a.run("$('#rg-n').value='  '"); a.click('roughask'); assert.strictEqual(asks().length, 1, '空では残さない');
-  a.run("$('#rg-n').value='団子2本'"); a.click('roughask'); assert.deepStrictEqual(asks()[1], ['団子2本', 2]);
-  assert(a.view().includes('団子2本'));
-  a.run("foodSheet(0);fs.bulk={text:'',lines:[{}]};roughForm('x',0)"); assert(!a.$('#fbody').innerHTML.includes('roughask'), '読み取りの途中の1行には出さない');
+test('AIにまかせる: 見つからない物とカロリーだけの画面から、名前と個数を「AI待ち」で残せる。あとから個数を直せる', () => {
+  const a = load({ guide: 1 }), asks = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null).map(n=>[n.text,n.ask])"), html = () => a.$('#fbody').innerHTML;
+  const fill = (n, q) => a.run(`$('#aq-n').value=${JSON.stringify(n)};$('#aq').value=${JSON.stringify(q)}`); // 試験の画面は、作った欄の値を持たないので入れる
+  a.run("food(0,ideal(),{m:1});foodSheet(0);fs.q=' 八つ橋 '"); a.click('nfask'); assert.strictEqual(asks().length, 0, '個数を聞くまでは、まだ入れない');
+  assert(html().includes('value="八つ橋"') && html().includes('id="aq"') && html().includes('data-u="粒"') && html().includes('data-act="pad"'));
+  fill('八つ橋', '1'); a.click('pad', { k: '3' }); assert.strictEqual(a.run("$('#aq').value"), '3', '最初の1字は、前の数と入れかわる');
+  a.click('asku', { u: '枚' }); a.click('askok'); assert.deepStrictEqual(asks(), [['八つ橋 3枚', 0]]);
+  a.run("foodSheet(2);roughForm('八つ橋')"); assert(html().includes('data-act="roughask"'));
+  a.run("$('#rg-n').value='  '"); a.click('roughask'); assert(html().includes('id="rg-n"'), '空では進まない');
+  a.run("$('#rg-n').value='団子2本'"); a.click('roughask'); assert(html().includes('value="団子"') && html().includes('id="aq-u">本<'), '名前に書いた数を読む');
+  fill('団子', ''); a.click('askok'); assert.deepStrictEqual(asks()[1], ['団子', 2], '数が空なら、名前だけ'); assert(a.view().includes('団子'));
+  const id = a.run("getDay(cur).notes.find(n=>n.text==='団子').id"); a.click('askedit', { id }); fill('団子', '0.5'); a.click('asku', { u: 'g' }); a.click('asku', { u: '本' }); a.click('askok');
+  assert.deepStrictEqual(asks(), [['八つ橋 3枚', 0], ['団子 0.5本', 2]], '同じ1件を直す');
+  a.click('askedit', { id }); assert(html().includes('value="0.5"')); a.click('askbulk'); assert(html().includes('id="bulk"'));
+  a.click('askedit', { id }); a.run(`getDay(cur).notes.find(n=>n.id==='${id}').done=true`); fill('べつ', '1'); a.click('askok'); assert.deepStrictEqual(asks()[1][0], '団子 0.5本', 'AIが済ませたあとは書きかえない');
+  assert.deepStrictEqual(a.json("['ビール 500ml','ピルクル400','2個','ビタミンC 2粒','パン 1.5袋'].map(askSplit)").map(x => [x.n, x.q, x.u]), [['ビール', '500', 'ml'], ['ピルクル400', '1', '個'], ['2個', '1', '個'], ['ビタミンC', '2', '粒'], ['パン', '1.5', '袋']]);
+  a.run("foodSheet(0);fs.bulk={text:'',lines:[{}]};roughForm('x',0)"); assert(!html().includes('roughask'), '読み取りの途中の1行には出さない');
 });
 
 test('一本化: 上限と決め打ちの数は LIMITS に理由つきで置く', () => {
@@ -4937,14 +4946,14 @@ test('AIにまかせる: 文が「AI待ち」で残り、合計に入らず、�
   assert.strictEqual(a.run('skipped(cur,1)'), false, '「食べなかった」は外れる');
   assert.strictEqual(a.run('totals(getDay(cur)).t[0]'), 0); assert(a.view().includes('AI待ち') && a.view().includes('&lt;b&gt;') && !a.view().includes('くらい<b>'));
   assert.deepStrictEqual(a.json('getDay(cur).notes.filter(isMemo)'), [], 'ふつうのメモには出さない');
-  a.click('askedit', { id: n.id }); a.run("$('#bulk').value='ごはん軽く1杯';bulkAct('bulkask',{})");
+  a.click('askedit', { id: n.id }); a.click('askbulk'); a.run("$('#bulk').value='ごはん軽く1杯';bulkAct('bulkask',{})");
   assert.deepStrictEqual(asks().map(x => [x.id, x.text]), [[n.id, 'ごはん軽く1杯']], '直しても1件のまま');
   a.click('askdel', { id: n.id }); assert.strictEqual(asks().length, 0); a.click('undo'); assert.strictEqual(asks()[0].id, n.id);
   // 自分で読み取って入れたら、待ちは消える
-  a.click('askedit', { id: n.id }); a.run("$('#bulk').value='ごはん150g';bulkAct('bulkread',{});fs.bulk.lines.forEach(l=>l.unsure=false);bulkAct('bulkadd',{})");
+  a.click('askedit', { id: n.id }); a.click('askbulk'); a.run("$('#bulk').value='ごはん150g';bulkAct('bulkread',{});fs.bulk.lines.forEach(l=>l.unsure=false);bulkAct('bulkadd',{})");
   assert.strictEqual(asks().length, 0); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
   // 直している間にAIが済ませたら、書きかえない
-  a.run("getDay(cur).notes.push({id:'ask-z',text:'もと',ask:1,at:'12:00'});render()"); a.click('askedit', { id: 'ask-z' });
+  a.run("getDay(cur).notes.push({id:'ask-z',text:'もと',ask:1,at:'12:00'});render()"); a.click('askedit', { id: 'ask-z' }); a.click('askbulk');
   a.run("getDay(cur).notes.find(n=>n.id==='ask-z').done=true;$('#bulk').value='べつ';bulkAct('bulkask',{})");
   assert.deepStrictEqual(asks().map(x => [x.text, x.done]), [['もと', true]]); assert(a.view().includes('もとの文'));
   // 600字まで、同期と読み込みで切れない

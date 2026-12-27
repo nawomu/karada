@@ -1357,7 +1357,12 @@ aiask.name,AIにまかせた文,Text left for AI,「AIにまかせる」の文�
 aiask.btn,AIにまかせる,Leave it to AI,まとめて入れる欄。英語は未確認
 aiask.note,文のまま残して、あとでAIにカロリーを計算してもらいます。材料や量は、ざっくりで大丈夫です。,Keeps your words as they are so your AI can work out the calories later. Rough ingredients and amounts are fine.,まとめて入れる欄。英語は未確認
 aiask.connect,{settings}の「{ai}」でAIをつなぐと、文のまま残して、AIに計算してもらうこともできます。,Connect an AI under “{ai}” in {settings} to leave your words for it to work out.,まとめて入れる欄(AIをつないでいないとき)。英語は未確認
-aiask.later,名前だけ入れる(カロリーはあとで),Add the name only (calories later),食品が見つからないとき・カロリーだけの画面。AI待ちで残す。英語は未確認
+aiask.later,名前と個数だけ入れる(カロリーはあとで),Add name and amount only (calories later),食品が見つからないとき・カロリーだけの画面。AI待ちで残す。英語は未確認
+aiask.units,個|本|枚|切れ|杯|皿|人前|袋|パック|缶|粒|g|ml,pcs|slices|cups|bowls|servings|bags|packs|cans|tablets|g|ml,名前と個数だけ入れる画面の単位。|で区切る。1つめが初めの単位。英語は未確認
+aiask.unitName,単位,Unit,同上。英語は未確認
+aiask.amtNote,数が分からないときは「{clear}」で空のまま入れられます。カロリーは、あとでAIに入れてもらえます。,"If you are not sure, tap “{clear}” and leave it empty. Your AI can fill in the calories later.",同上。英語は未確認
+aiask.save,この量に直す,Save this amount,AI待ちの文を直すとき。英語は未確認
+aiask.asText,文で書く,Write it as text,AI待ちの文を、まとめて入れる欄で直す。英語は未確認
 aiask.wait,AI待ち,Waiting for AI,食事の欄。AIがまだ計算していない文の印。英語は未確認
 aiask.how,カロリーは、まだ入っていません。AIに「{app}の{wait}を入れて」と話すと入ります。,Calories are not in yet. Tell your AI: “Fill in ‘{wait}’ in {app}.”,食事の欄(AI待ちの説明)。英語は未確認
 aiask.howOff,カロリーは、まだ入っていません。AIをつなぐと入れてもらえます。押すと、自分で直して入れられます。,"Calories are not in yet. Connect an AI to have them filled in, or tap to enter them yourself.",食事の欄(AIをつないでいないとき)。英語は未確認
