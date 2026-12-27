@@ -358,7 +358,7 @@ function write(out, { table, cols }) {
     let r = byName.get(d.name);
     if (!r) {
       r = Object.fromEntries(table.head.map(h => [h, '']));
-      Object.assign(r, { '番号': `jp-${String(++next).padStart(4, '0')}`, '名前': d.name, '出どころ': '料理の足し合わせ', '作り方': 'dishes.js', '確認': '未確認' });
+      Object.assign(r, { '番号': `jp-${String(++next).padStart(4, '0')}`, '名前': d.name, '出どころ': '料理の足し合わせ', '作り方': 'dishes.js', '種別': '料理', '確認': '未確認' });
       table.rows.push(r); added++;
     }
     r['分類'] = d.cat;

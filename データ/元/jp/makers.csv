@@ -107,10 +107,14 @@ vie,ヴィ・ド・フランス,パン,https://www.viedefrance.co.jp/menus/,,/wp
 firstkitchen,ファーストキッチン,外食,https://wendys-firstkitchen.co.jp/calorie/,,,,読めていない,90,PDF はアレルギーと産地だけ
 saintgermain,サンジェルマン,パン,https://www.saint-germain.co.jp/menu/meal_bread/;https://www.saint-germain.co.jp/menu/white_bread/;https://www.saint-germain.co.jp/menu/french_bread/,,,collect_shops,読める,30,1ページに何品も並ぶ
 danone,ダノン,乳製品・デザート,https://www.danone.co.jp/oikos/,,,collect_shops,読める,30,オイコスだけ。1ページに何品も並ぶ
-hagoromo,はごろもフーズ,缶詰,https://www.hagoromofoods.co.jp/products/home/,,,,載っていない・見つからない,90,シーチキンの会社。商品のページに数字が見つからない。一般の「ツナ缶」へつないである
-umios,マルハニチロ(ウミオス),缶詰,https://www.umios.com/jp/products/prodlist?c=1,,,,載っていない・見つからない,90,
-nissui,ニッスイ,缶詰,https://www.nissui.co.jp/product/,,,,載っていない・見つからない,90,
-kyokuyo,極洋,缶詰,https://www.kyokuyo.co.jp/product/,,,,載っていない・見つからない,90,
+hagoromo,はごろもフーズ,缶詰,https://www.hagoromofoods.co.jp/sitemap.xml,,/products/detail/\d+\.html,collect_makers,読める,90,
+umios,マルハニチロ(ウミオス),缶詰,https://www.umios.com/jp/products/prodlist?c=1,/jp/products/prodlist\?c=\d+(?:&.*)?,/jp/products/product\?j=\d+,collect_makers,読める,90,
+nissui,ニッスイ,缶詰,https://www.nissui.co.jp/sitemap.xml,,/product/\d+\.html,collect_makers,読める,90,
+kyokuyo,極洋,缶詰,https://www.kyokuyo.co.jp/cgi-bin/homesearchjson.cgi,,/home/\d+\.html,collect_makers,読める,90,
+hoko,宝幸(HOKO),缶詰,https://www.hko.co.jp/products/canning/,/products/(?:cheese|canning|freezedry|bottled|retort)/(?:contents_type=\d+)?,/products/(?:cheese|canning|freezedry|bottled|retort)/detail/id=\d+,collect_makers,読める,30,日本ハムのグループ。「日本のさば」・ロルフのチーズ
+ssk,清水食品(SSK),缶詰,https://www.ssk-ltd.co.jp/products/,/products/(?:series|use)/[a-z0-9-]+/,/products/detail/\d+,collect_makers,読める,30,
+ito,伊藤食品(あいこちゃん),缶詰,https://www.ito-foods.co.jp/c/all_category,/c/all_category/[a-z_]+(?:\?page=\d+)?,/c/all_category/[a-z_]+/\d+,collect_makers,読める,30,ページに新しい包みと古い包みの数字が並ぶ品がある。先に出る新しい方を使う
+kinoya,木の屋石巻水産,缶詰,https://store.kinoya.co.jp/sitemap1.xml,/Form/Product/ProductList\.aspx.*,/Form/Product/ProductDetail\.aspx.*,collect_makers,読める,30,
 meidiya,明治屋,缶詰,https://www.meidi-ya.co.jp/goods/food/index.html,,,,載っていない・見つからない,90,
 peyoung,まるか食品(ペヤング),めん,https://www.peyoung.co.jp/products/,,,,載っていない・見つからない,90,商品のページに数字が見つからない
 house,ハウス食品,レトルト・調味料,https://housefoods.jp/products/,,,,載っていない・見つからない,90,
@@ -206,3 +210,4 @@ ok,オーケー,スーパー,,,,,まだ調べていない,,
 costco,コストコ,スーパー,,,,,まだ調べていない,,
 seijo,成城石井,スーパー,,,,,まだ調べていない,,
 muji,無印良品,スーパー,,,,,まだ調べていない,,
+nisshinoillio,日清オイリオ,レトルト・調味料,https://www.nisshin-oillio.com/products/,,,,まだ調べていない,90,

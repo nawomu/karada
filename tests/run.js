@@ -1809,7 +1809,7 @@ test('データの一覧(kanri.html): 元の表を全部ならべていて、写
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   const src = walk(path.join(root, 'データ/元')).map(f => path.relative(root, f).split(path.sep).join('/')).filter(f => !/\.DS_Store$/.test(f));
   assert.deepStrictEqual(src.filter(f => !files.includes(f.normalize('NFC')) && !files.includes(f)), [], '元の表を足したら、kanri.html の TABLES にも足す');
-  assert(page.length < 40000, 'データを中に書きこんでいないこと(表は開くたびに読む)');
+  assert(page.length < 48000, 'データを中に書きこんでいないこと(表は開くたびに読む)'); // 40000 → 48000: つながった表へ移る仕組みと、内訳のボタンを足した分(中身のデータは増えていない)
 });
 test('管理画面: 列ごとのしぼり込み・数の範囲・並べ替え・隠す列。端末に覚えるのは、列の名前と並べ替えだけ', () => {
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'kanri.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1].replace(/\nif\(\/access_token=[\s\S]*$/, '').replace(/await import\(/g, 'await imp(');
@@ -1829,6 +1829,33 @@ test('管理画面: 列ごとのしぼり込み・数の範囲・並べ替え・
   k.openPop('分類', at); k.popDo('hide'); assert(!/data-h="分類"/.test(el('main').innerHTML)); k.openPop('', at); k.popDo('nut'); assert(!/data-h="番号"/.test(el('main').innerHTML) && /data-h="名前"/.test(el('main').innerHTML));
   assert.deepStrictEqual(JSON.parse(store['karada.kanri'])['foods-jp'], { hide: ['番号', '分類'], sort: K, dir: -1 });
   k.popDo('all'); assert(/data-h="番号"/.test(el('main').innerHTML));
+});
+test('管理画面: 会社・もとの食品でつながった行へ移れる。素材は1つずつに分けて数え、1食の量には単位が付く', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'kanri.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1].replace(/\nif\(\/access_token=[\s\S]*$/, '').replace(/await import\(/g, 'await imp(');
+  const els = {}, el = id => els[id] || (els[id] = { id, innerHTML: '', style: {}, dataset: {}, setAttribute() {}, addEventListener() {} }), doc = { getElementById: el, addEventListener(e, f) { if (e === 'click') doc.click = f; }, querySelectorAll: () => [], querySelector: el };
+  const k = new Function('document', 'localStorage', 'imp', src + `
+    const row=(h,l)=>l.map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]||''])));for(const t of TABLES)DATA[t.id]={head:[t.key],rows:[]};
+    const H=['番号','名前','素材','加工','会社','もとの食品','1食の量','重さ','状態'];
+    DATA['foods-jp']={head:[...H],rows:row(H,[['1','さば缶','さば','缶詰','','','1缶=190'],['2','さば缶(A)','さば|梅','缶詰','a','1','1缶=150|小=80'],['3','さばの開き','さば','干物','','','1枚=60'],['4','菓子(A)','梅','','a','','1個=100','不明'],['5','古い品','さば','缶詰','a','1','','','廃止']])};
+    DATA['makers-jp']={head:['記号','会社','種類','状態'],rows:row(['記号','会社','種類','状態'],[['a','A社'],['b','B社']])};
+    for(const t of TABLES)if(t.after)t.after(DATA[t.id]);
+    return {go,setF,tally,amount,DATA,S,names:()=>pick().map(x=>x[0]['名前'])}`)(doc, { getItem: () => null, setItem() {} });
+  const F = k.DATA['foods-jp'].rows, M = k.DATA['makers-jp'].rows;
+  assert.deepStrictEqual([F[1]['会社'], F[1]['もとの食品'], F[0]['会社の品数'], M[0]['アプリの品数'], M[1]['アプリの品数']], ['A社', 'さば缶', '1', '2', '0']);
+  assert.deepStrictEqual(F.slice(0, 4).map(k.amount), ['1缶 190g', '1缶 150g、小 80g', '1枚 60g', '1個(重さは非公表)']);
+  const press = (sel, dataset) => doc.click({ target: { closest: q => q.split(',').includes(sel) ? { dataset, closest: () => null } : null } });
+  k.go('foods-jp'); k.setF('素材', { v: new Set(['さば']) }); assert.deepStrictEqual(k.names(), ['さば缶', 'さば缶(A)', 'さばの開き', '古い品']);
+  assert.deepStrictEqual([...k.tally('加工')].map(([v, g]) => [v, g.length]), [['缶詰', 3], ['干物', 1]]); assert(/data-f="加工\|干物"/.test(el('facets').innerHTML));
+  press('button', { f: '加工|干物' }); assert.deepStrictEqual(k.names(), ['さばの開き']); press('button', { f: '加工|干物' }); assert.strictEqual(k.names().length, 4);
+  k.go('makers-jp'); press('td[data-j]', { j: '0|アプリの品数' }); assert.deepStrictEqual([k.S.tab, k.names()], ['foods-jp', ['さば缶(A)', '菓子(A)', '古い品']]);
+  press('td[data-j]', { j: '0|会社の品数' }); assert.deepStrictEqual(k.names(), ['さば缶(A)', '古い品']);
+});
+test('食品の表の 素材・加工・味つけ: さば・いわしを、缶詰・干物・袋入り・味で引き出せる。まちがえやすい名前には付かない', () => {
+  const R = LIB.readTable(LIB.regionFiles('jp').foods).rows.filter(r => !r['状態']), has = (r, m) => r['素材'].split('|').includes(m), of = n => R.find(r => r['名前'] === n);
+  const n = (m, f, t) => R.filter(r => has(r, m) && r['加工'] === f && (!t || r['味つけ'] === t)).length;
+  assert(n('さば', '缶詰', '水煮') >= 10 && n('さば', '缶詰', 'みそ煮') >= 10 && n('さば', 'レトルト・袋入り') >= 5 && n('さば', '干物') >= 1); assert(n('いわし', '缶詰') >= 25 && n('いわし', '干物') >= 3);
+  for (const [a, m] of [['ドライカレー', 'いか'], ['黄色いすいか', 'いか'], ['ごまさば', 'ごま'], ['片栗粉', '栗'], ['あんこう', '小豆・あんこ'], ['グレープフルーツ', 'ぶどう'], ['杏仁豆腐', '大豆'], ['コーヒー牛乳', '牛肉']]) if (of(a)) assert(!has(of(a), m), a + ' に ' + m);
+  const kinds = new Set(R.map(r => r['素材']).join('|').split('|')); for (const m of LIB.MATERIALS) assert(kinds.has(m), '使っていない素材: ' + m);
 });
 test('メーカーの表: 会社・履歴・見つけた品がつながっていて、管理画面のクラウドの行き先もアプリと同じ', () => {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -2949,7 +2976,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 1364); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 1381); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる

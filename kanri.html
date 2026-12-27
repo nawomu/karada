@@ -65,6 +65,9 @@ tbody tr:hover td{background:#1c2129}
 #flow .mm{background:#14181d;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:560px}
 #flow pre{white-space:pre-wrap;font-size:12px;color:var(--sub)}
 td a{color:#8ab8f0}
+#facets b{align-self:center;color:var(--sub);font-weight:400;font-size:12px;white-space:nowrap;margin-left:8px}#facets button{white-space:nowrap}
+td[data-j]{cursor:pointer}
+td .jp{min-height:0;padding:2px 0;border:0;background:none;color:#8ab8f0;font:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-underline-offset:2px}
 #login{max-width:380px;margin:8vh auto 0;padding:0 18px 60px;display:grid;gap:10px}
 #login h2{font-size:20px;margin:0}#login p{margin:0;color:var(--sub);font-size:13px}
 #login input{width:100%;min-height:48px;font-size:16px}#login label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
@@ -79,6 +82,7 @@ td a{color:#8ab8f0}
 <div id="tools">
 <input type="search" autocomplete="off" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
 <div class="bar"><button id="cols" aria-haspopup="dialog"></button><button id="clear">しぼり込みを全部外す</button></div>
+<div class="bar" id="facets"></div>
 <div class="info" id="info"></div><div class="chips" id="chips"></div>
 </div>
 </header>
@@ -89,8 +93,8 @@ td a{color:#8ab8f0}
 /* ===== 表の一覧。元は データ/元/ の CSV。ここに行を足せば、タブが増える ===== */
 const SRC='データ/元/';
 const TABLES=[
- {id:'foods-jp',name:'食品(日本)',file:SRC+'jp/foods.csv',key:'名前'},
- {id:'makers-jp',name:'メーカー',file:SRC+'jp/makers.csv',key:'会社',after:makerCols,note:'「アプリの品数」「最後に見た日」「次に見る日」は、食品の表と履歴から、開くたびに数えた物'},
+ {id:'foods-jp',name:'食品(日本)',file:SRC+'jp/foods.csv',key:'名前',after:foodCols,note:'「会社」「もとの食品」「会社の品数」は、押すとその先の表へ移ります。「さば」などを打つと、缶詰・干物・味つけの内訳が出ます'},
+ {id:'makers-jp',name:'メーカー',file:SRC+'jp/makers.csv',key:'会社',after:makerCols,note:'「アプリの品数」「最後に見た日」「次に見る日」は、食品の表と履歴から、開くたびに数えた物。青い数字を押すと、その会社の商品の一覧'},
  {id:'log-jp',name:'メーカーを調べた履歴',file:SRC+'jp/maker_log.csv',key:'記号'},
  {id:'seen-jp',name:'公式で見つけた品',file:SRC+'jp/maker_seen.csv',key:'商品名',note:'「見終わった日」が空の行は、まだ足すか決めていない新しい品'},
  {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
@@ -119,13 +123,30 @@ function parseCsv(text){ // "" で囲んだ中の , と改行も読む
   if(cell!==''||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.length>1||r[0]!=='');
 }
+// 食品の表: 番号で入っている「会社」「もとの食品」を名前に読みかえ、ふつうの食品には、会社の品がいくつあるかを足す(表には書かない)
+function foodCols(d){
+  const co=Object.fromEntries(DATA['makers-jp'].rows.map(r=>[r['記号'],r['会社']])),no=Object.fromEntries(d.rows.map(r=>[r['番号'],r['名前']])),n={},add='会社の品数';
+  for(const r of d.rows){if(r['状態']!=='廃止'&&r['もとの食品'])n[r['もとの食品']]=(n[r['もとの食品']]||0)+1}
+  d.head.splice(d.head.indexOf('もとの食品')+1,0,add);
+  for(const r of d.rows){r.co=r['会社'];r['会社']=co[r.co]||r.co;r['もとの食品']=no[r['もとの食品']]||'';r[add]=String(n[r['番号']]||'')}
+}
+// 押すと、ほかの表の、つながった行だけを出す列。表の列 → [移る先の表, しぼる列, しぼる値]
+const JUMP={
+  'foods-jp':{'会社':r=>['makers-jp','会社',r['会社']],'もとの食品':r=>['foods-jp','もとの食品',r['もとの食品']],'会社の品数':r=>['foods-jp','もとの食品',r['名前']]},
+  'makers-jp':{'アプリの品数':r=>['foods-jp','会社',r['会社']],'見つけた品数':r=>['seen-jp','記号',r['記号']],'最後に見た日':r=>['log-jp','記号',r['記号']]}};
+// 1つのマスに「さば|梅」のように、いくつも入る列。しぼり込みでは、1つずつに分けて数える
+const MULTI=['素材','グループ'],vals=(r,h)=>MULTI.includes(h)?String(r[h]||'').split('|'):[r[h]];
+// 字を打つか、しぼった時に、残った行の内訳を出す列。「さば」と打つと、缶詰 41・干物 1 …と出て、押すとしぼれる
+const FACETS={'foods-jp':['加工','味つけ','売り場','素材']};
+// 「1切れ=80」→「1切れ 80g」。重さが「不明」の品の 100 は、重さでなく、1個分の印
+const amount=r=>r['重さ']==='不明'?r['1食の量'].split('=')[0]+'(重さは非公表)':r['1食の量'].split('|').map(p=>p.replace(/=([\d.]+)$/,' $1g')).join('、');
 // メーカーの表に、ほかの表から数えた列を足す(表には書かない)
 function makerCols(d){
-  const last={},n={};for(const r of DATA['log-jp'].rows)if(!(last[r['記号']]>r['日']))last[r['記号']]=r['日'];
-  for(const r of DATA['foods-jp'].rows)if(r['状態']!=='廃止'&&r['グループ'])n[r['グループ']]=(n[r['グループ']]||0)+1;
-  const add=['アプリの品数','最後に見た日','次に見る日'];d.head=[...d.head.slice(0,3),'状態',...add,...d.head.slice(3).filter(h=>h!=='状態')];
-  for(const r of d.rows){const l=last[r['記号']]||'',k=+r['見る間隔(日)'];r[add[0]]=String(n[r['会社'].split('(')[0]]||0);r[add[1]]=l;
-    r[add[2]]=l&&k?new Date(Date.parse(l)+k*864e5).toISOString().slice(0,10):''}
+  const last={},n={},f={};for(const r of DATA['seen-jp'].rows)f[r['記号']]=(f[r['記号']]||0)+1;for(const r of DATA['log-jp'].rows)if(!(last[r['記号']]>r['日']))last[r['記号']]=r['日'];
+  for(const r of DATA['foods-jp'].rows)if(r['状態']!=='廃止'&&r.co)n[r.co]=(n[r.co]||0)+1;
+  const add=['アプリの品数','見つけた品数','最後に見た日','次に見る日'];d.head=[...d.head.slice(0,3),'状態',...add,...d.head.slice(3).filter(h=>h!=='状態')];
+  for(const r of d.rows){const l=last[r['記号']]||'',k=+r['見る間隔(日)'];r[add[0]]=String(n[r['記号']]||0);r[add[1]]=String(f[r['記号']]||0);r[add[2]]=l;
+    r[add[3]]=l&&k?new Date(Date.parse(l)+k*864e5).toISOString().slice(0,10):''}
 }
 const DATA={}; // id → {head:[], rows:[{…}]}
 async function load(t){
@@ -165,6 +186,8 @@ function CHECKS(){
    ['食品',[...foodChecks('foods-jp','日本'),...foodChecks('foods-us','アメリカ'),
      {t:'foods-jp',h:'日本:代表が決まっていないグループの食品',d:'仲間の言葉(丼・スープなど)だけを言われたとき、どれを出すかが表に書いてありません。わざと決めていない物もあります(毎回、確かめてもらう)。「豚肉=1」のように順番だけ決めたグループは、出ません',rows:(()=>{const L=live('foods-jp'),sp=v=>String(v||'').split('|').filter(Boolean),rep=new Set(L.flatMap(x=>sp(x[0]['代表']).map(g=>g.split('=')[0])));return L.filter(x=>sp(x[0]['グループ']).some(g=>!rep.has(g))).map(x=>x[1])})()},
      {t:'foods-jp',h:'日本:グループに入っていない料理',d:'仲間の言葉でまとめられていない料理です(1品だけの料理は、入れなくてかまいません)',rows:live('foods-jp').filter(x=>x[0]['分類']==='料理'&&!x[0]['グループ']).map(x=>x[1])},
+     {t:'foods-jp',h:'日本:会社の品がまだ無い加工食品',d:'メーカーの商品が、まだ1つもつながっていない、ふつうの加工食品です(さば缶・ハムなど)。次に会社を探す物の一覧として使います',rows:live('foods-jp').filter(x=>x[0]['種別']==='加工食品'&&!x[0].co&&!x[0]['会社の品数']).map(x=>x[1])},
+     {t:'foods-jp',h:'日本:売り場が決まっていない食品',d:'スーパーのどこにあるか。料理と外食は、空欄でかまいません',rows:live('foods-jp').filter(x=>!x[0]['売り場']&&/加工|生鮮/.test(x[0]['種別'])).map(x=>x[1])},
      {t:'foods-jp',h:'日本:読み(ひらがな)が無い',d:'ひらがなで探せません',rows:live('foods-jp').filter(x=>!x[0]['読み']).map(x=>x[1])},
      {t:'ids',h:'番号の控えにあるのに、表に無い番号',d:'前に使った番号の食品が、表から消えています',rows:DATA.ids.rows.map((r,i)=>[r,i]).filter(x=>!inTable.has(x[0]['番号'])).map(x=>x[1])},
      {t:'foods-jp',h:'表にあるのに、番号の控えに無い',d:'',rows:DATA['foods-jp'].rows.map((r,i)=>[r,i]).filter(x=>!lock.has(x[0]['番号'])).map(x=>x[1])}]],
@@ -209,7 +232,7 @@ function pick(but){
   if(S.q){const q=S.q.toLowerCase();list=list.filter(x=>head.some(h=>String(x[0][h]).toLowerCase().includes(q)))}
   for(const [h,f] of Object.entries(flt())){if(h===but||!head.includes(h))continue;
     const q=(f.t||'').toLowerCase(),cnt=f.k==='dup'?groupBy(base,x=>x[0][h]):null;
-    list=list.filter(x=>{const v=x[0][h];return (!q||String(v).toLowerCase().includes(q))&&(!f.v||f.v.has(v))&&(f.min==null||v!==''&&+v>=+f.min)&&(f.max==null||v!==''&&+v<=+f.max)&&
+    list=list.filter(x=>{const v=x[0][h];return (!q||String(v).toLowerCase().includes(q))&&(!f.v||vals(x[0],h).some(y=>f.v.has(y)))&&(f.min==null||v!==''&&+v>=+f.min)&&(f.max==null||v!==''&&+v<=+f.max)&&
       (f.k!=='empty'||v==='')&&(f.k!=='full'||v!=='')&&(!cnt||v!==''&&cnt.get(v).length>1)})}
   return list}
 const $=id=>document.getElementById(id);
@@ -231,9 +254,12 @@ function draw(){
   const on=Object.entries(fs).filter(([h])=>all.includes(h));$('clear').disabled=!on.length&&!S.q&&!S.only;
   $('chips').innerHTML=(v.sort&&all.includes(v.sort)?`<button class="on" data-x="sort">${esc(short(v.sort))} ${v.dir>0?'▲':'▼'} ×</button>`:'')+
     on.map(([h,f])=>`<button class="on" data-x="${esc(h)}">${esc(short(h))}:${esc(say(f))} ×</button>`).join('');
+  $('facets').innerHTML=S.q||on.length?(FACETS[t.id]||[]).map(h=>{const l=[...tally(h)].filter(([v])=>v).sort((a,b)=>b[1].length-a[1].length).slice(0,12);
+    return l.length?`<b>${h}</b>`+l.map(([v,g])=>`<button data-f="${h}|${esc(v)}" aria-pressed="${!!fs[h]?.v?.has(v)}">${esc(v)}<span class="n">${g.length}</span></button>`).join(''):''}).join(''):'';
+  const j=(v,h)=>v&&v!=='0'&&JUMP[t.id]?.[h];
   const shown=list.slice(0,S.limit);
   $('main').innerHTML=`<table><thead><tr><th>#</th>${head.map(h=>`<th class="${fs[h]||v.sort===h?'sel':''}${v.sort===h?(v.dir>0?' up':' dn'):''}"><button data-h="${esc(h)}" aria-haspopup="dialog" aria-label="${esc(short(h))}"><div>${hw(h)}</div></button></th>`).join('')}</tr></thead><tbody>`+
-    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${isNumCol(h)?'num':''}${v===''?' e':''}${v!==''&&fs[h]&&fs[h].k==='dup'?' d':''}"${v.length>11?` title="${esc(v)}"`:''}>${cell(v)}</td>`}).join('')}</tr>`).join('')+
+    shown.map(([r,i])=>`<tr data-i="${i}" class="${S.open.has(i)?'open':''}"><td class="rn">${i+1}</td>${head.map(h=>{const v=r[h];return `<td class="${isNumCol(h)?'num':''}${v===''?' e':''}${v!==''&&fs[h]&&fs[h].k==='dup'?' d':''}"${v.length>11?` title="${esc(v)}"`:''}${j(v,h)?` data-j="${i}|${esc(h)}"`:''}>${j(v,h)?`<button class="jp">${esc(v)}</button>`:h==='1食の量'?esc(amount(r)):cell(v)}</td>`}).join('')}</tr>`).join('')+
     `</tbody></table>`+(list.length>shown.length?`<button class="more" id="more">残りの ${list.length-shown.length} 行も出す</button>`:'');
 }
 const KIND={empty:'空欄だけ',full:'空欄でない',dup:'同じ値が2つ以上'};
@@ -255,9 +281,10 @@ ${isNumCol(h)?`<div class="r"><input id="pmin" type="number" step="any" placehol
   p.style.left=Math.max(8,Math.min(b.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(b.bottom+4,innerHeight-p.offsetHeight-8))+'px';
 }
 const NUT=h=>/^\w+:/.test(h);
+const tally=h=>groupBy(pick(h).flatMap(x=>vals(x[0],h).map(v=>[v])),x=>x[0]);
 function popList(){
   if(!POP){const hide=view().hide;$('pl').innerHTML=heads().map((h,i)=>`<label><input type="checkbox" data-c="${esc(h)}"${hide.includes(h)&&i?'':' checked'}${i?'':' disabled'}><span>${esc(short(h))}</span></label>`).join('');return}
-  const f=flt()[POP]||{},q=(f.t||'').toLowerCase(),all=[...groupBy(pick(POP),x=>x[0][POP])].filter(([v])=>!q||v.toLowerCase().includes(q)||f.v&&f.v.has(v)).sort((a,b)=>b[1].length-a[1].length);
+  const f=flt()[POP]||{},q=(f.t||'').toLowerCase(),all=[...tally(POP)].filter(([v])=>!q||v.toLowerCase().includes(q)||f.v&&f.v.has(v)).sort((a,b)=>b[1].length-a[1].length);
   $('pl').innerHTML=`<p>${all.length} 種類。選ぶと、その値の行だけになります</p>`+all.slice(0,200).map(([v,g])=>`<label><input type="checkbox" data-v="${esc(v)}"${f.v&&f.v.has(v)?' checked':''}><span>${v===''?'(空欄)':esc(v)}</span><small>${g.length}</small></label>`).join('')+(all.length>200?`<p>多い順に200まで。上の欄に字を打つと、しぼれます</p>`:'');
 }
 function popDo(k){
@@ -313,10 +340,12 @@ document.addEventListener('click',e=>{
   const pb=e.target.closest('#pop [data-p]');if(pb)return popDo(pb.dataset.p);if(e.target.closest('#pop'))return;
   const was=POP;if(was!==null)shut();
   if(e.target.closest('td a'))return;
-  const b=e.target.closest('button,tr');if(!b)return;
+  const b=e.target.closest('td[data-j],button,tr');if(!b)return;
   if(b.id==='out')return logout();if(b.closest('#login'))return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.ck){const[g,i]=b.dataset.ck.split('|'),c=CHECKS().find(x=>x[0]===g)[1][i];return go(c.t,new Set(c.rows),c.h)}
+  if(b.dataset.f){const i=b.dataset.f.indexOf('|'),h=b.dataset.f.slice(0,i),v=b.dataset.f.slice(i+1),n=new Set((flt()[h]||{}).v);n.has(v)?n.delete(v):n.add(v);return setF(h,{v:n})}
+  if(b.dataset.j){const[i,h]=b.dataset.j.split('|'),[to,c,v]=JUMP[S.tab][h](DATA[S.tab].rows[i]);F[to]={[c]:{v:new Set([v])}};return go(to)}
   if(b.id==='cols')return was===''?null:openPop('',b);
   if(b.id==='clear'){delete F[S.tab];return go(S.tab)}
   if(b.dataset.x){if(b.dataset.x==='sort'){view().sort=null;saveView()}else delete flt()[b.dataset.x];return draw()}

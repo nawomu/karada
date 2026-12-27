@@ -248,6 +248,22 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   N.forEach((n, i) => { if (!nutCol[i]) errors.push(`${file}: 栄養素 ${n[0]} の列がありません`); });
   for (const h of table.head) if (!L.FIXED.includes(h) && !nutCol.includes(h)) errors.push(`${file}: 知らない列「${h}」(nutrients.csv に無い栄養素?)`);
 
+  // 会社・もとの食品は、どちらも番号でつなぐ(名前では、つながない)
+  const makers = region === 'jp' ? new Map(L.readTable(L.path.join(L.SRC, region, 'makers.csv')).rows.map(m => [m['記号'], m])) : new Map();
+  const byNo = new Map(table.rows.map(r => [r['番号'], r]));
+  for (const r of table.rows) {
+    if (r['状態'] === '廃止' || region !== 'jp') continue; // アメリカの表は、まだ付けていない(空欄)
+    const at = `${file} ${r.line}行目(${r['番号']} ${r['名前']})`, k = r['種別'], m = makers.get(r['会社']), p = byNo.get(r['もとの食品']);
+    if (!L.KINDS.includes(k)) errors.push(`${at}: 種別は ${L.KINDS.join('・')} のどれかです「${k}」`);
+    if (r['売り場'] && !L.SHOPS.includes(r['売り場'])) errors.push(`${at}: 知らない売り場「${r['売り場']}」`);
+    for (const x of list(r['素材'])) if (!L.MATERIALS.includes(x)) errors.push(`${at}: 知らない素材「${x}」`);
+    if (r['加工'] && !L.FORMS.includes(r['加工'])) errors.push(`${at}: 知らない加工「${r['加工']}」`);
+    if (r['味つけ'] && !L.TASTES.includes(r['味つけ'])) errors.push(`${at}: 知らない味つけ「${r['味つけ']}」`);
+    if (r['会社'] && !m) errors.push(`${at}: 会社「${r['会社']}」が makers.csv にありません`);
+    if (!r['会社'] && r['公式ページ']) errors.push(`${at}: 公式ページがあるのに、会社がありません`);
+    if (m && k !== (m['種類'] === '外食' ? '外食' : '加工食品')) errors.push(`${at}: 会社の種類「${m['種類']}」と、種別「${k}」が合いません`);
+    if (r['もとの食品'] && (!p || p['状態'] === '廃止' || p['会社'] || !r['会社'])) errors.push(`${at}: もとの食品は、会社の品から、会社の無いふつうの食品の番号へつなぎます「${r['もとの食品']}」`);
+  }
   const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [], waste = {}, sizes = {};
   for (const r of table.rows) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -285,7 +301,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (ps.length > 1) sizes[id] = ps.slice(1);
     // 重さ = ふつうは空欄。「不明」は、会社が重さを公表していない品。1食分の値をそのまま 100 として持ち、アプリは g を出さずに個数で数える
     if (r['重さ'] === '不明') {
-      if (ps.length !== 1 || !/^[1-9]\d*(個|本|枚|袋|食|杯|皿|人前|パック)$/.test(ps[0][0]) || ps[0][1] !== 100) errors.push(`${at}: 重さが「不明」の食品は、1食の量を「1個=100」の形(個数=100 を1つだけ)で書きます`);
+      if (ps.length !== 1 || !/^[1-9]\d*(個|本|枚|袋|缶|食|杯|皿|人前|パック)$/.test(ps[0][0]) || ps[0][1] !== 100) errors.push(`${at}: 重さが「不明」の食品は、1食の量を「1個=100」の形(個数=100 を1つだけ)で書きます`);
       noWeight.push(id);
     } else if (r['重さ']) errors.push(`${at}: 重さは空欄か「不明」です`);
     // 食べない所 = 「さや=50」の形。栄養の値は食べる所だけなので、さや・殻・皮・骨ごと量ったときに引く割合(%)。成分表の廃棄率

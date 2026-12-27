@@ -134,7 +134,7 @@ def main():
         try: h = get(u); bad = 0
         except Exception as e:
             bad += 1; print(key, 'x', u, str(e)[:60], file=sys.stderr); time.sleep(1); continue
-        for a in re.findall(r'href=["\']([^"\'#]+)', h):
+        for a in re.findall(r'href=["\']([^"\'#]+)', h) + re.findall(r'<loc>\s*(.*?)\s*</loc>', h) + ([x['url'] for x in json.loads(h)['items'] if not x['endflag']] if key == 'kyokuyo' and u in starts else []):   # サイトの地図(sitemap.xml)からもたどる。極洋は商品の一覧が JSON で、終売の品には印がある
             v = U.urljoin(u, html.unescape(a).strip()); s = U.urlsplit(v)
             if s.netloc != host or v in seen: continue
             p = s.path + ('?' + s.query if s.query else '')
@@ -142,12 +142,18 @@ def main():
             elif walk and walk.match(p): seen.add(v); lists.append(v)
         t = text(h)
         if key == 'yakult': t = re.sub(r'(当たり\)\n)[\s\S]*?(?=\n(?:熱量|エネルギー)[^\n]*\n\(kcal\)\n\d)', r'\1', t)   # 見出しだけの並びが先にあり、そのあとに「名前・単位・数字」がある
+        if key == 'hagoromo':   # kcal と、ほかの栄養素が、離れた2か所に分かれている
+            e, z = re.search(r'エネルギー\(kcal\)[^\d]*([^\n]*?当た?り)\D{0,3}(\d[\d,.]*) *kcal', t), re.search(r'\n栄養成分\s*([^\n]*?当た?り)([\s\S]{0,300})', t)
+            t = f'{z[1]}\nエネルギー {e[2]}kcal{z[2]}' if e and z and e[1].replace(' ', '') == z[1].replace(' ', '') else ''
         L = labels(t)
+        if key == 'umios':      # 「(1缶当り・液汁含む)」が数字のあとにある
+            z = re.search(r'\(([^()\n]*当り[^()\n]*(?:\([^()\n]*\))?[^()\n]*)\)', t[t.find('エネルギー'):])
+            for x in L: x['per'] = x['per'] or (z[1] if z else '')
         if key == 'koikeya': got += koikeya(t, u); L = []
         if key in MANY: got += many(key, h, u); L = []
         if L:
             name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku') else [])] + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]   # この2社は h1 が分類の名前。h1 が絵だけの会社は、題から
-            got.append({'url': u, 'name': [x for x in name if x], 'size': re.findall(r'(?:内容量|規格)[^\n]{0,4}\n?[^\n]{0,40}', t)[:2], 'labels': L})
+            got.append({'url': u, 'name': [x for x in name if x], 'size': re.findall(r'(?:内容総?量|規格)[^\n]{0,4}\n?[^\n]{0,40}', t)[:2], 'labels': L})
         time.sleep(max(0, 1 - (time.time() - t0)))
     json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0)
     print(f'{key}: {n}ページ読み、栄養成分のあるページ {len(got)}。残り 一覧{len(lists)} 商品{len(items)}')
