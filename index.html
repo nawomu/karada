@@ -123,7 +123,7 @@ html[lang=en] .lgnm small{font-size:.345em}
 .sec-h .sum{font-size:13px;color:var(--sub)}
 .add{width:40px;height:40px;border-radius:50%;color:#14100E;font-size:21px;line-height:1;display:grid;place-items:center;margin-left:10px}
 /* 記録の見出し:名前のすぐ右に合計、右の端に大きい「＋」。カメラとは指1本分あけて、押しまちがいを防ぐ */
-.rec-h{justify-content:flex-start;gap:8px} .rec-h h2{flex:none} .rec-h .sum{flex:1;min-width:0;font-size:14px} .rec-h .add{flex:none;width:52px;height:52px;font-size:28px;margin-left:14px}
+.rec-h{justify-content:flex-start;gap:8px} .rec-h h2{flex:none} .rec-h .sum{flex:1;min-width:0;font-size:14px} .rec-h .sum .kb{font-size:28px;line-height:1.1;font-weight:700;color:var(--ink)} .rec-h .sum .kb.z{color:var(--sub)} .rec-h .add{flex:none;width:52px;height:52px;font-size:28px;margin-left:14px}
 .item.sspk+.go{margin-top:14px}
 .item.sspk{width:100%;min-height:48px;text-align:left;border-top:1px dashed var(--line)}
 .item.sspk i,.ckb i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font:700 14px/1 sans-serif;color:var(--bg)}
@@ -144,6 +144,7 @@ html[lang=en] .lgnm small{font-size:.345em}
 .item .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .item button.nm{text-align:left;min-height:40px}
 .item button.nm small::after{content:" ›"}
+.item.fd>.num{flex:none;width:72px;text-align:right;align-self:flex-start;margin-top:1px} .item.fd .nm small{margin-right:-82px;line-height:1.6} .item.fd .nm small span{white-space:nowrap} .item.fd .nm small .am{margin-right:4px} .item.fd .nm small .am::after{content:" ›"} .item.fd button.nm small:not(.inl)::after{content:none} .item.fd .nm small b{margin-left:1px;color:var(--ink);font-weight:600} /* 栄養素の行は、カロリーの下まで使う(72+すき間10) */
 .askl .rtag{margin:0 0 4px} .askl .askt{display:block} .askl button.nm small::after{content:none}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
 .aiq{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:13px}
@@ -3245,9 +3246,10 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-28.105'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-28.106'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
+  rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
   // さがす一覧
   rowsFirst:60,   // 一度に並べる食品の数。全部(約5000)を並べると、iPhone で欄を押してからカーソルが入るまで1秒ほど固まった(2026-12-27)
   rowsMore:100,   // 下まで流したときに足す数
@@ -5941,6 +5943,8 @@ const unitRec=e=>{if(e.rough)return ['',100];const k=recKey(e),f=UNIT[k]?null:(S
 const unitN=(l,n)=>n===1?l:LANG==='ja'&&/^\D*1(?![\d\/])\D*(\(.*\))?$/.test(l)?l.replace('1',n):`${l}×${n}`;
 /* 食べた数で書いた量。0.1きざみ(と 1/4・1/3)まで「0.3個」と書く。それより細かい数は空(g だけで出す) */
 const amtN=(e,u=unitRec(e))=>{if(!u||!(u[1]>0))return '';const n=Math.round(e.g/u[1]*100)/100;return n>0&&(n%.5===0||u[0]&&(n===.25||n===.33||Math.abs(n*10-Math.round(n*10))<1e-9))?(u[0]?unitN(u[0],n):'×'+n):''};
+/* 食べた物の行で、量の横に出す栄養素。「いつも見る項目」(設定の★)の上から3つ(カロリーは右に出ているので除く)。はじめは、たんぱく質・脂質・炭水化物。データが無い物は書かない。1行に収めるため、1以上は小数を出さない(くわしい数は、行を押した先) */
+const rowNut=e=>S.pins.filter(i=>i!==IX.kcal&&e.v[i]!=null).slice(0,LIMITS.rowNut).map(i=>{const x=e.v[i]*e.g/100;return `<span>${N[i][1]}<b class="num">${x>=1?r0(x):r1(x)}</b>${N[i][2]}</span>`}).join(' ');
 const amtFull=e=>{const l=cntOf(recKey(e))?'':amtN(e);return l?l+dot()+amtE(e):amtE(e)};
 const amtLabel=(c,name)=>c?t('common.countOf',{name}):t('common.gramsOf',{name}),amtUnit=c=>c?c.u:'g';
 /* 炭水化物は「糖質+食物繊維」の合計。2つ分かれば、残りの1つは足し算・引き算で出す。1つしか分からなければ、そのまま。
@@ -6001,6 +6005,7 @@ const badGrams=c=>c?t('range.count',{max:cntShow(c,LIMITS.gramsMax),unit:c.u}):t
   badWeight=()=>t('range.weight',{lo:wShow(LIMITS.weight[0]),hi:wShow(LIMITS.weight[1])});
 /* 「数字を隠す」:画面に出すカロリー・体重の数字は、ここを通す(計算と「AIに渡す文」は変えない) */
 const kc=(n,u='')=>S.hideK?'—':(n??'—')+u;
+const kcBig=n=>S.hideK?'—':`<b class="kb${n?'':' z'}">${n}</b> kcal`; // 食事と運動の見出しの合計。数字を大きく(0のときは薄く)
 const kcRow=n=>kc(n,'<small class="ku">kcal</small>'); // 記録の1行の数字。単位は小さく薄く
 const kword=(v,l,h)=>h!=null&&v>h?WORD.over:l==null||v>=l?WORD.ok:WORD.under;
 const fmt=(x,i)=>i===IX.kcal||x>=100?r0(x):x>=10?r1(x):Math.round(x*100)/100;
@@ -6589,7 +6594,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   for(let i=nd-1;i>=0;i--){const r=dayLine(shift(cur,-i));exSum+=r.ex;dl.push(r)}
   // 運動
   const dayMin=exMin([cur]),spanMin=exMin(dl.map(r=>r.k)),tr=rest||cur>TODAY()?null:exTrend(cur);
-  h+=`<div class="card move-card"><div class="sec-h rec-h"><h2>${t('common.move')}</h2><span class="sum num">${hk?(dayMin?t('common.minutes',{n:dayMin}):''):ex+' kcal'+(dayMin?dot()+t('common.minutes',{n:dayMin}):'')}</span>
+  h+=`<div class="card move-card"><div class="sec-h rec-h"><h2>${t('common.move')}</h2><span class="sum num">${hk?(dayMin?t('common.minutes',{n:dayMin}):''):kcBig(ex)+(dayMin?dot()+t('common.minutes',{n:dayMin}):'')}</span>
     <button class="add m" data-act="ex" aria-label="${t('today.ex.add')}">＋</button></div>`+
     (G&&!rest&&any?(()=>{const gd=goalDays(dl.map(r=>r.k),cur),goal=G*gd,need=Math.max(0,goal-exSum),now=exRoom(need,ex),sc=Math.max(G*1.25,ex); // 帯は、その日の目安から右ぜんぶ。数日分の足りない分を、1日に集めない
       return `<div class="duo" style="margin:0 0 6px"><div class="row"><span>${dw}</span><div class="bar"><span class="band" style="left:${G/sc*100}%;width:${(sc-G)/sc*100}%"></span><i style="background:var(--move);width:0" data-w="${ex/sc*100}"></i></div></div></div>
@@ -6604,9 +6609,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=copyRow();
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
-    h+=`<div class="card"><div class="sec-h rec-h"><h2>${m}</h2><span class="sum num" data-ms="${mi}">${kc(k,' kcal')}</span>
+    h+=`<div class="card"><div class="sec-h rec-h"><h2>${m}</h2><span class="sum num" data-ms="${mi}">${kcBig(k)}</span>
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>`+
-      (its.length?its.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small>${amtFull(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+      (its.length?its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+askRows(mi)+
       (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}" aria-label="${t('meal.viewNamed',{meal:m})}">${t('meal.view')}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+postLine(cur,'m'+mi)+'</div>';
   });

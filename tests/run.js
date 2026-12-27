@@ -3530,7 +3530,7 @@ test('保存: 注意書きを読んだあとに開き直しても、「こわれ
 });
 test('今日の記録の行: 数字に kcal を付け、「ざっくり」は出さない。合計は食事の名前のすぐ右', () => {
   const a = load({ guide: 1 }); a.run("food(0,vec({kcal:7}),{n:'八つ橋',g:100,m:0,rough:true})"); const v = a.view();
-  assert(/朝食<\/h2><span class="sum num" data-ms="0">7 kcal/.test(v)); assert(v.includes('7<small class="ku">kcal</small>') && !v.includes('rtag">ざっくり'));
+  assert(/朝食<\/h2><span class="sum num" data-ms="0"><b class="kb">7<\/b> kcal/.test(v)); assert(v.includes('7<small class="ku">kcal</small>') && !v.includes('rtag">ざっくり'));
   a.run('S.hideK=true'); assert(!a.view().includes('class="ku"'));
 });
 test('入力欄のマイク: 聞き取った文を欄に入れるだけ。使えない所では、キーボードのマイクを案内する', () => {
@@ -4043,6 +4043,13 @@ test('今日: 運動の分は「食べられる量」に足し、棒の帯も同
   a.run('S.exRate=0'); assert.deepStrictEqual(nums(), [2000, 2344, 344]);
   a.run('S.exRate=100;S.hideK=true');
   assert(!/\d{3}/.test(textOf(heroOf(a))) && heroOf(a).includes('class="band"'), textOf(heroOf(a)));
+});
+test('今日: 食べた物の行に、量の横で栄養素を3つ出す。いつも見る項目(★)の順で、データが無い物は書かない', () => {
+  const a = load({ guide: 1 }), row = () => plain(a.view().match(/<div class="item fd[\s\S]*?<\/button>/)[0]).replace(/\s/g, '');
+  a.run("food(0,vec({kcal:100,p:2.14,f:0,c:18.6}))"); const g = a.run('getDay(TODAY()).foods[0].g'), v = x => a.run(`(x=>x>=1?r0(x):r1(x))(${x}*${g}/100)`);
+  assert(row().includes(`たんぱく質${v(2.14)}g脂質0g炭水化物${v(18.6)}g`), row()); assert(!row().includes('kcal'), 'カロリーは右に1回だけ');
+  a.run("getDay(TODAY()).foods[0].v[IX.f]=null"); assert(!row().includes('脂質'), row());
+  a.run("S.pins=[0,IX.c,IX.p]"); assert(/炭水化物.*たんぱく質/.test(row()), row());
 });
 test('今日の運動: すすめる量は、多くても1日の目安まで。前の日までの足りない分を、1日に集めない', () => {
   for (const span of [2, 3, 7]) for (const done of [0, 100, 300, 900]) {
