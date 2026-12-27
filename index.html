@@ -516,7 +516,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
-.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .cmt{margin-right:8px;color:var(--sub);font-variant-numeric:tabular-nums} .board .dcm .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding:0;margin:8px 0} .board .dcm,.bday .dcm{margin-left:0} .bday h4{margin:18px 0 0;font-size:14px;color:var(--sub)} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
+.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .cmt{margin-right:8px;color:var(--sub);font-variant-numeric:tabular-nums} .board .dcm .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding:0;margin:8px 0} .board .dcm,.bday .dcm{margin-left:0} .bre{margin-left:18px} .dcm.me{border-left-color:var(--food)} .dcm.me .tx{padding:8px 0} .bth{margin:0 0 14px} .bwait{margin:4px 0 0 13px} .bform{margin:10px 0} .bfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px} .bday h4{margin:18px 0 0;font-size:14px;color:var(--sub)} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
@@ -2054,9 +2054,9 @@ const WORDS={
 'aitip.menu':['足りない物から、今日の夕食','Dinner that fills the gaps'],
 'aitip.menu.say':['{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。','Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.'],
 'aitip.morning':['毎朝5時に、今日の3食','Every morning at 5: today’s meals'],
-'aitip.morning.say':['毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。','Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board.'],
+'aitip.morning.say':['毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。伝言板に返事待ちがあれば、答えて。','Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board. Answer any messages waiting there.'],
 'aitip.evening':['毎日14時に、今晩の夕食','Every day at 2 pm: tonight’s dinner'],
-'aitip.evening.say':['毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。','Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too.'],
+'aitip.evening.say':['毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。伝言板に返事待ちがあれば、答えて。','Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too. Answer any messages waiting there.'],
 'aitip.fridge':['冷蔵庫にある物で','With what is in the fridge'],
 'aitip.fridge.say':['冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。','I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.'],
 'aitip.photo':['写真を付けて、記録','Log with a photo'],
@@ -2069,6 +2069,13 @@ const WORDS={
 'board.more.other':['この日の伝言が、あと{n}件','{n} more that day'],
 'board.older':['前の伝言も見る','Show older'],
 'board.empty':['まだ伝言はありません。つないだAIに「アプリの伝言板に残して」と頼むと、ここに届きます。','No messages yet. Ask your connected AI to leave one on the app’s message board.'],
+'board.me':['自分','You'],
+'board.reply':['返事を書く','Reply'],
+'board.new':['AIに伝言を書く','Write to your AI'],
+'board.send':['残す','Post'],
+'board.ph':['例:鶏肉がないので、別の献立にして','e.g. No chicken today. Suggest something else.'],
+'board.wait':['次にAIが見に来たとき、返事が届きます。','Your AI will reply the next time it checks in.'],
+'board.delMine':['自分の伝言を削除','Delete your message'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2177,7 +2184,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.93'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.94'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -7568,7 +7575,7 @@ const postX=x=>{const o={};
   if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
   else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))}
   else if(x.chat===true)o.chat=true;
-  else if(x.ai===true&&x.re===undefined){o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))} // AIの伝言板。ai の無い前のメモも、伝言として出す(isMemo)
+  else if((x.ai===true||x.me===true)&&x.re===undefined){if(x.me===true)o.me=true;else{o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))}if(typeof x.to==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x.to))o.to=x.to} // AIの伝言板。ai の無い前のメモも、伝言として出す(isMemo)
   else return o;
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
@@ -7594,7 +7601,8 @@ const {setItems:SETITEMS,setLoad:SETLOAD,setName:SETNAMEMAX,myFoodLoad:MYFOODLOA
 const {textMax:TEXTMAX,textGuide:GUIDELEN,lineMax:LINEMAX,chatMax:CHATMAX}=LIMITS; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
 const isDiary=n=>!!(n.post||n.re||n.chat);
 /* ふつうのメモか:おやすみ・予定・食べなかった・AI待ち・AIが直した控え の印と、日記(投稿・コメント・雑談)でない物。印を足すときは、ここでよける */
-const isMemo=n=>!n.rest&&!n.plan&&n.skip==null&&n.ask==null&&!n.undo&&!isDiary(n);
+const isMemo=n=>isMsg(n)&&!n.me; // AIが書いた伝言
+const isMsg=n=>!n.rest&&!n.plan&&n.skip==null&&n.ask==null&&!n.undo&&!isDiary(n);
 const chatsOf=k=>(getDay(k).notes||[]).filter(n=>n.chat);
 /* 行と時刻の対応(合わなければ null) */
 const atsOf=n=>Array.isArray(n.ats)&&n.ats.length===n.text.split('\n').length&&n.ats[0]?n.ats:null;
@@ -8096,14 +8104,30 @@ const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return 
   return `<div class="typeline"><button class="link" data-act="${C?'idsheet':'idset'}">${C?t('id.line'):t('id.lineMake')}</button><button class="x" data-act="idx" aria-label="${t('common.close')}">×</button></div>`};
 /* AIの伝言板。AIが leave_note で残した伝言(isMemo)を、開いている日のいちばん上に1つ、窓に新しい日から順に出す。データは S.days[日].notes だけ */
 let boardN=0; // 窓に出している日数。0 は閉じている
-const boardOf=k=>(getDay(k).notes||[]).filter(isMemo).map((n,i)=>[n,i]).sort((a,b)=>(b[0].at||'').localeCompare(a[0].at||'')||b[1]-a[1]).map(x=>x[0]); // 新しい順
-const boardDays=()=>{const today=TODAY();return Object.keys(S.days).filter(k=>k<=today&&boardOf(k).length).sort().reverse()};
-const boardCard=k=>{const a=boardOf(k);return a.length?`<div class="card board"><div class="sec-h"><h2>${t('board.title')}</h2><button class="link" data-act="board">${t('board.all')} ›</button></div>${cmRow(a[0],false,k)}${a.length>1?`<button class="link" data-act="board">${t('board.more',{n:a.length-1,count:a.length-1})}</button>`:''}</div>`:''};
-function boardSheet(){boardN=LIMITS.boardDays;boardDraw();openSheet()}
-function boardDraw(){if(!boardN)return;const ks=boardDays(),on=ks.slice(0,boardN);
-  $('#sheet').innerHTML=sheetHead(t('board.title'))+'<div class="sh-b">'+(on.length?on.map(k=>`<div class="bday"><h4>${relDay(k)||label(k)}</h4>${boardOf(k).map(n=>cmRow(n,false,k)).join('')}</div>`).join('')+(ks.length>on.length?`<div class="duobtn"><button class="btn ghost" data-act="boardmore">${t('board.older')}</button></div>`:''):`<p class="idp">${t('board.empty')}</p>`)+
+/* 返事は「書いた日」に置き、to で元の伝言の番号につなぐ(日をまたげる)。自分が書いた分は me:true。元が消えた返事は、1つの伝言として出す */
+let boardTo=null,boardTx=''; // 書いている返事の相手の番号('' は新しく書く、null は書いていない)と、書きかけの文
+const boardAll=()=>{const today=TODAY();return Object.keys(S.days).filter(k=>k<=today).sort().flatMap(k=>(S.days[k].notes||[]).filter(isMsg).map((n,i)=>({k,n,i}))).sort((a,b)=>a.k.localeCompare(b.k)||(a.n.at||'').localeCompare(b.n.at||'')||a.i-b.i)}; // 古い順
+function boardThreads(){const all=boardAll(),by=new Map(all.map(x=>[x.n.id,x])),m=new Map();
+  const root=x=>{const seen=new Set();let y=x;while(y.n.to&&by.has(y.n.to)){if(seen.has(y.n.id))return x;seen.add(y.n.id);y=by.get(y.n.to)}return y};
+  all.forEach(x=>{const r=root(x);if(!m.has(r.n.id))m.set(r.n.id,{k:r.k,root:r,re:[]});if(r!==x)m.get(r.n.id).re.push(x)});
+  return [...m.values()].reverse()} // 新しい伝言から。返事は古い順
+const boardOf=k=>boardAll().filter(x=>x.k===k).reverse(); // その日の分。新しい順
+const boardRow=x=>x.n.me?`<div class="dcm me"><span class="rtag">${t('board.me')}</span><span class="tx">${x.n.at?`<small class="cmt">${x.n.at}</small>`:''}${esc(x.n.text)}</span><button class="x" data-act="delnote" data-k="${x.k}" data-id="${esc(x.n.id)}" aria-label="${t('board.delMine')}">×</button></div>`:cmRow(x.n,false,x.k);
+const boardCard=k=>{const a=boardOf(k),x=a.find(y=>!y.n.me)||a[0];return x?`<div class="card board"><div class="sec-h"><h2>${t('board.title')}</h2><button class="link" data-act="board">${t('board.all')} ›</button></div>${boardRow(x)}<div class="bfoot"><button class="link" data-act="boardre" data-id="${esc(x.n.id)}">${t('board.reply')}</button>${a.length>1?`<button class="link" data-act="board">${t('board.more',{n:a.length-1,count:a.length-1})}</button>`:''}</div></div>`:''};
+function boardSheet(to=null){boardN=LIMITS.boardDays;if(to!==null){const h=boardThreads().find(h=>[h.root,...h.re].some(x=>x.n.id===to));if((h?h.root.n.id:'')!==boardTo)boardTx='';boardTo=h?h.root.n.id:''}
+  boardDraw();openSheet();const e=boardTo!==null&&$('#btx');if(e&&e.focus)e.focus()}
+const boardForm=()=>`<div class="bform">${micWrap('btx',`<textarea id="btx" rows="2" data-max="${TEXTMAX}" placeholder="${t('board.ph')}" aria-label="${t('board.reply')}">${esc(boardTx)}</textarea>`)}${countBox('btx',TEXTMAX,boardTx)}<div class="duobtn"><button class="btn" data-act="boardsend">${t('board.send')}</button><button class="btn ghost" data-act="boardcancel">${t('common.cancel')}</button></div></div>`;
+const boardKeep=()=>{const e=boardTo!==null&&$('#btx');if(e)boardTx=String(e.value||'')}; // 描き直す・閉じる前に、書きかけを残す
+function boardDraw(){if(!boardN)return;const th=boardThreads(),ks=[...new Set(th.map(h=>h.k))],on=ks.slice(0,boardN),shown=th.filter(h=>on.includes(h.k));
+  const thread=h=>{const last=h.re.length?h.re[h.re.length-1]:h.root,id=h.root.n.id;return `<div class="bth">${boardRow(h.root)}${h.re.length?`<div class="bre">${h.re.map(boardRow).join('')}</div>`:''}${last.n.me?`<p class="note bwait">${t('board.wait')}</p>`:''}${boardTo===id?boardForm():`<button class="link" data-act="boardre" data-id="${esc(id)}">${t('board.reply')}</button>`}</div>`};
+  $('#sheet').innerHTML=sheetHead(t('board.title'))+'<div class="sh-b">'+(boardTo===''?boardForm():`<div class="duobtn"><button class="btn ghost" data-act="boardre" data-id="">${t('board.new')}</button></div>`)+
+    (on.length?on.map(k=>`<div class="bday"><h4>${relDay(k)||label(k)}</h4>${shown.filter(h=>h.k===k).map(thread).join('')}</div>`).join('')+(ks.length>on.length?`<div class="duobtn"><button class="btn ghost" data-act="boardmore">${t('board.older')}</button></div>`:''):`<p class="idp">${t('board.empty')}</p>`)+
     `<div class="duobtn"><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button></div></div>`;
-  cmSee(on.flatMap(k=>boardOf(k).map(n=>n.id)));cmPaint()}
+  cmSee(shown.flatMap(h=>[h.root,...h.re]).filter(x=>!x.n.me).map(x=>x.n.id));cmPaint()}
+/* 送る:今日の記録に1件足すだけ。AIは次に記録を読んだときに見て、同じ伝言に返事を書く */
+function boardSend(){const e=$('#btx');if(!e||boardTo===null)return;boardTx=String(e.value||'');const text=boardTx.trim();if(!text)return e.focus&&e.focus();if(tooLong(e,boardTx,TEXTMAX))return;
+  const k=TODAY(),D=S.days[k]||(S.days[k]={foods:[],ex:[]});(D.notes||(D.notes=[])).push({id:uid(),text,me:true,...(boardTo?{to:boardTo}:{}),at:nowHM()});
+  boardTo=null;boardTx='';micStop();save();keepRender();boardDraw()}
 /* AIの使い方の1行。まだつないでいない人(3日以上記録した人)には「つなぐとできること」、つないだのに7日間AIが何も書いていない人には「聞いてみよう」。AIが読むだけの使い方は、アプリからは分からない */
 const AITIPS=['menu','morning','evening','fridge','photo','week']; // 頼み方の例。文は ui.csv の aitip.*。ホームページの tips.html も同じ文を読む
 const aiUsed=()=>[0,1,2,3,4,5,6].some(i=>{const k=shift(TODAY(),-i);return aiDay(k).length||(getDay(k).notes||[]).some(isCm)});
@@ -8323,7 +8347,7 @@ function reactRow(c,k){const b=(f,v,text)=>`<button class="rb" data-act="react" 
 function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&isCm(n));if(!n)return;n.ai=true; // 受け口 0.9.11 までのメモには ai が無く、そのままだと読み直した時に反応が落ちる
  const x=f==='gb'?+v:v;
   if(n[f]===x)delete n[f];else if(reactX({[f]:x})[f]!==undefined)n[f]=x;
-  if(f==='em')feelOpen='';popId=null;save();keepRender();boardDraw()}
+  if(f==='em')feelOpen='';popId=null;save();keepRender();boardKeep();boardDraw()}
 /* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
 const reactHint=()=>S.reactHint?'':`<div class="note rhint">${t('react.hint',{good:t('react.good'),bad:t('react.bad')})}<br><button class="link" data-act="rhint">${t('react.ok')}</button></div>`;
 /* 設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
@@ -9074,7 +9098,7 @@ function mdText(n){
     ...N.map((x,i)=>{const r=rangeTxt(T[i][0],T[i][1],i);return r?`- ${x[1]}: ${r}`:null}).filter(Boolean),
     `- ${t('export.md.exGoal',{n:S.exGoal||0})}`,...(S.goalW?[`- ${t('export.md.goalW',{n:wShow(S.goalW)})}`]:[]),`- ${t('export.md.rate',{n:exRate()})}`,
     '',`## ${t('export.md.week')}`,'',...(three.length?three.map(([h,x])=>`- ${h}: ${mdLine(x)}`):[`- ${t('export.md.noWeek')}`])];
-  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>(isMemo(e)||e.ask!=null)&&e.text);
+  xDays(n).forEach(k=>{const d=getDay(k),x=totals(d),notes=(d.notes||[]).filter(e=>(isMsg(e)||e.ask!=null)&&e.text);
     L.push('',`## ${k}(${fmtDate(k,'w')})${isRest(k)?t('export.md.rest'):''}${planOf(k)?t('export.md.plan',{n:planOf(k)}):''}`,'');
     const nv=i=>!x.miss[i]?r1(x.t[i])+'g':d.foods.some(e=>carbOf(e.v,i)!=null)?t('common.orMore',{v:r1(x.t[i])+'g'}):t('common.unknown');
     if(d.foods.length){const nn=i=>t('export.md.nutrient',{name:N[i][1],v:nv(i)});L.push(`- ${t('export.md.totalNet',{net:netOf(x),eat:r0(x.t[IX.kcal]),p:nn(IX.p),f:nn(IX.f),c:nn(IX.c),sug:nn(IX.sug),fib:nn(IX.fib),ex:x.ex})}`)}
@@ -9743,7 +9767,7 @@ function fabGo(v){const day=fabDay();fabSet(false);lastBtn=$('#fab');
   if(cur!==day){cur=day;render()}
   if(v==='ex')exSheet();else foodSheet(+v)}
 const weightGo=()=>{const w=$('#wt');if(w&&w.scrollIntoView){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}};
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();boardN=0;fs=xs=cd=null;paceOn=false;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();if(boardN)boardKeep();boardN=0;fs=xs=cd=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
   dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was)zWake()}
@@ -10532,7 +10556,7 @@ document.addEventListener('click',ev=>{
   else if(a==='sspick')ssPick(d.id);
   else if(a==='savesetgo')saveSetGo();
   else if(a==='react')setReact(d.k,d.id,d.f,d.v);
-  else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender();boardDraw()}
+  else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender();boardKeep();boardDraw()}
   else if(a==='rhint'){S.reactHint=true;save();keepRender()}
   else if(a==='newset')setOpen(null);
   else if(a==='editset'){const st=setBy('sets',d.id);if(st)setOpen(st);else foodList()}
@@ -10600,9 +10624,12 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex'){exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0}
   else if(a==='min'){$('#min').value=d.m;prevEx()}
-  else if(a==='delnote'){const D=S.days[d.k||cur];if(!D)return;D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();keepRender();boardDraw()}
+  else if(a==='delnote'){const D=S.days[d.k||cur];if(!D)return;D.notes=(D.notes||[]).filter(e=>e.id!==d.id);if(boardTo===d.id){boardTo=null;boardTx=''}save();keepRender();boardKeep();boardDraw()}
   else if(a==='board')boardSheet();
-  else if(a==='boardmore'){boardN+=LIMITS.boardDays;boardDraw()}
+  else if(a==='boardre')boardSheet(d.id||'');
+  else if(a==='boardsend')boardSend();
+  else if(a==='boardcancel'){boardTo=null;boardTx='';micStop();boardDraw()}
+  else if(a==='boardmore'){boardKeep();boardN+=LIMITS.boardDays;boardDraw()}
   else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next')});
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}

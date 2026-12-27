@@ -715,7 +715,16 @@ test('AIの伝言板: 開いている日の新しい1つを上に出し、窓に
   assert.deepStrictEqual(a.json('cmNew()'), [], '窓で見たら、印は消える');
   a.click('react', { k: d(0), id: 'n1', f: 'gb', v: '1' }); assert.deepStrictEqual(a.json("cleanNote(S.days[TODAY()].notes[0])"), { text: '朝の分', ai: true, by: 'Claude', gb: 1, at: '05:00' });
   a.click('react', { k: d(1), id: 'n0', f: 'gb', v: '-1' }); assert.strictEqual(load(a.store['karada.v1']).run(`S.days['${d(1)}'].notes[0].gb`), -1, '前のメモの反応も、開き直して残る');
-  a.click('delnote', { k: d(1), id: 'n0' }); assert(!a.sheet().includes('前のメモ')); a.run('closeSheet()'); assert.strictEqual(a.run('boardN'), 0);
+  // 返事:今日の記録に足し、元の伝言の下に出る。AIの返事が付くと待ちが消え、今日の画面の上にも出る
+  a.click('boardre', { id: 'n0' }); assert(a.sheet().includes('id="btx"')); a.run("$('#btx').value='  鶏肉がない '"); a.click('boardsend');
+  const mine = a.json('S.days[TODAY()].notes').find(n => n.me); assert.deepStrictEqual([mine.text, mine.to, mine.ai], ['鶏肉がない', 'n0', undefined]);
+  assert.deepStrictEqual(load(a.store['karada.v1']).json('S.days[TODAY()].notes').find(n => n.me), mine, '開き直しても同じ');
+  let u = a.sheet(); assert(u.indexOf('前のメモ') < u.indexOf('鶏肉がない') && u.includes(a.run("t('board.wait')")) && !u.includes('id="btx"')); assert.deepStrictEqual(a.json('cmNew()'), [], '自分の分は新着にしない');
+  a.run(`S.days[TODAY()].notes.push({id:'r1',text:'では豆腐で',ai:true,by:'Muse',to:'${mine.id}',at:'23:59'});boardDraw();render()`); u = a.sheet();
+  assert(u.indexOf('鶏肉がない') < u.indexOf('では豆腐で') && !u.includes(a.run("t('board.wait')"))); assert(a.view().includes('では豆腐で'));
+  assert.strictEqual(a.json('boardThreads().find(h=>h.root.n.id==="n0").re.length'), 2, '返事への返事も、同じ伝言にまとめる');
+  a.run("S.days[TODAY()].notes.push({id:'c1',text:'輪1',ai:true,to:'c2'},{id:'c2',text:'輪2',ai:true,to:'c1'})"); assert.strictEqual(a.json("boardThreads().filter(h=>/輪/.test(h.root.n.text)).length"), 2, '輪になっていても、消えずに出る');
+  a.click('delnote', { k: d(1), id: 'n0' }); assert(!a.sheet().includes('前のメモ') && a.sheet().includes('鶏肉がない'), '元が消えても、返事は残る'); a.run('closeSheet()'); assert.strictEqual(a.run('boardN'), 0);
   const e = load({ guide: 1 }); e.click('board'); assert(e.sheet().includes(e.run("t('board.empty')")));
 });
 test('AIに聞いてみよう: つないだのに7日使っていない人と、3日記録してつないでいない人にだけ出る。×で30日。文はホームページと同じ', () => {

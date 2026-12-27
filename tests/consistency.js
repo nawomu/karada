@@ -68,6 +68,12 @@ async function contract() {
   await call('add_exercise', { date: today, items: [{ name: long, minutes: 40, kcal: 220 }] });
   await call('set_weight', { date: today, kg: 66.66 });
   await call('leave_note', { date: today, text: 'めも'.repeat(200) });
+  const memo = [...store.values()].find(e => e.kind === 'note' && e.data.ai && !e.data.re);
+  await call('leave_note', { text: '返事です', by: 'Muse', reply_to: memo.id });
+  if (![...store.values()].some(e => e.data.to === memo.id && e.data.by === 'Muse' && e.day === today)) err('受け口', '伝言への返事が、元の伝言につながりません');
+  store.set('mine1', { ...memo, id: 'mine1', data: { text: '鶏肉がない', me: true, to: memo.id, at: '23:59' } });
+  { const r = await call('get_records', { days: 1 }), s = JSON.stringify(r), W = 'unanswered_messages';
+    if (!s.includes(W) || !s.includes('鶏肉がない')) err('受け口', '返事待ちの伝言が、AI に渡りません'); }
   const ex = [...store.values()].find(e => e.kind === 'ex');
   await call('add_comment', { date: today, about: 'lunch', text: '😀'.repeat(400), by: 'あ'.repeat(30) });
   await call('add_comment', { date: today, about: 'exercise', exercise_id: ex.id, text: 'いいね' });

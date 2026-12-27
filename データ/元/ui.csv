@@ -1452,9 +1452,9 @@ aitip.sched,「毎朝」「毎日」の文は、決まった時間に動く機�
 aitip.menu,足りない物から、今日の夕食,Dinner that fills the gaps,AIの使い方の案内。英語は未確認
 aitip.menu.say,{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。,Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.,AIの使い方の案内。英語は未確認
 aitip.morning,毎朝5時に、今日の3食,Every morning at 5: today’s meals,AIの使い方の案内。英語は未確認
-aitip.morning.say,毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。,"Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board.",AIの使い方の案内。英語は未確認
+aitip.morning.say,毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。伝言板に返事待ちがあれば、答えて。,"Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board. Answer any messages waiting there.",AIの使い方の案内。英語は未確認
 aitip.evening,毎日14時に、今晩の夕食,Every day at 2 pm: tonight’s dinner,AIの使い方の案内。英語は未確認
-aitip.evening.say,毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。,"Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too.",AIの使い方の案内。英語は未確認
+aitip.evening.say,毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。伝言板に返事待ちがあれば、答えて。,"Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too. Answer any messages waiting there.",AIの使い方の案内。英語は未確認
 aitip.fridge,冷蔵庫にある物で,With what is in the fridge,AIの使い方の案内。英語は未確認
 aitip.fridge.say,冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。,"I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.",AIの使い方の案内。英語は未確認
 aitip.photo,写真を付けて、記録,Log with a photo,AIの使い方の案内。英語は未確認
@@ -1467,3 +1467,10 @@ board.more.one,この日の伝言が、あと{n}件,{n} more that day,AIの伝�
 board.more.other,この日の伝言が、あと{n}件,{n} more that day,AIの伝言板。英語は未確認
 board.older,前の伝言も見る,Show older,AIの伝言板。英語は未確認
 board.empty,まだ伝言はありません。つないだAIに「アプリの伝言板に残して」と頼むと、ここに届きます。,No messages yet. Ask your connected AI to leave one on the app’s message board.,AIの伝言板。英語は未確認
+board.me,自分,You,AIの伝言板。英語は未確認
+board.reply,返事を書く,Reply,AIの伝言板。英語は未確認
+board.new,AIに伝言を書く,Write to your AI,AIの伝言板。英語は未確認
+board.send,残す,Post,AIの伝言板。英語は未確認
+board.ph,例:鶏肉がないので、別の献立にして,e.g. No chicken today. Suggest something else.,AIの伝言板。英語は未確認
+board.wait,次にAIが見に来たとき、返事が届きます。,Your AI will reply the next time it checks in.,AIの伝言板。英語は未確認
+board.delMine,自分の伝言を削除,Delete your message,AIの伝言板。英語は未確認
