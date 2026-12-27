@@ -3455,6 +3455,7 @@ test('量: 個数の欄とグラムの欄は、どちらを打っても合う。
   key('0', '.', '3'); assert.deepStrictEqual([v('#gn'), v('#g')], ['0.3', '15'], '最初の1字は、見本の1と入れかわる');
   assert(a.$('#prev').innerHTML.includes('21') && a.$('#gk').innerHTML.includes('21'), 'カロリーは、数のすぐ横にも出る');
   key('del', 'del', 'del', '2'); assert.deepStrictEqual([v('#gn'), v('#g')], ['2', '100']);
+  key('8', 'clr'); assert.deepStrictEqual([v('#gn'), v('#g')], ['', ''], '「クリア」で、両方の欄が空になる'); assert(/data-k="clr"[^>]*>クリア</.test(a.run('padBox()')) && /1文字消す/.test(a.run('padBox()')), '消すボタンは、言葉でも分かる'); key('2'); assert.deepStrictEqual([v('#gn'), v('#g')], ['2', '100']);
   a.run("padOn('g')"); key('7', '5'); assert.deepStrictEqual([v('#gn'), v('#g')], ['1.5', '75'], 'グラムを打てば、個数が合う');
   key('.', '.', '5'); assert.strictEqual(v('#g'), '75.5', '点は1つだけ'); key('9', '9', '9', '9'); assert(v('#g').length <= a.run('GLONG'));
   a.run("padOn('gn')"); key('0', '.', '3'); a.click('addfood');
