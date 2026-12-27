@@ -4671,7 +4671,22 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`#flist .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
+});
+test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
+  const a = load({ guide: 1 });
+  a.run(JLDOM); const T = timers(a);
+  a.click('food', { m: '2' });
+  a.run("fs.q='ビール'; foodRows()");
+  const id = a.run("rowKey(allFoods().find(f=>f[0]==='ビール'))"), n = () => a.run("getDay(cur).foods.length");
+  const last = () => a.run('T.filter(x=>x[1]===cssMs("--jl-t")).slice(-1)[0][0]()');
+  a.click('qadd', { id });
+  assert.strictEqual(n(), 1); assert.strictEqual(a.run('fs.q'), 'ビール', '動いている間は、一覧を残す');
+  assert(a.json('jlNow.map(j=>j.q)').includes(`#flist .qa[data-id="${id}"]`), '押した「＋」が動く');
+  a.run("fs.q='ビール 黒'"); last(); assert.strictEqual(a.run('fs.q'), 'ビール 黒', '打ち直した言葉は消さない');
+  a.run("fs.q='ビール'"); a.click('qadd', { id }); const c = a.run('T.length'); a.click('qadd', { id });
+  a.run(`T[${c - 1}][0]()`); assert.strictEqual(a.run('fs.q'), 'ビール', '続けて押したら、前の待ちは無くなる');
+  last(); assert.strictEqual(a.run('fs.q'), '', '終わったら消える');
 });
 test('動き: 下のメニューは、押した絵だけが1回弾む。作り直しではくり返さず、途中なら新しい部品で続きから。日を移る・別の所から移るときは動かない', () => {
   const a = load({ guide: 1 });
