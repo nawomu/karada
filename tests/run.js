@@ -2107,7 +2107,7 @@ const heads = a => [...a.$('#flist').innerHTML.matchAll(/<h4 class="xh">([^<]*)<
 const chipNames = a => [...a.$('#fbody').innerHTML.matchAll(/data-act="refood" data-i="\d+">([^<]*) [\d.]+g</g)].map(m => m[1]);
 
 test('候補: 記録が無いと、食事ごとの候補が先に出て、そのあとは表の順', () => {
-  const a = load();
+  const a = load(); a.run('LIMITS.rowsFirst=1e9'); // 並び順を見るため、全部を一度に出す
   for (const m of [0, 1, 2, 3]) {
     a.run(`foodSheet(${m})`);
     const start = a.json(`startNames(${m})`), names = listed(a);
@@ -2129,7 +2129,7 @@ test('候補の表: 無い番号・知らない食事・重なりを見つける
   assert(/同じ食品が2回/.test(all) && /番号の食品がありません/.test(all) && /食事は/.test(all) && /間食の候補は1〜12個/.test(all), all);
 });
 test('くせ: この食事で1回でも記録したものがボタンに出る。多い順で、量はいちばん最近。ほかの食事の分は分けて足す', () => {
-  const a = load();
+  const a = load(); a.run('LIMITS.rowsFirst=1e9');
   a.run(`food(3,vec({kcal:4}),{n:'コーヒー',g:150,m:0}); food(2,vec({kcal:4}),{n:'コーヒー',g:200,m:0});
     food(1,vec({kcal:100}),{n:'食パン',g:60,m:0}); food(61,vec({kcal:1}),{n:'古い物',m:0}); food(1,vec({kcal:500}),{n:'外食',m:0,rough:true});
     food(1,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1}); food(2,vec({kcal:200}),{n:'うどん(ゆで)',g:200,m:1});`);
@@ -2143,7 +2143,7 @@ test('くせ: この食事で1回でも記録したものがボタンに出る�
   a.click('refood', { i: '0' });
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g,f.m])'), [['コーヒー', 200, 0]]);
   a.run('foodSheet(0); foodDetail(FOODS.findIndex(f=>f[0]===\'食パン\'))');
-  assert(a.$('#fbody').innerHTML.includes('id="g" class="num" inputmode="decimal" value="60"'), '前の量がはじめに入る');
+  assert(a.$('#fbody').innerHTML.includes('id="g" class="num sm" inputmode="none" value="60"'), '前の量がはじめに入る');
 });
 test('くせ: ボタンに入りきらない分は、一覧のいちばん上に出る', () => {
   const a = load();
@@ -2552,7 +2552,7 @@ test('検索: セットと、記録にだけある名前も出る', () => {
 });
 test('量: 最後に入れた量がはじめに入る(この食事の分を先に)。60日より前でも使う', () => {
   const a = load();
-  const g = () => +a.$('#fbody').innerHTML.match(/id="g" class="num" inputmode="decimal" value="([\d.]+)"/)[1];
+  const g = () => +a.$('#fbody').innerHTML.match(/id="g" class="num[^"]*" inputmode="none" value="([\d.]+)"/)[1];
   const open = m => a.run(`foodSheet(${m}); foodDetail(FOODS.findIndex(f=>f[0]==='食パン'))`);
   open(0); assert.strictEqual(g(), 60, '記録が無ければ1食の量');
   a.run("food(90,vec({kcal:4}),{n:'食パン',g:45,m:2})");
@@ -3000,7 +3000,7 @@ test('食べない所: さや・殻・皮ごと量ったときは、食べる所
   a.run('foodSheet(3)'); a.click('pick', { id }); assert(body().includes('さやつき')); assert(/小鉢1杯/.test(body())); assert.deepStrictEqual(a.json('fs.szn'), [1]); assert(a.$('#wnote').textContent.includes('さやをのぞいた'));
   a.run("$('#g').value='200';fs.typed=true;szSync();prevFood()"); assert(a.$('#prev').innerHTML.includes('236'));
   a.run("$('#amt').outerHTML=''"); a.click('waste'); const h = a.$('#amt').outerHTML;
-  assert(/value="200"/.test(h) && /aria-pressed="true"/.test(h) && /szadd/.test(h) && !/id="prev"/.test(h), h);
+  assert(/value="200"/.test(h) && /aria-pressed="true"/.test(h) && /小鉢1杯=90g/.test(h) && !/id="prev"/.test(h), h);
   assert(a.$('#prev').innerHTML.includes('118')); assert(a.$('#wnote').textContent.includes('100g'));
   a.click('addfood'); assert.deepStrictEqual(foods(), [['枝豆', 100]]);
   // 直すときは、食べる所の g から始まる。食べない所の無い食品には出ない
@@ -3392,6 +3392,36 @@ test('量: 大きさごとに、飲んだ数だけ押して入れられる(350ml
   a.run(`mutDay().foods=[];save();foodSheet(3);foodDetail(${i})`); a.click('szadd', { i: '1' }); assert.strictEqual(g(), '500', '見本の1本は、ほかの大きさを押したら替わる');
   a.run("foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='卵'))"); a.click('szadd', { i: '0' }); assert.strictEqual(g(), '100', '大きさが1つの食品も、押した数で入る');
   a.run("$('#g').value='120';szSync()"); assert.deepStrictEqual(n(), [0], 'ちょうどにならない量は、数を出さない');
+});
+test('量: 個数の欄とグラムの欄は、どちらを打っても合う。テンキーで 0.3個 と入れられ、あとで見ても 0.3個', () => {
+  const a = load({ guide: 1 }), v = q => String(a.$(q).value), key = (...ks) => ks.forEach(k => a.click('pad', { k })), i = a.run("FOODS.findIndex(f=>f[0]==='卵')");
+  a.run(`foodSheet(1);foodDetail(${i})`); a.$('#gn').value = '1'; a.$('#g').value = '50';
+  assert.deepStrictEqual(a.json('[fs.one,fs.pad]'), [{ u: '個', one: 50 }, 'gn']);
+  key('0', '.', '3'); assert.deepStrictEqual([v('#gn'), v('#g')], ['0.3', '15'], '最初の1字は、見本の1と入れかわる');
+  assert(a.$('#prev').innerHTML.includes('21') && a.$('#gk').innerHTML.includes('21'), 'カロリーは、数のすぐ横にも出る');
+  key('del', 'del', 'del', '2'); assert.deepStrictEqual([v('#gn'), v('#g')], ['2', '100']);
+  a.run("padOn('g')"); key('7', '5'); assert.deepStrictEqual([v('#gn'), v('#g')], ['1.5', '75'], 'グラムを打てば、個数が合う');
+  key('.', '.', '5'); assert.strictEqual(v('#g'), '75.5', '点は1つだけ'); key('9', '9', '9', '9'); assert(v('#g').length <= a.run('GLONG'));
+  a.run("padOn('gn')"); key('0', '.', '3'); a.click('addfood');
+  const e = a.json('getDay(TODAY()).foods[0]'); assert.strictEqual(e.g, 15); assert(a.run('amtFull(getDay(TODAY()).foods[0])').startsWith('0.3個'));
+  a.run(`editFood('${e.id}')`); assert(/id="gn"[^>]*value="0.3"/.test(a.$('#sheet').innerHTML), '直す画面でも 0.3個 から始まる');
+  a.run("foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='ビール'))"); a.click('szadd', { i: '1' }); assert.deepStrictEqual([v('#gn'), v('#g')], ['1', '500'], '500ml缶を押したら、500ml缶で数える');
+  key('0', '.', '5'); assert.strictEqual(v('#g'), '250');
+  // 1食が半分の食品は、1つぶんに直して数える。個数だけの食品と、数え方の無い食品は、欄が1つ
+  assert.strictEqual(a.json("numOne(['1/2缶',95],null)").one, 190); assert.strictEqual(a.run("numOne(['1個',100],{u:'個'})"), null);
+  assert(!/inputmode="decimal"/.test(a.run("amountBox(['1個',50],false,50,null)")), 'iPhone のキーボードは出さない');
+});
+test('後ろの幕: シートがせり上がる途中に押しても閉じない。ボタンの「閉じる」は、いつでも閉じる', () => {
+  const a = load({ guide: 1 }), open = () => a.run("document.body.classList.contains('open')");
+  a.run('foodSheet(1)'); a.click('shade'); assert(open()); a.run('sheetAt-=LIMITS.slideMs+1'); a.click('shade'); assert(!open());
+  a.run('foodSheet(1)'); a.click('close'); assert(!open());
+});
+test('さがす: 開いたらカーソルが入る。一覧は少しずつ出す', () => {
+  const a = load({ guide: 1 }); a.run('foodSheet(1)');
+  assert(/barDraw\(\);openSheet\(\);focusKey\('#q'\)/.test(APPSRC));
+  const n = () => (a.$('#flist').innerHTML.match(/data-act="pick"/g) || []).length; assert.strictEqual(n(), a.run('LIMITS.rowsFirst'));
+  assert(a.run('fs.rest.length') > 1000, '残りは、流したときに出す'); a.$('#fend').insertAdjacentHTML = () => {}; a.run('foodMore()'); assert.strictEqual(a.run('fs.lim'), a.run('LIMITS.rowsFirst+LIMITS.rowsMore'));
+  a.run('foodRows()'); assert.strictEqual(n(), a.run('fs.lim'), '描き直しても、出した所まで残る'); a.run("fs.q='さば';foodRows()"); assert(n() <= a.run('LIMITS.rowsFirst'));
 });
 test('まとめて入れる: 大きさと本数を話しても、本数どおりに読む', () => {
   const a = load({ guide: 1 }), r = q => a.json(`parseBulk(${JSON.stringify(q)},2).map(l=>[l.f&&l.f[0],l.g])`);

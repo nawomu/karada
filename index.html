@@ -388,12 +388,13 @@ body.open .scrim{opacity:1;pointer-events:auto} body.open .sheet{transform:none}
 body.kb .sheet{top:calc(var(--vvt,0px) + 6px);bottom:auto;height:calc(var(--vvh,86vh) - 6px);padding-bottom:10px} body.kb .sh-b{padding-bottom:0} body.kb .sh-b textarea{max-height:calc(var(--vvh,100vh)*.34)}
 body.kb .sh-b .go,body.kb .sh-b .kbstick{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 0 var(--card),0 16px 0 var(--card),0 36px 0 var(--card)}
 body.kb .sh-b .kbstick{background:var(--card)}
+body.kb .scrim{background:var(--card);transition:none} body.kb #fbody.typing .catrow{display:none} /* キーボードとシートのすき間に、後ろの画面の字を透かさない。打っている間は、分類の列をたたんで結果を広く見せる */
 body.kb .fadd,body.kb .fbar:not(.act){display:none} /* 「入れました」の一覧は、キーボードが出ている間だけたたむ(欄とボタンの場所を空ける。閉じると戻る) */
 body.kb .wl-foot{bottom:var(--kb,0px);padding-bottom:22px}
 body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:none}
 .sh-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
 .sh-h h3{margin:0;font-size:17px}
-.sh-b{flex:1;overflow:auto;overflow-wrap:anywhere;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.sh-b{flex:1;overflow:auto;overflow-wrap:anywhere;padding:5px 16px 16px;/* 上の5px: 欄の選択の枠が切れないように */-webkit-overflow-scrolling:touch}
 .sh-h h3{flex:1;min-width:0} .sh-h{gap:10px}
 .hgo{flex:none;min-width:76px;height:44px;padding:0 18px;border-radius:99px;background:var(--food);color:#14100E;font-size:15px;font-weight:700} .hgo.m{background:var(--move)} .hgo:disabled{background:var(--field);color:var(--sub)} .hgo[hidden]{display:none}
 .sh-h .done{min-height:40px;min-width:64px;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
@@ -453,6 +454,8 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .big{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
 .big input{width:130px;font-size:32px;padding:6px 10px;border:2px solid var(--edge);border-radius:14px;text-align:right;background:var(--field)}
 .big input:focus{outline:none;border-color:var(--food)}
+.big{flex-wrap:wrap} .big i{font-style:normal;color:var(--sub)} .big #gn{width:92px} .big .gk{margin-left:auto;font-size:20px;white-space:nowrap} .big input.sm{width:80px;font-size:20px} .big input.pon{border-color:var(--food)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px} .pad button{height:46px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink);font-size:22px;font-weight:600;touch-action:manipulation} .pad button:active{background:var(--food);color:var(--bg)}
 .big input.long{font-size:22px}
 .prev{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .prev div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;color:var(--sub)}
@@ -584,7 +587,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 </nav>
 <button class="fab" id="fab" data-act="fab" aria-expanded="false" aria-controls="fabm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="fabm" id="fabm" data-act="fab" hidden></div>
-<div class="scrim" data-act="close"></div>
+<div class="scrim" data-act="shade"></div>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
 <div class="dlg" id="dlg" hidden></div>
 
@@ -1115,6 +1118,9 @@ const WORDS={
 'food.withWaste':['{part}つき','With {part}'],
 'food.wasteOn':['{part}をのぞくと、食べる所は {g}g です。','Edible part without {part}: {g} g.'],
 'food.wasteOff':['{part}をのぞいた、食べる所の重さです。','Weight of the edible part, without {part}.'],
+'food.pad':['数字のボタン','Number pad'],
+'food.pad.del':['1文字消す','Delete one digit'],
+'food.measure':['目安:{unit}={g}g','Guide: {unit} = {g} g'],
 'food.half':['半分','Half'],
 'food.big':['大盛り({n}倍)','Large ({n}x)'],
 'food.rough.required':['{name}(必ず)','{name} (required)'],
@@ -2136,9 +2142,14 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.88'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.89'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
+  // さがす一覧
+  rowsFirst:60,   // 一度に並べる食品の数。全部(約5000)を並べると、iPhone で欄を押してからカーソルが入るまで1秒ほど固まった(2026-12-27)
+  rowsMore:100,   // 下まで流したときに足す数
+  slideMs:500,    // シートがせり上がっている間(0.42秒)は、後ろの幕を押しても閉じない
+
   mealShare:3, // 食事の「バランス」で、1食の目安を1日の目標の何分の1にするか
   // さがして見つからなかった食べ物
   missMax:60,     // ためる言葉の数。設定としてクラウドに送るので、古い物から落とす
@@ -7611,8 +7622,8 @@ const amtE=e=>amtOf(recKey(e),e.g);
 const unitRec=e=>{if(e.rough)return ['',100];const k=recKey(e),f=UNIT[k]?null:(S.myFoods||[]).length?allFoods().slice(FOODS.length).find(f=>rowKey(f)===k):null;return UNIT[k]||(f&&unitOf(f))||null};
 /* 「1枚」の3つ分を「3枚」にする。数が1つだけの呼び名(1枚・茶碗1杯・1本(350ml))は数を入れかえ、ほか(1/2本・2枚)は「×3」を付ける */
 const unitN=(l,n)=>n===1?l:LANG==='ja'&&/^\D*1(?![\d\/])\D*(\(.*\))?$/.test(l)?l.replace('1',n):`${l}×${n}`;
-/* 食べた数で書いた量。ちょうどの数でなければ空(g だけで出す) */
-const amtN=(e,u=unitRec(e))=>{if(!u||!(u[1]>0))return '';const n=Math.round(e.g/u[1]*100)/100;return n>0&&n%.5===0?(u[0]?unitN(u[0],n):'×'+n):''};
+/* 食べた数で書いた量。0.1きざみ(と 1/4・1/3)まで「0.3個」と書く。それより細かい数は空(g だけで出す) */
+const amtN=(e,u=unitRec(e))=>{if(!u||!(u[1]>0))return '';const n=Math.round(e.g/u[1]*100)/100;return n>0&&(n%.5===0||u[0]&&(n===.25||n===.33||Math.abs(n*10-Math.round(n*10))<1e-9))?(u[0]?unitN(u[0],n):'×'+n):''};
 const amtFull=e=>{const l=cntOf(recKey(e))?'':amtN(e);return l?l+dot()+amtE(e):amtE(e)};
 const amtLabel=(c,name)=>c?t('common.countOf',{name}):t('common.gramsOf',{name}),amtUnit=c=>c?c.u:'g';
 /* 炭水化物は「糖質+食物繊維」の合計。2つ分かれば、残りの1つは足し算・引き算で出す。1つしか分からなければ、そのまま。
@@ -9542,7 +9553,7 @@ function mealEdit(id){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret
   if(fs.ret==='list'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0}const p=e.rough?null:editAmt(e);Object.assign(fs,{id,view:null,typed:false,szt:false,nf:null},p&&p.set);
   $('#fbody').innerHTML=(fs.ret==='meal'?`<button class="chip" data-act="mealview">${t('meal.back')}</button>`:`<button class="chip" data-act="back">${t('common.back')}</button>`)+(p?`<h3 style="margin:14px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${p.box()}<button class="go f" data-act="upfood">${t('common.apply')}</button>`:
     `<div class="form">${roughEdit(e)}<button class="go f" data-act="uprough">${t('common.apply')}</button></div>`);
-  if(p)prevFood();setTop();barDraw()}
+  if(p)prevFood();setTop();barDraw();$('#fadd').hidden=true} // 直している間は、下の「いま入れた1つ」をしまう(同じ品の量が2か所に出るため)
 const mealAgain=()=>{if(fs&&fs.view==='meal')mealDraw()}; // 確認の画面で消した・戻したとき
 // 直し終わったら、確認の画面から来たときは確認へ、そうでなければ閉じる
 function editDone(){if(fs&&fs.added){fs.dirty=true;if(fs.ret==='list'){backToList();drawAdded()}else mealOpen()}else{closeSheet();render()}}
@@ -9586,7 +9597,7 @@ function micTap(id){const el=$('#'+id),SR=window.SpeechRecognition||window.webki
   try{m.start()}catch(e){return micKeyboard(id,e&&e.name)}
   if(el.blur)el.blur();micMark();micSay(id,t('mic.listening'));
   setTimeout(()=>{if(mic===m&&!live)micSay(id,(isIOS()?t('mic.keyboard'):t('mic.off'))+' (wait)')},6000)}
-/* キーボードは勝手に出さない(iPhone では、出すと一覧と「入れた分」が隠れる)。マウスのある端末だけ、検索の欄に戻す */
+/* 入れたあとは、キーボードを出さない(iPhone では、出すと「入れた分」と合計が隠れる)。マウスのある端末だけ、検索の欄に戻す */
 const finePointer=()=>typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches;
 // 一覧の上で押して入れたとき:打った言葉があれば消して、一覧の先頭に戻す。無ければ、並びも位置もそのまま
 function listAdded(){if(!fs.q)return;fs.q='';const q=$('#q');q.value='';if(q.blur)q.blur();foodRows();setTop();if(finePointer())q.focus()}
@@ -9621,7 +9632,8 @@ const viewKey=()=>{const v=$('#view'),a=document.activeElement;return v.contains
 const focusKey=q=>{const el=$(q);if(el&&el.focus)el.focus({preventScroll:true})};
 const modal=on=>{const sh=$('#sheet');sh.inert=!on;['main','nav'].forEach(q=>{const el=$(q);if(el)el.inert=on})};
 const intoSheet=()=>{const sh=$('#sheet');if(sh.focus&&!(sh.contains&&sh.contains(document.activeElement)))sh.focus({preventScroll:true})};
-function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classList.contains('open')){opener=keyOf(lastBtn);sheetY=scrollY}
+let sheetAt=0; // シートを開いた時刻
+function openSheet(){undoBar(null);const sh=$('#sheet');if(!document.body.classList.contains('open')){opener=keyOf(lastBtn);sheetY=scrollY;sheetAt=Date.now()}
   document.body.classList.add('open');modal(true);
   const h=sh.querySelector&&sh.querySelector('.sh-h h3');if(h){h.id='sh-t';sh.setAttribute('aria-labelledby','sh-t')}
   intoSheet()}
@@ -9676,7 +9688,7 @@ function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=ne
   return {freq:mine.concat(other).map(e=>{const f=now.get(recKey(e));return f?{...e,n:f[0],v:rowV(f),...fidProp(ROWFID.get(f))}:e}),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[],st0:heroState(),day0:cur};
   $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('common.addTo',{name:MEALS[m]}))}${closeBtn('fclose')}</div>
-  <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div><div class="fbar" id="fbar"></div>`;foodList();barDraw();openSheet()}
+  <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div><div class="fbar" id="fbar"></div>`;foodList();barDraw();openSheet();focusKey('#q')} // 開いたら、さがす欄にカーソルを入れる(阿部さん)。押した操作の中で呼ばないと、iPhone はキーボードを出さない
 /* 何も打たずに開いたときの並び。この食事で記録したもの(ボタンに出した分はのぞく)→はじめの候補(START)→ほか(表の順)。
    L は [食品, 番号]。見出しと中身の組にして返す */
 function foodSections(L,m,shown){const by=new Map();L.forEach(x=>{const k=rowKey(x[0]);if(!by.has(k))by.set(k,x)});
@@ -9744,7 +9756,7 @@ const pu=(f,i)=>{const u=listUnit(f);return f[i]==null?null:u?(i===IX.kcal+FV?Ma
 const perText=f=>{const u=listUnit(f);return !u?t('food.per.g100'):cntOf(rowKey(f))?t('food.per.official',{unit:u[0]}):f[1]===CAT.dish?t('food.per.unit',{unit:u[0]}):t('food.per.serving',{unit:u[0],g:u[1]})};
 function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''); // さがしている間は、前回の食事・セット・よく食べるものを隠す
   // 字を打っている間は、上のボタン2つと並べ替えの列もたたむ(キーボードの上に、結果が1件半しか見えなかったため)。並べ替えを選んでいるときは、外せるように残す
-  const typing=!!fs.q.trim(),fold=(q,on)=>{const el=$(q);if(el)el.hidden=on};fold('#ftwo',typing);fold('#fsort',fs.sort===''&&(typing||!fs.so));
+  const typing=!!fs.q.trim(),fold=(q,on)=>{const el=$(q);if(el)el.hidden=on};fold('#ftwo',typing);const fb=$('#fbody');if(fb&&fb.classList)fb.classList.toggle('typing',typing&&fs.cat===CAT.all&&fs.sort==='');fold('#fsort',fs.sort===''&&(typing||!fs.so));
  
   const pool0=allFoods().map((f,i)=>[f,i]).filter(([f])=>fs.cat===CAT.all||f[1]===fs.cat);let word=fs.q,qs=qForms(word),L=findFoods(pool0,qs);
   if(!L.length&&/.の./.test(word)){word=word.replace(/の/g,' ');qs=qForms(word);L=findFoods(pool0,qs)} // 「セブンのおにぎり」。そのままで無ければ、「の」で分けて、両方に当たる物をさがす
@@ -9768,10 +9780,20 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   // 打った言葉に品がいくつも並んでいたら、まとめて入れる画面へ移れるようにする(読点・コンマで区切ったとき、または、そのままでは見つからないとき)
   const several=splitSpoken(fs.q).length>1&&(/[、，,]/.test(fs.q)||(!L.length&&!top&&!btop));
   const offer=several?`<button class="btn ghost" style="width:100%;min-height:44px;margin-bottom:10px" data-act="bulkfrom">${t('food.bulk.fromSearch')}</button>`:'';
-  $('#flist').innerHTML=offer+btop+top+((plainList?L.map(html).join(''):foodSections(L,fs.m,fs.freq.map(recKey)).map(([h,a])=>`<h4 class="xh">${h}</h4>`+a.map(html).join('')).join(''))||(top||btop?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`))+
+  // 一度に並べるのは LIMITS.rowsFirst 件まで。下まで流したら、続きを足す(foodMore)。全部を並べると、iPhone で欄を押しても1秒ほど固まる
+  const rows=plainList?L.map(x=>()=>html(x)):foodSections(L,fs.m,fs.freq.map(recKey)).flatMap(([h,a])=>a.map((x,i)=>()=>(i?'':`<h4 class="xh">${h}</h4>`)+html(x))),lk=[fs.q,fs.cat,fs.sort].join('\n');
+  if(fs.lk!==lk){fs.lk=lk;fs.lim=LIMITS.rowsFirst}
+  fs.rest=rows.slice(fs.lim);
+  $('#flist').innerHTML=offer+btop+top+(rows.length?rows.slice(0,fs.lim).map(f=>f()).join('')+'<i id="fend" hidden></i>':'')+(rows.length?'':top||btop?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`)+
     (!top&&!btop&&!L.length&&fs.q.trim()?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ ${t('food.register')}</button>`);
   markQa();
 }
+// 一覧の下に近づいたら、続きを足す
+function foodMore(){const e=$('#fend');if(!e||!fs||!fs.rest||!fs.rest.length)return;const add=fs.rest.splice(0,LIMITS.rowsMore);fs.lim+=add.length;e.insertAdjacentHTML('beforebegin',add.map(f=>f()).join(''));markQa()}
+document.addEventListener('scroll',e=>{const b=e.target;if(b.classList&&b.classList.contains('sh-b')&&b.scrollHeight-b.scrollTop-b.clientHeight<900)foodMore()},true);
+document.addEventListener('focusin',e=>{if(fs&&e.target&&(e.target.id==='g'||e.target.id==='gn')&&$('.pad'))padOn(e.target.id)});
+/* さがす欄にカーソルがある間に一覧を指で流したら、キーボードをしまう(一覧と「前回の食事」を広く見せる) */
+document.addEventListener('touchmove',e=>{const q=document.activeElement;if(q&&q.id==='q'&&e.target.closest&&e.target.closest('#ftwo,#fquick,#flist'))q.blur()},{passive:true});
 /* 見つからないとき:打った言葉を持ったまま、次へ進めるようにする */
 /* 見つからなかった言葉をためる(新しい順)。打っている途中の言葉を入れないように、2秒そのままだったときと、次へのボタンを押したときだけ。
    同じ日に、その続きを打ったら(「やつ」→「やつはし」)長いほうだけ残す。いま見つかる言葉は、missOpen が出さない */
@@ -10153,11 +10175,24 @@ const szSum=(z,n)=>Math.round(z.reduce((s,x,i)=>s+x[1]*(n[i]||0),0)*100)/100;
 const szTiles=()=>fs.sz.map(([l,x],i)=>cntTile(i,esc(l),fs.cnt?'＋':x+'g',fs.szn[i],'szadd','szsub')).join('');
 function szSync(){fs.szn=szFit(pf($('#g').value)||0);fs.szt=true}
 function szTap(i,d){const n=fs.szn;if(!fs.sz[i])return;if(d>0&&!n[i]&&!fs.szt)n.fill(0);fs.szt=true;fs.typed=false; // 開いたときに入っている数は見本なので、ほかの大きさを押したら、そちらに替える
-  n[i]=Math.min(50,Math.max(0,n[i]+d));$('#g').value=szSum(fs.sz,n);prevFood();bldJelly(i)}
-function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];return `<div id="amt"><div class="big"><input id="g" class="num" inputmode="decimal" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
-    ${fs.sz.length?`<div class="bldg szs" id="szs">${szTiles()}</div>`:''}
-    <div class="chips">${c?`<button class="chip" data-act="g" data-g="${c.n/2}">${t('food.half')}</button>`:u?`${dish?`<button class="chip" data-act="g" data-g="${Math.round(u[1]/2)}">${t('food.half')}</button><button class="chip" data-act="g" data-g="${Math.round(u[1]*LIMITS.bigServing)}">${t('food.big',{n:LIMITS.bigServing})}</button>`:''}`:''}
-      ${(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
+  n[i]=Math.min(50,Math.max(0,n[i]+d));$('#g').value=szSum(fs.sz,n);fs.padNew=true;prevFood();bldJelly(i)}
+/* 個数の欄(#gn)と重さの欄(#g)。本当の量は、いつも #g。個数を打てば重さに直し、重さを打てば個数に直す(0.3個 ⇄ 15g)。
+   個数の数え方と1個ぶんの重さは、1食の量の呼び名(UNIT)から読む。個数だけで数える食品(cntOf)は、#g がそのまま個数 */
+const numOne=(u,c)=>{if(!u||c)return null;const p=unitParts(u[0]);return p&&p.n>0?{u:p.u,one:u[1]/p.n}:{u:u[0],one:u[1]}};
+const gnShow=()=>{const x=pf($('#g').value);return isNaN(x)||!fs.one?'':Math.round(x/fs.one.one*100)/100};
+const gnRead=x=>{const n=pf(x);return isNaN(n)?'':Math.round(n*fs.one.one*10)/10};
+/* アプリの中のテンキー。iPhone のキーボードを出さないので、栄養の見込みを見ながら打てる。欄を選んで最初の1字は、前の数と入れかわる */
+const PADK=['7','8','9','4','5','6','1','2','3','.','0','del'];
+const padBox=()=>`<div class="pad" role="group" aria-label="${t('food.pad')}">${PADK.map(k=>`<button data-act="pad" data-k="${k}"${k==='del'?` aria-label="${t('food.pad.del')}"`:''}>${k==='del'?'⌫':k}</button>`).join('')}</div>`;
+function padOn(id){fs.pad=id;fs.padNew=true;for(const q of ['gn','g']){const e=$('#'+q);if(e&&e.classList)e.classList.toggle('pon',q===id)}}
+function padKey(k){const id=fs.pad&&$('#'+fs.pad)?fs.pad:fs.one?'gn':'g',e=$('#'+id);if(!e)return;let v=fs.padNew?'':String(e.value);
+  if(k==='del')v=fs.padNew?'':v.slice(0,-1);else if(k==='.')v=v.includes('.')?v:(v||'0')+'.';else v=v==='0'?k:v+k;
+  if(v.length>GLONG)return;if(fs.pad!==id)padOn(id);fs.padNew=false;e.value=v;amtTyped(id)}
+function amtTyped(id){fs.typed=true;if(id==='gn')$('#g').value=gnRead($('#gn').value);szSync();const g=$('#g');if(g.classList)g.classList.toggle('long',String(g.value).length>GLONG);prevFood(id)}
+function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
+    ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(u[0]),g:u[1]})}</p>`:''}
+    <div class="chips">${(c?[[c.n/2,t('food.half')]]:u?[...REGION==='us'?[]:[[4,'1/4'],[3,'1/3']].map(([k,l])=>[Math.round(u[1]/k*10)/10,l]),[Math.round(u[1]/2*10)/10,t('food.half')],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
+      .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
     </div><div class="prev" id="prev"></div>`}
 // row は、食品の一覧に無い物(前の記録だけにある名前)を開くとき。1つ分は、前に食べた量
 function foodDetail(i,row,prev){
@@ -10169,9 +10204,12 @@ function foodDetail(i,row,prev){
   prevFood();
 }
 const GLONG=6; // 量の欄は、これより長いと字を小さくする(32px のままだと 7 字で右が切れる)
-function prevFood(){
+function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=fs.szn.map((n,i)=>n?i:-1).filter(i=>i>=0);
+    if(fs.sz.length>1&&on.length===1){fs.one=numOne(fs.sz[on[0]],null);$('#gu').textContent=fs.one.u} // 大きさがいくつもある食品は、押した大きさで数える(500ml缶を押したら 1缶=500g)
+    gn.value=gnShow()}
   const f=fs.food,g=Math.max(0,amountIn()||0); // マイナスを打っている間は 0 として出す(足すボタンでは理由を言って止める)
   const c=(i)=>f[i+FV]==null?'—':fmt(f[i+FV]*g/100,i);
+  const gk=$('#gk');if(gk)gk.innerHTML=S.hideK?'':kcRow(kc(c(IX.kcal)));
   const sz=$('#szs');if(sz&&fs.sz)sz.innerHTML=szTiles();
   if(fs.w)$('#wnote').textContent=fs.wo?t('food.wasteOn',{part:fs.w[0],g}):t('food.wasteOff',{part:fs.w[0]});
   $('#prev').innerHTML=[IX.kcal,IX.p,IX.f,IX.salt,...CARB.filter(i=>i===IX.c||f[i+FV]!=null),IX.a,IX.d].map(i=>`<div class="${carbCls(i)}"><b class="num">${i!==IX.kcal?c(i):kc(c(i))}</b>${i!==IX.kcal?`${N[i][1]}${carbTag(i)} ${N[i][2]}`:N[i][2]}</div>`).join('');
@@ -10244,7 +10282,7 @@ function buildDraw(){const {b,n}=fs.bld,any=Object.values(n).some(x=>x>0),always
     <button class="go f" data-act="bldgo"${any?'':' disabled'}>${any?t('common.addTo',{name:MEALS[fs.m]})+(S.hideK?'':` <span class="num">${kcalOf([buildFood(b,n)])}</span>kcal`):t('build.none')}</button>`;barDraw()}
 function buildTap(i,d){const n=fs.bld.n;n[i]=Math.min(30,Math.max(0,(n[i]||0)+d));buildDraw();bldJelly(i)}
 function buildGo(){const {b,n}=fs.bld;if(!Object.values(n).some(x=>x>0))return;const e=buildFood(b,n);if(!(e.g>0&&e.g<=LIMITS.gramsMax))return;fs.bld=null;fs.q='';fs.y=0;addCopies([e],fs.m);backToList()}
-function backToList(){foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
+function backToList(){foodList();if(fs.added)drawAdded();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 function saveFood(){
   const ed=fs.edit,at=ed?myAt(ed):-1,typed=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),n=at>=0&&typed===ed.n?S.myFoods[at][0]:typed,k=pf($('#nf-'+IX.kcal).value);
   if(!n)return refuse($('#nf-n'),t('range.name'));if(tooLong($('#nf-n'),$('#nf-n').value,LIMITS.nameMax))return;if(!(k>=0&&k<=LIMITS.kcalMax))return refuse($('#nf-'+IX.kcal),badKcal(0,LIMITS.kcalMax));
@@ -10411,6 +10449,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
   else if(a==='close')userClose();
+  else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
   else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.bld=null;fs.y=sb?sb.scrollTop:0;foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
@@ -10451,7 +10490,8 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('bulk'))bulkAct(a,d);
   else if(a==='askdel')delRecs(cur,[{key:'notes',id:d.id}]);
   else if(a==='askedit'){const n=(getDay(cur).notes||[]).find(n=>n.id===d.id);if(n&&!n.done){foodSheet(n.ask);fs.bulk={text:n.text,lines:null,ask:n.id};bulkDraw();setTop()}}
-  else if(a==='g'){$('#g').value=d.g;szSync();prevFood()}
+  else if(a==='g'){$('#g').value=d.g;fs.padNew=true;szSync();prevFood()}
+  else if(a==='pad')padKey(d.k);
   else if(a==='szadd'||a==='szsub')szTap(+d.i,a==='szadd'?1:-1);
   else if(a==='waste'){const [u,dish,c]=fs.box,x=$('#g').value,g=!fs.typed&&fs.szn.some(n=>n)?szSum(szList(u,c,!fs.wo&&fs.w),fs.szn):x; // 重さを打っていなければ、数はそのまま、ごとの重さに直す
     $('#amt').outerHTML=amountBox(u,dish,g,c,fs.w,!fs.wo).replace(/<div class="prev"[^]*$/,'');prevFood()}
@@ -10559,7 +10599,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='sn'){const d=(fs&&fs.set)||(xs&&xs.set);if(d)d.n=el.value}
   else if(el.dataset.si!=null&&fs&&fs.set){const e=fs.set.items[+el.dataset.si];e.g=cntRead(cntOf(recKey(e)),el.value);$('#stot').innerHTML=setKcal()}
   else if(el.dataset.xi!=null&&xs&&xs.set){const i=+el.dataset.xi,e=xs.set.items[i];e[el.dataset.f]=el.value;if(e.mets){const k=$('#xsk-'+i);if(k&&!S.hideK)k.textContent=t('common.approxKcal',{n:exsKcal(e)})}}
-  else if(el.id==='g'){fs.typed=true;szSync();if(el.classList)el.classList.toggle('long',String(el.value).length>GLONG);prevFood()}
+  else if(el.id==='g'||el.id==='gn'){fs.padNew=false;amtTyped(el.id)}
   else if(el.id==='min')prevEx();
   else if(el.id==='em')editMin();
   else if(el.id==='ek')xs.auto=false; // 人がカロリーを打った

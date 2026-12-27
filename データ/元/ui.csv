@@ -516,6 +516,9 @@ food.count,数,Number,食品の量を決める画面。個数で数える食品�
 food.withWaste,{part}つき,With {part},食品の量を決める画面。さや・殻・皮・骨ごと量った重さか。英語は未確認
 food.wasteOn,{part}をのぞくと、食べる所は {g}g です。,Edible part without {part}: {g} g.,上のボタンを押したとき。英語は未確認
 food.wasteOff,{part}をのぞいた、食べる所の重さです。,"Weight of the edible part, without {part}.",上のボタンを押していないとき。英語は未確認
+food.pad,数字のボタン,Number pad,食品の量を決める画面のテンキー。読み上げ用。英語は未確認
+food.pad.del,1文字消す,Delete one digit,同上。読み上げ用。英語は未確認
+food.measure,目安:{unit}={g}g,Guide: {unit} = {g} g,食品の量を決める画面。数の欄の1つ分が何かを示す。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
 food.rough.required,{name}(必ず),{name} (required),カロリーだけの記録。英語は未確認
