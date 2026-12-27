@@ -177,6 +177,26 @@ test('目標: コースはいくつでも重ねられる。どの組み合わせ
   assert.deepStrictEqual(load({ course: 'protein', guide: 1 }).json('S.course'), ['protein'], '前の版の形');
   a.run("useSettings({course:'lowcarb',kcal:2144},null)"); assert.deepStrictEqual(a.json('S.course'), ['lowcarb']); a.run("useSettings({course:['salt','x',null],kcal:2144},null)"); assert.deepStrictEqual(a.json('S.course'), ['salt']);
 });
+test('1週間で見ると: 3日分たまったら、足りない栄養素を残りのカロリーに収まる物で出す。1日の上限をこえる物は、すすめない', () => {
+  const a = load({ guide: 1 }), IX = a.json('IX');
+  const full = "(o=>vec(Object.assign(Object.fromEntries(N.map((n,i)=>[n[0],T0[i][0]||0])),o)))";
+  a.run(`var T0=targets(); S.span=2; for(let d=1;d<=2;d++)food(d,${full}({kcal:2000,d:0}))`); assert.deepStrictEqual(a.json('weekTips(targets(),500,totals(getDay(cur)).t)'), []);
+  a.run(`food(3,${full}({kcal:2000,d:0})); render()`);
+  const w = a.json('weekTips(targets(),500,totals(getDay(cur)).t).map(x=>[x.i,x.pct,x.c.map(c=>c.f[IX.kcal+FV]*c.g/100)])');
+  assert.strictEqual(w[0][0], IX.d); assert.strictEqual(w[0][1], 0); assert(w[0][2].length && w[0][2].every(k => k <= 500));
+  assert(a.run("weekTips(targets(),60,totals(getDay(cur)).t)[0].c.every(c=>c.f[IX.kcal+FV]*c.g/100<=60)")); assert.deepStrictEqual(a.json('weekTips(targets(),0,totals(getDay(cur)).t)[0].c'), []);
+  assert.deepStrictEqual(a.json(`weekTips(targets(),500,totals(getDay(cur)).t,[${IX.d}])`), [], 'ほかで出した物は、くり返さない');
+  const st = a.json('N.map(()=>0)'); st[IX.d] = 95; assert(a.json(`weekTips(targets(),500,${JSON.stringify(st)})[0].c.map(c=>c.a)`).every(x => x <= 5), '今日の分と足して、上限をこえない');
+});
+test('栄養素: 数日の平均が範囲内でも、今日だけで上限をこえたら知らせる。平均で足りない行には、今日の分も並べる', () => {
+  const a = load({ guide: 1 }), zn = a.json('IX.zn'); a.run("S.span=2; food(1,vec({kcal:2000,zn:0,p:80})); food(0,vec({kcal:2000,zn:60,fe:4,salt:9,p:80})); food(0,vec({kcal:10,zn:0})); render()");
+  const row = q => (R => R)(a.run(`(s=>nutRows(s,'今日').row(IX.${q}).h)(viewStats())`));
+  assert(/class="nut over/.test(row('zn')) && row('zn').includes('今日だけで上限の133%'), row('zn')); assert(!/今日だけで上限/.test(row('salt')), '塩分は、ならして見る');
+  assert(row('fe').includes('今日の分は53%'), row('fe')); assert(zn > 0);
+  const csv = fs.readFileSync(path.join(__dirname, '..', 'データ/元/jp/targets.csv'), 'utf8').split(/\r?\n/).slice(1), want = [...new Set(csv.filter(l => l.includes('上限:耐容上限量')).map(l => l.split(',')[0]))].sort();
+  assert.deepStrictEqual(a.json('N.filter((n,i)=>dayCap(i)&&targets()[i][1]!=null).map(n=>n[0])').sort(), want, '1日ごとに見るのは、表で耐容上限量とした物だけ');
+  a.run('S.span=1; render()'); assert(!row('fe').includes('今日の分は'), '今日だけを見ているときは、くり返さない');
+});
 test('今日: 栄養素の欄は、はじめから全部開く。閉じた欄だけ、端末に覚える', () => {
   const a = load({ guide: 1 }), g = a.json('GROUPS.map(g=>g[0])').slice(1), open = () => g.map(x => new RegExp(`data-nut="${x}" open`).test(a.view()));
   a.run("food(0,vec({kcal:100}));render()"); assert(open().every(Boolean) && open().length === g.length);

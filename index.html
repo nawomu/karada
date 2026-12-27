@@ -977,6 +977,11 @@ const WORDS={
 'today.sugg.unknown':['数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。','Many records have no values (such as rough entries), so some nutrients are unknown and left out.'],
 'today.sugg.overItem':['{name}(1日あたり+{n})','{name} (+{n} a day)'],
 'today.sugg.over':['{list}。少し控えると{ok}に近づきます','{list}. Cutting back a little helps you get to “{ok}”'],
+'today.week.title':['1週間で見ると、そろそろ','Over the week: time for these'],
+'today.week.pct':['1週間の平均は目標の{n}%','Weekly average: {n}% of target'],
+'today.week.full':['今日のカロリーはもう十分です。明日からで大丈夫です。','You have enough calories today. Tomorrow is fine.'],
+'today.nut.today':['{day}の分は{n}','{day}: {n}'],
+'today.nut.cap':['{day}だけで上限の{n}','{day} alone: {n} of the limit'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
 'today.nut.avg':['{day}を含む{n}日の1日平均','Daily average of {n} days incl. {day}'],
 'today.nut.band':['青緑の帯が目標の範囲','Teal band = target range'],
@@ -2202,7 +2207,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.97'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.98'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -2269,6 +2274,7 @@ const LIMITS={
   bigServing:1.5,   // 「大盛り」は1食の何倍か。ボタンと、話した言葉の読み取りで同じ。理由の記録なし(外食の大盛りの目安と推測)
   // 傾向の見せ方
   trendDays:28,     // 運動の矢印で「ふだん」にする日数(確認事項「運動の見せ方」)。28の理由の記録なし(4週間で曜日のかたよりを消すためと推測)
+  weekMin:3,        // 「1週間で見ると、そろそろ」を出すまでに要る、7日の中の記録の日数。仮の数
   trendMin:14,      // 「ふだん」が出るまでに要る日数(確認事項「運動の見せ方」)。理由の記録なし
   trendBand:15,     // ±この%までは「いつも通り」(確認事項「運動の見せ方」)。理由の記録なし
   burnDays:28,      // 「記録から見た消費カロリー」に使う日数。理由の記録なし(体重の水分の上下より長くとるためと推測)
@@ -7838,6 +7844,11 @@ function win(){const n=shownSpan(),ks=[cur],lo=targets()[IX.kcal][0];for(let i=1
 const needOf=(i,T,sum,k,st)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*LIMITS.needMax-st[i],u==null?Infinity:u-st[i]))};
 /* 栄養素 i を補える食品(n 個まで)。選ぶのは身近な食材(EXFOOD。元は foods.csv の「食材例」)と、自分の食品から。1食で多くとれて、カロリーが高すぎない物を選び(+150 は仮の数)、とれる量の多い順に並べる */
 const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を出さない項目(増やすことをすすめないもの)
+/* 1日ごとに上限を見る栄養素(国の基準の「耐容上限量」がある物)。平均が範囲内でも、1日でこえたら知らせる。
+   カロリー・三大栄養素・糖質・飽和脂肪酸・塩分の上限は、ならして見る目安なので入れない */
+const dayCap=i=>![IX.kcal,IX.p,IX.f,IX.c,IX.sug,IX.sat,IX.salt].includes(i);
+/* その日に食べた分(st)に1食足しても、1日の上限をこえない食べ物だけにする */
+const safeFoods=(foods,T,st)=>{const cap=N.map((_n,j)=>j).filter(j=>dayCap(j)&&T[j][1]!=null);return foods.filter(f=>{const u=unitOf(f),g=(u?u[1]:100)/100;return cap.every(j=>st[j]+(f[j+FV]||0)*g<=T[j][1])})};
 function suggFor(i,T,foods,n=3){const l=T[i][0];
   return foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1||(!uo&&f[1]!==CAT.mine))return null; // 1食の量を決めていない表の食品(乾物・粉など)は、100gで勧めない
@@ -7852,11 +7863,21 @@ function advise(T,avg,sum,k,miss,st){
   const short=[];
   N.forEach((_n,i)=>{if(NOSUG.includes(i))return;const l=T[i][0];if(l!=null&&!unknownNut(i,miss,win())&&avg[i]<l*LIMITS.shortLine)short.push([i,(l-avg[i])/l])});
   short.sort((a,b)=>b[1]-a[1]);
-  const foods=allFoods();
+  const foods=safeFoods(allFoods(),T,st);
   const tips=short.slice(0,3).map(([i])=>({i,need:needOf(i,T,sum,k,st),c:suggFor(i,T,foods)})).filter(x=>x.need>0);
   const over=[];N.forEach((n,i)=>{const u=T[i][1];if(i!==IX.kcal&&u!=null&&avg[i]>u*LIMITS.overLine)over.push([i,avg[i]-u])});
   return {tips,over};
 }
+
+/* 1週間で見て、そろそろ取りたい栄養素(3つまで)。記録が LIMITS.weekMin 日たまってから出す。
+   名前だけの記録には細かい栄養素が無いので、分からない分がカロリーの半分をこえる栄養素は出さない。
+   食べ物は、今日の残り(room kcal)に収まる物だけ。残りが無い日は、名前と%だけ出す */
+const WEEKNO=[IX.iod,IX.se,IX.cr,IX.mo,IX.bio]; // 成分表で測っていない食品が多く、足りないと言い切れない栄養素
+function weekTips(T,room,st,skip=[]){const lo=T[IX.kcal][0],ks=[...Array(7)].map((_x,j)=>shift(cur,-j)).filter(k=>inAvg(k,lo));if(ks.length<LIMITS.weekMin)return [];
+  const sum=N.map(()=>0);ks.forEach(k=>totals(getDay(k)).t.forEach((v,i)=>{sum[i]+=v}));
+  const low=N.map((_n,i)=>[i,T[i][0]?sum[i]/ks.length/T[i][0]:1]).filter(([i,r])=>!NOSUG.includes(i)&&!WEEKNO.includes(i)&&!skip.includes(i)&&r<LIMITS.shortLine&&unknownShare(i,ks)<=.5).sort((a,b)=>a[1]-b[1]).slice(0,3);
+  if(!low.length)return [];const foods=safeFoods(allFoods(),T,st).filter(f=>{const u=unitOf(f);return (f[IX.kcal+FV]||0)*(u?u[1]:100)/100<=room});
+  return low.map(([i,r])=>({i,pct:r0(r*100),c:room>0?suggFor(i,T,foods):[]}))}
 
 /* ===== 画面 ===== */
 const $=s=>document.querySelector(s);
@@ -8265,10 +8286,10 @@ function nutRow(i,{l,u,v,st,txt,sub='',word='',miss,plain,badge,eat='',of=''}){c
 /* 今日(見ている日数の平均)の行。row(i,plain) は {st,short,h}、any は「※」が付いた行があったか */
 function nutRows({t:tot,miss,ex,T,k,sum,avg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};let pool; // 食材例(足りない行の下の小さい字)を選ぶもと
   // 右は「231/1209mg 19%」、足りない行の下は「今日あと81%:牛乳コップ1杯で18%…」。%は、1日の目標の下限(増やすことをすすめない脂質・炭水化物などと、下限の無い塩分などは上限)を100とした数なので、足して見くらべられる
-  const baseOf=i=>{const [l,u]=T[i];return NOSUG.includes(i)?u||l:l||u},pc=(a,i)=>r0(a/baseOf(i)*100)+'%',eats=(i,a)=>[`<b>${a>0?t('today.nut.left',{day:dw,n:pc(a,i)}):WORD.under}</b>`,suggFor(i,T,pool||(pool=allFoods()),5).map(x=>`<span>${t('today.nut.eat',{food:esc(x.n.replace(/\(.*?\)/g,'')),amount:esc((unitOf(x.f)||[x.g+'g'])[0]),n:pc(x.a,i)})}</span>`).join(t('common.listSep'))].filter(Boolean).join(' ');
+  const baseOf=i=>{const [l,u]=T[i];return NOSUG.includes(i)?u||l:l||u},pc=(a,i)=>r0(a/baseOf(i)*100)+'%',eats=(i,a)=>[k>1?t('today.nut.today',{day:dw,n:pc(tot[i],i)}):'',`<b>${a>0?t('today.nut.left',{day:dw,n:pc(a,i)}):WORD.under}</b>`,suggFor(i,T,pool||(pool=safeFoods(allFoods(),T,tot)),5).map(x=>`<span>${t('today.nut.eat',{food:esc(x.n.replace(/\(.*?\)/g,'')),amount:esc((unitOf(x.f)||[x.g+'g'])[0]),n:pc(x.a,i)})}</span>`).join(t('common.listSep'))].filter(Boolean).join(' ');
   o.row=(i,plain)=>{const n=N[i],kc=i===IX.kcal,[l,u]=kc?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=kc?net:avg[i],none=l==null&&u==null;
-    const st=kc?(rest?'':stateOf(net,lo,hi)):nutState(v,l,u); // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
-    let left=0;const base=kc?null:baseOf(i),eat=st==='under'&&!plain&&!kc&&!NOSUG.includes(i);const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-v,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(left=Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
+    const cap=!kc&&k>1&&u!=null&&dayCap(i)&&tot[i]>u,st=kc?(rest?'':stateOf(net,lo,hi)):cap?'over':nutState(v,l,u); // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
+    let left=0;const base=kc?null:baseOf(i),eat=st==='under'&&!plain&&!kc&&!NOSUG.includes(i);const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):cap&&v<=u?t('today.nut.cap',{day:dw,n:r0(tot[i]/u*100)+'%'}):st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-v,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(left=Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
     if(miss[i])o.any=true;
     return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b>${eat?'':' '+txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?eats(i,left):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
   return o}
@@ -8345,6 +8366,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     dl.map(r=>dayRow(r,lo0,hi0,mxd,{head:head(r.k),sub:sub(r)})).join('')+'</div>'}
   // おすすめ
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(T,avg,sum,k,miss,tot):null;
+  const room=hi-net,WK=A&&cur===TODAY()&&!rest&&k<7?weekTips(T,room,tot,A.tips.map(x=>x.i)):[];
   const unk=N.some((_n,i)=>!NOSUG.includes(i)&&i<FINE&&T[i][0]!=null&&unknownNut(i,miss,ks));
   h2+=`<div class="card"><div class="sec-h"><h2>${t('today.sugg.title',{day:dw})}</h2><span class="sum">${multi&&k>1?t('today.sugg.fromDays',{n:k,count:k}):t('today.sugg.fromDay',{day:dw})}</span></div>`+
     (!has?`<div class="empty">${t('today.sugg.empty',{under:WORD.under})}</div>`:
@@ -8352,6 +8374,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       <div class="chips">${suggChips(x.c,x.i)}</div></div>`).join('')||
       (unk?'':`<div class="empty">${t('today.sugg.noneLow',{under:WORD.under})}</div>`))+
     (unk?`<p class="note">${t('today.sugg.unknown')}</p>`:'')+
+    (WK.length?`<h3 class="grp" style="margin-top:12px">${t('today.week.title')}</h3>`+WK.map(x=>`<div class="adv"><b>${N[x.i][1]}</b> <span class="sum">${t('today.week.pct',{n:x.pct})}</span>${x.c.length?`<div class="chips">${suggChips(x.c,x.i)}</div>`:''}</div>`).join('')+(room>0?'':`<p class="note">${t('today.week.full')}</p>`):'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${t('today.sugg.over',{ok:WORD.ok,list:A.over.map(([i,d])=>t('today.sugg.overItem',{name:N[i][1],n:fmt(d,i)+N[i][2]})).join(t('common.listSep'))})}</span></div>`:''))+'</div>';
   h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素

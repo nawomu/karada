@@ -370,6 +370,11 @@ today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
 today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
 today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little helps you get to “{ok}”,今日の画面。英語は未確認
+today.week.title,1週間で見ると、そろそろ,Over the week: time for these,今日の画面。1週間の平均が足りない栄養素。英語は未確認
+today.week.pct,1週間の平均は目標の{n}%,Weekly average: {n}% of target,同上。英語は未確認
+today.week.full,今日のカロリーはもう十分です。明日からで大丈夫です。,You have enough calories today. Tomorrow is fine.,同上。英語は未確認
+today.nut.today,{day}の分は{n},{day}: {n},今日の画面。数日の平均で足りない栄養素に、その日の分だけの%を並べる。英語は未確認
+today.nut.cap,{day}だけで上限の{n},{day} alone: {n} of the limit,今日の画面。数日の平均は範囲内でも、その日だけで上限をこえたとき。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
 today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の画面。英語は未確認
