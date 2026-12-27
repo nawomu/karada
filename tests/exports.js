@@ -4,7 +4,7 @@
 const { STATE } = require('./screens.js');
 
 const MORE = `
-S.type={goal:'lose',pace:'easy',tags:['veg','cook']}; S.ref={sex:'f',age:'30',iron:'yes'}; S.my={1:[90,150]}; S.course='lowcarb';
+S.type={goal:'lose',pace:'easy',tags:['veg','cook']}; S.ref={sex:'f',age:'30',iron:'yes'}; S.my={1:[90,150]}; S.course=['lowcarb'];
 food(0,vec({kcal:200}),{m:2,n:'数値の欠けた品'}); food(6,vec({kcal:90}),{m:3,n:'=式に見える品',id:'aiz',ai:true}); exr(2,120,{n:'時間のある運動',min:20,ai:true});
 note(1,{id:'post-'+day(1)+'-m1',text:'昼の文',post:'m1',ph:true}); note(0,{id:'c3',text:'別のAI',re:'m0',ai:true,by:'ChatGPT',at:'09:30'});
 `;

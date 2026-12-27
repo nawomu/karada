@@ -52,7 +52,7 @@ function load() {
   return {
     catName: c => get(`t('cat.'+${JSON.stringify(c)})`), N: get('N'), FOODS: get('FOODS'), FID: get('FID'), UNIT: get('UNIT'), ALIAS: get('ALIAS'), EX: get('EX'), origins, noWeightNames: data.rows.filter(r => r['重さ'] === '不明').map(r => r['名前']), readings: new Map(data.rows.map(r => [r['名前'], r['読み']])),
     kana: get('kana'), search: get('search'), nameSearch: get('nameSearch'),
-    course: get('COURSES[def().course].name'), kcal: get('def().kcal'), T: get('build(COURSES[def().course],def().kcal)'),
+    course: get('COURSES.std.name'), kcal: get('def().kcal'), T: get('build(COURSES.std,def().kcal)'),
   };
 }
 

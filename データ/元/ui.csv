@@ -781,6 +781,13 @@ course.lowcarb.name,ゆるく糖質ひかえめ,Moderately lower carb,目標・�
 course.lowcarb.desc,主食を少し減らす。極端には抜かない,"Eat a bit less of staples, without cutting them out",目標・設定:コース。英語は未確認
 course.protein.name,たんぱく質しっかり,High protein,目標・設定:コース。英語は未確認
 course.protein.desc,筋肉をなるべく保ちながら減らしたいとき,For losing weight while keeping muscle,目標・設定:コース。英語は未確認
+course.lowfat.name,油ひかえめ,Lower fat,目標・設定:コース。英語は未確認
+course.lowfat.desc,揚げ物・脂身・バターを少し減らす,"Cut back a little on fried food, fatty meat and butter",目標・設定:コース。英語は未確認
+course.hard.name,取りにくい栄養をしっかり,Hard-to-get nutrients,目標・設定:コース。英語は未確認
+course.hard.desc,ビタミンA・D、カルシウム、食物繊維を高めに。人参・魚・豆腐・野菜など,"Higher targets for vitamins A and D, calcium and fiber: carrots, fish, tofu, vegetables",目標・設定:コース。英語は未確認
+course.salt.name,塩分ひかえめ,Less salt,目標・設定:コース。英語は未確認
+course.salt.desc,汁を残す、しょうゆを減らす,Leave some soup and use less soy sauce,目標・設定:コース。英語は未確認
+course.now,いまの目標,Your targets now,目標・設定:コース。英語は未確認
 course.adjusted,(一部を自分で調整), (partly adjusted),目標・設定:コース。英語は未確認
 type.goal.lose,体重を落としたい,Lose weight,目標・設定:自分のタイプ。英語は未確認
 type.goal.muscle,筋肉をつけたい,Build muscle,目標・設定:自分のタイプ。英語は未確認
@@ -811,6 +818,11 @@ settings.kcal,1日のカロリーの目安(kcal),Daily calorie target (kcal),目
 settings.kcalOwn,カロリーの目安は、下で自分で決めた {range} を使っています,Using the calorie range {range} you set below,目標・設定の画面。英語は未確認
 settings.kcalBand,目安の幅はこの数字の±{n},The range is this number ±{n},目標・設定の画面。英語は未確認
 settings.ranges,下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
+settings.lv.less,ひかえめ,Less,目標の画面。栄養素の名前を押すと出る段。英語は未確認
+settings.lv.base,ふつう,Normal,同上。英語は未確認
+settings.lv.more,多め,More,同上。英語は未確認
+settings.lv.most,もっと多め,Much more,同上。英語は未確認
+settings.lv.hint,名前を押すと「ひかえめ・多め」を選べます。,Tap a name to choose less or more.,目標の画面。英語は未確認
 settings.lower,下限,Min,目標・設定の画面。英語は未確認
 settings.upper,上限,Max,目標・設定の画面。英語は未確認
 settings.pinAria,{name}をいつも見る項目にする,Pin {name},目標・設定の画面。英語は未確認
@@ -819,10 +831,10 @@ settings.lowerAria,{name}の下限,Lower limit of {name},目標・設定の画�
 settings.upperAria,{name}の上限,Upper limit of {name},目標・設定の画面。英語は未確認
 settings.reset.one,変更した{n}項目を初期値に戻す,Reset {n} changed item to default,目標・設定の画面。英語は未確認
 settings.reset.other,変更した{n}項目を初期値に戻す,Reset {n} changed items to default,目標・設定の画面。英語は未確認
-settings.defaultNote,初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。,"Defaults for protein, fat and carbs come from the suggestions below; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.",目標・設定の画面。英語は未確認
-settings.courses,おすすめから始める(たんぱく質・脂質・炭水化物の割合),"Start from a suggestion (protein, fat and carb ratios)",目標・設定の画面。英語は未確認
+settings.defaultNote,初期値は、たんぱく質・脂質・炭水化物が上の「コース」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。,"Defaults for protein, fat and carbs come from the eating styles above; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.",目標・設定の画面。英語は未確認
+settings.courses,コース(いくつでも選べます),Eating styles (choose any number),目標・設定の画面。英語は未確認
 settings.pct,{name} {pct},{name} {pct},目標・設定の画面。英語は未確認
-settings.courseKeep,選び直しても、自分で変えた行はそのまま残ります。,Lines you changed stay even if you pick again.,目標・設定の画面。英語は未確認
+settings.courseKeep,もう一度押すと外れます。選び直しても、自分で変えた行はそのまま残ります。高めにする量は、このアプリで決めた目安です(国の基準の上限は超えません)。,Tap again to clear. Lines you changed stay. How much to raise is this app’s own guide and never goes over the national upper limits.,目標・設定の画面。英語は未確認
 settings.display,表示,Display,目標・設定の画面。英語は未確認
 settings.hide.aria,数字を隠す,Hide numbers,目標・設定の画面。英語は未確認
 settings.hide.weight,体重の数字を隠す,Hide weight numbers,目標・設定の画面。英語は未確認
@@ -1167,7 +1179,7 @@ ref.basedOnKcal,カロリーの目安は別で、いまは {n}kcal です。,The
 welcome.why.ref,国の基準から、目安を出すのに使います。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.weight,運動の計算と、体重の変化を見るのに使います。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
-welcome.why.course,三大栄養素の割合を決めるのに使います。,"This sets the balance of protein, fat and carbs.",はじめにの画面と「目標・設定」。英語は未確認
+welcome.why.course,目標の数字を決めるのに使います。いくつでも選べます。,This sets your targets. Choose any number.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
 pace.note,"体重1{wu}を約{n}kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1 {wu} of body weight as about {n}kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認

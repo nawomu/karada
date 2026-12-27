@@ -347,6 +347,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-ra
 .field input{width:96px;text-align:right;padding:8px 10px;border:1px solid var(--edge);border-radius:10px;background:var(--field)}
 .trow{display:grid;grid-template-columns:40px minmax(0,1fr) var(--tw) var(--tw);gap:4px;align-items:center;padding:4px 0;font-size:13px}
 .trow{--tw:72px} @media (max-width:350px){.trow{--tw:60px;--tp:4px}} /* 細い画面では、長い名前(Molybdenum など)が欄にかからないように、欄を細くする */
+.trow .lvn{min-height:40px;text-align:left;font-size:13px;text-decoration:underline dotted var(--sub);text-underline-offset:4px} .lvs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px 44px} .lvs .chip{min-height:40px}
 .trow input{width:100%;min-height:40px;padding:6px var(--tp,8px);border:1px solid var(--edge);border-radius:8px;background:var(--field);text-align:right}
 /* 確認・お知らせの小さい窓(ask・tell・askText)。下から出る窓の上にも出る */
 .dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);overflow:auto;overscroll-behavior:contain}
@@ -1387,6 +1388,13 @@ const WORDS={
 'course.lowcarb.desc':['主食を少し減らす。極端には抜かない','Eat a bit less of staples, without cutting them out'],
 'course.protein.name':['たんぱく質しっかり','High protein'],
 'course.protein.desc':['筋肉をなるべく保ちながら減らしたいとき','For losing weight while keeping muscle'],
+'course.lowfat.name':['油ひかえめ','Lower fat'],
+'course.lowfat.desc':['揚げ物・脂身・バターを少し減らす','Cut back a little on fried food, fatty meat and butter'],
+'course.hard.name':['取りにくい栄養をしっかり','Hard-to-get nutrients'],
+'course.hard.desc':['ビタミンA・D、カルシウム、食物繊維を高めに。人参・魚・豆腐・野菜など','Higher targets for vitamins A and D, calcium and fiber: carrots, fish, tofu, vegetables'],
+'course.salt.name':['塩分ひかえめ','Less salt'],
+'course.salt.desc':['汁を残す、しょうゆを減らす','Leave some soup and use less soy sauce'],
+'course.now':['いまの目標','Your targets now'],
 'course.adjusted':['(一部を自分で調整)',' (partly adjusted)'],
 'type.goal.lose':['体重を落としたい','Lose weight'],
 'type.goal.muscle':['筋肉をつけたい','Build muscle'],
@@ -1417,6 +1425,11 @@ const WORDS={
 'settings.kcalOwn':['カロリーの目安は、下で自分で決めた {range} を使っています','Using the calorie range {range} you set below'],
 'settings.kcalBand':['目安の幅はこの数字の±{n}','The range is this number ±{n}'],
 'settings.ranges':['下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。','You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).'],
+'settings.lv.less':['ひかえめ','Less'],
+'settings.lv.base':['ふつう','Normal'],
+'settings.lv.more':['多め','More'],
+'settings.lv.most':['もっと多め','Much more'],
+'settings.lv.hint':['名前を押すと「ひかえめ・多め」を選べます。','Tap a name to choose less or more.'],
 'settings.lower':['下限','Min'],
 'settings.upper':['上限','Max'],
 'settings.pinAria':['{name}をいつも見る項目にする','Pin {name}'],
@@ -1425,10 +1438,10 @@ const WORDS={
 'settings.upperAria':['{name}の上限','Upper limit of {name}'],
 'settings.reset.one':['変更した{n}項目を初期値に戻す','Reset {n} changed item to default'],
 'settings.reset.other':['変更した{n}項目を初期値に戻す','Reset {n} changed items to default'],
-'settings.defaultNote':['初期値は、たんぱく質・脂質・炭水化物が下の「おすすめ」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。','Defaults for protein, fat and carbs come from the suggestions below; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.'],
-'settings.courses':['おすすめから始める(たんぱく質・脂質・炭水化物の割合)','Start from a suggestion (protein, fat and carb ratios)'],
+'settings.defaultNote':['初期値は、たんぱく質・脂質・炭水化物が上の「コース」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。','Defaults for protein, fat and carbs come from the eating styles above; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.'],
+'settings.courses':['コース(いくつでも選べます)','Eating styles (choose any number)'],
 'settings.pct':['{name} {pct}','{name} {pct}'],
-'settings.courseKeep':['選び直しても、自分で変えた行はそのまま残ります。','Lines you changed stay even if you pick again.'],
+'settings.courseKeep':['もう一度押すと外れます。選び直しても、自分で変えた行はそのまま残ります。高めにする量は、このアプリで決めた目安です(国の基準の上限は超えません)。','Tap again to clear. Lines you changed stay. How much to raise is this app’s own guide and never goes over the national upper limits.'],
 'settings.display':['表示','Display'],
 'settings.hide.aria':['数字を隠す','Hide numbers'],
 'settings.hide.weight':['体重の数字を隠す','Hide weight numbers'],
@@ -1773,7 +1786,7 @@ const WORDS={
 'welcome.why.ref':['国の基準から、目安を出すのに使います。','We ask so targets can follow the national standard closest to your sex and age.'],
 'welcome.refDefault':['選ばないときは「{name}」の基準を使います。',' If you skip this, the “{name}” standard is used.'],
 'welcome.why.weight':['運動の計算と、体重の変化を見るのに使います。','Used to estimate exercise calories and to follow your weight.'],
-'welcome.why.course':['三大栄養素の割合を決めるのに使います。','This sets the balance of protein, fat and carbs.'],
+'welcome.why.course':['目標の数字を決めるのに使います。いくつでも選べます。','This sets your targets. Choose any number.'],
 'welcome.first':['まずは1品、記録してみましょう','Try logging your first food'],
 'pace.title':['減らすペース','Pace of weight loss'],
 'pace.note':['体重1{wu}を約{n}kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。','Your daily target is lowered, counting 1 {wu} of body weight as about {n}kcal. Actual change varies from person to person.'],
@@ -2189,7 +2202,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.96'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.97'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -7359,9 +7372,23 @@ const COURSES={
   std:{name:t('course.std.name'),desc:t('course.std.desc'),p:[15,30],f:[20,35],c:[40,50]},
   lowcarb:{name:t('course.lowcarb.name'),desc:t('course.lowcarb.desc'),p:k=>k<2000?[15,30]:[15,35],f:[25,35],c:k=>k<1500?[40,50]:k<2000?[35,50]:[30,50]},
   protein:{name:t('course.protein.name'),desc:t('course.protein.desc'),p:[25,35],f:[20,30],c:[35,50]},
+  lowfat:{name:t('course.lowfat.name'),desc:t('course.lowfat.desc'),p:[15,30],f:[20,25],c:[45,60]},
+  hard:{name:t('course.hard.name'),desc:t('course.hard.desc'),p:[15,30],f:[20,30],c:[40,50],up:[['a',1.2],['d',1.5],['ca',1.2],['fib',1.2]]},
+  salt:{name:t('course.salt.name'),desc:t('course.salt.desc'),down:[['salt',6]]}, // 6g:国の食事摂取基準で、高血圧などの重症化予防に示している量(未満)
 };
+/* コースは、std(何も選ばない)以外をいくつでも重ねられる。S.course は選んだ鍵の並びで、空なら std。
+   割合は、たんぱく質は高いほう、脂質と炭水化物は低いほうを取る。糖質と油の両方を減らすときは、そのぶんたんぱく質で補う(足して100%にできるように)。
+   up は下限を何倍にするか(上限は超えない)、down は上限をいくつまでにするか */
+const cleanCourse=v=>Object.keys(COURSES).filter(k=>k!=='std'&&(Array.isArray(v)?v.includes(k):v===k)); // 前の版は、1つの言葉('protein' など)
+const courseNames=()=>S.course.length?S.course.map(k=>COURSES[k].name).join(t('common.listSep')):COURSES.std.name;
+function mixCourse(keys,k){const ks=keys.includes('lowcarb')&&keys.includes('lowfat')&&!keys.includes('protein')?[...keys,'protein']:keys,v=x=>typeof x==='function'?x(k):x,
+  L=ks.map(x=>COURSES[x]).filter(c=>c.p),A=L.length?L:[COURSES.std],m=(q,f)=>[0,1].map(j=>f(...A.map(c=>v(c[q])[j])));
+  return {p:m('p',Math.max),f:m('f',Math.min),c:m('c',Math.min),up:keys.flatMap(x=>COURSES[x].up||[]),down:keys.flatMap(x=>COURSES[x].down||[])}}
+/* 目標の量を、読みやすいけたにそろえる(26.4 → 26、13.5 はそのまま) */
+const tgtRound=v=>v>=20?Math.round(v):v>=2?r1(v):Math.round(v*100)/100;
 function build(c,k,ref){const T=refStd(ref),fib=T[IX.fib][0],g=(x,d)=>(typeof x==='function'?x(k):x).map(v=>r1(k*v/100/d));
-  T[IX.kcal]=[k-LIMITS.kcalBand,k+LIMITS.kcalBand];T[IX.p]=g(c.p,4);T[IX.f]=g(c.f,9);T[IX.c]=g(c.c,4);T[IX.sat]=[_,r1(k*0.07/9)];T[IX.sug]=[Math.max(0,r1(T[IX.c][0]-fib)),r1(T[IX.c][1]-fib)];return T} // 糖質 = 炭水化物の目安 − 食物繊維の目安(選んだ性別と年齢の値。手で直した食物繊維は使わない)
+  T[IX.kcal]=[k-LIMITS.kcalBand,k+LIMITS.kcalBand];T[IX.p]=g(c.p,4);T[IX.f]=g(c.f,9);T[IX.c]=g(c.c,4);T[IX.sat]=[_,r1(k*0.07/9)];T[IX.sug]=[Math.max(0,r1(T[IX.c][0]-fib)),r1(T[IX.c][1]-fib)];
+  (c.up||[]).forEach(([q,x])=>{const [l,u]=T[IX[q]],n=tgtRound(l*x);T[IX[q]]=[u==null?n:Math.min(n,u),u]});(c.down||[]).forEach(([q,x])=>{const [l,u]=T[IX[q]];T[IX[q]]=[l,u==null?x:Math.min(u,x)]});return T} // 糖質 = 炭水化物の目安 − 食物繊維の目安(選んだ性別と年齢の値。手で直した食物繊維は使わない)
 const pct=(x,k)=>(typeof x==='function'?x(k):x).join(til())+'%';
 
 /* ===== 状態 ===== */
@@ -7438,7 +7465,7 @@ const MYID={head:'xm-',ids:'myIds',id:f=>okMyId(f[MYI])?f[MYI]:undefined,withId:
 /* 決めたペース:kg 1週間に減らす量 / act 生活の動き / kcal そのとき入れた1日の目安 / from 決める前の目安(やめたときに戻す) */
 const cleanPace=v=>v===null?null:isObj(v)&&LIMITS.paces.includes(v.kg)&&[0,1,2].includes(v.act)&&okKcal(v.kcal)&&okKcal(v.from)?{kg:v.kg,act:v.act,kcal:v.kcal,from:v.from}:undefined;
 const SETTINGS={
-  course:{on:'sync',init:()=>'std',clean:v=>v===undefined?undefined:cut(v,20)},
+  course:{on:'sync',init:()=>[],clean:v=>v===undefined?undefined:cleanCourse(v)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
   exGoal:{on:'sync',init:()=>300,clean:cleanIn(n=>n>=0&&n<=LIMITS.exGoalMax)},
   exRate:{on:'sync',added:true,init:()=>EXREC,legacy:100,clean:v=>{const n=exMoved(numOrNull(v));return EXRATES.includes(n)?n:undefined}},
@@ -7475,6 +7502,7 @@ const SETTINGS={
   nick:{on:'sync',added:true,keep:true,init:()=>'',clean:v=>v===undefined?undefined:cleanNick(v)}, // ニックネーム(呼び名)。本名は入れない
   // 人の番号:端末で1回だけ作る、変わらない内部の番号。画面に出さない。ニックネーム・ID(クラウドの合言葉)・保存先の番号とは別。first=2台をつないだら、クラウドに先にあるほうにそろえる
   pid:{on:'sync',added:true,keep:true,first:true,init:()=>'',clean:v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,40}$/.test(v)?v:undefined},
+  nutShut:{on:'device',ok:Array.isArray,keep:true,init:()=>[],clean:v=>Array.isArray(v)?GROUPS.map(g=>g[0]).filter(g=>v.includes(g)):undefined}, // 今日の画面の栄養素で、閉じておく欄(分類の記号)。空なら全部開く
   firstHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「まずは1品」の1行。1=出す / 2=もう出さない
   idHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「IDを作ると、記録を引き継げます」の1行。2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
@@ -7630,7 +7658,7 @@ const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const exOf=(k,key)=>getDay(k).ex.find(e=>'x:'+e.id===key);
 function slotName(k,key){if(key==='day')return t('common.oneDay');if(key[0]==='m')return MEALS[+key[1]];const e=exOf(k,key);return e?t('diary.slot.ex',{name:e.n}):t('common.move')}
 /* 目標 = おすすめ(コース)から計算した値に、自分で変えた行(S.my)を上書きしたもの。おすすめを選び直しても、自分で変えた行は残る */
-const baseT=()=>build(COURSES[S.course]||COURSES.std,S.kcal,S.ref);
+const baseT=()=>build(mixCourse(cleanCourse(S.course),S.kcal),S.kcal,S.ref);
 /* 下の followRef で片側だけが新しい基準に移ると、下限が上限を超えることがある。そのときは基準の側を、自分で決めた側に合わせて見せる(控えは変えないので、基準を戻せば元どおり) */
 const targets=()=>{const T=baseT(),m=S.my||{};Object.keys(m).forEach(i=>{if(!T[i]||!Array.isArray(m[i]))return;let r=m[i].slice(0,2);
   if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r=r[0]===T[i][0]?[r[1],r[1]]:[r[0],r[0]];T[i]=r});return T};
@@ -7654,10 +7682,10 @@ function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={}
   if(![1,2,3,4].includes(S.guide))S.guide=0;
   // すでに使っている人(記録・体重・歩数がある、タイプを選んである)には出さない
   if(S.guide!==1&&S.guide!==4&&(Object.keys(S.days||{}).length||Object.keys(S.weights||{}).length||Object.keys(S.hk||{}).length||TYPES.some(([k])=>(S.type[k]||'').length)))S.guide=1;
-  if(Array.isArray(S.custom)){if(S.course==='custom'){S.course='std';const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
+  if(Array.isArray(S.custom)){if(S.course==='custom'){S.course=[];const B=baseT();S.custom.forEach((r,i)=>{if(B[i]&&Array.isArray(r)&&(r[0]!==B[i][0]||r[1]!==B[i][1]))S.my[i]=[r[0]??null,r[1]??null]})}S.custom=null}
   // 前の版ではカロリーの目安を空欄にできた。空欄のままだと「0kcal まで」の扱いになるので、片方があれば±400で補い、両方空なら初期値に戻す(今の入力欄と同じ決まり)
   const c=S.my[IX.kcal];if(Array.isArray(c)&&!(c[0]>0&&c[1]>0)){if(c[0]>0)c[1]=c[0]+400;else if(c[1]>0)c[0]=Math.max(1,c[1]-400);else delete S.my[IX.kcal]}
-  if(!COURSES[S.course])S.course='std';
+  S.course=cleanCourse(S.course);
   giveIds(S)}
 // 1個・1杯などの量。自分の食品は、登録のときに入れた「1食の重さ」(33番目)を使う
 const SVI=N.length+1; // 自分の食品の行で「1食の重さ」が入る位置(名前, 値×N個, 重さ)
@@ -7892,7 +7920,8 @@ function dropDiary(day,slot){const D=S.days[day],gone=((D&&D.notes)||[]).filter(
 const openG=new Set();
 /* 長い説明は「くわしく」にたたむ(見出しの言葉と形は、ここ1か所) */
 const howBox=(key,body)=>`<details class="how" data-og="${key}"${openG.has(key)?' open':''}><summary>${t('common.how')}</summary>${body}</details>`;
-document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(k)openG[e.target.open?'add':'delete'](k)},true);
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(!k)return;const g=e.target.dataset.nut,on=e.target.open;if(!g)return openG[on?'add':'delete'](k);
+  if(S.nutShut.includes(g)===on){S.nutShut=on?S.nutShut.filter(x=>x!==g):[...S.nutShut,g];save()}},true); // 栄養素の欄は、閉じたことを端末に覚える
 function render(){
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
@@ -8084,7 +8113,7 @@ function vWelcome(){
     (S.nick?`<p class="wl-lead">${t('welcome.hello',{name:esc(S.nick)})}</p>`:'')+`<div class="card"><h2>${t('welcome.body')}${t('guide.optional')}</h2>
     <div class="field"><label for="gdw">${t('common.weightOf',{day:t('common.today')})}</label><input id="gdw" inputmode="decimal" value="${S.hideW?'':wShow(w)??''}" placeholder="${S.hideW&&w?t('common.recorded'):''}"></div><p class="note" style="margin:0">${phr(t('welcome.why.weight'))}</p>
     ${goalWField(S.hideW)}${paceRow()}
-    <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${phr(t('welcome.why.course'))}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}">${c.name}</button>`).join('')}</div>
+    <h3>${t('guide.course')}</h3><p class="note" style="margin:0 0 8px">${phr(t('welcome.why.course'))}</p><div class="chips" style="flex-wrap:wrap;padding:0">${Object.entries(COURSES).map(([k,c])=>`<button class="chip s${courseOn(k)?' on':''}" data-act="course" data-k="${k}" aria-pressed="${courseOn(k)}">${c.name}</button>`).join('')}</div>
     <p class="note">${S.hideK?t('guide.targetHidden',{goals:t('common.goals')}):t('guide.target',{range:`<span class="num">${rangeTxt(lo,hi,0)}</span>`})}</p></div>`;
   const head=`<div class="wl"><h1 class="wl-name${run?' run':''}">${logoMark()}${nameMark()}</h1>`;
   if(termsOn())return head+`${joinTop()}<div class="wl-step">${vTerms()}</div><div class="wl-foot"><button class="go f" data-act="termsok">${t('terms.ok')}</button></div></div>`;
@@ -8333,7 +8362,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=`<h3 class="grp g0">${t('common.pinned')}</h3>`+(pinIds().map(i=>row(i).h).join('')||`<div class="empty">${t('today.nut.pinHint',{goals:t('common.goals')})}</div>`);
   GROUPS.forEach(([gn,ids],gi)=>{const R=restIds(ids).map(row);if(!R.length)return;
     const ns=has?R.filter(r=>r.short).length:0,no=R.filter(r=>r.st==='over').length,key='nut'+gi;
-    h+=`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${t('grp.'+gn)}${t('common.open')}${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join(dot())}</small></summary>${R.map(r=>r.h).join('')}</details>`});
+    h+=`<details class="ngrp" data-og="${key}" data-nut="${gn}"${S.nutShut.includes(gn)?'':' open'}><summary><span>${t('grp.'+gn)}${t('common.open')}${R.length})</span><small>${[ns?`<i>${WORD.under} ${ns}</i>`:'',no?`<b>${WORD.over} ${no}</b>`:''].filter(Boolean).join(dot())}</small></summary>${R.map(r=>r.h).join('')}</details>`});
   h+=(NR.any?`<p class="note">${t('today.nut.missing')}</p>`:'')+
     `<p class="note">${t('today.nut.note',{goals:t('common.goals')})}</p></div>`;
   return h;
@@ -9133,24 +9162,34 @@ function buildPaint(){document.querySelectorAll('nav button').forEach(b=>{if(b.d
   if(newBuild)b.setAttribute('aria-label',t('upd.aria',{settings:t('common.settings')}));else b.removeAttribute('aria-label')})}
 const buildCard=()=>newBuild?`<div class="card updcard" role="status">${PIP}<h2>${t('upd.title')}</h2><p class="note">${t('upd.note',{now:BUILD,v:newBuild})}</p><button class="go f" data-act="update">${t('upd.go')}</button></div>`:'';
 /* 目標:自分の数字(タイプ・性別と年齢・栄養の目標・からだ)。設定:アプリの決めごと(表示・名前とID・AI・ヘルスケア・データ・版) */
+const courseOn=k=>k==='std'?!S.course.length:S.course.includes(k);
+/* コースの欄。重ねた結果の割合を、上に1行で出す */
+const courseFold=()=>{const m=mixCourse(S.course,S.kcal),q=[['p',IX.p],['f',IX.f],['c',IX.c]].map(([k,i])=>t('settings.pct',{name:N[i][1],pct:pct(m[k],S.kcal)})).join(dot());
+  return `<details class="card nrm" data-og="course"${openG.has('course')?' open':''}><summary>${t('settings.courses')}<small>${courseNames()}</small></summary><p class="note" style="margin:0 0 10px">${t('course.now')}: ${q}</p>`+
+    Object.entries(COURSES).map(([k,c])=>`<button class="course${courseOn(k)?' on':''}" data-act="course" data-k="${k}" aria-pressed="${courseOn(k)}"><b>${c.name}</b><small>${c.desc}</small></button>`).join('')+`<p class="note">${t('settings.courseKeep')}</p></details>`};
+/* 栄養素ごとの段。初期値(コースと国の基準)から、上限だけの物は「ひかえめ」、下限のある物は「多め・もっと多め」の数字を作る。
+   押すと数字を S.my に入れるだけなので、そのあと欄で細かく直せる。上限に届く段は出さない */
+let lvAt=-1;
+const LVLESS=.8,LVMORE=[['more',1.2],['most',1.5]];
+function lvList(i,[l,u]){if(i===IX.kcal||(l==null&&u==null))return [];const less=u==null?null:tgtRound(u*LVLESS),macro=[IX.p,IX.f,IX.c,IX.sug].includes(i);
+  return [...less!=null&&(l==null||(macro&&less>l))?[['less',t('settings.lv.less'),[l,less]]]:[],['base',t('settings.lv.base'),[l,u]],...l==null?[]:LVMORE.map(([k,x])=>[k,t('settings.lv.'+k),[tgtRound(l*x),u]]).filter(x=>u==null||x[2][0]<u)]}
+const lvRow=(i,b,m)=>`<div class="lvs" role="group" aria-label="${N[i][1]}">${lvList(i,b).map(([k,l,r])=>{const on=k==='base'?!m:!!m&&m[0]===r[0]&&m[1]===r[1];return `<button class="chip s${on?' on':''}" data-act="lv" data-i="${i}" data-k="${k}" aria-pressed="${on}">${l}</button>`}).join('')}</div>`;
 function vGoals(){
   const T=targets();
   const B=baseT(),my=S.my||{},nMy=Object.keys(my).length,rng=r=>r[0]==null&&r[1]==null?t('common.none'):`${r[0]??''}${til()}${r[1]??''}`;
   return `<div class="datebar top"><h1>${t('common.goals')}</h1></div>
   ${typeFold('type','card nrm',t('type.title'),`<small id="typesum">${typeSum()}</small>`)}
   ${refFold('ref','card nrm rfold',`<small>${refShown(S.ref)}</small>`)}
+  ${courseFold()}
   <div class="card"><div class="sec-h"><h2>${t('settings.goals')}</h2><span class="sum">${nMy?t('settings.changed',{n:nMy,count:nMy}):t('settings.allDefault')}</span></div>
     <div class="field"><label for="kc">${t('settings.kcal')}<br><small style="color:var(--sub)">${my[IX.kcal]?t('settings.kcalOwn',{range:rng(my[IX.kcal])}):t('settings.kcalBand',{n:LIMITS.kcalBand})}</small></label><input id="kc" inputmode="numeric" value="${S.kcal}"></div>
-    <p class="note" style="margin:0 0 6px">${t('settings.ranges',{n:`<b class="num" id="pinn">${S.pins.length}</b>`,max:PINMAX})}</p>`+
+    <p class="note" style="margin:0 0 6px">${t('settings.ranges',{n:`<b class="num" id="pinn">${S.pins.length}</b>`,max:PINMAX})}${t('settings.lv.hint')}</p>`+
     GROUPS.map(([gn,ids],gi)=>{const key='tgt'+gi,ch=ids.filter(i=>my[i]).length;return (gi?`<details class="ngrp" data-og="${key}"${openG.has(key)?' open':''}><summary><span>${t('grp.'+gn)}${t('common.open')}${ids.length})</span><small>${ch?t('settings.changed',{n:ch,count:ch}):''}</small></summary>`:`<div><h3 class="grp g0">${t('grp.'+gn)}</h3>`)+`<div class="trow th"><span></span><span></span><span style="text-align:right">${t('settings.lower')}</span><span style="text-align:right">${t('settings.upper')}</span></div>`+
-      ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${t('settings.pinAria',{name:n[1]})}">${on?'★':'☆'}</button><span>${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">${t('settings.initial',{range:rng(B[i])})}</small>`:''}</span>
+      ids.map(i=>{const n=N[i];const on=S.pins.includes(i);return `<div class="trow${my[i]?' mine':''}"><button class="pin${on?' on':''}" data-act="pin" data-i="${i}" aria-pressed="${on}" aria-label="${t('settings.pinAria',{name:n[1]})}">${on?'★':'☆'}</button>${lvList(i,B[i]).length>1?`<button class="lvn" data-act="lvopen" data-i="${i}" aria-expanded="${lvAt===i}">`:'<span>'}${n[1]} <small style="color:var(--sub)">${n[2]}</small>${my[i]?`<small class="ref">${t('settings.initial',{range:rng(B[i])})}</small>`:''}${lvList(i,B[i]).length>1?'</button>':'</span>'}
       <input inputmode="decimal" data-t="${i}" data-j="0" value="${T[i][0]??''}" aria-label="${t('settings.lowerAria',{name:n[1]})}">
-      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>`}).join('')+(gi?'</details>':'</div>')}).join('')+
+      <input inputmode="decimal" data-t="${i}" data-j="1" value="${T[i][1]??''}" aria-label="${t('settings.upperAria',{name:n[1]})}"></div>${lvAt===i?lvRow(i,B[i],my[i]):''}`}).join('')+(gi?'</details>':'</div>')}).join('')+
     (nMy?`<p style="margin:12px 0 0"><button class="btn ghost" data-act="myreset">${t('settings.reset',{n:nMy,count:nMy})}</button></p>`:'')+
-    `<p class="note">${t('settings.defaultNote',{ref:refName(S.ref),title:t('ref.title')})}</p>
-    <details data-og="course"${openG.has('course')?' open':''}><summary>${t('settings.courses')}</summary>`+
-    Object.entries(COURSES).map(([k,c])=>`<button class="course${S.course===k?' on':''}" data-act="course" data-k="${k}" aria-pressed="${S.course===k}"><b>${c.name}</b><small>${c.desc}<br>${t('settings.pct',{name:N[IX.p][1],pct:pct(c.p,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.f][1],pct:pct(c.f,S.kcal)})}${dot()}${t('settings.pct',{name:N[IX.c][1],pct:pct(c.c,S.kcal)})}</small></button>`).join('')+
-    `<p class="note">${t('settings.courseKeep')}</p></details></div>
+    `<p class="note">${t('settings.defaultNote',{ref:refName(S.ref),title:t('ref.title')})}</p></div>
   <div class="card"><div class="sec-h"><h2>${t('settings.body')}</h2></div><div class="sects">
     <div><div class="field"><label for="w">${t('settings.weight')}<br><small style="color:var(--sub)">${t('settings.weightHelp')}</small></label><input id="w" inputmode="decimal" value="${S.hideW?'':wShow(nowKg())}" placeholder="${S.hideW?((S.weights||{})[TODAY()]?t('common.recorded'):''):''}"></div></div>
     <div>${goalWField()}</div>${paceShown()?`<div>${paceRow()}</div>`:''}
@@ -9296,7 +9335,7 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
       step(t('hk.step7',{a:b('steps'),b:b('kcal'),c:b('kg')})+(WU.u==='lb'?' '+t('hk.lbNote'):''))+step(t('hk.step8'))+
     `      </ol></details></div>`)}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
-  ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:(COURSES[S.course]||COURSES.std).name+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
+  ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:courseNames()+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
 function useSettings(sv,mine){const was=S.myFoods||[],c=cleanState({days:{},...sv});giveIds(c,idsIn(S));SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();keepLinks(was);let add=false;
   if(mine)LISTKEYS.forEach(k=>{const f=SETTINGS[k],name=f.byName,key=listKey(k),J=JSON.stringify,list=S[k]||(S[k]=[]),cloud=list.slice();
@@ -10693,7 +10732,9 @@ document.addEventListener('click',ev=>{
     if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender();mealAgain()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
-    S.course=d.k;save();if(tab!=='goals')return keepRender();const y=scrollY,had=viewKey();render();const dt=$('#view details:not([data-og])');if(dt)dt.open=true;if(had)focusKey('#view '+had);scrollTo(0,y)}
+    S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
+  else if(a==='lvopen'){lvAt=lvAt===+d.i?-1:+d.i;keepRender()}
+  else if(a==='lv'){const i=+d.i,b=baseT()[i],x=b&&lvList(i,b).find(l=>l[0]===d.k);if(x){if(d.k==='base')delete S.my[i];else S.my[i]=x[2];save();keepRender()}}
   else if(a==='myreset')ask(t('settings.targets.resetConfirm'),()=>{S.my={};save();render()});
   else if(a==='export')download(APPNAME+'-'+TODAY()+'.json',JSON.stringify(S),'application/json');
   else if(a==='xspan'){xspan=+d.n;keepRender()}
