@@ -695,6 +695,28 @@ test('×とコピー: どの画面でも同じ部品。AI用のURLは伏せて�
   a.click('aiurlcopy'); a.click('hkcopy');
   assert(/\/functions\/v1\/mcp\/secretkey$/.test(a.json('out')[0]) && a.json('out')[1] === a.json('out')[0] + '/health' && !a.run('C.kept'));
 });
+test('AIとつなぐ: Muse などに切りかえると、頼む文が1回で丸ごと写り、鍵は文に入らず別に写る', () => {
+  const a = load(); a.run("S.guide=1;C={token:'t',ai:true,aik:'secretkey',known:{},queue:[]};tab='settings';var out=[];navigator.clipboard={writeText:x=>{out.push(x);return Promise.resolve()}}");
+  assert(!a.view().includes('data-act="aimsgcopy"') && !a.view().includes('data-act="aikeycopy"'), 'はじめは Claude だけ');
+  a.click('aiwho', { v: 'muse' }); const v = a.view();
+  assert(v.includes('data-act="aimsgcopy"') && v.includes('data-act="aikeycopy"') && !v.includes('data-act="aiurlcopy"') && !v.includes('secretkey'));
+  a.click('aimsgcopy'); a.click('aikeycopy'); const [msg, key] = a.json('out');
+  assert(msg.startsWith('カスタムコネクターを作ってください。\n') && /\nhttps:\/\/[^\s]+\/functions\/v1\/mcp$/.test(msg), 'URLは最後の1行');
+  assert(!msg.includes('secretkey') && !/[{}\\]/.test(msg) && key === 'secretkey');
+  a.click('aiwho', { v: 'claude' }); assert(a.view().includes('data-act="aiurlcopy"') && !a.view().includes('data-act="aikeycopy"'));
+});
+test('栄養素の行: 「何分の何」と%を出し、足りない行の下に、あと何%と、身近な食材の量と%を多い順に出す', () => {
+  const a = load(); a.run("S.guide=1;S.days={};GROUPS.forEach((g,i)=>openG.add('nut'+i));food(0,FOODS[foodAt('jp-0317')].slice(FV));render()");
+  const v = a.view(), row = v.split('<button class="nut ').find(x => x.includes('>カルシウム')), T = a.json('targets()[IX.ca]');
+  assert(row.startsWith('under') && row.includes('/' + a.run('fmt(targets()[IX.ca][0],IX.ca)') + 'mg') && /class="pc num">\d+%</.test(row));
+  assert(/今日あと\d+%/.test(row) && !/あと\d+mg/.test(row) && /牛乳コップ1杯で29%/.test(row), row);
+  const eat = row.match(/で(\d+)%/g).map(x => +x.match(/\d+/)[0]); assert(eat.length === 5 && eat.every((x, i) => !i || x <= eat[i - 1]), String(eat));
+  assert(T[0] === 750 && !v.split('<button class="nut ').filter(x => !x.startsWith('under')).some(x => x.split('</button>')[0].includes('class="eat"')), '足りている行には出さない');
+  // どの栄養素にも、印を付けた食材が3つ以上ある。会社の商品は出さない
+  const few = a.json("N.map((n,i)=>NOSUG.includes(i)||targets()[i][0]==null?null:[n[1],suggFor(i,targets(),FOODS,10)]).filter(x=>x&&(x[1].length<3||x[1].some(y=>!EXFOOD.has(rowKey(y.f))))).map(x=>[x[0],x[1].length])");
+  assert.deepStrictEqual(few, []);
+  a.run('nutSheet(IX.ca,0)'); assert((a.sheet().match(/data-act="sugg"/g) || []).length === 10);
+});
 test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない・多いものは断る', () => {
   const a = load();
   for (const x of [CODE, 'EMZ-' + CODE, ' emz-' + CODE.toUpperCase() + '\n']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), CODE);
@@ -3663,7 +3685,7 @@ test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () 
 const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
-  'unit.': "['steps.one','steps.other']",
+  'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']",
   'z.fact.': 'Object.keys(ZFACT)', 'z.nudge.': 'Object.keys(ZNUDGE)',
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),

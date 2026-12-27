@@ -379,6 +379,7 @@ today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語�
 today.nut.left,{day}あと{n},{day}: {n} to go,今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
 today.nut.pinHint,「{goals}」の☆を押すと、ここに出ます。,Tap ☆ in {goals} to show items here.,今日の画面。英語は未確認
+today.nut.eat,{food}{amount}で{n},{food} ({amount}) {n},今日の画面。足りない栄養素の棒の下。例:牛乳コップ1杯で18%。英語は未確認
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
 today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.,今日の画面。英語は未確認
 diary.btn.write,{name}の写真とひとことを書く,Add a photo and note: {name},日記(今日の画面と日記の流れ)。英語は未確認
@@ -606,7 +607,7 @@ nutsheet.body.noFoodHas,この栄養素がとれた食品はありません。,N
 nutsheet.body.noneInSpan,直近{n}日に、平均に入れられる食事の記録がありません。,No usable meal records in the last {n} days.,栄養素の内訳の窓。英語は未確認
 nutsheet.body.noRecord,食事の記録がありません。,No meal records.,栄養素の内訳の窓。英語は未確認
 nutsheet.body.noValue,数値のない食品: {list},Foods without a value: {list},栄養素の内訳の窓。英語は未確認
-nutsheet.body.noSugg,数値の無い食品が多い栄養素なので、おすすめは出していません。,"Many foods lack this nutrient, so no suggestions are shown.",栄養素の内訳の窓。英語は未確認
+nutsheet.body.rank,1食でとれる量が多い順です。押すと、量を選んで足せます。,"Most per serving first. Tap one to choose an amount and add it.",栄養素の内訳の窓。英語は未確認
 hist.chart.thisWeek,今日までの7日間,Last 7 days to today,履歴の画面のグラフ。英語は未確認
 hist.chart.fromWeek,{date}からの7日間,7 days from {date},履歴の画面のグラフ。英語は未確認
 hist.chart.aria,1日あたりの差し引き。{list},Net per day. {list},履歴の画面のグラフ。英語は未確認
@@ -860,9 +861,15 @@ ai.remake,AI用のURLを作り直す,Recreate AI URL,AIとつなぐ(目標・設
 ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.urlHelp,コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。,"Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).",AIとつなぐ(目標・設定)。英語は未確認
-ai.key.title,アドレスと鍵を別に入れるAI(Museなど),AIs that ask for the key separately (such as Muse),AIとつなぐ(設定)。英語は未確認
-ai.key.note,アドレスはAIとの会話で伝え、鍵はAIが出す専用の入力ページに入れます。鍵は会話に貼らないでください。,"Give the address in the chat, and enter the key on the secure page the AI opens. Do not paste the key into the chat.",AIとつなぐ(設定)。英語は未確認
-ai.key.addr,アドレス,Address,AIとつなぐ(設定)。英語は未確認
+ai.who,つなぐAI,Which AI?,AIとつなぐ(設定)。英語は未確認
+ai.who.claude,Claude,Claude,AIとつなぐ(設定)。英語は未確認
+ai.who.muse,Museなど,Muse and others,AIとつなぐ(設定)。英語は未確認
+ai.key.step1,1. 頼む文を送る,1. Send this request,AIとつなぐ(設定)。英語は未確認
+ai.key.send,コピーして、Museのメッセージに丸ごと貼り付けて送ってください。,Copy it and paste the whole text into a message to Muse.,AIとつなぐ(設定)。英語は未確認
+ai.key.msg,カスタムコネクターを作ってください。\n名前は{app}、種類はMCP、認証はAPIキー(Authorization: Bearer)です。\n鍵は会話に書かないので、安全な入力ページを出してください。\nURL:\n{url},"Please create a custom connector.\nName: {app}. Type: MCP. Authentication: API key (Authorization: Bearer).\nI won’t put the key in this chat, so please open a secure page to enter it.\nURL:\n{url}",AIとつなぐ(設定)。英語は未確認
+ai.key.copy,丸ごとコピー,Copy all,AIとつなぐ(設定)。英語は未確認
+ai.key.step2,2. 鍵を入れる,2. Enter the key,AIとつなぐ(設定)。英語は未確認
+ai.key.note,Museが入力ページを出したら、鍵をコピーして、そのページに貼ります。会話には貼らないでください。,"When Muse opens the secure page, copy the key and paste it there. Do not paste it into the chat.",AIとつなぐ(設定)。英語は未確認
 ai.key.key,鍵(APIキー),Key (API key),AIとつなぐ(設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
 miss.title.one,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認

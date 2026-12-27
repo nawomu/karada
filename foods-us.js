@@ -1267,4 +1267,5 @@ const START=[['us-0045','us-0046','us-0028','us-0019','us-0110','us-0001','us-04
 // ▼BUILDS
 const BUILDS=[];
 const MOTO=[]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す
+const EXFOOD=new Set([]); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
 // ▲BUILDS

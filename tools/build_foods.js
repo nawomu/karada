@@ -305,6 +305,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       noWeight.push(id);
     } else if (r['重さ']) errors.push(`${at}: 重さは空欄か「不明」です`);
     // 食べない所 = 「さや=50」の形。栄養の値は食べる所だけなので、さや・殻・皮・骨ごと量ったときに引く割合(%)。成分表の廃棄率
+    if (r['食材例'] && (r['食材例'] !== 'はい' || r['会社'] || !r['1食の量'])) errors.push(`${at}: 食材例は「はい」か空欄。付けられるのは、会社の商品でなく、1食の量がある食品だけです`);
     if (r['食べない所']) {
       const m = r['食べない所'].match(/^([^=|]{1,6})=([1-9]\d?)$/);
       if (!m || r['重さ']) errors.push(`${at}: 食べない所は「さや=50」の形(1〜99%)で書きます。重さが「不明」の食品には書けません「${r['食べない所']}」`);
@@ -400,11 +401,12 @@ function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, wast
 }
 
 const motoIds = rows => rows.filter(r => r['状態'] !== '廃止' && list(r['グループ']).includes('料理の素')).map(r => r['番号']);
-const idBlocks = ({ fids, oldName, starters, builds, motos }) => ({
+const exampleIds = rows => rows.filter(r => r['状態'] !== '廃止' && r['食材例'] === 'はい').map(r => r['番号']);
+const idBlocks = ({ fids, oldName, starters, builds, motos, examples }) => ({
   FID: `const FID=[${fids.map(str).join(',')}];`,
   OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
   START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
-  BUILDS: `const BUILDS=[${builds.map(b => JSON.stringify(b)).join(',\n')}];\nconst MOTO=[${motos.map(str).join(',')}]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す`,
+  BUILDS: `const BUILDS=[${builds.map(b => JSON.stringify(b)).join(',\n')}];\nconst MOTO=[${motos.map(str).join(',')}]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す\nconst EXFOOD=new Set([${examples.map(str).join(',')}]); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)`,
 });
 /* 地域の食品のファイル(foods-us.js)。<地域>.html が開くときに読み、index.html の同じ印の間と入れかえる */
 const regionFile = region => path.join(ROOT, `foods-${region}.js`);
@@ -423,7 +425,7 @@ function generateRegion(region, foodsFile) {
   // 食品のほかに、番号・前の名前・はじめの候補も作る。分類は、アプリの記号にまとめる
   const cats = readCategories(d.table.rows, readWords(N, errors), errors, L.regionFiles(region).categories), starters = foodsFile ? [] : readStarters(d.table.rows, errors, L.regionFiles(region).starters); // foodsFile は、試験で別の表を読むとき
   // ほかの大きさは、まだ渡さない(3000件をこえるので、使う形を決めてから)
-  const blocks = errors.length ? {} : { ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows) }) };
+  const blocks = errors.length ? {} : { ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows), examples: exampleIds(d.table.rows) }) };
   return { errors, warns, N, ...d, rows, coverage, sanity: sanity(N, d.foods), blocks };
 }
 
@@ -500,7 +502,7 @@ const blocks = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
   ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste, sizes }, app.kana, catOf),
-  ...idBlocks({ fids, oldName, starters, builds, motos: motoIds(table.rows) }),
+  ...idBlocks({ fids, oldName, starters, builds, motos: motoIds(table.rows), examples: exampleIds(table.rows) }),
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,

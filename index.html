@@ -173,7 +173,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .nut{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;padding:7px 0;font-size:13px;width:100%;min-height:44px;text-align:left;cursor:pointer}
 .nut .st::after{content:"›";color:var(--sub);font-weight:400;font-size:15px;margin-left:6px}
 .nut.csub,.nrow.csub>span:first-child{padding-left:16px} .ctot{font-size:11px;color:var(--sub);margin-left:4px} .nrow .ctot{display:inline}
-.nut .bar{grid-column:1/-1;grid-row:2}
+.nut .bar{grid-column:1/-1;grid-row:2} .nut .eat{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.55;color:var(--sub)} .nut .eat b{color:var(--low);margin-right:2px} .nut .eat span{white-space:nowrap} .nut .pc{font-size:15px;margin-left:4px}
 .nut .st{text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}
 .nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--over)} .nut .st.under{color:var(--low)}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--over)} .nut.under .bar i{background:var(--low)}
@@ -516,7 +516,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
-.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px}
+.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
@@ -981,6 +981,7 @@ const WORDS={
 'today.nut.left':['{day}あと{n}','{day}: {n} to go'],
 'today.nut.remain':['残り{n}','{n} left'],
 'today.nut.pinHint':['「{goals}」の☆を押すと、ここに出ます。','Tap ☆ in {goals} to show items here.'],
+'today.nut.eat':['{food}{amount}で{n}','{food} ({amount}) {n}'],
 'today.nut.missing':['※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。','※ Some foods or records have no value for that nutrient, so the real amount may be higher.'],
 'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.'],
 'diary.btn.write':['{name}の写真とひとことを書く','Add a photo and note: {name}'],
@@ -1208,7 +1209,7 @@ const WORDS={
 'nutsheet.body.noneInSpan':['直近{n}日に、平均に入れられる食事の記録がありません。','No usable meal records in the last {n} days.'],
 'nutsheet.body.noRecord':['食事の記録がありません。','No meal records.'],
 'nutsheet.body.noValue':['数値のない食品: {list}','Foods without a value: {list}'],
-'nutsheet.body.noSugg':['数値の無い食品が多い栄養素なので、おすすめは出していません。','Many foods lack this nutrient, so no suggestions are shown.'],
+'nutsheet.body.rank':['1食でとれる量が多い順です。押すと、量を選んで足せます。','Most per serving first. Tap one to choose an amount and add it.'],
 'hist.chart.thisWeek':['今日までの7日間','Last 7 days to today'],
 'hist.chart.fromWeek':['{date}からの7日間','7 days from {date}'],
 'hist.chart.aria':['1日あたりの差し引き。{list}','Net per day. {list}'],
@@ -1462,9 +1463,15 @@ const WORDS={
 'ai.disconnect':['AIとの接続を切る','Disconnect AI'],
 'ai.url':['AI用のURL','AI URL'],
 'ai.urlHelp':['コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。','Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).'],
-'ai.key.title':['アドレスと鍵を別に入れるAI(Museなど)','AIs that ask for the key separately (such as Muse)'],
-'ai.key.note':['アドレスはAIとの会話で伝え、鍵はAIが出す専用の入力ページに入れます。鍵は会話に貼らないでください。','Give the address in the chat, and enter the key on the secure page the AI opens. Do not paste the key into the chat.'],
-'ai.key.addr':['アドレス','Address'],
+'ai.who':['つなぐAI','Which AI?'],
+'ai.who.claude':['Claude','Claude'],
+'ai.who.muse':['Museなど','Muse and others'],
+'ai.key.step1':['1. 頼む文を送る','1. Send this request'],
+'ai.key.send':['コピーして、Museのメッセージに丸ごと貼り付けて送ってください。','Copy it and paste the whole text into a message to Muse.'],
+'ai.key.msg':['カスタムコネクターを作ってください。\\n名前は{app}、種類はMCP、認証はAPIキー(Authorization: Bearer)です。\\n鍵は会話に書かないので、安全な入力ページを出してください。\\nURL:\\n{url}','Please create a custom connector.\\nName: {app}. Type: MCP. Authentication: API key (Authorization: Bearer).\\nI won’t put the key in this chat, so please open a secure page to enter it.\\nURL:\\n{url}'],
+'ai.key.copy':['丸ごとコピー','Copy all'],
+'ai.key.step2':['2. 鍵を入れる','2. Enter the key'],
+'ai.key.note':['Museが入力ページを出したら、鍵をコピーして、そのページに貼ります。会話には貼らないでください。','When Muse opens the secure page, copy the key and paste it there. Do not paste it into the chat.'],
 'ai.key.key':['鍵(APIキー)','Key (API key)'],
 'ai.stopHere':['ログアウト','Log out'],
 'miss.title.one':['見つからなかった食べ物({n}件)','Foods not found ({n})'],
@@ -2146,7 +2153,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.90'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.91'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -7263,6 +7270,7 @@ const BUILDS=[["oden","おでん",["おでん"],"jp-0750",[["大根","1個",[["j
 ["sashimi","刺身",["刺身","さしみ","お刺身","おさしみ","刺し身","お造り","刺盛り","刺し盛り"],"jp-0871",[["まぐろ","1切れ",[["jp-0014",15]],0],["中トロ","1切れ",[["jp-0077",15]],0],["サーモン","1切れ",[["jp-1633",12]],0],["はまち","1切れ",[["jp-0629",15]],0],["鯛","1切れ",[["jp-0067",12]],0],["かんぱち","1切れ",[["jp-0047",15]],0],["ひらめ","1切れ",[["jp-0075",12]],0],["あじ","1切れ",[["jp-1581",12]],0],["しめさば","1切れ",[["jp-0060",12]],0],["かつお","1切れ",[["jp-0042",18]],0],["いか","1切れ",[["jp-1748",10]],0],["たこ","1切れ",[["jp-0023",10]],0],["ほたて","1個",[["jp-0020",30]],0],["甘えび","1尾",[["jp-0086",8]],0],["つま","1つかみ",[["jp-0192",20]],0],["醤油","小さじ1",[["jp-0524",6]],0]]],
 ["itame","炒め物",["野菜炒め","肉野菜炒め","炒め物","炒めもの","*炒め"],"jp-0743",[["油と味つけ","1人分",[["jp-0531",6],["jp-0524",6],["jp-0596",0.5]],1],["キャベツ","1つかみ",[["jp-0178",50]],0],["もやし","1つかみ",[["jp-0639",50]],0],["玉ねぎ","1つかみ",[["jp-0179",30]],0],["にんじん","1つかみ",[["jp-0170",15]],0],["ピーマン","1つかみ",[["jp-0176",15]],0],["ニラ","1つかみ",[["jp-0188",20]],0],["小松菜","1つかみ",[["jp-1319",40]],0],["なす","1つかみ",[["jp-0180",40]],0],["きのこ","1つかみ",[["jp-0162",30]],0],["豚肉","1つかみ",[["jp-0128",50]],0],["牛肉","1つかみ",[["jp-0141",50]],0],["鶏肉","1つかみ",[["jp-0102",50]],0],["ひき肉","1つかみ",[["jp-0112",50]],0],["ベーコン","1枚",[["jp-0116",17]],0],["ウインナー","1本",[["jp-0134",18]],0],["えび","1尾",[["jp-0021",15]],0],["卵","1個",[["jp-0099",50]],0],["豆腐","1つかみ",[["jp-0274",75]],0],["ごま油","小さじ1",[["jp-0530",4]],0]]]];
 const MOTO=['jp-0609','jp-0679','jp-1210','jp-2012','jp-2016','jp-2017','jp-2019','jp-2028','jp-2045','jp-2046']; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す
+const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010','jp-0013','jp-0014','jp-0015','jp-0016','jp-0017','jp-0018','jp-0019','jp-0021','jp-0022','jp-0023','jp-0024','jp-0036','jp-0065','jp-0085','jp-0100','jp-0101','jp-0103','jp-0106','jp-0107','jp-0108','jp-0113','jp-0150','jp-0153','jp-0160','jp-0161','jp-0162','jp-0164','jp-0165','jp-0171','jp-0172','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0187','jp-0189','jp-0196','jp-0198','jp-0200','jp-0204','jp-0211','jp-0215','jp-0242','jp-0264','jp-0267','jp-0273','jp-0274','jp-0276','jp-0277','jp-0278','jp-0280','jp-0281','jp-0283','jp-0285','jp-0287','jp-0302','jp-0317','jp-0321','jp-0326','jp-0333','jp-0334','jp-0335','jp-0338','jp-0369','jp-0370','jp-0371','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0382','jp-0390','jp-0405','jp-0406','jp-0426','jp-0520','jp-0557','jp-0558','jp-0667','jp-0688','jp-1238','jp-1301','jp-1386','jp-1467','jp-1511','jp-1602','jp-1713','jp-1736']); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
 // ▲表から作る:BUILDS
 const CATS=[CAT.all,CAT.dish,'fish','meat','mushroom','veg','bean','staple','fruit','snack',CAT.drink,CAT.mine];
 const SORTS=[['',t('food.sort.std')],...[IX.d,IX.a,IX.p].map(i=>[i,t('food.sort.by',{name:N[i][1]})]),[IX.kcal,t('food.sort.lowKcal')]];
@@ -7759,14 +7767,14 @@ const shownSpan=()=>recDays()<2?1:S.span||1; // 記録が2日分になるまで�
 function win(){const n=shownSpan(),ks=[cur],lo=targets()[IX.kcal][0];for(let i=1;i<n;i++){const k=shift(cur,-i);if(inAvg(k,lo))ks.push(k)}return ks} // 付け忘れの日は、数日の平均に入れない
 /* 栄養素 i を今日あとどれだけとるとよいか(数日ぶんの不足でも1日の1.5倍まで。上限は超えない) */
 const needOf=(i,T,sum,k,st)=>{const [l,u]=T[i];return Math.max(0,Math.min(l*k-sum[i],l*LIMITS.needMax-st[i],u==null?Infinity:u-st[i]))};
-/* 栄養素 i を補える食品(3つまで) */
+/* 栄養素 i を補える食品(n 個まで)。選ぶのは身近な食材(EXFOOD。元は foods.csv の「食材例」)と、自分の食品から。1食で多くとれて、カロリーが高すぎない物を選び(+150 は仮の数)、とれる量の多い順に並べる */
 const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を出さない項目(増やすことをすすめないもの)
-function suggFor(i,T,foods){const l=T[i][0];
-  return foods.map(f=>{if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
+function suggFor(i,T,foods,n=3){const l=T[i][0];
+  return foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1||(!uo&&f[1]!==CAT.mine))return null; // 1食の量を決めていない表の食品(乾物・粉など)は、100gで勧めない
    
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&f[j+FV]!=null&&f[j+FV]*g/100>u)return null} // 1食で上限を超える食品は勧めない
-    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+50)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k).slice(0,3)} // 同じ名前の仲間(生・ゆで)は1つだけ
+    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+150)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k).slice(0,n).sort((a,b)=>b.a-a.a)} // 同じ名前の仲間(生・ゆで)は1つだけ
 const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-id="${esc(rowKey(c.f))}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
 // 数値の無い記録が多い栄養素は「足りない」と言い切れないので、おすすめを出さない(細かい栄養素はもともと1つでも無ければ出さない。主な栄養素は、カロリーで見て3分の1を超える記録に数値が無いとき)
 const unknownShare=(i,ks)=>{let a=0,b=0;ks.forEach(d=>getDay(d).foods.forEach(e=>{const c=(e.v[IX.kcal]||0)*e.g/100;a+=c;if(carbOf(e.v,i)==null)b+=c}));return a?b/a:0};
@@ -8143,18 +8151,20 @@ function goalDays(ks,end){const first=Object.keys(S.days).filter(k=>S.days[k].fo
   return ks.filter(k=>!isRest(k)&&(k===end||(!!first&&k>=first))).length}
 /* 栄養素の1行(名前・目標の帯・棒・値)。今日の画面と、食事のバランスで同じ形を使う。plain=押せない行、badge=言葉を札にする */
 const nutState=(v,l,u)=>l==null&&u==null?'':u!=null&&v>u?'over':(l==null||v>=l)?'ok':'under';
-function nutRow(i,{l,u,v,st,txt,sub='',word='',miss,plain,badge}){const n=N[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
+function nutRow(i,{l,u,v,st,txt,sub='',word='',miss,plain,badge,eat='',of=''}){const n=N[i],base=l||u,none=l==null&&u==null,sc=!base?Math.max(v,1)/0.62:base/0.62;
   const bandL=l!=null?l/sc*100:0,bandR=u!=null?Math.min(100,u/sc*100):100,tag=plain?'div':'button';
   return `<${tag} class="nut ${st}${KEYN.includes(i)?' key':''}${carbCls(i)}"${plain?'':` data-act="nut" data-i="${i}"`}><span class="lb">${n[1]}${carbTag(i)}${sub}</span>
       <span class="bar">${none?'':`<span class="band" style="left:${bandL}%;width:${bandR-bandL}%"></span>`}<i style="width:0;opacity:.85" data-w="${Math.max(0,Math.min(100,v/sc*100))}"></i></span>
-      <span class="st ${st}"><b class="num" style="color:var(--ink)">${word||fmt(v,i)}</b><small>${word?'':n[2]}</small>${miss?'※':''} ${badge&&st?`<span class="nb ${st}">${txt}</span>`:txt}${!word&&!badge&&(st==='under'&&txt!==WORD.under?`<span class="sr">${WORD.under}</span>`:st==='ok'&&txt!==WORD.ok?`<span class="sr">${WORD.ok}</span>`:'')||''}</span></${tag}>`}
+      <span class="st ${st}"><b class="num" style="color:var(--ink)">${word||fmt(v,i)}</b><small>${word?'':of+n[2]}</small>${miss?'※':''} ${badge&&st?`<span class="nb ${st}">${txt}</span>`:txt}${!word&&!badge&&(st==='under'&&!txt.includes(WORD.under)?`<span class="sr">${WORD.under}</span>`:st==='ok'&&!txt.includes(WORD.ok)?`<span class="sr">${WORD.ok}</span>`:'')||''}</span>${eat?`<span class="eat">${eat}</span>`:''}</${tag}>`}
 /* 今日(見ている日数の平均)の行。row(i,plain) は {st,short,h}、any は「※」が付いた行があったか */
-function nutRows({t:tot,miss,ex,T,k,sum,avg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};
+function nutRows({t:tot,miss,ex,T,k,sum,avg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};let pool; // 食材例(足りない行の下の小さい字)を選ぶもと
+  // 右は「231/1209mg 19%」、足りない行の下は「今日あと81%:牛乳コップ1杯で18%…」。%は、1日の目標の下限(増やすことをすすめない脂質・炭水化物などと、下限の無い塩分などは上限)を100とした数なので、足して見くらべられる
+  const baseOf=i=>{const [l,u]=T[i];return NOSUG.includes(i)?u||l:l||u},pc=(a,i)=>r0(a/baseOf(i)*100)+'%',eats=(i,a)=>[`<b>${a>0?t('today.nut.left',{day:dw,n:pc(a,i)}):WORD.under}</b>`,suggFor(i,T,pool||(pool=allFoods()),5).map(x=>`<span>${t('today.nut.eat',{food:esc(x.n.replace(/\(.*?\)/g,'')),amount:esc((unitOf(x.f)||[x.g+'g'])[0]),n:pc(x.a,i)})}</span>`).join(t('common.listSep'))].filter(Boolean).join(' ');
   o.row=(i,plain)=>{const n=N[i],kc=i===IX.kcal,[l,u]=kc?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=kc?net:avg[i],none=l==null&&u==null;
     const st=kc?(rest?'':stateOf(net,lo,hi)):nutState(v,l,u); // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
-    const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-v,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
+    let left=0;const base=kc?null:baseOf(i),eat=st==='under'&&!plain&&!kc&&!NOSUG.includes(i);const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):st==='over'?`${fmt(v-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-v,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(left=Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
     if(miss[i])o.any=true;
-    return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt,miss:miss[i],plain,word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
+    return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b>${eat?'':' '+txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?eats(i,left):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
   return o}
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const vs=viewStats(),day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=vs,planned=planOf(cur);
@@ -8721,8 +8731,7 @@ function nutSheet(i,span){
   // おすすめは「とるとよいもの」と同じ考え方(カロリー・脂質・炭水化物には出さない)
   if(!span&&!NOSUG.includes(i)&&l!=null&&avg[i]<l&&ks.some(d=>getDay(d).foods.length)){
     const need=needOf(i,T,sum,k,tot);
-    if(unknownNut(i,miss,ks))h+=`<p class="note">${t('nutsheet.body.noSugg')}</p>`;
-    else if(need>0)h+=`<div class="adv" style="margin-top:14px"><b>${t('common.goodToEat')}</b> <span class="sum">${t('common.leftFor',{day:dw,n:`<b class="num">${fmt(need,i)}</b>${unit}`})}</span><div class="chips">${suggChips(suggFor(i,T,allFoods()),i)}</div></div>`;
+    h+=`<div class="adv" style="margin-top:14px"><b>${t('common.goodToEat')}</b> <span class="sum">${need>0&&!unknownNut(i,miss,ks)?t('common.leftFor',{day:dw,n:`<b class="num">${fmt(need,i)}</b>${unit}`}):''}</span><p class="note" style="margin:2px 0 0">${t('nutsheet.body.rank')}</p><div class="chips" style="flex-wrap:wrap">${suggChips(suggFor(i,T,allFoods(),10),i)}</div></div>`;
   }
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${name}</h3>${closeBtn()}</div><div class="sh-b">${h}</div>`;openSheet();
 }
@@ -9088,8 +9097,10 @@ function vSettings(){
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
      !C.ai?`<div><p class="note" style="margin:0 0 10px">${t('ai.notIssued')}</p><div class="duobtn"><button class="btn" data-act="aimake">${t('ai.make')}</button></div><p class="note">${t('ai.secret')}</p></div>`:
-    `<div><h3>${t('ai.url')}</h3>${aiLink()?`${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>
-      <details data-og="aikey"${openG.has('aikey')?' open':''}><summary>${t('ai.key.title')}</summary><p class="note">${t('ai.key.note')}</p><h3>${t('ai.key.addr')}</h3>${urlRow('aibase',t('ai.key.addr'),'aibasecopy')}<h3>${t('ai.key.key')}</h3>${urlRow('aikeyv',t('ai.key.key'),'aikeycopy','••••••••')}</details>`:`<p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
+    `<div>${aiLink()?`<h3>${t('ai.who')}</h3><div class="chips aiwho" role="group" aria-label="${t('ai.who')}">${[['claude',!aiMuse()],['muse',aiMuse()]].map(([k,on])=>`<button class="chip${on?' on':''}" data-act="aiwho" data-v="${k}" aria-pressed="${on}">${t('ai.who.'+k)}</button>`).join('')}</div>
+      ${aiMuse()?`<h3>${t('ai.key.step1')}</h3><p class="idp">${t('ai.key.send')}</p><p id="aimsg" class="aimsg">${esc(aiAsk())}</p><div class="duobtn"><button class="btn cpy" data-act="aimsgcopy">${COPYICON}<span>${t('ai.key.copy')}</span></button></div>
+      <h3>${t('ai.key.step2')}</h3><p class="idp">${t('ai.key.note')}</p>${urlRow('aikeyv',t('ai.key.key'),'aikeycopy','••••••••')}`
+      :`<h3>${t('ai.url')}</h3>${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>`}`:`<h3>${t('ai.url')}</h3><p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
       <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>
       <div>${ckBtn('aiedit',S.aiEdit,t('aiedit.allow'))}<p class="note">${t('aiedit.note',{n:LIMITS.undoDays})}</p></div>`)+
     `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
@@ -9183,6 +9194,8 @@ const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shor
 const SITE={about:'about.html',movies:'movies.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const AIBASE=SB+'/functions/v1/mcp',aiLink=()=>C&&C.ai&&C.aik?AIBASE+'/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
+// AIとつなぐの切りかえ(Claude か、鍵を別に入れる Muse など)。開き閉じと同じで、保存しない。aiAsk は Muse に丸ごと貼る文で、鍵は入れない
+const aiMuse=()=>openG.has('aimuse'),aiAsk=()=>t('ai.key.msg',{app:APPNAME,url:AIBASE}).replace(/\\n/g,'\n');
 const urlRow=(id,name,act,hide='https://••••••••')=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">${hide}</b>${copyBtn(act)}</div>`;
 const HKRUN='shortcuts://run-shortcut?name=EatMoveZ'; // 入れてもらったショートカットを、このアプリから動かす。終わって戻ると cloudPull が読む
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=hkLink();
@@ -10550,7 +10563,8 @@ document.addEventListener('click',ev=>{
   else if(a==='idcopy')copyFrom(b,idText(),$('#myid'),idKept);
   else if(a==='idcopyset')copyFrom(b,idText(),$('#idmask'),idKept);
   else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
-  else if(a==='aibasecopy')copyFrom(b,AIBASE,$('#aibase'));
+  else if(a==='aiwho'){openG[d.v==='muse'?'add':'delete']('aimuse');render()}
+  else if(a==='aimsgcopy')copyFrom(b,aiAsk(),$('#aimsg'));
   else if(a==='aikeycopy'){if(aiLink())copyFrom(b,C.aik,$('#aikeyv'))}
   else if(a==='aimail')b.href=mailHref(aiMail()); // URLは画面では伏せているので、押したときに入れる
   else if(a==='idmail')idKept(); // メールの窓は、リンクの働きで開く
