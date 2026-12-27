@@ -860,6 +860,10 @@ ai.remake,AI用のURLを作り直す,Recreate AI URL,AIとつなぐ(目標・設
 ai.disconnect,AIとの接続を切る,Disconnect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.url,AI用のURL,AI URL,AIとつなぐ(目標・設定)。英語は未確認
 ai.urlHelp,コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。,"Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).",AIとつなぐ(目標・設定)。英語は未確認
+ai.key.title,アドレスと鍵を別に入れるAI(Museなど),AIs that ask for the key separately (such as Muse),AIとつなぐ(設定)。英語は未確認
+ai.key.note,アドレスはAIとの会話で伝え、鍵はAIが出す専用の入力ページに入れます。鍵は会話に貼らないでください。,"Give the address in the chat, and enter the key on the secure page the AI opens. Do not paste the key into the chat.",AIとつなぐ(設定)。英語は未確認
+ai.key.addr,アドレス,Address,AIとつなぐ(設定)。英語は未確認
+ai.key.key,鍵(APIキー),Key (API key),AIとつなぐ(設定)。英語は未確認
 ai.stopHere,ログアウト,Log out,AIとつなぐ(目標・設定)。英語は未確認
 miss.title.one,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認
 miss.title.other,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認

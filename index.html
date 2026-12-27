@@ -1462,6 +1462,10 @@ const WORDS={
 'ai.disconnect':['AIとの接続を切る','Disconnect AI'],
 'ai.url':['AI用のURL','AI URL'],
 'ai.urlHelp':['コピーして、パソコンの Claude の「プラグイン」を開き、右上の「追加 → カスタムコネクタを追加」に貼り付けます。','Copy it, open Plugins in Claude on a computer, and paste it under “Add → Add custom connector” (top right).'],
+'ai.key.title':['アドレスと鍵を別に入れるAI(Museなど)','AIs that ask for the key separately (such as Muse)'],
+'ai.key.note':['アドレスはAIとの会話で伝え、鍵はAIが出す専用の入力ページに入れます。鍵は会話に貼らないでください。','Give the address in the chat, and enter the key on the secure page the AI opens. Do not paste the key into the chat.'],
+'ai.key.addr':['アドレス','Address'],
+'ai.key.key':['鍵(APIキー)','Key (API key)'],
 'ai.stopHere':['ログアウト','Log out'],
 'miss.title.one':['見つからなかった食べ物({n}件)','Foods not found ({n})'],
 'miss.title.other':['見つからなかった食べ物({n}件)','Foods not found ({n})'],
@@ -2142,7 +2146,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.89'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.90'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -9084,7 +9088,8 @@ function vSettings(){
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
      !C.ai?`<div><p class="note" style="margin:0 0 10px">${t('ai.notIssued')}</p><div class="duobtn"><button class="btn" data-act="aimake">${t('ai.make')}</button></div><p class="note">${t('ai.secret')}</p></div>`:
-    `<div><h3>${t('ai.url')}</h3>${aiLink()?`${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>`:`<p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
+    `<div><h3>${t('ai.url')}</h3>${aiLink()?`${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>
+      <details data-og="aikey"${openG.has('aikey')?' open':''}><summary>${t('ai.key.title')}</summary><p class="note">${t('ai.key.note')}</p><h3>${t('ai.key.addr')}</h3>${urlRow('aibase',t('ai.key.addr'),'aibasecopy')}<h3>${t('ai.key.key')}</h3>${urlRow('aikeyv',t('ai.key.key'),'aikeycopy','••••••••')}</details>`:`<p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
       <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>
       <div>${ckBtn('aiedit',S.aiEdit,t('aiedit.allow'))}<p class="note">${t('aiedit.note',{n:LIMITS.undoDays})}</p></div>`)+
     `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
@@ -9177,8 +9182,8 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
 const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)。同じ住所の中だと、ホーム画面のアプリが丸ごとファイルの画面になり、戻れない。外の住所なら「×」の付いた画面で開く
 const SITE={about:'about.html',movies:'movies.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
-const aiLink=()=>C&&C.ai&&C.aik?SB+'/functions/v1/mcp/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
-const urlRow=(id,name,act)=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">https://••••••••</b>${copyBtn(act)}</div>`;
+const AIBASE=SB+'/functions/v1/mcp',aiLink=()=>C&&C.ai&&C.aik?AIBASE+'/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
+const urlRow=(id,name,act,hide='https://••••••••')=>`<div class="idrow"><b id="${id}" class="mask" aria-label="${name}">${hide}</b>${copyBtn(act)}</div>`;
 const HKRUN='shortcuts://run-shortcut?name=EatMoveZ'; // 入れてもらったショートカットを、このアプリから動かす。終わって戻ると cloudPull が読む
 function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}).sort().pop(),u=hkLink();
   const b=x=>`<b>${x}</b>`,search=b(t('hk.ios.search')),today=b(t('hk.ios.today')),step=(tx)=>`        <li>${tx}</li>\n`;
@@ -10545,6 +10550,8 @@ document.addEventListener('click',ev=>{
   else if(a==='idcopy')copyFrom(b,idText(),$('#myid'),idKept);
   else if(a==='idcopyset')copyFrom(b,idText(),$('#idmask'),idKept);
   else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
+  else if(a==='aibasecopy')copyFrom(b,AIBASE,$('#aibase'));
+  else if(a==='aikeycopy'){if(aiLink())copyFrom(b,C.aik,$('#aikeyv'))}
   else if(a==='aimail')b.href=mailHref(aiMail()); // URLは画面では伏せているので、押したときに入れる
   else if(a==='idmail')idKept(); // メールの窓は、リンクの働きで開く
   else if(a==='idsend'){const m=idMail();navigator.share(m).then(idKept,()=>{})}

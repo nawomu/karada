@@ -1,5 +1,5 @@
 // EatMoveZ の AI の受け口(MCP)。Claude などの AI から、記録を読み、食事・運動・体重・ひとことを書き込む。
-// 住所: /functions/v1/mcp/<AI専用の鍵>。後ろに /health を付けると、iPhone のショートカットからヘルスケアの数字を受け取る。鍵はアプリの「設定 → AIとつなぐ」で作る。消す・直すは、アプリの設定で許したときだけ、1件ずつ。
+// 住所: /functions/v1/mcp/<AI専用の鍵>。鍵を認証の欄で渡すなら /functions/v1/mcp。後ろに /health を付けると、iPhone のショートカットからヘルスケアの数字を受け取る。鍵はアプリの「設定 → AIとつなぐ」で作る。消す・直すは、アプリの設定で許したときだけ、1件ずつ。
 // これは Supabase の Edge Function `mcp` に置いてあるものの控え。
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
@@ -307,7 +307,7 @@ async function one(m: any, key: string, st: any) {
   if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return { jsonrpc: "2.0", id: m?.id ?? null, error: { code: -32600, message: "Invalid request" } };
   if (m.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
-  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.10", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
+  if (m.method === "initialize") { const v = m.params?.protocolVersion; return ok({ protocolVersion: ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"].includes(v) ? v : "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "EatMoveZ", title: "EatMoveZ", version: "0.9.11", websiteUrl: "https://nawomu.github.io/karada/about.html" }, instructions: GUIDE }); }
   if (m.method === "ping") return ok({});
   if (m.method === "tools/list") return ok({ tools: TOOLS });
   if (m.method === "tools/call") {
@@ -318,12 +318,14 @@ async function one(m: any, key: string, st: any) {
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return out(null, 204);
-  const seg = new URL(req.url).pathname.split("/").filter(Boolean), hk = seg[seg.length - 1] === "health", key = seg[seg.length - (hk ? 2 : 1)] || "";
-  if (!/^[0-9a-f]{48}$/.test(key)) return out({ error: "not found" }, 404);
+  const seg = new URL(req.url).pathname.split("/").filter(Boolean), hk = seg[seg.length - 1] === "health", tail = seg[seg.length - (hk ? 2 : 1)] || "";
+  // 鍵は、住所の最後に付けるか、住所を /mcp までにして認証の欄(Authorization: Bearer か x-api-key)で渡す。Muse のように、鍵を別の入力ページに入れる AI のため。住所に鍵があれば、そちらだけを見る
+  const bare = tail === "mcp", key = bare ? (req.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? req.headers.get("x-api-key") ?? "").trim() : tail, KEYLESS = { error: "A valid key is required. Send it as Authorization: Bearer <key> or x-api-key." };
+  if (!/^[0-9a-f]{48}$/.test(key)) return bare ? out(KEYLESS, 401) : out({ error: "not found" }, 404);
   if (req.method !== "POST") return out({ error: "method not allowed" }, 405);
   // 鍵が無い・切られた(返事が null)ときだけ 404。読めなかったときは「あとでもう一度」と返す(404 だと、住所が無くなったように見えるため)
   let st: any; try { st = await rpc("_kr_ai_pull", { p_key: key }); } catch { return out(hk ? { ok: false, error: AGAIN } : { jsonrpc: "2.0", id: null, error: { code: -32000, message: AGAIN } }, 502); }
-  if (!st) return out({ error: "not found" }, 404);
+  if (!st) return bare ? out(KEYLESS, 401) : out({ error: "not found" }, 404);
   const raw = await req.text(); if (raw.length > 60000) return out({ error: "too large" }, 413);
   let b: any; try { b = JSON.parse(raw); } catch { return out(hk ? { ok: false, error: "The body is not JSON." } : { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
   if (hk) return health(b, key, st);

@@ -55,6 +55,13 @@ async function contract() {
     return JSON.parse(r.content[0].text);
   };
   const post = async (body, tail = '') => { const res = await handler(new Request(`https://example.invalid/mcp/${KEY}${tail}`, { method: 'POST', body: JSON.stringify(body) })); return { status: res.status, body: await res.json().catch(() => null) }; };
+  // 鍵を認証の欄で渡す(Muse など)。住所に鍵があるときは、そちらだけを見る
+  {
+    const ask = async (url, headers) => (await handler(new Request('https://example.invalid' + url, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) }))).status;
+    for (const [url, headers, want] of [['/mcp', { authorization: 'Bearer ' + KEY }, 200], ['/mcp', { authorization: 'bearer ' + KEY }, 200], ['/mcp', { 'x-api-key': KEY }, 200], ['/mcp', {}, 401], ['/mcp', { authorization: 'Bearer xyz' }, 401], ['/mcp', { authorization: 'Basic ' + KEY }, 401], ['/mcp/' + KEY, {}, 200], ['/mcp/xyz', { authorization: 'Bearer ' + KEY }, 404]]) {
+      const got = await ask(url, headers); if (got !== want) err('受け口', `認証の欄: ${url.replace(KEY, '<鍵>')} ${Object.keys(headers)} は ${want} のはずが ${got}`);
+    }
+  }
   const today = app.run('TODAY()');
   const long = '長'.repeat(60) + '🍣';
   await call('add_food', { date: today, items: [{ meal: 'lunch', name: long, g: 250, kcal: 600, p: 30, f: 20, c: 70 }, { name: '量の無い品', kcal: 100 }] });
