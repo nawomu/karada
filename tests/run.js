@@ -5004,7 +5004,7 @@ test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押�
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
   assert(seen(5).every(x => Object.values(Z).flat().includes(x)), '画面に出て、押すと次へ');
   // 全部が出るかは、画面を作り直さずに言葉だけ回す(1000個あるので)
-  const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Z.fact.length * 4};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
+  const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Math.max(...Object.values(Z).map(l => l.length)) * 8};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
   only(all('under'), 'none', 'nudge');
   a.run('flat(0,9000)'); only(all('over'), 'over', 'nudge'); a.run('exr(0,100)'); only(all('over'), 'over', 'move'); a.run('rest(0)'); only(all('over'), 'rest');
   a.run('S.days={}'); const half = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(half > 320 && half < 480, '2回に1回は、栄養などの話: ' + half);
