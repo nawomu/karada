@@ -516,7 +516,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
-.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
+.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
@@ -2017,6 +2017,7 @@ const WORDS={
 'site.about':['紹介と使い方','About and how to use'],
 'site.movies':['ブロッコZの動画','Brocco Z videos'],
 'site.ai':['つなぎ方を絵で見る','See how to connect (with pictures)'],
+'site.tips':['AIの便利な使い方','Handy ways to use AI'],
 'site.health':['画像つきの手順を見る','See the steps with pictures'],
 'site.privacy':['プライバシー','Privacy'],
 'carb.total':['合計','total'],
@@ -2045,6 +2046,25 @@ const WORDS={
 'meal.back':['‹ 確認にもどる','‹ Back to review'],
 'fab.open':['記録する','Log'],
 'food.prevAmt':['前と同じ量','Same as last time'],
+'aitip.line':['AIに聞いてみよう:足りない物を補う夕食は?','Ask your AI: what dinner would fill the gaps?'],
+'aitip.lineNew':['AIとつなぐと、足りない物を補う献立を考えてもらえます','Connect an AI and it can plan meals that fill your gaps'],
+'aitip.title':['AIに聞いてみよう','Ask your AI'],
+'aitip.btn':['AIに頼めること','What you can ask'],
+'aitip.how':['文をコピーして、つないだAIの会話に貼ってください。','Copy a sentence and paste it into your AI chat.'],
+'aitip.new':['{app} の記録をAIに読んでもらうと、こんなことを頼めます。','Let an AI read your {app} records, and you can ask things like these.'],
+'aitip.sched':['「毎朝」「毎日」の文は、決まった時間に動く機能があるAIで使えます。','The “every day” requests need an AI that can run on a schedule.'],
+'aitip.menu':['足りない物から、今日の夕食','Dinner that fills the gaps'],
+'aitip.menu.say':['{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。','Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.'],
+'aitip.morning':['毎朝5時に、今日の3食','Every morning at 5: today’s meals'],
+'aitip.morning.say':['毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリにもメモで残して。','Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it as a note in the app.'],
+'aitip.evening':['毎日14時に、今晩の夕食','Every day at 2 pm: tonight’s dinner'],
+'aitip.evening.say':['毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。','Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short.'],
+'aitip.fridge':['冷蔵庫にある物で','With what is in the fridge'],
+'aitip.fridge.say':['冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。','I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.'],
+'aitip.photo':['写真を付けて、記録','Log with a photo'],
+'aitip.photo.say':['この写真を夕食として {app} に入れて。ごはんは少なめ。','Add this photo to {app} as dinner. The rice was a small serving.'],
+'aitip.week':['週に1回、ふり返る','Weekly review'],
+'aitip.week.say':['{app} の今週と先週をくらべて、よかった事を1つと、来週ためす事を1つ教えて。','Compare this week with last week in {app}. Tell me one thing that went well and one thing to try next week.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2153,7 +2173,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.91'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.92'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -2195,6 +2215,7 @@ const LIMITS={
   gapDays:30,       // この日数より長く記録が空いたら、繰り越しを0に戻す(経緯2章)
   shortLine:0.9,    // 栄養素の平均が、目安の下限のこの倍より下なら「足りない」とみる(とるとよいもの・3行のまとめ)。カロリーには使わない。0.9の理由の記録なし
   overLine:1.05,    // 栄養素の平均が、目安の上限のこの倍より上なら「多い」とみる。使う所は同上。1.05の理由の記録なし(運動の式の exFactor とは別の数)
+  aiTipDays:30,     // 「AIに聞いてみよう」の1行を×で閉じたあと、出さない日数(仮の数)
   needMax:1.5,      // 「今日あと○○」は1日分のこの倍まで。まとめて食べさせない(経緯2章。仮の数)
   planMax:3000,     // 多めに食べる予定の上限kcal。理由の記録なし(打ち間違いを止めるためと推測)
   planSteps:[300,500,800], // 予定のボタンの量。理由の記録なし(軽め・ふつう・多めの3段と推測)
@@ -7440,6 +7461,7 @@ const SETTINGS={
   firstHint:{on:'device',keep:true,init:()=>0,clean:v=>[1,2].includes(v)?v:undefined}, // 「まずは1品」の1行。1=出す / 2=もう出さない
   idHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「IDを作ると、記録を引き継げます」の1行。2=もう出さない
   homeHint:{on:'device',keep:true,init:()=>0,clean:v=>v===2?v:undefined}, // 「ホーム画面に置くと、記録が消えにくくなります」の1行。2=もう出さない
+  aiTip:{on:'device',keep:true,init:()=>undefined,clean:v=>okDate(v)?v:undefined}, // 「AIに聞いてみよう」の1行を×で閉じた日。30日は出さない。AI用のURLを作ると消す
   hideZ:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // ブロッコZのひとことを隠す
   // AI用のURLの鍵を、ログイン用のIDで暗号にした物(aiSeal)。中身は同じIDの端末だけが読める。切ったら null
   aiBox:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>v===null?null:typeof v==='string'&&/^[A-Za-z0-9+/=]{40,200}$/.test(v)?v:undefined},
@@ -8066,6 +8088,16 @@ const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typel
 /* IDの1行。作ったのにまだ保存していない人と、3日以上記録したのに作っていない人にだけ。押すとIDの窓か設定へ、×で消える */
 const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return '';
   return `<div class="typeline"><button class="link" data-act="${C?'idsheet':'idset'}">${C?t('id.line'):t('id.lineMake')}</button><button class="x" data-act="idx" aria-label="${t('common.close')}">×</button></div>`};
+/* AIの使い方の1行。まだつないでいない人(3日以上記録した人)には「つなぐとできること」、つないだのに7日間AIが何も書いていない人には「聞いてみよう」。AIが読むだけの使い方は、アプリからは分からない */
+const AITIPS=['menu','morning','evening','fridge','photo','week']; // 頼み方の例。文は ui.csv の aitip.*。ホームページの tips.html も同じ文を読む
+const aiUsed=()=>[0,1,2,3,4,5,6].some(i=>{const k=shift(TODAY(),-i);return aiDay(k).length||(getDay(k).notes||[]).some(n=>n.ai)});
+const aiTipOn=()=>cur===TODAY()&&recDays()>=3&&!(S.aiTip&&S.aiTip>shift(TODAY(),-LIMITS.aiTipDays))&&!(C&&C.ai&&aiUsed());
+const aiTipLine=()=>aiTipOn()?`<div class="typeline"><button class="link" data-act="aitips">${C&&C.ai?t('aitip.line'):t('aitip.lineNew')}</button><button class="x" data-act="aitipx" aria-label="${t('common.close')}">×</button></div>`:'';
+const aiTipText=k=>t('aitip.'+k+'.say',{app:APPNAME});
+function aiTipSheet(){const on=C&&C.ai;
+  $('#sheet').innerHTML=sheetHead(t('aitip.title'))+`<div class="sh-b"><p class="idp">${on?t('aitip.how'):t('aitip.new',{app:APPNAME})}</p>${on?'':`<div class="duobtn"><button class="btn" data-act="aitipgo">${t('ai.connect')}</button></div>`}`+
+    AITIPS.map(k=>`<div class="aitip"><h4>${t('aitip.'+k)}</h4><p id="aitip-${k}">${esc(aiTipText(k))}</p>${copyBtn('aitipcopy').replace('<button ',`<button data-v="${k}" `)}</div>`).join('')+
+    `<p class="note">${t('aitip.sched')}</p><div class="duobtn"><a class="btn ghost" href="${SITE.tips}">${t('site.tips')}</a></div></div>`;openSheet()}
 function openType(){tab='goals';openG.add('type');render();const el=$('#view [data-og="type"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
 /* ブロッコZのひとこと。今日の画面の1行だけ。その日の様子に合う言葉と、いつでもの言葉から、日ごとに1つ。押すと次へ(8回に1回、当たり)。
    言葉の元は ui.csv の z.*。人を責める言葉は入れない */
@@ -8198,7 +8230,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn"${cur===TODAY()?' hidden':''} data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
-  ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${aiLine(cur)}
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
@@ -9103,7 +9135,7 @@ function vSettings(){
       :`<h3>${t('ai.url')}</h3>${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>`}`:`<h3>${t('ai.url')}</h3><p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
       <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>
       <div>${ckBtn('aiedit',S.aiEdit,t('aiedit.allow'))}<p class="note">${t('aiedit.note',{n:LIMITS.undoDays})}</p></div>`)+
-    `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
+    `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
   ${hkCard()}
   ${missCard()}
   ${setFold('setdata',t('settings.data'),'',`
@@ -9116,7 +9148,7 @@ function vSettings(){
     <p class="note">${t('settings.hiddenExport',{hide:t('settings.hide.aria')})}</p></div>${inBrowserIOS()?`<div>${homeBox()}</div>`:''}</div>`)}
   <p class="about">${logoMark()}${nameMark()}</p>
   <p class="note" style="padding:0 6px">${REGION==='us'?t('settings.sourceUs'):t('settings.source')}</p>
-  <p class="sitelinks"><a class="link" href="${SITE.about}">${t('site.about')}</a><a class="link" href="${SITE.movies}">${t('site.movies')}</a><button class="link" data-act="terms">${t('terms.title')}</button><a class="link" href="${SITE.privacy}">${t('site.privacy')}</a></p>
+  <p class="sitelinks"><a class="link" href="${SITE.about}">${t('site.about')}</a><a class="link" href="${SITE.movies}">${t('site.movies')}</a><a class="link" href="${SITE.tips}">${t('site.tips')}</a><button class="link" data-act="terms">${t('terms.title')}</button><a class="link" href="${SITE.privacy}">${t('site.privacy')}</a></p>
   <p class="note" style="padding:0 6px">${t('upd.version',{v:BUILD})}</p>`;
 }
 
@@ -9191,7 +9223,7 @@ async function aiShare(){const c=C;if(!c||!c.ai||typeof crypto==='undefined'||!c
   if(!ok){delete c.aik;csave();pend=true;softRender();return}
   const x=await aiSeal(mine,c.token);if(!still())return again();S.aiBox=x;save()}
 const HKFILE='https://raw.githubusercontent.com/nawomu/karada/main/EatMoveZ.shortcut'; // できあがりのショートカット(tools/build_shortcut.py が作る)。同じ住所の中だと、ホーム画面のアプリが丸ごとファイルの画面になり、戻れない。外の住所なら「×」の付いた画面で開く
-const SITE={about:'about.html',movies:'movies.html',ai:'ai.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
+const SITE={about:'about.html',movies:'movies.html',ai:'ai.html',tips:'tips.html',health:'health.html',privacy:'privacy.html'}; // ホームページ(tools/build_site.js が作る)。アプリと同じ場所に置く
 const AIADD='https://claude.ai/customize/connectors'; // Claude のコネクターを足すページ
 const AIBASE=SB+'/functions/v1/mcp',aiLink=()=>C&&C.ai&&C.aik?AIBASE+'/'+C.aik:'',hkLink=()=>aiLink()&&aiLink()+'/health';
 // AIとつなぐの切りかえ(Claude か、鍵を別に入れる Muse など)。開き閉じと同じで、保存しない。aiAsk は Muse に丸ごと貼る文で、鍵は入れない
@@ -10564,6 +10596,10 @@ document.addEventListener('click',ev=>{
   else if(a==='idcopyset')copyFrom(b,idText(),$('#idmask'),idKept);
   else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
   else if(a==='aiwho'){openG[d.v==='muse'?'add':'delete']('aimuse');render()}
+  else if(a==='aitips')aiTipSheet();
+  else if(a==='aitipx'){S.aiTip=TODAY();save();keepRender()}
+  else if(a==='aitipgo'){closeSheet();openSet('setai','#view [data-og="setai"]')}
+  else if(a==='aitipcopy')copyFrom(b,aiTipText(d.v),$('#aitip-'+d.v));
   else if(a==='aimsgcopy')copyFrom(b,aiAsk(),$('#aimsg'));
   else if(a==='aikeycopy'){if(aiLink())copyFrom(b,C.aik,$('#aikeyv'))}
   else if(a==='aimail')b.href=mailHref(aiMail()); // URLは画面では伏せているので、押したときに入れる
@@ -10573,7 +10609,7 @@ document.addEventListener('click',ev=>{
   else if(a==='idset')openSet('setid','#myidcard')
   else if(a==='idx'){if(C)idKept();else{S.idHint=2;save()}keepRender()}
   else if(a==='aimake'){const go=()=>
-    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();render();aiShare()}).catch(()=>tell(t('ai.make.failed')));
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();delete S.aiTip;save();render();aiShare()}).catch(()=>tell(t('ai.make.failed')));
     if(C.ai)ask(t('ai.remake.confirm'),go);else go()}
   else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;delete C.aik;csave();S.aiBox=null;save();render()}).catch(()=>tell(t('ai.off.failed'))));
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}

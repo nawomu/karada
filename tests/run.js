@@ -705,6 +705,17 @@ test('AIとつなぐ: Muse などに切りかえると、頼む文が1回で丸�
   assert(!msg.includes('secretkey') && !/[{}\\]/.test(msg) && key === 'secretkey');
   a.click('aiwho', { v: 'claude' }); assert(a.view().includes('data-act="aiurlcopy"') && !a.view().includes('data-act="aikeycopy"'));
 });
+test('AIに聞いてみよう: つないだのに7日使っていない人と、3日記録してつないでいない人にだけ出る。×で30日。文はホームページと同じ', () => {
+  const T = load(), d = n => T.run(`shift(TODAY(),${-n})`), day = i => ({ foods: [{ id: 'f' + i, n: '卵', g: 50, m: 0, v: [70] }], ex: [] });
+  const days = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [d(i), day(i)])), on = a => a.view().includes('data-act="aitips"');
+  assert(!on(load({ guide: 1, idHint: 2, days: days(2) })) && on(load({ guide: 1, idHint: 2, days: days(3) })), '3日記録してから');
+  const a = load({ guide: 1, days: days(3) }); a.run("C={token:'t',kept:1,ai:true,aik:'k',known:{},queue:[]};render();var out=[];navigator.clipboard={writeText:x=>{out.push(x);return Promise.resolve()}}");
+  assert(on(a)); a.run("S.days[TODAY()].foods[0].ai=true"); assert(!on(a), 'AIが書いたら出さない'); a.run("delete S.days[TODAY()].foods[0].ai");
+  a.click('aitips'); const s = a.sheet(); assert((s.match(/data-act="aitipcopy"/g) || []).length === 6 && !s.includes('data-act="aitipgo"') && !s.includes('{app}'));
+  a.click('aitipcopy', { v: 'menu' }); const page = fs.readFileSync(path.join(__dirname, '..', 'tips.html'), 'utf8');
+  assert(page.includes('<p>' + a.json('out')[0] + '</p>')); for (const x of a.json('AITIPS.map(aiTipText)')) assert(page.includes('<p>' + x + '</p>'), x);
+  a.click('aitipx'); assert(!on(a)); a.run('S.aiTip=shift(TODAY(),-29)'); assert(!on(a)); a.run('S.aiTip=shift(TODAY(),-30)'); assert(on(a));
+});
 test('栄養素の行: 「何分の何」と%を出し、足りない行の下に、あと何%と、身近な食材の量と%を多い順に出す', () => {
   const a = load(); a.run("S.guide=1;S.days={};GROUPS.forEach((g,i)=>openG.add('nut'+i));food(0,FOODS[foodAt('jp-0317')].slice(FV));render()");
   const v = a.view(), row = v.split('<button class="nut ').find(x => x.includes('>カルシウム')), T = a.json('targets()[IX.ca]');
@@ -1779,9 +1790,9 @@ test('自分のタイプ: 同期では、前の版の控えでもほかの端末
 
 /* ===== 国ごとの食品表(データ/元/<地域>/) ===== */
 const BUILD = require('../tools/build_foods.js'), LIB = require('../tools/foods_lib.js'), os = require('os');
-test('ホームページ: 6枚は、元(データ/ページ と ui.csv)から作った物と同じ。リンクと絵の行き先があり、AIの道具を全部のせ、アプリからも開ける', () => {
+test('ホームページ: 7枚は、元(データ/ページ と ui.csv)から作った物と同じ。リンクと絵の行き先があり、AIの道具を全部のせ、アプリからも開ける', () => {
   const site = require('../tools/build_site.js'), root = path.join(__dirname, '..'), out = site.generate(), files = Object.keys(out), a = load({ guide: 1 });
-  assert.deepStrictEqual(files.map(f => f.normalize()), ['about.html', 'movies.html', 'ai.html', 'health.html', 'terms.html', 'privacy.html']);
+  assert.deepStrictEqual(files.map(f => f.normalize()), ['about.html', 'movies.html', 'ai.html', 'tips.html', 'health.html', 'terms.html', 'privacy.html']);
   for (const f of files) {
     assert.strictEqual(fs.readFileSync(path.join(root, f), 'utf8'), out[f], `${f} が元とずれている。node tools/build_site.js --write で作り直す`);
     assert(!/\{\{|undefined|NaN/.test(out[f]), f);
@@ -3373,7 +3384,7 @@ test('保存: 注意書きを読んだあとに開き直しても、「こわれ
   const kept = a.store['karada.v1'], b = T(kept); assert.strictEqual(JSON.parse(kept).terms, 1);
   assert.deepStrictEqual(Object.keys(b.store).filter(k => k.includes('.broken-')), []); assert.strictEqual(b.run('broken'), undefined);
   // 項目を足したときの見落としを防ぐ:clean を通した値は、どれも okState を通る
-  assert.deepStrictEqual(b.json("Object.entries({terms:TERMS,firstHint:1,idHint:2,homeHint:2,aiBox:'A'.repeat(60),nick:'あ',pid:'12345678-abcd',guide:1,hideW:true,hideK:true,hideZ:true,hkAuto:true,reactHint:true,span:7,kcal:1800,exGoal:200,exRate:50,weight:60,goalW:55}).filter(([k,v])=>!okState({[k]:v})).map(x=>x[0])"), []);
+  assert.deepStrictEqual(b.json("Object.entries({terms:TERMS,firstHint:1,idHint:2,homeHint:2,aiTip:'2026-12-27',aiBox:'A'.repeat(60),nick:'あ',pid:'12345678-abcd',guide:1,hideW:true,hideK:true,hideZ:true,hkAuto:true,reactHint:true,span:7,kcal:1800,exGoal:200,exRate:50,weight:60,goalW:55}).filter(([k,v])=>!okState({[k]:v})).map(x=>x[0])"), []);
   const old = '{"days":{},"terms":1}', c = load(kept, { 'karada.v1.broken-1': old, 'karada.v1.broken-2': old, 'karada.v1.broken-0': '{こわれ' }, TERMSON);
   assert.deepStrictEqual(Object.keys(c.store).filter(k => k.includes('.broken-')).sort(), ['karada.v1.broken-0', 'karada.v1.broken-2'], '本当にこわれた物と、いちばん新しい写しは残す');
 });
@@ -3685,7 +3696,7 @@ test('言葉: おもな画面と確認の窓の文字が、見本と同じ', () 
 const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
-  'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']",
+  'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']", 'aitip.': "AITIPS.flatMap(k=>[k,k+'.say'])",
   'z.fact.': 'Object.keys(ZFACT)', 'z.nudge.': 'Object.keys(ZNUDGE)',
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`z.${k}.`, `Object.keys(ZLINES.${k})`])),
   ...Object.fromEntries(['any', 'none', 'ok', 'over', 'move', 'rest', 'rare'].map(k => [`zs.${k}.`, `Object.keys(ZHARD.${k})`])),

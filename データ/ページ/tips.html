@@ -1,0 +1,95 @@
+<!--
+題名: AIの便利な使い方 — {{app}}
+説明: {{app}} の記録を AI に読んでもらうと、足りない栄養素から献立を考えたり、話すだけで記録したりできます。そのまま使える頼み方を集めました。
+-->
+<style>
+.say{position:relative;margin:12px 0 10px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.say p{margin:0 0 10px;font-size:17px;line-height:1.7}
+.say button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--ink);color:#0C0E0D;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.get{margin:0 0 6px;padding-left:18px;color:var(--sub)}
+.flow{list-style:none;margin:20px 0;padding:0;display:grid;gap:12px}.flow li{margin:0;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.flow b.n{display:block;margin:0 0 8px;color:var(--food);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.row span{color:var(--sub);font-size:14px}.row em{font-style:normal;font-weight:700;font-size:19px;margin-left:8px;color:var(--low)}.row.ok em{color:var(--ok)}
+.br{height:10px;margin:8px 0 6px;border-radius:99px;background:var(--line);overflow:hidden}.br i{display:block;height:100%;border-radius:99px;background:var(--low)}.br.ok i{background:var(--ok)}
+.flow p{margin:0}.flow p+p{margin-top:6px}.flow small{color:var(--sub);font-size:13px;line-height:1.6}
+.tip h3{margin:38px 0 4px}
+</style>
+<main class="doc">
+<h1>{{t:site.tips}}</h1>
+<p class="lead">{{app}} の記録を AI に読んでもらうと、足りない物から献立を考えたり、話すだけで記録したりできます。下の文は、そのままコピーして使えます。</p>
+<p>はじめに、<a href="ai.html">AIのつなぎ方</a>の手順で、AI とつないでください。</p>
+
+<h2>足りない栄養素から、献立を考えてもらう</h2>
+<p>この2、3日で足りていない物を AI が見つけて、それを補う料理を考えます。</p>
+<div class="say"><p>{{t:aitip.menu.say}}</p></div>
+<ol class="flow" aria-label="使い方の例">
+<li><b class="n">1. 足りない物が見える</b><div class="row"><b>カルシウム</b><div><span>106/750mg</span><em>14%</em></div></div><div class="br"><i style="width:14%"></i></div><small>アプリの「{{t:common.nutrients}}」。足りない行には、何をどれだけ食べるとよいかも出ます。</small></li>
+<li><b class="n">2. AI が献立を考える</b><p><b>厚揚げと小松菜の煮びたし、牛乳を1杯</b></p><small>厚揚げ100gで32%、小松菜の小鉢1杯で14%、牛乳コップ1杯で29%。合わせて75%です。</small></li>
+<li><b class="n">3. 食べたら、伸びる</b><div class="row ok"><b>カルシウム</b><div><span>671/750mg</span><em>89%</em></div></div><div class="br ok"><i style="width:89%"></i></div><small>「それを食べた。記録して」と話せば、記録も終わりです。</small></li>
+</ol>
+<p class="note">献立は例です。AI の答えは、毎回ちがいます。</p>
+<h3>冷蔵庫にある物で</h3>
+<div class="say"><p>{{t:aitip.fridge.say}}</p></div>
+<h3>買い物リストまで</h3>
+<p>買い物リストのアプリ BuyMemoZ も同じ AI につないでおくと、材料をリストに入れるところまで頼めます。</p>
+<div class="say"><p>その献立の材料を、BuyMemoZ の買い物リストに入れて。</p></div>
+
+<h2>決まった時間に、献立が届くようにする</h2>
+<p>「毎日この時間に」と頼むと、AI のほうから動いてくれます。決まった時間に動く機能(スケジュール)がある AI で使えます。一度頼めば、毎日話しかけなくて大丈夫です。</p>
+<section class="tip">
+<h3>朝5時:今日の3食</h3>
+<p>昨日とおとといの記録を見て、起きるころには1日分の献立ができています。</p>
+<div class="say"><p>{{t:aitip.morning.say}}</p></div>
+<h3>午後2時:今晩の夕食</h3>
+<p>朝と昼に食べた分を見てから考えるので、買い物の前に間に合います。</p>
+<div class="say"><p>{{t:aitip.evening.say}}</p></div>
+<h3>夜9時:記録の付け忘れ</h3>
+<div class="say"><p>毎晩21時に {{app}} の今日の記録を見て、付け忘れていそうな食事があれば聞いて。</p></div>
+</section>
+<p class="note">使えるかどうかと回数は、AI の種類とプランで変わります。はじめの1回は、記録を読めているかを見てください。</p>
+
+<h2>話すだけで、記録する</h2>
+<section class="tip">
+<h3>食べた物を話す</h3>
+<p>量や材料を足すと、計算が近くなります。</p>
+<div class="say"><p>昼に牛丼の並と味噌汁を食べた。{{app}} に入れて。</p></div>
+<h3>写真を見せる</h3>
+<p>料理の写真を AI の会話に付けて頼みます。写真から量を見積もるので、ちがう所は言って直してもらってください。</p>
+<div class="say"><p>{{t:aitip.photo.say}}</p></div>
+<h3>先にざっくり書いて、あとで計算してもらう</h3>
+<p>忙しいときは、アプリの「{{t:aiask.btn}}」で文だけ残します。あとで AI がまとめて計算します。</p>
+<div class="say"><p>{{app}} の{{t:aiask.wait}}を入れて。</p></div>
+<h3>運動も話す</h3>
+<div class="say"><p>30分歩いて、スクワットを20回した。{{app}} に入れて。</p></div>
+</section>
+
+<h2>次に何を食べるか、決めてもらう</h2>
+<section class="tip">
+<h3>食べすぎた次の日</h3>
+<p>1日で取り返さず、数日でならします。</p>
+<div class="say"><p>昨日食べすぎた。{{app}} の記録を見て、今日と明日をどうするとよいか教えて。</p></div>
+<h3>外食のメニューから選ぶ</h3>
+<p>メニューの写真を付けるか、店の名前を書きます。</p>
+<div class="say"><p>このメニューの中で、今日の {{app}} の残りに合う物を3つ選んで。</p></div>
+<h3>コンビニで選ぶ</h3>
+<div class="say"><p>コンビニで昼を買う。{{app}} を見て、今日足りない物を補える組み合わせを教えて。</p></div>
+</section>
+
+<h2>続けるのを、手伝ってもらう</h2>
+<section class="tip">
+<h3>週に1回、ふり返る</h3>
+<div class="say"><p>{{t:aitip.week.say}}</p></div>
+<h3>日記にコメントをもらう</h3>
+<div class="say"><p>{{app}} の今日の日記にコメントして。</p></div>
+</section>
+
+<h2>使うときの注意</h2>
+<ul>
+<li>AI の計算は、見積もりです。まちがえることもあります。</li>
+<li>病気の治療中の方、薬を飲んでいる方、妊娠中の方は、食事を変える前に、医師や管理栄養士に相談してください。</li>
+<li>食物アレルギーがあるときは、頼む文に必ず書いてください。AI は、書いていないアレルギーを知りません。</li>
+</ul>
+</main>
+<script>
+document.querySelectorAll('.say').forEach(function(s){var p=s.querySelector('p'),b=document.createElement('button');b.type='button';b.textContent='この文をコピー';s.appendChild(b);
+b.onclick=function(){var ok=function(){b.textContent='コピーしました';setTimeout(function(){b.textContent='この文をコピー'},2000)},no=function(){getSelection().selectAllChildren(p);b.textContent='文を選びました。長押しでコピーできます'};
+navigator.clipboard?navigator.clipboard.writeText(p.textContent).then(ok,no):no()}});
+</script>

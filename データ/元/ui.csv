@@ -1415,6 +1415,7 @@ upd.aria,{settings}、新しい版があります,"{settings}, a new version is 
 site.about,紹介と使い方,About and how to use,設定の一番下。about.html へのリンク。英語は未確認
 site.movies,ブロッコZの動画,Brocco Z videos,設定の一番下。movies.html へのリンク。英語は未確認
 site.ai,つなぎ方を絵で見る,See how to connect (with pictures),AIとつなぐ(設定)。ai.html へのリンク。英語は未確認
+site.tips,AIの便利な使い方,Handy ways to use AI,設定の一番下と、AIの使い方の窓。tips.html へのリンク。英語は未確認
 site.health,画像つきの手順を見る,See the steps with pictures,iPhoneのヘルスケアのつなぎ方のページへ。英語は未確認
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
 carb.total,合計,total,栄養素の行。炭水化物に付ける(糖質と食物繊維の合計)。英語は未確認
@@ -1443,3 +1444,22 @@ meal.viewNamed,{meal}のバランスを見る,See balance of {meal},今日の画
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認
 fab.open,記録する,Log,右下の「＋」の読み上げ。英語は未確認
 food.prevAmt,前と同じ量,Same as last time,前の記録だけにある食べ物の、量の画面のます。英語は未確認
+aitip.line,AIに聞いてみよう:足りない物を補う夕食は?,Ask your AI: what dinner would fill the gaps?,AIの使い方の案内。英語は未確認
+aitip.lineNew,AIとつなぐと、足りない物を補う献立を考えてもらえます,Connect an AI and it can plan meals that fill your gaps,AIの使い方の案内。英語は未確認
+aitip.title,AIに聞いてみよう,Ask your AI,AIの使い方の案内。英語は未確認
+aitip.btn,AIに頼めること,What you can ask,AIの使い方の案内。英語は未確認
+aitip.how,文をコピーして、つないだAIの会話に貼ってください。,Copy a sentence and paste it into your AI chat.,AIの使い方の案内。英語は未確認
+aitip.new,{app} の記録をAIに読んでもらうと、こんなことを頼めます。,"Let an AI read your {app} records, and you can ask things like these.",AIの使い方の案内。英語は未確認
+aitip.sched,「毎朝」「毎日」の文は、決まった時間に動く機能があるAIで使えます。,The “every day” requests need an AI that can run on a schedule.,AIの使い方の案内。英語は未確認
+aitip.menu,足りない物から、今日の夕食,Dinner that fills the gaps,AIの使い方の案内。英語は未確認
+aitip.menu.say,{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。,Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.,AIの使い方の案内。英語は未確認
+aitip.morning,毎朝5時に、今日の3食,Every morning at 5: today’s meals,AIの使い方の案内。英語は未確認
+aitip.morning.say,毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリにもメモで残して。,"Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it as a note in the app.",AIの使い方の案内。英語は未確認
+aitip.evening,毎日14時に、今晩の夕食,Every day at 2 pm: tonight’s dinner,AIの使い方の案内。英語は未確認
+aitip.evening.say,毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。,"Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short.",AIの使い方の案内。英語は未確認
+aitip.fridge,冷蔵庫にある物で,With what is in the fridge,AIの使い方の案内。英語は未確認
+aitip.fridge.say,冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。,"I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.",AIの使い方の案内。英語は未確認
+aitip.photo,写真を付けて、記録,Log with a photo,AIの使い方の案内。英語は未確認
+aitip.photo.say,この写真を夕食として {app} に入れて。ごはんは少なめ。,Add this photo to {app} as dinner. The rice was a small serving.,AIの使い方の案内。英語は未確認
+aitip.week,週に1回、ふり返る,Weekly review,AIの使い方の案内。英語は未確認
+aitip.week.say,{app} の今週と先週をくらべて、よかった事を1つと、来週ためす事を1つ教えて。,Compare this week with last week in {app}. Tell me one thing that went well and one thing to try next week.,AIの使い方の案内。英語は未確認

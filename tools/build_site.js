@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* ホームページの6枚(about.html・movies.html・ai.html・health.html・terms.html・privacy.html)を作る道具。
-   node tools/build_site.js --write … 6枚を書き直す
-   node tools/build_site.js --check … いまの元から作る中身と、置いてある6枚が同じかを比べる(tests/run.js も同じことを見る)
-   文の元は データ/ページ/<名前>.html。頭と下のナビ・見た目は データ/ページ/_枠.html。6枚は手で直さない。
+/* ホームページの7枚(about.html・movies.html・ai.html・tips.html・health.html・terms.html・privacy.html)を作る道具。
+   node tools/build_site.js --write … 7枚を書き直す
+   node tools/build_site.js --check … いまの元から作る中身と、置いてある7枚が同じかを比べる(tests/run.js も同じことを見る)
+   文の元は データ/ページ/<名前>.html。頭と下のナビ・見た目は データ/ページ/_枠.html。7枚は手で直さない。
    二重に持たないように、次の形で元から読む:
      {{t:鍵}} 画面の言葉(ui.csv の日本語)  {{n:foods|ex|nut}} 食品(100品きざみで切り捨て)・運動・栄養素の数  {{tool:名前}} AIの受け口の道具の名前(server/mcp.ts)
      {{app}} 名前  {{base}} 公開先のURL  {{aiadd}} Claude のコネクターのページ  {{root}} 画面の色  {{host8}} 受け口の住所の初め  {{logo}}・{{word}} ロゴ
@@ -10,7 +10,7 @@
      {{sub1}}・{{sub2}} ロゴの下の「何のアプリか」(1行・2行) */
 'use strict';
 const { fs, path, ROOT, loadApp } = require('./foods_lib.js');
-const PAGES = ['about', 'movies', 'ai', 'health', 'terms', 'privacy'], DIR = path.join(ROOT, 'データ', 'ページ');
+const PAGES = ['about', 'movies', 'ai', 'tips', 'health', 'terms', 'privacy'], DIR = path.join(ROOT, 'データ', 'ページ');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 const one = (text, re, what) => { const m = text.match(re); if (!m) throw new Error(`index.html などに ${what} が見つかりません`); return m[1]; };
 const serverTools = () => Object.fromEntries([...read('server', 'mcp.ts').matchAll(/^ {2}tool\("(\w+)", "([^"]+)"/gm)].map(m => [m[1], m[2]]));
@@ -38,7 +38,7 @@ function generate() {
     const [kind, key] = k2.split(':');
     const v = key === undefined ? own[kind] ?? val[kind] : kind === 't' ? words.map?.get(key)?.[0] ?? words.get?.(key)?.[0] : kind === 'n' ? num[key] : kind === 'tool' ? tools[key] : kind === 'movies' ? list(key) : undefined;
     if (v === undefined) throw new Error(`データ/ページ/${at}: ${all} の元がありません`);
-    return kind === 't' || kind === 'tool' ? esc(v) : v;
+    return kind === 't' || kind === 'tool' ? esc(v).replace(/\{app\}/g, val.app) : v;
   });
   const frame = fs.readFileSync(path.join(DIR, '_枠.html'), 'utf8'), out = {};
   for (const p of PAGES) {
