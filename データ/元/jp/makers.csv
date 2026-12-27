@@ -211,3 +211,7 @@ costco,コストコ,スーパー,,,,,まだ調べていない,,
 seijo,成城石井,スーパー,,,,,まだ調べていない,,
 muji,無印良品,スーパー,,,,,まだ調べていない,,
 nisshinoillio,日清オイリオ,レトルト・調味料,https://www.nisshin-oillio.com/products/,,,,まだ調べていない,90,
+saito,さいとう製菓(岩手),お菓子,https://saitoseika.store/item-list?campaignId=6919,/item-list\?campaignId=\d+,/item-detail/\d+,collect_makers,読める,90,名物。名前はページの題
+ishiya,石屋製菓(北海道),お菓子,https://shop.ishiya.co.jp/collections/all,/collections/[^#]*,/products/[^/]+,collect_makers,読める,90,名物。1枚の重さは載っていない
+akafuku,赤福(三重),お菓子,https://www.akafuku.co.jp/product/,,/product/[a-z0-9]+/,collect_makers,読める,90,名物。1個の重さは載っていない
+dhc,DHC,健康食品,https://www.dhc.co.jp/health/,/health/[^#]*,/goods/\d+\.html,collect_makers,読める,90,サプリ。粒の重さと栄養は商品のページにある

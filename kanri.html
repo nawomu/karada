@@ -96,6 +96,7 @@ const TABLES=[
  {id:'foods-jp',name:'食品(日本)',file:SRC+'jp/foods.csv',key:'名前',after:foodCols,note:'「会社」「もとの食品」「会社の品数」は、押すとその先の表へ移ります。「さば」などを打つと、缶詰・干物・味つけの内訳が出ます'},
  {id:'makers-jp',name:'メーカー',file:SRC+'jp/makers.csv',key:'会社',after:makerCols,note:'「アプリの品数」「最後に見た日」「次に見る日」は、食品の表と履歴から、開くたびに数えた物。青い数字を押すと、その会社の商品の一覧'},
  {id:'log-jp',name:'メーカーを調べた履歴',file:SRC+'jp/maker_log.csv',key:'記号'},
+ {id:'local-jp',name:'各地の料理',file:SRC+'jp/local_dishes.csv',key:'料理',note:'農林水産省「うちの郷土料理」の一覧。「食品の番号」が空の行は、まだ食品の表に無い料理'},
  {id:'seen-jp',name:'公式で見つけた品',file:SRC+'jp/maker_seen.csv',key:'商品名',note:'「見終わった日」が空の行は、まだ足すか決めていない新しい品'},
  {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
  {id:'ui',name:'画面の言葉',file:SRC+'ui.csv',key:'key',add:r=>({'画面':r.key.split('.')[0],'字数(日)':[...r.ja].length,'字数(英)':r.en.length})},

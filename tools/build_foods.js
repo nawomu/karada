@@ -400,15 +400,16 @@ function foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, wast
   };
 }
 
+const suppIds = rows => rows.filter(r => r['状態'] !== '廃止' && list(r['グループ']).includes('サプリメント')).map(r => r['番号']);
 const motoIds = rows => rows.filter(r => r['状態'] !== '廃止' && list(r['グループ']).includes('料理の素')).map(r => r['番号']);
 const exampleIds = rows => rows.filter(r => r['状態'] !== '廃止' && r['食材例'] === 'はい').map(r => r['番号']);
 /* 野菜・果物・豆・いも・種・きのこ・海藻・お茶(成分表番号の頭2けた)。ここの食品のビタミンAは、体の中で必要な分だけ変わるカロテンなので、上限に数えない */
 const vegIds = rows => rows.filter(r => r['状態'] !== '廃止' && /^(02|04|05|06|07|08|09|16)\d{3}$/.test(r['成分表番号'] || '')).map(r => r['番号']);
-const idBlocks = ({ fids, oldName, starters, builds, motos, examples, vegs }) => ({
+const idBlocks = ({ fids, oldName, starters, builds, motos, supps, examples, vegs }) => ({
   FID: `const FID=[${fids.map(str).join(',')}];`,
   OLDNAME: `const OLDNAME={${Object.entries(oldName).map(([k, id]) => `${str(k)}:${str(id)}`).join(',')}};`,
   START: `const START=[${starters.map(a => `[${a.map(str).join(',')}]`).join(',')}]; // ${MEALNAMES.join('・')}の順`,
-  BUILDS: `const BUILDS=[${builds.map(b => JSON.stringify(b)).join(',\n')}];\nconst MOTO=[${motos.map(str).join(',')}]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す\nconst EXFOOD=new Set([${examples.map(str).join(',')}]); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)\nconst VEGA=new Set([${vegs.map(str).join(',')}]); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)`,
+  BUILDS: `const BUILDS=[${builds.map(b => JSON.stringify(b)).join(',\n')}];\nconst MOTO=[${motos.map(str).join(',')}]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す\nconst SUPPL=[${supps.map(str).join(',')}]; // サプリメント(foods.csv の「グループ」)。並べ替えでも、100gでなく飲む量で見せる\nconst EXFOOD=new Set([${examples.map(str).join(',')}]); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)\nconst VEGA=new Set([${vegs.map(str).join(',')}]); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)`,
 });
 /* 地域の食品のファイル(foods-us.js)。<地域>.html が開くときに読み、index.html の同じ印の間と入れかえる */
 const regionFile = region => path.join(ROOT, `foods-${region}.js`);
@@ -427,7 +428,7 @@ function generateRegion(region, foodsFile) {
   // 食品のほかに、番号・前の名前・はじめの候補も作る。分類は、アプリの記号にまとめる
   const cats = readCategories(d.table.rows, readWords(N, errors), errors, L.regionFiles(region).categories), starters = foodsFile ? [] : readStarters(d.table.rows, errors, L.regionFiles(region).starters); // foodsFile は、試験で別の表を読むとき
   // ほかの大きさは、まだ渡さない(3000件をこえるので、使う形を決めてから)
-  const blocks = errors.length ? {} : { ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows), examples: exampleIds(d.table.rows), vegs: vegIds(d.table.rows) }) };
+  const blocks = errors.length ? {} : { ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows), supps: suppIds(d.table.rows), examples: exampleIds(d.table.rows), vegs: vegIds(d.table.rows) }) };
   return { errors, warns, N, ...d, rows, coverage, sanity: sanity(N, d.foods), blocks };
 }
 
@@ -504,7 +505,7 @@ const blocks = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
   ...foodBlocks({ foods, unit, alias, readings, groups, tops, noWeight, waste, sizes }, app.kana, catOf),
-  ...idBlocks({ fids, oldName, starters, builds, motos: motoIds(table.rows), examples: exampleIds(table.rows), vegs: vegIds(table.rows) }),
+  ...idBlocks({ fids, oldName, starters, builds, motos: motoIds(table.rows), supps: suppIds(table.rows), examples: exampleIds(table.rows), vegs: vegIds(table.rows) }),
 };
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,

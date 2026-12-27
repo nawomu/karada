@@ -2179,6 +2179,7 @@ const CM = `rec(0).notes=[{id:'c1',text:'よいですね',re:'m0',ai:true,at:'09
   rec(31).notes=[{id:'old',text:'前の月',re:'day',ai:true,gb:1}]; food(0,vec({kcal:100}),{m:0});`;
 test('反応: グーとブーはどちらか1つ、もう一度押すと外れる。気持ちは別。ブーでも消えない', () => {
   const a = load({ guide: 1 });
+  a.run('REACTON=true'); // 今は画面に出していない。人どうしの場所で使うまで、動きだけ見張る
   a.run(CM);
   const get = () => a.json("(({gb,em,re,ai,at,by,text})=>({gb,em,re,ai,at,by,text}))(getDay(TODAY()).notes[0])");
   const base = { re: 'm0', ai: true, at: '09:00', by: 'Claude', text: 'よいですね' };
@@ -2207,6 +2208,7 @@ test('反応: おかしい値は付けない。AIの伝言には付けられる'
 });
 test('反応: 説明は「わかった」まで出る。日記の流れでも付けられる。設定に30日ぶんの数がAIごとに出る', () => {
   const a = load({ guide: 1 });
+  a.run('REACTON=true'); // 今は画面に出していない。人どうしの場所で使うまで、動きだけ見張る
   a.run(CM);
   assert(a.view().includes('反応を付けられます'));
   a.click('rhint');
@@ -2219,6 +2221,21 @@ test('反応: 説明は「わかった」まで出る。日記の流れでも付
   a.run("tab='settings'");
   const t = plain(a.view());
   assert(t.includes('Claudeグー1・ブー0') && t.includes('AIグー0・ブー1'), t.slice(t.indexOf('コメントへの反応'), t.indexOf('コメントへの反応') + 80));
+});
+test('反応: AIの伝言とコメントには、グー・ブー・気持ちを出さない。返事は書ける', () => {
+  const a = load({ guide: 1 }); a.run(CM + "rec(0).notes.push({id:'b1',text:'今晩は',ai:true,by:'Claude'});render()"); a.click('board');
+  for (const h of [a.view(), a.sheet()]) assert(!h.includes('data-act="react"') && !h.includes('data-act="feel"')); assert(a.sheet().includes('data-act="boardre"'));
+  a.run("tab='settings'"); assert(!a.view().includes('コメントへの反応'));
+});
+test('各地の料理の一覧: 番号は食品の表にある物だけ。おでんの種・銘菓・サプリが、入れる言葉で見つかる', () => {
+  const L = require('../tools/foods_lib.js'), p = path.join(__dirname, '..', 'データ', '元', 'jp'), ids = new Set(L.readTable(L.FILES.foods).rows.filter(r => r['状態'] !== '廃止').map(r => r['番号']));
+  const rows = L.readTable(path.join(p, 'local_dishes.csv')).rows; assert(rows.length > 1300);
+  assert.deepStrictEqual(rows.filter(r => r['食品の番号'] && !ids.has(r['食品の番号'])).map(r => r['料理']), []);
+  const a = load({ guide: 1 });
+  for (const [q, n] of [['かもめの卵', 'かもめの玉子ミニ(さいとう製菓)'], ['かもめの玉子ミニ', 'かもめの玉子ミニ(さいとう製菓)'], ['おでんの大根', 'おでんの大根'], ['もち巾着', 'おでんの餅巾着'], ['ビタミンC', '持続型ビタミンC(DHC)'], ['もみじ饅頭', 'もみじまんじゅう(こしあん)'], ['じゃじゃ麺', '盛岡じゃじゃ麺'], ['白い恋人', '白い恋人 ホワイト(石屋製菓)'], ['いわしつみれ', 'つみれ'], ['芋煮', '芋煮(しょうゆ・牛肉)']]) assert(a.json(`rankFoods(${JSON.stringify(q)},matchCtx(0)).map(x=>x.f[0])`).slice(0, 5).includes(n), q);
+  // サプリは、栄養素で並べ替えても100gでなく飲む量で見せる。「とるとよい物」ではすすめない
+  a.run("foodSheet(0);fs.sort=IX.d;fs.q='ビタミンD';"); assert.strictEqual(Math.round(a.run("(f=>pu(f,IX.d+FV))(FOODS.find(f=>f[0]==='ビタミンD(DHC)'))")), 25);
+  assert.deepStrictEqual(a.json('SUPPL.filter(id=>EXFOOD.has(id))'), []); assert(a.run('SUPPL.length') >= 7);
 });
 test('反応: 気持ちの鍵は server/mcp.ts と同じ', () => {
   const ts = fs.readFileSync(path.join(__dirname, '..', 'server', 'mcp.ts'), 'utf8');
@@ -3101,7 +3118,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 1381); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), 1393); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる

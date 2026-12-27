@@ -1267,6 +1267,7 @@ const START=[['us-0045','us-0046','us-0028','us-0019','us-0110','us-0001','us-04
 // ▼BUILDS
 const BUILDS=[];
 const MOTO=[]; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す
+const SUPPL=[]; // サプリメント(foods.csv の「グループ」)。並べ替えでも、100gでなく飲む量で見せる
 const EXFOOD=new Set([]); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
 const VEGA=new Set([]); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)
 // ▲BUILDS
