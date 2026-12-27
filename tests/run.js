@@ -2640,6 +2640,35 @@ test('右下の「＋」: どの画面からも食事・運動・体重を選べ
   a.click('fab'); a.click('fabgo', { v: 'w' }); assert.deepStrictEqual(a.json('[tab,cur===TODAY()]'), ['today', true]);
   a.run('S.hideK=true'); a.click('fab'); assert(!menu().includes('kcal') && menu().includes('1品')); a.click('fab');
 });
+test('栄養を調べる: 右下の「＋」から食品をさがすと、全部の栄養成分が量ごとに出る。記録は変わらず、そのまま食事に足す画面へ進める', () => {
+  const a = load({ guide: 1 }), body = () => a.$('#fbody').innerHTML, list = () => a.$('#flist').innerHTML;
+  const before = a.run('JSON.stringify(S.days)'), id = n => a.run(`rowKey(FOODS.find(f=>f[0]==='${n}'))`);
+  a.run("tab='history'; cur=day(3); render()"); a.click('fab'); assert(a.$('#fabm').innerHTML.includes('data-v="look"'));
+  a.click('fabgo', { v: 'look' }); assert(opened(a) && a.run('fs.look===true'));
+  assert(!body().includes('data-act="newset"') && !list().includes('data-act="qadd"') && !list().includes('data-act="newfood"'), '入れるためのボタンは出さない');
+  a.run("fs.q='豆乳'; foodRows()"); assert(list().includes(`data-id="${id('豆乳')}"`) && !list().includes('data-act="qadd"'));
+  a.click('pick', { id: id('豆乳') });
+  assert(a.run('N').every(n => body().includes(n[1])), '栄養素が全部並ぶ');
+  // 1食の量と100gで、数字が表のとおりに変わる
+  const shown = g => a.run(`(()=>{const f=FOODS.find(f=>f[0]==='豆乳');return fmt(f[IX.p+FV]*${g}/100,IX.p)+'/'+fmt(goalOf(targets(),IX.p),IX.p)})()`);
+  const num = () => body().replace(/<[^>]+>/g, ''), u = a.run("unitOf(FOODS.find(f=>f[0]==='豆乳'))[1]");
+  assert(num().includes(shown(u)), '1食の量'); a.click('looksize', { i: '1' }); assert(num().includes(shown(100)) && shown(100) !== shown(u), '100gあたり');
+  assert(!/class="nut (under|over|ok)/.test(body()), '1品だけで、少なめ・多めとは言わない');
+  // 数字の無い栄養素は、0 でなく「—」
+  a.click('back'); assert(list().includes(`data-id="${id('豆乳')}"`), '戻ると、さがした結果のまま');
+  a.click('pick', { id: id('さば水煮缶') }); assert(body().includes('データなし') && body().includes('0とはかぎりません'));
+  a.click('back'); a.run("fs.q='ぬぬぬぬ'; foodRows()"); assert(list().includes('ぬぬぬぬ') && !/nfask|nfrough|nfnew/.test(list()));
+  assert.strictEqual(a.run('JSON.stringify(S.days)'), before, '調べただけでは、記録は変わらない');
+  // 食事に足す画面へ
+  a.run("fs.q=''; foodList()"); a.click('pick', { id: id('豆乳') }); a.click('lookadd', { id: id('豆乳') });
+  assert.deepStrictEqual(a.json('[!!fs.look,fs.food[0],cur===TODAY(),fs.m===nowMeal()]'), [false, '豆乳', true, true]); assert(body().includes('data-act="addfood"'));
+  // 量を決める画面でも、打っている量で同じ表が見られる
+  const fold = () => a.$('#fnut').innerHTML.replace(/<[^>]+>/g, ''); 
+  a.$('#g').value = String(u); a.run("amtTyped('g')"); assert(fold().includes(shown(u)));
+  a.$('#g').value = '100'; a.run("amtTyped('g')"); assert(fold().includes(shown(100)));
+  a.run('closeSheet(); S.hideK=true'); a.click('fab'); a.click('fabgo', { v: 'look' }); a.click('pick', { id: id('豆乳') });
+  assert(!/>\d+<\/b><small>kcal/.test(body()), '数字を隠すときは、カロリーを出さない'); a.run('closeSheet()');
+});
 test('個数: 同じ物を続けて押すと1行のまま数が増える。−＋で直し、最後の1つを引くと消える。前に食べた物も量を選べる', () => {
   const a = load({ guide: 1 }), box = () => a.$('#fadd').innerHTML, foods = () => a.json('getDay(TODAY()).foods.map(f=>[f.n,f.g])');
   a.run("foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>f[0]==='さつま揚げ'))");

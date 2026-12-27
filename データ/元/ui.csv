@@ -1467,7 +1467,14 @@ meal.base.note,1日の目標の{n}分の1を、1食の目安にしています�
 meal.view,バランスを見る,See balance,今日の画面の食事のカード。英語は未確認
 meal.viewNamed,{meal}のバランスを見る,See balance of {meal},今日の画面の食事のカードの読み上げ。英語は未確認
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認
-fab.open,記録する,Log,右下の「＋」の読み上げ。英語は未確認
+fab.open,記録する・栄養を調べる,Log or look up nutrition,右下の「＋」の読み上げ。英語は未確認
+look.title,栄養を調べる,Look up nutrition,右下の「＋」の中と、調べる画面の見出し。英語は未確認
+look.fold,栄養成分を全部見る,See all nutrients,食品の量を決める画面。英語は未確認
+look.amount,どの量で見るか,Amount to show,栄養を調べる画面の、量の切りかえの読み上げ。英語は未確認
+look.none,データなし,No data,栄養成分の表で、数字の無い栄養素。英語は未確認
+look.noneNote,「—」は、元の資料に数字が無い栄養素です。0とはかぎりません。,“—” means the source gives no value. It is not necessarily 0.,栄養成分の表。英語は未確認
+look.note,%は、1日の目標を100としたときの割合です。,% is the share of your daily target.,栄養成分の表。英語は未確認
+look.waste,{part}を除いた、食べる所の重さで見た数字です。,"Values are for the edible part, without {part}.",栄養を調べる画面。英語は未確認
 food.prevAmt,前と同じ量,Same as last time,前の記録だけにある食べ物の、量の画面のます。英語は未確認
 aitip.line,AIに聞いてみよう:足りない物を補う夕食は?,Ask your AI: what dinner would fill the gaps?,AIの使い方の案内。英語は未確認
 aitip.lineNew,AIとつなぐと、足りない物を補う献立を考えてもらえます,Connect an AI and it can plan meals that fill your gaps,AIの使い方の案内。英語は未確認
