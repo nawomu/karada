@@ -68,6 +68,13 @@ function loadApp() {
   for (const h of ['const kana=', 'const KANAS=', 'const ALIAS=[']) run(cut(src, h, ';'));
   run(cut(src, 'const SPELL=', ';')); run(cut(src, 'const subLines=', ';'));
   run(cut(src, 'function qForms(', '}'));
+  // 会社の商品(foods-jp-co.js)も、アプリと同じようにつなぐ
+  const coText = path.join(ROOT, 'foods-jp-co.js');
+  if (fs.existsSync(coText)) {
+    vm.runInContext(fs.readFileSync(coText, 'utf8'), ctx);
+    for (const h of ['const COV=', 'const CO=', 'const coJoin=']) run(cut(src, h, ';'));
+    for (const k of ['FOODS', 'FID', 'UNIT', 'UNIT2', 'ALIAS']) vm.runInContext(`coJoin(${k},'${k}')`, ctx);
+  }
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
   return {

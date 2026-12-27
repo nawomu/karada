@@ -490,6 +490,9 @@ food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面
 food.per.official,{unit}あたり(公表値),per {unit} (official),重さが公表されていない会社の商品。英語は未確認
 food.per.serving,{unit}({g}g),{unit} ({g} g),食品を足す画面。英語は未確認
 food.per.g100,100gあたり,per 100g,食品を足す画面。英語は未確認
+co.miss,会社の商品を、まだ読めていません。ふつうの食品は、このまま入れられます。,Brand-name foods have not loaded yet. You can still add basic foods.,食品をさがす画面の下。会社の商品のファイルが読めなかったときだけ出る。英語は未確認
+co.load,もう一度読む,Load again,会社の商品を読み直すボタン。英語は未確認
+co.fail,まだ読めませんでした。電波のある所で、もう一度押してください。,Could not load. Please try again when you are online.,読み直せなかったとき。英語は未確認
 food.empty,ここにはまだありません。下から登録できます。,Nothing here yet. Add your own food below.,食品を足す画面。英語は未確認
 food.register,自分の食品を登録する,Add your own food,食品を足す画面。英語は未確認
 food.notFound,「{q}」は見つかりませんでした。,“{q}” was not found.,食品を足す画面。英語は未確認

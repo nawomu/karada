@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const L = require('../tools/foods_lib.js');
 
 const ROOT = L.ROOT, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karada-us-'));
-for (const p of ['index.html', 'foods-us.js', 'server', 'tools', path.join('データ', '元')])
+for (const p of ['index.html', 'foods-jp-co.js', 'foods-us.js', 'server', 'tools', path.join('データ', '元')])
   fs.cpSync(path.join(ROOT, p), path.join(dir, p), { recursive: true, filter: s => path.basename(s) !== 'out' });
 
 const at = (...p) => path.join(dir, ...p);

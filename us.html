@@ -21,7 +21,8 @@
       const a=html.indexOf('// ▼表から作る:'+tag),b=html.indexOf('// ▲表から作る:'+tag);
       if(a<0||b<a)throw Error('no block '+tag);
       html=html.slice(0,html.indexOf('\n',a)+1)+body+'\n'+html.slice(b);n++}
-    if(n<7)throw Error('blocks '+n);
+    if(n<8)throw Error('blocks '+n);
+    html=html.replace(/<script src="foods-jp-co[^>]*><\/script>\n/,''); // 日本の会社の商品は使わない
     html=html.replaceAll("'karada.","'karada-us.").replaceAll("'karada-photos'","'karada-us-photos'").replace('<head>',()=>"<head><script>window.KARADA_LANG='en';window.KARADA_REGION='us'<\/script>");
     document.open();document.write(html);document.close();
   }catch(e){document.getElementById('m').textContent='Could not open. Please check your connection and reload.';console.error(e)}

@@ -6,7 +6,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const scriptOf = html => new vm.Script(html.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
+const COTEXT = fs.readFileSync(path.join(__dirname, '..', 'foods-jp-co.js'), 'utf8');   // 会社の商品。本物と同じく、アプリより先に読む
+const scriptOf = (html, co = COTEXT) => new vm.Script(co + html.match(/<script>([\s\S]*)<\/script>/)[1].replace('const YOMI=', 'var YOMI='), { filename: 'index.html<script>' });
 const TERMSON = scriptOf(HTML);   // 注意書きが出る、そのままのアプリ
 const SCRIPT = scriptOf(HTML.replace('const TERMS=1;', 'const TERMS=0;').replace(/\nconst BUILD='[^']*'/, "\nconst BUILD='1-1.1'"));   // ほかのテストは、注意書きを読んだあとの画面から始める
 /* 手で書いた部分だけのスクリプト(▼表から作る〜▲ の生成ブロックを除く) */
@@ -4868,13 +4869,74 @@ async function usPage() {
   await vm.runInNewContext(code, ctx);
   return html;
 }
+test('会社の商品のファイル: 番号が合うときだけつなぐ。無くても、ふつうの食品で動き、記録は変わらない', async () => {
+  const B = require('../tools/build_foods.js'), r = B.generate();
+  assert.strictEqual(COTEXT, r.co.text, 'foods-jp-co.js がずれています: node tools/build_foods.js --write');
+  assert(HTML.includes(`<script src="foods-jp-co.js?v=${r.co.v}"></script>\n<script>`) && HTML.includes(`\nconst COV='${r.co.v}';`), '読む <script> の番号と、アプリが求める番号が同じ');
+  const TEST = HTML.replace('const TERMS=1;', 'const TERMS=0;'), without = [scriptOf(TEST, ''), scriptOf(TEST, COTEXT.replace(`v:'${r.co.v}'`, "v:'old'"))], full = load({ guide: 1 });
+  const co = r.rows.filter(x => x['会社']), n = full.run('FOODS.length'), maker = co.find(x => x['名前'].startsWith('白い恋人 ホワイト')), i = full.run(`FID.indexOf('${maker['番号']}')`);
+  assert.strictEqual(n, r.foods.length); assert(i >= n - co.length, '会社の商品は後ろ'); assert.strictEqual(full.run(`FOODS[${i}][0]`), maker['名前']);
+  for (const k of ['FID', 'YOMI', 'GRP']) assert.strictEqual(full.run(k + '.length'), n, k);
+  assert(full.run('NOWT.every(id=>UNIT[id])') && !full.run('coBar()'));
+  // 会社の商品の記録とセットを持つ人が、読めなかった日に開く
+  const e = { id: 'f1', n: maker['名前'], fid: maker['番号'], g: 20, m: 1, v: full.json(`rowV(FOODS[${i}])`) }, today = full.run('TODAY()');
+  const state = { guide: 1, days: { [today]: { foods: [e], ex: [] } }, sets: [{ id: 's-1', n: 'おやつ', items: [{ ...e, id: undefined }] }], myFoods: [] };
+  const kcal = load(state).run('totals(getDay(TODAY())).t[IX.kcal]');
+  for (const sc of without) {
+    const a = load(JSON.parse(JSON.stringify(state)), {}, sc), before = a.json('S.days');
+    assert.strictEqual(a.run('FOODS.length'), n - co.length); assert(a.run('NOWT.every(id=>UNIT[id])'), '重さの無い食品の一覧に、読めていない物を残さない');
+    assert.strictEqual(a.run('totals(getDay(TODAY())).t[IX.kcal]'), kcal); assert(a.view().includes(maker['名前']));
+    for (const act of [() => a.click('mealview', { m: '1' }), () => a.click('editfood', { id: 'f1' }), () => { a.run('foodSheet(1)'); a.run("fs.q='ごはん';foodRows()"); }]) act();
+    assert(listed(a).includes('ごはん(白米)')); assert(a.$('#flist').innerHTML.includes('data-act="coload"') && a.$('#flist').innerHTML.includes('会社の商品を、まだ読めていません'));
+    a.run("fs.q='白い恋人';foodRows()"); assert(a.$('#flist').innerHTML.includes('data-act="coload"'), '見つからないときも、読めていないと分かる');
+    a.click('useset', { id: 's-1' });
+    const F = a.json('S.days[TODAY()].foods'); assert.strictEqual(F.length, 2); assert(F.every(x => x.fid === maker['番号'] && x.n === maker['名前']), '番号を落とさない'); assert.deepStrictEqual(F[0], before[today].foods[0]);
+    // 読み直す:番号の合う物が届いたら開き直す。届かない・古いときは、知らせるだけ
+    let reply = null; a.put({ fetch: async () => { if (!reply) throw new Error('net'); return { ok: true, text: async () => reply }; } });
+    await a.run('coLoad()'); reply = COTEXT.replace(`v:'${r.co.v}'`, "v:'old'"); await a.run('coLoad()'); assert(!a.reloads && a.alerts.length === 2 && a.alerts[1].includes('まだ読めませんでした'));
+    reply = COTEXT; await a.run('coLoad()'); assert.strictEqual(a.reloads, 1);
+  }
+});
+
+/* sw.js を、偽の控えと通信で動かす。net は 住所 → { body } か、null(つながらない) */
+function worker(net) {
+  const store = new Map(), on = {}, base = 'https://x.test/karada/', log = [];
+  const res = (body, status = 200) => ({ ok: status === 200, status, redirected: false, body, text: async () => body, clone() { return res(body, status); } });
+  const abs = u => (typeof u === 'string' ? u : u.url), boxOf = n => store.get(n) || store.set(n, new Map()).get(n);
+  const open = async n => { const m = boxOf(n); return { match: async u => m.has(abs(u)) ? m.get(abs(u)).clone() : undefined, put: async (u, r) => { m.set(abs(u), r); }, delete: async u => m.delete(abs(u)), keys: async () => [...m.keys()].map(url => ({ url })), addAll: async L => { for (const u of L) m.set(abs(u), await get(u)); } }; };
+  const get = async u => { log.push(abs(u)); const b = net(abs(u)); if (b == null) throw new Error('net'); return b === 404 ? res('', 404) : res(b); };
+  const ctx = { URL, Map, Promise, Error, AbortController, setTimeout: () => 0, clearTimeout() {}, fetch: get, Request: class { constructor(url) { this.url = url; } }, Response: class { constructor(b, o) { return res(b, o.status); } },
+    caches: { open, keys: async () => [...store.keys()], delete: async n => store.delete(n), match: async (u, o) => (await open(o.cacheName)).match(u) },
+    self: { location: base + 'sw.js', addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients: { claim() {} } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8'), ctx);
+  const fire = async (type, req) => { const wait = []; let out; on[type]({ request: req, waitUntil: p => wait.push(p), respondWith: p => { out = p; } }); const r = out ? await out : undefined; await Promise.all(wait); return r; };
+  return { base, log, cached: () => [...[...store.values()].flatMap(m => [...m.keys()])].filter(u => u === base || u.includes('foods-jp-co')).map(u => u.slice(base.length)).sort(),
+    install: () => fire('install').then(() => fire('activate')), page: async () => (await fire('fetch', { method: 'GET', mode: 'navigate', url: base })).text(), get: u => fire('fetch', { method: 'GET', mode: 'no-cors', url: base + u }) };
+}
+test('圏外の控え: 画面と会社の商品を組で控え、版が変わっても混ぜない', async () => {
+  const page = v => `<body><script src="foods-jp-co.js?v=${v}"></script>\n<script>const COV='${v}'</script>`, co = v => `var FOODSCO={v:'${v}'}`; let off = false, now = 'aa', coNow = 'aa';
+  const w = worker(u => off ? null : u.includes('foods-jp-co') ? (coNow === null ? null : co(coNow)) : u === 'https://x.test/karada/' ? page(now) : 'x'), F = 'foods-jp-co.js?v=';
+  await w.install(); assert.deepStrictEqual(w.cached(), ['', F + 'aa']);
+  assert.strictEqual(await (await w.get(F + 'aa')).text(), co('aa')); assert.strictEqual(w.log.filter(u => u.includes(F)).length, 1, '同じ番号なら、取り直さない');
+  off = true; assert.strictEqual(await w.page(), page('aa')); assert((await w.get(F + 'aa')).ok, '圏外でも、組で開く');
+  // 新しい画面が出たが、会社の商品がまだ古い(配っている途中)・つながらない:前の組を残す
+  off = false; now = 'bb'; assert.strictEqual(await w.page(), page('bb')); assert.strictEqual((await w.get(F + 'bb')).ok, false, '番号のちがう中身は渡さない'); assert.deepStrictEqual(w.cached(), ['', F + 'aa']);
+  coNow = null; await w.page(); off = true; assert.strictEqual(await w.page(), page('aa')); assert((await w.get(F + 'aa')).ok);
+  // そろったら入れかわる。ひとつ前は残し、その前は消す
+  off = false; coNow = 'bb'; await w.page(); assert.deepStrictEqual(w.cached(), ['', F + 'aa', F + 'bb']);
+  now = coNow = 'cc'; await w.page(); assert.deepStrictEqual(w.cached(), ['', F + 'bb', F + 'cc']);
+  off = true; assert.strictEqual(await w.page(), page('cc')); assert((await w.get(F + 'cc')).ok);
+  // 会社の商品だけ取れない所で初めて入れても、画面は控える
+  const n = worker(u => u.includes('foods-jp-co') ? 404 : u === 'https://x.test/karada/' ? page('aa') : 'x'); await n.install(); assert.deepStrictEqual(n.cached(), ['']);
+});
+
 test('アメリカ向けの入口: 食品・言葉・単位が替わり、ふだんの記録の置き場所は使わない。日本の画面は変わらない', async () => {
   const html = await usPage(); let flags = '';
   assert(!/'karada[.-](?!us)/.test(html.replaceAll("'karada-us", '')), 'ふだんの置き場所の名前が残っていない');
   assert.strictEqual((html.match(/'karada-us/g) || []).length, (HTML.match(/'karada[.-]/g) || []).length);
   const ctx = load(undefined, { 'karada.v1': 'さわらない' }, scriptOf(html.replace(/<head><script>(.*?)<\/script>/, (m, set) => { flags = set; return '<head>'; }).replace('<script>', () => '<script>' + flags + ';')));
   assert(flags); assert.deepStrictEqual(ctx.json('[REGION,LANG,WU.u,FID[0].slice(0,3),START.length]'), ['us', 'en', 'lb', 'us-', 4]);
-  assert.strictEqual(ctx.run('FOODS.length'), ctx.run('FID.length'));
+  assert.strictEqual(ctx.run('FOODS.length'), ctx.run('FID.length')); assert(!html.includes('src="foods-jp-co') && !ctx.run('CO') && !ctx.run('coBar()'), '日本の会社の商品は混ざらない');
   assert(ctx.json('START.flat()').every(id => ctx.json('FID').includes(id)));
   assert.deepStrictEqual(ctx.json('[...new Set(FOODS.map(f=>f[1]))].filter(c=>!CATS.includes(c))'), []);
   // ポンドで入れて、kg で持ち、ポンドで見せる

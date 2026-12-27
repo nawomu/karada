@@ -31,7 +31,7 @@ function load() {
   if (data.errors.length) throw new Error('表にエラーがあります。node tools/build_foods.js で確かめてください');
   run(cut(src, 'const _=null', ';'));
   // 表から作る定数(N・GROUPS・PINS・STD・FOODS など)は、表のほうから読む。1つの塊に const が何行もある
-  for (const b of Object.values(data.blocks)) run(b.replace(/^const /gm, 'var '));
+  for (const b of Object.values(data.full)) run(b.replace(/^const /gm, 'var '));
   // 画面の言葉(日本語)を出す t() と、運動の名前
   run('var window={}');
   for (const h of ['const LANG=', 'const LOCALE=', 'function t(']) run(cut(src, h, h === 'function t(' ? '}' : ';'));
@@ -71,9 +71,11 @@ const aliasHits = ALIAS.map(([a]) => nameSearch(a));
 const aliasCount = FOODS.map(() => 0);
 ALIAS.forEach(([a], j) => aliasHits[j].forEach(i => { if (!kana(FOODS[i][0]).includes(kana(a))) aliasCount[i]++; }));
 
-const rows = FOODS.map((f, i) => {
+// アプリの中は「ふつうの食品 → 会社の商品」の順。一覧は番号の順に戻す
+const rows = FOODS.map((_, i) => i).sort((a, b) => FID[a] < FID[b] ? -1 : 1).map((i, k) => {
+  const f = FOODS[i];
   const u = UNIT[FID[i]] || null, v = N.map((_, j) => f[j + 2] ?? null);
-  return { no: i + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] + (noWeight.has(f[0]) ? '(重さは不明。1食分を100とする)' : '') : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
+  return { no: k + 1, name: f[0], cat: catName(f[1]), origin: origin(f), unit: u ? u[0] + (noWeight.has(f[0]) ? '(重さは不明。1食分を100とする)' : '') : null, g: u ? u[1] : null, alias: aliasCount[i], yomi: readings.get(f[0]) || '', v, blank: v.filter(x => x == null).length };
 });
 const FIXED = ['番号', '名前', '分類', '出どころ', '1食の名前', '1食のグラム', '言いかえの数', '読み'];
 const HEADER = [...FIXED, ...HEAD.map(h => h + '/100g'), '空欄の数'];
