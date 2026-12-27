@@ -197,6 +197,15 @@ test('栄養素: 数日の平均が範囲内でも、今日だけで上限をこ
   assert.deepStrictEqual(a.json('N.filter((n,i)=>dayCap(i)&&targets()[i][1]!=null).map(n=>n[0])').sort(), want, '1日ごとに見るのは、表で耐容上限量とした物だけ');
   a.run('S.span=1; render()'); assert(!row('fe').includes('今日の分は'), '今日だけを見ているときは、くり返さない');
 });
+test('ビタミンA: 上限は動物性の分だけで見る。人参をたくさん食べても「多め」にせず、レバーなら知らせる', () => {
+  const a = load({ guide: 1 }), go = (n, g) => a.run(`S.days={}; (f=>mutDay().foods.push({id:uid(),n:f[0],g:${g},m:2,fid:rowKey(f),v:rowV(f)}))(allFoods().find(f=>f[0]===${JSON.stringify(n)})); render()`);
+  const see = () => a.json('(V=>{const R=nutRows(V,"今日").row(IX.a);return {t:V.t[IX.a],cp:V.cp[IX.a],st:R.st,over:advise(V).over.some(x=>x[0]===IX.a)}})(viewStats())');
+  go('にんじん', 450); let r = see(); assert(r.t > 2700 && r.cp === 0 && r.st === 'ok' && !r.over, JSON.stringify(r)); // 合計(下限と比べるほう)は、そのまま
+  a.run('nutSheet(IX.a)'); assert(a.run("$('#sheet').innerHTML").includes('動物性の分だけ'));
+  go('鶏レバー', 50); r = see(); assert(r.t > 2700 && r.cp === r.t && r.st === 'over' && r.over, JSON.stringify(r));
+  a.run("food(0,vec({kcal:100,a:3000}))"); assert(see().cp > r.cp + 2999, '番号の分からない記録は、全部を数える');
+  const bad = a.json("FOODS.filter(f=>VEGA.has(rowKey(f))&&[CAT.meat,'fish'].includes(f[1])).map(f=>f[0])"); assert.deepStrictEqual(bad, [], '肉・魚・卵は入らない');
+});
 test('今日: 栄養素の欄は、はじめから全部開く。閉じた欄だけ、端末に覚える', () => {
   const a = load({ guide: 1 }), g = a.json('GROUPS.map(g=>g[0])').slice(1), open = () => g.map(x => new RegExp(`data-nut="${x}" open`).test(a.view()));
   a.run("food(0,vec({kcal:100}));render()"); assert(open().every(Boolean) && open().length === g.length);
@@ -422,13 +431,13 @@ test('数値の無い栄養素: 細かい項目は1件でも、主な項目は�
   a.run("S.days={}; food(0, ideal()); food(0, ideal().map((v,i)=>i===20?null:v))");
   assert(miss(20), '番号17以上は1件でも');
   assert(!miss(1));
-  const tips = a.json("(S.days={}, food(0, vec({kcal:2000})), advise(targets(), totals(getDay(TODAY())).t, totals(getDay(TODAY())).t, 1, totals(getDay(TODAY())).miss, totals(getDay(TODAY())).t).tips)");
+  const tips = a.json("(S.days={}, food(0, vec({kcal:2000})), advise((x=>({T:targets(),avg:x.t,cavg:x.cp,sum:x.t,k:1,miss:x.miss,t:x.t,cp:x.cp}))(totals(getDay(TODAY())))).tips)");
   assert.deepStrictEqual(tips, [], '分からない栄養素にはおすすめを出さない');
 });
 test('おすすめ: 増やすことをすすめない栄養素は出さず、多すぎは知らせる', () => {
   const a = load();
   a.run('food(0, ideal().map((v,i)=>i===1||i===2?v*0.1:i===16?30:v))');
-  const A = a.json('(()=>{const x=totals(getDay(TODAY()));return advise(targets(),x.t,x.t,1,x.miss,x.t)})()');
+  const A = a.json('(()=>{const x=totals(getDay(TODAY()));return advise({T:targets(),avg:x.t,cavg:x.cp,sum:x.t,k:1,miss:x.miss,t:x.t,cp:x.cp})})()');
   assert.deepStrictEqual(A.tips.map(t => t.i), [1]);
   assert(A.tips[0].c.length > 0);
   assert.deepStrictEqual(A.over.map(o => o[0]), [16]);
@@ -3635,7 +3644,7 @@ test('一本化: 栄養素の不足・多めの線は LIMITS の1か所。変え
   assert.deepStrictEqual(APPSRC.split('\n').filter(l => /[<>]\s*\w+\s*\*\s*(0?\.9|1\.05)\b/.test(l)).map(l => l.slice(0, 100)), []);
   const a = load({ guide: 1 });
   a.run('S.pins=[IX.fe];for(let k=1;k<7;k++)food(k,ideal().map((x,i)=>i===IX.fe?targets()[i][0]*.85:i===IX.salt?targets()[i][1]*1.1:x),{m:0});cur=day(1);S.span=7');
-  const look = () => a.json('(()=>{const V=viewStats(),A=advise(V.T,V.avg,V.sum,V.k,V.miss,V.t);return [A.tips.some(x=>x.i===IX.fe),A.over.some(x=>x[0]===IX.salt),sum3()[1][1]]})()');
+  const look = () => a.json('(()=>{const V=viewStats(),A=advise(V);return [A.tips.some(x=>x.i===IX.fe),A.over.some(x=>x[0]===IX.salt),sum3()[1][1]]})()');
   const [low, high, care] = look();
   assert(low && high && care.includes(a.run('N[IX.salt][1]')), care);
   a.run('LIMITS.overLine=1.2'); const b = look();

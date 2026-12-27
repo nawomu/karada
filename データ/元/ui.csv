@@ -605,6 +605,7 @@ nutsheet.body.spanAvg,直近{n}日({m}日分)の1日平均,"Daily average, last 
 nutsheet.body.daysAvg,{n}日の1日平均,Daily average of {n} days,栄養素の内訳の窓。英語は未確認
 nutsheet.body.dayTotal,{day}の合計,Total ({day}),栄養素の内訳の窓。英語は未確認
 nutsheet.body.eatenMark,(食べた分),(eaten),栄養素の内訳の窓。英語は未確認
+nutsheet.body.capA,上限は、レバーやうなぎなど動物性の分だけで見ます(1日 {n})。野菜や果物の分は数えません。,The upper limit counts only vitamin A from animal foods ({n} a day). Vegetables and fruit are not counted.,栄養素の窓。ビタミンAだけ。英語は未確認
 nutsheet.body.unknown,数値の無い記録が多いので、平均は出していません。下は、数値のある分の内訳です。,Too many records lack values to show an average. Below is the breakdown of those that have them.,栄養素の内訳の窓。英語は未確認
 nutsheet.body.under1,1%未満,under 1%,栄養素の内訳の窓。英語は未確認
 nutsheet.body.noFoodHas,この栄養素がとれた食品はありません。,No food here had this nutrient.,栄養素の内訳の窓。英語は未確認
