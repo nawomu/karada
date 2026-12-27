@@ -516,7 +516,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
 .chip.dedit{flex:none;min-width:48px;min-height:40px}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
-.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
+.idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .cmt{margin-right:8px;color:var(--sub);font-variant-numeric:tabular-nums} .board .dcm .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding:0;margin:8px 0} .board .dcm,.bday .dcm{margin-left:0} .bday h4{margin:18px 0 0;font-size:14px;color:var(--sub)} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
@@ -810,7 +810,6 @@ const WORDS={
 'common.prevDay':['前の日','Previous day'],
 'common.nextDay':['次の日','Next day'],
 'common.goToday':['今日へ','Go to today'],
-'common.aiComments':['AIからのコメント','AI comments'],
 'common.aiNewComments':['AIの新しいコメントがあります','New AI comments'],
 'common.leftFor':['{day}あと {n}','{day}: {n} to go'],
 'common.last7':['直近7日','Last 7 days'],
@@ -973,7 +972,6 @@ const WORDS={
 'today.sugg.unknown':['数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。','Many records have no values (such as rough entries), so some nutrients are unknown and left out.'],
 'today.sugg.overItem':['{name}(1日あたり+{n})','{name} (+{n} a day)'],
 'today.sugg.over':['{list}。少し控えると{ok}に近づきます','{list}. Cutting back a little helps you get to “{ok}”'],
-'today.note.delete':['コメントを削除','Delete comment'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
 'today.nut.avg':['{day}を含む{n}日の1日平均','Daily average of {n} days incl. {day}'],
 'today.nut.band':['青緑の帯が目標の範囲','Teal band = target range'],
@@ -2056,15 +2054,21 @@ const WORDS={
 'aitip.menu':['足りない物から、今日の夕食','Dinner that fills the gaps'],
 'aitip.menu.say':['{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。','Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.'],
 'aitip.morning':['毎朝5時に、今日の3食','Every morning at 5: today’s meals'],
-'aitip.morning.say':['毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリにもメモで残して。','Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it as a note in the app.'],
+'aitip.morning.say':['毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。','Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board.'],
 'aitip.evening':['毎日14時に、今晩の夕食','Every day at 2 pm: tonight’s dinner'],
-'aitip.evening.say':['毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。','Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short.'],
+'aitip.evening.say':['毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。','Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too.'],
 'aitip.fridge':['冷蔵庫にある物で','With what is in the fridge'],
 'aitip.fridge.say':['冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。','I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.'],
 'aitip.photo':['写真を付けて、記録','Log with a photo'],
 'aitip.photo.say':['この写真を夕食として {app} に入れて。ごはんは少なめ。','Add this photo to {app} as dinner. The rice was a small serving.'],
 'aitip.week':['週に1回、ふり返る','Weekly review'],
 'aitip.week.say':['{app} の今週と先週をくらべて、よかった事を1つと、来週ためす事を1つ教えて。','Compare this week with last week in {app}. Tell me one thing that went well and one thing to try next week.'],
+'board.title':['AIの伝言板','AI message board'],
+'board.all':['ぜんぶ見る','See all'],
+'board.more.one':['この日の伝言が、あと{n}件','{n} more that day'],
+'board.more.other':['この日の伝言が、あと{n}件','{n} more that day'],
+'board.older':['前の伝言も見る','Show older'],
+'board.empty':['まだ伝言はありません。つないだAIに「アプリの伝言板に残して」と頼むと、ここに届きます。','No messages yet. Ask your connected AI to leave one on the app’s message board.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -2173,7 +2177,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-27.92'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-27.93'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   // さがす一覧
@@ -2215,6 +2219,7 @@ const LIMITS={
   gapDays:30,       // この日数より長く記録が空いたら、繰り越しを0に戻す(経緯2章)
   shortLine:0.9,    // 栄養素の平均が、目安の下限のこの倍より下なら「足りない」とみる(とるとよいもの・3行のまとめ)。カロリーには使わない。0.9の理由の記録なし
   overLine:1.05,    // 栄養素の平均が、目安の上限のこの倍より上なら「多い」とみる。使う所は同上。1.05の理由の記録なし(運動の式の exFactor とは別の数)
+  boardDays:10,     // AIの伝言板で、1回に出す日数
   aiTipDays:30,     // 「AIに聞いてみよう」の1行を×で閉じたあと、出さない日数(仮の数)
   needMax:1.5,      // 「今日あと○○」は1日分のこの倍まで。まとめて食べさせない(経緯2章。仮の数)
   planMax:3000,     // 多めに食べる予定の上限kcal。理由の記録なし(打ち間違いを止めるためと推測)
@@ -7563,6 +7568,7 @@ const postX=x=>{const o={};
   if(typeof x.post==='string'&&SLOTRE.test(x.post)){o.post=x.post;if(x.ph===true)o.ph=true}
   else if(x.ai===true&&typeof x.re==='string'&&(x.re==='day'||SLOTRE.test(x.re))){o.re=x.re;o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))}
   else if(x.chat===true)o.chat=true;
+  else if(x.ai===true&&x.re===undefined){o.ai=true;if(byOf(x))o.by=byOf(x);Object.assign(o,reactX(x))} // AIの伝言板。ai の無い前のメモも、伝言として出す(isMemo)
   else return o;
   if(o.post&&Array.isArray(x.ats)&&x.ats.length<=TEXTMAX&&x.ats.every(a=>a===''||ATRE.test(a))&&x.ats.filter(Boolean).length>1)o.ats=x.ats.slice();
   if(typeof x.at==='string'&&ATRE.test(x.at))o.at=x.at;return o};
@@ -8088,13 +8094,23 @@ const firstLine=()=>S.firstHint===1&&cur===TODAY()&&!hasRec()?`<div class="typel
 /* IDの1行。作ったのにまだ保存していない人と、3日以上記録したのに作っていない人にだけ。押すとIDの窓か設定へ、×で消える */
 const idLine=()=>{if(cur!==TODAY()||(C?C.kept:S.idHint===2||recDays()<3))return '';
   return `<div class="typeline"><button class="link" data-act="${C?'idsheet':'idset'}">${C?t('id.line'):t('id.lineMake')}</button><button class="x" data-act="idx" aria-label="${t('common.close')}">×</button></div>`};
+/* AIの伝言板。AIが leave_note で残した伝言(isMemo)を、開いている日のいちばん上に1つ、窓に新しい日から順に出す。データは S.days[日].notes だけ */
+let boardN=0; // 窓に出している日数。0 は閉じている
+const boardOf=k=>(getDay(k).notes||[]).filter(isMemo).map((n,i)=>[n,i]).sort((a,b)=>(b[0].at||'').localeCompare(a[0].at||'')||b[1]-a[1]).map(x=>x[0]); // 新しい順
+const boardDays=()=>{const today=TODAY();return Object.keys(S.days).filter(k=>k<=today&&boardOf(k).length).sort().reverse()};
+const boardCard=k=>{const a=boardOf(k);return a.length?`<div class="card board"><div class="sec-h"><h2>${t('board.title')}</h2><button class="link" data-act="board">${t('board.all')} ›</button></div>${cmRow(a[0],false,k)}${a.length>1?`<button class="link" data-act="board">${t('board.more',{n:a.length-1,count:a.length-1})}</button>`:''}</div>`:''};
+function boardSheet(){boardN=LIMITS.boardDays;boardDraw();openSheet()}
+function boardDraw(){if(!boardN)return;const ks=boardDays(),on=ks.slice(0,boardN);
+  $('#sheet').innerHTML=sheetHead(t('board.title'))+'<div class="sh-b">'+(on.length?on.map(k=>`<div class="bday"><h4>${relDay(k)||label(k)}</h4>${boardOf(k).map(n=>cmRow(n,false,k)).join('')}</div>`).join('')+(ks.length>on.length?`<div class="duobtn"><button class="btn ghost" data-act="boardmore">${t('board.older')}</button></div>`:''):`<p class="idp">${t('board.empty')}</p>`)+
+    `<div class="duobtn"><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button></div></div>`;
+  cmSee(on.flatMap(k=>boardOf(k).map(n=>n.id)));cmPaint()}
 /* AIの使い方の1行。まだつないでいない人(3日以上記録した人)には「つなぐとできること」、つないだのに7日間AIが何も書いていない人には「聞いてみよう」。AIが読むだけの使い方は、アプリからは分からない */
 const AITIPS=['menu','morning','evening','fridge','photo','week']; // 頼み方の例。文は ui.csv の aitip.*。ホームページの tips.html も同じ文を読む
-const aiUsed=()=>[0,1,2,3,4,5,6].some(i=>{const k=shift(TODAY(),-i);return aiDay(k).length||(getDay(k).notes||[]).some(n=>n.ai)});
+const aiUsed=()=>[0,1,2,3,4,5,6].some(i=>{const k=shift(TODAY(),-i);return aiDay(k).length||(getDay(k).notes||[]).some(isCm)});
 const aiTipOn=()=>cur===TODAY()&&recDays()>=3&&!(S.aiTip&&S.aiTip>shift(TODAY(),-LIMITS.aiTipDays))&&!(C&&C.ai&&aiUsed());
 const aiTipLine=()=>aiTipOn()?`<div class="typeline"><button class="link" data-act="aitips">${C&&C.ai?t('aitip.line'):t('aitip.lineNew')}</button><button class="x" data-act="aitipx" aria-label="${t('common.close')}">×</button></div>`:'';
 const aiTipText=k=>t('aitip.'+k+'.say',{app:APPNAME});
-function aiTipSheet(){const on=C&&C.ai;
+function aiTipSheet(){boardN=0;const on=C&&C.ai;
   $('#sheet').innerHTML=sheetHead(t('aitip.title'))+`<div class="sh-b"><p class="idp">${on?t('aitip.how'):t('aitip.new',{app:APPNAME})}</p>${on?'':`<div class="duobtn"><button class="btn" data-act="aitipgo">${t('ai.connect')}</button></div>`}`+
     AITIPS.map(k=>`<div class="aitip"><h4>${t('aitip.'+k)}</h4><p id="aitip-${k}">${esc(aiTipText(k))}</p>${copyBtn('aitipcopy').replace('<button ',`<button data-v="${k}" `)}</div>`).join('')+
     `<p class="note">${t('aitip.sched')}</p><div class="duobtn"><a class="btn ghost" href="${SITE.tips}">${t('site.tips')}</a></div></div>`;openSheet()}
@@ -8230,7 +8246,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn"${cur===TODAY()?' hidden':''} data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button></div>
-  ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${aiLine(cur)}
+  ${note}${cmLine()}${termsLine()}${firstLine()||typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${boardCard(cur)}${aiLine(cur)}
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
@@ -8279,9 +8295,6 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       (unk?'':`<div class="empty">${t('today.sugg.noneLow',{under:WORD.under})}</div>`))+
     (unk?`<p class="note">${t('today.sugg.unknown')}</p>`:'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${t('today.sugg.over',{ok:WORD.ok,list:A.over.map(([i,d])=>t('today.sugg.overItem',{name:N[i][1],n:fmt(d,i)+N[i][2]})).join(t('common.listSep'))})}</span></div>`:''))+'</div>';
-  const notes=(day.notes||[]).filter(isMemo); // 日記の投稿とコメントは、日記のカードに出す
-  if(notes.length)h2+=`<div class="card"><div class="sec-h"><h2>${t('common.aiComments')}</h2></div>`+
-    notes.map(n=>`<div class="item"><span class="nm" style="white-space:pre-wrap">${esc(n.text)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}" aria-label="${t('today.note.delete')}">×</button></div>`).join('')+'</div>';
   h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素
   if(!hasFood())return h+`<div class="card"><div class="sec-h"><h2>${t('common.nutrients')}</h2></div><div class="empty">${t('today.nut.empty')}</div></div>`;
@@ -8307,9 +8320,10 @@ function reactRow(c,k){const b=(f,v,text)=>`<button class="rb" data-act="react" 
     feel=FEELS.find(f=>f[0]===c.em),open=feelOpen===c.id;
   return `<div class="react" role="group" aria-label="${t('react.aria')}">${b('gb','1','👍 '+t('react.good'))}${b('gb','-1','👎 '+t('react.bad'))}<button class="rb" data-act="feel" data-id="${esc(c.id)}" aria-expanded="${open}"${feel?' style="color:var(--ink)"':''}>${feel?`<span class="sr">${t('react.feelSr')}</span>${feel[1]} ${feel[2]}`:t('react.feel')}</button>${open?FEELS.map(f=>b('em',f[0],`${f[1]} ${f[2]}`)).join(''):''}</div>`}
 /* 付ける・もう一度押して外す。グーとブーはどちらか1つ */
-function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&n.ai&&n.re);if(!n)return;const x=f==='gb'?+v:v;
+function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&isCm(n));if(!n)return;n.ai=true; // 受け口 0.9.11 までのメモには ai が無く、そのままだと読み直した時に反応が落ちる
+ const x=f==='gb'?+v:v;
   if(n[f]===x)delete n[f];else if(reactX({[f]:x})[f]!==undefined)n[f]=x;
-  if(f==='em')feelOpen='';popId=null;save();keepRender()}
+  if(f==='em')feelOpen='';popId=null;save();keepRender();boardDraw()}
 /* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
 const reactHint=()=>S.reactHint?'':`<div class="note rhint">${t('react.hint',{good:t('react.good'),bad:t('react.bad')})}<br><button class="link" data-act="rhint">${t('react.ok')}</button></div>`;
 /* 設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
@@ -8319,7 +8333,7 @@ function reactSum(){const today=TODAY(),from=shift(today,1-LIMITS.feedbackDays),
   return `<p style="margin:12px 0 0;font-size:14px">${t('react.sum.title',{n:LIMITS.feedbackDays})}</p>`+
     (m.size?[...m].map(([by,[g,b]])=>`<div class="item"><span class="nm">${esc(by)}</span><span>${t('react.good')} <b class="num">${g}</b>${dot()}${t('react.bad')} <b class="num">${b}</b></span></div>`).join(''):`<p class="empty">${t('react.sum.none')}</p>`)+
     `<p class="note" style="margin:4px 0 8px">${t('react.sum.note',{good:t('react.good'),bad:t('react.bad')})}</p>`}
-const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?`<span class="newtag">${t('diary.cm.new')}</span>`:''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-id="${esc(c.id)}" aria-label="${t('diary.cm.delete',{name:esc(aiName(c))})}">×</button>`}${reactRow(c,k)}</div>`};
+const cmRow=(c,ro,k=cur)=>{const nw=cmIsNew(c);return `<div class="dcm"${nw?` data-new="${esc(c.id)}"`:''}><span class="rtag">${esc(aiName(c))}</span><span class="tx">${nw?`<span class="newtag">${t('diary.cm.new')}</span>`:''}${isMemo(c)&&c.at?`<small class="cmt">${c.at}</small>`:''}${esc(c.text)}</span>${ro?'':`<button class="x" data-act="delnote" data-k="${k}" data-id="${esc(c.id)}" aria-label="${t('diary.cm.delete',{name:esc(aiName(c))})}">×</button>`}${reactRow(c,k)}</div>`};
 /* 投稿に添える、その場所の記録 */
 function slotRecord(k,key){
   if(key[0]==='x'){const e=exOf(k,key);if(!e)return `<div class="drec">${t('diary.rec.noEx')}</div>`;
@@ -8542,7 +8556,7 @@ const CMKEY='karada.seen',CMMAX=LIMITS.cmSeen;
 let cmSet=new Set(),cmIO=null,cmCount=0;
 const cmWait=new Map(); // 画面に出て、「見た」にするのを待っている id → {k:出ている所(日、または日記の流れ), t:タイマー}
 const cmAt=()=>tab==='today'?cur:tab==='history'&&hview==='flow'?'flow':''; // コメントが出る画面でなければ ''
-const isCm=n=>!!(n.ai&&n.re);
+const isCm=n=>!!(n.ai&&n.re)||isMemo(n); // 日記へのコメントと、伝言板の伝言
 const cmAll=()=>Object.keys(S.days).sort().flatMap(k=>(S.days[k].notes||[]).filter(isCm).map(n=>n.id)); // 日の古い順
 const cmSave=()=>{try{localStorage.setItem(CMKEY,JSON.stringify([...cmSet]))}catch(e){}}; // 保存できなくても、開いている間は覚えている
 function cmSee(ids){const a=ids.filter(id=>!cmSet.has(id));if(!a.length)return;cmSet=new Set([...cmSet,...a].slice(-CMMAX));cmSave()}
@@ -8551,11 +8565,13 @@ function cmLoad(){let a=null;try{const v=JSON.parse(localStorage.getItem(CMKEY))
   cmSet=new Set((a||cmAll()).slice(-CMMAX));if(!a)cmSave()}
 /* まだ見ていないコメント(今日までの14日ぶん。日の古い順) */
 function cmNew(){const today=TODAY(),from=shift(today,1-LIMITS.cmDays);
-  return Object.keys(S.days).filter(k=>k>=from&&k<=today).sort().flatMap(k=>(S.days[k].notes||[]).filter(n=>isCm(n)&&!cmSet.has(n.id)).map(n=>({k,id:n.id})))}
+  return Object.keys(S.days).filter(k=>k>=from&&k<=today).sort().flatMap(k=>(S.days[k].notes||[]).filter(n=>isCm(n)&&!cmSet.has(n.id)).map(n=>({k,id:n.id,memo:isMemo(n)})))}
 const cmDays=()=>new Set(cmNew().map(x=>x.k));
 const cmIsNew=c=>!cmSet.has(c.id)&&cmNew().some(x=>x.id===c.id);
-function cmLine(){const u=cmNew(),n=u.length,more=n>cmCount;cmCount=n;if(!n)return '';const k=u[n-1].k;
-  return `<button class="newline${more?' in':''}" data-act="cmgo" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">${t('cm.line',{n,count:n})}${k===cur?'':`<small>${t('cm.lineDay',{day:relDay(k)||label(k)})}</small>`}</span><span aria-hidden="true">›</span></button>`}
+/* 上の1行に数える分。開いている日の伝言は、すぐ下のカードに出ているので数えない */
+const cmTop=()=>cmNew().filter(x=>!(x.memo&&x.k===cur));
+function cmLine(){const u=cmTop(),n=u.length,more=n>cmCount;cmCount=n;if(!n)return '';const {k,memo}=u[n-1];
+  return `<button class="newline${more?' in':''}" data-act="${memo?'board':'cmgo'}" data-k="${k}"><span class="ndot" aria-hidden="true"></span><span class="tx">${t('cm.line',{n,count:n})}${k===cur||memo?'':`<small>${t('cm.lineDay',{day:relDay(k)||label(k)})}</small>`}</span><span aria-hidden="true">›</span></button>`}
 /* 下の「今日」の印と、ホーム画面のアイコンの数字(開いている間だけ変わる) */
 function cmMark(){const n=cmNew().length,w=aiNew(TODAY()).length;
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v!=='today')return;const on=n+w>0&&tab!=='today';b.classList.toggle('has-new',on);
@@ -8567,7 +8583,7 @@ function cmShown(id){if(cmSet.has(id)||cmWait.has(id))return;
 function cmFlush(all){const ids=[];cmWait.forEach((w,id)=>{if(all||w.k!==cmAt()){clearTimeout(w.t);ids.push(id)}});ids.forEach(id=>cmWait.delete(id));cmSee(ids)}
 /* 今日の画面と日記の流れに出ている新しいコメントを見張る。画面の外にあるうちは、見たことにしない */
 function cmWatch(){if(cmIO){cmIO.disconnect();cmIO=null}const at=cmAt();if(!at||document.hidden)return;
-  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)).forEach(x=>cmShown(x.id))}
+  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)&&!(x.memo&&at==='flow')).forEach(x=>cmShown(x.id))}
   cmIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!document.hidden&&e.target.dataset.new)cmShown(e.target.dataset.new)}),{rootMargin:'-60px 0px -80px 0px'});
   document.querySelectorAll('#view .dcm[data-new]').forEach(el=>cmIO.observe(el))}
 /* 印を消す。入力中の欄やスクロールの位置が変わらないように、画面は作り直さない */
@@ -8577,8 +8593,8 @@ function cmPaint(){const u=cmNew(),days=new Set(u.map(x=>x.k)),ids=new Set(u.map
   document.querySelectorAll('#view .ndot[data-d]').forEach(d=>{if(days.has(d.dataset.d))return;const b=d.closest('button');if(b&&b.dataset.al)b.setAttribute('aria-label',b.dataset.al);delete d.dataset.d;fade(d)});
   const el=$('#view .newline');if(!el||!el.isConnected)return;
   const keep=fn=>{const ref=el.nextElementSibling,above=el.getBoundingClientRect().bottom<60,y=ref&&ref.getBoundingClientRect().top;fn();if(above&&ref)scrollBy(0,ref.getBoundingClientRect().top-y)}; // 上に隠れているときは、下の中身が動かないようにする
-  if(!u.length){cmCount=0;fade(el,()=>{if(el.isConnected)keep(()=>el.remove())})}
-  else if(u.length!==cmCount)keep(()=>{el.outerHTML=cmLine()})}
+  const top=cmTop();if(!top.length){cmCount=0;fade(el,()=>{if(el.isConnected)keep(()=>el.remove())})}
+  else if(top.length!==cmCount)keep(()=>{el.outerHTML=cmLine()})}
 /* 上の1行から:いちばん新しい日の日記へ */
 function cmGo(k){cur=k;tab='today';render();
   const card=$('#view .card.diary'),c=$('#view .dcm[data-new]');if(!card||!card.scrollIntoView)return;
@@ -9135,7 +9151,7 @@ function vSettings(){
       :`<h3>${t('ai.url')}</h3>${urlRow('aiurl',t('ai.url'),'aiurlcopy')}<p class="idp">${t('ai.urlHelp')}</p><div class="duobtn">${mailBtn('mailto:','aimail')}</div><p class="note">${t('ai.mail.note')}</p>`}`:`<h3>${t('ai.url')}</h3><p class="idp">${t('ai.elsewhere')}</p>`}<p class="note">${t('ai.secret')}</p></div>
       <div class="duobtn"><button class="btn ghost" data-act="aimake">${t('ai.remake')}</button><button class="btn ghost" data-act="aioff">${t('ai.disconnect')}</button></div>
       <div>${ckBtn('aiedit',S.aiEdit,t('aiedit.allow'))}<p class="note">${t('aiedit.note',{n:LIMITS.undoDays})}</p></div>`)+
-    `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
+    `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button><button class="btn ghost" data-act="board">${t('board.title')}</button></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
   ${hkCard()}
   ${missCard()}
   ${setFold('setdata',t('settings.data'),'',`
@@ -9727,7 +9743,7 @@ function fabGo(v){const day=fabDay();fabSet(false);lastBtn=$('#fab');
   if(cur!==day){cur=day;render()}
   if(v==='ex')exSheet();else foodSheet(+v)}
 const weightGo=()=>{const w=$('#wt');if(w&&w.scrollIntoView){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}};
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();fs=xs=cd=null;paceOn=false;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();boardN=0;fs=xs=cd=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
   dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was)zWake()}
@@ -10516,7 +10532,7 @@ document.addEventListener('click',ev=>{
   else if(a==='sspick')ssPick(d.id);
   else if(a==='savesetgo')saveSetGo();
   else if(a==='react')setReact(d.k,d.id,d.f,d.v);
-  else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender()}
+  else if(a==='feel'){feelOpen=feelOpen===d.id?'':d.id;popId=null;keepRender();boardDraw()}
   else if(a==='rhint'){S.reactHint=true;save();keepRender()}
   else if(a==='newset')setOpen(null);
   else if(a==='editset'){const st=setBy('sets',d.id);if(st)setOpen(st);else foodList()}
@@ -10584,7 +10600,9 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex'){exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0}
   else if(a==='min'){$('#min').value=d.m;prevEx()}
-  else if(a==='delnote'){const D=mutDay();D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();render()}
+  else if(a==='delnote'){const D=S.days[d.k||cur];if(!D)return;D.notes=(D.notes||[]).filter(e=>e.id!==d.id);save();keepRender();boardDraw()}
+  else if(a==='board')boardSheet();
+  else if(a==='boardmore'){boardN+=LIMITS.boardDays;boardDraw()}
   else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next')});
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}

@@ -208,7 +208,6 @@ common.weightOf,{day}の体重({wu}),{day}’s weight ({wu}),どの画面でも�
 common.prevDay,前の日,Previous day,どの画面でも使う言葉。英語は未確認
 common.nextDay,次の日,Next day,どの画面でも使う言葉。英語は未確認
 common.goToday,今日へ,Go to today,どの画面でも使う言葉。英語は未確認
-common.aiComments,AIからのコメント,AI comments,どの画面でも使う言葉。英語は未確認
 common.aiNewComments,AIの新しいコメントがあります,New AI comments,どの画面でも使う言葉。英語は未確認
 common.leftFor,{day}あと {n},{day}: {n} to go,どの画面でも使う言葉。英語は未確認
 common.last7,直近7日,Last 7 days,どの画面でも使う言葉。英語は未確認
@@ -371,7 +370,6 @@ today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
 today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
 today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little helps you get to “{ok}”,今日の画面。英語は未確認
-today.note.delete,コメントを削除,Delete comment,今日の画面。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
 today.nut.band,青緑の帯が目標の範囲,Teal band = target range,今日の画面。英語は未確認
@@ -1454,12 +1452,18 @@ aitip.sched,「毎朝」「毎日」の文は、決まった時間に動く機�
 aitip.menu,足りない物から、今日の夕食,Dinner that fills the gaps,AIの使い方の案内。英語は未確認
 aitip.menu.say,{app} の記録を見て、この3日で足りない栄養素を教えて。それを補える今日の夕食を、作り方つきで2つ考えて。,Look at my {app} records and tell me which nutrients ran short over the last 3 days. Suggest 2 dinners with recipes that make up for them.,AIの使い方の案内。英語は未確認
 aitip.morning,毎朝5時に、今日の3食,Every morning at 5: today’s meals,AIの使い方の案内。英語は未確認
-aitip.morning.say,毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリにもメモで残して。,"Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it as a note in the app.",AIの使い方の案内。英語は未確認
+aitip.morning.say,毎朝5時に {app} の昨日とおとといの記録を見て、足りない栄養素を補える今日の朝・昼・夕の献立を考えて。短くまとめて、アプリの伝言板にも残して。,"Every morning at 5, look at my {app} records for the last 2 days and plan today’s breakfast, lunch and dinner to fill the gaps. Keep it short, and leave it on the app’s message board.",AIの使い方の案内。英語は未確認
 aitip.evening,毎日14時に、今晩の夕食,Every day at 2 pm: tonight’s dinner,AIの使い方の案内。英語は未確認
-aitip.evening.say,毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。,"Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short.",AIの使い方の案内。英語は未確認
+aitip.evening.say,毎日14時に {app} の今日の記録を見て、まだ足りない栄養素を補える今晩の夕食を、材料と作り方つきで2つ考えて。アプリの伝言板にも残して。,"Every day at 2 pm, look at today’s {app} records and suggest 2 dinners, with ingredients and steps, for what is still short. Leave it on the app’s message board too.",AIの使い方の案内。英語は未確認
 aitip.fridge,冷蔵庫にある物で,With what is in the fridge,AIの使い方の案内。英語は未確認
 aitip.fridge.say,冷蔵庫に、豆腐と卵とキャベツがある。{app} の記録を見て、足りない栄養素を補える料理を考えて。,"I have tofu, eggs and cabbage. Look at my {app} records and suggest a dish that fills the gaps.",AIの使い方の案内。英語は未確認
 aitip.photo,写真を付けて、記録,Log with a photo,AIの使い方の案内。英語は未確認
 aitip.photo.say,この写真を夕食として {app} に入れて。ごはんは少なめ。,Add this photo to {app} as dinner. The rice was a small serving.,AIの使い方の案内。英語は未確認
 aitip.week,週に1回、ふり返る,Weekly review,AIの使い方の案内。英語は未確認
 aitip.week.say,{app} の今週と先週をくらべて、よかった事を1つと、来週ためす事を1つ教えて。,Compare this week with last week in {app}. Tell me one thing that went well and one thing to try next week.,AIの使い方の案内。英語は未確認
+board.title,AIの伝言板,AI message board,AIの伝言板。英語は未確認
+board.all,ぜんぶ見る,See all,AIの伝言板。英語は未確認
+board.more.one,この日の伝言が、あと{n}件,{n} more that day,AIの伝言板。英語は未確認
+board.more.other,この日の伝言が、あと{n}件,{n} more that day,AIの伝言板。英語は未確認
+board.older,前の伝言も見る,Show older,AIの伝言板。英語は未確認
+board.empty,まだ伝言はありません。つないだAIに「アプリの伝言板に残して」と頼むと、ここに届きます。,No messages yet. Ask your connected AI to leave one on the app’s message board.,AIの伝言板。英語は未確認

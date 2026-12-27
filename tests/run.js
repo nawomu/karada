@@ -705,6 +705,19 @@ test('AIとつなぐ: Muse などに切りかえると、頼む文が1回で丸�
   assert(!msg.includes('secretkey') && !/[{}\\]/.test(msg) && key === 'secretkey');
   a.click('aiwho', { v: 'claude' }); assert(a.view().includes('data-act="aiurlcopy"') && !a.view().includes('data-act="aikeycopy"'));
 });
+test('AIの伝言板: 開いている日の新しい1つを上に出し、窓に日の新しい順。印・グー・名前と時刻が残り、日をまたいで消せる', () => {
+  const T = load(), d = n => T.run(`shift(TODAY(),${-n})`), food = [{ id: 'f', n: '卵', g: 50, m: 0, v: [70] }];
+  const a = load({ guide: 1, days: { [d(0)]: { foods: food, ex: [], notes: [{ id: 'n1', text: '朝の分', ai: true, by: 'Claude', at: '05:00' }, { id: 'n2', text: '夕の分', ai: true, by: 'Muse', at: '14:00' }] }, [d(1)]: { foods: food, ex: [], notes: [{ id: 'n0', text: '前のメモ' }] } } });
+  a.run('cmSet=new Set();render()'); const v = a.view();
+  assert(v.includes('夕の分') && !v.includes('朝の分') && v.includes('Muse') && v.includes('14:00'));
+  assert(v.indexOf('card board') < v.indexOf('class="hero"')); assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['n0', 'n1', 'n2']); assert.deepStrictEqual(a.json('cmTop().map(x=>x.id)'), ['n0']);
+  a.click('board'); const s = a.sheet(); assert(s.indexOf('夕の分') < s.indexOf('朝の分') && s.indexOf('朝の分') < s.indexOf('前のメモ') && s.includes('>AI<'));
+  assert.deepStrictEqual(a.json('cmNew()'), [], '窓で見たら、印は消える');
+  a.click('react', { k: d(0), id: 'n1', f: 'gb', v: '1' }); assert.deepStrictEqual(a.json("cleanNote(S.days[TODAY()].notes[0])"), { text: '朝の分', ai: true, by: 'Claude', gb: 1, at: '05:00' });
+  a.click('react', { k: d(1), id: 'n0', f: 'gb', v: '-1' }); assert.strictEqual(load(a.store['karada.v1']).run(`S.days['${d(1)}'].notes[0].gb`), -1, '前のメモの反応も、開き直して残る');
+  a.click('delnote', { k: d(1), id: 'n0' }); assert(!a.sheet().includes('前のメモ')); a.run('closeSheet()'); assert.strictEqual(a.run('boardN'), 0);
+  const e = load({ guide: 1 }); e.click('board'); assert(e.sheet().includes(e.run("t('board.empty')")));
+});
 test('AIに聞いてみよう: つないだのに7日使っていない人と、3日記録してつないでいない人にだけ出る。×で30日。文はホームページと同じ', () => {
   const T = load(), d = n => T.run(`shift(TODAY(),${-n})`), day = i => ({ foods: [{ id: 'f' + i, n: '卵', g: 50, m: 0, v: [70] }], ex: [] });
   const days = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [d(i), day(i)])), on = a => a.view().includes('data-act="aitips"');
@@ -1399,7 +1412,7 @@ test('日記: 形のおかしい印は入れない', () => {
   const a = load();
   const bad = [{ post: 'm4' }, { post: '"><img>' }, { post: ['m0'] }, { post: 'x:' + 'a'.repeat(41) }, { re: 'm0' }, { re: '<b>', ai: true }, { ai: true, ph: true, at: '09:00' }];
   bad.forEach((x, i) => a.run(`putLocal('b${i}', {day: TODAY(), kind: 'note', data: ${JSON.stringify({ text: 't', ...x })}})`));
-  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>Object.keys(n).join())'), bad.map(() => 'id,text'));
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>Object.keys(n).join())'), bad.map(x => x.ai && !x.re ? 'id,text,ai,at' : 'id,text'), '最後の1つは、AIの伝言(写真の印だけ捨てる)');
   a.run("putLocal('p', {day: TODAY(), kind: 'note', data: {text: 'あ'.repeat(999), post: 'm1', at: '25:00', ph: 'yes', re: 'day', ai: true}})");
   const n = a.json("getDay(TODAY()).notes.find(n=>n.id==='p')");
   assert.deepStrictEqual([n.text.length, n.post, n.at, n.ph, n.re, n.ai], [400, 'm1', undefined, undefined, undefined, undefined]);
@@ -1411,7 +1424,7 @@ test('日記: カードは時刻順で、コメントは自分の投稿の下。
   const v = a.view(), d = diaryOfView(v), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
   const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '1日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
   assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
-  const memo = v.slice(v.indexOf('<h2>AIからのコメント</h2>'));
+  const b = v.indexOf('class="card board"'), memo = v.slice(b, v.indexOf('class="hero"')); assert(b >= 0);
   assert(memo.includes('ただのメモ') && !memo.includes('よいスタート') && !memo.includes('朝から納豆'));
   assert(v.includes('class="pline"') && v.includes('AI<span class="sr">のコメント</span> 1'));
   a.run("tab='history'");
@@ -2106,12 +2119,12 @@ test('反応: グーとブーはどちらか1つ、もう一度押すと外れ�
   a.click('react', { k, id: 'c1', f: 'em', v: 'insight' });
   assert.deepStrictEqual(a.json("localEntries().c1.data"), { text: 'よいですね', re: 'm0', ai: true, by: 'Claude', at: '09:00' });
 });
-test('反応: おかしい値と、コメントでないメモには付けない', () => {
+test('反応: おかしい値は付けない。AIの伝言には付けられる', () => {
   const a = load();
   const x = a.json("cleanState({days:{'2026-03-15':{notes:[{id:'a',text:'t',re:'day',ai:true,gb:2,em:'<b>'},{id:'b',text:'t',gb:1,em:'love'}]}}}).days['2026-03-15'].notes");
   assert.deepStrictEqual(x, [{ id: 'a', text: 't', re: 'day', ai: true }, { id: 'b', text: 't' }]);
   a.run(CM + "rec(0).notes.push({id:'memo',text:'m'}); setReact(TODAY(),'memo','gb','1'); setReact(TODAY(),'c1','em','zzz')");
-  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>n.gb||n.em||0)'), [0, 0, 0]);
+  assert.deepStrictEqual(a.json('getDay(TODAY()).notes.map(n=>n.gb||n.em||0)'), [0, 0, 1]);
 });
 test('反応: 説明は「わかった」まで出る。日記の流れでも付けられる。設定に30日ぶんの数がAIごとに出る', () => {
   const a = load({ guide: 1 });

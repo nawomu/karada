@@ -168,11 +168,14 @@ test('番人: 番号を変える・消す・使い回すと、--check が落ち�
   assert(check().ok, check().out);
 });
 
+// node tests/us_import.js 3/9 で、9つに分けた3つ目だけ。写しのフォルダーは回すたびに別なので、同時に回せる
+const [pi, pn] = (process.argv[2] || '1/1').split('/').map(Number), mine = tests.filter((_, i) => i % pn === pi - 1);
+assert(pi >= 1 && pi <= pn && mine.length, '分け方は 1/9 のように書く');
 let failed = 0;
-for (const [name, fn] of tests) {
-  try { fn(); console.log('ok  ' + name); }
+for (const [name, fn] of mine) {
+  try { reset(); fn(); console.log('ok  ' + name); }
   catch (e) { failed++; console.log(`NG  ${name}\n    ${e.message.slice(-1200)}`); }
 }
 fs.rmSync(dir, { recursive: true, force: true });
-console.log(`${tests.length - failed} / ${tests.length} 通りました`);
+console.log(`${mine.length - failed} / ${mine.length} 通りました`);
 process.exit(failed ? 1 : 0);
