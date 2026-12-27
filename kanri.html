@@ -99,6 +99,7 @@ const TABLES=[
  {id:'local-jp',name:'各地の料理',file:SRC+'jp/local_dishes.csv',key:'料理',note:'農林水産省「うちの郷土料理」の一覧。「食品の番号」が空の行は、まだ食品の表に無い料理'},
  {id:'seen-jp',name:'公式で見つけた品',file:SRC+'jp/maker_seen.csv',key:'商品名',note:'「見終わった日」が空の行は、まだ足すか決めていない新しい品'},
  {id:'foods-us',name:'食品(アメリカ)',file:SRC+'us/foods.csv',key:'名前'},
+ {id:'neta',name:'ブロッコZのネタ帳',file:SRC+'neta.csv',key:'番号'},
  {id:'ui',name:'画面の言葉',file:SRC+'ui.csv',key:'key',add:r=>({'画面':r.key.split('.')[0],'字数(日)':[...r.ja].length,'字数(英)':r.en.length})},
  {id:'words-jp',name:'言いかえ(日本)',file:SRC+'jp/words.csv',key:'打つ言葉'},
  {id:'words-us',name:'言いかえ(アメリカ)',file:SRC+'us/words.csv',key:'打つ言葉'},

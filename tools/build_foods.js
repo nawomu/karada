@@ -514,7 +514,10 @@ const word = x => x ? '同じ' : '違う';
 const pair = a => `[${a.map(x => x == null ? '_' : x).join(',')}]`;
 const nutRow = n => `[${n.map(str).join(',')}]`;
 const co = coFile(half(d, true), app.kana, catOf);
+const neta = require('./neta.js').build({ N, foods, fids, unit, std: nutrients.std, ...require('./neta.js').readMets(fs.readFileSync(INDEX, 'utf8')) });
+errors.push(...neta.errors);
 const fixed = {
+  ZN: `const ZN={\n${Object.entries(neta.app).map(([k, l]) => `${str(k)}:[\n${l.map(x => Array.isArray(x) ? `[${x.map(str)}]` : str(x)).join(',\n')}]`).join(',\n')}};`,
   WORDS: `const WORDS={\n${[...words].map(([k, [ja, en]]) => `${str(k)}:[${str(ja)},${str(en)}]`).join(',\n')}};`,
   N: [`const N=[${N.map(nutRow).join(',\n  ')}];`,
     '/* 画面に出す順(配列の並びは変えない。記録やAIの受け口が位置で値を持つため、増やすときは末尾に足す) */',
@@ -558,7 +561,7 @@ function compare(blocks) {
   const app = L.loadApp();
   const ctx = vm.createContext({});
   vm.runInContext('var _=null;' + Object.values(blocks).join('\n').replace(/^const /gm, 'var '), ctx);
-  const g = JSON.parse(vm.runInContext('JSON.stringify({WORDS,FOODS,FID,OLDNAME,UNIT,UNIT2,START,BUILDS,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
+  const g = JSON.parse(vm.runInContext('JSON.stringify({ZN,WORDS,FOODS,FID,OLDNAME,UNIT,UNIT2,START,BUILDS,ALIAS,N,GROUPS,KEYN,PINS,STD,REF})', ctx));
   const bad = [];
   if (g.FOODS.length !== app.FOODS.length) bad.push(`食品の数: 表 ${g.FOODS.length} / index.html ${app.FOODS.length}`);
   let cells = 0, blanks = 0;
@@ -572,7 +575,7 @@ function compare(blocks) {
   const sorted = a => a.map(x => JSON.stringify(x)).sort();
   const A = sorted(app.ALIAS), B = sorted(g.ALIAS);
   if (!same(A, B)) bad.push(`言いかえ: 表 ${B.length} / index.html ${A.length}、表に無い ${A.filter(x => !B.includes(x)).slice(0, 5)}、余分 ${B.filter(x => !A.includes(x)).slice(0, 5)}`);
-  for (const k of ['WORDS', 'N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START', 'BUILDS', 'UNIT2']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
+  for (const k of ['ZN', 'WORDS', 'N', 'GROUPS', 'KEYN', 'PINS', 'STD', 'REF', 'FID', 'OLDNAME', 'START', 'BUILDS', 'UNIT2']) if (!same(g[k], app[k])) bad.push(`${k}: 表と index.html が違います`);
   console.log(`比べた数: 食品 ${app.FOODS.length}、栄養素のマス ${cells}(うち空欄 ${blanks})、1食の量 ${keys.size}、言いかえ ${app.ALIAS.length}`);
   return bad;
 }

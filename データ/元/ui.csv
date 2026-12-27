@@ -213,8 +213,6 @@ common.leftFor,{day}あと {n},{day}: {n} to go,どの画面でも使う言葉�
 common.last7,直近7日,Last 7 days,どの画面でも使う言葉。英語は未確認
 common.days.one,{n}日,{n} day,どの画面でも使う言葉。英語は未確認
 common.days.other,{n}日,{n} days,どの画面でも使う言葉。英語は未確認
-common.ndays.one,{n}日間,{n} day,どの画面でも使う言葉。英語は未確認
-common.ndays.other,{n}日間,{n} days,どの画面でも使う言葉。英語は未確認
 common.items.one,{n}件,{n} item,どの画面でも使う言葉。英語は未確認
 common.items.other,{n}件,{n} items,どの画面でも使う言葉。英語は未確認
 plan.title,多めに食べる予定,Plan a bigger day,多めに食べる予定。英語は未確認
@@ -313,22 +311,22 @@ export.ai.nick,【呼び名】{name}(この名前で呼んでください),[Nick
 today.msg.rest,おやすみの日です。目安の計算には入れません,Rest day. Not counted toward the target,今日の画面。英語は未確認
 today.msg.hkThan,目安より{word}です,{word} vs. your target,今日の画面。英語は未確認
 today.msg.hkWithin,目安の{word}です,{word},今日の画面。英語は未確認
-today.hero.under,{word}です。{ok}まであと,{word}. To reach “{ok}”:,今日の画面。英語は未確認
-today.hero.ok,{word}です。上限まであと,{word}. Room left:,今日の画面。英語は未確認
-today.hero.over,{word}です。上限より上に,{word}. Over the limit by:,今日の画面。英語は未確認
-today.hero.max,上限まで {n} kcal,{n} kcal to the upper limit,今日の画面。英語は未確認
-today.hero.spread,このあとの日で、少しずつ調整できます,You can even it out over the coming days,今日の画面。英語は未確認
+today.hero.under,あと {n} kcal 食べられます,You can eat {n} kcal more,今日の画面。英語は未確認
+today.hero.ok,ちょうどよい範囲です。あと {n} kcal 食べられます,On target. You can eat {n} kcal more,今日の画面。英語は未確認
+today.hero.over,目安より {n} kcal 多めです。{spread},{n} kcal over your target. {spread},今日の画面。英語は未確認
+today.bar.ex,+運動の分 {n},+ exercise {n},今日の画面。英語は未確認
+today.hero.spread,このあとの日で、少しずつ調整できます。,You can even it out over the coming days.,今日の画面。英語は未確認
 today.bar.hidden,上の棒で、目安に対する位置が分かります。青緑の帯が目安です。,The bar above shows where you are against your target. The teal band is the target.,今日の画面。英語は未確認
 today.why.lowered,目安を少し下げました,Target lowered a little,今日の画面。英語は未確認
 today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
-today.why.exSome,運動の一部を差し引いています,Part of your exercise is subtracted,今日の画面。英語は未確認
-today.why.exAll,運動のぶんを差し引いています,Your exercise is subtracted,今日の画面。英語は未確認
+today.why.exSome,運動の一部を、食べられる量に足しています,Part of your exercise is added to what you can eat,今日の画面。英語は未確認
+today.why.exAll,運動の分を、食べられる量に足しています,Your exercise is added to what you can eat,今日の画面。英語は未確認
 today.why.base,もとの目安 {range},Base target {range},今日の画面。英語は未確認
 today.why.adj,この数日の{word}分 {n},{word} lately: {n},今日の画面。英語は未確認
 today.why.plan,予定の分 {n},plan: {n},今日の画面。英語は未確認
 today.why.exPart,運動 {ex}kcal のうち {off},"Of {ex}kcal exercise, {off}",今日の画面。英語は未確認
-today.why.exPartOff,{n}kcal を差し引き,{n}kcal subtracted,今日の画面。英語は未確認
-today.why.exNone,運動は差し引いていません,Exercise isn’t subtracted,今日の画面。差し引く割合が0%のとき。英語は未確認
+today.why.exPartOff,{n}kcal を、食べられる量に足しています,{n}kcal added to what you can eat,今日の画面。英語は未確認
+today.why.exNone,運動の分は、食べられる量に足していません,Exercise isn’t added to what you can eat,今日の画面。差し引く割合が0%のとき。英語は未確認
 today.span.aria,まとめて見る日数,Days to look at together,今日の画面。英語は未確認
 today.span.1,今日だけ,Today only,今日の画面。英語は未確認
 today.span.2,昨日と今日,2 days,今日の画面。英語は未確認
@@ -341,14 +339,11 @@ today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は
 today.ex.add,運動を追加,Add exercise,今日の画面。英語は未確認
 today.ex.reached,目安に届いています。,Goal reached.,今日の画面。英語は未確認
 today.ex.moreHidden,{day}もう少し動くと、目安に届きます。,Move a bit more to reach your goal ({day}).,今日の画面。英語は未確認
-today.ex.someHidden,{day}は少し動いて、残りは次の日以降に回しましょう。,{day}: move a little and leave the rest for later days.,今日の画面。英語は未確認
-today.ex.enoughHidden,{day}は十分動きました。残りは次の日以降に。,{day}: you have moved enough. Leave the rest for later.,今日の画面。英語は未確認
-today.ex.sum,{sum}。,{sum}.,今日の画面。英語は未確認
-today.ex.sumDays.one,この{n}日間で {sum}。,{sum} in {n} day.,今日の画面。英語は未確認
-today.ex.sumDays.other,この{n}日間で {sum}。,{sum} in {n} days.,今日の画面。英語は未確認
-today.ex.more,{day}あと {n} kcal 動くと、目安に届きます。,{day}: burn {n} kcal more to reach your goal.,今日の画面。英語は未確認
-today.ex.some,{day}はあと {n} kcal まで。残り {rest} kcal は次の日以降に回しましょう。,{day}: up to {n} kcal more. Leave the other {rest} kcal for later days.,今日の画面。英語は未確認
-today.ex.enough,{day}は十分動きました。残り {rest} kcal は次の日以降に。,{day}: you have moved enough. Leave the other {rest} kcal for later.,今日の画面。英語は未確認
+today.ex.enoughHidden,{day}は十分動きました。,{day}: you have moved enough.,今日の画面。英語は未確認
+today.ex.sumDays.one,この{n}日間の合計は {sum}。,{sum} in {n} day.,今日の画面。英語は未確認
+today.ex.sumDays.other,この{n}日間の合計は {sum}。,{sum} in {n} days.,今日の画面。英語は未確認
+today.ex.more,{day}はあと {n} kcal。早歩きなら、約{min}分です。,{day}: {n} kcal to go. About {min} minutes of brisk walking.,今日の画面。英語は未確認
+today.ex.enough,{day}は十分動きました。,{day}: you have moved enough.,今日の画面。英語は未確認
 today.ex.inDays.one,この{n}日間で {sum},{sum} in {n} day,今日の画面。英語は未確認
 today.ex.inDays.other,この{n}日間で {sum},{sum} in {n} days,今日の画面。英語は未確認
 today.trend.to,この日まで7日,7 days to this day,今日の画面。英語は未確認
@@ -1221,130 +1216,6 @@ home.first,先にホーム画面に置くと、記録が消えにくくなりま
 dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
-z.any.0,俺を食べて、走れ。,Eat me. Then run.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.1,食べたら動け。,Eat. Then move.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.2,マヨネーズは、ほどほどにな。,Go easy on the mayo.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.3,森に見えるか?ブロッコZだ。,Look like a forest? I’m Brocco Z.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.4,カリフラワー?いとこだ。,Cauliflower? My cousin.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.5,俺の半分はやる気。残りは茎だ。,Half of me is grit. The rest is stem.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.6,ハードボイルド?ああ、固めにゆでてくれ。,Hard-boiled? Sure. Keep me crunchy.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.7,昨日のことは忘れた。鍋の中だったかもな。,Yesterday? I forget. Might have been in a pot.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.8,明日の予定?湯気に聞いてくれ。,Plans for tomorrow? Ask the steam.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.9,俺に惚れるなよ。ゆで時間は短いんだ。,Don’t fall for me. I only cook for two minutes.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.10,怖いもの?ひとつだけある。ゆですぎだ。,Afraid? Of one thing. Overcooking.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.11,危険な香り?にんにく炒めのことか。,Smell danger? That’s just the garlic.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.12,追っ手か?いや、ドレッシングだ。,Being followed? No. Just dressing.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.13,運は信じない。信じるのは茎と足だけだ。,I don’t believe in luck. Just stems and legs.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.14,顔色が悪い?もともと緑だ。,I look pale? I’ve always been green.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.15,泣いてない。湯気が目にしみただけだ。,I’m not crying. It’s the steam.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.16,名を聞かれたら、野菜とだけ答えてくれ。,"If anyone asks, say I’m just a vegetable.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.17,冷蔵庫の夜は長い。考えごとにはいい。,Nights in the fridge are long. Good for thinking.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.18,また緑が濃いって言われた。今週3回目。,Someone said I look extra green. Third time this week.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.19,困るんだよな。弁当に呼ばれすぎて。,"It’s a problem, really. Every lunch box wants me.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.20,俺くらいになると、マヨなしで呼ばれるから。,"At my level, they invite me without the mayo.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.21,鍛えてないよ?茎はもともとこう。,Work out? No. The stem’s always been like this.,ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.22,レモンよりビタミンC多いけど、まあ普通でしょ。,"More vitamin C than a lemon, but, you know, whatever.",ブロッコZのひとこと(いつでも)。人を責めない。英語は未確認
-z.any.23,お前の食生活、俺に任せてみないか。,Why not leave your meals to me?,ブロッコZのひとこと(いつでも)。阿部さんのセリフ。英語は未確認
-z.any.24,お前の健康は、俺が管理してやるよ。,I’ll keep an eye on your health.,ブロッコZのひとこと(いつでも)。阿部さんのセリフ。英語は未確認
-z.none.0,まだ何も書いてないな。俺でもどうだ?,Nothing logged yet. How about me?,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.1,1品だけ書けば、今日は勝ちだ。,Log one thing and today’s a win.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.2,腹が減っては、走れん。,Can’t run on empty.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.3,白いページか。嫌いじゃない。,A blank page. I don’t mind those.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.4,急がなくていい。俺は朝からずっと緑だ。,No rush. I’ve been green all day.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.none.5,ヒントをやろう。飲み物1杯でも、立派な記録だ。,Here’s a tip: one drink counts as a log.,ブロッコZのひとこと(まだ記録が無い)。人を責めない。英語は未確認
-z.ok.0,ちょうどいい。茎までちょうどいい。,Just right. Right down to the stem.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.1,いいバランスだ。サラダにしたいくらいだ。,Nice balance. I’d put it in a salad.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.2,その調子だ。俺の房もふくらむぜ。,Keep it up. My florets are puffing with pride.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.3,見事だ。俺の出番がないじゃないか。,Nicely done. You left me nothing to do.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.4,狙って当てたのか?いい腕だ。,Did you aim for that? Nice shot.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.ok.5,祝杯だ。ゆで汁でよければ、おごる。,A toast. The cooking water’s on me.,ブロッコZのひとこと(範囲内)。人を責めない。英語は未確認
-z.over.0,うまかったなら、それでいい。数日でならそう。,"If it was good, it was good. Even it out over a few days.",ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.over.1,明日の俺たちが、なんとかする。,Tomorrow’s us will handle it.,ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.over.2,俺もときどき、ブクブクになる。,"I puff up sometimes, too.",ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.over.3,事件か?いや、ただのごちそうだ。,A case? No. Just a good meal.,ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.over.4,うまい物には、勝てない日もある。,"Some days, good food wins.",ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.over.5,気にするな。道は長い。鍋は深い。,Don’t worry. The road is long. The pot is deep.,ブロッコZのひとこと(多め)。人を責めない。英語は未確認
-z.move.0,いい汗だ。俺のは、ゆで汁だけどな。,Good sweat. Mine’s just cooking water.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.move.1,走ったな。俺も根っこを捨てて正解だった。,You moved. Glad I ditched my roots.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.move.2,足音で分かった。あんた、動いたな。,I knew by the footsteps. You moved.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.move.3,俺に追いつくとはな。茎が鳴るぜ。,You caught up with me. My stem is tingling.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.move.4,汗か。いい香水だ。,Sweat? Nice cologne.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.move.5,走る理由?止まる理由がなかっただけさ。,Why run? Never found a reason to stop.,ブロッコZのひとこと(運動した)。人を責めない。英語は未確認
-z.nudge.0,1分でいい。立て。,One minute is enough. Stand up.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.1,スクワット5回。やってみろ。数えてやる。,Five squats. Go on. I’ll count.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.2,腕立て10回だ。ひざをついてもいい。,Ten push-ups. Knees down is fine.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.3,腹筋10回。終わったら、俺に書け。,Ten sit-ups. Then log it with me.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.4,外に出ろ。歩くんじゃない、早歩きだ。,Get outside. Don’t stroll. Walk fast.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.5,誰もいないな?よし、10メートルだけ走れ。,Nobody around? Good. Run ten meters.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.6,5分歩いて、戻ってこい。ほら、10分だ。,"Walk five minutes, then come back. There, that’s ten.",ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.7,階段があるな。使え。,I see stairs. Use them.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.8,歯をみがく間、かかとを上げ下げしろ。,Do heel raises while you brush your teeth.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.nudge.9,5分だけだ。嫌ならそこでやめていい。,Just five minutes. Hate it? Then stop there.,ブロッコZのひとこと(運動の記録がまだ無い日)。すぐできる小さい運動だけ。人を責めない。英語は未確認
-z.rest.0,休むのも仕事だ。根を張れ。,Rest is work too. Put down roots.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
-z.rest.1,今日は店じまいだ。鍋の火も落とした。,Closed for today. Even the stove is off.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
-z.rest.2,休む勇気のあるやつは、しぶとい。,It takes nerve to rest. You’ll last.,ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
-z.rest.3,動かない日も、根は伸びている。,"Even on still days, roots grow.",ブロッコZのひとこと(おやすみの日)。人を責めない。英語は未確認
-z.rare.0,今日はパセリの気分だ。…うそだ。俺は俺だ。,Feeling like parsley today… Kidding. I’m me.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.rare.1,当たりだ。今日はいい日になるぞ。茎の勘だ。,Lucky one. Today’s going to be good. Stem’s intuition.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.rare.2,俺の正体?…つぼみの集まりだ。本当さ。,My secret? I’m a bunch of flower buds. True story.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.rare.3,ここだけの話、キャベツは親戚だ。,"Between us, cabbage is family.",ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.rare.4,運がいいな。固ゆでの俺は、めったに出ない。,Lucky you. The hard-boiled me is rare.,ブロッコZのひとこと(押したときに、たまに出る当たり)。人を責めない。英語は未確認
-z.fact.0,ゆでると、俺のビタミンCは半分以下。レンジならほぼ残る。,"Boiling halves my vitamin C, and then some. The microwave keeps most of it.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.1,赤パプリカのビタミンCは、ピーマンの2倍以上だ。,Red bell peppers have over twice the vitamin C of green ones.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.2,いちごのビタミンCは、みかんの2倍近い。,Strawberries have nearly twice the vitamin C of mandarins.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.3,鶏ももは皮を外すと、カロリーが約4割減る。,Take the skin off a chicken thigh and about 40% of the calories go with it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.4,納豆の食物繊維は、同じ重さのごぼうより多い。,"Gram for gram, natto has more fiber than burdock root.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.5,マヨネーズの4分の3は油だ。だから、ほどほどにな。,Mayo is three quarters oil. Hence my advice.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.6,すいかのカロリーは、同じ重さのバナナの半分以下だ。,Watermelon has less than half the calories of the same weight of banana.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.7,オリーブ油もサラダ油も、カロリーはほぼ同じだ。,"Olive oil, salad oil: the calories are about the same.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.8,玄米と白米、カロリーはほぼ同じ。ビタミンB1は玄米だ。,"Brown rice, white rice: same calories. Brown wins on vitamin B1.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.9,焼きのりの約4割は、たんぱく質だ。1枚は軽いけどな。,"Toasted nori is about 40% protein. A sheet weighs next to nothing, though.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.10,枝豆のたんぱく質は、同じ重さの卵に近い。,"Gram for gram, edamame comes close to eggs for protein.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.11,クロワッサンは、同じ重さの食パンの約1.6倍のカロリーだ。,A croissant has about 1.6 times the calories of the same weight of sliced bread.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.12,ミニトマトのビタミンCは、大きいトマトの約2倍だ。,Cherry tomatoes have about twice the vitamin C of big ones.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.13,じゃがいもは、チップスになると同じ重さで約9倍のカロリーだ。,"Turn a potato into chips and it has about 9 times the calories, gram for gram.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.14,そばのたんぱく質は、同じ重さのうどんの約1.8倍だ。,Soba has about 1.8 times the protein of the same weight of udon.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.15,乾いた高野豆腐の半分は、たんぱく質だ。人は見た目じゃない。,Dried koya tofu is half protein. Never judge by looks.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.16,減塩しょうゆにも塩はある。ふつうの6割くらいだ。,Low-salt soy sauce still has salt. About 60% of the regular kind.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.17,木綿豆腐は絹ごしより、たんぱく質が多い。俺も固めが好きだ。,Firm tofu has more protein than silken. I like things firm too.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.18,芽キャベツのビタミンCは、キャベツの2倍以上。小さいのにやる。,Brussels sprouts have over twice the vitamin C of cabbage. Small but tough.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.19,俺はつぼみの集まりだ。咲く前に収穫される。,"I am a bunch of buds, picked before I bloom.",ブロッコZの豆知識。出どころ: 農畜産業振興機構 001238549.pdf。英語は未確認
-z.fact.20,キャベツと俺は、同じ祖先から分かれた。本当の話だ。,Cabbage and I share an ancestor. True story.,ブロッコZの豆知識。出どころ: 農畜産業振興機構 001238549.pdf。英語は未確認
-z.fact.21,俺の茎は、房より甘い。皮は厚めにむいてくれ。,My stem is sweeter than my top. Peel it thick.,ブロッコZの豆知識。出どころ: 農林水産省 消費者の部屋通信 index-142.pdf。英語は未確認
-z.fact.22,寒いと俺は紫になる。甘くなった印だ。ゆでれば緑さ。,In the cold I turn purple. It means I got sweeter. Boil me and I am green again.,ブロッコZの豆知識。出どころ: 農林水産省 消費者の部屋通信 index-142.pdf。英語は未確認
-z.fact.23,ブロッコリーは、つぼみが固く締まったのを選べ。,"Pick broccoli with tight, firm buds.",ブロッコZの豆知識。出どころ: 農林水産省 消費者の部屋通信 index-142.pdf。英語は未確認
-z.fact.24,じゃがいもの芽と緑の所は取れ。ゆでても毒は減らない。,Cut out potato sprouts and green parts. Boiling does not remove the toxin.,ブロッコZの豆知識。出どころ: 農林水産省 じゃがいもの天然毒素 foodpoisoning/naturaltoxin/potato.html。英語は未確認
-z.fact.25,じっとしていても体は燃えてる。1日の消費の約6割だ。,Even at rest your body burns. About 60% of the daily total.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp exercise/s-02-003.html。英語は未確認
-z.fact.26,食べるだけでも、体は1日の消費の約1割を使う。,Just digesting food takes about 10% of what you burn in a day.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp exercise/s-02-003.html。英語は未確認
-z.fact.27,筋トレは週2〜3日でいい。国もそう言ってる。,Strength training two or three days a week. The government says so too.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
-z.fact.28,"歩くなら1日60分、約8,000歩が大人の目安だ。","For adults, the guide is 60 minutes of walking a day: about 8,000 steps.",ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
-z.fact.29,食物繊維は、大人で1日およそ20gが目安だ。俺も手伝う。,Adults should aim for roughly 20 g of fiber a day. I can help.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp food/e-05-001.html(男性20g以上・女性18g以上)。英語は未確認
-z.fact.30,一口30回。よく噛めと、国も言っている。,Thirty chews a bite. Even the government says so.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp teeth/h-10-002.html(噛ミング30)。英語は未確認
-z.fact.31,運動は、寝る2〜4時間前までに終えておけ。,Finish your workout two to four hours before bed.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp heart/k-01-004.html。英語は未確認
-z.fact.32,2026年、俺は国の指定野菜に入った。出世だ。,In 2026 Japan made me an officially designated vegetable. A promotion.,ブロッコZの豆知識。出どころ: 農畜産業振興機構 野菜情報「ブロッコリーの指定野菜への追加について」(農水省 園芸作物課。令和8年度から)。英語は未確認
-z.fact.33,運動に「最低何分」は無い。短くても、積み重ねれば効く。,There is no minimum workout time. Short bouts add up.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
-z.fact.34,今より1日10分、多く動け。それだけで体にいい。,Move ten more minutes a day than now. That alone does you good.,ブロッコZの豆知識。出どころ: 厚生労働省 身体活動・運動ガイド2023 001195866.pdf。英語は未確認
-z.fact.35,"ダブチとポテトMとコーラMで、1,015kcalだ。","Double cheeseburger, medium fries, medium cola: 1,015 kcal.",ブロッコZの豆知識。出どころ: foods.csv(マクドナルド公式の栄養の表。2026-12-26 に確認)。英語は未確認
-z.fact.36,ポテトMは、ダブチの約9割のカロリーだ。おまけじゃない。,Medium fries have about 90% of a double cheeseburger’s calories. Not just a side.,ブロッコZの豆知識。出どころ: foods.csv(マクドナルド公式の栄養の表。2026-12-26 に確認)。英語は未確認
-z.fact.37,コーラMの糖類は、約37gだ。飲み物も、数に入れろ。,A medium cola has about 37 g of sugars. Drinks count too.,ブロッコZの豆知識。出どころ: マクドナルド公式の栄養の表(2026-12-26 に確認)。英語は未確認
-z.fact.38,ご飯1杯150gで、糖質は50gをこえる。,A 150 g bowl of rice has over 50 g of net carbs.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.39,炭水化物は、糖質と食物繊維の合計だ。糖質を見ろ。,Carbs are net carbs plus fiber. Look at the net carbs.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp food/ye-018.html。英語は未確認
-z.fact.40,しらたきの炭水化物は、ほとんど食物繊維だ。,The carbs in shirataki are almost all fiber.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.41,おからパウダーの炭水化物は、8割が食物繊維だ。,About 80% of the carbs in okara powder are fiber.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.42,余った糖は、インスリンの働きで脂肪にもなる。,"With insulin at work, surplus sugar can end up as fat.",ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp metabolic/ym-011.html。英語は未確認
-z.fact.43,糖質は敵じゃない。とりすぎが敵だ。,Net carbs are not the enemy. Too much is.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp food/ye-018.html(炭水化物の目標は、エネルギーの50〜65%)。英語は未確認
-z.fact.44,たんぱく質は1日、男性65g、女性50gが目安だ。,"Protein a day: 65 g for men, 50 g for women.",ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp dictionary/food/ye-044.html(18〜64歳の推奨量)。英語は未確認
-z.fact.45,木綿豆腐は1丁300gで、たんぱく質21gだ。,A 300 g block of firm tofu has 21 g of protein.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.46,鶏むね100gで、たんぱく質は約23g。皮は外せ。,100 g of chicken breast has about 23 g of protein. Lose the skin.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.47,枝豆は小鉢1杯で、たんぱく質5g。つまみなら、これだ。,A small bowl of edamame has 5 g of protein. That is your snack.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。実45g。英語は未確認
-z.fact.48,卵1個と納豆1パックで、たんぱく質は13gをこえる。,One egg and a pack of natto: over 13 g of protein.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.49,卵1個、鶏むね100g、豆腐1丁で、たんぱく質は50gだ。,"Egg, 100 g of chicken breast, a block of tofu: 50 g of protein.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.50,ツナ缶は、水煮を選べ。カロリーは油漬の約4分の1だ。,Pick tuna in water. About a quarter of the calories of tuna in oil.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)。英語は未確認
-z.fact.51,ビタミンCは1日100mg。赤パプリカ半分で足りる。,You need 100 mg of vitamin C a day. Half a red pepper does it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
-z.fact.52,レンジの俺を80g食え。それで1日のビタミンCだ。,"Eat 80 g of me, microwaved. That is your vitamin C for the day.",ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
-z.fact.53,ビタミンDは1日9µg。鮭1切れで足りる。,You need 9 µg of vitamin D a day. One piece of salmon does it.,ブロッコZの豆知識。出どころ: 成分表 八訂(foods.csv)と 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
-z.fact.54,ビタミンDは、日光を浴びると体でも作られる。,Sunlight lets your body make vitamin D too.,ブロッコZの豆知識。出どころ: 厚生労働省 kennet.mhlw.go.jp dictionary/food/ye-027.html。英語は未確認
-z.fact.55,ビタミンDには上限がある。1日100µg。サプリは量を見ろ。,Vitamin D has a limit: 100 µg a day. Check your supplements.,ブロッコZの豆知識。出どころ: 日本人の食事摂取基準 2025年版(targets.csv)。英語は未確認
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.hide,ブロッコZのひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
@@ -1374,39 +1245,6 @@ aiask.already,この文は、もうAIが入れてあります。食事の欄で�
 type.head.tone,言い方(ブロッコZとAI),Tone (Brocco Z and AI),目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
 type.tone.soft,ふつう,Normal,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
 type.tone.hard,ビシッと,Tough,目標・設定:自分のタイプ。AIにもこの言葉のまま伝わる。英語は未確認
-zs.any.0,マヨネーズをしまえ。今すぐだ。,Put the mayo away. Now.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.1,スマホを置け。立て。,Put the phone down. Stand up.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.2,階段を使え。エレベーターは休ませろ。,Take the stairs. Give the lift a day off.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.3,水を飲め。話はそれからだ。,Drink some water. Then we talk.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.4,「明日から」は聞き飽きた。今日やれ。,Heard “starting tomorrow” before. Do it today.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.5,言い訳は、ゆでてから持ってこい。,Boil that excuse before you bring it to me.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.6,考えるな。まず靴をはけ。,Don’t think. Shoes on.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.7,泣き言は鍋に言え。俺は忙しい。,Tell it to the pot. I’m busy.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.8,背中で語るな。足で語れ。,Don’t let your back do the talking. Use your feet.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.9,椅子に別れを告げろ。今だ。,Say goodbye to the chair. Now.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.10,ドレッシングを置け。手は見える所にだ。,Drop the dressing. Hands where I can see them.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.any.11,運に頼るな。足に頼れ。,Don’t count on luck. Count on your legs.,ブロッコZのひとこと・ビシッと(いつでも)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.0,書け。話はそれからだ。,Log it. Then we talk.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.1,1品でいい。今書け。,One item is enough. Log it now.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.2,腹が減ったなら食え。食べたら書け。,Hungry? Eat. Then log it.,ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.none.3,黙秘か?飲み物だけでも白状しろ。,"Staying silent? Confess the drink, at least.",ブロッコZのひとこと・ビシッと(まだ記録が無い)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.0,合格だ。調子に乗るな。,You pass. Don’t get cocky.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.1,やればできるじゃないか。続けろ。,So you can do it. Keep going.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.2,いいバランスだ。崩すなよ。,Good balance. Don’t drop it.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.ok.3,いい腕だ。次も外すな。,Good shot. Don’t miss the next one.,ブロッコZのひとこと・ビシッと(範囲内)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.0,食べたな。よし、歩け。,You ate. Fine. Now walk.,ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.1,済んだことは忘れろ。次の1食で決めろ。,Forget it. Nail the next meal.,ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.2,抜くな。次もちゃんと食え。そのうえで動け。,"Don’t skip. Eat your next meal properly, then move.",ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.over.3,隠すな。書け。俺は味方だ。,Don’t hide it. Log it. I’m on your side.,ブロッコZのひとこと・ビシッと(多め)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.0,よく動いた。水を飲め。,Good work. Drink water.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.1,汗は裏切らん。マヨネーズは裏切る。,Sweat won’t betray you. Mayo will.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.2,いい走りだ。後ろを見るな。前を見ろ。,Good run. Don’t look back. Eyes front.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.move.3,勝利の味を覚えておけ。水だ。,Remember how winning tastes. It’s water.,ブロッコZのひとこと・ビシッと(運動した)。命令形で短く。体のことは言わない。英語は未確認
-zs.rest.0,休めと言ったら、休め。,I said rest. So rest.,ブロッコZのひとこと・ビシッと(おやすみの日)。命令形で短く。体のことは言わない。英語は未確認
-zs.rest.1,今日の任務は休むことだ。遂行しろ。,Your mission today is rest. Carry it out.,ブロッコZのひとこと・ビシッと(おやすみの日)。命令形で短く。体のことは言わない。英語は未確認
-zs.rare.0,今日はほめてやる。…1回だけだ。,I’ll praise you today… Once.,ブロッコZのひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
-zs.rare.1,当たりだ。喜べ。そして動け。,Lucky one. Be happy. Then move.,ブロッコZのひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
-zs.rare.2,固ゆでで頼む。俺の注文はそれだけだ。,Hard-boiled. That’s my only order.,ブロッコZのひとこと・ビシッと(押したときに、たまに出る当たり)。命令形で短く。体のことは言わない。英語は未確認
 terms.title,お使いになる前に,Before you start,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.ok,読みました,I have read this,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ
 terms.line,お使いになる前に、読んでほしいことがあります,Please read this before you continue,お使いになる前に(注意書き)。英語は未確認。専門家の確認はまだ

@@ -98,6 +98,14 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 node tools/check_blanks.js --mext <成分表の Excel を置いたフォルダ> [--list] [--write]
 ```
 
+## ブロッコZのネタ帳(データ/元/neta.csv)
+
+`node tools/neta.js` で、ジャンルごとの数と点検。`--list` で、数字を入れた後の文を全部出します。足したら `build_foods.js --write`。読むための1枚のページは `node tools/neta_page.js 出力先.html`。
+
+- 1行=ネタ1つ。場面は `any`(いつでも)・`none`(まだ記録なし)・`ok`・`over`・`move`(動いた日)・`rest`(おやすみ)・`rare`(当たり)・`fact`(話)・`nudge`(小さい運動)。`hard.` が付くと「ビシッと」のとき。動画だけの行は空。
+- 食品は `番号=グラム|番号`(グラムが無ければ1食の量)。`{p1}`=1つめのたんぱく質、`{p1%}`=1日の目安の何%、`{kcal1x2}`=2つめの何倍、`{w1}`=歩いて何分、`{e1}`=「運動」`walk=30` の消費(体重60kg)。
+- 確かめ方は `p1>p2*2` のような式。`p1G` は1日の目安との比。合わないと、点検で止まります。
+
 ## 画面の言葉の辞書(データ/元/ui.csv)と、数える道具
 
 `ui.csv`(鍵, ja, en, メモ。UTF-8 の BOM つき)が画面の言葉の元です。`build_foods.js --write` が `index.html` の `▼表から作る:WORDS` を作り、`--check` が表と同じかを比べます。栄養素の名前は `nutrients.csv` の「名前」「名前(英語)」から作ります(`ui.csv` には書きません)。食品の分類の記号は `jp/categories.csv` です。
