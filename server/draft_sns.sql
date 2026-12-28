@@ -1,5 +1,6 @@
 -- EatMoveZ(karada)「みんなの日記」(SNS)のデータベースの【下書き】。2026-12-28。
--- ★ 下書き。本番に当てていない。本物の PostgreSQL で動かしていない(手元に無いため。文の書きまちがいが残っているかもしれない)。
+-- ★ 下書き。本番に当てていない。手元の PostgreSQL(PGlite。メモリの中)には当てて、終わりの「確かめ」と「点検」を流した(2026-12-29。node tests/sql_draft.mjs)。
+--   本物(Supabase)では動かしていない。2つの接続から同時に送る項目(13b・18c)と、速さ(22)は、まだ確かめていない。
 -- ★ 当てるのは、毎回、阿部さんの許可をもらってから。当てる前に、試験用の場所で、終わりの「確かめ」を通す。
 -- 前提:server/draft_foundation.sql(その1・その2)が、先に当たっている(_kr_lim・kr_entry.seq・kr_gone・kr_delete を使う)。
 -- 設計:調査/SNS_最初の版の設計.md の 0・2・2b・4・5・6・9・10章。
@@ -830,6 +831,7 @@ begin
 end $$;
 
 -- 運営の判断。足すだけ。同じ判断が2回届いても、行は1つ(今の判断と同じなら足さない)。
+-- 足す時:判断が変わった時/今の判断の後に、新しい通報が来た時/今の判断の後に、出している文が直された時(pub_edit)。
 create or replace function public.sn_admin_rule(p_who uuid, p_id text, p_verdict text, p_note text default '') returns jsonb language plpgsql security definer set search_path to '' as $$
 declare v_id text := p_id; v_last text; v_at timestamptz;
 begin
@@ -844,8 +846,11 @@ begin
   end if;
   select g.verdict, g.at into v_last, v_at from public.sn_ruling g where g.member = p_who and g.entry is not distinct from v_id order by g.id desc limit 1;
   -- 今の判断と同じなら足さない。ただし、その判断の後に新しい通報が来ていれば足す(足さないと、もう一度「問題なし」にしても戻らない。_sn_hidden は「今の判断より後の通報」を数える)
+  -- その判断の後に文が直されていた時も足す(足さないと、直した文を見て「問題なし」にしても、一覧の edited が消えない。sn_admin_list は「今の判断より後の直し」を見る)
   if v_last is distinct from p_verdict
-     or (v_id is not null and exists (select 1 from public.sn_report r where r.owner = p_who and r.entry = v_id and r.at > v_at)) then
+     or (v_id is not null and exists (select 1 from public.sn_report r where r.owner = p_who and r.entry = v_id and r.at > v_at))
+     or (v_id is not null and exists (select 1 from public.kr_entry e join public.sn_member m on m.space = e.space
+                                      where m.id = p_who and e.id = v_id and e.pub_edit > v_at)) then
     insert into public.sn_ruling (member, entry, verdict, note, by) values (p_who, v_id, p_verdict, left(coalesce(p_note,''), 200), auth.uid());
   end if;
   if p_verdict = 'stop' then
@@ -914,9 +919,10 @@ commit;
 -- 18. sn_admin_rule(A, null, 'stop') → A の日記が、流れ・ページ・一覧のどこにも出ない。A の名前も出ない。A の sn_flow → stopped、sn_me → state:'stopped'。
 --     A の通報は数えない。'restore' で戻る。止められたまま sn_leave → 入り直せない(stopped)。
 -- 18b. 確かめ待ちの日記が100件をこえている時に、後から出た日記が通報される → sn_admin_list の wait の先頭に出る。counts.reported に数が出る。
---      「問題なし」の後に text を直す → wait に edited:true で出る。
+--      「問題なし」の後に text を直す → wait に edited:true で出る。もう一度「問題なし」にすると、wait から外れる(判断の行が1つ足される)。
 -- 18c. sn_leave と、pub つきの kr_put を同時に(2つの接続から)→ どちらが先でも、終わった時に、pub の付いた日記が1件も無い。
--- 19. 運営でない人(anon・ログインしただけの人)の sn_admin_list・sn_admin_rule・sn_admin_gate → {ok:false} で、何も変わらない。
+-- 19. 運営でない人(ログインしただけの人・メールを確かめていない人)の sn_admin_list・sn_admin_rule・sn_admin_gate → {ok:false} で、何も変わらない。
+--     ログインしていない人(anon)は、関数を呼ぶ許しが無いので、permission denied で断られる(今ある kr_admin と同じ)。
 -- 流れの続き
 -- 20. flow の日記45件 → 20・20・5件。重なりも抜けも無い。next が null で終わる。途中で新しい日記が出ても、続きに重なりが出ない。
 --     同じ時刻に出た日記が並んでも、抜けない。こわれた p_next → bad_arg。
@@ -951,7 +957,7 @@ commit;
 --   列の対応表は 流れの図.md の 10-0b。
 -- ・「同じ鍵の行が2つ」「自分あての行」「いない人との行」は、表の決まり(primary key・check・references)が止めるので、ここでは数えない。
 --   数えるのは、決まりでは止まらない物(日記の行につないでいない sn_react・sn_report・sn_ruling・sn_out、列と data の食い違い、関数が片づけるはずの行)。
--- ・★本物の PostgreSQL では、まだ動かしていない(書いただけ)。
+-- ・手元の PostgreSQL(PGlite)では、3つとも動かした(2026-12-29。node tests/sql_draft.mjs。わざと入れた誤りを見つける事も見た)。本物(Supabase)では、まだ動かしていない。
 -- ・気持ちの絵と通報の理由の一覧は、アプリの定義(SNSFEELS・SNSWHYS)が元。その2に同じ並びを書いてあるので、2か所になる。
 --   tests/run.js の「SNS 並べる」のテストが、食い違いを見つける。
 /*
@@ -998,11 +1004,14 @@ select * from (
   union all select 'sn_report', '食い違い', '自分の日記への通報', count(*) from public.sn_report where who = owner
   union all select 'sn_report', '知らせ', '今は出していない日記への通報(決まりどおり残す)', count(*) from public.sn_report r join m o on o.id = r.owner
               where not exists (select 1 from outp e where e.space = o.space and e.id = r.entry)
-  union all select 'sn_ruling', '重複', '同じ判断が続けて2つ(間に新しい通報が無い)', count(*)
+  union all select 'sn_ruling', '重複', '同じ判断が続けて2つ(間に新しい通報も、文の直しも無い)', count(*)
               from (select g.member, g.entry, g.verdict, lag(g.verdict) over w as pv, lag(g.at) over w as pat
                     from public.sn_ruling g window w as (partition by g.member, g.entry order by g.id)) g
               where g.verdict = g.pv
                 and not (g.entry is not null and exists (select 1 from public.sn_report r where r.owner = g.member and r.entry = g.entry and r.at > g.pat))
+                and (g.entry is null or exists (select 1 from public.kr_entry e join m o on o.space = e.space      -- 日記の判断は、日記の行がある時だけ数える
+                                                where o.id = g.member and e.id = g.entry                            -- (消した日記は、直した時刻が残らないので、見分けられない)
+                                                  and (e.pub_edit is null or e.pub_edit <= g.pat)))
   union all select 'sn_ruling', '知らせ', '今は出していない日記への判断(決まりどおり残す)', count(*) from public.sn_ruling g join m o on o.id = g.member
               where g.entry is not null and not exists (select 1 from outp e where e.space = o.space and e.id = g.entry)
   union all select 'sn_photo', '食い違い', '出していない日記の写真が残っている', count(*) from public.sn_photo p
