@@ -4,7 +4,7 @@
    どの会社の、どのページを読むかは データ/元/jp/makers.csv。結果は <控え>/<記号>.json(リポジトリには入れない)。
    食品の表へは書かない。人(か AI)が見て、選んで足す。
    決まり: robots.txt を守る。1秒に1ページより速く読まない。断る会社(403)は読まない。文章や写真は集めない。"""
-import csv, html, json, os, re, sys, time, urllib.parse as U, urllib.request as Q, urllib.robotparser as RP
+import csv, gzip, html, json, os, re, sys, time, urllib.parse as U, urllib.request as Q, urllib.robotparser as RP
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENT = 'Mozilla/5.0 (compatible; food-label-reader)'
 Z = str.maketrans('０１２３４５６７８９．％（）：／ｇｋｃａｌｍＬ，～', '0123456789.%():/gkcalmL,~')
@@ -16,6 +16,7 @@ def text(h):
 def labels(t):
     """「○○当たり」の区切りごとに、数字を読む。幅(1~2g)や「未満」は数字にしない"""
     t = re.sub(r'\(\s*糖質\s*/\s*食物繊維\s*\)', '', t)   # 「炭水化物(糖質/食物繊維) 15.1g」の見出しを、糖質の値と読みちがえない
+    t = re.sub(r'脂 +質', '脂質', re.sub(r'(?i)kcal', 'kcal', t))   # 「Kcal」と大文字、「脂 質」と空白の会社がある
     t = re.sub(r'\n(?=当た?り|あたり)', '', t)              # 「90g」と「当たり」が別の行の会社がある
     t = re.sub(r'\n?\((kcal|mg|g)\)\n(\d[\d,.]*)(?=\n|$)', r' \2\1', t)   # 「たんぱく質(g)」と「14.7」が別の行の会社がある
     out = []
@@ -66,6 +67,23 @@ MANY = {
     'iwatsuka': (r'<html', r'(?s)<title>(.*?)</title>', '100g当り'),
     'hoppy': (r'<tr\b', r'(?s)<t[hd][^>]*>(.*?)</t[hd]>', '100mlあたり'),
 }
+def ritz(h, u):
+    """モンデリーズ:1ページに何品も並ぶ。箱ごとに切って、名前・内容量・最初の表示を読む"""
+    one = lambda x: re.sub(r'\s+', ' ', text(x)).strip(); out = []
+    cut, nm = (r'(?=<h4>)', r'(?s)<h4>(.*?)</h4>') if 'ritz' in u else (r'<div class="block_(?=\w+">)', r'(?s)<h3>(.*?)</h3>')
+    for b in re.split(cut, h)[1:]:
+        n = re.search(nm, b); L = labels(text(b.split('JANコード')[0])); z = re.search(r'(?s)<dt>内容量</dt>\s*<dd>(.*?)</dd>', b)
+        if n and L: out.append({'url': u, 'name': [one(n[1])], 'size': ['内容量 ' + one(z[1])] if z else [], 'labels': L[:1]})
+    return out
+def itomen(t):
+    """イトメン:単位の g が抜けた値がある。つゆ付きの食塩は、最初の値(1人前)"""
+    i = t.find('栄養成分表')
+    if i < 0: return []
+    b = t[i:].split('原材料名')[0]; per = re.search(r'栄養成分表[^\n]*\n([^\n]*(?:当り|当たり|あたり))', b); v = {}
+    for k, w, g in (('kcal', 'エネルギー', r' *(?i:kcal)'), ('p', 'た[んン]ぱく質', r' *g?(?=\n|$| )'), ('f', '脂質', r' *g?(?=\n|$| )'), ('c', '炭水化物', r' *g?(?=\n|$| )'), ('salt', '食塩相当量', r' *g')):
+        x = re.search(w + r'\n(?:[^\d\n]*?|1人前あたり)(\d+(?:\.\d+)?)' + g, b)
+        if x: v[k] = float(x[1])
+    return [{'per': per[1] if per else '', 'v': v}] if {'kcal', 'p', 'f', 'c'} <= set(v) else []
 ORION = [('kcal', 4), ('p', 5), ('f', 6), ('c', 7), ('sug', 8), ('fib', 9), ('salt', 10)]
 def num(s, u):
     """1つの数字だけを読む。幅(0~0.2g)と「未満」は数字にしない"""
@@ -114,7 +132,7 @@ def main():
     if '断る' in m['状態']: sys.exit(m['会社'] + ' は自動の読みこみを断っているので読まない')
     os.makedirs(out, exist_ok=True); starts = m['はじめのページ'].split(';'); start = starts[0]; host = U.urlsplit(start).netloc
     def get(u):
-        r = Q.urlopen(Q.Request(U.quote(u, safe=':/?&=%#+,;@~()'), headers={'User-Agent': AGENT}), timeout=20); b = r.read(20_000_000); cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', b[:3000]) or [0, b'utf-8'])[1].decode()
+        r = Q.urlopen(Q.Request(U.quote(u, safe=':/?&=%#+,;@~()'), headers={'User-Agent': AGENT}), timeout=20); b = r.read(20_000_000); b = gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b; cs = r.headers.get_content_charset() or (re.search(rb'charset=["\']?([\w-]+)', b[:3000]) or [0, b'utf-8'])[1].decode()
         try: return b.decode(cs)
         except UnicodeDecodeError: pass
         try: return b.decode('cp932')   # 文字の種類が書いていない古いページ
@@ -140,7 +158,9 @@ def main():
             p = s.path + ('?' + s.query if s.query else '')
             if item and item.match(p): seen.add(v); items.append(v)
             elif walk and walk.match(p): seen.add(v); lists.append(v)
+        if key == 'nisshinoillio': h = re.sub(r'<span class="(?:w01|num)">(?:(?!</span>).)*</span>', '', h)   # 脂質の欄の下にある飽和脂肪酸(幅)を外す。外さないと、脂質の値を飽和脂肪酸と読む
         t = text(h)
+        if key == 'ebara': t = re.sub(r'(脂質|たんぱく質|炭水化物|食塩相当量)\n0(?=\n)', r'\1\n0g', t)   # 0 に g が無いページがある
         if key == 'yakult': t = re.sub(r'(当たり\)\n)[\s\S]*?(?=\n(?:熱量|エネルギー)[^\n]*\n\(kcal\)\n\d)', r'\1', t)   # 見出しだけの並びが先にあり、そのあとに「名前・単位・数字」がある
         if key == 'hagoromo':   # kcal と、ほかの栄養素が、離れた2か所に分かれている
             e, z = re.search(r'エネルギー\(kcal\)[^\d]*([^\n]*?当た?り)\D{0,3}(\d[\d,.]*) *kcal', t), re.search(r'\n栄養成分\s*([^\n]*?当た?り)([\s\S]{0,300})', t)
@@ -149,10 +169,17 @@ def main():
         if key == 'umios':      # 「(1缶当り・液汁含む)」が数字のあとにある
             z = re.search(r'\(([^()\n]*当り[^()\n]*(?:\([^()\n]*\))?[^()\n]*)\)', t[t.find('エネルギー'):])
             for x in L: x['per'] = x['per'] or (z[1] if z else '')
+        if key == 'itomen': L = itomen(t)
+        if key in ('nisshinoillio', 'bulldog'):   # 「14g中」「大さじ1杯(約18g)」が、「当たり」の無い形で書いてある
+            z = re.search(r'栄養成分表示 *([^\n]*中)' if key == 'nisshinoillio' else r'栄養成分 *※? *([^\n]*(?:あたり|当たり|\(約[^\n]*\)))', t)
+            for x in L: x['per'] = x['per'] or (z[1].strip() if z else '')
+        if key == 'kourakuen':
+            for x in L: x['per'] = x['per'] or '1品当たり(公式に基準の記載なし)'
+        if key == 'mondelez': got += ritz(h, u); L = []
         if key == 'koikeya': got += koikeya(t, u); L = []
         if key in MANY: got += many(key, h, u); L = []
         if L:
-            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku') else [])] + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]   # この2社は h1 が分類の名前。h1 が絵だけの会社は、題から
+            name = [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<h1[^>]*>(.*?)</h1>', h) + (re.findall(r'(?is)<h[23][^>]*>(.*?)</h[23]>', h)[:3] if key in ('tirol', 'toraku', 'nihonshokken') else [])] + [re.sub(r'\s+', ' ', text(x)).strip() for x in re.findall(r'(?is)<title[^>]*>(.*?)</title>', h)[:1]]   # この3社は h1 が分類の名前。h1 が絵だけの会社は、題から
             got.append({'url': u, 'name': [x for x in name if x], 'size': re.findall(r'(?:内容総?量|規格)[^\n]{0,4}\n?[^\n]{0,40}', t)[:2], 'labels': L})
         time.sleep(max(0, 1 - (time.time() - t0)))
     json.dump(got, open(f'{out}/{key}.json', 'w'), ensure_ascii=False, indent=0)

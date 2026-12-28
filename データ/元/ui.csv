@@ -266,8 +266,8 @@ why.rule,目安を動かすのは、1日に{pct}%までです。たまるのは{
 today.trend.more,ふだんより多い ↑,More than usual ↑,目安の計算の窓。英語は未確認
 today.trend.less,ふだんより少ない ↓,Less than usual ↓,目安の計算の窓。英語は未確認
 today.trend.same,いつも通り →,About usual →,目安の計算の窓。英語は未確認
-today.ai.wrote,AIが {n} 書きました。量を確かめてください,AI added {n}. Please check the amounts,目安の計算の窓。英語は未確認
-today.ai.checked,確かめた,Checked,目安の計算の窓。英語は未確認
+today.ai.wrote,AIが {n} 書きました,AI added {n},AIの伝言板の中の1行。押すと品物が開く。英語は未確認
+today.ai.from,AIが書かなかった栄養素は、食品の表の「{name}」の数字です。,Nutrients the AI left out come from “{name}” in the food list.,AIが書いた記録の量を直す画面。英語は未確認
 today.ai.aria,今日(AIが書いた記録があります),Today (records added by AI),下の「今日」の赤い丸。英語は未確認
 guide.course,コース,Eating style,はじめての案内(今日の画面)。英語は未確認
 guide.targetHidden,1日の目安は「{goals}」で変えられます,You can change your daily target in {goals},はじめての案内(今日の画面)。英語は未確認
@@ -1298,12 +1298,15 @@ meal.check.one,確認する({n}品),Review ({n}),食品を足す画面の下の�
 meal.check.other,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.title,{meal}に入れた物,In {meal},食事の確認の画面。英語は未確認
 meal.more,‹ もっと入れる,‹ Add more,食事の確認の画面から一覧へ戻るボタン。英語は未確認
-meal.bal,栄養のバランス,Nutrition balance,食事の確認の画面。英語は未確認
-meal.base.meal,この食事,This meal,食事の確認の画面の切りかえ。英語は未確認
+meal.bal,{meal}の栄養素,Nutrients in {meal},食事の確認の画面。英語は未確認
+meal.base.meal,{meal}だけ,{meal} only,食事の確認の画面の切りかえ。英語は未確認
 meal.base.day,{day}の全部,{day} so far,食事の確認の画面の切りかえ。英語は未確認
 meal.base.note,1日の目標の{n}分の1を、1食の目安にしています。,One meal is compared with 1/{n} of your daily target.,食事の確認の画面。英語は未確認
-meal.view,バランスを見る,See balance,今日の画面の食事のカード。英語は未確認
-meal.viewNamed,{meal}のバランスを見る,See balance of {meal},今日の画面の食事のカードの読み上げ。英語は未確認
+meals.full,3食そろいました,All three meals logged,日付の並びと3食のボタンの読み上げ。英語は未確認
+meals.ok,完ぺき,Complete,3食がそろったときの王冠の下の字。英語は未確認
+meals.count,3食のうち{n}食を入れました,{n} of 3 meals logged,日付の並びと王冠の読み上げ。英語は未確認
+meal.view,{meal}の栄養素を見る,See {meal} nutrients,今日の画面の食事のカード。英語は未確認
+meal.base.snack,1日の目標とくらべています。,Compared with your daily target.,間食の栄養素。英語は未確認
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認
 fab.open,記録する・栄養を調べる,Log or look up nutrition,右下の「＋」の読み上げ。英語は未確認
 look.title,栄養を調べる,Look up nutrition,右下の「＋」の中と、調べる画面の見出し。英語は未確認
@@ -1341,7 +1344,7 @@ board.older,前の伝言も見る,Show older,AIの伝言板。英語は未確認
 board.empty,まだ伝言はありません。つないだAIに「アプリの伝言板に残して」と頼むと、ここに届きます。,No messages yet. Ask your connected AI to leave one on the app’s message board.,AIの伝言板。英語は未確認
 board.me,自分,You,AIの伝言板。英語は未確認
 board.reply,返事を書く,Reply,AIの伝言板。英語は未確認
-board.new,AIに伝言を書く,Write to your AI,AIの伝言板。英語は未確認
+board.new,AIに伝言を書く,Message your AI,AIの伝言板。英語は未確認
 board.send,残す,Post,AIの伝言板。英語は未確認
 board.ph,例:鶏肉がないので、別の献立にして,e.g. No chicken today. Suggest something else.,AIの伝言板。英語は未確認
 board.wait,次にAIが見に来たとき、返事が届きます。,Your AI will reply the next time it checks in.,AIの伝言板。英語は未確認

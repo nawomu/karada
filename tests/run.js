@@ -782,7 +782,7 @@ test('AIの伝言板: 開いている日の新しい1つを上に出し、窓に
   const a = load({ guide: 1, days: { [d(0)]: { foods: food, ex: [], notes: [{ id: 'n1', text: '朝の分', ai: true, by: 'Claude', at: '05:00' }, { id: 'n2', text: '夕の分', ai: true, by: 'Muse', at: '14:00' }] }, [d(1)]: { foods: food, ex: [], notes: [{ id: 'n0', text: '前のメモ' }] } } });
   a.run('cmSet=new Set();render()'); const v = a.view();
   assert(v.includes('夕の分') && !v.includes('朝の分') && v.includes('Muse') && v.includes('14:00'));
-  assert(v.indexOf('card board') < v.indexOf('class="hero"')); assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['n0', 'n1', 'n2']); assert.deepStrictEqual(a.json('cmTop().map(x=>x.id)'), ['n0']);
+  assert(v.indexOf('card board') > v.indexOf('class="hero"'), '伝言板は、食べた量より下'); assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['n0', 'n1', 'n2']); assert.deepStrictEqual(a.json('cmTop().map(x=>x.id)'), ['n0', 'n1', 'n2']);
   a.click('board'); const s = a.sheet(); assert(s.indexOf('夕の分') < s.indexOf('朝の分') && s.indexOf('朝の分') < s.indexOf('前のメモ') && s.includes('>AI<'));
   assert.deepStrictEqual(a.json('cmNew()'), [], '窓で見たら、印は消える');
   a.click('react', { k: d(0), id: 'n1', f: 'gb', v: '1' }); assert.deepStrictEqual(a.json("cleanNote(S.days[TODAY()].notes[0])"), { text: '朝の分', ai: true, by: 'Claude', gb: 1, at: '05:00' });
@@ -891,11 +891,13 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
   const a = load();
   const sushi = search(a, 'すし');
   // 名前で当たる寿司が先。読みでだけ当たるもの(ろー「すしゃ」ぶ)は後ろ
-  const isS = n => /寿司|^すし酢$/.test(n), cut = sushi.findIndex(n => !isS(n));
+  const isS = n => /寿司|^すし(酢|こ)$/.test(n.replace('かっぱ寿司', '')), at = sushi.findIndex(n => !isS(n)), cut = at < 0 ? sushi.length : at, late = n => { const i = sushi.indexOf(n); return i < 0 || i >= cut; }; // 出す数の上限まで名前で当たる物なら、ほかは出ない
   assert(sushi[0].startsWith('にぎり寿司') && cut > 10 && !sushi.slice(cut).some(isS), sushi.join('/'));
-  assert(['豚ロースしゃぶ(ゆで)', 'トマトジュース(食塩入り)'].every(n => sushi.indexOf(n) >= cut));
+  assert(['豚ロースしゃぶ(ゆで)', 'トマトジュース(食塩入り)'].every(late));
   assert.strictEqual(search(a, 'もつ')[0], '牛ホルモン(小腸)'); assert(search(a, 'もつ').slice(0, 4).includes('もつ鍋'), search(a, 'もつ').join('/'));
   assert(search(a, 'もっつぁれら').some(n => n.includes('モッツァレラ')));
+  // 会社の名前の「寿司」にだけ当たる物は、名前で当たる物の後ろ。会社の名前を頭から言えば、その会社の品が出る
+  assert(late('烏龍茶 M(かっぱ寿司)')); assert(search(a, 'かっぱ寿司').slice(0, 20).every(n => n.includes('かっぱ寿司')) && search(a, 'すき家').slice(0, 20).every(n => n.includes('すき家')));
 });
 test('メーカーの商品: 名前を打つと5番目までに出る。公式ページのURLがある', () => {
   const L = require('../tools/foods_lib.js'), D = path.join(__dirname, '..', 'データ/元/jp/');
@@ -918,6 +920,27 @@ test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま
 });
 test('ボタンの形のリンクは、地と同じ色の字にならない', () => {
   assert(!/a\.btn\{[^}]*color:inherit/.test(HTML), '.btn の字の色を消してしまう');
+});
+test('AIがカロリーだけ書いた記録: 名前が表の食品と同じなら、空の栄養素を表から借りて見せる。記録は変えない', () => {
+  const a = load({ guide: 1 }), e = (n, kc, g = 100, x = {}) => ({ id: 'ai' + n, n, g, m: 0, v: [kc], ai: true, ...x }), who = o => a.json(`(b=>b&&b.f[0])(borrow(${JSON.stringify(o)}))`);
+  for (const [n, kc, want] of [['キウイフルーツ1個', 53, 'キウイ'], ['人参のラペ（オレンジジュース入り、多めの一口）', 117, 'にんじんラペ'], ['ローストビーフ一切れ（玉ねぎソース）', 200, 'ローストビーフ'], ['調整豆乳 1杯', 63, '調製豆乳'], ['コーヒー(ブラック)', 4, 'コーヒー(ブラック)']]) assert.strictEqual(who(e(n, kc)), want, n);
+  assert.strictEqual(who(e('キウイ', 400)), null, 'カロリーが離れていれば借りない'); assert.strictEqual(who(e('キウイの何か', 53)), null);
+  assert.strictEqual(who(e('キウイ', 53, 100, { ai: undefined, id: 'x' })), null, '自分で入れた記録には使わない');
+  a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
+  assert(/class="am">[^<]*<\/span> <span>たんぱく質<b class="num">\d/.test(a.view())); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
+});
+test('3食の印: 朝・昼・夕が入ると点が増え、そろうと王冠。「食べなかった」も済みに数え、まだの食事は押すと入力へ', () => {
+  const a = load({ guide: 1 }), row = () => a.view().match(/<div class="mrow">[\s\S]*?<\/span><\/div>/)[0], cell = () => a.view().match(/<button class="here tdy"[\s\S]*?<\/button>/)[0];
+  assert(row().includes('0/3') && !row().includes('mcrown on') && (cell().match(/<u><\/u>/g) || []).length === 3);
+  a.run("food(0,vec({kcal:300}),{n:'パン',m:0});food(0,vec({kcal:90}),{n:'おやつ',m:3});render()");
+  assert(row().includes('1/3') && row().includes('data-act="mealview" data-m="0"') && row().includes('data-act="food" data-m="1"') && !cell().includes('crown'), '間食は3食に数えない');
+  a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); a.run("toggleSkip(2);render()");
+  assert(row().includes('mcrown on') && row().includes('食べなかった') && cell().includes('class="crown"') && cell().includes('i class="full'));
+  a.run('cur=shift(TODAY(),1);render()'); assert(!a.view().includes('class="mrow"'), '先の日には出さない');
+});
+test('まとめて入れる: 名前の中の「・」では分けない(ヴィ・ド・フランス)', () => {
+  const a = load(), n = x => a.json(`splitSpoken(${JSON.stringify(x)}).map(o=>o.t)`);
+  assert.deepStrictEqual(n('ヴィ・ド・フランス'), ['ヴィ・ド・フランス']); assert.deepStrictEqual(n('ごはん・納豆'), ['ごはん', '納豆']);
 });
 test('さがす: 漢字の名前は、読みを打っても出る(途中まででもよい)', () => {
   const a = load();
@@ -1505,7 +1528,7 @@ test('日記: カードは時刻順で、コメントは自分の投稿の下。
   const v = a.view(), d = diaryOfView(v), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
   const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '1日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
   assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
-  const b = v.indexOf('class="card board"'), memo = v.slice(b, v.indexOf('class="hero"')); assert(b >= 0);
+  const b = v.indexOf('class="card board"'), memo = v.slice(b, v.indexOf('<div class="card', b + 9)); assert(b >= 0);
   assert(memo.includes('ただのメモ') && !memo.includes('よいスタート') && !memo.includes('朝から納豆'));
   assert(v.includes('class="pline"') && v.includes('AI<span class="sr">のコメント</span> 1'));
   a.run("tab='history'");
@@ -1628,13 +1651,17 @@ test('新着: 下の「今日」の印は、ほかの画面にいるときだけ
   a.run("tab='today'; render()");
   assert.strictEqual(a.run('mark.on'), false);
 });
-test('知らせの赤い丸: AIの記録は枠の角と、ほかの画面にいるときの「今日」に付き、確かめたら消える', () => {
+test('知らせの赤い丸: AIの記録は枠の角と、ほかの画面にいるときの「今日」に付き、見たら消える', () => {
   const a = load({ guide: 1 });
   a.run(`var mark={on:false}; var nb={dataset:{v:'today'},classList:{toggle:(c,on)=>{if(c==='has-new')mark.on=on}},setAttribute(){},removeAttribute(){}};
     document.querySelectorAll=q=>q==='nav button'?[nb]:[]; mutDay().ex.push({id:'ai1',n:'散歩',mets:null,min:null,kcal:80});save();tab='history';render()`);
   assert.strictEqual(a.run('mark.on'), true);
-  a.run("tab='today';render()"); assert(a.view().includes('<div class="aiq"><i class="pip"') && !a.run('mark.on'));
-  a.click('aiseen'); a.run("tab='history';render()"); assert(!a.run('mark.on'));
+  a.run("var T=[];setTimeout=(f,ms)=>{T.push([f,ms]);return T.length};tab='today';render()"); const v = a.view();
+  assert(v.includes('class="ngrp aiw"') && v.includes('<i class="pip"') && plain(v).includes('AIが1件書きました') && !v.includes('確かめた') && !a.run('mark.on'));
+  assert(v.includes('data-act="editex" data-id="ai1"'), '品物を押すと、その記録を直す画面へ行ける');
+  a.run('T.filter(x=>x[1]===2000).forEach(x=>x[0]())'); a.run("tab='history';render()"); assert(!a.run('mark.on'), '2秒見たら、押さなくても消える');
+  a.run("tab='today';render()"); assert(a.view().includes('class="ngrp aiw"') && !a.view().includes('<i class="pip"'), '見たあとも、伝言板には残る');
+  a.run('boardSheet()'); assert(a.$('#sheet').innerHTML.includes('data-act="boardgo"')); a.click('boardgo', { k: a.run('TODAY()') }); assert(/class="ngrp aiw" data-og="aiw" open/.test(a.view()));
 });
 test('新着: 日記に出て約2秒で「見た」になる。その日を離れたときもすぐ「見た」になる', () => {
   const a = load({ guide: 1 });
@@ -2599,7 +2626,7 @@ test('続けて入れる: 「元に戻す」はまとめて入れた単位。戻
   a.click('close');
   assert(!a.run("document.body.classList.contains('open')"));
 });
-test('確認の画面: 入れた物の量を直す・消す・戻す。1食の目安は1日の1/3。間食は1日で見る。完了で閉じる', () => {
+test('確認の画面: 入れた物の量を直す・消す・戻す。1食の目安は1日の1/3。間食は1日の目標とくらべ、印を付けない。完了で閉じる', () => {
   const a = load({ guide: 1 });
   a.run("food(0,vec({kcal:400,p:10}),{n:'前の品',g:100,m:0,id:'z1'}); foodSheet(0)");
   assert(a.$('#fbar').innerHTML.includes('確認する(1品)') && a.$('#fbar').innerHTML.includes('400'), '前から入っている物も数える');
@@ -2607,7 +2634,7 @@ test('確認の画面: 入れた物の量を直す・消す・戻す。1食の�
   assert(a.$('#fbar').innerHTML.includes('確認する(2品)') && a.$('#fbar').innerHTML.includes('450'));
   a.click('mealview');
   const body = () => a.$('#fbody').innerHTML;
-  assert(body().includes('前の品') && body().includes('次の品') && body().includes('この食事') && body().includes('3分の1'));
+  assert(body().includes('前の品') && body().includes('次の品') && body().includes('朝食の栄養素') && body().includes('朝食だけ') && body().includes('3分の1'));
   assert.strictEqual(a.$('#fadd').hidden, true);
   assert(a.$('#fbar').innerHTML.includes('完了'));
   a.click('mealedit', { id: 'z1' });
@@ -2619,9 +2646,9 @@ test('確認の画面: 入れた物の量を直す・消す・戻す。1食の�
   a.click('nbase', { v: 'day' }); assert(!body().includes('3分の1'));
   a.click('back'); assert(a.$('#fbar').innerHTML.includes('確認する(2品)'));
   a.click('close'); assert(!opened(a));
-  // 今日の画面から開く。間食は、切りかえを出さない
+  // 今日の画面から開く。間食の栄養素も見られる(1食分が無いので、少なめ・範囲内は付けない)
   a.run("food(0,vec({kcal:100}),{n:'おやつ',g:100,m:3})"); assert(a.view().includes('data-act="mealview" data-m="3"'));
-  a.click('mealview', { m: '3' }); assert(opened(a) && body().includes('おやつ') && !body().includes('data-act="nbase"'));
+  a.click('mealview', { m: '3' }); assert(opened(a) && body().includes('おやつ') && body().includes('間食の栄養素') && !body().includes('3分の1') && !/少なめ|範囲内/.test(body()));
   a.run('closeSheet()');
 });
 test('右下の「＋」: どの画面からも食事・運動・体重を選べる。ほかの画面では今日に、今日の画面では開いている日に入る', () => {
@@ -2848,7 +2875,7 @@ test('食品を決める: 番号の付いた代表は、その順で先に出て
   assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
 });
 test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
-  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byTier', 'byBase', 'byDry', 'byShortName', 'byTable']);
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byPlain', 'byTier', 'byBase', 'byDry', 'byShortName', 'byTable']);
   assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
@@ -2860,7 +2887,7 @@ test('まとめて読み取り: 前置き・後ろの言い回し・定食・数
   const a = load(), bad = [];
   for (const [q, want] of Object.entries({
     '食パン1枚とコーヒー飲んで': '食パン 60 + コーヒー(ブラック) 150', 'コンビニのおにぎり': 'おにぎり 100', '昨日の残りのカレー': 'カレーライス 460', '母の肉じゃが': '肉じゃが 150', 'セブンの鮭おにぎりとお茶': 'おにぎり 鮭 110 + 緑茶 150 ?',
-    'カニのサラダ': 'グリーンサラダ 122 ?', '豆腐とわかめの味噌汁': '味噌汁(豆腐とわかめ) 216', '牛丼つゆだく': '牛丼(並) 384', '鶏むね肉200g焼いたやつ': '鶏むね(皮なし) 200', '軽めにサラダ': 'グリーンサラダ 122',
+    'カニのサラダ': 'かにカマサラダ軍艦(かっぱ寿司) 100 ?', '豆腐とわかめの味噌汁': '味噌汁(豆腐とわかめ) 216', '牛丼つゆだく': '牛丼(並) 384', '鶏むね肉200g焼いたやつ': '鶏むね(皮なし) 200', '軽めにサラダ': 'グリーンサラダ 122',
     'とんかつ定食ご飯大盛り': 'とんかつ(ロース) 120 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 225', '焼肉定食と唐揚げ': '焼肉(1人前) 200 + 味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150 + とりから揚げ 90',
     'ヤクルト1000': 'ヤクルト1000 100', 'ヤクルト2本': 'Newヤクルト 130', 'R-1飲んだ': 'R-1 ドリンク 112', 'R-1ヨーグルト1個': 'R-1 ヨーグルト 112', '6Pチーズ1個': 'プロセスチーズ 18',
     'お寿司10貫': 'にぎり寿司(1人前) 329', '回転寿司で8皿': 'にぎり寿司(1人前) 526', 'ケンタッキー2ピース': 'フライドチキン(1個) 222', 'アーモンドミルク': 'アーモンド効果(砂糖不使用) 200 ?', 'サバ缶': 'さば水煮缶 95 ?', 'お茶漬け': 'お茶漬け 306', '6枚切り食パン1枚': '食パン 60',
@@ -3149,7 +3176,7 @@ test('まとめて入れる: 言いよどみ・言い直し・「のせて」「
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), 1393); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ/元/jp/foods.csv')).rows.filter(r => r['重さ'] === '不明' && r['状態'] !== '廃止').length); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる
@@ -3502,7 +3529,7 @@ test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1�
 });
 
 test('日付の並び: 右端が明日、その左が今日。曜日で出し、「今日」だけ言葉にする。左は最初の記録か4週間前まで', () => {
-  const a = load({ guide: 1 }), cells = () => [...a.run('dayStrip(cur)').matchAll(/data-k="([^"]+)" aria-label="[^"]*"><i class="([^"]*)">([^<]*)<\/i>([^<]*)</g)].map(m => m.slice(1));
+  const a = load({ guide: 1 }), cells = () => [...a.run('dayStrip(cur)').matchAll(/data-k="([^"]+)" aria-label="[^"]*"><i class="([^"]*)">([^<]*)(?:<svg[\s\S]*?<\/svg>)?<\/i>(?:<span class="mpip"[\s\S]*?<\/span>)?([^<]*)</g)].map(m => m.slice(1));
   let c = cells(); const last = c.length - 1;
   assert.strictEqual(c[last][0], a.run('day(-1)')); assert.strictEqual(c[last - 1][0], a.run('TODAY()')); assert.strictEqual(c[0][0], a.run('day(28)'));
   assert.strictEqual(c[last - 1][3], '今日'); c.forEach((x, i) => { if (i !== last - 1) assert(/^[日月火水木金土]$/.test(x[3]), x.join()); });
@@ -5148,7 +5175,8 @@ const all = [];
 (async () => {
 // node tests/run.js 1/3 のように渡すと、3つに分けた1つめだけを回す(3つを同時に回せば、全部を見たことになる)
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
-for (const [name, fn] of cases.splice(0).filter((c, i) => i % parts === part - 1 && all.push(c))) {
+const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
+for (const [name, fn] of cases.splice(0).filter((c, i) => (only ? c[0].includes(only) : i % parts === part - 1) && all.push(c))) {
   try { await fn(); console.log('ok   ' + name); }
   catch (e) {
     failed++;

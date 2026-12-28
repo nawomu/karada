@@ -40,7 +40,7 @@ function load() {
   run(cut(src, 'const LIMITS=', '};')); // 目安の幅(kcalBand)を build() が読む
   for (const h of ['const EXMET=[', 'const EX=EXMET', 'const EXREC=', 'const SETID=', 'const MYID=', 'const SETTINGS=', 'const def=', 'const COURSES={', 'const r0=', 'const kana=', 'const KANAS=', 'const CATW=[', 'const catName=']) run(cut(src, h, ';'));
   run(cut(src, 'function build(', '}'));
-  for (const h of ['const SPELL=', 'const nameKana=', 'const qHit=']) run(cut(src, h, ';'));
+  for (const h of ['const SPELL=', 'const nameKana=', 'const qHit=', 'const GRPK=', 'const isCo=', 'const COS=', 'const coOnly=']) run(cut(src, h, ';'));
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'function findFoods(', '}'));
   // さがし方は画面と同じ関数(findFoods)。nameSearch は読みがなを使わずにさがす(言いかえの効き目を見るため)

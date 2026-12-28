@@ -265,7 +265,8 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     if (r['もとの食品'] && (!p || p['状態'] === '廃止' || p['会社'] || !r['会社'])) errors.push(`${at}: もとの食品は、会社の品から、会社の無いふつうの食品の番号へつなぎます「${r['もとの食品']}」`);
   }
   // 会社の商品は、アプリでは別のファイル(foods-jp-co.js)。後ろに集めておき、cutAt で切り分ける
-  const coAlias = [], coNames = new Set(table.rows.filter(r => r['会社'] && r['状態'] !== '廃止').map(r => r['名前'])), order = [...table.rows].sort((a, b) => !!a['会社'] - !!b['会社']);
+  const place = r => r['会社'] ? 2 : r['種別'] === '郷土料理' ? 1 : 0; // 並び: ふつうの食品 → 郷土料理 → 会社の商品
+  const coAlias = [], coNames = new Set(table.rows.filter(r => r['会社'] && r['状態'] !== '廃止').map(r => r['名前'])), order = [...table.rows].sort((a, b) => place(a) - place(b));
   const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], noWeight = [], waste = {}, sizes = {};
   for (const r of order) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
@@ -365,8 +366,9 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     else if (Object.hasOwn(oldName, o)) errors.push(`${at}: 前の名前「${o}」が2つの食品にあります`);
     else oldName[o] = id;
   }
+  const live = order.filter(r => r['状態'] !== '廃止').map(place), from = [live.filter(x => x < 1).length, live.filter(x => x < 2).length]; // 郷土料理・会社の商品が始まる位置
   const cutAt = { foods: foods.length - coNames.size, alias: coAlias.length };
-  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, tops, noWeight, waste, sizes, cutAt };
+  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, tops, noWeight, waste, sizes, cutAt, from };
 }
 /* ふつうの食品(co=false)か、会社の商品(co=true)だけを取り出す。形は readFoods のまま */
 function half(d, co) {
@@ -446,9 +448,11 @@ function generateRegion(region, foodsFile) {
   // 食品のほかに、番号・前の名前・はじめの候補も作る。分類は、アプリの記号にまとめる
   const cats = readCategories(d.table.rows, readWords(N, errors), errors, L.regionFiles(region).categories), starters = foodsFile ? [] : readStarters(d.table.rows, errors, L.regionFiles(region).starters); // foodsFile は、試験で別の表を読むとき
   // ほかの大きさは、まだ渡さない(3000件をこえるので、使う形を決めてから)。会社の商品のファイルは無い(CO が空)
-  const blocks = errors.length ? {} : { CO: `const COV='';`, ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows), supps: suppIds(d.table.rows), examples: exampleIds(d.table.rows), vegs: vegIds(d.table.rows) }) };
+  const blocks = errors.length ? {} : addFrom(d, { CO: `const COV='';`, ...foodBlocks({ ...d, sizes: {} }, x => x.toLowerCase(), c => cats.get(c) || c), ...idBlocks({ ...d, starters, builds: foodsFile ? [] : readBuilds(region, d.table.rows, d.unit, errors), motos: motoIds(d.table.rows), supps: suppIds(d.table.rows), examples: exampleIds(d.table.rows), vegs: vegIds(d.table.rows) }) });
   return { errors, warns, N, ...d, rows, coverage, sanity: sanity(N, d.foods), blocks };
 }
+
+const addFrom = (d, b) => ({ ...b, FID: `${b.FID}\nconst FROM=[${d.from}]; // FOODS の中で、郷土料理が始まる位置と、会社の商品が始まる位置` });
 
 /* ===== 表を読んで点検し、index.html に入れる中身を作る(何も書きこまない) ===== */
 /* files は、試験で別の表と控えを読ませるため(ふつうは指定しない) */
@@ -528,7 +532,7 @@ const fixed = {
   STD: `const STD=[${nutrients.std.map(pair).join(',')}];`,
   REF: `const REF={ids:[${ref.ids}],\n  ${REF_SEX.map(([k]) => `${k}:[\n    ${ref[k].map(a => `[${a.map(pair).join(',')}]`).join(',\n    ')}]`).join(',\n  ')},\n  fe:${pair(ref.fe)},\n  kcal:${JSON.stringify(ref.kcal)}};`,
 };
-const made = x => ({ ...foodBlocks(x, app.kana, catOf), ...idBlocks({ fids: x.fids, oldName, starters, builds, motos: motoIds(table.rows), supps: suppIds(table.rows), examples: exampleIds(table.rows), vegs: vegIds(table.rows) }) });
+const made = x => addFrom(d, { ...foodBlocks(x, app.kana, catOf), ...idBlocks({ fids: x.fids, oldName, starters, builds, motos: motoIds(table.rows), supps: suppIds(table.rows), examples: exampleIds(table.rows), vegs: vegIds(table.rows) }) });
 const full = { ...fixed, ...made(d) }, blocks = { ...fixed, ...made(half(d, false)), CO: `const COV='${co.v}';` }; // full = 全部をつないだ形(点検と一覧用)。blocks = index.html に入れる分
 const summary = [
   `表: 食品 ${foods.length}(廃止をのぞく)、栄養素 ${N.length}、1食の量 ${Object.keys(unit).length}、言いかえ ${alias.length}`,
