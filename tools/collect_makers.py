@@ -28,6 +28,7 @@ def labels(t):
             x = re.search(w + r'(?!酸)[^\d\n]{0,14}\n?[^\d\n]{0,14}\n?\s*(\d[\d,]*(?:\.\d+)?)(?!\s*(?:\d|[~〜-]\s*\d))\s*(kcal|mg|g|µg|μg)', b)
             if x: v[k] = float(x[1].replace(',', '')); u = x[2]; v[k] = round(v[k] / 1000, 4) if k == 'salt' and u == 'mg' else v[k]
         if 'c' not in v and {'sug', 'fib'} <= set(v): v['c'] = round(v['sug'] + v['fib'], 2)   # 炭水化物は、糖質と食物繊維の合計(大戸屋)
+        if not per: per = re.findall(r'表示単位[:：]\s*([^】\n]+)', b) or re.findall(r'[^\n]{0,30}\d(?:g|ml)\)?(?:当り|当たり|あたり)(?=\n\s*(?:生産工場|主な原材料))', b)   # 伊藤園・マルハニチロは、基準が数字の後ろにある
         if {'p', 'f', 'c'} <= set(v): out.append({'per': (per[-1].strip() if per else ''), 'v': v})
     return out
 def koikeya(t, u):
