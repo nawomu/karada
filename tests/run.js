@@ -883,9 +883,10 @@ test(`さがす: 言いかえ ${FIRST.length} 語のいちばん上`, () => {
   for (const [q, want] of FIRST) { const got = search(a, q)[0]; if (got !== want) bad.push(`${q}: ${got} (期待 ${want})`); }
   assert.deepStrictEqual(bad, []);
 });
-test('さがす: 言いかえの左の言葉は、どれも何か当たる', () => {
+// 数が多くて長い点検は、4つに分けて同時に回せるようにする(全部の言葉を、どれか1つが見る)
+for (const part of [0, 1, 2, 3]) test(`さがす: 言いかえの左の言葉は、どれも何か当たる(${part + 1}/4)`, () => {
   const a = load();
-  assert.deepStrictEqual(a.json('ALIAS.filter(x=>x[2]!==4).map(x=>x[0])').filter(q => !search(a, q).length), []);
+  assert.deepStrictEqual(a.json('ALIAS.filter(x=>x[2]!==4).map(x=>x[0])').filter((q, i) => i % 4 === part && !search(a, q).length), []);
 });
 test('さがす: すし・もつ は、名前の偶然の一致を外す', () => {
   const a = load();
@@ -899,14 +900,14 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
   // 会社の名前の「寿司」にだけ当たる物は、名前で当たる物の後ろ。会社の名前を頭から言えば、その会社の品が出る
   assert(late('烏龍茶 M(かっぱ寿司)')); assert(search(a, 'かっぱ寿司').slice(0, 20).every(n => n.includes('かっぱ寿司')) && search(a, 'すき家').slice(0, 20).every(n => n.includes('すき家')));
 });
-test('メーカーの商品: 名前を打つと5番目までに出る。公式ページのURLがある', () => {
+for (const part of [0, 1, 2, 3]) test(`メーカーの商品: 名前を打つと5番目までに出る。公式ページのURLがある(${part + 1}/4)`, () => {
   const L = require('../tools/foods_lib.js'), D = path.join(__dirname, '..', 'データ/元/jp/');
   const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認'])), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
   assert(rows.length > 350); assert.deepStrictEqual(rows.filter(r => !/^https:\/\/[!-~]+$/.test(r['公式ページ'])).map(r => r['名前']), []);
   const a = load(), un = x => x.replace(/&amp;/g, '&').replace(/&#39;/g, "'"), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
   const base = r => r['名前'].replace(/\([^()]*\)$/, ''), kana = r => r['読み'], hit = (r, q) => search(a, q).map(un).slice(0, 5).includes(r['名前']), many = r => sold.filter(x => base(x) === base(r) || kana(x) === kana(r)).length > 2;
   // 同じ名前の品が3つ以上の店にある(豚汁)ときは、「店の名前 品の名前」で出ればよい
-  const lost = sold.filter(r => !hit(r, base(r)) && !(many(r) && hit(r, r['グループ'] + ' ' + base(r)))); assert.deepStrictEqual(lost.map(r => r['名前']), []);
+  const lost = sold.filter((r, i) => i % 4 === part && !hit(r, base(r)) && !(many(r) && hit(r, r['グループ'] + ' ' + base(r)))); assert.deepStrictEqual(lost.map(r => r['名前']), []);
 });
 test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
   const a = load({ guide: 1 }), folds = () => [...a.view().matchAll(/<details class="card nrm set" data-og="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? '+' : ''));
@@ -972,10 +973,10 @@ test('さがす: 漢字の名前は、読みを打っても出る(途中まで�
   assert.deepStrictEqual(a.json("FOODS.map((f,i)=>[f,i]).filter(([f,i])=>YOMI[i]&&!YOMI[i].split('/').every(r=>findFoods(FOODS.map((g,j)=>[g,j]),qForms(r)).some(x=>x[1]===i))).map(([f])=>f[0])"), []);
   assert.strictEqual(a.run('YOMI.length'), a.run('FOODS.length'));
 });
-test('さがす: 読みは、名前で当たる結果と順番を変えず、後ろに足すだけ', () => {
+for (const part of [0, 1, 2, 3]) test(`さがす: 読みは、名前で当たる結果と順番を変えず、後ろに足すだけ(${part + 1}/4)`, () => {
   const a = load();
   assert.deepStrictEqual(a.json(`(()=>{const all=FOODS.map((f,i)=>[f,i]),run=w=>findFoods(all,qForms(w)).map(x=>x[1]),y=YOMI,
-    words=[...new Set([...ALIAS.flatMap(x=>x.slice(0,2)),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])],now=words.map(run);
+    words=[...new Set([...ALIAS.flatMap(x=>x.slice(0,2)),...FOODS.map(f=>f[0]),'すし','もつ','しお','とり','さけ','魚','肉'])].filter((_,i)=>i%4===${part}),now=words.map(run);
     YOMI=[];const before=words.map(run);YOMI=y;
     return words.filter((w,k)=>before[k].some((i,j)=>now[k][j]!==i))})()`), []);
 });
