@@ -872,6 +872,29 @@ test('IDを入れる: だれのIDかを、つなぐ前に読むだけで見せ�
   const d = await mk("throw new Error('net')"); assert(d.run('el.textContent').includes('確かめられません') && d.run('el.textContent').includes('空の新しい保存先') && !d.run('btn.disabled'));
   const g = await mk('return {rev:1,settings:{},entries:[]}'); g.run("el={};joinCode='';"); await g.run(`whoIs('${CODE}')`); assert.strictEqual(g.run('el.innerHTML'), undefined, '別のIDに変えた後の返事は使わない');
 });
+test('日付の四角: 1食=ふち、2食=半分、3食=全部。間食だけでは付かない。同じ食事に足しても変わらない', () => {
+  const D = '2026-03-10', f = m => ({ id: 'x' + Math.random(), n: '卵', g: 50, m, v: [70] }), st = ms => { const a = load({ guide: 1, days: { [D]: { foods: ms.map(f), ex: [] } } }); return a.run(`mealStage(mealsIn('${D}'))`); };
+  assert.deepStrictEqual([st([3]), st([0]), st([0, 0, 0]), st([0, 1]), st([2, 2, 0, 3]), st([0, 1, 2])], ['', 's1', 's1', 'part', 'part', 'full']);
+});
+test('星あつめ: 1食につき1つ。記録から毎回数える。先の日は数えない。つづいた日数は、おやすみをはさんでも切れない', () => {
+  const a = load({ guide: 1 }); a.run(`var T=TODAY(),fd=(k,m)=>{const d=S.days[k]||(S.days[k]={foods:[],ex:[]});d.foods.push({id:uid(),n:'卵',g:50,m,v:[70]})};fd(shift(T,-1),0);fd(shift(T,-1),0);fd(shift(T,-1),3);fd(shift(T,-1),2);fd(shift(T,1),0)`);
+  assert.strictEqual(a.run('starSum()'), 2); assert.strictEqual(a.run('runDays()'), 1, '今日がまだでも、昨日までを数える');
+  a.run("S.days[shift(T,-2)]={foods:[],ex:[],notes:[{id:'r',rest:true}]};fd(shift(T,-3),1);fd(T,0)"); assert.strictEqual(a.run('runDays()'), 3); assert.strictEqual(a.run('starSum()'), 4);
+  a.run('fd(shift(T,-5),1)'); assert.strictEqual(a.run('runDays()'), 3, '空いた日で切れる');
+  assert.deepStrictEqual(a.json('[0,2,3,14,15,999,1000,5000].map(growAt)'), [0, 0, 1, 1, 2, 6, 7, 7]);
+});
+test('お祝い: 星が初めて付いた時だけ。継ぎ足し・日付の移動・ひとことを隠す設定では出ない', () => {
+  const a = load({ guide: 1 }); a.run(`var gots=[],T=TODAY(),fd=m=>{const d=S.days[T]||(S.days[T]={foods:[],ex:[]});d.foods.push({id:uid(),n:'卵',g:50,m,v:[70]});render()};cheer=(g,on)=>gots.push(g.join()+(on.every(Boolean)?'!':''));cur=T;tab='today';render()`);
+  a.run('fd(0);fd(0);fd(0);fd(3);fd(1);fd(1);fd(2);fd(2)'); assert.deepStrictEqual(a.json('gots'), ['0', '1', '2!']);
+  a.run("gots=[];cur=shift(T,-1);render();cur=T;render()"); assert.deepStrictEqual(a.json('gots'), []);
+});
+test('食事のカード: 入れた=got、時間が来てまだ=yet、これから=later。間食・おやすみ・先の日は、ふつうのまま', () => {
+  const a = load({ guide: 1 }); a.run("var T=TODAY();nowMealX=1;LIMITS.nowMeal=[0,24,24];S.days[T]={foods:[{id:'a',n:'卵',g:50,m:0,v:[70]}],ex:[]};cur=T;tab='today';render()");
+  assert.deepStrictEqual(a.json('[0,1,2,3].map(m=>mealState(T,m))'), ['got', 'yet', 'later', '']);
+  assert(a.view().includes('まだ入れてないよ') && a.view().includes('このあと') && a.view().includes('星を1つもらえます'));
+  assert.deepStrictEqual(a.json('[0,1,2,3].map(m=>mealState(shift(T,-1),m))'), ['yet', 'yet', 'yet', '']); assert.strictEqual(a.run('mealState(shift(T,1),0)'), '');
+  a.run("S.days[T].notes=[{id:'r',rest:true}]"); assert.strictEqual(a.run('mealState(T,1)'), '');
+});
 test('IDを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
   const a = load({ kcal: 1800, days: { '2026-03-10': { foods: [{ id: 'mine', n: 'この端末', g: 100, m: 0, v: [100] }], ex: [] } }, weights: { '2026-03-10': 60 }, myFoods: [] });
   a.run(`C={token:'${CODE}',known:{},queue:[]}; commStart('send',C)`);
@@ -963,9 +986,9 @@ test('声をかけるブロッコZ: まだの食事を聞き、入れたらほ�
 test('星と王冠: 食事のボタンと日付の下に同じ星。3食で銅、カロリーか運動で銀、ぜんぶで金。決まりは crownOf の1か所', () => {
   const a = load({ guide: 1 }), row = () => a.view().match(/<div class="mrow">[\s\S]*?<\/button><\/div>/)[0], cell = () => a.view().match(/<button class="here tdy"[\s\S]*?<\/button>/)[0];
   const stars = h => [...h.matchAll(/class="star( on)?"/g)].map(m => !!m[1]), same = () => assert.deepStrictEqual(stars(row()).length, stars(cell()).filter(Boolean).length, 'ボタンの星と、日付の下の星は同じ数'), c = () => a.run('crownOf(cur).c');
-  assert(row().includes('0/3') && !row().includes('mcrown on') && stars(cell()).length === 3); same();
+  assert(row().includes('★0') && !row().includes('mcrown on') && stars(cell()).length === 3); same();
   a.run("food(0,vec({kcal:300}),{n:'パン',m:0});food(0,vec({kcal:90}),{n:'おやつ',m:3});render()"); same();
-  assert(row().includes('1/3') && row().includes('data-act="mealview" data-m="0"') && row().includes('data-act="food" data-m="1"') && !cell().includes('crown'), '間食は3食に数えない');
+  assert(row().includes('★1') && row().includes('data-act="mealview" data-m="0"') && row().includes('data-act="food" data-m="1"') && !cell().includes('crown'), '間食は3食に数えない');
   a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); a.run('toggleSkip(2);render()'); same();
   assert(c() === 'bronze' && row().includes('mcrown on bronze') && row().includes('食べなかった') && cell().includes('class="crown"') && cell().includes('class="bronze"') && cell().includes('i class="full'));
   a.run('S.exGoal=300;exr(0,300);render()'); assert.strictEqual(c(), 'silver', '運動だけ');
@@ -3391,7 +3414,7 @@ test('一本化: 付け忘れの判定は partial の1か所だけ', () => {
   assert.strictEqual((APPSRC.match(/\bpartial\(/g) || []).length, 1, '割合の判定を呼ぶのは forgot の中だけ');
   assert.strictEqual((APPSRC.match(/\bforgot\(/g) || []).length, 1, '付け忘れを見るのは dayKind の中だけ');
   // その日の様子(おやすみ・記録なし・少しだけ・今日のはじめ・途中・数える)を決めるのは dayKind の1か所。画面は答えを読むだけ
-  assert.ok((APPSRC.match(/\bdayKind\(/g) || []).length >= 6, 'win・繰り越し・counted・カレンダー・7日・帯・行2つが dayKind を読む');
+  assert.ok((APPSRC.match(/\bdayKind\(/g) || []).length >= 5, 'win・繰り越し・counted・カレンダー・行2つが dayKind を読む(7日と帯の四角は、食事の数 mealStage)');
   const a = load();
   assert.deepStrictEqual(a.json('[partial(999,2000),partial(1000,2000),partial(0,0)]'), [true, false, false]);
   // 様子の6つを、1日ずつ作って確かめる(下限 2000 とみる)
@@ -4735,7 +4758,7 @@ test('日数の切りかえ: 記録が1日分のうちは、ボタンの代わ�
   assert(plain(v).includes('記録が2日分になると、数日をまとめて見られます。') && !v.includes('data-act="span"'));
   a.run('food(1,vec({kcal:500}),{m:0})');
   v = a.view();
-  assert(/<p class="note" aria-hidden="true"[^>]*>まとめて見る日数<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
+  assert(/<b aria-hidden="true"[^>]*>まとめて見る日数<\/b>:[^<]+<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
   assert(v.includes('data-act="span"') && !v.includes('記録が2日分になると'), '2日分あれば、1行は出さない');
   assert.strictEqual((APPSRC.match(/t\('today\.span\.aria'\)/g) || []).length, 2, '見出しと読み上げの名前は、同じ言葉');
 });

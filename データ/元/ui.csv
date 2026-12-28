@@ -176,6 +176,9 @@ range.weight,体重は{lo}〜{hi}{wu}で入れてください。,Enter a weight 
 range.kcalGoal,1日の目安は{lo}〜{hi}kcalで入れてください。,Enter a daily target from {lo} to {hi} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.exGoal,運動の目安は0〜{max}kcalで入れてください。,Enter an exercise goal from 0 to {max} kcal.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
 range.name,名前を入れてください。,Enter a name.,幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
+meal.yet,まだ入れてないよ,Not logged yet,食事のカード(まだの食事)。英語は未確認
+meal.later,このあと,Coming up,食事のカード(まだの食事)。英語は未確認
+meal.earn,入れると、星を1つもらえます,Log it to get a star,食事のカード(まだの食事)。英語は未確認
 skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
 skip.help,朝・昼・夕がそろった日は、少なくても「少しだけ記録」の日に数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as partly logged",「食べなかった」の印(食事の欄)。英語は未確認
 skip.note,{meal}は食べていません,{meal}: not eaten,「食べなかった」の印(食事の欄)。英語は未確認。記録に持つ文。受け口のAIはこの文を読む
@@ -330,9 +333,10 @@ today.why.exPartOff,{n}kcal を、食べられる量に足しています,{n}kca
 today.why.exNone,運動の分は、食べられる量に足していません,Exercise isn’t added to what you can eat,今日の画面。差し引く割合が0%のとき。英語は未確認
 today.span.aria,まとめて見る日数,Days to look at together,今日の画面。英語は未確認
 today.span.1,今日だけ,Today only,今日の画面。英語は未確認
+today.span.help,:栄養素と運動を、この日数でならします,: evens out nutrients and exercise,まとめて見る日数の説明。英語は未確認
 today.span.2,昨日と今日,2 days,今日の画面。英語は未確認
 today.span.3,3日間,3 days,今日の画面。英語は未確認
-today.span.7,1週間,1 week,今日の画面。英語は未確認
+today.span.7,7日間,7 days,今日の画面。英語は未確認
 today.span.thisDay,この日だけ,This day,今日の画面。英語は未確認
 today.span.prevThis,前の日とこの日,2 days,今日の画面。英語は未確認
 today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は未確認
@@ -365,8 +369,8 @@ today.sugg.noneLow,大きく{under}の栄養素はありません。,No nutrient
 today.sugg.unknown,数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。,"Many records have no values (such as rough entries), so some nutrients are unknown and left out.",今日の画面。英語は未確認
 today.sugg.overItem,{name}(1日あたり+{n}),{name} (+{n} a day),今日の画面。英語は未確認
 today.sugg.over,{list}。少し控えると{ok}に近づきます,{list}. Cutting back a little helps you get to “{ok}”,今日の画面。英語は未確認
-today.week.title,1週間で見ると、そろそろ,Over the week: time for these,今日の画面。1週間の平均が足りない栄養素。英語は未確認
-today.week.pct,1週間の平均は目標の{n}%,Weekly average: {n}% of target,同上。英語は未確認
+today.week.title,7日間で見ると、そろそろ,Over 7 days: time for these,今日の画面。1週間の平均が足りない栄養素。英語は未確認
+today.week.pct,7日間の平均は目標の{n}%,7-day average: {n}% of target,同上。英語は未確認
 today.week.full,今日のカロリーはもう十分です。明日からで大丈夫です。,You have enough calories today. Tomorrow is fine.,同上。英語は未確認
 today.nut.today,{day}の分は{n},{day}: {n},今日の画面。数日の平均で足りない栄養素に、その日の分だけの%を並べる。英語は未確認
 today.nut.cap,{day}だけで上限の{n},{day} alone: {n} of the limit,今日の画面。数日の平均は範囲内でも、その日だけで上限をこえたとき。英語は未確認
@@ -1320,9 +1324,6 @@ crown.title,星と王冠,Stars and crowns,星と王冠。英語は未確認
 crown.bronze,銅の王冠,Bronze crown,星と王冠。英語は未確認
 crown.silver,銀の王冠,Silver crown,星と王冠。英語は未確認
 crown.gold,金の王冠,Gold crown,星と王冠。英語は未確認
-crown.short.bronze,銅,Bronze,星と王冠。英語は未確認
-crown.short.silver,銀,Silver,星と王冠。英語は未確認
-crown.short.gold,金,Gold,星と王冠。英語は未確認
 crown.row.meals,3食,Three meals,星と王冠。英語は未確認
 crown.row.kcal,カロリー,Calories,星と王冠。英語は未確認
 crown.none,まだ記録がありません,Nothing logged yet,星と王冠。英語は未確認
@@ -1335,6 +1336,29 @@ crown.how.silver,星3つと、カロリーか運動のどちらかが目安ど�
 crown.how.gold,星3つと、カロリーも運動も目安どおりの日,"Three meals, with calories and exercise on target",星と王冠。英語は未確認
 crown.how.goldNoEx,星3つと、カロリーが目安どおりの日,"Three meals, with calories on target",星と王冠。英語は未確認
 meals.count,3食のうち{n}食を入れました,{n} of 3 meals logged,日付の並びと王冠の読み上げ。英語は未確認
+stage.one,1食,1 meal,星あつめとお祝い。英語は未確認
+stage.two,2食,2 meals,星あつめとお祝い。英語は未確認
+stage.three,3食,3 meals,星あつめとお祝い。英語は未確認
+cheer.got,星を{n}つ獲得！,You got {n} star!,星あつめとお祝い。英語は未確認
+cheer.full,コンプリート！,Complete!,星あつめとお祝い。英語は未確認
+cheer.sum,いまの星 {n},Stars: {n},星あつめとお祝い。英語は未確認
+cheer.next,{meal}も、忘れるなよ。,Don’t forget {meal}.,星あつめとお祝い。英語は未確認
+cheer.gap,{meal}が、まだ空いてるぞ。,{meal} is still empty.,星あつめとお祝い。英語は未確認
+cheer.run,{n}日つづいてるな。…やるじゃないか。,{n} days in a row… Not bad.,星あつめとお祝い。英語は未確認
+cheer.fullSay,3食そろったな。…見てたぞ。,All three meals… I saw that.,星あつめとお祝い。英語は未確認
+cheer.grow,「{name}」に育ったぞ！,You’ve grown into “{name}”!,星あつめとお祝い。英語は未確認
+grow.now,いまは「{name}」,Now: “{name}”,星あつめとお祝い。英語は未確認
+grow.run,{n}日つづいています,{n} days in a row,星あつめとお祝い。英語は未確認
+grow.next,「{name}」まで、あと{n}つ,{n} more to “{name}”,星あつめとお祝い。英語は未確認
+grow.seed,たね,Seed,星あつめとお祝い。英語は未確認
+grow.sprout,芽,Sprout,星あつめとお祝い。英語は未確認
+grow.leaf,若葉,Young leaf,星あつめとお祝い。英語は未確認
+grow.bud,つぼみ,Bud,星あつめとお祝い。英語は未確認
+grow.broc,ブロッコリー,Broccoli,星あつめとお祝い。英語は未確認
+grow.big,大きな株,Big plant,星あつめとお祝い。英語は未確認
+grow.forest,ブロッコの森,Broccoli forest,星あつめとお祝い。英語は未確認
+grow.legend,伝説のブロッコ,Legendary broccoli,星あつめとお祝い。英語は未確認
+coach.yest,昨日が、空っぽだぞ。思い出せる分だけ、どうだ。,Yesterday is empty. Add what you remember?,星あつめとお祝い。英語は未確認
 meal.view,{meal}の栄養素を見る,See {meal} nutrients,今日の画面の食事のカード。英語は未確認
 meal.base.snack,1日の目標とくらべています。,Compared with your daily target.,間食の栄養素。英語は未確認
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認

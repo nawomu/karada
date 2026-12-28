@@ -22,7 +22,7 @@
 :root{
   color-scheme:dark;
   --bg:#0C0E0D; --card:#171A18; --field:#0A0C0B; --band:#1F5E56; --ink:#E9EDE8; --sub:#98A29B; --line:#343B36; --edge:#667068; /* line=区切りの線。edge=押す所・入れる所の縁(地との差を3以上にして、見えるように) */
-  --food:#8CCB5E; --move:#FF9F5A; --move-soft:#3F2616; --move-line:#57371F; --move-deep:#2A1D14;
+  --food:#8CCB5E; --move:#FF9F5A; --move-soft:#3F2616; --move-line:#57371F; --move-deep:#2A1D14; --food-line:#33502A; --food-deep:#1A2716;
   --ok:#2FBFB0; --ok-soft:#123630; --warn:#FF5C6C; --warn-soft:#3F1A20;
   --over:#F5DC4E; --over-soft:#3A3410; --low:#D2C2F4; --low-soft:#2C2640; /* 範囲内=ok・多め=over・少なめ=low。赤(warn)は失敗・入力の誤り・消す操作と、新しい版の点だけ */
   --spring:cubic-bezier(.34,1.56,.64,1);
@@ -32,7 +32,7 @@
   --jl-late:.3s;    /* 下の窓が閉じてから動かすときの待ち */
   --run-t:.6s;      /* 「はじめに」で、ブロッコZが走ってきて止まるまで */
   --gold:#FFC94D; --silver:#CFD8DF; --bronze:#D08A54; /* 星と金の王冠=gold */
-  --crown-t:.6s;--up-t:.3s;       /* 「元に戻す」の帯が出る長さ */
+  --cheer:1700ms; --cheer-long:2600ms; --crown-t:.6s;--up-t:.3s;       /* 「元に戻す」の帯が出る長さ */
   --press-t:.12s;   /* 押しこみの速さ */
   --press-s:.95;    /* 押しこみ(ボタンぜんぶ) */
   --press:.9;       /* 押しこみ(「+」と、下のメニューの絵) */
@@ -79,7 +79,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .last7.strip i.m1{font-size:10px;letter-spacing:-.03em} /* 1日は「12/1」と月も出す */
 .todaybtn[hidden]{display:none}
 .last7.strip i{font-style:normal;font-size:13px;font-weight:600;color:var(--ink)}
-.last7.strip i.full{color:#14100E}
+.last7.strip i.full{color:#14100E} .last7.strip i.part{text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 1px 2px var(--bg)}
 .last7.strip i{position:relative} .last7.strip .crown{position:absolute;top:-8px;left:50%;width:16px;height:12px;margin-left:-8px;fill:var(--cr);stroke:var(--bg);stroke-width:2;paint-order:stroke} .gold{--cr:var(--gold)} .silver{--cr:var(--silver)} .bronze{--cr:var(--bronze)}
 .star{flex:none;fill:none;stroke:var(--edge);stroke-width:.24;stroke-linejoin:round} .star.on{fill:var(--gold);stroke:var(--gold)} .star.pop,.crown.pop{animation:crownin var(--crown-t) var(--spring) both} .crown.pop{animation-delay:var(--jl-late)}
 .mpip{display:flex;gap:1px;height:11px} .mpip .star{width:11px;height:11px} .l7k .star{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
@@ -170,10 +170,17 @@ html[lang=en] .lgnm small{font-size:.345em}
 .copyday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 button.copyday{width:100%;min-height:48px;text-align:left;border:1px solid var(--edge);border-radius:14px;background:none;color:var(--ink);font:inherit;padding:8px 14px}
 button.copyday small{color:var(--sub);white-space:nowrap}
+.chips{justify-content:safe center} /* 選ぶボタンの並びは真ん中にそろえる。横に長くて動かせる並びは、左が切れないように safe */
 .copyday .chip{flex:none;min-height:40px}
+.card.got{border-color:var(--food-line);background:linear-gradient(180deg,var(--food-deep),var(--card) 70%)} .card.yet{border:2px dashed var(--gold);padding:15px} .rec-h h2 .star{width:20px;height:20px;margin-right:5px;vertical-align:-3px} .card.yet h2 .star{stroke:var(--gold)} .yetw{font-size:14px;white-space:nowrap;color:var(--gold)}
+.card.yet .add{animation:yet 1.8s ease-in-out infinite} @keyframes yet{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--food) 28%,transparent)}}
 .skiprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .skiprow .chip,.item.skip .chip{flex:none;min-height:40px;color:var(--ink)}
 .pop{animation:pop .45s var(--spring)}
+.cheer{position:fixed;left:50%;top:32%;z-index:25;width:min(300px,84vw);margin-left:calc(min(300px,84vw)/-2);padding:20px 16px 16px;border:2px solid var(--gold);border-radius:24px;background:var(--card);box-shadow:0 0 0 100vmax #0009,0 12px 40px #000;text-align:center;pointer-events:none;animation:pop .45s var(--spring)}
+.cheerstars{display:flex;justify-content:center;gap:6px;margin:0 0 8px} .cheerstars .star{width:64px;height:64px;animation:crownin var(--crown-t) var(--spring) both} .cheerstars .star:nth-child(2){animation-delay:.12s} .cheerstars .star:nth-child(3){animation-delay:.24s}
+.cheer b{display:block;font-size:22px} .cheer p{margin:6px 0 8px;font-size:15px;font-weight:700;line-height:1.5;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} .cheer small{color:var(--gold);font-size:14px;font-weight:700}
+.grow{margin:0 0 14px;padding:14px;border-radius:16px;background:var(--field)} .grow b{display:flex;align-items:center;gap:8px;font-size:28px} .grow .star{width:30px;height:30px} .grow p{margin:4px 0 8px;font-weight:700} .grow small{color:var(--sub);font-size:13px} .growbar{height:8px;margin:0 0 6px;border-radius:4px;background:var(--line);overflow:hidden} .growbar i{display:block;height:100%;background:var(--gold)}
 @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
 /* 栄養素 */
@@ -288,7 +295,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-ra
 .last7 i.full,.l7k i.full{background:var(--food);border-color:var(--food)}
 .last7 i.part,.l7k i.part{border-color:var(--food);background:linear-gradient(to top,var(--food) 50%,transparent 50%)}
 .last7 i.rest::after,.l7k i.rest::after{content:"";width:9px;height:9px;background:var(--sub);transform:rotate(45deg)}
-.last7 button.here i:not(.full):not(.part){border-color:var(--sub)} /* 見ている日の背景と枠が同じ色になって消えないように */
+.last7 i.s1,.l7k i.s1{border-color:var(--food)}
+.last7 button.here i:not(.full):not(.part):not(.s1){border-color:var(--sub)} /* 見ている日の背景と枠が同じ色になって消えないように */
 .last7 p{margin:0;font-size:12px;line-height:1.5;color:var(--sub);text-align:center}
 .last7 p b{color:var(--ink)}
 .l7k{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:0;padding:0 0 12px;font-size:11px;color:var(--sub)}
@@ -799,6 +807,9 @@ const WORDS={
 'range.kcalGoal':['1日の目安は{lo}〜{hi}kcalで入れてください。','Enter a daily target from {lo} to {hi} kcal.'],
 'range.exGoal':['運動の目安は0〜{max}kcalで入れてください。','Enter an exercise goal from 0 to {max} kcal.'],
 'range.name':['名前を入れてください。','Enter a name.'],
+'meal.yet':['まだ入れてないよ','Not logged yet'],
+'meal.later':['このあと','Coming up'],
+'meal.earn':['入れると、星を1つもらえます','Log it to get a star'],
 'skip.label':['食べなかった','Skipped'],
 'skip.help':['朝・昼・夕がそろった日は、少なくても「少しだけ記録」の日に数えません','When breakfast, lunch and dinner are all accounted for, a small total is not treated as partly logged'],
 'skip.note':['{meal}は食べていません','{meal}: not eaten'],
@@ -953,9 +964,10 @@ const WORDS={
 'today.why.exNone':['運動の分は、食べられる量に足していません','Exercise isn’t added to what you can eat'],
 'today.span.aria':['まとめて見る日数','Days to look at together'],
 'today.span.1':['今日だけ','Today only'],
+'today.span.help':[':栄養素と運動を、この日数でならします',': evens out nutrients and exercise'],
 'today.span.2':['昨日と今日','2 days'],
 'today.span.3':['3日間','3 days'],
-'today.span.7':['1週間','1 week'],
+'today.span.7':['7日間','7 days'],
 'today.span.thisDay':['この日だけ','This day'],
 'today.span.prevThis':['前の日とこの日','2 days'],
 'today.rest.off':['おやすみを解除','Unmark rest day'],
@@ -988,8 +1000,8 @@ const WORDS={
 'today.sugg.unknown':['数値の無い記録(ざっくり記録など)が多いので、一部の栄養素は分からず、おすすめに入れていません。','Many records have no values (such as rough entries), so some nutrients are unknown and left out.'],
 'today.sugg.overItem':['{name}(1日あたり+{n})','{name} (+{n} a day)'],
 'today.sugg.over':['{list}。少し控えると{ok}に近づきます','{list}. Cutting back a little helps you get to “{ok}”'],
-'today.week.title':['1週間で見ると、そろそろ','Over the week: time for these'],
-'today.week.pct':['1週間の平均は目標の{n}%','Weekly average: {n}% of target'],
+'today.week.title':['7日間で見ると、そろそろ','Over 7 days: time for these'],
+'today.week.pct':['7日間の平均は目標の{n}%','7-day average: {n}% of target'],
 'today.week.full':['今日のカロリーはもう十分です。明日からで大丈夫です。','You have enough calories today. Tomorrow is fine.'],
 'today.nut.today':['{day}の分は{n}','{day}: {n}'],
 'today.nut.cap':['{day}だけで上限の{n}','{day} alone: {n} of the limit'],
@@ -1943,9 +1955,6 @@ const WORDS={
 'crown.bronze':['銅の王冠','Bronze crown'],
 'crown.silver':['銀の王冠','Silver crown'],
 'crown.gold':['金の王冠','Gold crown'],
-'crown.short.bronze':['銅','Bronze'],
-'crown.short.silver':['銀','Silver'],
-'crown.short.gold':['金','Gold'],
 'crown.row.meals':['3食','Three meals'],
 'crown.row.kcal':['カロリー','Calories'],
 'crown.none':['まだ記録がありません','Nothing logged yet'],
@@ -1958,6 +1967,29 @@ const WORDS={
 'crown.how.gold':['星3つと、カロリーも運動も目安どおりの日','Three meals, with calories and exercise on target'],
 'crown.how.goldNoEx':['星3つと、カロリーが目安どおりの日','Three meals, with calories on target'],
 'meals.count':['3食のうち{n}食を入れました','{n} of 3 meals logged'],
+'stage.one':['1食','1 meal'],
+'stage.two':['2食','2 meals'],
+'stage.three':['3食','3 meals'],
+'cheer.got':['星を{n}つ獲得！','You got {n} star!'],
+'cheer.full':['コンプリート！','Complete!'],
+'cheer.sum':['いまの星 {n}','Stars: {n}'],
+'cheer.next':['{meal}も、忘れるなよ。','Don’t forget {meal}.'],
+'cheer.gap':['{meal}が、まだ空いてるぞ。','{meal} is still empty.'],
+'cheer.run':['{n}日つづいてるな。…やるじゃないか。','{n} days in a row… Not bad.'],
+'cheer.fullSay':['3食そろったな。…見てたぞ。','All three meals… I saw that.'],
+'cheer.grow':['「{name}」に育ったぞ！','You’ve grown into “{name}”!'],
+'grow.now':['いまは「{name}」','Now: “{name}”'],
+'grow.run':['{n}日つづいています','{n} days in a row'],
+'grow.next':['「{name}」まで、あと{n}つ','{n} more to “{name}”'],
+'grow.seed':['たね','Seed'],
+'grow.sprout':['芽','Sprout'],
+'grow.leaf':['若葉','Young leaf'],
+'grow.bud':['つぼみ','Bud'],
+'grow.broc':['ブロッコリー','Broccoli'],
+'grow.big':['大きな株','Big plant'],
+'grow.forest':['ブロッコの森','Broccoli forest'],
+'grow.legend':['伝説のブロッコ','Legendary broccoli'],
+'coach.yest':['昨日が、空っぽだぞ。思い出せる分だけ、どうだ。','Yesterday is empty. Add what you remember?'],
 'meal.view':['{meal}の栄養素を見る','See {meal} nutrients'],
 'meal.base.snack':['1日の目標とくらべています。','Compared with your daily target.'],
 'meal.back':['‹ 確認にもどる','‹ Back to review'],
@@ -3366,7 +3398,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-28.114'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-28.115'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -7090,7 +7122,6 @@ function dayKind(k,lo){
   if(wait)return 'open';
   return !today||skipDone(k)||netOf(x)>=lo+planUp(k)?'ok':'open'}
 const inAvg=(k,lo)=>{const s=dayKind(k,lo);return s==='ok'||s==='open'}; // 見ている日までの平均と、繰り越しに入れる日
-const dayMark=(k,lo)=>({rest:'rest',none:'',part:'part'})[dayKind(k,lo)]??'full'; // 7日のマスと日付の帯の印
 /* ===== 数日バランス =====
    見る範囲(1・2・3・7日)のうち、食事の記録がある日だけを数える(今日は必ず含む)。
    記録のない日を「何も食べなかった日」として扱わないため。 */
@@ -7471,12 +7502,13 @@ function coachNow(state){if(S.hideZ||cur!==TODAY()||isRest(cur))return null;cons
   if(state==='over')return {k:'much',pose:'sad'};
   if(on.every(Boolean))return {k:'full',pose:'joy',tip:true};
   if(coachJust!=null)return {k:'done'+coachJust,pose:'good',tip:true};
+  const y=shift(cur,-1);if(m===0&&!on.some(Boolean)&&!logged(y)&&!isRest(y)&&[2,3,4,5,6,7].some(i=>logged(shift(cur,-i))))return {k:'ask0',pose:'call',day:y,text:t('coach.yest')};
   if(!on[m])return {k:'ask'+m,pose:'call',m};
   const last=has.lastIndexOf(true);return last>=0?{k:'done'+last,pose:'good',tip:true}:{k:'any',pose:'stand'}}
 /* 押すと、足りない栄養素とおすすめの食べ物を1つ。計算は「今日とるとよいもの」と同じ advise */
 function coachTip(){const a=advise(viewStats()).tips.find(x=>x.c.length);if(!a)return '';const o={n:N[a.i][1],food:a.c[0].n};return cleanType(S.type).tone==='hard'?t('z.nextHard',o):t('z.next',o)}
-function coachLine(state){const c=coachNow(state);if(!c)return '';const l=zTone()[c.k],day=Math.round(Date.parse(cur)/864e5),text=(c.tip&&coachTap%2===1&&coachTip())||l[(day+Math.ceil(coachTap/(c.tip?2:1)))%l.length];
-  return `<button class="coach" data-act="${c.m!=null?'food':'coach'}"${c.m!=null?` data-m="${c.m}"`:''} aria-label="${c.m!=null?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:t('z.aria',{text})}"><span>${text}</span>${zStill(c.pose)}</button>`}
+function coachLine(state){const c=coachNow(state);if(!c)return '';const l=zTone()[c.k],day=Math.round(Date.parse(cur)/864e5),text=c.text||(c.tip&&coachTap%2===1&&coachTip())||l[(day+Math.ceil(coachTap/(c.tip?2:1)))%l.length];
+  return `<button class="coach" data-act="${c.day?'goto':c.m!=null?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${c.m!=null?` data-m="${c.m}"`:''} aria-label="${c.m!=null?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:t('z.aria',{text})}"><span>${text}</span>${zStill(c.pose)}</button>`}
 const ZRARE=8;let zTap=0;
 function zText(state){const Z=zTone();const d=getDay(cur),day=Math.round(Date.parse(cur)/864e5);
   if(zTap&&zTap%ZRARE===0)return Z.rare[(zTap/ZRARE-1)%Z.rare.length];
@@ -7532,12 +7564,15 @@ function askUnit(u){fs.askU=u;$('#aq-u').textContent=u;fs.padNew=true;document.q
 function askOk(){const el=$('#aq-n'),n=el.value.trim(),q=pf($('#aq').value);if(!n)return el.focus();if(tooLong(el,n,LIMITS.bulkText-20))return;
   askPut(n+(q>0?` ${q}${fs.askU}`:''),fs.askId)}
 function askName(text,el){text=cut(text.trim(),LIMITS.bulkText-20);if(!text)return el&&el.focus();askForm(text)}
+/* 食事のカードの姿。got=入れた(星と緑)、yet=もう時間なのに、まだ(金の点線。「まだ入れてないよ」)、later=まだ時間が来ていない(静か)、''=間食・おやすみ・先の日・AI待ち。
+   印は持たず、記録と時間から毎回決める */
+function mealState(k,m){if(!SKIPMEALS.includes(m)||k>TODAY())return '';if(mealsIn(k)[SKIPMEALS.indexOf(m)])return 'got';if(isRest(k)||asksOf(k,m).length)return '';return k<TODAY()||m<=nowMeal()?'yet':'later'}
 /* 記録の無い食事の欄。「食べなかった」は、この決まったボタンを押したときだけ付く */
 function mealEmpty(mi,m){
   if(skipped(cur,mi))return `<div class="item skip"><span class="nm">${t('skip.label')}<small>${t('skip.help')}</small></span><button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.undoAria',{meal:m})}">${t('common.undo')}</button></div>`;
   if(asksOf(cur,mi).length)return ''; // 頼みごとの行が、すぐ下に出る
   const ask=SKIPMEALS.includes(mi)&&cur<=TODAY();
-  return `<div class="empty${ask?' skiprow':''}"><span>${t('common.noRecords')}</span>${ask?`<button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.aria',{meal:m})}">${t('skip.label')}</button>`:''}</div>`}
+  return `<div class="empty${ask?' skiprow':''}"><span>${ask?(mealState(cur,mi)?t('meal.earn'):t('common.noRecords')):t('common.noRecords')}</span>${ask?`<button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.aria',{meal:m})}">${t('skip.label')}</button>`:''}</div>`}
 /* 前の日の食事を、まるごと入れる。出すのは、その日に食べ物の記録がまだ無いときだけ(二重に入らない)。「食べなかった」を付けた食事には入れない。
    食事ごとに足すのは「前回の同じ食事」(食品を足す窓)があるので、ここには作らない */
 let dayCopy=null; // 直前にまるごと入れた分 {day,ids}
@@ -7622,7 +7657,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
-  ${any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" aria-hidden="true" style="margin:0 2px 4px">${t('today.span.aria')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
+  ${any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" style="margin:0 2px 6px"><b aria-hidden="true" style="color:var(--ink)">${t('today.span.aria')}</b>${t('today.span.help')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
@@ -7645,7 +7680,8 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=copyRow();
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
-    h+=`<div class="card"><div class="sec-h rec-h"><h2>${m}</h2><span class="sum num" data-ms="${mi}">${kcBig(k)}</span>
+    const st=mealState(cur,mi);
+    h+=`<div class="card${st?' '+st:''}"><div class="sec-h rec-h"><h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>`+
       (its.length?its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+askRows(mi)+
@@ -8273,10 +8309,10 @@ function burnCard(){if(!hasFood())return '';const B=burnStats(),r10=x=>Math.roun
 /* 直近7日の記録のマス(右端が今日)。連続日数は数えない。付け忘れの判定はカレンダーと同じで、今日はまだ途中なので食事があれば塗る */
 const L7={full:t('today.l7.full'),part:t('today.l7.part'),rest:t('common.rest'),'':t('common.noEntry')};
 function last7(here){
-  const today=TODAY(),lo=targets()[IX.kcal][0],nw=cmDays();let n=0,h='';
+  const today=TODAY(),nw=cmDays();let n=0,h='';
   for(let i=6;i>=0;i--){const k=shift(today,-i),d=getDay(k),has=logged(k);if(has)n++;
-    const st=dayMark(k,lo);
-    h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${L7[st]}`)}<i class="${st}"></i>${st==='rest'?'':starRow(mealsIn(k))}${i?fmtDate(k,'w'):t('common.today')}</button>`}
+    const on=mealsIn(k),st=isRest(k)?'rest':mealStage(on);
+    h+=`<button${k===here?' class="here" aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${STAGES[st]}`)}<i class="${st}"></i>${st==='rest'?'':starRow(on)}${i?fmtDate(k,'w'):t('common.today')}</button>`}
   return `<div class="last7"><div class="sq">${h}</div><p>${t('today.last7',{days:`<b class="num">${t('common.days',{n,count:n})}</b>`})}</p></div>`}
 /* iPhoneのヘルスケアから届いた歩数と消費。見るだけで、押したときだけ運動の記録にする(1日ぶんの動きなので、手で入れた運動と重なることがある) */
 /* ヘルスケアから運動に入れた記録は、名前でなく番号(hkauto-日付)で見分ける。名前は、記録したときの表示の言葉 */
@@ -8341,27 +8377,49 @@ function dayRanges(){const [lo0,hi0]=targets()[IX.kcal],today=TODAY(),o={};
 const CROWNS=['bronze','silver','gold'];
 function crownOf(k,range=dayRanges()){const on=mealsIn(k),x=totals(getDay(k)),state=stateOf(netOf(x),...range(k)),goal=S.exGoal||0,cal=state==='ok'&&!asking(k),move=goal>0&&x.ex>=goal;
   return {on,state,goal,ex:x.ex,cal,move,c:k>TODAY()||isRest(k)||!on.every(Boolean)?'':cal&&(move||!goal)?'gold':cal||move?'silver':'bronze'}}
+/* 日付の四角。入れた食事の数で3段階(1食=ふち、2食=半分、3食=全部)。日付の並びと履歴の7日が読む */
+const mealStage=on=>['','s1','part','full'][on.filter(Boolean).length];
+const STAGES={s1:t('stage.one'),part:t('stage.two'),full:t('stage.three'),rest:L7.rest,'':L7['']};
 const crownName=c=>({bronze:t('crown.bronze'),silver:t('crown.silver'),gold:t('crown.gold')})[c];
 /* 日付の下に、朝・昼・夕のボタン。まだの食事は「＋」で、押すと入力へ。入っている食事は星で、押すと入れた物と栄養素へ。右の王冠は、押すと決まりが出る */
 function mealRow(k){if(k>TODAY()||isRest(k))return '';const D=getDay(k),{on,c}=crownOf(k),n=on.filter(Boolean).length;
   return `<div class="mrow">${SKIPMEALS.map(m=>{const its=D.foods.filter(e=>e.m===m),kc=its.length&&!S.hideK?`<small><span class="num">${kcalOf(its)}</span></small>`:its.length?'':on[m]?`<small>${t('skip.label')}</small>`:'';
-    return `<button class="${on[m]?'on':''}" data-act="${its.length?'mealview':'food'}" data-m="${m}" aria-label="${its.length?t('meal.view',{meal:MEALS[m]}):t('common.addTo',{name:MEALS[m]})}">${on[m]?starOf(true):'<b>＋</b>'}<span>${MEALS[m]}${kc}</span></button>`}).join('')}<button class="mcrown${c?' on '+c:''}" data-act="crown" aria-label="${c?crownName(c):t('meals.count',{n})}">${CROWN}<small aria-hidden="true">${c?({bronze:t('crown.short.bronze'),silver:t('crown.short.silver'),gold:t('crown.short.gold')})[c]:`${n}/${on.length}`}</small></button></div>`}
+    return `<button class="${on[m]?'on':''}" data-act="${its.length?'mealview':'food'}" data-m="${m}" aria-label="${its.length?t('meal.view',{meal:MEALS[m]}):t('common.addTo',{name:MEALS[m]})}">${on[m]?starOf(true):'<b>＋</b>'}<span>${MEALS[m]}${kc}</span></button>`}).join('')}<button class="mcrown${c?' on '+c:''}" data-act="crown" aria-label="${c?crownName(c):t('meals.count',{n})} ${t('cheer.sum',{n:starSum()})}">${CROWN}<small aria-hidden="true" class="num">★${starSum()}</small></button></div>`}
+/* 集めた星と、ブロッコの育ち。次まであと何個か */
+function growBox(){const n=starSum(),g=growAt(n),[a,name]=GROW[g],next=GROW[g+1],run=runDays();
+  return `<div class="grow"><b>${starOf(true)}<span class="num">${n}</span></b><p>${t('grow.now',{name})}${run>1?`${dot()}${t('grow.run',{n:run})}`:''}</p>${next?`<div class="growbar"><i style="width:${Math.round((n-a)/(next[0]-a)*100)}%"></i></div><small>${t('grow.next',{name:next[1],n:next[0]-n})}</small>`:''}</div>`}
 /* 王冠の窓:この日の、星・カロリー・運動の今と、銅・銀・金の決まり */
 function crownSheet(){const w=crownOf(cur),n=w.on.filter(Boolean).length,row=(ok,name,txt)=>`<div class="crw">${starOf(ok)}<span>${name}<small>${txt}</small></span></div>`;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('crown.title')}</h3>${closeBtn()}</div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('crown.title')}</h3>${closeBtn()}</div><div class="sh-b">${growBox()}
     ${row(n===w.on.length,t('crown.row.meals'),t('meals.count',{n}))}${row(w.cal,t('crown.row.kcal'),n?WORD[w.state]:t('crown.none'))}${w.goal?row(w.move,t('common.move'),S.hideK?(w.move?t('crown.moved'):t('crown.moveYet')):t('crown.move',{n:w.ex,goal:w.goal})):''}
     <div class="sec-h" style="margin-top:18px"><h2>${t('crown.how')}</h2></div>
     ${CROWNS.filter(c=>w.goal||c!=='silver').map(c=>`<div class="crw ${c}${w.c===c?' now':''}">${CROWN}<span>${crownName(c)}<small>${c==='bronze'?t('crown.how.bronze'):c==='silver'?t('crown.how.silver'):w.goal?t('crown.how.gold'):t('crown.how.goldNoEx')}</small></span></div>`).join('')}</div>`;openSheet()}
 /* 増えた星と、上がった王冠だけを動かす。ボタンの星と日付の下の星は、同じ時に動く。入力の窓が開いている間は待って、閉じたときに動かす */
+/* 集めた星の数。朝・昼・夕の1食につき1つ(同じ食事に足しても増えない)。数は持たず、記録から毎回数えるので、消せば減り、どの端末でも同じになる */
+const starsIn=k=>mealsIn(k).filter(Boolean).length;
+const starSum=()=>Object.keys(S.days).reduce((n,k)=>k<=TODAY()?n+starsIn(k):n,0);
+/* 食事を入れた日が、何日つづいているか。今日がまだなら昨日まで。おやすみの日は、数えず、切りもしない。つづいた時だけ言う(切れたことは言わない) */
+function runDays(){let k=TODAY(),n=0;if(!starsIn(k))k=shift(k,-1);for(;;k=shift(k,-1)){if(starsIn(k))n++;else if(!isRest(k))return n}}
+/* 星が集まると、ブロッコが育つ。[要る星の数, 名前] */
+const GROW=[[0,t('grow.seed')],[3,t('grow.sprout')],[15,t('grow.leaf')],[45,t('grow.bud')],[90,t('grow.broc')],[180,t('grow.big')],[365,t('grow.forest')],[1000,t('grow.legend')]];
+const growAt=n=>GROW.reduce((r,g,i)=>n>=g[0]?i:r,0);
+/* 星が付いた時のお祝い。その食事の星が初めて付いた時だけ(継ぎ足しでは出さない)。触るのをじゃましない:どこを押しても消え、押した先はそのまま効く。ひとことを隠す設定(hideZ)なら出さない */
+let cheerT=0;
+function cheerOff(){clearTimeout(cheerT);const e=$('.cheer');if(e)e.remove()}
+function cheer(got,on){cheerOff();if(S.hideZ)return;const sum=starSum(),g=growAt(sum),up=g>growAt(sum-got.length),full=on.every(Boolean),next=on.findIndex(x=>!x),run=runDays(),today=cur===TODAY();
+  const say=up?t('cheer.grow',{name:GROW[g][1]}):full?(today&&run>1?t('cheer.run',{n:run}):t('cheer.fullSay')):today&&next>got[got.length-1]?t('cheer.next',{meal:MEALS[next]}):t('cheer.gap',{meal:MEALS[next]});
+  const e=document.createElement('div');e.className='cheer'+(full?' full':'');e.setAttribute('role','status');
+  e.innerHTML=`<div class="cheerstars" aria-hidden="true">${(full?on:got).map(()=>starOf(true)).join('')}</div><b>${full?t('cheer.full'):t('cheer.got',{n:got.length})}</b><p>${say}</p><small>${t('cheer.sum',{n:`<span class="num">${sum}</span>`})}</small>`;
+  document.body.appendChild(e);cheerT=setTimeout(cheerOff,cssMs(full||up?'--cheer-long':'--cheer'))}
 let starOld=null;
-function starPop(){if(tab!=='today'||document.body.classList.contains('open'))return;const {on,c}=crownOf(cur),o=starOld;starOld={k:cur,on,c};if(!o||o.k!==cur||calm())return;
+function starPop(){if(tab!=='today'||document.body.classList.contains('open'))return;const {on,c}=crownOf(cur),o=starOld;starOld={k:cur,on,c};if(!o||o.k!==cur)return;const got=on.flatMap((x,i)=>x&&!o.on[i]?[i]:[]);if(got.length)cheer(got,on);if(calm())return;
   const q=[];on.forEach((x,i)=>{if(x&&!o.on[i])q.push(`#view .mrow [data-m="${i}"] .star`,`#view .strip .here .star:nth-child(${i+1})`)});
   if(CROWNS.indexOf(c)>CROWNS.indexOf(o.c))q.push('#view .mcrown .crown','#view .strip .here .crown');
   q.forEach(x=>{const e=$(x);if(e&&e.classList)e.classList.add('pop')})}
 function dayStrip(here){
-  const today=TODAY(),lo=targets()[IX.kcal][0],[from,to]=stripRange(here),nw=cmDays(),range=dayRanges();let h='';
-  for(let k=from;k<=to;k=shift(k,1)){const m1=k.slice(8)==='01',{on:got,c:crown}=crownOf(k,range),mk=dayMark(k,lo),st=mk==='rest'?mk:crown?'full':'',cls=[k===here?'here':'',k===today?'tdy':'',k>today?'fut':''].filter(Boolean).join(' ');
-    h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${relDay(k)} ${mk==='rest'?L7[mk]:crown?crownName(crown):got.some(Boolean)?t('meals.count',{n:got.filter(Boolean).length}):L7['']}`)}<i class="${st}${m1?' m1':''}">${st==='rest'?'':(m1?+k.slice(5,7)+'/':'')+ +k.slice(8)}${crown?`<span class="${crown}">${CROWN}</span>`:''}</i>${k>today||st==='rest'?'':starRow(got)}${k===today?t('common.today'):fmtDate(k,'w')}</button>`}
+  const today=TODAY(),[from,to]=stripRange(here),nw=cmDays(),range=dayRanges();let h='';
+  for(let k=from;k<=to;k=shift(k,1)){const m1=k.slice(8)==='01',{on:got,c:crown}=crownOf(k,range),rest=isRest(k),st=rest?'rest':k>today?'':mealStage(got),cls=[k===here?'here':'',k===today?'tdy':'',k>today?'fut':''].filter(Boolean).join(' ');
+    h+=`<button${cls?` class="${cls}"`:''}${k===here?' aria-current="date"':''} data-act="goto" data-k="${k}" ${cmCell(nw,k,`${label(k)} ${relDay(k)} ${rest?STAGES.rest:crown?crownName(crown):got.some(Boolean)?t('meals.count',{n:got.filter(Boolean).length}):L7['']}`)}<i class="${st}${m1?' m1':''}">${st==='rest'?'':(m1?+k.slice(5,7)+'/':'')+ +k.slice(8)}${crown?`<span class="${crown}">${CROWN}</span>`:''}</i>${k>today||st==='rest'?'':starRow(got)}${k===today?t('common.today'):fmtDate(k,'w')}</button>`}
   return `<div class="last7 strip"><div class="sq">${h}</div></div>`}
 /* 日付の並びの位置。stripR は右端からの距離(0=右端が明日)、stripHere は前に置いたときに見ていた日。画面を作り直しても、流した所のままにする。見る日が変わって、その日が外に出ていたら、見える所まで動かす */
 let stripR=0,stripHere='';
@@ -8444,7 +8502,7 @@ function vHistory(){
   const any=hasRec(),nw=cmDays(),[mets,metsNote]=exMetsRow(),chart=wkChart(wk,lo,hi,G);
   return histHead()+`
   ${last7()}
-  <p class="l7k">${Object.entries(L7).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span>${starOf(true)}${t('hist.stars',{meals:SKIPMEALS.map(m=>MEALS[m]).join(dot())})}</span></p>
+  <p class="l7k">${Object.entries(STAGES).map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span>${starOf(true)}${t('hist.stars',{meals:SKIPMEALS.map(m=>MEALS[m]).join(dot())})}</span></p>
   ${!any?`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2></div><div class="empty">${t('hist.week.empty')}</div>`+weekSteps()+'</div>':`<div class="card"><div class="sec-h"><h2>${t('hist.week.title')}</h2><span class="sum">${t('hist.week.perDay')}</span></div>${sum3(S.hideK).map(([h,tx])=>`<div class="sum3"><small>${h}</small>${esc(tx)}</div>`).join('')}${wrow(t('hist.chart.thisWeek'),w0)}${wrow(t('hist.week.prev'),w1)}${mets}${weekSteps()}${chart}
     ${howBox('howk',[t('hist.week.note',{target:S.hideK?'':t('hist.week.target',{lo,hi})}),chart&&t('hist.chart.note'),metsNote].filter(Boolean).map(x=>`<p class="note">${x}</p>`).join(''))}</div>`}
   ${calCard()}
@@ -9936,6 +9994,7 @@ function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min
 function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0){const same=m===xs.min;$('#ek').value=same?xs.kcal:exKcal(xs.mets,m);xs.auto=same?xs.was:true}}
 
 /* ===== 操作 ===== */
+document.addEventListener('pointerdown',cheerOff);
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   if(a==='dlgok'||a==='dlgno')return dlgClose(a==='dlgok');
