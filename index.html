@@ -364,6 +364,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-ra
 .dlgbox{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 16px 16px;animation:pop .16s ease-out}
 .dlgbox p{margin:0 0 16px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .dlgbox input{width:100%;min-height:44px;padding:8px 12px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px}
+.btn.paste{width:100%;min-height:46px;margin:0 0 12px;font-weight:700}
+.who{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.6;color:var(--sub)} .who b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere} .who.ok{border-color:var(--ok)} .who.bad{border-color:var(--warn);color:var(--warn)}
 .dlgbox .err{color:var(--warn);font-size:13px;margin:0 0 12px}
 .dlgb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .dlgb .btn{min-height:46px;font-weight:700} .dlgb .btn.del{background:var(--warn);color:var(--bg)}
@@ -609,7 +611,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
 <div class="dlg" id="dlg" hidden></div>
 
-<script src="foods-jp-co.js?v=f4e356cd0b"></script>
+<script src="foods-jp-co.js?v=32418457be"></script>
 <script>
 /* ===== エラーの控え =====
    どこかで止まったら、文・場所・時刻を、この端末に20件まで残す(記録の中身は入れない)。kanri.html の「点検」で見られる */
@@ -1369,6 +1371,8 @@ const WORDS={
 'common.notSelected':['選んでいません','Not selected'],
 'common.copied':['コピーしました','Copied'],
 'common.copy':['コピー','Copy'],
+'common.paste':['ペースト','Paste'],
+'common.paste.fail':['ペーストできませんでした。入力欄を長押しして、貼り付けてください。','Couldn’t paste. Touch and hold the box, then paste.'],
 'common.transferCode':['ログイン用のID','Your login ID'],
 'common.aiGuess':['AI推定','AI estimate'],
 'ref.sex.m':['男性','Male'],
@@ -1600,9 +1604,16 @@ const WORDS={
 'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, its targets, eating style, weight, target weight, nickname, type, sex, age and so on will replace the ones on this device'],
 'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
 'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
-'cloud.join.typo':['IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。','If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.'],
+'cloud.join.typo':['IDが1字でも違うと、空の新しい保存先ができることがあります。IDが正しいか、ご確認ください。','If even one character is wrong, a new, empty storage may be created. Please check the ID.'],
+'cloud.join.stop':['この端末の記録を混ぜたくない場合は、ここでやめてください。','If you don’t want to mix records, stop here.'],
+'cloud.who.wait':['だれのIDか、確かめています…','Checking whose ID this is…'],
+'cloud.who.name':['{name}さんのIDです','This is {name}’s ID'],
+'cloud.who.noName':['ニックネームの無いIDです','This ID has no nickname'],
+'cloud.who.last':['最後の記録 {day}・この1年で{n}日分','Last record {day} · {n} days in the past year'],
+'cloud.who.empty':['この1年ほどの記録はありません。前に使っていたIDかもしれません。','No records in about the past year. This may be an ID you used before.'],
+'cloud.who.none':['このIDは見つかりません。1字違っているか、一部が欠けているかもしれません。もう一度コピーして、入れ直してください。','This ID was not found. A character may be wrong or missing. Please copy it again and re-enter it.'],
+'cloud.who.fail':['いまは、だれのIDか確かめられませんでした(電波の届く所で、もう一度開くと出ます)。','Couldn’t check whose ID this is right now. Try again when you’re online.'],
 'cloud.join.empty':['この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。','Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.'],
-'cloud.join.emptyTypo':['ログインしたあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。','If nothing shows up after logging in, the ID may be off by one character. Please check it again.'],
 'cloud.join.go':['この内容でログイン','Log in like this'],
 'cloud.join.same':['このIDで、もうログインしています。','You are already logged in with this ID.'],
 'cloud.join.link':['自分が送ったメールのリンクかどうか、ご確認ください。','Please make sure this link came from an email you sent yourself.'],
@@ -3355,7 +3366,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-28.113'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-28.114'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -6541,7 +6552,7 @@ const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010
 const VEGA=new Set(['jp-0159','jp-0160','jp-0161','jp-0162','jp-0163','jp-0164','jp-0165','jp-0166','jp-0167','jp-0168','jp-0169','jp-0170','jp-0171','jp-0172','jp-0173','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0179','jp-0180','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0186','jp-0187','jp-0188','jp-0189','jp-0190','jp-0191','jp-0192','jp-0193','jp-0194','jp-0195','jp-0196','jp-0197','jp-0198','jp-0199','jp-0200','jp-0201','jp-0202','jp-0203','jp-0204','jp-0205','jp-0206','jp-0207','jp-0208','jp-0209','jp-0210','jp-0211','jp-0212','jp-0213','jp-0214','jp-0215','jp-0216','jp-0217','jp-0218','jp-0219','jp-0220','jp-0221','jp-0222','jp-0223','jp-0224','jp-0225','jp-0226','jp-0227','jp-0228','jp-0229','jp-0230','jp-0231','jp-0232','jp-0233','jp-0234','jp-0235','jp-0236','jp-0237','jp-0238','jp-0239','jp-0240','jp-0241','jp-0242','jp-0243','jp-0244','jp-0245','jp-0246','jp-0247','jp-0248','jp-0249','jp-0250','jp-0251','jp-0252','jp-0253','jp-0254','jp-0255','jp-0256','jp-0257','jp-0258','jp-0259','jp-0260','jp-0261','jp-0262','jp-0263','jp-0264','jp-0265','jp-0266','jp-0267','jp-0268','jp-0269','jp-0270','jp-0271','jp-0272','jp-0273','jp-0274','jp-0275','jp-0276','jp-0277','jp-0278','jp-0279','jp-0280','jp-0281','jp-0282','jp-0291','jp-0292','jp-0293','jp-0294','jp-0295','jp-0296','jp-0297','jp-0298','jp-0299','jp-0300','jp-0301','jp-0302','jp-0303','jp-0304','jp-0305','jp-0333','jp-0334','jp-0335','jp-0365','jp-0366','jp-0367','jp-0368','jp-0369','jp-0370','jp-0371','jp-0372','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0378','jp-0379','jp-0380','jp-0381','jp-0382','jp-0383','jp-0384','jp-0385','jp-0386','jp-0387','jp-0388','jp-0389','jp-0390','jp-0391','jp-0392','jp-0393','jp-0394','jp-0395','jp-0396','jp-0397','jp-0398','jp-0399','jp-0400','jp-0401','jp-0402','jp-0403','jp-0404','jp-0405','jp-0406','jp-0407','jp-0408','jp-0409','jp-0410','jp-0411','jp-0441','jp-0442','jp-0443','jp-0444','jp-0445','jp-0446','jp-0447','jp-0448','jp-0471','jp-0533','jp-0534','jp-0535','jp-0536','jp-0537','jp-0538','jp-0539','jp-0540','jp-0542','jp-0543','jp-0544','jp-0545','jp-0546','jp-0547','jp-0548','jp-0559','jp-0560','jp-0561','jp-0562','jp-0563','jp-0564','jp-0565','jp-0566','jp-0567','jp-0568','jp-0569','jp-0570','jp-0571','jp-0572','jp-0573','jp-0574','jp-0575','jp-0576','jp-0577','jp-0578','jp-0579','jp-0580','jp-0581','jp-0582','jp-0583','jp-0584','jp-0585','jp-0633','jp-0634','jp-0635','jp-0636','jp-0637','jp-0638','jp-0639','jp-0640','jp-0641','jp-0642','jp-0643','jp-0644','jp-0645','jp-0646','jp-0647','jp-0648','jp-0649','jp-0650','jp-0654','jp-0655','jp-0659','jp-0672','jp-0673','jp-0674','jp-0675','jp-0782','jp-0783','jp-0784','jp-0785','jp-0786','jp-0788','jp-0789','jp-0790','jp-0791','jp-0792','jp-1198','jp-1199','jp-1200','jp-1201','jp-1202','jp-1203','jp-1204','jp-1205','jp-1206','jp-1207','jp-1208','jp-1209','jp-1210','jp-1211','jp-1212','jp-1213','jp-1214','jp-1215','jp-1216','jp-1217','jp-1218','jp-1219','jp-1220','jp-1221','jp-1222','jp-1223','jp-1224','jp-1225','jp-1226','jp-1227','jp-1228','jp-1229','jp-1230','jp-1231','jp-1232','jp-1233','jp-1234','jp-1235','jp-1236','jp-1237','jp-1238','jp-1239','jp-1240','jp-1241','jp-1242','jp-1243','jp-1244','jp-1245','jp-1246','jp-1247','jp-1248','jp-1249','jp-1250','jp-1251','jp-1252','jp-1253','jp-1254','jp-1255','jp-1256','jp-1257','jp-1258','jp-1259','jp-1260','jp-1261','jp-1262','jp-1263','jp-1264','jp-1265','jp-1266','jp-1267','jp-1268','jp-1269','jp-1270','jp-1271','jp-1272','jp-1273','jp-1274','jp-1275','jp-1276','jp-1277','jp-1278','jp-1279','jp-1280','jp-1281','jp-1282','jp-1283','jp-1284','jp-1285','jp-1286','jp-1287','jp-1288','jp-1289','jp-1290','jp-1291','jp-1292','jp-1293','jp-1294','jp-1295','jp-1296','jp-1297','jp-1298','jp-1299','jp-1300','jp-1301','jp-1302','jp-1303','jp-1304','jp-1305','jp-1306','jp-1307','jp-1308','jp-1309','jp-1310','jp-1311','jp-1312','jp-1313','jp-1314','jp-1315','jp-1316','jp-1317','jp-1318','jp-1319','jp-1320','jp-1321','jp-1322','jp-1323','jp-1324','jp-1325','jp-1326','jp-1327','jp-1328','jp-1329','jp-1330','jp-1331','jp-1332','jp-1333','jp-1334','jp-1335','jp-1336','jp-1337','jp-1338','jp-1339','jp-1340','jp-1341','jp-1342','jp-1343','jp-1344','jp-1345','jp-1346','jp-1347','jp-1348','jp-1349','jp-1350','jp-1351','jp-1352','jp-1353','jp-1354','jp-1355','jp-1356','jp-1357','jp-1358','jp-1359','jp-1360','jp-1361','jp-1362','jp-1363','jp-1364','jp-1365','jp-1366','jp-1367','jp-1368','jp-1369','jp-1370','jp-1371','jp-1372','jp-1373','jp-1374','jp-1375','jp-1376','jp-1377','jp-1378','jp-1379','jp-1380','jp-1381','jp-1382','jp-1383','jp-1384','jp-1385','jp-1386','jp-1387','jp-1388','jp-1389','jp-1390','jp-1391','jp-1392','jp-1393','jp-1394','jp-1395','jp-1396','jp-1397','jp-1398','jp-1399','jp-1400','jp-1401','jp-1402','jp-1403','jp-1404','jp-1405','jp-1406','jp-1407','jp-1408','jp-1409','jp-1410','jp-1411','jp-1412','jp-1413','jp-1414','jp-1415','jp-1416','jp-1417','jp-1418','jp-1419','jp-1420','jp-1421','jp-1422','jp-1423','jp-1424','jp-1425','jp-1426','jp-1427','jp-1428','jp-1429','jp-1430','jp-1431','jp-1432','jp-1433','jp-1434','jp-1435','jp-1436','jp-1437','jp-1438','jp-1439','jp-1440','jp-1441','jp-1442','jp-1443','jp-1444','jp-1445','jp-1446','jp-1447','jp-1448','jp-1449','jp-1450','jp-1451','jp-1452','jp-1453','jp-1454','jp-1455','jp-1456','jp-1457','jp-1458','jp-1459','jp-1460','jp-1461','jp-1462','jp-1463','jp-1464','jp-1465','jp-1466','jp-1467','jp-1468','jp-1469','jp-1470','jp-1471','jp-1472','jp-1473','jp-1474','jp-1475','jp-1476','jp-1477','jp-1478','jp-1479','jp-1480','jp-1481','jp-1482','jp-1483','jp-1484','jp-1485','jp-1486','jp-1487','jp-1488','jp-1489','jp-1490','jp-1491','jp-1492','jp-1493','jp-1494','jp-1495','jp-1496','jp-1497','jp-1498','jp-1499','jp-1500','jp-1501','jp-1502','jp-1503','jp-1504','jp-1505','jp-1506','jp-1507','jp-1508','jp-1509','jp-1510','jp-1511','jp-1512','jp-1513','jp-1514','jp-1515','jp-1516','jp-1517','jp-1518','jp-1519','jp-1520','jp-1521','jp-1522','jp-1523','jp-1524','jp-1525','jp-1526','jp-1527','jp-1528','jp-1529','jp-1530','jp-1531','jp-1532','jp-1533','jp-1534','jp-1535','jp-1536','jp-1537','jp-1538','jp-1539','jp-1540','jp-1541','jp-1542','jp-1543','jp-1544','jp-1545','jp-1546','jp-1547','jp-1548','jp-1549','jp-1550','jp-1551','jp-1552','jp-1553','jp-1554','jp-1555','jp-1556','jp-1557','jp-1558','jp-1559','jp-1560','jp-1561','jp-1562','jp-1563','jp-1564','jp-1565','jp-1566','jp-1567','jp-1568','jp-1569','jp-1570','jp-1571','jp-1572','jp-1573','jp-1574','jp-1575','jp-1576','jp-1577','jp-1578','jp-1579','jp-1580','jp-1979','jp-1980','jp-1981','jp-1982','jp-1983','jp-1984','jp-1985','jp-1986','jp-1987','jp-1988','jp-1989','jp-1990','jp-1991','jp-1992','jp-1993']); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)
 // ▲表から作る:BUILDS
 // ▼表から作る:CO (ここは自動で作る。手で直さない。会社の商品のファイル foods-jp-co.js の番号)
-const COV='f4e356cd0b';
+const COV='32418457be';
 // ▲表から作る:CO
 /* 会社の商品は別のファイル(foods-jp-co.js)。すぐ上の <script> が先に読む。番号が合うときだけ、ふつうの食品の後ろにつなぐ(古い物・新しい物を混ぜない)。
    読めなかったときは、ふつうの食品だけで動く。記録は栄養の数字と食品の番号を自分で持っているので、変わらない。coBar が知らせて、読み直せる */
@@ -6926,7 +6937,7 @@ const rowV=f=>f.slice(FV,FV+N.length); // 食品の行([名前, 分類, 値×N�
 let CNT=null;
 function cntOf(key){if(!CNT)CNT=new Map(NOWT.map(id=>{const w=UNIT[id],p=unitParts(w[0]);return [id,{u:p.u,n:p.n,one:w[1]/p.n}]}));return CNT.get(key)||null} // u=数え方 n=1食の個数 one=1個ぶんの量
 const cntShow=(c,g)=>c&&!isNaN(pf(g))?Math.round(pf(g)/c.one*100)/100:g;
-const cntRead=(c,x)=>c&&!isNaN(pf(x))?pf(x)*c.one:x;
+const cntRead=(c,x)=>isNaN(pf(x))?'':c?pf(x)*c.one:x; // 数字でない字は残さない(空として、保存の時に知らせる)
 const amtOf=(key,g)=>{const c=cntOf(key);return c?cntShow(c,g)+c.u:g+'g'};
 const amtE=e=>amtOf(recKey(e),e.g);
 /* 記録1件の「1つ分」。[呼び名,量]。表(UNIT)か自分の食品の1食の量。無ければ null */
@@ -8862,16 +8873,25 @@ async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=
 function openLink(){const v=/^#id=/.test(location.hash||'')?idRead(location.hash):'';if(!v)return;
   history.replaceState(null,'',location.pathname+location.search);
   if(!C)joinSheet(v,true);else if(C.token===v)tell(t('cloud.join.same'));else switchSheet(v)}
+/* だれのIDかを、つなぐ前に見せる。読むだけの kr_pull を使う(kr_join は、無いIDだと空の保存先を作ってしまう)。端末の記録には、何も入れない。
+   無いIDと分かったら、ログインのボタンを押せなくする。圏外などで読めない時は、今までどおり進める */
+const whoBox=()=>`<div class="who" id="who" role="status">${t('cloud.who.wait')}</div>`;
+async function whoIs(code){let st=null,no=false;try{st=await crpc('kr_pull',{p_token:code,p_rev:null})}catch(e){no=e.message==='no_space'}
+  const el=$('#who');if(!el||joinCode!==code)return; // 待つ間に閉じた・別のIDを入れた
+  if(no){el.className='who bad';el.textContent=t('cloud.who.none');['cjoingo','cswitch'].forEach(a=>{const b=$(`#sheet [data-act="${a}"]`);if(b)b.disabled=true});return}
+  if(!st){el.textContent=t('cloud.who.fail')+' '+t('cloud.join.typo');return}
+  const nick=cleanNick((st.settings||{}).nick??''),days=(st.entries||[]).map(e=>e.day).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=TODAY()).sort(),last=days[days.length-1];
+  el.className='who ok';el.innerHTML=`<b>${nick?t('cloud.who.name',{name:esc(nick)}):t('cloud.who.noName')}</b><span>${last?t('cloud.who.last',{day:t('date.withYear',{y:last.slice(0,4),d:fmtDate(last)}),n:new Set(days).size}):t('cloud.who.empty')}</span>`}
 function switchSheet(code){joinCode=code;
-  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.switch.lead',{now:idTail(C.token),next:idTail(code)})}</p><p class="note">${t('cloud.join.link')}</p>
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.switch.lead',{now:idTail(C.token),next:idTail(code)})}</p>${whoBox()}<p class="note">${t('cloud.join.link')}</p>
     <p class="idp" style="margin-top:12px"><b>${t('cloud.switch.warn')}</b></p>${idRow()}
-    ${sheetBtn('btn','cswitch',t('cloud.switch.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet()}
+    ${sheetBtn('btn','cswitch',t('cloud.switch.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet();whoIs(code)}
 /* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
 function joinSheet(code,link){joinCode=code;const n=Object.keys(localEntries()).length;
   const go=`<div class="idrow" style="margin-top:12px"><b>${IDHEAD+code}</b></div>${link?`<p class="note">${t('cloud.join.link')}</p>`:''}${inBrowserIOS()?`<p class="note">${t('cloud.join.ios')}</p>`:''}`+sheetBtn('btn','cjoingo',t('cloud.join.go'))+sheetBtn('btn ghost','close',t('common.cancel'));
   if(!n&&!S.myFoods.length&&!S.sets.length&&!S.exSets.length){ // 新しい端末。合わさる記録が無いので、短く
-    $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.join.empty')}</p><p class="note">${t('cloud.join.emptyTypo')}</p>${go}</div>`;return openSheet()}
-  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">
+    $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${whoBox()}<p class="idp">${t('cloud.join.empty')}</p>${go}</div>`;openSheet();return whoIs(code)}
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${whoBox()}
     <p style="margin:0 0 8px;font-size:14px">${t('cloud.join.lead')}</p>
     <ul style="margin:0;padding-left:1.2em;font-size:14px">
       <li>${t('cloud.join.keep',{now:n?t('cloud.join.now',{n}):''})}</li>
@@ -8881,8 +8901,8 @@ function joinSheet(code,link){joinCode=code;const n=Object.keys(localEntries()).
       <li>${t('cloud.join.foods')}</li>
       <li>${t('cloud.join.local',{hide:t('settings.hide.aria')})}</li>
     </ul>
-    <p class="note">${t('cloud.join.typo')}</p>
-    ${go}</div>`;openSheet()}
+    <p class="note">${t('cloud.join.stop')}</p>
+    ${go}</div>`;openSheet();whoIs(code)}
 
 /* ===== AI連携 =====
    渡す:直近7日の記録と目標を文章にしてコピーする。
@@ -8953,6 +8973,7 @@ function aiSheet(){ai=null;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('ai.importBtn')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${t('import.ai.how',{braces:'{ }'})}</p>
     <textarea id="ait" rows="7" aria-label="${t('import.ai.aria')}" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
+    ${pasteBtn('ait')}
     <button class="go f" data-act="aiparse">${t('import.ai.check')}</button><div id="aires"></div></div>`;openSheet()}
 function aiPreview(){let r;try{r=aiParse($('#ait').value)}catch(e){ai=null;$('#aires').innerHTML=`<p class="msg err" style="margin-top:12px">${t('import.ai.unreadable',{open:'{',close:'}'})}</p>`;return}
   ai=r;const d=new Date(r.date+'T00:00');
@@ -9113,10 +9134,10 @@ const keyOf=el=>{const d=el&&el.dataset;return d&&d.act?['act','m','i','id','k',
 let dlg=null,dlgBack=null;const dlgQ=[];
 function dlgShow(o){if(dlg){dlgQ.push(o);return}
   dlg=o;dlgBack=document.activeElement;const box=$('#dlg');
-  box.innerHTML=`<div class="dlgbox" role="${o.input?'dialog':'alertdialog'}" aria-modal="true" aria-labelledby="dlgm"><p id="dlgm">${esc(o.m)}</p>${o.input?'<input id="dlgi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="dlgm"><p class="err" id="dlge" role="alert" hidden></p>':''}
-    <div class="dlgb">${o.yes?`<button class="btn ghost" id="dlgn" data-act="dlgno">${t('common.cancel')}</button>`:''}<button class="btn${o.del?' del':''}" id="dlgy" data-act="dlgok">${o.ok||(o.yes?t('dlg.yes'):t('dlg.ok'))}</button></div></div>`;
+  box.innerHTML=`<div class="dlgbox" role="${o.input?'dialog':'alertdialog'}" aria-modal="true" aria-labelledby="dlgm"><p id="dlgm">${esc(o.m)}</p>${o.input?'<input id="dlgi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="dlgm"><p class="err" id="dlge" role="alert" hidden></p>':''}${o.paste?pasteBtn('dlgi'):''}
+    <div class="dlgb">${o.yes?`<button class="btn ghost" id="dlgn" data-act="dlgno">${t('common.cancel')}</button>`:''}<button class="btn${o.del?' del':o.paste?' ghost':''}" id="dlgy" data-act="dlgok">${o.ok||(o.yes?t('dlg.yes'):t('dlg.ok'))}</button></div></div>`;
   box.hidden=false;['main','nav','#sheet'].forEach(q=>{$(q).inert=true});
-  $(o.input?'#dlgi':o.del?'#dlgn':'#dlgy').focus({preventScroll:true})}
+  $(o.paste?'#dlgp':o.input?'#dlgi':o.del?'#dlgn':'#dlgy').focus({preventScroll:true})}
 function dlgClose(ok){const o=dlg;if(!o)return;
   if(ok&&o.input){const e=o.yes($('#dlgi').value);if(e){const m=$('#dlge');m.textContent=e;m.hidden=false;$('#dlgi').focus();return}}
   dlg=null;const box=$('#dlg'),back=dlgBack;box.hidden=true;box.innerHTML='';modal(document.body.classList.contains('open'));
@@ -9125,6 +9146,14 @@ function dlgClose(ok){const o=dlg;if(!o)return;
   if(dlgQ.length)dlgShow(dlgQ.shift())}
 function ask(m,yes,o){dlgShow({m,yes,...o})}
 function tell(m){dlgShow({m})}
+/* コピーした文を、入力欄を長押しせずに入れるボタン。入れたら、そのまま次へ進む。
+   読めない時(古いブラウザ、iPhoneの「ペースト」の確かめを閉じた時)は、入力欄に移って、手で入れてもらう */
+const pasteBtn=to=>`<button class="btn paste" ${to==='dlgi'?'id="dlgp" ':''}data-act="paste" data-to="${to}">${t('common.paste')}</button>`;
+async function pasteInto(to){let x='';try{x=(await navigator.clipboard.readText()).trim()}catch(e){}
+  const el=$('#'+to);if(!el)return; // 待つ間に閉じた
+  if(x){el.value=x;return to==='dlgi'?dlgClose(true):aiPreview()}
+  if(to==='dlgi'){const m=$('#dlge');m.textContent=t('common.paste.fail');m.hidden=false}else $('#aires').innerHTML=`<p class="msg err" style="margin-top:12px">${t('common.paste.fail')}</p>`;
+  el.focus()}
 function askText(m,yes,o){dlgShow({m,yes,input:true,...o})}
 const askDel=(m,yes)=>ask(m,yes,{ok:t('common.delete'),del:true});
 const viewKey=()=>{const v=$('#view'),a=document.activeElement;return v.contains&&v.contains(a)?keyOf(a):''};
@@ -9910,6 +9939,7 @@ function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0){const s
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   if(a==='dlgok'||a==='dlgno')return dlgClose(a==='dlgok');
+  if(a==='paste')return pasteInto(b.dataset.to);
   lastBtn=b;
   if(a==='tab'){const y=d.v==='history'&&hview==='flow'&&tab!=='history'?flowY:0;tab=d.v;render();scrollTo(0,y);if(d.v==='history')flowY=0;if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
   else if(a==='day'){cur=shift(cur,+d.n);render()}
@@ -10077,7 +10107,7 @@ document.addEventListener('click',ev=>{
   else if(a==='boardcancel'){boardTo=null;boardTx='';micStop();boardDraw()}
   else if(a==='boardmore'){boardKeep();boardN+=LIMITS.boardDays;boardDraw()}
   else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
-  else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next')});
+  else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next'),paste:true});
   else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cstop'){if(C)stopSheet()}
   else if(a==='cstopgo'){C=null;csave();closeSheet();render()}

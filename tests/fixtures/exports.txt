@@ -3083,6 +3083,7 @@
 <div class="sh-h"><h3>AIの答えを取り込む</h3><button class="hgo" id="hgo" data-act="hgo" hidden></button><button class="xbtn" data-act="close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">AIが出した { } で始まる部分をコピーして、下に貼り付けてください。前後に文章が混じっていても大丈夫です。</p>
     <textarea id="ait" rows="7" aria-label="AIの答え" placeholder='{"date":"…","foods":[…],"ex":[…]}'></textarea>
+    <button class="btn paste" data-act="paste" data-to="ait">ペースト</button>
     <button class="go f" data-act="aiparse">内容を確かめる</button><div id="aires"></div></div>
 == 取り込み 読めない
 <p class="msg err" style="margin-top:12px">読み取れませんでした。AIの答えの { から } までを貼り付けてください。</p>

@@ -748,6 +748,8 @@ common.delete,削除,Delete,どの画面でも使う言葉。英語は未確認
 common.notSelected,選んでいません,Not selected,どの画面でも使う言葉。英語は未確認
 common.copied,コピーしました,Copied,どの画面でも使う言葉。英語は未確認
 common.copy,コピー,Copy,どの画面でも使う言葉。英語は未確認
+common.paste,ペースト,Paste,どの画面でも使う言葉。英語は未確認
+common.paste.fail,ペーストできませんでした。入力欄を長押しして、貼り付けてください。,"Couldn’t paste. Touch and hold the box, then paste.",コピーした物を読めなかった時。英語は未確認
 common.transferCode,ログイン用のID,Your login ID,どの画面でも使う言葉。英語は未確認
 common.aiGuess,AI推定,AI estimate,どの画面でも使う言葉。英語は未確認
 ref.sex.m,男性,Male,目標・設定:性別と年齢。英語は未確認
@@ -979,9 +981,16 @@ cloud.join.weight,同じ日の体重と歩数は、クラウドの値になり�
 cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, its targets, eating style, weight, target weight, nickname, type, sex, age and so on will replace the ones on this device",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.typo,IDが1字でも違うと、空の新しい保存先ができて、この端末の記録がそこへ送られることがあります。IDが正しいか、ご確認ください。この端末の記録を混ぜたくない場合は、ここでやめてください。,"If even one character is wrong, a new, empty storage may be created and this device’s records sent there. Please check the ID. If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.typo,IDが1字でも違うと、空の新しい保存先ができることがあります。IDが正しいか、ご確認ください。,"If even one character is wrong, a new, empty storage may be created. Please check the ID.",名前を確かめられなかった時に出す。英語は未確認
+cloud.join.stop,この端末の記録を混ぜたくない場合は、ここでやめてください。,"If you don’t want to mix records, stop here.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.who.wait,だれのIDか、確かめています…,Checking whose ID this is…,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.name,{name}さんのIDです,This is {name}’s ID,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.noName,ニックネームの無いIDです,This ID has no nickname,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.last,最後の記録 {day}・この1年で{n}日分,Last record {day} · {n} days in the past year,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.empty,この1年ほどの記録はありません。前に使っていたIDかもしれません。,No records in about the past year. This may be an ID you used before.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.none,このIDは見つかりません。1字違っているか、一部が欠けているかもしれません。もう一度コピーして、入れ直してください。,This ID was not found. A character may be wrong or missing. Please copy it again and re-enter it.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.fail,いまは、だれのIDか確かめられませんでした(電波の届く所で、もう一度開くと出ます)。,Couldn’t check whose ID this is right now. Try again when you’re online.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.join.empty,この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。,Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.,クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
-cloud.join.emptyTypo,ログインしたあとに記録が空のときは、IDが1字違っているかもしれません。IDをもう一度ご確認ください。,"If nothing shows up after logging in, the ID may be off by one character. Please check it again.",クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
 cloud.join.go,この内容でログイン,Log in like this,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.same,このIDで、もうログインしています。,You are already logged in with this ID.,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.link,自分が送ったメールのリンクかどうか、ご確認ください。,Please make sure this link came from an email you sent yourself.,クラウド保存をやめる・つなぐ窓。英語は未確認

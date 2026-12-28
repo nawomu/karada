@@ -845,12 +845,32 @@ test('IDを入れる: 起きることを見せてから、確かめたあとで�
   a.run(mixed(3));
   a.run(`var calls=[]; cloudStart=t=>calls.push(t); prompt=()=>' ${CODE.toUpperCase()} '`);
   a.click('cjoin');
-  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります') && a.sheet().includes('空の新しい保存先'));
+  assert(a.sheet().includes(`いま${a.run('Object.keys(localEntries()).length')}件`) && a.sheet().includes('クラウドに送られ') && a.sheet().includes('置きかわります') && a.sheet().includes('混ぜたくない場合'));
   assert.deepStrictEqual(a.json('calls'), []);
   a.click('cjoingo'); a.click('cjoingo');
   assert.deepStrictEqual(a.json('calls'), [CODE], '1回だけつなぐ');
   a.run("prompt=()=>'short'"); a.click('cjoin');
   assert.strictEqual(a.alerts.length, 1);
+});
+test('ペーストのボタン: コピーしたIDを、押すだけで入れて次へ進む。読めない時は手で入れてもらう', async () => {
+  const mk = clip => { const a = load(); a.run(`${clip};var went=[],msg={},box={value:'',focus(){went.push('focus')}};var $0=document.querySelector.bind(document);document.querySelector=q=>q==='#dlgi'?box:q==='#dlge'?msg:$0(q);dlgClose=ok=>went.push(ok)`); return a; };
+  const a = mk(`navigator.clipboard={readText:async()=>' EMZ-${CODE} '}`); await a.run("pasteInto('dlgi')");
+  assert.strictEqual(a.run('box.value'), 'EMZ-' + CODE); assert.deepStrictEqual(a.json('went'), [true]);
+  for (const bad of ['navigator.clipboard={readText:async()=>{throw 1}}', 'navigator.clipboard=undefined', "navigator.clipboard={readText:async()=>''}"]) {
+    const b = mk(bad); await b.run("pasteInto('dlgi')");
+    assert.deepStrictEqual(b.json('went'), ['focus']); assert.strictEqual(b.run('msg.hidden'), false); assert(b.run('msg.textContent').includes('長押し'));
+  }
+});
+test('IDを入れる: だれのIDかを、つなぐ前に読むだけで見せる。無いIDなら押せない。圏外なら今までどおり', async () => {
+  const mk = async (back, st) => { const a = load(st); a.run(`var asked=[],el={},btn={};var $1=document.querySelector.bind(document);document.querySelector=q=>q==='#who'?el:q.includes('cjoingo')?btn:q.includes('cswitch')?null:$1(q);crpc=async(f,x)=>{asked.push([f,x.p_rev]);${back}};var before=JSON.stringify(S)`); a.run(`joinSheet('${CODE}')`); await a.run(`whoIs('${CODE}')`);
+    assert(a.json('asked').every(x => x[0] === 'kr_pull' && x[1] === null), '保存先を作る kr_join は呼ばない'); assert(a.run('C===null&&JSON.stringify(S)===before'), '端末の記録は変わらない'); return a; };
+  const e = (day, id) => `{id:'${id}',day:'${day}',kind:'food',data:{}}`;
+  const a = await mk(`return {rev:3,settings:{nick:'た<b>ろう'},entries:[${e('2026-02-01', 'a')},${e('2026-03-01', 'b')},${e('2026-03-01', 'c')},${e('2999-01-01', 'd')}]}`);
+  const h = a.run('el.innerHTML'); assert(h.includes('た&lt;b&gt;ろうさんのID') && h.includes('3月1日') && h.includes('2026年') && h.includes('2日分') && !h.includes('2999'), h); assert(!a.run('btn.disabled'));
+  const b = await mk('return {rev:0,settings:null,entries:[]}'); assert(b.run('el.innerHTML').includes('ニックネームの無いID') && b.run('el.innerHTML').includes('前に使っていた'));
+  const c = await mk("throw new Error('no_space')"); assert(c.run('el.textContent').includes('見つかりません') && c.run('btn.disabled') === true);
+  const d = await mk("throw new Error('net')"); assert(d.run('el.textContent').includes('確かめられません') && d.run('el.textContent').includes('空の新しい保存先') && !d.run('btn.disabled'));
+  const g = await mk('return {rev:1,settings:{},entries:[]}'); g.run("el={};joinCode='';"); await g.run(`whoIs('${CODE}')`); assert.strictEqual(g.run('el.innerHTML'), undefined, '別のIDに変えた後の返事は使わない');
 });
 test('IDを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
   const a = load({ kcal: 1800, days: { '2026-03-10': { foods: [{ id: 'mine', n: 'この端末', g: 100, m: 0, v: [100] }], ex: [] } }, weights: { '2026-03-10': 60 }, myFoods: [] });
