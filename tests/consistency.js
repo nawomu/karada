@@ -247,7 +247,7 @@ function documents() {
   for (const line of read('流れの図.md').split('\n').filter(l => !l.includes('前の姿:')))
     for (const m of line.matchAll(/`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g))
       if (!both.split(m[1]).slice(1).length) err('資料', `流れの図.md の \`${m[1]}\` が、プログラムにありません`);
-  const mds = ['README.md', 'CLAUDE.md', 'データの決まり.md', '流れの図.md', '経緯.md', '確認事項.md', 'tools/README.md', 'テストのやり方.md', 'ヘルスケア連携.md'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  const mds = ['README.md', 'CLAUDE.md', 'データの決まり.md', '流れの図.md', '経緯.md', '確認事項.md', 'tools/README.md', 'テストのやり方.md', 'ヘルスケア連携.md', '食品を足す手順.md', '引き継ぎ.md', '仕様書.md', ...fs.readdirSync(path.join(ROOT, '記録')).filter(f => f.endsWith('.md')).map(f => '記録/' + f)].filter(f => fs.existsSync(path.join(ROOT, f)));
   for (const f of mds) {
     const text = read(f), dir = path.dirname(f);
     for (const m of text.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
@@ -255,8 +255,8 @@ function documents() {
       if (/^[a-z]+:/i.test(to)) continue;
       if (!fs.existsSync(path.join(ROOT, dir, decodeURIComponent(to)))) err('資料', `${f} のリンク先がありません: ${to}`);
     }
-    // 経緯と確認事項は書き足すだけの記録なので、昔の場所が書いてあってよい
-    if (!['経緯.md', '確認事項.md'].includes(f)) for (const m of text.matchAll(/`((?:tests|tools|server|データ)\/[^`\s*<>{}]+\.[a-z]{1,4})`/g)) if (!fs.existsSync(path.join(ROOT, m[1]))) err('資料', `${f} に書いたファイルがありません: ${m[1]}`);
+    // 経緯・確認事項・記録/ は昔の事も書いてあるので、昔の場所が書いてあってよい
+    if (!['経緯.md', '確認事項.md'].includes(f) && !f.startsWith('記録/')) for (const m of text.matchAll(/`((?:tests|tools|server|データ)\/[^`\s*<>{}]+\.[a-z]{1,4})`/g)) if (!fs.existsSync(path.join(ROOT, m[1]))) err('資料', `${f} に書いたファイルがありません: ${m[1]}`);
   }
 }
 

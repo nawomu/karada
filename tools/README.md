@@ -92,7 +92,7 @@ node tools/us/import_us.js   # 最初の取りこみ用。CSV があると止ま
 
 ## check_blanks.js(0 と空欄の点検)
 
-成分表が「-」(測っていない)の所に、食品の表で 0 が入っているマスを数えます。`--write` を付けると空欄にします。使い方と決まりは [データの決まり.md](../データの決まり.md) の「0 と空欄の点検」です。
+成分表が「-」(測っていない)の所に、食品の表で 0 が入っているマスを数えます。`--write` を付けると空欄にします。使い方と決まりは [食品を足す手順.md](../食品を足す手順.md) の「0 と空欄の点検」です。
 
 ```sh
 node tools/check_blanks.js --mext <成分表の Excel を置いたフォルダ> [--list] [--write]
@@ -158,7 +158,7 @@ node tools/site_shots.js           # site/shot_*.webp(アプリの画面の絵)�
 
 ## メーカーの公式ページから、商品の栄養成分を集める
 
-`collect_makers.py`(商品ごとのページを読む)か `collect_shops.py`(1つの表に全部の品が並ぶ店を読む)→ `add_maker_foods.py`(`foods.csv` に足す)。手順と決まりは [データの決まり.md](../データの決まり.md) の「メーカーの商品を足す手順」。`maker_yomi.json` は、商品名の漢字・英字の読みです。`patrol_makers.py` は、会社の一覧から「今日見る会社」を選んで読み、新しく出た品と履歴を表に書きます。
+`collect_makers.py`(商品ごとのページを読む)か `collect_shops.py`(1つの表に全部の品が並ぶ店を読む)→ `add_maker_foods.py`(`foods.csv` に足す)。手順と決まりは [食品を足す手順.md](../食品を足す手順.md) の「メーカーの商品を足す手順」。`maker_yomi.json` は、商品名の漢字・英字の読みです。`patrol_makers.py` は、会社の一覧から「今日見る会社」を選んで読み、新しく出た品と履歴を表に書きます。
 
 ## 縦のショート動画
 
