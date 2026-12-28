@@ -76,7 +76,7 @@ def main():
         used.add(full); no += 1
         r[ix['素材']], r[ix['加工']], r[ix['味つけ']] = food_tags.tags(full, shop, unit or '', kd[co], co)
         for k, a in {'番号': f'jp-{no:04d}', '名前': full, '読み': y, '分類': CAT[cat], '種別': kd[co], '売り場': shop, '会社': co, 'もとの食品': gen.get(moto, ''), 'グループ': mk[co].split('(')[0], '1食の量': unit, '重さ': '' if known else '不明', '言いかえ': '|'.join(keep),
-                     '出どころ': 'その他', '確認': f'メーカー表示と照合 {today}', '公式ページ': x['url'], 'メモ': f"{re.sub(r'栄養成分表示|[【】\[\]]', '', per).strip(' :') or '100mL当たり'}の表示から{'' if known else '。重さが公表されていないので1食分を100とした'}{'' if name == was else f'。公式の書き方は「{was}」'}"}.items(): r[ix[k]] = a
+                     '出どころ': 'その他', '確認': f'メーカー表示と照合 {today}', '公式ページ': x['url'], 'メモ': f"{re.sub(r'栄養成分表示|[【】\[\]]', '', per).strip(' :') or (f'{b:g}{"mL" if cat == "D" else "g"}当たり' if known else '公式')}の表示から{'' if known else '。重さが公表されていないので1食分を100とした'}{'' if name == was else f'。公式の書き方は「{was}」'}"}.items(): r[ix[k]] = a
         new.append(r)
     print(f'足す行 {len(new)}'); print('\n'.join('気になる所: ' + a for a in look)); print('\n'.join('直す所: ' + a for a in bad))
     if bad: sys.exit(1)
