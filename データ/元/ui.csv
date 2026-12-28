@@ -1320,15 +1320,23 @@ stage.one,1食,1 meal,星あつめとお祝い。英語は未確認
 stage.two,2食,2 meals,星あつめとお祝い。英語は未確認
 stage.three,3食,3 meals,星あつめとお祝い。英語は未確認
 cheer.got,星を{n}つ獲得！,You got {n} star!,星あつめとお祝い。英語は未確認
-cheer.full,コンプリート！,Complete!,星あつめとお祝い。英語は未確認
 cheer.sum,いまの星 {n},Stars: {n},星あつめとお祝い。英語は未確認
-cheer.next,{meal}も、忘れるなよ。,Don’t forget {meal}.,星あつめとお祝い。英語は未確認
-cheer.gap,{meal}が、まだ空いてるぞ。,{meal} is still empty.,星あつめとお祝い。英語は未確認
-cheer.run,{n}日つづいてるな。…やるじゃないか。,{n} days in a row… Not bad.,星あつめとお祝い。英語は未確認
-cheer.fullSay,3食そろったな。…見てたぞ。,All three meals… I saw that.,星あつめとお祝い。英語は未確認
-cheer.grow,「{name}」に育ったぞ！,You’ve grown into “{name}”!,星あつめとお祝い。英語は未確認
+cheer.yay.1.soft,やりました！,Nice one!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。1段目(食事を1つ記録した)の見出し
+cheer.yay.2.soft,3食そろいました！,All three meals!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。2段目(3食そろった)の見出し
+cheer.yay.3.soft,3食+運動、完ぺき！,Three meals + exercise. Perfect!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。3段目(3食+運動)の見出し
+cheer.yay.1.hard,いいぞ。,Good.,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.yay.2.hard,コンプリート！,Complete!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.yay.3.hard,文句なしだ。,Flawless.,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.say.1.soft,{meal}を記録しました。イエーイ！,{meal} logged. Yay!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。阿部さん「やりました、イエーイとか」
+cheer.say.2.soft,3食ぜんぶ、記録できました。すごいです！,You logged all three meals. Amazing!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認
+cheer.say.3.soft,食事も運動も、記録できました。最高の1日です！,"Meals and exercise, all logged. What a day!",ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認
+cheer.say.1.hard,{meal}、入れたな。…やるじゃないか。,{meal} logged… Not bad.,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.say.2.hard,3食そろったな。…見てたぞ。,All three meals… I saw that.,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.say.3.hard,3食に、運動まで。…今日は、おまえの勝ちだ。,"Three meals and exercise… Today, you win.",ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。言い方が「ビシッと」の時
+cheer.grow.soft,「{name}」に育ちました！,You’ve grown into “{name}”!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。星が集まって育った時
+cheer.grow.hard,「{name}」に育ったぞ！,You’ve grown into “{name}”!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。星が集まって育った時。言い方が「ビシッと」の時
+cheer.pub,みんなに出す,Share with everyone,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。みんなの日記に参加中の人にだけ出るボタン(押すと、その日記の入力が、出し方の所から開く)
 grow.now,いまは「{name}」,Now: “{name}”,星あつめとお祝い。英語は未確認
-grow.run,{n}日つづいています,{n} days in a row,星あつめとお祝い。英語は未確認
 grow.next,「{name}」まで、あと{n}つ,{n} more to “{name}”,星あつめとお祝い。英語は未確認
 grow.seed,たね,Seed,星あつめとお祝い。英語は未確認
 grow.sprout,芽,Sprout,星あつめとお祝い。英語は未確認
@@ -1383,6 +1391,14 @@ board.send,残す,Post,AIの伝言板。英語は未確認
 board.ph,例:鶏肉がないので、別の献立にして,e.g. No chicken today. Suggest something else.,AIの伝言板。英語は未確認
 board.wait,次にAIが見に来たとき、返事が届きます。,Your AI will reply the next time it checks in.,AIの伝言板。英語は未確認
 board.delMine,自分の伝言を削除,Delete your message,AIの伝言板。英語は未確認
+rec.nth,記録{n}日目,Day {n} of logging,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。食事を記録した日の数(休んでも減らない)
+rec.since,使い始めて{n}日目,Day {n} since you started,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。最初の記録の日から数えた日数
+rec.times.one,記録{n}回,Logged {n} time,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。食事の欄と運動を記録した回数
+rec.times.other,記録{n}回,Logged {n} times,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。食事の欄と運動を記録した回数
+rec.mark.1,記録した,Logged,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。その日の印の1段目
+rec.mark.2,3食そろった,All 3 meals,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。その日の印の2段目
+rec.mark.3,3食+運動,3 meals + exercise,記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。その日の印の3段目
+rec.mark.aria,その日の印: {mark},Day mark: {mark},記録の日数とその日の印(今日の画面と、みんなの日記のカード。元は recStats・dayMark)。英語は未確認。印の読み上げ
 sns.tab,みんな,Everyone,みんなの日記(SNS。試し)。英語は未確認。下のメニューの字
 sns.title,みんなの日記,Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認
 sns.try.title,試している機能,Features in testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出し
@@ -1404,10 +1420,11 @@ sns.cannot,今はできません。,That isn’t available right now.,みんな�
 sns.busy,回数の上限になりました。少し時間をおいてから、ためしてください。,You’ve reached the limit for now. Please wait a while and try again.,みんなの日記(SNS。試し)。英語は未確認。回数の上限(フォローの数・1日の通報の数)
 sns.back,‹ もどる,‹ Back,みんなの日記(SNS。試し)。英語は未確認。前の画面へ
 sns.join.step,{n}/{all},{n}/{all},みんなの日記(SNS。試し)。英語は未確認。参加の流れの、今の段階
-sns.join.lead,食事と運動の日記を、ひとことで見せ合う場所です。,A place to share your food and exercise diary in a few words.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.lead,記録を続けている事を、ひとことと絵で、ほめ合う場所です。,A place to cheer each other on for keeping up the logging — with a few words and an icon.,みんなの日記(SNS。試し)。英語は未確認。参加の説明(芯は「記録を続ける事を、ほめ合う場」)
 sns.join.p1,出すと決めた日記だけが、みんなに見えます。,Only the diary entries you choose to share are visible.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.p2,体重は出ません。食べた量も出ません。,"Your weight is never shown, and neither are amounts.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.p3,返すのは、気持ちの絵だけです。文での返事はありません。,Replies are feeling icons only. There are no written replies.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.p4,朝・昼・夕・運動は、1件ずつ別に出せます。朝に出しても、その日は続きます。,"Breakfast, lunch, dinner and exercise can each be shared separately. Sharing in the morning doesn’t close the day.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.start,はじめる,Get started,みんなの日記(SNS。試し)。英語は未確認。参加の説明のボタン
 sns.join.name.h,みんなに見える名前,Name others will see,みんなの日記(SNS。試し)。英語は未確認。公開用の名前(呼び名とは別)
 sns.join.name.ph,ニックネーム,Nickname,みんなの日記(SNS。試し)。英語は未確認。公開用の名前の欄
@@ -1431,6 +1448,8 @@ sns.pull.go,はなすと更新,Release to refresh,みんなの日記(SNS。試�
 sns.flow.aria,見る範囲,Whose diaries to show,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえの読み上げ
 sns.following,フォロー中,Following,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえと、人のページのボタン
 sns.flow.same,同じタイプだけ,Same type only,みんなの日記(SNS。試し)。英語は未確認。流れのしぼりこみ(目的が同じ人)
+sns.flow.today.one,今日は{n}人が記録しました,{n} person has logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
+sns.flow.today.other,今日は{n}人が記録しました,{n} people have logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
 sns.hint,絵は、相手に届きます。{good}と{bad}は、あなたの好みの印で、相手には見えません。{bad}を押した日記は、あなたの流れから外れます。,"Feeling icons reach the other person. {good} and {bad} are your own preference marks, and nobody else sees them. Entries you mark {bad} leave your feed.",みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
@@ -1491,6 +1510,7 @@ sns.pub.none,自分だけ,Only me,みんなの日記(SNS。試し)。英語は�
 sns.pub.flow.note,みんなの流れと、あなたのページに出ます。,Appears in everyone’s feed and on your page.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
 sns.pub.page.note,あなたのページにだけ出ます。流れには出ません。,"Appears only on your page, not in the feed.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明
 sns.pub.none.note,だれにも見えません。,Nobody else can see it.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
+sns.pub.what,出るのは、名前・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の印(3食そろったか、運動をしたか)です。量・カロリー・体重は出ません。,"Others see your name, note, photo, food names, which day of logging it is and the day’s mark (whether all three meals and any exercise were logged). Amounts, calories and weight are never shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
 sns.pub.over,出す日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Shared entries hold up to {max} characters per note. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
 sns.pub.tooLong,出す日記のひとことは、{n}字までです。短くするか、「{none}」にすると保存できます。,"Shared entries hold up to {n} characters per note. Shorten it, or choose “{none}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay

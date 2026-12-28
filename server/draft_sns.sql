@@ -20,20 +20,24 @@
 --     type    {goal, pace, tags:[…]}  保存先の設定 type を読んだ物(写しは持たない。言い方 tone は出さない)
 --
 -- 【日記1件】(流れ・人のページ・運営の一覧で同じ形)
---   {who, name, type, id, day, slot, at, text, ats, names, photo, pub, out_at, mine, …}
+--   {who, name, type, id, day, slot, at, text, ats, names, photo, pub, out_at, nth, mark, mine, …}
 --     id     日記の番号(その人の中で1つ。日記を指す時は who と id の組)
 --     day    'YYYY-MM-DD'    slot 'm0'〜'm3'(朝・昼・夕・間食)/ 'x'(運動)/ 'chat'(雑談)
 --     at     'HH:MM' か null(はじめて書いた時刻)   ats 継ぎ足しの時刻の並びか null(アプリの ats と同じ)
 --     text   ひとこと     names 食べた物の名前の並び(量は無い)。運動の時は運動の名前1つ。雑談は []
 --     photo  写真の置き場所か null(30日をすぎたら null)。★写真の送り方・見せ方は未決定
 --     pub    'flow'=流れに出す / 'page'=ページだけ     out_at はじめて出した時刻(直しても変わらない)
+--     nth    記録◯日目(その日までに、その人が食事を記録した日の数。休んでも減らない。「連続」は数えない)
+--     mark   その日の印 0=食事の記録なし / 1=記録した / 2=3食そろった / 3=3食+運動(アプリの dayMark と同じ決まり。列で持たずに、記録から数える)
+--            カロリー・量・点数・順位は、どの返事にも入れない
 --     mine   自分の日記か
 --     自分の日記だけ: state 'out'=出ている / 'wait'=運営が見るのを待っている(流れに出ていない)/ 'hidden'=今ほかの人に見えていない
 --                     got   {気持ちの鍵: 数}(自分に届いた気持ちの絵。だれからかは、最初の版では返さない)
 --     人の日記だけ  : my    {gb, em}  自分が付けた反応。gb=1(グー)/-1(ブー)/null、em=気持ちの鍵か null
 --   グー・ブーの数と、押した人は、だれにも返さない。
 --
--- 【流れ】 sn_flow(p_token, p_tab, p_same, p_next) → {items:[日記1件…], next}
+-- 【流れ】 sn_flow(p_token, p_tab, p_same, p_next) → {items:[日記1件…], next, today}
+--   today 今日、食事を記録した参加中の人の数(出したかどうかは見ない。だれかは返さない。順位は作らない)。★日の境目(どの時刻で「今日」が変わるか)は未決定。今は日本の時刻
 --   p_tab 'all'=みんな / 'follow'=フォロー中    p_same true=同じタイプだけ(type.goal が自分と同じ人。自分の goal が空なら、自分の日記だけ)
 --   next  続きの印(そのまま次の p_next に渡す。中身は見ない)。null なら終わり。1回20件、新しく出した順
 -- 【人のページ】 sn_page(p_token, p_who, p_next) → {person:{who, name, type, me, following, muted}, items:[…], next}
@@ -460,6 +464,30 @@ begin
 end $$;
 revoke all on function public._sn_target(uuid, uuid, text) from public, anon, authenticated;
 
+-- その日の印(0〜3)。アプリの dayMark(logged・mealsIn)と同じ決まりを、記録から数える。列で持たない。
+--   食事を記録した日 = 食べ物が1つでもある。または、朝・昼・夕が「食べ物」か「食べなかった」でそろっている(食べなかった が1つ以上)。
+--   「食べなかった」(note の skip)は、その欄に食べ物が無い時だけ効く。運動は、あるかどうかだけを見る(目安に届いたかは見ない)。
+create or replace function public._sn_mark(p_space uuid, p_day date) returns int language sql stable security definer set search_path to '' as $$
+  with f as (select distinct e.data->>'m' as m from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'food'),
+       k as (select distinct e.data->>'skip' as m from public.kr_entry e
+             where e.space = p_space and e.day = p_day and e.kind = 'note' and e.data ? 'skip'
+               and not exists (select 1 from f where f.m = e.data->>'skip')),
+       s as (select (select count(*) from f) as foods,
+                    (select count(*) from k where k.m in ('0','1','2')) as skips,
+                    (select count(*) from (select f.m from f where f.m in ('0','1','2') union select k.m from k where k.m in ('0','1','2')) u) as meals,
+                    exists (select 1 from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'ex' and e.id not like 'hkauto-%') as moved)   -- ヘルスケアの1日の合計(hkauto-日付)は、運動に数えない(アプリの exOwn と同じ)
+  select case when s.foods = 0 and not (s.skips > 0 and s.meals = 3) then 0 when s.meals < 3 then 1 when s.moved then 3 else 2 end from s
+$$;
+revoke all on function public._sn_mark(uuid, date) from public, anon, authenticated;
+-- 記録◯日目:その日までに、食事を記録した日の数(アプリの recNth と同じ)。減るのは、記録を消した時だけ。
+-- ★人数と日数が増えたら重い(日記1件ごとに、その人の全部の日を数える)。当てる前に、日ごとの数を持つか、試験用の場所で速さを測る。
+create or replace function public._sn_nth(p_space uuid, p_day date) returns int language sql stable security definer set search_path to '' as $$
+  select count(*)::int from (select distinct e.day from public.kr_entry e
+    where e.space = p_space and e.day <= p_day and e.kind in ('food','note')) d
+  where public._sn_mark(p_space, d.day) > 0
+$$;
+revoke all on function public._sn_nth(uuid, date) from public, anon, authenticated;
+
 -- 日記1件を、返事の形にする所(ここ1か所。流れ・ページ・運営の一覧が使う)。p_me が null なら、運営が見る形。
 -- 出す物は、ここで選んだ鍵だけ。data をそのまま渡さない。保存先の番号は入れない。
 create or replace function public._sn_item(p_me uuid, p_who uuid, p_space uuid, p_name text, p_id text, p_day date, p_data jsonb, p_pub text, p_pub_at timestamptz)
@@ -491,7 +519,8 @@ begin
     'names', names,
     'photo', (select p.path from public.sn_photo p where p.space = p_space and p.entry = p_id
               and p.at > now() - make_interval(days => public._kr_lim('sn_photo_days'))),
-    'pub', p_pub, 'out_at', p_pub_at, 'mine', mine);
+    'pub', p_pub, 'out_at', p_pub_at,
+    'nth', public._sn_nth(p_space, p_day), 'mark', public._sn_mark(p_space, p_day), 'mine', mine);
   if mine then
     j := j || jsonb_build_object(
       'state', case when public._sn_hidden(p_who, p_id) then 'hidden'
@@ -602,7 +631,10 @@ begin
     items := items || jsonb_build_array(public._sn_item(me, r.who, r.space, r.name, r.id, r.day, r.data, r.pub, r.pub_at));
     nx := jsonb_build_object('at', r.pub_at, 'who', r.who, 'id', r.id);
   end loop;
-  return jsonb_build_object('items', items, 'next', case when n > lim then nx end);
+  return jsonb_build_object('items', items, 'next', case when n > lim then nx end,
+    -- 今日、食事を記録した参加中の人の数(出したかどうかは見ない)。★日の境目は未決定(今は日本の時刻)。人が増えたら、数を別に持つ
+    'today', (select count(*) from public.sn_member m where m.state = 'on'
+              and public._sn_mark(m.space, (now() at time zone 'Asia/Tokyo')::date) > 0));
 end $$;
 
 -- 人のページ(日ごと)。flow も page も出る。p_who が null なら自分。
@@ -894,6 +926,9 @@ commit;
 -- 23. sn_photo に仮の行(at を31日前)→ 返事の photo が null。_sn_sweep で行が消える。文(text・names)は残る。
 -- 消す
 -- 24. kr_delete(保存先をまとめて消す)→ その人の sn_member・フォロー・ブロック・反応・通報・判断の行が全部消える。ほかの人の流れが、こわれずに返る。
+-- 記録の日数と印
+-- 25. 1食だけの日・3食の日・3食+運動の日・運動だけの日・「食べなかった」でそろった日に日記を出す → mark が 1・2・3・0・2。nth は、間の日があいても減らない。
+--     アプリの dayMark・recNth と同じ答えになる(同じ記録を両方に入れて、くらべる)。sn_flow の today は、今日の食事を記録した参加中の人の数。
 
 -- ============================================================
 -- 戻し方(当てた後に、やめる時)
@@ -901,8 +936,103 @@ commit;
 --  1. _kr_put と _kr_lim を、draft_foundation.sql(当てた後なら server/schema.sql)の形に戻す。
 --  2. sn_ と _sn_ で始まる関数を全部 drop(sn_me・sn_join・sn_rename・sn_leave・sn_flow・sn_page・sn_people・sn_follow・sn_block・sn_mute・
 --     sn_react・sn_report・sn_admin_list・sn_admin_rule・sn_admin_gate、_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_me_json・_sn_blocked・
---     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
+--     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_mark・_sn_nth・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
 --  3. 表を drop(sn_photo・sn_react・sn_report・sn_ruling・sn_follow・sn_block・sn_mute・sn_out → sn_member → sn_gate)。
 --  4. kr_entry の索引 kr_entry_flow・kr_entry_out と、列 pub・pub_at・pub_edit を drop(無くても、今のアプリは動く)。
 --  5. 日記の data.pub は残る(ただの鍵。古い版は、直した時に落とす)。消すなら update kr_entry set data = data - 'pub'。その時は seq も上げる。
 --  写真をストレージに置いた後なら、その本体も消す(★置き方が未決定なので、決まった時にここへ足す)。
+
+-- ============================================================
+-- 並べて確かめる点検(読むだけ。阿部さん「データベースを Excel のようにきれいに並べて、抜け・重複を整理する。データベースが一番大事」)
+-- ============================================================
+-- ・下の3つの select は、何も書きかえない。当てた後に、運営の人が SQL の画面で、1つずつ流す(まとめの中に入れてあるので、このファイルを当てても動かない)。
+-- ・10回公開するごとか7日ごと、表や列を足した後、まとめて直した後に流す。その1とその2の「知らせ」でない行が、全部 0 なら合格。
+-- ・同じ点検を、見本の裏側に当てる道具が tests/sns_lineup.js(node tests/sns_lineup.js)。種類の名前(抜け・重複・相手なし・一覧に無い・食い違い・知らせ)は同じ。
+--   列の対応表は 流れの図.md の 10-0b。
+-- ・「同じ鍵の行が2つ」「自分あての行」「いない人との行」は、表の決まり(primary key・check・references)が止めるので、ここでは数えない。
+--   数えるのは、決まりでは止まらない物(日記の行につないでいない sn_react・sn_report・sn_ruling・sn_out、列と data の食い違い、関数が片づけるはずの行)。
+-- ・★本物の PostgreSQL では、まだ動かしていない(書いただけ)。
+-- ・気持ちの絵と通報の理由の一覧は、アプリの定義(SNSFEELS・SNSWHYS)が元。その2に同じ並びを書いてあるので、2か所になる。
+--   tests/run.js の「SNS 並べる」のテストが、食い違いを見つける。
+/*
+-- その1:抜け・重複・相手のいない行・食い違いを数える(1行=点検1つ。n が 0 なら合格。「知らせ」は、決まりどおり残る行の数)
+with m as (select id, space, state, left_at from public.sn_member),
+     lastp as (select distinct on (member) member, verdict from public.sn_ruling where entry is null order by member, id desc),   -- 人への、今の判断
+     outp as (select space, id, day, kind, data, pub, pub_at from public.kr_entry where pub is not null)                          -- 出している日記
+select * from (
+            select 'sn_member' as tbl, '抜け' as kind, '名前が空' as what, count(*)::bigint as n from public.sn_member where btrim(name) = ''
+  union all select 'sn_member', '抜け', 'やめたのに、やめた時 left_at が空', count(*) from m where state = 'left' and left_at is null
+  union all select 'sn_member', '食い違い', '参加中なのに left_at が入っている', count(*) from m where state = 'on' and left_at is not null
+  union all select 'sn_member', '食い違い', '止めた印(state)と、人への今の判断が合わない', count(*) from m left join lastp l on l.member = m.id
+              where (m.state = 'stopped') <> (coalesce(l.verdict, '') = 'stop')
+  union all select 'kr_entry', '抜け', '出しているのに、はじめて出した時刻 pub_at が空', count(*) from outp where pub_at is null
+  union all select 'kr_entry', '食い違い', '列 pub と、日記の中の pub がちがう', count(*) from public.kr_entry where pub is distinct from (data->>'pub')
+  union all select 'kr_entry', '食い違い', '日記でない記録に pub', count(*) from outp where kind <> 'note'
+  union all select 'kr_entry', '食い違い', '出しているのに、長さの線(_sn_fits)に合わない', count(*) from outp where not public._sn_fits(data)
+  union all select 'kr_entry', '相手なし', '人の行が無い・やめた人の保存先の日記に pub', count(*) from outp o
+              where not exists (select 1 from m where m.space = o.space and m.state in ('on', 'stopped'))
+  union all select 'kr_entry', '相手なし', '出しているのに sn_out の行が無い', count(*) from outp o
+              where not exists (select 1 from public.sn_out x where x.space = o.space and x.entry = o.id)
+  union all select 'kr_entry', '食い違い', 'pub_at が sn_out の時刻とちがう', count(*) from outp o join public.sn_out x on x.space = o.space and x.entry = o.id
+              where o.pub_at is distinct from x.at
+  union all select 'kr_entry', '重複', '同じ保存先・同じ日・同じ欄で、出している日記が2件', coalesce(sum(d.c - 1), 0)::bigint
+              from (select count(*) as c from outp where data ? 'post' group by space, day, data->>'post' having count(*) > 1) d
+  union all select 'sn_out', '相手なし', '人の行が無い保存先の時刻', count(*) from public.sn_out o where not exists (select 1 from m where m.space = o.space)
+  union all select 'sn_out', '知らせ', '今は出していない日記の時刻(決まりどおり残す)', count(*) from public.sn_out o
+              where not exists (select 1 from outp e where e.space = o.space and e.id = o.entry)
+  union all select 'sn_follow', '食い違い', 'やめた人の行が残っている', count(*) from public.sn_follow f
+              where exists (select 1 from m where m.id in (f.a, f.b) and m.state = 'left')
+  union all select 'sn_follow', '食い違い', 'ブロックした相手とのフォローが残っている', count(*) from public.sn_follow f
+              where exists (select 1 from public.sn_block b where (b.a = f.a and b.b = f.b) or (b.a = f.b and b.b = f.a))
+  union all select 'sn_mute', '食い違い', 'やめた人の行が残っている', count(*) from public.sn_mute f join m on m.id = f.a where m.state = 'left'
+  union all select 'sn_react', '相手なし', '持ち主の保存先に、人の行が無い', count(*) from public.sn_react r where not exists (select 1 from m where m.space = r.space)
+  union all select 'sn_react', '相手なし', '今は出していない日記に、気持ちの絵かグーが残っている', count(*) from public.sn_react r
+              where (r.gb = 1 or r.em is not null) and not exists (select 1 from outp e where e.space = r.space and e.id = r.entry)
+  union all select 'sn_react', '知らせ', '今は出していない日記へのブー(決まりどおり残す)', count(*) from public.sn_react r
+              where r.gb = -1 and r.em is null and not exists (select 1 from outp e where e.space = r.space and e.id = r.entry)
+  union all select 'sn_react', '食い違い', '自分の日記への反応', count(*) from public.sn_react r join m on m.id = r.who where m.space = r.space
+  union all select 'sn_react', '食い違い', 'やめた人の反応が残っている', count(*) from public.sn_react r join m on m.id = r.who where m.state = 'left'
+  union all select 'sn_react', '食い違い', 'ブロックした相手との、気持ちの絵かグーが残っている', count(*) from public.sn_react r join m o on o.space = r.space
+              where (r.gb = 1 or r.em is not null)
+                and exists (select 1 from public.sn_block b where (b.a = r.who and b.b = o.id) or (b.a = o.id and b.b = r.who))
+  union all select 'sn_report', '食い違い', '自分の日記への通報', count(*) from public.sn_report where who = owner
+  union all select 'sn_report', '知らせ', '今は出していない日記への通報(決まりどおり残す)', count(*) from public.sn_report r join m o on o.id = r.owner
+              where not exists (select 1 from outp e where e.space = o.space and e.id = r.entry)
+  union all select 'sn_ruling', '重複', '同じ判断が続けて2つ(間に新しい通報が無い)', count(*)
+              from (select g.member, g.entry, g.verdict, lag(g.verdict) over w as pv, lag(g.at) over w as pat
+                    from public.sn_ruling g window w as (partition by g.member, g.entry order by g.id)) g
+              where g.verdict = g.pv
+                and not (g.entry is not null and exists (select 1 from public.sn_report r where r.owner = g.member and r.entry = g.entry and r.at > g.pat))
+  union all select 'sn_ruling', '知らせ', '今は出していない日記への判断(決まりどおり残す)', count(*) from public.sn_ruling g join m o on o.id = g.member
+              where g.entry is not null and not exists (select 1 from outp e where e.space = o.space and e.id = g.entry)
+  union all select 'sn_photo', '食い違い', '出していない日記の写真が残っている', count(*) from public.sn_photo p
+              where not exists (select 1 from outp e where e.space = p.space and e.id = p.entry)
+  union all select 'sn_photo', '知らせ', '期限をすぎた写真(_sn_sweep が、まだ消していない)', count(*) from public.sn_photo
+              where at < now() - make_interval(days => public._kr_lim('sn_photo_days'))
+  union all select 'sn_gate', '食い違い', '行が1つでない', abs(count(*) - 1) from public.sn_gate
+) t order by (kind = '知らせ'), tbl, kind, what;
+
+-- その2:一覧に無い鍵を数える(n が 0 なら合格)。気持ちの絵と理由の一覧は、アプリの SNSFEELS・SNSWHYS と同じ並び(テストがくらべる)。
+--   状態・判断・出し方は、表の check が止めるので、数えない。
+            select 'sn_react.em' as col, em as val, count(*) as n from public.sn_react
+              where em is not null and em not in ('effort','great','rest','same','yum') group by em
+  union all select 'sn_report.why', why, count(*) from public.sn_report
+              where why not in ('harass','starve','ad','other') group by why
+  order by 1, 2;
+
+-- その3:Excel のように並べる時の、表ごとの行の数(行が急に増えた・0のまま、を見る)。
+--   3列目 n_part は、表ごとの内わけ(人=参加中 / 日記=流れに出す / 反応=気持ちの絵つき / 判断=人への判断 / 弁=止めている)。
+--   1つの表を全部の行と列で見る時は select * from public.sn_follow order by at; のように、表の名前を入れかえる。
+--   人の番号と保存先の番号が出るので、画面の写しを、リポジトリや外に出さない。
+            select 'sn_member' as tbl, count(*) as n_rows, count(*) filter (where state = 'on') as n_part from public.sn_member
+  union all select 'kr_entry(出している日記)', count(*), count(*) filter (where pub = 'flow') from public.kr_entry where pub is not null
+  union all select 'sn_out', count(*), null from public.sn_out
+  union all select 'sn_follow', count(*), null from public.sn_follow
+  union all select 'sn_block', count(*), null from public.sn_block
+  union all select 'sn_mute', count(*), null from public.sn_mute
+  union all select 'sn_react', count(*), count(*) filter (where em is not null) from public.sn_react
+  union all select 'sn_report', count(*), null from public.sn_report
+  union all select 'sn_ruling', count(*), count(*) filter (where entry is null) from public.sn_ruling
+  union all select 'sn_photo', count(*), null from public.sn_photo
+  union all select 'sn_gate', count(*), count(*) filter (where closed) from public.sn_gate;
+*/

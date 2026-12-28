@@ -6,12 +6,14 @@
    --every N   N手ごとに確かめる(はじめは 10)
    --sync      偽のサーバーを使い、2台の端末の操作と同期も試す
    --sns       みんなの日記(試し)のスイッチを入れて、参加した所から始める。出す・反応・通報・運営の判断・やめる、も混ぜる
+   --lineup F  --sns と一緒に。種ごとの終わりの、見本の裏側の表の控えを、ファイル F に書く(node tests/sns_lineup.js --from F で並べる)
    --trace     手を1つずつ出す
    失敗すると、種・何手目・直前の15手を出し、終了コード1。同じ中身の失敗は1回だけ数える。
    本物のクラウドにはつながない(通信は全部、この中の偽物)。 */
 'use strict';
 const nodeCrypto = require('crypto');
 const { makeHarness, rng, tags, datasetOf, shownHTML } = require('./harness.js');
+const LINEUP = require('./sns_lineup.js');
 
 const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf('--' + name); return i < 0 ? def : argv[i + 1]; };
@@ -148,12 +150,9 @@ const SNSMOVES = [
   ['圏外にする・戻す', a => `{if(!globalThis.__send)globalThis.__send=snsBack.send;snsBack.send=${a.r.chance(0.4)}?()=>Promise.reject(new Error('Failed to fetch')):globalThis.__send}`],
 ];
 function snsMove(app) { const [name, code] = app.r.pick(SNSMOVES); app.run(SNSSAFE(code(app))); return `みんな ${name}`; }
-/* みんなの日記の決まり(設計の9章)を、今の状態で確かめる。見つけた物を、文の並びで返す。スイッチを入れていなければ、何も見ない */
+/* みんなの日記の決まり(設計の9章)を、今の状態で確かめる。見つけた物を、文の並びで返す。スイッチを入れていなければ、何も見ない。
+   表の抜け・重複・相手のいない行は、tests/sns_lineup.js が見る(check の中で呼ぶ。決まりは、そちらの1か所) */
 const SNSCHECK = `(()=>{if(!snsOn())return [];const out=[],T=snsMock.tables(),who=new Set(T.people.map(p=>p.who)),me=T.me&&T.me.state==='on'?T.me.who:null;
-  const one=(k,n)=>{const s=new Set();T[k].forEach(r=>{const x=r.slice(0,n).join('|');if(s.has(x))out.push(k+' に同じ行が2つ: '+x);s.add(x);if(r[0]===r[1])out.push(k+' に自分あての行: '+x);if(!who.has(r[0])||!who.has(r[1]))out.push(k+' に相手のいない行: '+x)})};
-  one('follow',2);one('block',2);one('mute',2);one('react',3);one('report',3);
-  T.react.forEach(r=>{if(r[3]==null&&r[4]==null)out.push('react に空の行')});
-  T.follow.forEach(r=>{if(T.block.some(b=>(b[0]===r[0]&&b[1]===r[1])||(b[0]===r[1]&&b[1]===r[0])))out.push('ブロックした相手のフォローが残っている')});
   const note=id=>{for(const D of Object.values(S.days))for(const n of D.notes||[])if(n.id===id)return n;return null};
   const flow=(tab,same,as)=>{const L=[];let next=null,i=0;try{do{const r=snsMock.call('sn_flow',{p_tab:tab,p_same:same,p_next:next},as);L.push(...r.items);next=r.next}while(next&&++i<100)}catch(e){if(!/^(not_member|stopped)$/.test(e.message))throw e}if(next)out.push('流れの続きが終わらない');return L};
   if(me&&snsMember())for(const [tab,same] of [['all',false],['all',true],['follow',false]]){const seen=new Set();let prev=null;
@@ -298,6 +297,11 @@ function check(app) {
   const dup = app.run(`(()=>{const seen=new Set(),out=[];Object.values(S.days).forEach(d=>[...d.foods,...d.ex,...(d.notes||[])].forEach(e=>{if(seen.has(e.id))out.push(e.id);seen.add(e.id)}));return out.slice(0,3).join(',')})()`);
   if (dup) bad.push(`同じ id が2つ: ${dup}`);
   for (const m of app.json(SNSCHECK)) bad.push(`みんなの日記: ${m}`);
+  if (SNSMODE) {
+    const snap = app.json(LINEUP.COLLECT), T = snap.tables, rows = T.follow.length + T.block.length + T.mute.length + T.react.length + T.report.length + T.posts.length;
+    for (const m of LINEUP.problems(snap)) bad.push(`みんなの日記の表: ${m}`);
+    if (rows >= RICH.rows) RICH = { rows, snap };   // 行がいちばん多かった時の控え(終わりは、やめた後・スイッチを切った後で、行が少ない事が多い)
+  }
   let size = 0;
   for (const [k, v] of Object.entries(app.store)) {
     size += k.length + String(v).length;
@@ -323,6 +327,8 @@ function check(app) {
   return bad;
 }
 
+const SNAPS = []; // --lineup:種ごとに、行がいちばん多かった時と、終わりの、表の控え
+let RICH = { rows: 0, snap: null };
 const failures = new Map();
 function fail(seed, n, msg, log) {
   // 数や id の違いだけの失敗は、同じものとして数える
@@ -359,6 +365,7 @@ async function runSeed(seed) {
     // 記録が増えすぎると遅いので、ときどき新しい端末に
     if (n % 1500 === 0) { ctx.app = device(r); log = []; }
   }
+  if (SNSMODE) { if (RICH.snap) SNAPS.push({ seed, n: '行がいちばん多かった時', snap: RICH.snap }); SNAPS.push({ seed, n: STEPS + '手目(終わり)', snap: ctx.app.json(LINEUP.COLLECT) }); RICH = { rows: 0, snap: null }; }
 }
 
 /* ===== 2台の端末と偽のサーバー ===== */
@@ -414,6 +421,7 @@ async function syncSeed(seed, rounds) {
   if (has('sync')) for (const seed of SEEDS) await syncSeed(seed, +opt('rounds', 60));
   console.log(`でたらめ操作${SNSMODE ? '(みんなの日記)' : ''}: 種 ${SEEDS.join(',')} × ${STEPS}手${has('sync') ? ' + 2台の同期' : ''}(${Math.round((Date.now() - t0) / 1000)}秒、${h.htmlFile})`);
   for (const f of failures.values()) console.log(`\nNG 種${f.seed} ${f.n}手目(同じ失敗 ${f.count}回)\n   ${f.msg}\n   直前の手:\n     ${f.log.join('\n     ')}`);
+  if (opt('lineup')) require('fs').writeFileSync(opt('lineup'), JSON.stringify(SNAPS));
   console.log(failures.size ? `\n失敗 ${failures.size}種類` : '失敗 0');
   process.exit(failures.size ? 1 : 0);
 })();
