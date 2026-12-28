@@ -83,6 +83,7 @@
 - AI から消す・直すは、アプリの設定で許したときだけ、食事と運動を1件ずつ。30日のあいだ、アプリで元に戻せる
 - 受け口は Supabase の Edge Function `mcp`。控えは `server/mcp.ts`
 - 表と関数の定義の控えは `server/schema.sql`(元は本番。鍵や記録は入っていない)
+- 土台の変更の文の下書きは `server/draft_foundation.sql`(まだ本番に当てていない。当てたら `schema.sql` に入れて、消す)
 - 表(`kr_space`・`kr_entry`)には直接さわれず、合言葉つきの関数(`kr_*`)だけが入口。
   表と関数の定義は Supabase のマイグレーション `karada_base` にある
 - 合言葉(48桁)は端末で作り、サーバーにはハッシュだけを置く。AI用の鍵も同じ
