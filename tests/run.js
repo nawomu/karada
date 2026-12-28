@@ -939,14 +939,25 @@ test('声をかけるブロッコZ: まだの食事を聞き、入れたらほ�
   a.run("food(0,vec({kcal:9000}),{n:'大盛り',m:2});render()"); is('much', 'sad');
   a.run('S.hideZ=1;render()'); assert.strictEqual(c(), ''); a.run('S.hideZ=0;cur=day(1);render()'); assert.strictEqual(c(), '');
 });
-test('3食の印: 朝・昼・夕が入ると点が増え、そろうと王冠。「食べなかった」も済みに数え、まだの食事は押すと入力へ', () => {
-  const a = load({ guide: 1 }), row = () => a.view().match(/<div class="mrow">[\s\S]*?<\/span><\/div>/)[0], cell = () => a.view().match(/<button class="here tdy"[\s\S]*?<\/button>/)[0];
-  assert(row().includes('0/3') && !row().includes('mcrown on') && (cell().match(/<u><\/u>/g) || []).length === 3);
-  a.run("food(0,vec({kcal:300}),{n:'パン',m:0});food(0,vec({kcal:90}),{n:'おやつ',m:3});render()");
+test('星と王冠: 食事のボタンと日付の下に同じ星。3食で銅、カロリーか運動で銀、ぜんぶで金。決まりは crownOf の1か所', () => {
+  const a = load({ guide: 1 }), row = () => a.view().match(/<div class="mrow">[\s\S]*?<\/button><\/div>/)[0], cell = () => a.view().match(/<button class="here tdy"[\s\S]*?<\/button>/)[0];
+  const stars = h => [...h.matchAll(/class="star( on)?"/g)].map(m => !!m[1]), same = () => assert.deepStrictEqual(stars(row()).length, stars(cell()).filter(Boolean).length, 'ボタンの星と、日付の下の星は同じ数'), c = () => a.run('crownOf(cur).c');
+  assert(row().includes('0/3') && !row().includes('mcrown on') && stars(cell()).length === 3); same();
+  a.run("food(0,vec({kcal:300}),{n:'パン',m:0});food(0,vec({kcal:90}),{n:'おやつ',m:3});render()"); same();
   assert(row().includes('1/3') && row().includes('data-act="mealview" data-m="0"') && row().includes('data-act="food" data-m="1"') && !cell().includes('crown'), '間食は3食に数えない');
-  a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); a.run("toggleSkip(2);render()");
-  assert(row().includes('mcrown on') && row().includes('食べなかった') && cell().includes('class="crown"') && cell().includes('i class="full'));
-  a.run('cur=shift(TODAY(),1);render()'); assert(!a.view().includes('class="mrow"'), '先の日には出さない');
+  a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); a.run('toggleSkip(2);render()'); same();
+  assert(c() === 'bronze' && row().includes('mcrown on bronze') && row().includes('食べなかった') && cell().includes('class="crown"') && cell().includes('class="bronze"') && cell().includes('i class="full'));
+  a.run('S.exGoal=300;exr(0,300);render()'); assert.strictEqual(c(), 'silver', '運動だけ');
+  a.run("food(0,vec({kcal:(r=>r[0]+10-netOf(totals(getDay(cur))))(dayRanges()(cur))}),{n:'夜',m:2});render()"); assert(c() === 'gold' && row().includes('mcrown on gold') && cell().includes('class="gold"'));
+  a.run('S.exGoal=9000;render()'); assert.strictEqual(c(), 'silver', 'カロリーだけ');
+  a.run('S.exGoal=0;render()'); assert.strictEqual(c(), 'gold', '運動の目安が0なら、運動は数えない');
+  a.click('crown'); assert(a.sheet().includes('金の王冠') && !a.sheet().includes('銀の王冠') && a.sheet().includes('crw gold now'), '銀の決まりは、運動の目安がある人だけ');
+  a.run("closeSheet();food(0,vec({kcal:9000}),{n:'大',m:3});render()"); assert.strictEqual(c(), 'bronze', '多めの日も、星と銅は残る');
+  a.run('cur=shift(TODAY(),1);render()'); assert(!a.view().includes('class="mrow"') && c() === '', '先の日には出さない');
+});
+test('星と王冠: 王冠の判定は、上の大きい数字と同じ目安(繰り越しも入れる)', () => {
+  const a = load({ guide: 1 }); a.run('S.span=3;for(let k=1;k<9;k++)flat(k,k%3===1?3200:1500);render()');
+  for (const k of [0, 1, 2, 5, 8]) { a.run(`cur=shift(TODAY(),-${k})`); assert.deepStrictEqual(a.json('dayRanges()(cur)'), a.json('(v=>[v.lo,v.hi])(viewStats())'), k + '日前'); }
 });
 test('まとめて入れる: 名前の中の「・」では分けない(ヴィ・ド・フランス)', () => {
   const a = load(), n = x => a.json(`splitSpoken(${JSON.stringify(x)}).map(o=>o.t)`);
@@ -2927,7 +2938,7 @@ test('まとめて入れる: 押すまで記録しない。候補を選び直し
   a.click('bulkread');
   const list = () => a.$('#blist').innerHTML;
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
-  assert(list().includes('2品を朝食に入れる') && list().includes('ふしぎ&lt;物&gt;') && list().includes('data-act="bulknfr"'));
+  assert(list().includes('2品を朝食に記録する') && list().includes('ふしぎ&lt;物&gt;') && list().includes('data-act="bulknfr"'));
   clean(list(), '読み取りの一覧');
   a.click('bulkalt', { i: '1' });
   const j = a.run("fs.bulk.lines[1].cands.findIndex(f=>f[0]==='ひきわり納豆')");
@@ -2950,13 +2961,13 @@ test('まとめて入れる: 数のあとの「かん」を食品にしない。
   a.$('#bulk').value = 'ごはん150g、みそ汁、🍣巻き寿司3本';
   a.click('bulkread');
   const list = () => a.$('#blist').innerHTML;
-  assert(list().includes('2品を夕食に入れる') && !list().includes('みかん'), '確かめていない行は数えない');
+  assert(list().includes('2品を夕食に記録する') && !list().includes('みかん'), '確かめていない行は数えない');
   assert(list().includes('data-act="bulkok" data-i="2"') && list().includes('ちがう食品かもしれません') && list().includes('まだ入らない1件'));
   a.click('bulkadd');
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)'], '黙って入らない');
   assert.deepStrictEqual(a.json('fs.bulk.lines.map(l=>[l.raw,l.unsure])'), [['巻き寿司', true]], '確かめていない行は残る');
   a.click('bulkok', { i: '0' });
-  assert(list().includes('1品を夕食に入れる') && !list().includes('data-act="bulkok"'));
+  assert(list().includes('1品を夕食に記録する') && !list().includes('data-act="bulkok"'));
   a.click('bulkadd');
   assert.deepStrictEqual(a.json('getDay(TODAY()).foods.map(f=>f.n)'), ['ごはん(白米)', '味噌汁(豆腐とわかめ)', '手巻き寿司(1本)']);
   // ほかの候補から自分で選んだときは、確かめずみ
@@ -2964,7 +2975,7 @@ test('まとめて入れる: 数のあとの「かん」を食品にしない。
   assert(!list().includes('data-act="bulkadd"'), '確かめる行だけなら、入れるボタンは出さない');
   a.click('bulkalt', { i: '0' }); a.click('bulkpick', { i: '0', j: '1' });
   assert.strictEqual(a.run('fs.bulk.lines[0].unsure'), false);
-  assert(list().includes('1品を朝食に入れる'));
+  assert(list().includes('1品を朝食に記録する'));
 });
 test('まとめて入れる: 食事の名前で始まる文、つなぎの「に」「食べて」、入れ物、短い言い方を読む', () => {
   const a = load(), read = (x, m = 1) => a.json(`parseBulk(${JSON.stringify(x)},${m}).map(l=>[l.f&&l.f[0],l.g])`);
@@ -3539,7 +3550,7 @@ test('一本化: 多め・範囲内・少なめの言葉と分類の名前は1�
 });
 
 test('日付の並び: 右端が明日、その左が今日。曜日で出し、「今日」だけ言葉にする。左は最初の記録か4週間前まで', () => {
-  const a = load({ guide: 1 }), cells = () => [...a.run('dayStrip(cur)').matchAll(/data-k="([^"]+)" aria-label="[^"]*"><i class="([^"]*)">([^<]*)(?:<svg[\s\S]*?<\/svg>)?<\/i>(?:<span class="mpip"[\s\S]*?<\/span>)?([^<]*)</g)].map(m => m.slice(1));
+  const a = load({ guide: 1 }), cells = () => [...a.run('dayStrip(cur)').matchAll(/data-k="([^"]+)" aria-label="[^"]*"><i class="([^"]*)">([^<]*)(?:<span class="(?:bronze|silver|gold)">[\s\S]*?<\/span>)?<\/i>(?:<span class="mpip"[\s\S]*?<\/span>)?([^<]*)</g)].map(m => m.slice(1));
   let c = cells(); const last = c.length - 1;
   assert.strictEqual(c[last][0], a.run('day(-1)')); assert.strictEqual(c[last - 1][0], a.run('TODAY()')); assert.strictEqual(c[0][0], a.run('day(28)'));
   assert.strictEqual(c[last - 1][3], '今日'); c.forEach((x, i) => { if (i !== last - 1) assert(/^[日月火水木金土]$/.test(x[3]), x.join()); });
@@ -4059,7 +4070,7 @@ test('見た目: 切れ目の無い長い名前や細い画面でも、横には
 });
 
 /* ===== 今日のまとめ:大きい数字は「食べた量」と「何%」、その下に「あと何kcal」、棒は1本(経緯 2026-12-28) ===== */
-const heroOf = a => { const v = a.view(); return v.slice(v.indexOf('class="hero"'), v.indexOf('class="restrow"')); };
+const heroOf = a => { const v = a.view(); return v.slice(v.indexOf('class="hero"'), v.indexOf('class="card move-card"')); };
 test('今日: 大きい数字は食べた量と%。その下に、上限まであと何kcalか。食べた+あと=食べられる量になる', () => {
   for (const [kcal, pct, head] of [[500, 21, 'あと 1844 kcal 食べられます'], [2000, 85, 'ちょうどよい範囲です。あと 344 kcal 食べられます'], [2600, 111, '目安より 256 kcal 多めです。']]) {
     const a = load({ guide: 1 });

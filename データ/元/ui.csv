@@ -187,6 +187,7 @@ copy.done.one,{n}品を入れました,Added {n} item,前の日の食事をま�
 copy.done.other,{n}品を入れました,Added {n} items,前の日の食事をまるごと入れる(今日の画面)。英語は未確認
 common.deleteNamed,{name}を削除,Delete {name},どの画面でも使う言葉。英語は未確認
 common.addTo,{name}に追加,Add to {name},どの画面でも使う言葉。英語は未確認
+common.logTo,{name}に記録する,Log to {name},記録するボタン。見出しの「{name}に追加」と分ける。英語は未確認
 common.onDay,{day}の{name},"{name}, {day}",足す窓の見出し。今日でない日のとき。英語は未確認
 common.dot,・, · ,言葉をならべるときの間の印。英語は未確認
 common.til,〜,–,数の範囲の印。英語は未確認
@@ -334,7 +335,6 @@ today.span.3,3日間,3 days,今日の画面。英語は未確認
 today.span.7,1週間,1 week,今日の画面。英語は未確認
 today.span.thisDay,この日だけ,This day,今日の画面。英語は未確認
 today.span.prevThis,前の日とこの日,2 days,今日の画面。英語は未確認
-today.rest.on,おやすみの日にする,Mark as rest day,今日の画面。英語は未確認
 today.rest.off,おやすみを解除,Unmark rest day,今日の画面。英語は未確認
 today.ex.add,運動を追加,Add exercise,今日の画面。英語は未確認
 today.ex.reached,目安に届いています。,Goal reached.,今日の画面。英語は未確認
@@ -565,8 +565,8 @@ food.bulk.noMatch,この名前の食品が見つかりませんでした。こ�
 food.bulk.alt,ほかの候補,Other matches,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.check,確かめてください:{why},Please check: {why},話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.else,ここに無いときは,If it isn’t here,話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.add.one,{n}品を{meal}に入れる,Add {n} item to {meal},話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.add.other,{n}品を{meal}に入れる,Add {n} items to {meal},話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.add.one,{n}品を{meal}に記録する,Log {n} item to {meal},話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.add.other,{n}品を{meal}に記録する,Log {n} items to {meal},話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.left.one,まだ入らない{n}件(見つからない・確かめていない)は、ここに残します。,{n} item not added yet (not found or not confirmed) stays here.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.left.other,まだ入らない{n}件(見つからない・確かめていない)は、ここに残します。,{n} items not added yet (not found or not confirmed) stay here.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.label,まとめて入れた分,Added at once,話した言葉をまとめて読み取る画面。英語は未確認
@@ -860,7 +860,6 @@ settings.exRate.example,例:運動で{ex}kcal使った日は、{p}%なら{n}kcal
 settings.exRate.exampleNone,例:運動で{ex}kcal使っても、食べてよい分には足しません。,Example: {ex}kcal of exercise adds nothing to what you may eat.,目標・設定の画面。英語は未確認
 settings.exRate.recNote,おすすめは{p}%です。,We recommend {p}%.,目標・設定の画面。英語は未確認
 settings.exRateNote,スマートウォッチ(Apple Watch など)やエアロバイクが出す消費カロリーは、実際とずれやすいので、少し控えめに数える{rate}%をおすすめにしています。,"Calories shown by smartwatches (such as Apple Watch) or exercise bikes can be off, so we recommend counting a little less: {rate}%.",目標・設定の画面。英語は未確認
-settings.restNote,旅行や体調不良などの日は、今日の画面で「{action}」を押すと、繰り越し・平均・運動の目安の計算から外せます。,"For travel or sick days, tap “{action}” on the Today screen to leave them out of carry-over, averages and exercise goals.",目標・設定の画面。英語は未確認
 ai.connect,AIとつなぐ,Connect AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.offline,通信できていません,Offline,AIとつなぐ(目標・設定)。英語は未確認
 ai.madeUrl,URL作成ずみ,URL created,設定の「AIとつなぐ」の見出しの右。英語は未確認
@@ -947,7 +946,10 @@ hk.step6,{get} を入れ、URLに上でコピーしたURLを貼る。方法は {
 hk.step7,本文に「テキスト」の欄を足す。{a} に歩数の計算の結果、{b} にアクティブエネルギーの計算の結果、{c} に体重(飛ばした方は無しで)。計算の結果は2つとも同じ名前なので、「変数を選択」で元の計算を押して選ぶ,"Add Text fields to the body: {a} = the steps result, {b} = the active energy result, {c} = weight (leave out if skipped). Both results have the same name, so use Select Variable and tap the calculation itself",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
 hk.lbNote,体重は、キログラムの数字で入れます。,"The kg value must be in kilograms. If Health shows pounds, convert it before adding.",アメリカ向けのとき。実機では未確認。英語は未確認
 hk.step8,一度、手で実行する。ヘルスケアを読む許可と、通信の許可を聞かれたら許可する,Run it once by hand. Allow reading Health and network access when asked,iPhoneのヘルスケア(目標・設定)。英語は未確認
-hk.step9,「オートメーション」で、毎日開くアプリを「開いたとき」に、このショートカットを {run} する,"In Automation, set this shortcut to {run} when you open an app you use every day",iPhoneのヘルスケア(目標・設定)。英語は未確認
+hk.auto.s1,「ショートカット」アプリの下の「オートメーション」を開き、{plus} を押す,"In the Shortcuts app, open Automation at the bottom and tap {plus}",iPhoneのヘルスケア。オートメーションの作り方。実機では未確認。英語は未確認
+hk.auto.s2,「App」を選び、毎日かならず開くアプリ(LINEなど)を選んで、「開いたとき」にする,"Choose App, pick an app you open every day, and set it to Is Opened",iPhoneのヘルスケア。オートメーションの作り方。実機では未確認。英語は未確認
+hk.auto.s3,{run} を選んで「次へ」を押す,"Choose {run} and tap Next",iPhoneのヘルスケア。オートメーションの作り方。実機では未確認。英語は未確認
+hk.auto.s4,一覧から「EatMoveZ」を選ぶ。これで、そのアプリを開くたびに自動で届きます,"Pick EatMoveZ from the list. It now sends by itself every time you open that app",iPhoneのヘルスケア。オートメーションの作り方。実機では未確認。英語は未確認
 hk.ios.search,ヘルスケアサンプルを検索,Find Health Samples,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.steps,歩数,Steps,iPhoneのヘルスケア(目標・設定)。英語は未確認
 hk.ios.today,今日である,"is today",iPhoneのヘルスケア(目標・設定)。iOSの本物の画面(2026-12-26)に合わせた。英語は未確認
@@ -1028,14 +1030,14 @@ ex.recent.head,よく使う(押すとそのまま記録),Frequently used (tap to
 ex.direct.head,数字をそのまま入れる,Enter a number directly,運動の画面。英語は未確認
 ex.direct.note,エアロバイクやゲーム、スマートウォッチ(Apple Watch など)に出た消費カロリーを入れます,"Enter the calories shown by an exercise bike, game or smartwatch (such as Apple Watch)",運動の画面。英語は未確認
 ex.direct.nameEg,例:Zwift,e.g. Zwift,運動の画面。英語は未確認
-ex.direct.go,この数字で記録する,Log this number,運動の画面。英語は未確認
+ex.direct.go,記録する,Log,運動の画面。英語は未確認
 ex.calc.head,時間から計算する,Calculate from time,運動の画面。英語は未確認
 ex.calc.noteHidden,記録した体重で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.calc.note,体重 {kg}{wu} で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}{wu} (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.per30,30分で {n}kcal,{n}kcal per 30 min,運動の画面。英語は未確認
 ex.detail.kcal,消費 kcal,kcal burned,運動の画面。英語は未確認
 ex.detail.mets,メッツ(運動の強さ),METs (intensity),運動の画面。英語は未確認
-ex.detail.go,運動を記録する,Log exercise,運動の画面。英語は未確認
+ex.detail.go,記録する,Log,運動の画面。英語は未確認
 ex.edit.recalc,時間を変えると、カロリーを計算し直します。,Changing the time recalculates calories.,運動の画面。英語は未確認
 food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
 food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認
@@ -1172,7 +1174,7 @@ import.ai.title,{date}に記録する内容,To be recorded on {date},AIに渡す
 import.ai.far,今日から1週間以上はなれた日付です。日付が合っているか確かめてください。,This date is more than a week from today. Please check it.,AIに渡す・取り込む窓。英語は未確認
 import.ai.note,AIの見積もりなので、数字は目安です。,"These are AI estimates, so treat numbers as a guide.",AIに渡す・取り込む窓。英語は未確認
 import.ai.short,長い名前は、{n}字までに短くしました。,Long names were shortened to {n} characters.,AIの返事を取り込む前の確認。英語は未確認
-import.ai.go,この内容で記録する,Record this,AIに渡す・取り込む窓。英語は未確認
+import.ai.go,記録する,Log,AIに渡す・取り込む窓。英語は未確認
 common.open,(, (,かっこの開き。英語は前に空きを入れる。
 today.ex.join,{a}{b},{a} {b},今日の画面の運動のカード。2つの文のつなぎ方。
 grp.energy,エネルギーと三大栄養素,Energy and macronutrients,栄養素の分類の見出し。記号は nutrients.csv の「分類」。英語は未確認
@@ -1294,7 +1296,7 @@ build.add.aria,{name}を1つ増やす。いま{n},Add one {name}. Now {n},具の
 build.sub.aria,{name}を1つ減らす,Remove one {name},具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 food.qadd.aria,{name}を、そのままの量で入れる,Add {name} as shown,一覧の「＋」。英語は未確認
 head.register,登録,Save,×の横の短いボタン。英語は未確認
-head.put,入れる,Add,×の横の短いボタン。英語は未確認
+head.put,記録する,Log,×の横の短いボタン。英語は未確認
 head.leave,まだ登録していません。閉じると、書いた内容は消えます。,Not saved yet. Closing will discard what you typed.,登録の画面を×で閉じるとき。英語は未確認
 meal.check.one,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.check.other,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
@@ -1304,8 +1306,25 @@ meal.bal,{meal}の栄養素,Nutrients in {meal},食事の確認の画面。英�
 meal.base.meal,{meal}だけ,{meal} only,食事の確認の画面の切りかえ。英語は未確認
 meal.base.day,{day}の全部,{day} so far,食事の確認の画面の切りかえ。英語は未確認
 meal.base.note,1日の目標の{n}分の1を、1食の目安にしています。,One meal is compared with 1/{n} of your daily target.,食事の確認の画面。英語は未確認
-meals.full,3食そろいました,All three meals logged,日付の並びと3食のボタンの読み上げ。英語は未確認
-meals.ok,3食OK,All 3,3食がそろったときの王冠の下の字。英語は未確認
+hist.stars,左から {meals},"Left to right: {meals}",履歴の7日の並びの、星の説明。英語は未確認
+crown.title,星と王冠,Stars and crowns,星と王冠。英語は未確認
+crown.bronze,銅の王冠,Bronze crown,星と王冠。英語は未確認
+crown.silver,銀の王冠,Silver crown,星と王冠。英語は未確認
+crown.gold,金の王冠,Gold crown,星と王冠。英語は未確認
+crown.short.bronze,銅,Bronze,星と王冠。英語は未確認
+crown.short.silver,銀,Silver,星と王冠。英語は未確認
+crown.short.gold,金,Gold,星と王冠。英語は未確認
+crown.row.meals,3食,Three meals,星と王冠。英語は未確認
+crown.row.kcal,カロリー,Calories,星と王冠。英語は未確認
+crown.none,まだ記録がありません,Nothing logged yet,星と王冠。英語は未確認
+crown.move,{n} / {goal}kcal,{n} / {goal}kcal,星と王冠。英語は未確認
+crown.moved,目安に届きました,Goal reached,星と王冠。英語は未確認
+crown.moveYet,目安まで、もう少しです,Not at the goal yet,星と王冠。英語は未確認
+crown.how,王冠の決まり,How crowns work,星と王冠。英語は未確認
+crown.how.bronze,朝・昼・夕の星が3つそろった日,All three meals logged,星と王冠。英語は未確認
+crown.how.silver,星3つと、カロリーか運動のどちらかが目安どおりの日,"Three meals, plus calories or exercise on target",星と王冠。英語は未確認
+crown.how.gold,星3つと、カロリーも運動も目安どおりの日,"Three meals, with calories and exercise on target",星と王冠。英語は未確認
+crown.how.goldNoEx,星3つと、カロリーが目安どおりの日,"Three meals, with calories on target",星と王冠。英語は未確認
 meals.count,3食のうち{n}食を入れました,{n} of 3 meals logged,日付の並びと王冠の読み上げ。英語は未確認
 meal.view,{meal}の栄養素を見る,See {meal} nutrients,今日の画面の食事のカード。英語は未確認
 meal.base.snack,1日の目標とくらべています。,Compared with your daily target.,間食の栄養素。英語は未確認
