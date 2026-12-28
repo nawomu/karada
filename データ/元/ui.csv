@@ -1319,7 +1319,7 @@ meals.count,3食のうち{n}食を入れました,{n} of 3 meals logged,日付�
 stage.one,1食,1 meal,星あつめとお祝い。英語は未確認
 stage.two,2食,2 meals,星あつめとお祝い。英語は未確認
 stage.three,3食,3 meals,星あつめとお祝い。英語は未確認
-cheer.got,星を{n}つ獲得！,You got {n} star!,星あつめとお祝い。英語は未確認
+cheer.got,星を{n}つ獲得！,Stars earned: {n},星あつめとお祝い。英語は未確認
 cheer.sum,いまの星 {n},Stars: {n},星あつめとお祝い。英語は未確認
 cheer.yay.1.soft,やりました！,Nice one!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。1段目(食事を1つ記録した)の見出し
 cheer.yay.2.soft,3食そろいました！,All three meals!,ごほうび(記録した時にブロッコZがほめる。段は dayMark の3つ、言い方は自分のタイプの tone)。英語は未確認。2段目(3食そろった)の見出し
@@ -1408,7 +1408,7 @@ sns.try.note,作っている途中の機能です。今は、見本の人たち�
 sns.feel.yum,おいしそう,Looks tasty,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
 sns.feel.effort,がんばった,Great effort,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
 sns.feel.great,えらい,Well done,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
-sns.feel.same,わかる,I get it,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.same,わかる,Same here,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
 sns.feel.rest,おつかれさま,Good work today,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
 sns.why.harass,いやがらせ,Harassment,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
 sns.why.starve,食べなさすぎをすすめている,Encourages eating too little,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
@@ -1420,9 +1420,9 @@ sns.cannot,今はできません。,That isn’t available right now.,みんな�
 sns.busy,回数の上限になりました。少し時間をおいてから、ためしてください。,You’ve reached the limit for now. Please wait a while and try again.,みんなの日記(SNS。試し)。英語は未確認。回数の上限(フォローの数・1日の通報の数)
 sns.back,‹ もどる,‹ Back,みんなの日記(SNS。試し)。英語は未確認。前の画面へ
 sns.join.step,{n}/{all},{n}/{all},みんなの日記(SNS。試し)。英語は未確認。参加の流れの、今の段階
-sns.join.lead,記録を続けている事を、ひとことと絵で、ほめ合う場所です。,A place to cheer each other on for keeping up the logging — with a few words and an icon.,みんなの日記(SNS。試し)。英語は未確認。参加の説明(芯は「記録を続ける事を、ほめ合う場」)
+sns.join.lead,記録を続けている事を、ひとことと絵で、ほめ合う場所です。,"A place to cheer each other on for sticking with logging, with a few words and an icon.",みんなの日記(SNS。試し)。英語は未確認。参加の説明(芯は「記録を続ける事を、ほめ合う場」)
 sns.join.p1,出すと決めた日記だけが、みんなに見えます。,Only the diary entries you choose to share are visible.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
-sns.join.p2,体重は出ません。食べた量も出ません。,"Your weight is never shown, and neither are amounts.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.p2,体重は出ません。食べた量も出ません。,"Your weight is never shown, and neither is how much you ate.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.p3,返すのは、気持ちの絵だけです。文での返事はありません。,Replies are feeling icons only. There are no written replies.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.p4,朝・昼・夕・運動は、1件ずつ別に出せます。朝に出しても、その日は続きます。,"Breakfast, lunch, dinner and exercise can each be shared separately. Sharing in the morning doesn’t close the day.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
 sns.join.start,はじめる,Get started,みんなの日記(SNS。試し)。英語は未確認。参加の説明のボタン
@@ -1450,11 +1450,11 @@ sns.following,フォロー中,Following,みんなの日記(SNS。試し)。英�
 sns.flow.same,同じタイプだけ,Same type only,みんなの日記(SNS。試し)。英語は未確認。流れのしぼりこみ(目的が同じ人)
 sns.flow.today.one,今日は{n}人が記録しました,{n} person has logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
 sns.flow.today.other,今日は{n}人が記録しました,{n} people have logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
-sns.hint,絵は、相手に届きます。{good}と{bad}は、あなたの好みの印で、相手には見えません。{bad}を押した日記は、あなたの流れから外れます。,"Feeling icons reach the other person. {good} and {bad} are your own preference marks, and nobody else sees them. Entries you mark {bad} leave your feed.",みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
+sns.hint,絵は相手に届き、{good}と{bad}は見せません。{bad}を押した日記は流れから外れます。,Feelings reach the writer. {good} and {bad} stay private. Entries you {bad} leave your feed.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
 sns.empty.follow,フォロー中の人の日記は、まだありません。「{all}」で、気になる人を見つけてみてください。,No diaries from people you follow yet. Find someone you like under “{all}”.,みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時
-sns.empty.same,同じタイプの人の日記は、まだありません。「{same}」を外すと、みんなの日記が見られます。,No diaries from people with your type yet. Turn off “{same}” to see everyone’s.,みんなの日記(SNS。試し)。英語は未確認。同じタイプが0件の時
+sns.empty.same,同じタイプの人の日記は、まだありません。「{same}」を外すと、みんなの日記が見られます。,No diaries from people of your type yet. Turn off “{same}” to see everyone’s.,みんなの日記(SNS。試し)。英語は未確認。同じタイプが0件の時
 sns.empty.all,まだ、日記がありません。最初のひとことを、出してみませんか。,No diaries yet. Why not share the first one?,みんなの日記(SNS。試し)。英語は未確認。みんなが0件の時
 sns.more,続きを見る,Show more,みんなの日記(SNS。試し)。英語は未確認。流れの下のボタン
 sns.end,ここまでです。,That’s everything.,みんなの日記(SNS。試し)。英語は未確認。流れの終わり
@@ -1497,9 +1497,9 @@ sns.set.follows,フォロー中の人,People you follow,みんなの日記(SNS�
 sns.set.mutes,流れに出していない人,Kept out of your feed,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ミュート)
 sns.set.blocks,見えなくした人,Hidden people,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ブロック)
 sns.set.unfollow,外す,Unfollow,みんなの日記(SNS。試し)。英語は未確認。フォローを外す
-sns.set.left,(やめた人),(Left),みんなの日記(SNS。試し)。英語は未確認。やめた人の名前の代わり
+sns.set.left,(やめた人),(Has left),みんなの日記(SNS。試し)。英語は未確認。やめた人の名前の代わり
 sns.leave.title,みんなの日記をやめる,Leave Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認。設定のボタン(設計 4-6)
-sns.leave.confirm,みんなの日記をやめますか。出していた日記は、みんなから見えなくなり、フォローと、付けた気持ちも消えます。日記そのものは、あなたの記録に残ります。,"Leave Everyone’s diary? Your shared entries will no longer be visible, and your follows and feelings will be removed. The diary itself stays in your own records.",みんなの日記(SNS。試し)。英語は未確認。やめる前の確かめ(何が消えるか)
+sns.leave.confirm,みんなの日記をやめますか。出していた日記は、みんなから見えなくなり、フォローと、付けた気持ちも消えます。日記そのものは、あなたの記録に残ります。,"Leave Everyone’s diary? Your shared entries will no longer be visible, and your follows and the feelings you sent will be removed. The diary itself stays in your own records.",みんなの日記(SNS。試し)。英語は未確認。やめる前の確かめ(何が消えるか)
 sns.leave.go,参加をやめる,Leave,みんなの日記(SNS。試し)。英語は未確認。確かめの窓のボタン(「やめる」は取り消しの言葉なので、分ける)
 sns.leave.no,参加を続ける,Stay,みんなの日記(SNS。試し)。英語は未確認。やめる確かめの窓の、取り消しのボタン(どの画面でも使う「やめる」だと、やめる側に読めるので、ここだけ言葉を変える)
 sns.leave.fail,電波のある所で、もう一度ためしてください。,Please try again where you have a connection.,みんなの日記(SNS。試し)。英語は未確認。やめられなかった時
@@ -1512,8 +1512,8 @@ sns.pub.page.note,あなたのページにだけ出ます。流れには出ま�
 sns.pub.none.note,だれにも見えません。,Nobody else can see it.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
 sns.pub.what,出るのは、名前・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の印(3食そろったか、運動をしたか)です。量・カロリー・体重は出ません。,"Others see your name, note, photo, food names, which day of logging it is and the day’s mark (whether all three meals and any exercise were logged). Amounts, calories and weight are never shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
-sns.pub.over,出す日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Shared entries hold up to {max} characters per note. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
-sns.pub.tooLong,出す日記のひとことは、{n}字までです。短くするか、「{none}」にすると保存できます。,"Shared entries hold up to {n} characters per note. Shorten it, or choose “{none}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
+sns.pub.over,出す日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Notes on shared entries can be up to {max} characters. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
+sns.pub.tooLong,出す日記のひとことは、{n}字までです。短くするか、「{none}」にすると保存できます。,"Notes on shared entries can be up to {n} characters. Shorten it, or choose “{none}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
 sns.pub.exAuto,運動を流れに出せるのは、1日{n}件までです。この日記は「{page}」で出ます(あとで変えられます)。,You can share up to {n} workouts a day to the feed. This one will be shared as “{page}” (you can change it later).,みんなの日記(SNS。試し)。英語は未確認。運動の4件目から。数は LIMITS.snsExFlow
 sns.demo.name.mame,まめ太(見本),Mameta (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.name.kome,こめ子(見本),Komeko (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
