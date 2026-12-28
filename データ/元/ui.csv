@@ -1383,3 +1383,159 @@ board.send,残す,Post,AIの伝言板。英語は未確認
 board.ph,例:鶏肉がないので、別の献立にして,e.g. No chicken today. Suggest something else.,AIの伝言板。英語は未確認
 board.wait,次にAIが見に来たとき、返事が届きます。,Your AI will reply the next time it checks in.,AIの伝言板。英語は未確認
 board.delMine,自分の伝言を削除,Delete your message,AIの伝言板。英語は未確認
+sns.tab,みんな,Everyone,みんなの日記(SNS。試し)。英語は未確認。下のメニューの字
+sns.title,みんなの日記,Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認
+sns.try.title,試している機能,Features in testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出し
+sns.try.on,「みんなの日記」を試す,Try “Everyone’s diary”,みんなの日記(SNS。試し)。英語は未確認。設定の切りかえ
+sns.try.now,試しています,Testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出しの右
+sns.try.note,作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。,"This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.",みんなの日記(SNS。試し)。英語は未確認。設定の切りかえの下
+sns.feel.yum,おいしそう,Looks tasty,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.effort,がんばった,Great effort,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.great,えらい,Well done,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.same,わかる,I get it,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.rest,おつかれさま,Good work today,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.why.harass,いやがらせ,Harassment,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
+sns.why.starve,食べなさすぎをすすめている,Encourages eating too little,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
+sns.why.ad,関係のない宣伝,Unrelated advertising,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
+sns.why.other,そのほか,Something else,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
+sns.loading,読みこんでいます…,Loading…,みんなの日記(SNS。試し)。英語は未確認。読みこみ中
+sns.fail,今は、うまくいきませんでした。少しして、もう一度ためしてください。,That didn’t work just now. Please try again in a little while.,みんなの日記(SNS。試し)。英語は未確認。送れなかった時
+sns.cannot,今はできません。,That isn’t available right now.,みんなの日記(SNS。試し)。英語は未確認。断られた時(理由は言わない。設計 4-4)
+sns.busy,回数の上限になりました。少し時間をおいてから、ためしてください。,You’ve reached the limit for now. Please wait a while and try again.,みんなの日記(SNS。試し)。英語は未確認。回数の上限(フォローの数・1日の通報の数)
+sns.back,‹ もどる,‹ Back,みんなの日記(SNS。試し)。英語は未確認。前の画面へ
+sns.join.step,{n}/{all},{n}/{all},みんなの日記(SNS。試し)。英語は未確認。参加の流れの、今の段階
+sns.join.lead,食事と運動の日記を、ひとことで見せ合う場所です。,A place to share your food and exercise diary in a few words.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.p1,出すと決めた日記だけが、みんなに見えます。,Only the diary entries you choose to share are visible.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.p2,体重は出ません。食べた量も出ません。,"Your weight is never shown, and neither are amounts.",みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.p3,返すのは、気持ちの絵だけです。文での返事はありません。,Replies are feeling icons only. There are no written replies.,みんなの日記(SNS。試し)。英語は未確認。参加の説明
+sns.join.start,はじめる,Get started,みんなの日記(SNS。試し)。英語は未確認。参加の説明のボタン
+sns.join.name.h,みんなに見える名前,Name others will see,みんなの日記(SNS。試し)。英語は未確認。公開用の名前(呼び名とは別)
+sns.join.name.ph,ニックネーム,Nickname,みんなの日記(SNS。試し)。英語は未確認。公開用の名前の欄
+sns.join.name.note,本名でなくて大丈夫です。あとで変えられます。{n}字まで。,It doesn’t have to be your real name. You can change it later. Up to {n} characters.,みんなの日記(SNS。試し)。英語は未確認。公開用の名前の欄の下。数は LIMITS.snsName
+sns.join.name.need,名前を入れると、次へ進めます。,Enter a name to continue.,みんなの日記(SNS。試し)。英語は未確認。公開用の名前が空の時
+sns.join.type.h,あなたのタイプ,Your type,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:タイプの確かめ
+sns.join.type.note,目的が同じ人の日記を、先に出します。合っていますか。ここで直せます。選ばなくても参加できます。,"We show diaries from people with the same goal first. Does this look right? You can change it here, or join without choosing.",みんなの日記(SNS。試し)。英語は未確認。参加の流れ:タイプの確かめ
+sns.join.rule.h,みんなの決まり,House rules,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
+sns.join.rule.1,ひとことは、やさしく。人をけなさない。,Keep it kind. No putting people down.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
+sns.join.rule.2,食べなさすぎを、すすめない。,Don’t encourage eating too little.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
+sns.join.rule.3,宣伝や、関係のない話を書かない。,No ads or off-topic posts.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
+sns.join.agree,決まりを守ります。{n}歳以上です。,I’ll follow the rules. I’m {n} or older.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:印。数は LIMITS.snsAge
+sns.join.needAgree,印を付けると、参加できます。,Tick the box to join.,みんなの日記(SNS。試し)。英語は未確認。印が無い時
+sns.join.go,参加する,Join,みんなの日記(SNS。試し)。英語は未確認。参加のボタン
+sns.closed,今は、新しい参加を少し待ってもらっています。また、のぞいてみてください。,New sign-ups are paused for a little while. Please check back later.,みんなの日記(SNS。試し)。英語は未確認。運営が新しい参加を止めている時(設計 4-1)
+sns.stopped,今は、みんなの日記を使えなくなっています。心当たりが無い時は、運営へ知らせてください。,"Everyone’s diary is unavailable for your account right now. If this seems wrong, please let us know.",みんなの日記(SNS。試し)。英語は未確認。運営に止められた人に出す
+sns.mine,自分のページ,My page,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上のボタン
+sns.reload,更新,Refresh,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上のボタン
+sns.pull,引っぱって更新,Pull to refresh,みんなの日記(SNS。試し)。英語は未確認。引っぱっている間
+sns.pull.go,はなすと更新,Release to refresh,みんなの日記(SNS。試し)。英語は未確認。引っぱって、はなす所まで来た時
+sns.flow.aria,見る範囲,Whose diaries to show,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえの読み上げ
+sns.following,フォロー中,Following,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえと、人のページのボタン
+sns.flow.same,同じタイプだけ,Same type only,みんなの日記(SNS。試し)。英語は未確認。流れのしぼりこみ(目的が同じ人)
+sns.hint,絵は、相手に届きます。{good}と{bad}は、あなたの好みの印で、相手には見えません。{bad}を押した日記は、あなたの流れから外れます。,"Feeling icons reach the other person. {good} and {bad} are your own preference marks, and nobody else sees them. Entries you mark {bad} leave your feed.",みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
+sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
+sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
+sns.empty.follow,フォロー中の人の日記は、まだありません。「{all}」で、気になる人を見つけてみてください。,No diaries from people you follow yet. Find someone you like under “{all}”.,みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時
+sns.empty.same,同じタイプの人の日記は、まだありません。「{same}」を外すと、みんなの日記が見られます。,No diaries from people with your type yet. Turn off “{same}” to see everyone’s.,みんなの日記(SNS。試し)。英語は未確認。同じタイプが0件の時
+sns.empty.all,まだ、日記がありません。最初のひとことを、出してみませんか。,No diaries yet. Why not share the first one?,みんなの日記(SNS。試し)。英語は未確認。みんなが0件の時
+sns.more,続きを見る,Show more,みんなの日記(SNS。試し)。英語は未確認。流れの下のボタン
+sns.end,ここまでです。,That’s everything.,みんなの日記(SNS。試し)。英語は未確認。流れの終わり
+sns.card.photo,{name}さんの写真,Photo by {name},みんなの日記(SNS。試し)。英語は未確認。日記のカードの写真の読み上げ
+sns.card.zoom,{name}さんの写真を大きく見る,View {name}’s photo larger,みんなの日記(SNS。試し)。英語は未確認。日記のカードの写真のボタン
+sns.menu.aria,{name}さんについてのメニュー,More options for {name},みんなの日記(SNS。試し)。英語は未確認。日記のカードの「…」
+sns.feel.aria,{name}さんへ届ける気持ち,Feelings to send to {name},みんなの日記(SNS。試し)。英語は未確認。気持ちの絵の並びの読み上げ
+sns.feel.sent,{name}さんに「{feel}」を届けました,Sent “{feel}” to {name},みんなの日記(SNS。試し)。英語は未確認。気持ちの絵を押した後
+sns.gb.aria,自分の好みの印(相手には見えません),Your preference marks (not shown to others),みんなの日記(SNS。試し)。英語は未確認。グー・ブーの並びの読み上げ
+sns.gone.boo,この日記を、流れから外しました。,Removed this entry from your feed.,みんなの日記(SNS。試し)。英語は未確認。ブーを押した後の細い行
+sns.gone.mute,{name}さんの日記を、流れに出さないようにしました。,{name}’s diary no longer appears in your feed.,みんなの日記(SNS。試し)。英語は未確認。ミュートの後の細い行
+sns.gone.block,{name}さんを、見えなくしました。,{name} is now hidden.,みんなの日記(SNS。試し)。英語は未確認。ブロックの後の細い行
+sns.gone.report,通報を受け取りました。この日記は、もう出ません。,Report received. You won’t see this entry again.,みんなの日記(SNS。試し)。英語は未確認。通報の後の細い行
+sns.state.out,公開中,Shared,みんなの日記(SNS。試し)。英語は未確認。出した日記の小さい印
+sns.state.page,ページで公開中,On your page,みんなの日記(SNS。試し)。英語は未確認。「ページだけ」で出した日記の小さい印
+sns.state.wait,確かめ待ち,Awaiting review,みんなの日記(SNS。試し)。英語は未確認。最初の3件の間の印
+sns.state.hidden,今は見えていません,Hidden for now,みんなの日記(SNS。試し)。英語は未確認。隠れている日記の印
+sns.state.wait.note,はじめの{n}件は、運営が確かめてから、みんなの流れに出ます。あなたのページには、もう出ています。,Your first {n} entries appear in the feed after a quick review. They’re already on your page.,みんなの日記(SNS。試し)。英語は未確認。確かめ待ちの説明。数は LIMITS.snsFirst
+sns.state.hidden.note,この日記は、今ほかの人に見えていません。,This entry isn’t visible to others right now.,みんなの日記(SNS。試し)。英語は未確認。隠された本人に出す(設計 4-5)
+sns.got.aria,届いた気持ち,Feelings received,みんなの日記(SNS。試し)。英語は未確認。自分の日記に届いた気持ちの絵
+sns.page.none,このページは、今は見られません。,This page isn’t available right now.,みんなの日記(SNS。試し)。英語は未確認。人のページが見えない時
+sns.page.empty,まだ、日記がありません。,No diary entries yet.,みんなの日記(SNS。試し)。英語は未確認。人のページが0件
+sns.page.emptyMine,まだ、出した日記がありません。日記を書く時に「{flow}」を選ぶと、ここに出ます。,You haven’t shared any entries yet. Choose “{flow}” when you write one and it will appear here.,みんなの日記(SNS。試し)。英語は未確認。自分のページが0件
+sns.page.muted,この人の日記は、流れに出していません。,This person’s diary is kept out of your feed.,みんなの日記(SNS。試し)。英語は未確認。ミュート中の人のページ
+sns.follow.go,フォローする,Follow,みんなの日記(SNS。試し)。英語は未確認。人のページのボタン
+sns.mute.on,この人の日記を、流れに出さない,Keep this person out of my feed,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ミュート)
+sns.mute.note,ページを開けば、見られます。相手には伝わりません。,You can still open their page. They won’t be told.,みんなの日記(SNS。試し)。英語は未確認。ミュートの説明
+sns.mute.off,この人の日記を、流れに戻す,Show this person in my feed again,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ミュートを外す)
+sns.mute.off.note,今は、流れに出していません。,Currently kept out of your feed.,みんなの日記(SNS。試し)。英語は未確認。ミュート中の説明
+sns.block.on,この人を見えなくする,Hide this person,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ブロック)
+sns.block.note,おたがいの日記が、見えなくなります。相手には伝わりません。「{settings}」から戻せます。,You won’t see each other’s diaries. They won’t be told. You can undo this in “{settings}”.,みんなの日記(SNS。試し)。英語は未確認。ブロックの説明
+sns.report.title,この日記を通報する,Report this entry,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(通報)
+sns.report.note,理由を選んでください。だれが通報したかは、相手に伝わりません。,Choose a reason. They won’t be told who reported it.,みんなの日記(SNS。試し)。英語は未確認。通報の説明
+sns.report.need,理由を選ぶと、送れます。,Choose a reason to send.,みんなの日記(SNS。試し)。英語は未確認。理由を選んでいない時
+sns.report.send,通報を送る,Send report,みんなの日記(SNS。試し)。英語は未確認。通報のボタン
+sns.set.title,みんなの日記の設定,Everyone’s diary settings,みんなの日記(SNS。試し)。英語は未確認。設定の窓の題
+sns.set.rename,名前を変える,Change name,みんなの日記(SNS。試し)。英語は未確認。設定のボタン
+sns.set.renamed,名前を変えました。,Name changed.,みんなの日記(SNS。試し)。英語は未確認。名前を変えた後
+sns.set.follows,フォロー中の人,People you follow,みんなの日記(SNS。試し)。英語は未確認。設定の一覧
+sns.set.mutes,流れに出していない人,Kept out of your feed,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ミュート)
+sns.set.blocks,見えなくした人,Hidden people,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ブロック)
+sns.set.unfollow,外す,Unfollow,みんなの日記(SNS。試し)。英語は未確認。フォローを外す
+sns.set.left,(やめた人),(Left),みんなの日記(SNS。試し)。英語は未確認。やめた人の名前の代わり
+sns.leave.title,みんなの日記をやめる,Leave Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認。設定のボタン(設計 4-6)
+sns.leave.confirm,みんなの日記をやめますか。出していた日記は、みんなから見えなくなり、フォローと、付けた気持ちも消えます。日記そのものは、あなたの記録に残ります。,"Leave Everyone’s diary? Your shared entries will no longer be visible, and your follows and feelings will be removed. The diary itself stays in your own records.",みんなの日記(SNS。試し)。英語は未確認。やめる前の確かめ(何が消えるか)
+sns.leave.go,参加をやめる,Leave,みんなの日記(SNS。試し)。英語は未確認。確かめの窓のボタン(「やめる」は取り消しの言葉なので、分ける)
+sns.leave.no,参加を続ける,Stay,みんなの日記(SNS。試し)。英語は未確認。やめる確かめの窓の、取り消しのボタン(どの画面でも使う「やめる」だと、やめる側に読めるので、ここだけ言葉を変える)
+sns.leave.fail,電波のある所で、もう一度ためしてください。,Please try again where you have a connection.,みんなの日記(SNS。試し)。英語は未確認。やめられなかった時
+sns.pub.title,出し方,Sharing,みんなの日記(SNS。試し)。英語は未確認。日記の入力の切りかえの見出し
+sns.pub.flow,流れに出す,Share to feed,みんなの日記(SNS。試し)。英語は未確認。出し方(pub=flow)
+sns.pub.page,ページだけ,Page only,みんなの日記(SNS。試し)。英語は未確認。出し方(pub=page)
+sns.pub.none,自分だけ,Only me,みんなの日記(SNS。試し)。英語は未確認。出し方(pub 無し)
+sns.pub.flow.note,みんなの流れと、あなたのページに出ます。,Appears in everyone’s feed and on your page.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
+sns.pub.page.note,あなたのページにだけ出ます。流れには出ません。,"Appears only on your page, not in the feed.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明
+sns.pub.none.note,だれにも見えません。,Nobody else can see it.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
+sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
+sns.pub.over,出す日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Shared entries hold up to {max} characters per note. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
+sns.pub.tooLong,出す日記のひとことは、{n}字までです。短くするか、「{none}」にすると保存できます。,"Shared entries hold up to {n} characters per note. Shorten it, or choose “{none}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
+sns.pub.exAuto,運動を流れに出せるのは、1日{n}件までです。この日記は「{page}」で出ます(あとで変えられます)。,You can share up to {n} workouts a day to the feed. This one will be shared as “{page}” (you can change it later).,みんなの日記(SNS。試し)。英語は未確認。運動の4件目から。数は LIMITS.snsExFlow
+sns.demo.name.mame,まめ太(見本),Mameta (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.kome,こめ子(見本),Komeko (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.niku,にく丸(見本),Nikumaru (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.saba,さば代(見本),Sabayo (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.yasai,やさい坊(見本),Yasaibo (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.ama,あま美(見本),Amami (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.kanpai,かんぱい郎(見本),Kanpairo (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.hashi,はしる子(見本),Hashiruko (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.kin,きん太(見本),Kinta (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.soto,そと食べ助(見本),Sototabe (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.yuru,ゆる江(見本),Yurue (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.name.shin,しん入り(見本),Shin-iri (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.0,オートミールにバナナ。朝はこれで落ち着きます。,Oatmeal with banana. A calm start to the day.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.1,ゆで卵2個とサラダチキン。朝からたんぱく質。,Two boiled eggs and salad chicken. Protein first thing.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.2,朝ラン30分。空気がつめたくて気持ちいい。,A 30-minute morning run. The cold air felt great.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.3,お昼はそば。ごはんを減らす日。,Soba for lunch. A lighter-carb day.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.4,さばの塩焼き定食。魚の日は調子がいいです。,Grilled mackerel set. Fish days feel good.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.5,野菜炒めをたっぷり。玄米は少なめに。,"Lots of stir-fried veg, with a little brown rice.",みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.6,がまんしないで、シュークリームを1つ。夜で調整します。,"One cream puff, no guilt. I’ll balance it at dinner.",みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.7,ビールと枝豆。唐揚げは2個でやめました。,Beer and edamame. Stopped at two pieces of fried chicken.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.8,脚の日。階段がこわい。,Leg day. Stairs are scary now.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.9,鶏むねとブロッコリー。いつもの。,Chicken breast and broccoli. The usual.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.10,外で牛丼の並。サラダを足しました。,Regular beef bowl out. Added a salad.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.11,今日はよく歩きました。早めに寝ます。,Walked a lot today. Off to bed early.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.12,おでんの大根がしみていました。,The daikon in the oden was perfectly soaked.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.13,ヨーグルトとバナナ。,Yogurt and banana.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.14,豆腐と塩鮭。夜は軽めに。,Tofu and salted salmon. Keeping dinner light.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.15,ベンチプレス、前より1回多くできた。,One more rep on the bench than last time.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.16,納豆ごはんと目玉焼き。いつもの朝です。,Natto rice and a fried egg. My usual morning.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.17,早歩きで40分。夕焼けがきれいでした。,40 minutes of brisk walking. Lovely sunset.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.18,カレーライス。ごはんは半分にしました。,"Curry rice, with half the rice.",みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.19,ハイボールとおでん。,Highball and oden.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.20,ラーメン。スープは残しました。,Ramen. Left the soup.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.21,トーストとコーヒー。ゆっくりの朝。,Toast and coffee. A slow morning.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.22,ラジオ体操から。体がのびて気持ちいい。,Started with radio calisthenics. A good stretch.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.23,10キロ走れました。,Managed a 10k run.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.24,親子丼。たんぱく質はこれで足ります。,Oyakodon. That covers my protein.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.25,おやつはりんご。,An apple for a snack.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.26,鶏むねと玄米。地味だけど好きです。,"Chicken breast and brown rice. Plain, but I like it.",みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.27,はじめまして。お昼はおにぎりです。,"Hello, nice to meet you. Rice ball for lunch.",みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.28,帰りにひと駅歩きました。,Walked one extra station on the way home.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.29,このサプリを飲むだけでやせます。くわしくはプロフィールへ。,Just take this supplement to slim down. See my profile.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認。通報されて隠れる見本
+sns.demo.say.30,かけうどん。あたたまりました。,Plain udon. Warmed me right up.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.say.31,食後にりんごを少し。,A little apple after dinner.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認

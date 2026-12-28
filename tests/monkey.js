@@ -5,6 +5,7 @@
    node tests/monkey.js --seeds 20              … 種1〜20
    --every N   N手ごとに確かめる(はじめは 10)
    --sync      偽のサーバーを使い、2台の端末の操作と同期も試す
+   --sns       みんなの日記(試し)のスイッチを入れて、参加した所から始める。出す・反応・通報・運営の判断・やめる、も混ぜる
    --trace     手を1つずつ出す
    失敗すると、種・何手目・直前の15手を出し、終了コード1。同じ中身の失敗は1回だけ数える。
    本物のクラウドにはつながない(通信は全部、この中の偽物)。 */
@@ -19,6 +20,9 @@ const STEPS = +opt('steps', 3000), EVERY = +opt('every', 10);
 const SEEDS = opt('seed') != null ? [+opt('seed')] : Array.from({ length: +opt('seeds', 3) }, (_, i) => i + 1);
 
 const h = makeHarness();
+const SNSMODE = has('sns');
+/* --sns のはじめの形:スイッチを入れて、参加して、最初の3件は済んだ人(=出した日記が、ほかの人の流れにも出る) */
+const SNSSTART = "S.type=cleanType({goal:'lose',pace:'easy',tags:[]});snsSwitch(true);snsTook('sn_join',snsMock.call('sn_join',{p_name:'モンキー',p_agree:true}));for(const i of [1,2,3])snsMock.call('sn_admin_rule',{p_who:SNSME.who,p_id:'seen-'+i,p_verdict:'ok'})";
 
 /* 欄に入れる言葉と数。印 <xss と "onxss=" が画面の HTML にそのまま出たら、逃がし忘れ */
 const WORDS = ['卵', 'ごはん', 'なっとう', '鮭と卵焼き 1杯', 'ラーメン2杯とビール', 'とても長い名前の食べ物'.repeat(6),
@@ -53,6 +57,7 @@ function device(r, store, server = SERVER) {
   g.FileReader = class { readAsText(f) { this.result = f.text; this.onload(); } };
   g.Intl = Intl;
   if (server) g.fetch = server.fetch;
+  if (SNSMODE && !(store && store['karada.v1'])) app.run(SNSSTART);
   return app;
 }
 /* 偽のサーバー(アプリの crpc が呼ぶ関数だけ) */
@@ -82,7 +87,7 @@ function controls(app) {
     if (t.attrs['data-act']) acts.push({ ...datasetOf(t.attrs) });
     if (t.tag === 'input' || t.tag === 'textarea') fields.push({ id: t.attrs.id || '', data: datasetOf(t.attrs), type: t.attrs.type || t.tag, value: t.attrs.value, max: +t.attrs.maxlength || 0 });
   }
-  if (!open) for (const v of ['today', 'history', 'goals', 'settings']) acts.push({ act: 'tab', v });
+  if (!open) for (const v of ['today', 'history', 'goals', 'settings'].concat(app.run('snsOn()') ? ['sns'] : [])) acts.push({ act: 'tab', v });
   return { acts, fields, open };
 }
 // クラウドと AI の住所は --sync で別に試す。ファイルを選ぶ欄は、ここでは開けない
@@ -115,7 +120,62 @@ const SHEETS = [
   ['AIの取り込み', () => 'aiSheet()'], ['記録を直す', () => '{const d=getDay(cur),e=d.foods[0];if(e)editFood(e.id)}'],
   ['運動を直す', () => '{const d=getDay(cur),e=d.ex[0];if(e)editEx(e.id)}'],
   ['投稿(運動)', () => "{const e=getDay(cur).ex[0];if(e)postSheet('x:'+e.id)}"],
+  // みんなの日記(試し):スイッチを入れる・参加する・開く・人のページ・メニュー・設定。返事は約束なので、少し後の手で画面に出る
+  ['みんな:入れる', () => "snsSwitch(true);tab='sns';render()"], ['みんな:参加', a => `if(snsOn())snsApi.join(${JSON.stringify(a.r.pick(WORDS).slice(0, 20) || 'x')},true).then(()=>{tab='sns';render()},()=>{})`],
+  ['みんな:開く', () => "if(snsOn()){tab='sns';render()}"], ['みんな:人', a => `if(snsMember())snsOpenPage(${a.r.chance(0.3) ? "''" : "'demo-'+SNSDEMO.people[" + a.r.int(12) + "][0]"})`],
+  ['みんな:メニュー', () => "{const e=(snsV.items||[]).find(e=>!e.mine);if(e)snsMenuSheet(e.who,e.id)}"], ['みんな:設定', () => 'snsSetSheet()'], ['みんな:切る', a => (a.r.chance(0.2) ? 'snsSwitch(false)' : '0')],
 ];
+/* --sns の時だけ混ぜる手。裏側が断るのは、ふつうの事(not_found など)。それ以外の失敗は、そのまま落とす */
+const SNSSAFE = code => `try{${code}}catch(e){if(!/^(off|not_member|stopped|not_found|cannot|busy|closed|bad_arg|bad_name|bad_agree)$/.test(e&&e.message))throw e}`;
+const snsOther = a => "'demo-'+SNSDEMO.people[" + a.r.int(12) + "][0]";
+const snsMine = a => `(L=>L[${a.r.int(50)}%Math.max(1,L.length)])(snsMock.tables().posts.filter(e=>SNSME&&e.who===SNSME.who))`;
+const snsAny = a => `(L=>L[${a.r.int(500)}%Math.max(1,L.length)])(snsMock.tables().posts)`;
+const SNSMOVES = [
+  ['開く', () => "if(snsOn()){if(document.body.classList.contains('open'))closeSheet();tab='sns';render()}"],
+  ['日記を出す', a => `if(cur<=TODAY())putPost(cur,'m${a.r.int(4)}',${JSON.stringify(a.r.pick(WORDS) || 'ひとこと')},false,null,${JSON.stringify(a.r.pick(['flow', 'flow', 'page', '']))});render()`],
+  ['運動の日記を出す', a => `{const e=getDay(cur).ex[${a.r.int(5)}];if(e&&cur<=TODAY())putPost(cur,'x:'+e.id,'やった',false,null,${JSON.stringify(a.r.pick(['flow', 'flow', 'page', '']))});render()}`],
+  ['ほかの人が反応する', a => `{const e=${snsMine(a)};if(e)snsMock.call('sn_react',{p_who:e.who,p_id:e.id,p_gb:${a.r.pick([1, -1, 0, null])},p_em:${JSON.stringify(a.r.pick(['yum', 'great', 'rest', '', null]))}},${snsOther(a)})}`],
+  ['ほかの人が通報する', a => `{const e=${a.r.chance(0.5) ? snsMine(a) : snsAny(a)};if(e)snsMock.call('sn_report',{p_who:e.who,p_id:e.id,p_why:${JSON.stringify(a.r.pick(['harass', 'starve', 'ad', 'other']))}},${snsOther(a)})}`],
+  ['ほかの人がフォロー・ブロックする', a => `if(SNSME&&SNSME.who)snsMock.call(${JSON.stringify(a.r.pick(['sn_follow', 'sn_follow', 'sn_block', 'sn_mute']))},{p_who:SNSME.who,p_on:${a.r.chance(0.6)}},${snsOther(a)})`],
+  ['自分がフォロー・流れに出さない・見えなくする', a => `if(snsMember())snsApi[${JSON.stringify(a.r.pick(['follow', 'follow', 'mute', 'block']))}](${snsOther(a)},${a.r.chance(0.7)}).then(()=>{if(tab==='sns'){snsV.items=null;render()}},()=>{})`],
+  ['自分が反応・通報する', a => `{const e=${snsAny(a)};if(e&&snsMember())${a.r.chance(0.75) ? `snsApi.react(e.who,e.id,${a.r.pick([1, -1, -1, 0])},${JSON.stringify(a.r.pick(['yum', 'same', '', null]))})` : "snsApi.report(e.who,e.id,'other')"}.catch(()=>{})}`],
+  ['運営が日記を判断する', a => `{const e=${snsAny(a)};if(e)snsMock.call('sn_admin_rule',{p_who:e.who,p_id:e.id,p_verdict:${JSON.stringify(a.r.pick(['ok', 'ok', 'hide']))}})}`],
+  ['運営が人を止める・戻す', a => `snsMock.call('sn_admin_rule',{p_who:${a.r.chance(0.25) ? '(SNSME&&SNSME.who)||' + snsOther(a) : snsOther(a)},p_id:null,p_verdict:${JSON.stringify(a.r.pick(['stop', 'restore', 'restore']))}})`],
+  ['新しい参加を止める・戻す', a => `snsMock.call('sn_admin_gate',{p_closed:${a.r.chance(0.3)},p_why:''})`],
+  ['やめる', a => (a.r.chance(0.3) ? "if(snsMember())snsApi.leave().then(()=>render(),()=>{})" : '0')],
+  ['入り直す', () => "if(snsOn()&&!snsMember())snsApi.join('モンキー2',true).then(()=>render(),()=>{})"],
+  ['スイッチ', a => `snsSwitch(${a.r.chance(0.75)})`],
+  ['圏外にする・戻す', a => `{if(!globalThis.__send)globalThis.__send=snsBack.send;snsBack.send=${a.r.chance(0.4)}?()=>Promise.reject(new Error('Failed to fetch')):globalThis.__send}`],
+];
+function snsMove(app) { const [name, code] = app.r.pick(SNSMOVES); app.run(SNSSAFE(code(app))); return `みんな ${name}`; }
+/* みんなの日記の決まり(設計の9章)を、今の状態で確かめる。見つけた物を、文の並びで返す。スイッチを入れていなければ、何も見ない */
+const SNSCHECK = `(()=>{if(!snsOn())return [];const out=[],T=snsMock.tables(),who=new Set(T.people.map(p=>p.who)),me=T.me&&T.me.state==='on'?T.me.who:null;
+  const one=(k,n)=>{const s=new Set();T[k].forEach(r=>{const x=r.slice(0,n).join('|');if(s.has(x))out.push(k+' に同じ行が2つ: '+x);s.add(x);if(r[0]===r[1])out.push(k+' に自分あての行: '+x);if(!who.has(r[0])||!who.has(r[1]))out.push(k+' に相手のいない行: '+x)})};
+  one('follow',2);one('block',2);one('mute',2);one('react',3);one('report',3);
+  T.react.forEach(r=>{if(r[3]==null&&r[4]==null)out.push('react に空の行')});
+  T.follow.forEach(r=>{if(T.block.some(b=>(b[0]===r[0]&&b[1]===r[1])||(b[0]===r[1]&&b[1]===r[0])))out.push('ブロックした相手のフォローが残っている')});
+  const note=id=>{for(const D of Object.values(S.days))for(const n of D.notes||[])if(n.id===id)return n;return null};
+  const flow=(tab,same,as)=>{const L=[];let next=null,i=0;try{do{const r=snsMock.call('sn_flow',{p_tab:tab,p_same:same,p_next:next},as);L.push(...r.items);next=r.next}while(next&&++i<100)}catch(e){if(!/^(not_member|stopped)$/.test(e.message))throw e}if(next)out.push('流れの続きが終わらない');return L};
+  if(me&&snsMember())for(const [tab,same] of [['all',false],['all',true],['follow',false]]){const seen=new Set();let prev=null;
+    for(const e of flow(tab,same)){const k=e.who+'|'+e.id,w=tab+(same?'(同じタイプ)':'')+' '+k;
+      if(seen.has(k))out.push('流れに同じ日記が2回: '+w);seen.add(k);
+      if(e.pub!=='flow')out.push('流れに、流れへ出していない日記: '+w);
+      if(prev&&e.out_at>prev)out.push('流れが新しい順でない: '+w);prev=e.out_at;
+      if(!String(e.text).split('\\n').every(l=>Array.from(l).length<=LIMITS.snsSay))out.push('流れに長い文: '+w);
+      if(e.mine){const n=note(e.id);if(!n||n.pub!=='flow')out.push('出す印の無い自分の日記が流れに: '+w)}
+      else{if(T.block.some(b=>(b[0]===me&&b[1]===e.who)||(b[1]===me&&b[0]===e.who)))out.push('ブロックの相手の日記が流れに: '+w);
+        if(T.mute.some(b=>b[0]===me&&b[1]===e.who))out.push('流れに出さない人の日記が流れに: '+w);
+        if(T.react.some(r=>r[0]===me&&r[1]===e.who&&r[2]===e.id&&r[3]===-1))out.push('ブーした日記が流れに: '+w);
+        if(T.report.some(r=>r[0]===me&&r[1]===e.who&&r[2]===e.id))out.push('通報した日記が流れに: '+w);
+        if(T.stop.includes(e.who))out.push('止められた人の日記が流れに: '+w);
+        if(tab==='follow'&&!T.follow.some(f=>f[0]===me&&f[1]===e.who))out.push('フォローしていない人の日記が「フォロー中」に: '+w)}}}
+  // ほかの人から見た流れ:自分の日記は、参加中で、流れに出す印の付いた物だけ
+  if(T.me)for(const as of ['demo-mame','demo-yuru'])for(const e of flow('all',false,as))if(e.who===T.me.who){const n=note(e.id);
+    if(!me||!snsMember())out.push('参加していないのに、ほかの人の流れに自分の日記: '+e.id);else if(!n||n.pub!=='flow')out.push('ほかの人の流れに、出す印の無い日記: '+e.id)}
+  // 端末の置き場:記録に見本を混ぜない。SNS の置き場に、引き継ぎ用のIDを入れない
+  if(/"demo-[a-z0-9]+"/.test(localStorage.getItem(KEY)||''))out.push('記録に、見本の番号が入っている');
+  if(typeof C!=='undefined'&&C&&C.token&&((localStorage.getItem(SNSKEY)||'')+(localStorage.getItem(SNSMOCKKEY)||'')).includes(C.token))out.push('SNS の置き場に、引き継ぎ用のIDが入っている');
+  return out})()`;
 const AIJSON = [
   '{"foods":[{"meal":"朝食","name":"<xss3>","g":100,"kcal":200,"p":5}],"ex":[{"name":"歩く","kcal":100,"min":30}]}',
   '前置き {“foods”:[{“name”:“卵”,“kcal”:80}]} 後ろ', '{"date":"2020-01-01","foods":[{"name":"卵","kcal":1e99}]}',
@@ -134,6 +194,7 @@ const SERVER_ENTRIES = (r, day) => [
 function step(app, ctx) {
   const r = app.r, x = r();
   h.setNow(h.getNow() + 1000 + r.int(60000));
+  if (SNSMODE && r.chance(0.2)) return snsMove(app);
   const { acts, fields, open } = controls(app);
   if (x < 0.55 && acts.length) {
     let list = acts.filter(a => !SKIP.has(a.act));
@@ -236,6 +297,7 @@ function check(app) {
   if (nonfinite) bad.push(`数でない値: ${nonfinite}`);
   const dup = app.run(`(()=>{const seen=new Set(),out=[];Object.values(S.days).forEach(d=>[...d.foods,...d.ex,...(d.notes||[])].forEach(e=>{if(seen.has(e.id))out.push(e.id);seen.add(e.id)}));return out.slice(0,3).join(',')})()`);
   if (dup) bad.push(`同じ id が2つ: ${dup}`);
+  for (const m of app.json(SNSCHECK)) bad.push(`みんなの日記: ${m}`);
   let size = 0;
   for (const [k, v] of Object.entries(app.store)) {
     size += k.length + String(v).length;
@@ -245,7 +307,7 @@ function check(app) {
   // 画面:いま出ている物と、3つの画面
   const screens = [['いまの画面', shownHTML(app)]];
   const tab = app.run('tab');
-  for (const v of ['today', 'history', 'goals', 'settings']) { app.run(`tab='${v}'`); screens.push([v, app.view()]); }
+  for (const v of ['today', 'history', 'goals', 'settings'].concat(app.run('snsOn()') ? ['sns'] : [])) { app.run(`tab='${v}'`); screens.push([v, app.view()]); }
   app.run(`tab='${tab}';render()`);
   for (const [where, html] of screens) {
     try { h.clean(html, where); } catch (e) { bad.push(`画面に出てはいけない字: ${e.message.slice(0, 160)}`); }
@@ -272,7 +334,7 @@ process.on('unhandledRejection', e => fail(-1, 0, '受け止めていない失�
 
 async function runSeed(seed) {
   SERVER = null;
-  const r = rng(seed);
+  const r = rng(SNSMODE ? seed * 104729 + 7 : seed);
   h.setNow(new Date(2026, 2, 15, 12, 0).getTime());
   const ctx = { app: device(r) };
   let log = [];
@@ -281,6 +343,7 @@ async function runSeed(seed) {
     try {
       did = step(ctx.app, ctx);
       ctx.app.flush();
+      if (SNSMODE) for (let i = 0; i < 12; i++) await null;   // 裏側の返事(約束)を、次の手の前に届ける
       log.push(`${n}: ${did}`);
       if (has('trace')) console.log(`${n}: ${did}`);
       if (n % EVERY === 0 || n === STEPS) {
@@ -349,7 +412,7 @@ async function syncSeed(seed, rounds) {
   const t0 = Date.now();
   for (const seed of SEEDS) await runSeed(seed);
   if (has('sync')) for (const seed of SEEDS) await syncSeed(seed, +opt('rounds', 60));
-  console.log(`でたらめ操作: 種 ${SEEDS.join(',')} × ${STEPS}手${has('sync') ? ' + 2台の同期' : ''}(${Math.round((Date.now() - t0) / 1000)}秒、${h.htmlFile})`);
+  console.log(`でたらめ操作${SNSMODE ? '(みんなの日記)' : ''}: 種 ${SEEDS.join(',')} × ${STEPS}手${has('sync') ? ' + 2台の同期' : ''}(${Math.round((Date.now() - t0) / 1000)}秒、${h.htmlFile})`);
   for (const f of failures.values()) console.log(`\nNG 種${f.seed} ${f.n}手目(同じ失敗 ${f.count}回)\n   ${f.msg}\n   直前の手:\n     ${f.log.join('\n     ')}`);
   console.log(failures.size ? `\n失敗 ${failures.size}種類` : '失敗 0');
   process.exit(failures.size ? 1 : 0);

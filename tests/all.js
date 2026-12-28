@@ -16,6 +16,7 @@ const STEPS = [
   ['データのつじつま', ['tests/consistency.js']],
   ['意地悪な入力', ['tests/hostile.js']],
   ['でたらめ操作', ['tests/monkey.js', '--seeds', '8', '--steps', '5000']],
+  ['でたらめ操作(みんなの日記)', ['tests/monkey.js', '--seeds', '4', '--steps', '3000', '--sns']],
   ['でたらめ操作(2台の同期)', ['tests/monkey.js', '--seeds', '20', '--steps', '1', '--sync', '--rounds', '150']],
 ];
 const times = Math.max(1, +process.argv[2] || 1);

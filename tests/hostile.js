@@ -326,6 +326,43 @@ test('画像カード: 長い名前と文でも、字が画像の幅からはみ
   assert.deepStrictEqual(out, []);
 });
 
+test('みんなの日記: 公開用の名前・ひとこと・裏側の返事が、長い文や HTML の形でも、切らずに断るか、逃がして出す', () => {
+  const a = open({ guide: 1, snsTry: true });
+  const call = (fn, args) => a.run(`(()=>{try{return JSON.stringify(snsMock.call(${JSON.stringify(fn)},${JSON.stringify(args)}))}catch(e){return e.message}})()`);
+  // 名前:長い・空・制御文字だけは、参加できない(切って入れない)
+  for (const bad of [XSS + LONG, '', '\u0000\u0007', ' '.repeat(30), EMOJI]) assert.strictEqual(call('sn_join', { p_name: bad, p_agree: true }), 'bad_name', JSON.stringify(bad).slice(0, 30));
+  a.run("tab='sns';render()"); a.click('snsstep', { v: '1' }); a.input({ id: 'snsname', value: XSS + LONG }); a.click('snsstep', { v: '2' });
+  assert.strictEqual(a.run('snsV.step'), 1, '長い名前では、次へ進まない');
+  const name = Array.from(XSS).slice(0, 20).join('');
+  a.run(`snsTook('sn_join',snsMock.call('sn_join',{p_name:${JSON.stringify(name)},p_agree:true}))`);
+  assert(a.run('snsMember()') && Array.from(a.run('SNSME.name')).length <= 20);
+  // ひとこと:出す日記は、1回80字まで。こえたら保存しない。決まりの長さなら、逃がして出す
+  a.run("tab='today';render();postSheet('m0')"); a.click('pubsel', { v: 'flow' }); set(a, '#ptx', Array.from(XSS + LONG).slice(0, 81).join('')); a.click('psave');
+  assert.strictEqual(a.run("postOf(TODAY(),'m0')"), undefined, '81字は出せない(切って保存しない)');
+  set(a, '#ptx', Array.from(XSS + RTL).slice(0, 80).join('')); a.click('psave');
+  assert.strictEqual(a.run("postOf(TODAY(),'m0').pub"), 'flow');
+  a.run('closeSheet();chatSheet()'); a.click('pubsel', { v: 'page' }); set(a, '#ctx', Array.from(EMOJI).slice(0, 80).join('')); a.click('csave');
+  // 読んだ返事を画面に入れて(裏側は同期で呼べる)、全部の画面を開く
+  const show = where => {
+    for (const code of ["snsV.who='';snsV.page=null;snsV.items=snsMock.call('sn_flow',{p_tab:'all',p_same:false,p_next:null}).items;tab='sns';render()",
+      "snsV.who=SNSME.who;snsV.page=snsMock.call('sn_page',{p_who:null,p_next:null});render()", "snsV.who='demo-mame';snsV.page=snsMock.call('sn_page',{p_who:'demo-mame',p_next:null});render()",
+      "{const e=snsV.page.items[0];snsMenuSheet(e.who,e.id);snsWhy('ad')}", "snsS={name:SNSME.name,...snsMock.call('sn_people',{})};snsSetDraw()", "{const e=snsV.page.items[0];snsZoom(e.who,e.id)}",
+      "snsV.who='';snsV.page=null;snsV.gone[snsKey(snsV.items[0].who,snsV.items[0].id)]='block';render()", "tab='today';cur=TODAY();render()", "postSheet('m0')"]) {
+      a.run('if(document.body.classList.contains("open"))closeSheet()');
+      for (const e of Object.values(a.els)) e.innerHTML = '';
+      a.run(code); cleanScreen(a, `${where} ${code.slice(0, 40)}`);
+    }
+  };
+  show('自分の文'); a.run("closeSheet();tab='today';render()"); assert(a.$('#view').innerHTML.includes('pubtag'), '出した日記に、公開中の印');
+  // 裏側が、意地悪な名前と文を返した時(本物のサーバーに替えた後も、画面は逃がして出す)
+  a.run(`{const send=snsMock.call;snsMock.call=(fn,args,as)=>{const r=send(fn,args,as),bad=${JSON.stringify(XSS)};
+    const fix=e=>Object.assign(e,{name:bad,text:bad+'\\n'+bad,ats:['<xss>','<xss>'],at:bad,names:[bad,bad],type:{goal:bad,pace:bad,tags:[bad]},slot:bad,photo:'https://x.test/"onxss="1'});
+    if(r&&Array.isArray(r.items))r.items.forEach(fix);if(r&&r.person)Object.assign(r.person,{name:bad,type:{goal:bad}});
+    for(const k of ['follows','blocks','mutes'])if(r&&r[k])r[k].forEach(p=>{p.name=bad});return r}}`);
+  call('sn_follow', { p_who: 'demo-mame' }); call('sn_mute', { p_who: 'demo-kome' }); call('sn_block', { p_who: 'demo-niku' });
+  show('裏側の返事');
+});
+
 let pass = 0, failed = 0;
 const only = process.argv[2];
 for (const [name, fn] of cases) {

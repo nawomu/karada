@@ -38,7 +38,7 @@ function load(state, extra, script, lang, hash) {
   const $el = q => els[q] || (els[q] = element());
   const on = (type, fn) => (handlers[type] || (handlers[type] = [])).push(fn);
   const ctx = {
-    console, Date: FixedDate,
+    console, Date: class extends FixedDate {}, // 開くたびに別の Date。1つのテストが Date.now を差しかえても、次のテストへ残らない
     // Object.keys(localStorage) で保存の名前が並ぶのは、本物と同じ
     localStorage: new Proxy({ getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }, { ownKeys: () => [...new Set([...Object.keys(store), 'getItem', 'setItem', 'removeItem'])], getOwnPropertyDescriptor: (o, k) => k in o ? { ...Object.getOwnPropertyDescriptor(o, k), configurable: true } : { value: store[k], enumerable: true, configurable: true } }),
     document: { querySelector: $el, querySelectorAll: () => [], addEventListener: on, createElement: () => (app.lastCreated = element()), body: element(), activeElement: null, hidden: false },
@@ -982,10 +982,10 @@ for (const part of [0, 1, 2, 3]) test(`メーカーの商品: 名前を打つと
 test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
   const a = load({ guide: 1 }), folds = () => [...a.view().matchAll(/<details class="card nrm set" data-og="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? '+' : ''));
   a.run(`C={token:'${'c'.repeat(48)}',known:{},queue:[],ai:true,aik:'${'b'.repeat(48)}'};cstat='ok';tab='settings'`);
-  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai', 'sethk', 'setdata']);
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai', 'sethk', 'settry', 'setdata']);
   assert(a.view().includes(a.run("t('ai.saving')")), '閉じていても、今の様子が見える');
   a.run("openG.add('setai')"); a.click('aiedit'); assert.strictEqual(a.run('S.aiEdit'), true);
-  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai+', 'sethk', 'setdata'], '押しても、開いた欄は開いたまま');
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai+', 'sethk', 'settry', 'setdata'], '押しても、開いた欄は開いたまま');
   assert(/class="ckb" data-act="aiedit" aria-pressed="true"/.test(a.view()));
   a.click('idset'); assert(folds().includes('setid+')); a.run('openHome()'); assert(folds().includes('setdata+'));
 });
@@ -3755,7 +3755,7 @@ test('一覧の「＋」: 量の画面を通らずに、書いてある量のま
   a.run("fs.sort=IX.p;foodRows()"); assert(!a.$('#flist').innerHTML.includes('data-act="qadd"'), '100gあたりで並べているときは出さない');
   // 下の主なボタンは、×の横にも出る。画面を足したら HGO にも足す
   const H = a.json('HGO'), src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), acts = [...src.matchAll(/class="go [^>]*data-act="([a-z]+)"/g)].map(m => m[1]).concat([...src.matchAll(/setFoot\(st,'.','([a-z]+)'/g)].map(m => m[1]));
-  assert.deepStrictEqual(acts.filter(x => !H[x] && !['papply', 'termsok', 'wnext', 'wstart', 'wid', 'cshare', 'update', 'aiparse'].includes(x)), []);
+  assert.deepStrictEqual(acts.filter(x => !H[x] && !['papply', 'termsok', 'wnext', 'wstart', 'wid', 'cshare', 'update', 'aiparse', 'snsstep'].includes(x)), []);
 });
 test('具のある料理: おでんをさがすと具を選べて、押した数だけ入り、1品の記録になる', () => {
   const a = load({ guide: 1 }), B = a.json('BUILDS'), html = () => a.$('#fbody').innerHTML, q = x => { a.run(`foodSheet(2);fs.q=${JSON.stringify(x)};foodRows()`); return a.$('#flist').innerHTML; };
@@ -3968,6 +3968,7 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']", 'aitip.': "AITIPS.flatMap(k=>[k,k+'.say'])",
+  'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['boo','mute','block','report']",
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
 const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
@@ -4933,7 +4934,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`#flist .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'", "'#view .zline .logo'", "'#view .zline span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsBtnQ(who,id,'snsfeel',r.em", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#flist .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'", "'#view .zline .logo'", "'#view .zline span','jr'"]);
 });
 test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
   const a = load({ guide: 1 });
@@ -5261,6 +5262,1302 @@ test('動き: 食品を足すと、下の帯のボタンが弾み、閉じると
   d.click('undo'); d.click('ex'); d.click('close');
   assert.deepStrictEqual(d.json('moving()'), []);
   assert.strictEqual(d.run('jlNow.length'), 0);
+});
+
+/* ===== みんなの日記(SNS。試し)の土台 =====
+   設計は 調査/SNS_最初の版の設計.md(合格の線は 9章)。裏側は、アプリの中の見本(snsMock)。返事の形は server/draft_sns.sql の頭の一覧。 */
+const snsCall = (a, fn, args, as) => a.json(`snsMock.call(${JSON.stringify(fn)},${JSON.stringify(args || {})}${as ? ',' + JSON.stringify(as) : ''})`);
+const snsErr = (a, fn, args, as) => a.run(`(()=>{try{snsMock.call(${JSON.stringify(fn)},${JSON.stringify(args || {})}${as ? ',' + JSON.stringify(as) : ''});return ''}catch(e){return e.message}})()`);
+/* スイッチを入れて、参加した人 */
+const snsIn = state => { const a = load({ guide: 1, snsTry: true, ...state }); a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'テストの人',p_agree:true}))"); return a; };
+/* 流れを最後まで読む */
+const snsAll = (a, tab, same, as) => { const out = []; let next = null, n = 0; do { const r = snsCall(a, 'sn_flow', { p_tab: tab || 'all', p_same: !!same, p_next: next }, as); out.push(...r.items); next = r.next; assert(++n < 20); } while (next); return out; };
+const snsIds = L => L.map(e => e.id);
+
+test('SNS: 試しのスイッチを入れていない人は、画面・保存・通信が前と同じ', async () => {
+  const a = load({ guide: 1 });
+  a.run(RICH); a.run("note(0,{id:postId(day(0),'m1'),text:'ひるごはん',post:'m1',at:'12:00'})");
+  assert(!/data-v="sns"/.test(HTML.match(/<nav>([\s\S]*?)<\/nav>/)[1]), '下のメニューの HTML に「みんな」を置かない');
+  assert.strictEqual(a.run('snsOn()'), false);
+  a.run('save()');
+  assert(!('snsTry' in JSON.parse(a.store['karada.v1'])), '保存の形に、スイッチの項目が増えない');
+  assert.deepStrictEqual(Object.keys(a.store).filter(k => k.includes('sns')), [], 'SNS の保存を作らない');
+  const before = [a.json('localEntries()'), a.json('settingsOut()')];
+  a.run("putPost(day(0),'m1','ひるごはん',false,null,'flow')");   // 出し方を渡しても、付かない
+  assert.strictEqual(a.run("postOf(day(0),'m1').pub"), undefined);
+  assert.deepStrictEqual([a.json('localEntries()'), a.json('settingsOut()')], before);
+  assert(!('snsTry' in a.json('settingsOut()')), 'スイッチは端末だけ');
+  a.run("tab='sns'"); a.view(); assert.strictEqual(a.run('tab'), 'today', '「みんな」の画面は開かない');
+  assert.strictEqual(await a.run("snsApi.flow().then(()=>'ok',e=>e.message)"), 'off', '裏側を呼ばない');
+  assert.strictEqual(await a.run("snsApi.join('なまえ',true).then(()=>'ok',e=>e.message)"), 'off');
+  assert.strictEqual(a.run('snsMember()'), false);
+  assert.deepStrictEqual(Object.keys(a.store).filter(k => k.includes('sns')), []);
+  a.run("tab='settings'"); assert(a.view().includes(a.run("t('sns.try.on')")), '設定に、試しのスイッチがある');
+});
+
+test('SNS: スイッチを入れると「みんな」が出て、切ると元に戻る。見本の状態は、記録にもクラウドの形にも入らない', async () => {
+  const a = load({ guide: 1 });
+  a.run(RICH); a.run('save()');
+  const before = [a.json('localEntries()'), a.json('settingsOut()')];
+  a.run("tab='settings'"); a.view(); a.click('snstry');
+  assert.strictEqual(a.run('S.snsTry'), true);
+  assert.strictEqual(JSON.parse(a.store['karada.v1']).snsTry, true);
+  assert(a.run('snsNavBtn()').includes('data-v="sns"') && a.run('snsNavBtn()').includes(a.run("t('sns.tab')")));
+  a.click('tab', { v: 'sns' }); assert.strictEqual(a.run('tab'), 'sns');
+  const v = a.$('#view').innerHTML; clean(v, 'みんな'); assert(v.includes(a.run("t('sns.title')")));
+  assert.strictEqual((await a.run("snsApi.join('なまえ',true)")).member, true);
+  assert.strictEqual(a.run('snsMember()'), true);
+  await a.run("snsApi.follow('demo-mame')"); await a.run("snsApi.react('demo-mame','demo-0',1,'yum')");
+  assert(a.store['karada.sns'] && a.store['karada.sns.mock'], '端末の、記録とは別の名前に置く');
+  assert.deepStrictEqual([a.json('localEntries()'), a.json('settingsOut()')], before, '同期の形は変わらない');
+  const S1 = JSON.parse(a.store['karada.v1']);
+  assert(!JSON.stringify(S1).includes('demo-mame') && !JSON.stringify(S1).includes('なまえ'), '見本の状態を、記録 S に混ぜない');
+  // 開き直しても、参加したまま
+  const b = load(undefined, { ...a.store }); assert.strictEqual(b.run('snsMember()'), true);
+  assert.strictEqual((await b.run('snsApi.me()')).name, 'なまえ');
+  // 切る
+  a.run("tab='settings'"); a.view(); a.click('snstry');
+  assert.strictEqual(a.run('snsOn()'), false);
+  assert(!('snsTry' in JSON.parse(a.store['karada.v1'])));
+  a.run("tab='sns'"); a.view(); assert.strictEqual(a.run('tab'), 'today');
+  assert.strictEqual(a.run('snsMember()'), false);
+  assert.strictEqual(await a.run("snsApi.me().then(()=>'ok',e=>e.message)"), 'off');
+});
+
+test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義が1か所。数はサーバーの下書きと同じ', () => {
+  const a = load({ guide: 1 });
+  const feels = a.json('SNSFEELS'), whys = a.json('SNSWHYS'), demo = a.json('SNSDEMO'), L = a.json('LIMITS');
+  assert.strictEqual(feels.length, 5); assert.strictEqual(new Set(feels.map(f => f[0])).size, 5);
+  assert(feels.every(f => /^[a-z]{1,12}$/.test(f[0]) && f[1] && f[2]));
+  assert.deepStrictEqual(whys.map(w => w[0]), ['harass', 'starve', 'ad', 'other']);
+  for (const name of ['SNSFEELS', 'SNSWHYS', 'SNSDEMO', 'snsApi', 'snsBack', 'snsMock']) assert.strictEqual((APPSRC.match(new RegExp(`const ${name}=`, 'g')) || []).length, 1, name);
+  assert.strictEqual((APPSRC.match(/snsMock\./g) || []).length, 2, '見本の裏側を呼ぶのは snsBack の1か所(send と put)');
+  assert.strictEqual((APPSRC.match(/\.pub=[^=]/g) || []).length, 2, '出し方を付けるのは setPub と、読みこみの postX だけ');
+  assert.strictEqual((APPSRC.match(/S\.snsTry/g) || []).length, 3, 'スイッチを見るのは snsOn、変えるのは snsSwitch だけ');
+  // 見本の人:作り物と分かる名前、タイプはばらばら
+  assert(demo.people.length >= 10 && demo.people.length <= 14);
+  const types = a.json('TYPES'), vals = k => types.find(x => x[0] === k)[2].map(c => c[0]);
+  for (const [k, goal, pace, tags] of demo.people) {
+    assert(vals('goal').includes(goal) && vals('pace').includes(pace) && tags.every(x => vals('tags').includes(x)), k);
+    assert(a.run(`t('sns.demo.name.${k}')`).includes('見本') && a.run(`t('sns.demo.name.${k}',null,'en')`).includes('sample'), k);
+    assert(a.run(`Array.from(t('sns.demo.name.${k}')).length`) <= L.snsName);
+  }
+  assert(new Set(demo.people.map(p => p[1])).size >= 4, '目的が4つとも出てくる');
+  const fid = new Set(a.json('FID')), ex = new Set(a.json('EXMET').map(e => e[0])), who = new Set(demo.people.map(p => p[0]));
+  demo.posts.forEach(([k, ago, slot, at, items, pub], i) => {
+    assert(a.run(`Array.from(t('sns.demo.say.${i}')).length`) <= L.snsSay, 'ひとことは上限まで: ' + i);
+    assert(/^([01]\d|2[0-3]):[0-5]\d$/.test(at), i);
+    if (!k) return;
+    assert(who.has(k) && /^(m[0-3]|x|chat)$/.test(slot) && ['flow', 'page'].includes(pub) && ago >= 0, i);
+    assert(items.every(x => (slot === 'x' ? ex : fid).has(x)), '食べ物・運動の番号がある: ' + i);
+  });
+  demo.reports.forEach(([i, k, why]) => assert(demo.posts[i][0] && who.has(k) && whys.some(w => w[0] === why)));
+  // 数は、サーバーの下書きと同じ(下書きがある間)
+  const file = path.join(__dirname, '..', 'server', 'draft_sns.sql');
+  if (fs.existsSync(file)) {
+    const sql = fs.readFileSync(file, 'utf8'), lim = k => +sql.match(new RegExp(`when '${k}'\\s+then (\\d+)`))[1];
+    const same = { sn_page: 'snsPage', sn_say: 'snsSay', sn_lines: 'lineMax', sn_name: 'snsName', sn_names: 'snsNames', sn_photo_days: 'snsPhotoDays', sn_first: 'snsFirst', sn_rep_days: 'snsRepDays', sn_rep_n: 'snsRepN', sn_follow_max: 'snsFollowMax', sn_report_day: 'snsReportDay', sn_admin: 'snsAdmin', sn_chat: 'chatMax', sn_out_day: 'snsOutDay', sn_hide_max: 'snsHideMax' };
+    for (const [s, k] of Object.entries(same)) assert.strictEqual(L[k], lim(s), `${k} と ${s}`);
+    assert.deepStrictEqual([...sql.matchAll(/when '(sn_\w+)'/g)].map(m => m[1]).filter(k => !(k in same)), [], '下書きに足した数は、ここにも足す');
+    const api = APPSRC.match(/\nconst snsApi=\{[\s\S]*?\n\};/)[0], fns = [...api.matchAll(/snsCall\('(sn_\w+)'(?:,\{([^}]*)\})?/g)];
+    assert.strictEqual(fns.length, 12);
+    for (const [, f, args] of fns) {   // 呼ぶ関数と、渡す名前は、下書きの関数の頭と同じ
+      const head = (sql.match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
+      assert(head !== undefined, '下書きに無い関数: ' + f);
+      assert.deepStrictEqual(['p_token', ...(args || '').split(',').filter(Boolean).map(x => x.split(':')[0].trim())], head.split(',').map(x => x.trim().split(' ')[0]), f);
+    }
+  }
+});
+
+test('SNS: 見本の裏側。参加する・名前・決まりの印・新しい参加を止める・やめる', () => {
+  const a = load({ guide: 1, snsTry: true });
+  assert.deepStrictEqual(snsCall(a, 'sn_me'), { member: false, closed: false });
+  assert.strictEqual(snsErr(a, 'sn_flow'), 'not_member');
+  assert.strictEqual(snsErr(a, 'sn_join', { p_name: 'なまえ', p_agree: false }), 'bad_agree');
+  assert.strictEqual(snsErr(a, 'sn_join', { p_name: '   ', p_agree: true }), 'bad_name');
+  assert.strictEqual(snsErr(a, 'sn_join', { p_name: 'あ'.repeat(21), p_agree: true }), 'bad_name');
+  assert.strictEqual(snsErr(a, 'sn_nothing'), 'bad_arg'); assert.strictEqual(snsErr(a, 'constructor'), 'bad_arg');
+  snsCall(a, 'sn_admin_gate', { p_closed: true, p_why: '見きれない' });
+  assert.strictEqual(snsErr(a, 'sn_join', { p_name: 'なまえ', p_agree: true }), 'closed', '止めている間は、だれも参加できない');
+  assert.deepStrictEqual(snsCall(a, 'sn_me'), { member: false, closed: true });
+  assert(snsAll(a, 'all', false, 'demo-mame').length > 20, '今いる人は、今までどおり使える');
+  snsCall(a, 'sn_admin_gate', { p_closed: false });
+  a.run("S.type=cleanType({goal:'lose',pace:'easy',tags:['veg'],tone:'hard'})");
+  const me = snsCall(a, 'sn_join', { p_name: '  な\u0000ま   え ', p_agree: true });
+  assert.deepStrictEqual(Object.keys(me), ['member', 'who', 'name', 'state', 'joined_at', 'cleared', 'type']);
+  assert.deepStrictEqual([me.member, me.name, me.state, me.cleared, me.type], [true, 'なま え', 'on', false, { goal: 'lose', pace: 'easy', tags: ['veg'] }]);
+  assert.strictEqual(a.run('S.pid===' + JSON.stringify(me.who)), false, '人の番号は、端末の pid とは別');
+  assert.deepStrictEqual(snsCall(a, 'sn_join', { p_name: 'べつ', p_agree: true }), me, '2回押しても1人。名前も変わらない');
+  assert.strictEqual(snsCall(a, 'sn_rename', { p_name: 'あたらしい' }).name, 'あたらしい');
+  assert.strictEqual(snsErr(a, 'sn_rename', { p_name: '' }), 'bad_name');
+  snsCall(a, 'sn_follow', { p_who: 'demo-mame' }); snsCall(a, 'sn_block', { p_who: 'demo-kome' }); snsCall(a, 'sn_react', { p_who: 'demo-niku', p_id: 'demo-1', p_gb: 1 });
+  assert.deepStrictEqual(snsCall(a, 'sn_leave'), { ok: true }); assert.deepStrictEqual(snsCall(a, 'sn_leave'), { ok: true });
+  assert.strictEqual(snsCall(a, 'sn_me').member, false); assert.strictEqual(snsErr(a, 'sn_flow'), 'not_member');
+  const T = a.json('snsMock.tables()');
+  assert.deepStrictEqual([T.follow.length, T.react.length, T.block.length], [0, 0, 1], 'フォローと反応は消える。ブロックの行は残る');
+  const again = snsCall(a, 'sn_join', { p_name: 'もどった', p_agree: true });
+  assert.deepStrictEqual([again.who, again.joined_at, again.name], [me.who, me.joined_at, 'もどった'], '入り直しても、同じ人');
+  assert(!snsIds(snsAll(a)).some(id => ['demo-3', 'demo-14', 'demo-25'].includes(id)), '入り直しても、ブロックは効いたまま');
+  // 運営が止める
+  snsCall(a, 'sn_admin_rule', { p_who: me.who, p_id: null, p_verdict: 'stop' });
+  assert.strictEqual(snsCall(a, 'sn_me').state, 'stopped'); assert.strictEqual(snsErr(a, 'sn_flow'), 'stopped'); assert.strictEqual(snsErr(a, 'sn_join', { p_name: 'x', p_agree: true }), 'stopped');
+  snsCall(a, 'sn_admin_rule', { p_who: me.who, p_id: null, p_verdict: 'restore' });
+  assert.strictEqual(snsCall(a, 'sn_me').state, 'on');
+  a.run('snsMock.reset()'); assert.deepStrictEqual(snsCall(a, 'sn_me'), { member: false, closed: false });
+});
+
+test('SNS: 流れを作る決まり。新しい順・20件ずつ・ページだけ・最初の3件・通報2人・フォロー中・同じタイプ・古い写真', () => {
+  const a = snsIn({ type: { goal: 'lose', pace: '', tags: [] } }), L = a.json('LIMITS');
+  const first = snsCall(a, 'sn_flow'), all = snsAll(a), ids = snsIds(all);
+  assert.strictEqual(first.items.length, L.snsPage); assert(first.next && all.length > L.snsPage);
+  assert.strictEqual(new Set(all.map(e => e.who + '|' + e.id)).size, all.length, '続きを読んでも、同じ日記が2回出ない');
+  assert.deepStrictEqual(all.map(e => e.out_at), all.map(e => e.out_at).sort().reverse(), '新しく出した順');
+  assert(all.every(e => e.pub === 'flow'), '「ページだけ」は流れに出ない');
+  assert(!ids.includes('demo-13') && !ids.includes('demo-19'));
+  assert(!all.some(e => e.who === 'demo-shin'), '最初の3件がたまるまで、流れに出ない');
+  assert(!ids.includes('demo-29'), '2人が通報した日記は、3人目の画面に出ない');
+  const keys = ['who', 'name', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'mine', 'my'];
+  for (const e of all) { assert.deepStrictEqual(Object.keys(e), keys); assert.deepStrictEqual(Object.keys(e.my), ['gb', 'em']); assert(e.text && Array.from(e.text.split('\n')[0]).length <= L.snsSay && /^\d{4}-\d\d-\d\d$/.test(e.day)); }
+  clean(JSON.stringify(all).replace(/null/g, ''), '流れ');
+  assert(all.some(e => e.slot === 'x' && e.names.length === 1) && all.some(e => e.slot === 'chat' && !e.names.length) && all.some(e => /^m[0-3]$/.test(e.slot) && e.names.length > 1));
+  const two = all.find(e => e.id === 'demo-30'); assert.deepStrictEqual([two.ats, two.text.split('\n').length], [['18:50', '20:30'], 2], '継ぎ足しは、同じ1件の中');
+  const old = all.find(e => e.id === 'demo-26'); assert(old.photo === null && old.text, '30日をすぎた写真は返らない。文は残る');
+  assert(all.find(e => e.id === 'demo-0').photo.startsWith('data:image/svg+xml,'));
+  assert(all.every(e => e.day <= a.run('TODAY()') && Date.parse(e.out_at) <= NOW), '先の時刻の日記は無い');
+  // 同じタイプ=目的が同じ人だけ
+  const same = snsAll(a, 'all', true); assert(same.length && same.every(e => e.type.goal === 'lose') && same.length < all.length);
+  a.run('S.type=cleanType()'); assert.deepStrictEqual(snsAll(a, 'all', true), [], '自分の目的が空なら、自分の日記だけ');
+  // フォロー中
+  assert.deepStrictEqual(snsAll(a, 'follow'), []);
+  assert.deepStrictEqual(snsCall(a, 'sn_follow', { p_who: 'demo-mame' }), { ok: true, following: true });
+  snsCall(a, 'sn_follow', { p_who: 'demo-mame' }); assert.strictEqual(a.run('snsMock.tables().follow.length'), 1, '2回送っても1件');
+  const fl = snsAll(a, 'follow'); assert(fl.length && fl.every(e => e.who === 'demo-mame'));
+  assert.deepStrictEqual(snsCall(a, 'sn_people').follows, [{ who: 'demo-mame', name: a.run("t('sns.demo.name.mame')") }]);
+  assert.deepStrictEqual(snsCall(a, 'sn_follow', { p_who: 'demo-mame', p_on: false }), { ok: true, following: false }); assert.deepStrictEqual(snsAll(a, 'follow'), []);
+  assert.strictEqual(snsErr(a, 'sn_follow', { p_who: 'demo-none' }), 'cannot'); assert.strictEqual(snsErr(a, 'sn_follow', { p_who: a.run('SNSME.who') }), 'cannot');
+  assert.strictEqual(snsErr(a, 'sn_flow', { p_tab: 'x' }), 'bad_arg'); assert.strictEqual(snsErr(a, 'sn_flow', { p_next: { at: 'x' } }), 'bad_arg');
+  // 運営が「問題なし」にすると戻る。隠すと消える
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-soto', p_id: 'demo-29', p_verdict: 'ok' }); assert(snsIds(snsAll(a)).includes('demo-29'));
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-soto', p_id: 'demo-29', p_verdict: 'hide' }); assert(!snsIds(snsAll(a)).includes('demo-29'));
+  for (const id of ['demo-27', 'demo-28']) snsCall(a, 'sn_admin_rule', { p_who: 'demo-shin', p_id: id, p_verdict: 'ok' });
+  assert(!snsAll(a).some(e => e.who === 'demo-shin'), '2件では、まだ出ない');
+  const list = snsCall(a, 'sn_admin_list'); assert(list.ok && list.counts.on === 13 && Array.isArray(list.wait));
+  // 止められた人の日記は、どこにも出ない
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-kin', p_id: null, p_verdict: 'stop' });
+  assert(!snsAll(a).some(e => e.who === 'demo-kin')); assert.strictEqual(snsErr(a, 'sn_page', { p_who: 'demo-kin' }), 'not_found');
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-kin', p_id: null, p_verdict: 'restore' }); assert(snsAll(a).some(e => e.who === 'demo-kin'));
+});
+
+test('SNS: ブロック・ミュート・ブー・気持ちの絵・通報は、自分の画面にだけ効く。2回送っても1件', () => {
+  const a = snsIn(), has = (id, as) => snsIds(snsAll(a, 'all', false, as)).includes(id), rows = k => a.run(`snsMock.tables().${k}.length`);
+  const other = () => snsIds(snsAll(a, 'all', false, 'demo-yuru')), base = other();
+  // ブー:自分の流れから消える。ほかの人の流れは変わらない。ページでは見えて、外せる
+  assert(has('demo-0'));
+  assert.deepStrictEqual(snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_gb: -1, p_em: 'yum' }), { ok: true, gb: -1, em: 'yum' });
+  snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_gb: -1, p_em: 'yum' }); assert.strictEqual(rows('react'), 1, '同じ反応を2回送っても1件');
+  assert(!has('demo-0')); assert.deepStrictEqual(other(), base);
+  const pg = snsCall(a, 'sn_page', { p_who: 'demo-mame' });
+  assert.deepStrictEqual(Object.keys(pg.person), ['who', 'name', 'type', 'me', 'following', 'muted']);
+  assert.deepStrictEqual(pg.items.find(e => e.id === 'demo-0').my, { gb: -1, em: 'yum' });
+  assert.deepStrictEqual(snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_gb: 0 }), { ok: true, gb: null, em: 'yum' }, 'グー・ブーだけ外す。気持ちの絵は残る'); assert(has('demo-0'));
+  assert.deepStrictEqual(snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_em: '' }), { ok: true, gb: null, em: null }); assert.strictEqual(rows('react'), 0, '両方とも無しなら、行を消す');
+  assert.strictEqual(snsErr(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_gb: 2 }), 'bad_arg'); assert.strictEqual(snsErr(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_em: 'YUM!' }), 'bad_arg');
+  assert.strictEqual(snsErr(a, 'sn_react', { p_who: 'demo-mame', p_id: 'nai', p_gb: 1 }), 'not_found'); assert.strictEqual(snsErr(a, 'sn_react', { p_who: 'demo-soto', p_id: 'demo-29', p_gb: 1 }), 'not_found', '隠れている日記には付けられない');
+  // 気持ちの絵は、相手に届く(相手の画面の got)
+  const got = () => snsCall(a, 'sn_page', {}, 'demo-mame').items.find(e => e.id === 'demo-12').got.great || 0, g0 = got();
+  snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-12', p_em: 'great' }); assert.strictEqual(got(), g0 + 1);
+  // ミュート:流れから消える。ページでは見える
+  assert.deepStrictEqual(snsCall(a, 'sn_mute', { p_who: 'demo-niku' }), { ok: true, muted: true }); snsCall(a, 'sn_mute', { p_who: 'demo-niku' }); assert.strictEqual(rows('mute'), 1);
+  assert(!snsAll(a).some(e => e.who === 'demo-niku')); assert(snsCall(a, 'sn_page', { p_who: 'demo-niku' }).person.muted && snsCall(a, 'sn_page', { p_who: 'demo-niku' }).items.length);
+  assert.deepStrictEqual(other(), base);
+  snsCall(a, 'sn_mute', { p_who: 'demo-niku', p_on: false }); assert(snsAll(a).some(e => e.who === 'demo-niku'));
+  // ブロック:どの切りかえでも出ない。たがいのフォローも消える。相手からも見えない
+  snsCall(a, 'sn_follow', { p_who: 'demo-kome' });
+  assert.deepStrictEqual(snsCall(a, 'sn_block', { p_who: 'demo-kome' }), { ok: true, blocked: true }); snsCall(a, 'sn_block', { p_who: 'demo-kome' }); assert.strictEqual(rows('block'), 1);
+  for (const [tab, same] of [['all', false], ['all', true], ['follow', false]]) assert(!snsAll(a, tab, same).some(e => e.who === 'demo-kome'), tab);
+  assert.strictEqual(rows('follow'), 0); assert.strictEqual(snsErr(a, 'sn_page', { p_who: 'demo-kome' }), 'not_found'); assert.strictEqual(snsErr(a, 'sn_follow', { p_who: 'demo-kome' }), 'cannot');
+  assert.strictEqual(snsErr(a, 'sn_page', { p_who: a.run('SNSME.who') }, 'demo-kome'), 'not_found', 'ブロックは両方から見えない');
+  assert.deepStrictEqual(snsCall(a, 'sn_people').blocks.map(p => p.who), ['demo-kome']);
+  assert.deepStrictEqual(other(), base);
+  snsCall(a, 'sn_block', { p_who: 'demo-kome', p_on: false }); assert(snsAll(a).some(e => e.who === 'demo-kome'));
+  // 通報:自分の画面からはすぐ消える(流れもページも)。参加したばかりの1人では、ほかの人の画面は変わらない
+  assert.deepStrictEqual(snsCall(a, 'sn_report', { p_who: 'demo-ama', p_id: 'demo-6', p_why: 'other' }), { ok: true }); snsCall(a, 'sn_report', { p_who: 'demo-ama', p_id: 'demo-6', p_why: 'ad' });
+  assert.strictEqual(rows('report'), 3, '見本の2件と、自分の1件(同じ日記を何回通報しても1件)');
+  assert(!has('demo-6') && !snsIds(snsCall(a, 'sn_page', { p_who: 'demo-ama' }).items).includes('demo-6')); assert.deepStrictEqual(other(), base);
+  assert.strictEqual(snsErr(a, 'sn_report', { p_who: 'demo-ama', p_id: 'demo-18', p_why: 'Bad!' }), 'bad_arg');
+  // 参加から7日以上の、ちがう2人が通報すると、3人目の画面から消える。運営が「問題なし」にすると戻る
+  snsCall(a, 'sn_report', { p_who: 'demo-ama', p_id: 'demo-18', p_why: 'harass' }, 'demo-mame'); assert(has('demo-18', 'demo-yuru'), '1人では隠れない');
+  snsCall(a, 'sn_report', { p_who: 'demo-ama', p_id: 'demo-18', p_why: 'harass' }, 'demo-saba'); assert(!has('demo-18', 'demo-yuru') && !has('demo-18'));
+  assert.strictEqual(snsCall(a, 'sn_page', {}, 'demo-ama').items.find(e => e.id === 'demo-18').state, 'hidden', '本人には「今ほかの人に見えていません」');
+  const w = snsCall(a, 'sn_admin_list').wait.find(e => e.id === 'demo-18'); assert.deepStrictEqual([w.hidden, w.reports], [true, [{ why: 'harass', n: 2 }]]);
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-ama', p_id: 'demo-18', p_verdict: 'ok' }); assert(has('demo-18', 'demo-yuru') && has('demo-18'));
+  assert(!has('demo-18', 'demo-mame'), '通報した人の画面には、戻らない');
+});
+
+test('SNS: 日記1件の出し方 pub。写しを作らず、自分の日記が流れに入る。運動の4件目からは、自動でページだけ', () => {
+  const a = snsIn(), L = a.json('LIMITS'), pub = k => a.run(`(postOf(day(0),'${k}')||{}).pub`);
+  a.run("food(0,vec({kcal:300}),{m:1,n:'カレー'});food(0,vec({kcal:50}),{m:1,n:'サラダ'});food(0,vec({kcal:90}),{m:0,n:'バナナ'})");
+  a.run("putPost(day(0),'m1','ひるごはん',false,null,'flow')"); assert.strictEqual(pub('m1'), 'flow');
+  a.run("putPost(day(0),'m0','あさごはん',false,null,'page')"); assert.strictEqual(pub('m0'), 'page');
+  a.run("putPost(day(0),'m2','よるごはん',false,null,'')"); assert.strictEqual(pub('m2'), undefined, '無し=自分だけ');
+  a.run("putPost(day(0),'m3','おやつ',false,null,'everyone')"); assert.strictEqual(pub('m3'), undefined, '知らない値は付けない');
+  const mine = () => snsAll(a).filter(e => e.mine), flow = mine();
+  assert.deepStrictEqual(flow.map(e => [e.id, e.slot, e.text, e.names, e.pub, e.state, e.got]), [[a.run("postId(day(0),'m1')"), 'm1', 'ひるごはん', ['カレー', 'サラダ'], 'flow', 'wait', {}]], '流れには flow だけ。最初の3件は「待ち」');
+  assert.deepStrictEqual(Object.keys(flow[0]), ['who', 'name', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'mine', 'state', 'got']);
+  assert.strictEqual(snsAll(a)[0].id, flow[0].id, '今出した日記が、いちばん上');
+  assert(!snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(flow[0].id), '運営が見るまで、ほかの人の流れには出ない');
+  assert.deepStrictEqual(snsIds(snsCall(a, 'sn_page').items).sort(), [a.run("postId(day(0),'m0')"), a.run("postId(day(0),'m1')")].sort(), 'ページには、flow も page も出る。自分だけの日記は出ない');
+  assert(snsIds(snsCall(a, 'sn_page', { p_who: a.run('SNSME.who') }, 'demo-mame').items).length === 2, '最初の3件の間も、ページには出る');
+  // 直すと、そのまま流れも直る(写しが無い)。出した時刻は上げ直さない
+  const at = flow[0].out_at;
+  a.run("putPost(day(0),'m1','ひるごはん。おいしかった',false,null)"); assert.deepStrictEqual([mine()[0].text, mine()[0].out_at, pub('m1')], ['ひるごはん。おいしかった', at, 'flow']);
+  a.run("putPost(day(0),'m1','ひるごはん',false,null,'page');putPost(day(0),'m1','ひるごはん',false,null,'flow')"); assert.strictEqual(mine()[0].out_at, at, '外して出し直しても、上に上がらない');
+  // 長さ:1回 80字まで。こえた文は、保存はできるが、出ない
+  a.run(`putPost(day(0),'m1','${'あ'.repeat(L.snsSay)}',false,null,'flow')`); assert.strictEqual(pub('m1'), 'flow');
+  a.run(`putPost(day(0),'m1','${'あ'.repeat(L.snsSay + 1)}',false,null)`); assert.deepStrictEqual([pub('m1'), a.run("postOf(day(0),'m1').text.length")], [undefined, L.snsSay + 1], '長くすると、自分だけに戻る');
+  assert.deepStrictEqual(mine(), []);
+  a.run(`putPost(day(0),'m1','${'あ'.repeat(L.snsSay)}\\n${'い'.repeat(L.snsSay)}',false,['12:00','13:00'],'flow')`); assert.strictEqual(pub('m1'), 'flow', '継ぎ足しは、1回ごとに 80字');
+  // 運動:その日の4件目からは、自動で「ページだけ」。あとで本人が変えられる
+  a.run("[1,2,3,4,5].map(i=>exr(0,100,{id:'ex'+i,n:'うんどう'+i})).forEach(e=>putPost(day(0),'x:'+e.id,'やった',false,null,'flow'))");
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(i => pub('x:ex' + i)), ['flow', 'flow', 'flow', 'page', 'page']);
+  assert.strictEqual(mine().filter(e => e.slot === 'x').length, L.snsExFlow); assert.deepStrictEqual(mine().find(e => e.slot === 'x').names.length, 1);
+  a.run("putPost(day(0),'x:ex4','やった',false,null,'flow')"); assert.strictEqual(pub('x:ex4'), 'flow');
+  a.run("exr(1,100,{id:'ey1',n:'きのう'});putPost(day(1),'x:ey1','きのう',false,null,'flow')"); assert.strictEqual(a.run("postOf(day(1),'x:ey1').pub"), 'flow', '数えるのは、その日の分だけ');
+  // 保存・読み直し・同期の形に残る。知らない値は落ちる
+  a.run('save()'); const b = load(undefined, { ...a.store });
+  assert.strictEqual(b.run("postOf(day(0),'m0').pub"), 'page'); assert.strictEqual(b.json('localEntries()')[a.run("postId(day(0),'m0')")].data.pub, 'page');
+  assert.deepStrictEqual(a.json("[{post:'m0',pub:'flow'},{chat:true,pub:'page'},{post:'m0',pub:'all'},{re:'m0',ai:true,pub:'flow'},{rest:true,pub:'flow'}].map(x=>cleanNote({text:'a',...x}).pub)"), ['flow', 'page', null, null, null], 'AIのコメントやメモには付かない');
+  // 3件を運営が「問題なし」にすると、ほかの人の流れにも出る
+  for (const k of ['m1', 'm0', 'x:ex1']) snsCall(a, 'sn_admin_rule', { p_who: a.run('SNSME.who'), p_id: a.run(`postId(day(0),'${k}')`), p_verdict: 'ok' });
+  assert.strictEqual(snsCall(a, 'sn_me').cleared, true); assert(mine().every(e => e.state === 'out'));
+  assert(snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(a.run("postId(day(0),'m1')")));
+  // 日記を消すと、流れからも消える。やめると、印が全部外れる(日記は残る)
+  snsCall(a, 'sn_react', { p_who: a.run('SNSME.who'), p_id: a.run("postId(day(0),'m1')"), p_em: 'yum' }, 'demo-mame'); assert.deepStrictEqual(mine().find(e => e.slot === 'm1').got, { yum: 1 });
+  a.run("dropDiary(day(0),'m1');save()"); assert(!mine().some(e => e.slot === 'm1')); assert.strictEqual(a.run('snsMock.tables().react.length'), 0, '付いていた反応も消える');
+  const n = a.run('diaryNotes(day(0)).length');
+  a.run("snsTook('sn_leave',snsMock.call('sn_leave'))");
+  assert.strictEqual(a.run('snsMember()'), false); assert.strictEqual(a.run('diaryNotes(day(0)).length'), n);
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).filter(n=>'pub' in n).length"), 0);
+  a.run("putPost(day(0),'m2','よるごはん',false,null,'flow')"); assert.strictEqual(pub('m2'), undefined, '参加していない時は、付かない');
+});
+
+/* --- SNS の画面(設計 4章)。画面は snsApi の返事を出すだけ。返事は約束(Promise)なので、押したあとに tick() で待つ --- */
+const tick = async () => { for (let i = 0; i < 12; i++) await null; };
+const snsView = a => a.$('#view').innerHTML;
+const snsOpen = async state => { const a = snsIn(state); a.run("tab='sns'"); a.view(); await tick(); return a; };   // 参加ずみで「みんな」を開いた所
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tx = (a, k, v) => a.run(`t(${JSON.stringify(k)}${v ? ',' + JSON.stringify(v) : ''})`);
+
+test('SNS 画面: 参加の流れ。説明 → 名前 → タイプの確かめ → 決まりと年齢の印 → 参加。招待は無い', async () => {
+  const a = load({ guide: 1, snsTry: true });
+  a.run("tab='sns'"); a.view(); await tick();
+  let v = snsView(a); clean(v, '説明');
+  assert(v.includes(tx(a, 'sns.join.lead')) && v.includes('data-act="snsstep" data-v="1"') && !/招待|invite/.test(v));
+  assert(a.json('SNSFEELS').every(f => v.includes(f[1])), '気持ちの絵を、説明に見せる');
+  a.click('snsstep', { v: '1' }); v = snsView(a);
+  assert(v.includes('id="snsname"') && v.includes(tx(a, 'sns.join.name.note', { n: 20 })));
+  a.click('snsstep', { v: '2' }); v = snsView(a);
+  assert.strictEqual(a.run('snsV.step'), 1, '名前が空なら、進まない'); assert(v.includes(tx(a, 'sns.join.name.need')));
+  a.input({ id: 'snsname', value: 'あ'.repeat(21) }); a.click('snsstep', { v: '2' });
+  assert.strictEqual(a.run('snsV.step'), 1, '長い名前では、進まない(切って入れない)');
+  a.input({ id: 'snsname', value: 'テスト<b>の人' }); a.click('snsstep', { v: '2' }); v = snsView(a);
+  assert.strictEqual(a.run('snsV.step'), 2);
+  assert(v.includes('data-k="goal"') && v.includes('data-k="pace"') && v.includes('data-k="tags"') && !v.includes('data-k="tone"'), '人に見える3つの分類だけ');
+  a.click('mytype', { k: 'goal', v: 'lose' }); assert.strictEqual(a.run('S.type.goal'), 'lose', '設定のタイプを、そのまま直す(写しを持たない)');
+  a.click('snsstep', { v: '3' }); v = snsView(a);
+  assert(v.includes(tx(a, 'sns.join.agree', { n: 16 })) && [1, 2, 3].every(i => v.includes(tx(a, 'sns.join.rule.' + i))), '決まり3行と、年齢の印');
+  a.click('snsjoin'); await tick();
+  assert.strictEqual(a.run('snsMember()'), false, '印が無ければ、参加しない'); assert(snsView(a).includes(tx(a, 'sns.join.needAgree')));
+  a.click('snsagree'); a.click('snsjoin'); a.click('snsjoin'); await tick();
+  assert.strictEqual(a.run('snsMember()'), true);
+  assert.strictEqual(a.run('SNSME.name'), 'テスト<b>の人');
+  assert.strictEqual(snsCall(a, 'sn_admin_list').counts.on, a.json('SNSDEMO').people.length + 1, '2回押しても1人');
+  v = snsView(a); clean(v, '流れ');
+  assert(!v.includes('<b>の人') && a.run('snsV.tab') === 'all' && a.run('snsV.same') === true, 'はじめは「みんな」を、同じタイプでしぼった形');
+  assert(a.json('snsV.items').length && a.json('snsV.items').every(e => e.type.goal === 'lose'));
+  // 途中で閉じたら、次は説明から(サーバーには何も残っていない)
+  const b = load({ guide: 1, snsTry: true }); b.run("tab='sns'"); b.view(); await tick(); b.click('snsstep', { v: '1' }); b.input({ id: 'snsname', value: 'とちゅう' });
+  const c = load(undefined, { ...b.store }); c.run("tab='sns'"); c.view(); await tick();
+  assert.strictEqual(c.run('snsV.step'), 0); assert.strictEqual(c.run('snsMember()'), false);
+  // 新しい参加を止めている間は、待ってもらう
+  b.run("snsMock.call('sn_admin_gate',{p_closed:true,p_why:''})"); b.click('snsstep', { v: '3' }); b.click('snsagree'); b.click('snsjoin'); await tick();
+  assert(snsView(b).includes(tx(b, 'sns.closed')) && !b.run('snsMember()'));
+});
+
+test('SNS 画面: 流れる画面。カードは 名前・タイプ・日付と欄・写真・ひとこと・食べた物の名前。「続きを読む」を作らない。フォロー中・みんな・同じタイプ・続き・0件', async () => {
+  const a = await snsOpen({ type: { goal: 'lose', pace: '', tags: [] } });
+  let v = snsView(a); clean(v, '流れ');
+  const first = a.json('snsV.items[0]');
+  for (const s of [first.name, first.text.split('\n')[0], first.names[0], tx(a, 'type.goal.lose'), tx(a, 'common.today'), 'data-act="snsfeel"', 'data-act="snsgb"', 'data-act="snsmenu"', 'data-act="snsnew"', 'id="snspull"'])
+    assert(v.includes(s), '流れに無い: ' + s);
+  assert(!/続きを読む|kcal|\dg</.test(plain(v)), '量とカロリーは出さない。「続きを読む」は作らない');
+  assert.strictEqual((v.match(/<article /g) || []).length, a.run('snsV.items.length'));
+  assert((v.match(/data-act="snsfeel"/g) || []).length === 5 * a.run('snsV.items.length'), '気持ちの絵は5つ');
+  // 同じタイプを外すと、みんな。20件ずつ、下へ続き
+  a.click('snssame'); await tick(); v = snsView(a);
+  assert.strictEqual(a.run('snsV.items.length'), 20); assert(v.includes('data-act="snsmore"'));
+  a.click('snsmore'); await tick();
+  const all = a.json('snsV.items').map(e => e.who + e.id);
+  assert(all.length > 20 && new Set(all).size === all.length && !a.run('snsV.next'), '続きは、重ならない');
+  assert.deepStrictEqual(all, snsAll(a, 'all', false).map(e => e.who + e.id), '画面は、口の返事をそのまま並べる');
+  assert(!snsView(a).includes('data-act="snsmore"'));
+  // フォロー中:だれもいなければ、言葉で案内する
+  a.click('snstab', { v: 'follow' }); await tick(); v = snsView(a);
+  assert(v.includes(tx(a, 'sns.empty.follow', { all: tx(a, 'sns.tab') })) && !v.includes('data-act="snssame"'));
+  await a.run("snsApi.follow('demo-mame')"); a.click('snsnew'); await tick();
+  assert(a.json('snsV.items').length && a.json('snsV.items').every(e => e.who === 'demo-mame'));
+  // 自分の目的が空で「同じタイプ」:0件の言葉
+  const b = await snsOpen({}); b.click('snssame'); await tick();
+  assert(b.run('snsV.same') === true && snsView(b).includes(tx(b, 'sns.empty.same', { same: tx(b, 'sns.flow.same') })));
+  // 見本の人が1人もいなくても、動く(0人)
+  const c = await snsOpen({}); c.run('SNSDEMO.people.length=0;SNSDEMO.posts.length=0;SNSDEMO.reports.length=0'); c.click('snsnew'); await tick();
+  assert(snsView(c).includes(tx(c, 'sns.empty.all')));
+});
+
+test('SNS 画面: 圏外。前に読んだ分を出して、言葉で知らせる。画面はこわれない', async () => {
+  const a = await snsOpen({}); const n = a.run('snsV.items.length'); assert(n > 0);
+  assert(JSON.parse(a.store['karada.sns']).last.items.length === n, '読んだ分の写しは、端末の SNS の置き場だけ');
+  assert(!a.store['karada.v1'].includes('demo-'), '記録には混ぜない');
+  a.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'))");
+  a.click('snsnew'); await tick();
+  let v = snsView(a); clean(v, '圏外');
+  assert(v.includes(tx(a, 'sns.off')) && a.run('snsV.items.length') === n && a.alerts.length === 0);
+  // 開き直して圏外でも、前に読んだ分が出る
+  const b = load(undefined, { ...a.store }); b.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'));tab='sns'"); b.view(); await tick();
+  v = snsView(b); assert(v.includes(tx(b, 'sns.off')) && (v.match(/<article /g) || []).length === n);
+  b.click('snsfeel', { who: b.run('snsV.items[0].who'), id: b.run('snsV.items[0].id'), v: 'yum' }); await tick();
+  assert.deepStrictEqual(b.alerts, [tx(b, 'sns.fail')], '送れなかった反応は、付けたふりをしない');
+  assert.strictEqual(b.run('snsV.items[0].my.em'), null);
+  b.click('snspage', { who: 'demo-mame' }); await tick(); clean(snsView(b), '圏外のページ'); assert(snsView(b).includes(tx(b, 'sns.off.none')));
+  // 読んだ分が無い時
+  const c = snsIn({}); c.run("snsBack.send=()=>Promise.reject(new Error('x'));tab='sns'"); c.view(); await tick();
+  assert(snsView(c).includes(tx(c, 'sns.off.none')));
+  assert(!snsView(c).includes(tx(c, 'sns.off')) && !snsView(b).includes(tx(b, 'sns.off')), '前に読んだ分が無い時は、「前に読んだ分を出しています」の帯を出さない(下のカードの言葉と食いちがう)');
+});
+
+test('SNS 画面: 気持ちの絵は相手に届く(1つだけ)。グー・ブーは見せない。ブーした日記は、その場で流れから外れ、元に戻せる', async () => {
+  const a = await snsOpen({}); const e = a.json('snsV.items').find(x => !x.mine), at = { who: e.who, id: e.id };
+  a.click('snsfeel', { ...at, v: 'yum' }); await tick();
+  assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.em`), 'yum');
+  let v = snsView(a);
+  assert(v.includes(tx(a, 'sns.feel.sent', { name: e.name, feel: tx(a, 'sns.feel.yum') })), 'だれに何を届けたかを出す');
+  a.click('snsfeel', { ...at, v: 'great' }); await tick(); assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.em`), 'great', '1つだけ');
+  a.click('snsfeel', { ...at, v: 'great' }); await tick(); assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.em`), null, 'もう一度押すと外れる');
+  a.click('snsfeel', { ...at, v: 'love' }); await tick(); assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.em`), null, '一覧に無い絵は付かない');
+  a.click('snsgb', { ...at, v: '1' }); await tick();
+  assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.gb`), 1);
+  assert(!/data-act="snsgb"[^>]*>[^<]*\d/.test(snsView(a)), '数を出さない');
+  a.click('snsgb', { ...at, v: '-1' }); await tick(); v = snsView(a);
+  assert(v.includes(tx(a, 'sns.gone.boo')) && v.includes('data-act="snsundo"') && !v.includes(escH(e.text.split('\n')[0])), 'ブーした日記は、その場で消える');
+  assert(snsAll(a, 'all', false, 'demo-yasai').some(x => x.id === e.id) || e.who === 'demo-yasai', 'ほかの人の流れは変わらない');
+  a.click('snsundo', at); await tick(); v = snsView(a);
+  assert(v.includes(escH(e.text.split('\n')[0])) && !v.includes('data-act="snsundo"') && a.run(`snsFind('${e.who}','${e.id}').my.gb`) === null, '元に戻せる');
+  a.click('snsgb', { ...at, v: '-1' }); await tick(); a.click('snsnew'); await tick();
+  assert(!a.json('snsV.items').some(x => x.id === e.id) && !snsView(a).includes('data-act="snsundo"'), '読み直すと、流れに出ない');
+  // 自分の日記には、反応のボタンを出さない。届いた気持ちの数だけ
+  a.run("putPost(TODAY(),'m1','じぶんの昼',false,null,'flow')"); a.click('snsnew'); await tick();
+  const mine = a.json('snsV.items[0]'); assert(mine.mine);
+  const card = snsView(a).split('<article ')[1];
+  assert(!card.includes('data-act="snsfeel"') && !card.includes('data-act="snsmenu"') && card.includes(tx(a, 'sns.state.wait')));
+  a.click('snsfeel', { who: mine.who, id: mine.id, v: 'yum' }); a.click('snsgb', { who: mine.who, id: mine.id, v: '1' }); await tick(); assert.deepStrictEqual(a.alerts, []);
+});
+
+test('SNS 画面: 人のページ(日ごと)・フォローと外す・「…」から通報(理由4つ)・流れに出さない・見えなくする', async () => {
+  const a = await snsOpen({});
+  a.click('snspage', { who: 'demo-mame' }); await tick();
+  let v = snsView(a); clean(v, '人のページ');
+  const P = a.json('snsV.page'); assert(P.person.name && P.items.every(e => e.who === 'demo-mame'));
+  assert.strictEqual((v.match(/class="snsday"/g) || []).length, new Set(P.items.map(e => e.day)).size, '日ごとの見出し');
+  assert(v.includes(tx(a, 'sns.follow.go')) && v.includes('data-act="snsback"') && !v.includes('data-act="snspage"'));
+  a.click('snsfollow'); a.click('snsfollow'); a.click('snsfollow'); await tick();
+  assert(a.run('snsV.page.person.following') === true && snsView(a).includes(tx(a, 'sns.following')));
+  assert.strictEqual(snsCall(a, 'sn_people').follows.length, 1, '何回押しても、組で1行');
+  a.click('snsfollow'); await tick(); assert(a.run('snsV.page.person.following') === false && snsCall(a, 'sn_people').follows.length === 0, '外す');
+  a.click('snsback'); assert(a.run('snsV.who') === '' && snsView(a).includes('data-act="snstab"'));
+  // 通報:理由を選ぶまで送らない。送ると、その日記は自分の画面から消える(戻せない)
+  const e = a.json('snsV.items').find(x => x.who === 'demo-kome');
+  a.click('snsmenu', { who: e.who, id: e.id }); let sh = a.sheet(); clean(sh, 'メニュー');
+  assert.strictEqual((sh.match(/data-act="snswhy"/g) || []).length, 4);
+  assert(sh.includes('data-act="snsmute"') && sh.includes('data-act="snsblock"') && sh.includes('data-act="snsreport"'));
+  a.click('snsreport'); await tick(); assert.strictEqual(a.$('#pnote').textContent, tx(a, 'sns.report.need'));
+  a.click('snswhy', { k: 'nope' }); assert.strictEqual(a.run('snsM.why'), '');
+  a.click('snswhy', { k: 'ad' }); assert(a.sheet().includes('aria-pressed="true"'));
+  a.click('snsreport'); await tick(); v = snsView(a);
+  assert(v.includes(tx(a, 'sns.gone.report')) && !v.includes(`data-act="snsundo" data-who="${e.who}"`) && !a.run('document.body.classList.contains("open")'));
+  assert.strictEqual(a.json('snsMock.tables()').report.filter(r => r[2] === e.id).length, 1);
+  a.click('snsnew'); await tick(); assert(!a.json('snsV.items').some(x => x.id === e.id));
+  // 流れに出さない(ミュート):その人の日記が流れから外れる。ページでは見える。戻せる
+  const m = a.json('snsV.items').find(x => x.who === 'demo-niku');
+  a.click('snsmenu', { who: m.who, id: m.id }); a.click('snsmute'); await tick(); v = snsView(a);
+  assert(v.includes(tx(a, 'sns.gone.mute', { name: m.name })) && a.json('snsV.items').filter(x => x.who === m.who).length === 1);
+  a.click('snspage', { who: m.who }); await tick();
+  assert(a.run('snsV.page.person.muted') === true && a.run('snsV.page.items.length') > 0 && snsView(a).includes(tx(a, 'sns.page.muted')));
+  a.click('snsmenu', { who: m.who }); assert(a.sheet().includes(tx(a, 'sns.mute.off')) && !a.sheet().includes('data-act="snsreport"'));
+  a.click('snsmute'); await tick(); assert(a.run('snsV.page.person.muted') === false && snsCall(a, 'sn_people').mutes.length === 0);
+  // 見えなくする(ブロック):ページを閉じて、流れに戻る。設定から戻せる
+  a.click('snsmenu', { who: m.who }); a.click('snsblock'); await tick();
+  assert(a.run('snsV.who') === '' && !(a.json('snsV.items') || []).some(x => x.who === m.who));
+  a.click('snsnew'); await tick(); assert(!a.json('snsV.items').some(x => x.who === m.who));
+  a.click('snspage', { who: m.who }); await tick(); assert(snsView(a).includes(tx(a, 'sns.page.none')), '見えなくした人のページは開かない');
+  a.click('snsback'); a.click('snsset'); await tick(); sh = a.sheet(); clean(sh, '設定');
+  assert(sh.includes(m.name) && sh.includes('data-act="snsoff" data-k="block"'));
+  a.click('snsoff', { k: 'evil', who: m.who }); a.click('snsoff', { k: 'block', who: m.who }); await tick();
+  assert(snsCall(a, 'sn_people').blocks.length === 0 && !a.sheet().includes('data-act="snsoff"'));
+});
+
+test('SNS 画面: 自分のページと設定。名前を変える。やめる時は確かめてから(日記は残り、出し方の印だけ外れる)', async () => {
+  const a = await snsOpen({});
+  a.run("putPost(TODAY(),'m0','あさ',false,null,'flow');putPost(TODAY(),'m2','よる',false,null,'page')");
+  a.click('snspage', {}); await tick();
+  let v = snsView(a); clean(v, '自分のページ');
+  assert(a.run('snsV.page.person.me') === true && a.run('snsV.page.items.length') === 2 && v.includes('data-act="snsset"') && !v.includes('data-act="snsfollow"'));
+  assert(v.includes(tx(a, 'sns.state.wait')) && v.includes(tx(a, 'sns.state.page')), '今の状態を出す');
+  a.click('snsset'); await tick(); assert(a.sheet().includes('id="snsnm"') && a.sheet().includes('data-act="snsleave"'));
+  a.input({ id: 'snsnm', value: '' }); a.click('snsrename'); await tick(); assert.strictEqual(a.run('SNSME.name'), 'テストの人');
+  a.input({ id: 'snsnm', value: 'あ'.repeat(21) }); a.click('snsrename'); await tick(); assert.strictEqual(a.run('SNSME.name'), 'テストの人', '長い名前は、切らずに断る');
+  a.input({ id: 'snsnm', value: 'あたらしい名前' }); a.click('snsrename'); await tick();
+  assert.strictEqual(a.run('SNSME.name'), 'あたらしい名前'); assert(snsView(a).includes('あたらしい名前'), 'ページの名前も、返事で新しくなる');
+  assert(!a.store['karada.v1'].includes('あたらしい名前'), '公開用の名前は、記録に入れない(呼び名とは別)');
+  // やめる:確かめの窓で「やめない」なら、何も消えない
+  a.run('confirm=()=>false'); a.click('snsleave'); await tick(); assert(a.run('snsMember()') && a.run("pubOf(postOf(TODAY(),'m0'))") === 'flow');
+  a.run('confirm=m=>{__asked=m;return true}'); a.click('snsleave'); await tick();
+  assert.strictEqual(a.run('__asked'), tx(a, 'sns.leave.confirm'));
+  assert(!a.run('snsMember()') && a.run('tab') === 'today');
+  assert.deepStrictEqual(a.json("[postOf(TODAY(),'m0').text,postOf(TODAY(),'m0').pub,postOf(TODAY(),'m2').pub]"), ['あさ', null, null], '日記は残り、印だけ外れる');
+  assert(!JSON.parse(a.store['karada.sns']).last, '読んだ分の写しも消す');
+  a.run("tab='sns'"); a.view(); await tick(); assert(snsView(a).includes(tx(a, 'sns.join.lead')), 'やめた後は、参加の説明に戻る');
+});
+
+test('SNS 画面: 日記の入力の「出し方」。参加中の人にだけ出る。出す時は80字までで、残りの字数を出す。出した日記に「公開中」', async () => {
+  const off = load({ guide: 1 }); off.run("postSheet('m0')");
+  assert(!off.sheet().includes('pubsel'), '参加していない人には出さない');
+  const tried = load({ guide: 1, snsTry: true }); tried.run("postSheet('m0')"); assert(!tried.sheet().includes('pubsel'), 'スイッチだけで、参加していない人にも出さない');
+  const a = snsIn({});
+  a.run("postSheet('m0')"); let sh = a.sheet();
+  assert.strictEqual((sh.match(/data-act="pubsel"/g) || []).length, 3);
+  assert(/data-act="pubsel" data-v="" aria-pressed="true"/.test(sh), 'はじめは「自分だけ」(1件ずつ選ぶ)');
+  a.click('pubsel', { v: 'evil' }); assert.strictEqual(a.run('pd.want'), '');
+  a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(tx(a, 'sns.pub.left', { n: 80 })));
+  a.$('#ptx').value = 'あ'.repeat(30); a.input({ id: 'ptx', value: 'あ'.repeat(30) });
+  assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.left', { n: 50 })), '残りの字数');
+  a.$('#ptx').value = 'あ'.repeat(85); a.input({ id: 'ptx', value: 'あ'.repeat(85) });
+  assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.over', { max: 80, n: 5 })));
+  a.click('psave');
+  assert(a.run("postOf(TODAY(),'m0')") === undefined && a.$('#pnote').textContent === tx(a, 'sns.pub.tooLong', { n: 80, none: tx(a, 'sns.pub.none') }), 'こえたら、切らずに断る(保存しない)');
+  a.click('pubsel', { v: '' }); a.click('psave');
+  assert.deepStrictEqual(a.json("[postOf(TODAY(),'m0').text.length,postOf(TODAY(),'m0').pub]"), [85, null], '出さない日記は、今の400字のまま');
+  // 出す
+  a.run("postSheet('m1')"); a.click('pubsel', { v: 'flow' }); a.$('#ptx').value = 'ひるごはん'; a.click('psave');
+  assert.strictEqual(a.run("postOf(TODAY(),'m1').pub"), 'flow');
+  a.run("tab='today'"); let v = a.view();
+  assert(v.includes(`<span class="pubtag wait">${tx(a, 'sns.state.wait')}</span>`), '今日の画面の小さい印。最初の3件が済むまでは「確かめ待ち」(自分のページと同じ言葉)');
+  assert.strictEqual((v.match(/class="pubtag/g) || []).length, 1, '出していない日記には付かない');
+  snsClear(a); a.run('snsApi.me()'); await tick(); v = a.view();
+  assert(v.includes(`<span class="pubtag">${tx(a, 'sns.state.out')}</span>`), '3件が済んだら、小さく「公開中」');
+  a.run("postSheet('m1')"); assert(/data-act="pubsel" data-v="flow" aria-pressed="true"/.test(a.sheet()), '開き直すと、今の出し方');
+  a.click('pubsel', { v: 'page' }); a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'m1').pub"), 'page');
+  assert(a.view().includes(tx(a, 'sns.state.page')));
+  a.run("postSheet('m1')"); a.click('pubsel', { v: '' }); a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'m1').pub"), undefined, '外せる');
+  // 雑談も同じ
+  a.run('chatSheet()'); assert(a.sheet().includes('pubsel')); a.click('pubsel', { v: 'flow' });
+  a.$('#ctx').value = 'い'.repeat(81); a.click('csave'); assert.strictEqual(a.run('chatsOf(TODAY()).length'), 0, '長い雑談は、出せない');
+  a.$('#ctx').value = 'ひとこと'; a.click('csave'); assert.strictEqual(a.run('chatsOf(TODAY())[0].pub'), 'flow');
+  // 運動:その日の4件目からは、選ぶ時に知らせて、保存で「ページだけ」になる
+  a.run("for(let i=0;i<4;i++)exr(0,100,{id:'e'+i,n:'うんどう'+i});for(let i=0;i<3;i++)putPost(TODAY(),'x:e'+i,'やった',false,null,'flow')");
+  a.run("postSheet('x:e3')"); a.click('pubsel', { v: 'flow' });
+  assert(a.$('#pubbox').innerHTML.includes(tx(a, 'sns.pub.exAuto', { n: 3, page: tx(a, 'sns.pub.page') })));
+  a.$('#ptx').value = '4件目'; a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'x:e3').pub"), 'page');
+  a.run("postSheet('x:e3')"); a.click('pubsel', { v: 'flow' }); assert(!a.$('#pubbox').innerHTML.includes('1日'), '本人が変える時は、止めない');
+  a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'x:e3').pub"), 'flow');
+  // 流れに、自分の日記が入る(写しではなく、同じ1件)
+  a.run("tab='sns'"); a.view(); await tick();
+  assert(a.json('snsV.items').filter(e => e.mine).length >= 4 && snsView(a).includes('ひとこと'));
+});
+
+test('SNS 画面: 裏側が返した名前・文・写真の置き場所が HTML の形でも、逃がして出す。スイッチ無しでは、押しても何も起きない', async () => {
+  const a = await snsOpen({});
+  const X = '<img src=x onerror=1>"\'';
+  a.run(`snsV.items=[{who:${JSON.stringify(X)},name:${JSON.stringify(X)},type:{goal:${JSON.stringify(X)}},id:${JSON.stringify(X)},day:TODAY(),slot:'m9',at:${JSON.stringify(X)},text:${JSON.stringify(X)},ats:null,names:[${JSON.stringify(X)}],photo:'javascript:alert(1)',pub:'flow',out_at:'x',mine:false,my:{gb:null,em:${JSON.stringify(X)}}}];snsV.gone={}`);
+  let v = a.view(); clean(v, '意地悪な返事');
+  assert(!v.includes('<img src=x') && !v.includes('javascript:') && !/"'/.test(v.replace(/="[^"]*"/g, '')), '逃がす');
+  a.click('snsmenu', { who: X, id: X }); assert(!a.sheet().includes('<img src=x'));
+  a.run(`closeSheet();snsV.gone[snsKey(${JSON.stringify(X)},${JSON.stringify(X)})]='mute'`); assert(!a.view().includes('<img src=x'));
+  a.run(`snsV.who='x';snsV.page={person:{who:${JSON.stringify(X)},name:${JSON.stringify(X)},type:{goal:'lose',tags:'x'},me:false,following:false,muted:true},items:snsV.items,next:null}`);
+  v = a.view(); assert(!v.includes('<img src=x'));
+  // スイッチ無し
+  const b = load({ guide: 1 }); const before = b.store['karada.v1'];
+  for (const act of b.json('Object.keys(SNSACTS)').concat('pubsel')) b.click(act, { v: '1', who: 'demo-mame', id: 'demo-0', k: 'ad' });
+  await tick();
+  assert.deepStrictEqual([b.alerts, Object.keys(b.store).filter(k => k.includes('sns')), b.store['karada.v1'], b.run('tab'), b.run('document.body.classList.contains("open")')], [[], [], before, 'today', false]);
+});
+
+/* ===== SNS の合格の線(設計 調査/SNS_最初の版の設計.md の9章)。1本ずつ、見本の裏側(snsMock)に対して =====
+   上の「SNS: …」「SNS 画面: …」は作りの確かめ。ここは、線を1本ずつ、見る人を全員に広げて確かめる。 */
+const snsWho = a => a.json('SNSDEMO.people').map(p => 'demo-' + p[0]);   // 見本の人の番号
+const SNSSWITCH = [['all', false], ['all', true], ['follow', false]];     // 流れの切りかえ(みんな・同じタイプだけ・フォロー中)
+const snsFlows = (a, as) => SNSSWITCH.flatMap(([tab, same]) => snsAll(a, tab, same, as));
+/* 断られた時は、断る言葉を返す */
+const snsTry = (a, fn, args, as) => { try { return snsCall(a, fn, args, as); } catch (e) { return e.message; } };
+/* 人のページを最後まで読む。開けない時は、断る言葉 */
+const snsPageAll = (a, who, as) => { const out = []; let next = null, n = 0; try { do { const r = snsCall(a, 'sn_page', { p_who: who, p_next: next }, as); out.push(...r.items); next = r.next; n++; } while (next && n < 60); } catch (e) { return e.message; } assert(n < 60, 'ページの続きが終わらない'); return out; };
+/* 自分を「最初の3件は済んだ人」にする(運営の「問題なし」を3件ぶん) */
+const snsClear = a => { for (const i of [1, 2, 3]) snsCall(a, 'sn_admin_rule', { p_who: a.run('SNSME.who'), p_id: 'seen-' + i, p_verdict: 'ok' }); };
+/* 並べて確かめる:見本の裏側の表に、同じ行が2つ・自分あての行・相手のいない行が無いか(見つけた物を文で返す) */
+const snsAudit = a => a.json(`(()=>{const T=snsMock.tables(),out=[],who=new Set(T.people.map(p=>p.who));
+  const one=(k,n)=>{const s=new Set();T[k].forEach(r=>{const x=r.slice(0,n).join('|');if(s.has(x))out.push(k+': 同じ行が2つ '+x);s.add(x);if(r[0]===r[1])out.push(k+': 自分あての行 '+x);if(!who.has(r[0])||!who.has(r[1]))out.push(k+': 相手のいない行 '+x)})};
+  one('follow',2);one('block',2);one('mute',2);one('react',3);one('report',3);
+  T.react.forEach(r=>{if(r[3]==null&&r[4]==null)out.push('react: 空の行')});
+  T.follow.forEach(r=>{if(T.block.some(b=>(b[0]===r[0]&&b[1]===r[1])||(b[0]===r[1]&&b[1]===r[0])))out.push('follow: ブロックした相手のフォローが残っている')});
+  return out})()`);
+
+test('SNS 合格の線: スイッチを入れていない人は、通信が0回。入れて、参加して、出して、切った後の画面も、入れた事の無い人と1字も同じ。見本は外へつながない', async () => {
+  let calls = 0;
+  const mk = () => { const a = load({ guide: 1 }); a.put({ fetch: () => { calls++; return Promise.reject(new Error('net')); } }); a.run(RICH); a.run("note(0,{id:postId(day(0),'m1'),text:'ひるごはん',post:'m1',at:'12:00'});save()"); return a; };
+  const a = mk(), b = mk(), TABS = ['today', 'history', 'goals', 'settings'];
+  const shots = x => [...TABS.map(v => (x.run(`tab='${v}'`), x.view())), (x.run("tab='today';cur=TODAY();render();postSheet('m1')"), x.sheet()), (x.run('closeSheet();chatSheet()'), x.sheet()), (x.run("closeSheet();postSheet('m0')"), x.sheet())].map(h => (x.run('closeSheet()'), h));
+  // 入れていない人:全部の画面を開いて、SNS の押す所を全部押しても、通信は0回
+  const before = shots(a);
+  for (const act of a.json('Object.keys(SNSACTS)').concat('pubsel')) a.click(act, { v: '1', who: 'demo-mame', id: 'demo-0', k: 'ad' });
+  for (const type of ['scroll', 'touchstart', 'touchmove', 'touchend']) assert.strictEqual((a.handlers[type] || []).length, (b.handlers[type] || []).length, '聞き耳を足さない: ' + type);
+  await tick(); assert.strictEqual(calls, 0, 'スイッチ無しで通信した');
+  assert.deepStrictEqual(before, shots(b), '同じ記録の2人の画面は同じ(くらべ方の確かめ)');
+  assert(before.every(h => !/data-act="(sns|pubsel)/.test(h.replace(/data-act="snstry"/g, ''))), 'スイッチ無しの画面に、SNS の押す所が無い');
+  // 入れて、参加して、出して、反応して、開いて回る。見本は、外へ1回もつながない
+  a.run('snsSwitch(true)'); await tick();
+  await a.run("snsApi.join('なまえ',true)"); a.run("putPost(day(0),'m1','ひるごはん',false,null,'flow')"); b.run("putPost(day(0),'m1','ひるごはん',false,null,'flow')");
+  assert.deepStrictEqual([a.run("postOf(day(0),'m1').pub"), b.run("postOf(day(0),'m1').pub")], ['flow', undefined]);
+  a.run("tab='sns'"); a.view(); await tick(); a.click('snsmore'); await tick();
+  await a.run("Promise.all([snsApi.follow('demo-mame'),snsApi.react('demo-mame','demo-0',1,'yum'),snsApi.mute('demo-niku'),snsApi.block('demo-kome'),snsApi.report('demo-ama','demo-6','ad'),snsApi.people(),snsApi.page('demo-mame'),snsApi.rename('べつの名前'),snsApi.me()])");
+  a.click('snspage', { who: 'demo-mame' }); await tick(); a.click('snsback'); a.click('snsset'); await tick(); a.run('closeSheet()');
+  assert(a.run('snsV.items.length') > 20, '(くらべ方の確かめ)流れを読めている');
+  assert.strictEqual(calls, 0, '見本の裏側が、外へつないだ');
+  // 切る:画面は、入れた事の無い人と同じに戻る(日記の印は残るが、出ない)
+  a.run('snsSwitch(false)'); await tick();
+  const [sa, sb] = [shots(a), shots(b)];
+  sa.forEach((h, i) => assert.strictEqual(h, sb[i], '切った後の画面が、入れた事の無い人とちがう: ' + (TABS[i] || 'シート' + (i - 3))));
+  for (const type of ['scroll', 'touchstart', 'touchmove', 'touchend', 'touchcancel']) (a.handlers[type] || []).forEach(f => f({ target: {}, touches: [{ clientY: 0 }] }));
+  await tick(); assert.strictEqual(calls, 0);
+  const sets = x => ({ ...x.json('settingsOut()'), pid: '' });   // 端末ごとの人の番号だけは、もともと別
+  assert.deepStrictEqual(sets(a), sets(b), '送る設定の形は同じ');
+  const strip = L => JSON.stringify(L).replace(/,"pub":"flow"/, '');
+  assert.strictEqual(strip(a.json('localEntries()')), JSON.stringify(b.json('localEntries()')), '送る記録のちがいは、自分で出した1件の印だけ');
+});
+
+test('SNS 合格の線: 出す印の無い日記・「ページだけ」の日記は、だれの流れにも1件も出ない。印を外した後・消した後・やめた後・入り直した後も', () => {
+  const a = snsIn({ type: { goal: 'lose', pace: '', tags: [] } }), me = a.run('SNSME.who'), people = snsWho(a);
+  snsClear(a);                                                             // 最初の3件は済んだ人(=flow の日記は、ほかの人の流れに出る)
+  for (const p of people) snsCall(a, 'sn_follow', { p_who: me }, p);         // 全員が自分をフォローしている(フォロー中の流れにも出る形)
+  a.run(`food(0,vec({kcal:300}),{m:0,n:'ZZひみつの食べ物'});food(0,vec({kcal:300}),{m:1,n:'ZZページの食べ物'});food(0,vec({kcal:300}),{m:2,n:'ZZ流れの食べ物'});
+    putPost(day(0),'m0','ZZ自分だけの朝',true,null,'');putPost(day(0),'m1','ZZページだけの昼',true,null,'page');putPost(day(0),'m2','ZZ流れに出す夜',false,null,'flow');
+    note(1,{id:'chat-'+day(1)+'-0',text:'ZZ雑談',chat:true,at:'09:00'});note(1,{id:'cm1',text:'ZZAIのコメント',re:'day',ai:true});note(1,{id:'n9',text:'ZZメモ'});rest(2);save()`);
+  const flowOf = as => JSON.stringify(snsFlows(a, as)), pageOf = as => JSON.stringify(snsPageAll(a, as ? me : null, as));
+  const PRIVATE = ['ZZ自分だけ', 'ZZひみつ', 'ZZ雑談', 'ZZAI', 'ZZメモ', 'おやすみ'], PAGE = ['ZZページだけ', 'ZZページの食べ物'], FLOW = ['ZZ流れに出す夜', 'ZZ流れの食べ物'];
+  const none = (s, L, where) => L.forEach(x => assert(!s.includes(x), `${where}: ${x} が出ている`)), some = (s, L, where) => L.forEach(x => assert(s.includes(x), `${where}: ${x} が出ていない`));
+  const everyone = (inFlow, inPage, when) => {
+    for (const p of [undefined, ...people]) {
+      const f = flowOf(p), g = pageOf(p), w = `${when}(${p || '自分'})`;
+      none(f, PRIVATE.concat(PAGE), w + 'の流れ'); none(g, PRIVATE, w + 'のページ');
+      (inFlow ? some : none)(f, FLOW, w + 'の流れ'); (inPage ? some : none)(g, FLOW, w + 'のページ');
+      some(g, PAGE, w + 'のページ');
+    }
+    assert(!JSON.stringify(a.json('snsMock.tables().posts')).match(/ZZ(自分だけ|ひみつ|雑談|AI|メモ)/), when + ': 裏側の表に、出していない日記がある');
+  };
+  everyone(true, true, '出した');
+  assert.deepStrictEqual(snsAll(a, 'all', false, 'demo-mame').filter(e => e.who === me).map(e => e.pub), ['flow']);
+  // 「ページだけ」に変える → 流れから外れる(ページには残る)。「自分だけ」に変える → どこにも出ない
+  a.run("putPost(day(0),'m2','ZZ流れに出す夜',false,null,'page')"); everyone(false, true, 'ページだけにした');
+  a.run("putPost(day(0),'m2','ZZ流れに出す夜',false,null,'')"); everyone(false, false, '印を外した');
+  a.run("putPost(day(0),'m2','ZZ流れに出す夜',false,null,'flow')"); everyone(true, true, '出し直した');
+  // 文を直しても、印の無い日記は出ない。雑談に印を付けると出る、外すと消える
+  a.run("putPost(day(0),'m0','ZZ自分だけの朝。直した',true,null)"); everyone(true, true, '印の無い日記を直した');
+  a.run("setPub(day(1),chatsOf(day(1))[0],'flow');save()"); assert(flowOf('demo-mame').includes('ZZ雑談'), '(くらべ方の確かめ)雑談も、印を付ければ出る');
+  a.run("setPub(day(1),chatsOf(day(1))[0],'');save()"); everyone(true, true, '雑談の印を外した');
+  // 日記を消す → どこにも出ない
+  a.run("dropDiary(day(0),'m2');save()"); everyone(false, false, '消した');
+  a.run("putPost(day(0),'m2','ZZ流れに出す夜',false,null,'flow')"); everyone(true, true, '書き直した');
+  // やめる → だれの流れにも、ページにも出ない。フォローしていた人の一覧からも消える
+  a.run("snsTook('sn_leave',snsMock.call('sn_leave'))");
+  for (const p of people) {
+    none(flowOf(p), PRIVATE.concat(PAGE, FLOW), 'やめた後の流れ ' + p);
+    assert.strictEqual(snsPageAll(a, me, p), 'not_found', 'やめた人のページは開かない');
+    assert(!JSON.stringify(snsCall(a, 'sn_people', {}, p)).includes(me), 'フォローの一覧に残っている');
+  }
+  assert(!JSON.stringify(a.json('snsMock.tables().posts')).includes('ZZ'), 'やめた後、裏側の表に日記が残っている');
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).filter(n=>n.pub!==undefined).length"), 0);
+  assert.strictEqual(a.run("postOf(day(0),'m2').text"), 'ZZ流れに出す夜', '日記そのものは残る');
+  // 入り直しても、前の日記は、勝手に出ない(1件ずつ、選び直す)
+  a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'もどった',p_agree:true}))");
+  for (const p of [undefined, ...people]) { none(flowOf(p), PRIVATE.concat(PAGE, FLOW), '入り直した後の流れ'); none(pageOf(p), PRIVATE.concat(PAGE, FLOW), '入り直した後のページ'); }
+  assert.deepStrictEqual(snsAudit(a), []);
+});
+
+test('SNS 合格の線: 引き継ぎ用のID・端末の人の番号・AIの鍵・呼び名・体重は、流れ・人のページ・一覧の返事のどこにも入っていない', async () => {
+  const TOKEN = 'c0ffee11'.repeat(6), AIK = 'aik-HIMITSU-0123456789';
+  const a = load({ guide: 1, snsTry: true, nick: 'ZZ呼び名', type: { goal: 'lose', pace: 'easy', tags: ['veg'], tone: 'hard' } }, { 'karada.cloud': JSON.stringify({ token: TOKEN, known: {}, queue: [], ai: true, aik: AIK }) });
+  a.put({ fetch: () => Promise.reject(new Error('net')) });
+  a.run("S.weights={[day(0)]:67.4};S.goalW=61.5;save()");
+  assert.strictEqual(a.run('C.token'), TOKEN); assert.strictEqual(a.run('S.type.tone'), 'hard'); const pid = a.run('S.pid'); assert(pid && pid.length > 8);
+  a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'公開の名前',p_agree:true}))"); snsClear(a);
+  const me = a.run('SNSME.who'), people = snsWho(a);
+  assert(me !== pid && !me.includes(TOKEN) && !TOKEN.includes(me), '公開の人の番号は、引き継ぎID・端末の番号と別の物');
+  a.run("food(0,vec({kcal:300}),{m:1,n:'カレー'});putPost(day(0),'m1','ひるごはん',false,null,'flow');putPost(day(0),'m2','よる',false,null,'page')");
+  for (const p of people.slice(0, 3)) { snsCall(a, 'sn_follow', { p_who: me }, p); snsCall(a, 'sn_react', { p_who: me, p_id: a.run("postId(day(0),'m1')"), p_gb: 1, p_em: 'yum' }, p); }
+  await a.run("Promise.all([snsApi.follow('demo-mame'),snsApi.mute('demo-niku'),snsApi.block('demo-kome'),snsApi.react('demo-saba','demo-4',1,'great')])");
+  // ほかの人が受け取る返事の全部(流れの3つの切りかえ・自分のページ・その人のページ・一覧・フォロー・ミュート)
+  const theirs = people.flatMap(p => [snsFlows(a, p), snsPageAll(a, me, p), snsPageAll(a, null, p), snsCall(a, 'sn_people', {}, p), ...['sn_follow', 'sn_mute'].map(f => snsTry(a, f, { p_who: me, p_on: true }, p))]);
+  theirs.push(snsCall(a, 'sn_page', { p_who: me }, 'demo-mame'));
+  const admin = snsCall(a, 'sn_admin_list');
+  // 自分が受け取る返事(口を通して)
+  const mine = JSON.parse(await a.run("Promise.all([snsApi.me(),snsApi.flow('all',false),snsApi.flow('follow'),snsApi.page(),snsApi.page('demo-mame'),snsApi.people(),snsApi.rename('公開の名前')]).then(x=>JSON.stringify(x))"));
+  const SECRETS = [[TOKEN, '引き継ぎ用のID'], [TOKEN.slice(0, 12), '引き継ぎ用のIDの頭'], [TOKEN.slice(-12), '引き継ぎ用のIDの終わり'], ['EMZ-', 'IDの頭の字'], [pid, '端末の人の番号'], [AIK, 'AIの鍵'], ['ZZ呼び名', '呼び名'], ['67.4', '体重'], ['61.5', '目標の体重'], ['"tone"', '言い方(人に見せない分類)'], ['"hard"', '言い方']];
+  for (const [what, L] of [['ほかの人への返事', theirs], ['運営の一覧', admin], ['自分への返事', mine], ['端末の SNS の置き場', [a.store['karada.sns'], a.store['karada.sns.mock']]], ['裏側の表', a.json('snsMock.tables()')]])
+    for (const [s, name] of SECRETS) assert(!JSON.stringify(L).includes(s), `${what}に、${name}が入っている`);
+  assert(JSON.stringify(theirs).includes(me) && JSON.stringify(theirs).includes('公開の名前') && JSON.stringify(theirs).includes('ひるごはん'), '(くらべ方の確かめ)公開の番号・名前・出した日記は入っている');
+  // 返事の鍵は、決めた物だけ(足した時は、ここと server/draft_sns.sql の頭の一覧に足す)
+  const KEYS = new Set(['who', 'name', 'type', 'goal', 'pace', 'tags', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'mine', 'my', 'gb', 'em', 'state', 'got', 'person', 'me', 'following', 'muted', 'items', 'next', 'follows', 'blocks', 'mutes', 'ok', 'member', 'joined_at', 'cleared', 'closed',
+    ...a.json('SNSFEELS').map(f => f[0])]);
+  const ADMIN = ['gate', 'why', 'counts', 'on', 'stopped', 'out', 'reported', 'wait', 'hidden', 'first', 'ruled', 'edited', 'reports', 'n'];   // 運営の一覧だけにある鍵
+  const walk = (v, out) => { if (Array.isArray(v)) v.forEach(x => walk(x, out)); else if (v && typeof v === 'object') for (const k of Object.keys(v)) { out.add(k); walk(v[k], out); } return out; };
+  assert.deepStrictEqual([...walk([theirs, mine], new Set())].filter(k => !KEYS.has(k)), [], '知らない鍵が返事にある');
+  assert.deepStrictEqual([...walk(admin, new Set())].filter(k => !KEYS.has(k) && !ADMIN.includes(k)), [], '運営の一覧に、知らない鍵がある');
+  // グー・ブーは、相手に見せない:日記の持ち主への返事に gb が無い(届くのは、気持ちの絵の数だけ)
+  const own = snsCall(a, 'sn_page', {}, 'demo-saba'); assert(own.items.every(e => e.mine && !('my' in e)) && !JSON.stringify(own).includes('"gb"'));
+  assert(own.items.find(e => e.id === 'demo-4').got.great >= 1);
+});
+
+test('SNS 合格の線: 同じ参加・フォロー・反応・ミュート・ブロック・通報を、口から2回(同時にも)送っても1件。返事も同じ', async () => {
+  const a = load({ guide: 1, snsTry: true });
+  const rows = () => a.json("(T=>({people:T.people.length,follow:T.follow.length,block:T.block.length,mute:T.mute.length,react:T.react.length,report:T.report.length}))(snsMock.tables())"), base = rows();
+  const twice = async (code, want) => {   // 同時に2回 → もう1回。3つの返事が同じで、行の数が want
+    const [x, y] = JSON.parse(await a.run(`Promise.all([${code},${code}]).then(x=>JSON.stringify(x))`)), z = JSON.parse(await a.run(`${code}.then(x=>JSON.stringify(x))`));
+    assert.deepStrictEqual([y, z], [x, x], code); if (want) assert.deepStrictEqual(rows(), { ...base, ...want }, code); assert.deepStrictEqual(snsAudit(a), [], code); return x;
+  };
+  const P = { people: base.people + 1 }, R = base.report + 1;
+  const me = await twice("snsApi.join('なまえ',true)", P); assert(me.member && me.who);
+  assert.deepStrictEqual(await twice("snsApi.follow('demo-mame')", { ...P, follow: 1 }), { ok: true, following: true });
+  assert.deepStrictEqual(await twice("snsApi.react('demo-mame','demo-0',1,'yum')", { ...P, follow: 1, react: 1 }), { ok: true, gb: 1, em: 'yum' });
+  assert.deepStrictEqual(await twice("snsApi.react('demo-mame','demo-0',-1,null)", { ...P, follow: 1, react: 1 }), { ok: true, gb: -1, em: 'yum' }, 'グーからブーに変えても、人と日記の組で1行');
+  assert.deepStrictEqual(await twice("snsApi.mute('demo-niku')", { ...P, follow: 1, react: 1, mute: 1 }), { ok: true, muted: true });
+  assert.deepStrictEqual(await twice("snsApi.report('demo-ama','demo-6','ad')", { ...P, follow: 1, react: 1, mute: 1, report: R }), { ok: true });
+  assert.deepStrictEqual(await twice("snsApi.report('demo-ama','demo-6','other')", { ...P, follow: 1, react: 1, mute: 1, report: R }), { ok: true }, '理由を変えて送っても1件');
+  assert.strictEqual(a.json('snsMock.tables().report').filter(r => r[0] === me.who)[0][3], 'ad', '理由は、はじめの物のまま');
+  assert.deepStrictEqual(await twice("snsApi.block('demo-mame')", { ...P, follow: 0, react: 1, mute: 1, report: R, block: 1 }), { ok: true, blocked: true });
+  // 外すのも、2回送って同じ
+  assert.deepStrictEqual(await twice("snsApi.block('demo-mame',false)", { ...P, react: 1, mute: 1, report: R }), { ok: true, blocked: false });
+  assert.deepStrictEqual(await twice("snsApi.react('demo-mame','demo-0',0,'')", { ...P, mute: 1, report: R }), { ok: true, gb: null, em: null });
+  assert.deepStrictEqual(await twice("snsApi.mute('demo-niku',false)", { ...P, report: R }), { ok: true, muted: false });
+  assert.deepStrictEqual(await twice("snsApi.follow('demo-mame',false)", { ...P, report: R }), { ok: true, following: false });
+  // 画面のボタンを続けて押しても同じ
+  a.run("tab='sns'"); a.view(); await tick();
+  const e = a.json('snsV.items').find(x => x.who === 'demo-yasai'), at = { who: e.who, id: e.id }, mine = k => a.json(`snsMock.tables().${k}`).filter(r => r[0] === me.who && r[2] === e.id);
+  a.click('snsgb', { ...at, v: '1' }); a.click('snsgb', { ...at, v: '1' }); a.click('snsgb', { ...at, v: '1' }); await tick();
+  assert.deepStrictEqual(mine('react').map(r => r[3]), [1], '続けて3回押しても、グーが1件');
+  a.click('snsfeel', { ...at, v: 'yum' }); a.click('snsfeel', { ...at, v: 'yum' }); await tick();
+  assert.deepStrictEqual(mine('react').map(r => [r[3], r[4]]), [[1, 'yum']], '気持ちの絵を続けて押しても、同じ行に1つ');
+  a.click('snsmenu', at); a.click('snswhy', { k: 'other' }); a.click('snsreport'); a.click('snsreport'); await tick();
+  assert.strictEqual(mine('report').length, 1, '通報を続けて押しても1件');
+  a.click('snspage', { who: 'demo-saba' }); await tick(); a.click('snsfollow'); a.click('snsfollow'); await tick();
+  assert.strictEqual(a.json('snsMock.tables().follow').filter(r => r[0] === me.who && r[1] === 'demo-saba').length, 1, 'フォローを続けて押しても1件');
+  assert.deepStrictEqual(await twice('snsApi.leave()'), { ok: true });
+  assert.deepStrictEqual(snsAudit(a), []);
+});
+
+test('SNS 合格の線: ブロックした相手の日記は、みんな・同じタイプ・フォロー中・ページ・反応・通報・圏外の写しの、どこにも出ない。相手からも見えない', async () => {
+  const TY = { type: { goal: 'lose', pace: '', tags: [] } }, X = 'demo-kome';   // kome は、目的が同じ(lose)人
+  const a = await snsOpen(TY), me = a.run('SNSME.who');
+  snsClear(a); a.run("putPost(TODAY(),'m1','ZZ自分の昼',false,null,'flow')");
+  await a.run(`snsApi.follow('${X}')`); snsCall(a, 'sn_follow', { p_who: me }, X);
+  for (const [tab, same] of SNSSWITCH) assert(snsAll(a, tab, same).some(e => e.who === X), `(くらべ方の確かめ)ブロックの前は出ている: ${tab} ${same}`);
+  assert(snsAll(a, 'all', false, X).some(e => e.who === me) && snsAll(a, 'follow', false, X).some(e => e.who === me));
+  a.click('snsnew'); await tick();
+  const e = a.json('snsV.items').find(x => x.who === X), name = e.name, texts = snsPageAll(a, X).map(x => escH(x.text.split('\n')[0]));
+  assert(texts.length > 1 && JSON.parse(a.store['karada.sns']).last.items.some(x => x.who === X), '(くらべ方の確かめ)前に読んだ分に入っている');
+  const others = () => snsWho(a).filter(p => p !== X).map(p => snsIds(snsAll(a, 'all', false, p))), base = others();
+  a.click('snsmenu', { who: e.who, id: e.id }); a.click('snsblock'); await tick();
+  // 裏側:どの切りかえでも、ページでも、反応でも、通報でも
+  for (const [tab, same] of SNSSWITCH) assert(!snsAll(a, tab, same).some(x => x.who === X), `ブロックの後に出ている: ${tab} ${same}`);
+  assert.strictEqual(snsPageAll(a, X), 'not_found');
+  assert.strictEqual(snsErr(a, 'sn_react', { p_who: X, p_id: e.id, p_em: 'yum' }), 'not_found'); assert.strictEqual(snsErr(a, 'sn_report', { p_who: X, p_id: e.id, p_why: 'ad' }), 'not_found');
+  assert.strictEqual(snsErr(a, 'sn_follow', { p_who: X }), 'cannot'); assert.deepStrictEqual(snsCall(a, 'sn_people').follows, []);
+  // 相手から:自分の日記が、流れにもページにも出ない。フォローも反応もできない
+  assert(!snsFlows(a, X).some(x => x.who === me)); assert.strictEqual(snsPageAll(a, me, X), 'not_found');
+  assert.strictEqual(snsErr(a, 'sn_follow', { p_who: me }, X), 'cannot'); assert.strictEqual(snsErr(a, 'sn_react', { p_who: me, p_id: a.run("postId(TODAY(),'m1')"), p_em: 'yum' }, X), 'not_found');
+  assert.deepStrictEqual(snsCall(a, 'sn_people', {}, X).follows.filter(p => p.who === me), []);
+  assert.deepStrictEqual(others(), base, 'ほかの人の流れは変わらない');
+  // 画面:相手の文がどこにも無い。読み直しても、切りかえても
+  const shown = () => texts.filter(x => snsView(a).includes(x));
+  assert.deepStrictEqual(shown(), [], 'ブロックした直後の画面');
+  for (const step of [() => a.click('snsnew'), () => a.click('snssame'), () => a.click('snsmore'), () => a.click('snstab', { v: 'follow' }), () => a.click('snstab', { v: 'all' }), () => a.click('snssame')]) {
+    step(); await tick(); assert(!a.json('snsV.items').some(x => x.who === X)); assert.deepStrictEqual(shown(), []); assert(!snsView(a).includes(`data-who="${X}"`));
+  }
+  a.click('snspage', { who: X }); await tick(); assert(snsView(a).includes(tx(a, 'sns.page.none')) && !snsView(a).includes(escH(name))); a.click('snsback');
+  // 圏外の写し:ブロックした後、読み直せないまま閉じて、圏外で開き直しても出ない
+  const b = await snsOpen(TY), eb = b.json('snsV.items').find(x => x.who === X);
+  b.click('snsmenu', { who: eb.who, id: eb.id }); b.click('snsblock'); await tick();
+  assert(!JSON.parse(b.store['karada.sns']).last.items.some(x => x.who === X), '前に読んだ分の写しに、ブロックした人の日記が残っている');
+  const c = load(undefined, { ...b.store }); c.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'));tab='sns'"); c.view(); await tick();
+  assert(c.run('snsV.off') === true && c.run('snsV.items.length') > 0, '(くらべ方の確かめ)圏外で、前に読んだ分が出ている');
+  assert(!c.json('snsV.items').some(x => x.who === X) && !snsView(c).includes(escH(eb.name)), '圏外で開き直すと、ブロックした人の日記が出る');
+  // 通報した日記・ブーした日記・流れに出さない人も、圏外の写しに残さない
+  const d = await snsOpen({}), L = d.json('snsV.items').filter(x => !x.mine), whos = [...new Set(L.map(x => x.who))], [r, g, m] = whos.slice(0, 3).map(w => L.find(x => x.who === w));
+  d.click('snsmenu', { who: r.who, id: r.id }); d.click('snswhy', { k: 'ad' }); d.click('snsreport'); await tick();
+  d.click('snsgb', { who: g.who, id: g.id, v: '-1' }); await tick();
+  d.click('snsmenu', { who: m.who, id: m.id }); d.click('snsmute'); await tick();
+  const last = JSON.parse(d.store['karada.sns']).last.items;
+  assert(!last.some(x => x.who === r.who && x.id === r.id), '通報した日記が、写しに残っている'); assert(!last.some(x => x.who === g.who && x.id === g.id), 'ブーした日記が、写しに残っている'); assert(!last.some(x => x.who === m.who), '流れに出さない人の日記が、写しに残っている');
+  assert(last.length > 0 && last.length < 20);
+  const f = load(undefined, { ...d.store }); f.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'));tab='sns'"); f.view(); await tick();
+  assert(f.run('snsV.items.length') === last.length && !snsView(f).includes(escH(r.text.split('\n')[0])) && !snsView(f).includes(escH(g.text.split('\n')[0])), '圏外で開き直すと、通報・ブーした日記が出る');
+});
+
+test('SNS 合格の線: 通報で隠れるのは、参加7日以上の、ちがう2人から。参加したばかりの人・止められた人の通報は数えない。運営が「問題なし」にすると戻る', () => {
+  const a = snsIn(), L = a.json('LIMITS'), T = 'demo-ama', ID = 'demo-6';
+  const sees = (as, id = ID) => snsIds(snsAll(a, 'all', false, as)).includes(id), rep = (as, id = ID, who = T) => snsCall(a, 'sn_report', { p_who: who, p_id: id, p_why: 'harass' }, as);
+  const days = Object.fromEntries(a.json('SNSDEMO.people').map(p => ['demo-' + p[0], p[4]]));
+  assert.deepStrictEqual([L.snsRepDays, L.snsRepN], [7, 2]); assert(days['demo-shin'] < 7 && ['demo-mame', 'demo-saba', 'demo-kin', 'demo-hashi', 'demo-yasai'].every(p => days[p] >= 7));
+  assert(sees('demo-yasai'), '(くらべ方の確かめ)通報の前は出ている');
+  // 参加したばかりの2人(自分=今日、しん入り=1日)では、隠れない
+  rep(); rep('demo-shin'); assert(sees('demo-yasai'), '参加7日未満の2人で隠れた'); assert(!sees() && !sees('demo-shin'), '通報した本人の画面からは、すぐ消える');
+  // 7日以上が1人+ばかりが2人でも、隠れない。7日以上の2人目で、隠れる
+  rep('demo-mame'); rep('demo-mame'); assert(sees('demo-yasai'), '7日以上は、まだ1人(同じ人の2回は1人)');
+  rep('demo-saba'); assert(!sees('demo-yasai') && !sees('demo-kin'), '7日以上の2人で、3人目の画面から消える');
+  assert(!snsIds(snsPageAll(a, T, 'demo-yasai')).includes(ID), 'ページからも消える'); assert.strictEqual(snsErr(a, 'sn_react', { p_who: T, p_id: ID, p_em: 'yum' }, 'demo-yasai'), 'not_found');
+  assert.strictEqual(snsPageAll(a, null, T).find(e => e.id === ID).state, 'hidden', '本人には見えていて、「今ほかの人に見えていません」');
+  assert(snsAll(a, 'all', false, T).some(e => e.id === ID), '本人の流れには出る');
+  assert(snsAll(a, 'all', false, 'demo-yasai').some(e => e.who === T), 'その人の、ほかの日記は出たまま');
+  // 運営が「問題なし」→ 戻る(通報した人の画面には戻らない)。同じ通報を送り直しても、もう数えない
+  snsCall(a, 'sn_admin_rule', { p_who: T, p_id: ID, p_verdict: 'ok' });
+  assert(sees('demo-yasai') && sees('demo-kin')); assert(!sees('demo-mame') && !sees('demo-saba') && !sees());
+  rep('demo-mame'); rep('demo-saba'); assert(sees('demo-yasai'), '判断より前の通報は、数え直さない');
+  // 判断の後に、別の7日以上の2人が通報すると、また隠れる
+  rep('demo-kin'); assert(sees('demo-yasai'), '判断の後の通報が、まだ1人なのに隠れた'); rep('demo-hashi'); assert(!sees('demo-yasai'));
+  // 通報した人が止められると、その人の通報は数えない
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-hashi', p_id: null, p_verdict: 'stop' }); assert(sees('demo-yasai'), '止められた人の通報を数えている');
+  snsCall(a, 'sn_admin_rule', { p_who: 'demo-hashi', p_id: null, p_verdict: 'restore' }); assert(!sees('demo-yasai'));
+  // 運営が「隠す」にすると、通報が無くても出ない
+  snsCall(a, 'sn_admin_rule', { p_who: T, p_id: ID, p_verdict: 'ok' }); assert(sees('demo-yasai'), '2回目の「問題なし」で戻らない');
+  snsCall(a, 'sn_admin_rule', { p_who: T, p_id: ID, p_verdict: 'hide' }); assert(!sees('demo-yasai') && !sees('demo-yuru'));
+  // 自分も、参加から7日たてば数える(今日の通報は数えず、8日後の通報は数える)
+  rep('demo-mame', 'demo-3', 'demo-kome'); assert(sees('demo-yasai', 'demo-3'));
+  rep(undefined, 'demo-18'); rep('demo-mame', 'demo-18'); assert(sees('demo-yasai', 'demo-18'), '参加した日の通報は数えない');
+  a.run('{const t0=Date.now();Date.now=()=>t0+8*864e5}');
+  assert(sees('demo-yasai', 'demo-3') && sees('demo-yasai', 'demo-18'), '日がたっても、参加した日の通報は数えない');
+  rep(undefined, 'demo-3', 'demo-kome'); assert(!sees('demo-yasai', 'demo-3'), '7日たった人の通報を数えていない');
+  assert.deepStrictEqual(snsAudit(a), []);
+});
+
+test('SNS 合格の線: ブーした日記は、自分の流れ(どの切りかえでも)に出ない。ほかの全員の流れは変わらない。持ち主にも伝わらない', () => {
+  const a = snsIn({ type: { goal: 'lose', pace: '', tags: [] } }), people = snsWho(a), ID = 'demo-0', W = 'demo-mame';   // mame は、目的が同じ人
+  snsCall(a, 'sn_follow', { p_who: W });
+  const theirs = () => people.map(p => SNSSWITCH.map(([tab, same]) => snsIds(snsAll(a, tab, same, p)))), base = theirs(), owner = () => JSON.stringify(snsPageAll(a, null, W)), own0 = owner();
+  for (const [tab, same] of SNSSWITCH) assert(snsIds(snsAll(a, tab, same)).includes(ID), '(くらべ方の確かめ)ブーの前は出ている');
+  const n = snsAll(a).length;
+  snsCall(a, 'sn_react', { p_who: W, p_id: ID, p_gb: -1 });
+  for (const [tab, same] of SNSSWITCH) assert(!snsIds(snsAll(a, tab, same)).includes(ID), `ブーした日記が出ている: ${tab} ${same}`);
+  assert.strictEqual(snsAll(a).length, n - 1, '消えるのは、その1件だけ');
+  assert.deepStrictEqual(theirs(), base, 'ほかの人の流れが変わった'); assert.strictEqual(owner(), own0, '持ち主への返事が変わった(ブーが伝わる)');
+  assert.deepStrictEqual(snsPageAll(a, W).find(e => e.id === ID).my, { gb: -1, em: null }, 'ページを開けば見えて、外せる');
+  snsCall(a, 'sn_react', { p_who: W, p_id: ID, p_gb: 1 }); assert(snsIds(snsAll(a)).includes(ID), 'グーに変えると戻る');
+  assert.deepStrictEqual(theirs(), base); assert.strictEqual(owner(), own0, 'グーも伝わらない');
+});
+
+test('SNS 合格の線: 流れに出す運動は1日3件まで。4件目からは「ページだけ」。食事と雑談は数えない。日ごとに数える', () => {
+  const a = snsIn(), L = a.json('LIMITS'), me = a.run('SNSME.who'); snsClear(a);
+  assert.strictEqual(L.snsExFlow, 3);
+  const pub = (k, d = 0) => a.run(`(postOf(day(${d}),'${k}')||{}).pub`), post = (k, want, d = 0) => a.run(`putPost(day(${d}),'${k}','やった',false,null,'${want}')`);
+  a.run("for(let i=1;i<=6;i++)exr(0,100,{id:'ex'+i,n:'うんどう'+i});exr(1,100,{id:'ey1',n:'きのう'})");
+  for (const k of ['m0', 'm1', 'm2', 'm3']) post(k, 'flow');   // 食事は数えない
+  a.run("chatSheet();$('#ctx').value='ひとこと';pubPick('flow');saveChat()"); assert.strictEqual(a.run('chatsOf(TODAY())[0].pub'), 'flow');
+  for (const i of [1, 2, 3, 4, 5]) post('x:ex' + i, 'flow');
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(i => pub('x:ex' + i)), ['flow', 'flow', 'flow', 'page', 'page']);
+  assert.deepStrictEqual(['m0', 'm1', 'm2', 'm3'].map(k => pub(k)), ['flow', 'flow', 'flow', 'flow']);
+  const others = () => snsAll(a, 'all', false, 'demo-mame').filter(e => e.who === me);
+  assert.strictEqual(others().filter(e => e.slot === 'x').length, 3, 'ほかの人の流れに出る運動は3件'); assert.strictEqual(others().length, 8, '食事4件・雑談1件・運動3件');
+  assert.strictEqual(snsPageAll(a, me, 'demo-mame').filter(e => e.slot === 'x').length, 5, 'ページには全部');
+  post('x:ey1', 'flow', 1); assert.strictEqual(pub('x:ey1', 1), 'flow', '前の日は、別に数える');
+  // 1件を外すと、次の1件は流れに出せる。直すだけでは、出し方は変わらない
+  post('x:ex2', ''); post('x:ex6', 'flow'); assert.strictEqual(pub('x:ex6'), 'flow');
+  a.run("putPost(day(0),'x:ex4','やった。直した',false,null)"); assert.strictEqual(pub('x:ex4'), 'page');
+  post('x:ex2', 'flow'); assert.strictEqual(pub('x:ex2'), 'page', 'もう3件あるので、出し直しは「ページだけ」');
+  // 運動の日記を消すと、流れからも消える
+  a.run("dropDiary(day(0),'x:ex1');save()");
+  assert.strictEqual(others().filter(e => e.slot === 'x' && e.day === a.run('day(0)')).length, 2);
+});
+
+test('SNS 合格の線: 新しい人の最初の3件は、運営が見るまで、だれの流れにも出ない(フォローしていても)。3件めの「問題なし」で出る', () => {
+  const a = snsIn({ type: { goal: 'lose', pace: '', tags: [] } }), me = a.run('SNSME.who'), people = snsWho(a), L = a.json('LIMITS');
+  assert.strictEqual(L.snsFirst, 3);
+  for (const p of people) snsCall(a, 'sn_follow', { p_who: me }, p);
+  a.run("['m0','m1','m2','m3'].forEach((k,i)=>putPost(day(0),k,'ZZ新しい人'+i,false,null,'flow'))");
+  const ids = ['m0', 'm1', 'm2', 'm3'].map(k => a.run(`postId(day(0),'${k}')`));
+  const seenBy = () => people.filter(p => snsFlows(a, p).some(e => e.who === me)), ok = (id, v = 'ok') => snsCall(a, 'sn_admin_rule', { p_who: me, p_id: id, p_verdict: v });
+  assert.deepStrictEqual(seenBy(), [], '運営が見る前に、流れに出た');
+  assert.deepStrictEqual(snsAll(a).filter(e => e.mine).map(e => e.state), ['wait', 'wait', 'wait', 'wait'], '自分には出て、「待ち」');
+  assert.strictEqual(snsPageAll(a, me, 'demo-mame').length, 4, 'ページを開けば見える');
+  assert.strictEqual(snsCall(a, 'sn_me').cleared, false);
+  assert.deepStrictEqual(snsCall(a, 'sn_admin_list').wait.filter(e => e.who === me).map(e => e.first), [true, true, true, true], '運営の一覧に並ぶ');
+  ok(ids[0]); ok(ids[1]); ok(ids[1]); assert.deepStrictEqual(seenBy(), [], '2件(同じ日記の2回は1件)では、まだ出ない');
+  ok(ids[2], 'hide'); assert.deepStrictEqual(seenBy(), [], '隠した日記は、数えない');
+  ok(ids[2]); assert.deepStrictEqual(seenBy(), people, '3件めで、全員の流れに出る');
+  assert.strictEqual(snsCall(a, 'sn_me').cleared, true);
+  assert.strictEqual(snsAll(a, 'all', false, 'demo-mame').filter(e => e.who === me).length, 4, 'まだ見ていない4件めも、出る');
+  assert(snsAll(a).filter(e => e.mine).every(e => e.state === 'out'));
+  // 見本の「しん入り」も同じ線
+  assert(!people.some(p => p !== 'demo-shin' && snsFlows(a, p).some(e => e.who === 'demo-shin')) && !snsFlows(a).some(e => e.who === 'demo-shin'));
+  assert(snsPageAll(a, 'demo-shin').length >= 2 && snsAll(a, 'all', false, 'demo-shin').some(e => e.mine && e.state === 'wait'));
+});
+
+test('SNS 合格の線: 出す日記は80字をこえて出せない(切らずに断る。絵文字も1字)。出さない日記は400字のまま。長い文は、同期で届いても流れに出ない', async () => {
+  const a = snsIn(), L = a.json('LIMITS'), me = a.run('SNSME.who'); snsClear(a);
+  assert.deepStrictEqual([L.snsSay, L.textMax], [80, 400]);
+  const now = key => a.json(`(n=>n?[Array.from(n.text).length,n.pub||'']:null)(postOf(TODAY(),'${key}'))`);
+  const write = (key, text, want) => { a.run(`closeSheet();postSheet('${key}')`); a.$('#padd').value = ''; a.click('pubsel', { v: want }); a.$('#ptx').value = text; a.input({ id: 'ptx', value: text }); a.click('psave'); return now(key); };
+  for (const want of ['flow', 'page']) {
+    assert.strictEqual(write('m0', 'あ'.repeat(81), want), null, want + ': 81字が保存された');
+    assert.strictEqual(a.$('#pnote').textContent, tx(a, 'sns.pub.tooLong', { n: 80, none: tx(a, 'sns.pub.none') }));
+    assert.strictEqual(a.$('#ptx').value.length, 81, '書いた文は、切らずに残す');
+  }
+  assert.deepStrictEqual(write('m0', 'あ'.repeat(80), 'flow'), [80, 'flow']);
+  assert.deepStrictEqual(write('m1', '🍣'.repeat(80), 'flow'), [80, 'flow'], '絵文字は1字と数える');
+  assert.strictEqual(write('m2', '🍣'.repeat(81), 'flow'), null);
+  // 出さない日記:400字まで。401字は、今までどおり断る
+  assert.deepStrictEqual(write('m2', 'い'.repeat(400), ''), [400, '']);
+  assert.deepStrictEqual(write('m3', 'う'.repeat(401), ''), null); assert.strictEqual(a.$('#pnote').textContent, tx(a, 'diary.tooLong', { n: 400 }));
+  // 出している日記を長く直す時:出したままでは保存できない。「自分だけ」にすれば保存できる
+  assert.deepStrictEqual(write('m0', 'あ'.repeat(120), 'flow'), [80, 'flow'], '長く直した物が、出たまま保存された');
+  assert.deepStrictEqual(write('m0', 'あ'.repeat(120), ''), [120, '']);
+  // 継ぎ足し:1回ごとに80字。足した分が長い時も断る
+  a.run("closeSheet();postSheet('m1')"); a.$('#ptx').value = a.run("postOf(TODAY(),'m1').text"); a.$('#padd').value = 'え'.repeat(81); a.click('psave');
+  assert.strictEqual(a.run("postOf(TODAY(),'m1').text.split('\\n').length"), 1, '81字の継ぎ足しが保存された');
+  a.$('#padd').value = 'え'.repeat(80); a.click('psave'); assert.deepStrictEqual(a.json("[postOf(TODAY(),'m1').text.split('\\n').length,postOf(TODAY(),'m1').pub]"), [2, 'flow']);
+  // 長い文に印が付いた形で届いても(古い版・ほかの端末)、だれにも出ない
+  a.run(`putLocal('post-'+day(1)+'-m1',{day:day(1),kind:'note',data:{text:'${'か'.repeat(200)}',post:'m1',at:'12:00',pub:'flow'}});putLocal('post-'+day(1)+'-m2',{day:day(1),kind:'note',data:{text:'ZZ届いた短い文',post:'m2',at:'19:00',pub:'flow'}});save()`);
+  const seen = JSON.stringify([snsFlows(a, 'demo-mame'), snsPageAll(a, me, 'demo-mame'), snsFlows(a), snsPageAll(a, null)]);
+  assert(!seen.includes('かかかか'), '長い文が出ている'); assert(seen.includes('ZZ届いた短い文'), '(くらべ方の確かめ)短い文は出る');
+  for (const e of snsFlows(a, 'demo-mame').concat(snsFlows(a))) assert(e.text.split('\n').every(l => Array.from(l).length <= 80), '流れに、80字をこえる行がある');
+});
+
+test('SNS 合格の線: 人が0人・1人・200人(仮のデータ)でも、流れる画面と人のページが動く。重ならず、新しい順で、最後まで読める', async () => {
+  const demo = (a, people, posts) => a.run(`{const G=['lose','muscle','keep','health'];SNSDEMO.people.length=0;SNSDEMO.posts.length=0;SNSDEMO.reports.length=0;
+    for(let i=0;i<${people};i++)SNSDEMO.people.push(['p'+i,G[i%4],'easy',i%3?[]:['veg'],30,3]);
+    for(let i=0;i<${posts};i++)SNSDEMO.posts.push(['p'+(i%${people || 1}),i%9,i%5===4?'x':i%11===10?'chat':'m'+(i%4),String(i%24).padStart(2,'0')+':'+String(i*7%60).padStart(2,'0'),i%5===4?['jog']:i%11===10?[]:[FID[i%FID.length]],i%7?'flow':'page',i%3?'':'🍙'])}`);
+  const readAll = async a => { let n = 0; while (a.run('!!snsV.next')) { a.click('snsmore'); await tick(); assert(++n < 80, '続きが終わらない'); } return a.json('snsV.items'); };
+  const check = (a, L, want, where) => {
+    assert.strictEqual(L.length, want, where + ': 件数'); assert.strictEqual(new Set(L.map(e => e.who + '|' + e.id)).size, L.length, where + ': 同じ日記が2回');
+    assert.deepStrictEqual(L.map(e => e.out_at), L.map(e => e.out_at).sort().reverse(), where + ': 新しい順');
+    const v = snsView(a); clean(v, where); assert.strictEqual((v.match(/<article /g) || []).length, want, where + ': カードの数'); assert(!v.includes('data-act="snsmore"'), where + ': 続きのボタンが残っている');
+  };
+  // 0人:自分もまだ出していない → 0件の言葉。自分だけが出している → 自分の1件
+  const z = await snsOpen({}); demo(z, 0, 0); z.click('snsnew'); await tick();
+  assert(z.run('snsV.same') === false && snsView(z).includes(tx(z, 'sns.empty.all'))); check(z, z.json('snsV.items'), 0, '0人');
+  z.click('snstab', { v: 'follow' }); await tick(); assert(snsView(z).includes(tx(z, 'sns.empty.follow', { all: tx(z, 'sns.tab') })));
+  z.run("putPost(TODAY(),'m1','ひとりめ',false,null,'flow')"); z.click('snstab', { v: 'all' }); await tick(); check(z, z.json('snsV.items'), 1, '0人+自分');
+  z.click('snspage', {}); await tick(); assert.strictEqual(z.run('snsV.page.items.length'), 1); clean(snsView(z), '0人の自分のページ');
+  z.click('snsset'); await tick(); clean(z.sheet(), '0人の設定'); assert(!z.sheet().includes('data-act="snsoff"')); z.run('closeSheet()');
+  // 1人
+  const o = await snsOpen({}); demo(o, 1, 3); o.click('snsnew'); await tick();
+  check(o, await readAll(o), 2, '1人');   // 3件のうち1件は「ページだけ」
+  o.click('snspage', { who: 'demo-p0' }); await tick(); assert.strictEqual(o.run('snsV.page.items.length'), 3); clean(snsView(o), '1人のページ');
+  o.click('snsfollow'); await tick(); o.click('snsback'); o.click('snstab', { v: 'follow' }); await tick(); check(o, o.json('snsV.items'), 2, '1人をフォロー');
+  // 200人・600件
+  const a = await snsOpen({ type: { goal: 'lose', pace: '', tags: [] } }); demo(a, 200, 600);
+  const t0 = Date.now(); assert.strictEqual(a.run('snsV.same'), true); a.click('snssame'); await tick();
+  assert.strictEqual(a.run('snsV.items.length'), 20, '1回に20件ずつ');
+  const all = await readAll(a), flow = 600 - Math.ceil(600 / 7);
+  check(a, all, flow, '200人'); assert.strictEqual(new Set(all.map(e => e.who)).size, 200);
+  assert(all.every(e => e.pub === 'flow'));
+  a.click('snssame'); await tick(); const same = await readAll(a);
+  assert(same.length > 100 && same.length < flow && same.every(e => e.type.goal === 'lose'), '同じタイプだけ: ' + same.length);
+  a.click('snspage', { who: 'demo-p7' }); await tick(); assert.strictEqual(a.run('snsV.page.items.length'), 3); clean(snsView(a), '200人のページ');
+  for (let i = 0; i < 200; i++) snsCall(a, 'sn_follow', { p_who: 'demo-p' + i });
+  a.click('snsback'); a.click('snstab', { v: 'follow' }); await tick(); check(a, await readAll(a), flow, '200人をフォロー');
+  a.click('snspage', {}); await tick(); a.click('snsset'); await tick(); clean(a.sheet(), '200人の設定');
+  assert.strictEqual((a.sheet().match(/data-act="snsoff" data-k="follow"/g) || []).length, 200);
+  assert(JSON.parse(a.store['karada.sns']).last.items.length <= 20, '端末に置く写しは、最初の1回ぶんだけ');
+  assert(a.store['karada.sns'].length + a.store['karada.sns.mock'].length < 200000, '端末に置く量');
+  assert.deepStrictEqual(snsAudit(a), []);
+  const sec = (Date.now() - t0) / 1000; assert(sec < 120, `200人で遅すぎる: ${sec}秒`);
+});
+
+/* SNS の画面を、ひととおり開いて集める([名前, HTML] の並び)。幅と押す所の点検、言葉の点検で使う */
+async function snsScreens(lang) {
+  const out = [], a = load({ guide: 1, snsTry: true, type: { goal: 'lose', pace: 'easy', tags: ['veg'] } }, undefined, undefined, lang);
+  const shot = (k, h) => out.push([k, h === undefined ? snsView(a) : h]);
+  a.run("tab='settings'"); shot('設定の試しのスイッチ', (a.view().match(/<button[^>]*data-act="snstry"[^>]*>[\s\S]*?<\/button>/) || [''])[0]);
+  a.run("tab='sns'"); a.view(); await tick(); shot('参加:説明');
+  a.click('snsstep', { v: '1' }); shot('参加:名前'); a.click('snsstep', { v: '2' }); shot('参加:名前が空');
+  a.input({ id: 'snsname', value: 'Tester' }); a.click('snsstep', { v: '2' }); shot('参加:タイプ'); a.click('snsstep', { v: '3' }); shot('参加:決まり');
+  a.click('snsjoin'); await tick(); shot('参加:印が無い'); a.click('snsagree'); a.click('snsjoin'); await tick(); assert(a.run('snsMember()'));
+  shot('流れ:同じタイプ');
+  a.run("food(0,vec({kcal:300}),{m:1,n:'Curry'});putPost(TODAY(),'m1','Lunch',false,null,'flow');putPost(TODAY(),'m2','Dinner',false,null,'page')");
+  a.click('snssame'); await tick(); shot('流れ:みんな');
+  const L = a.json('snsV.items').filter(e => !e.mine), who = [...new Set(L.map(e => e.who))], of = w => L.find(e => e.who === w), at = e => ({ who: e.who, id: e.id });
+  assert(who.length >= 5);
+  a.click('snsfeel', { ...at(of(who[0])), v: 'yum' }); await tick(); a.click('snsgb', { ...at(of(who[1])), v: '-1' }); await tick();
+  a.click('snsmenu', at(of(who[2]))); shot('「…」のメニュー', a.sheet()); a.click('snsreport'); await tick(); a.click('snswhy', { k: 'ad' }); shot('「…」のメニュー:通報', a.sheet()); a.click('snsreport'); await tick();
+  a.click('snsmenu', at(of(who[3]))); a.click('snsmute'); await tick();
+  a.click('snsmenu', at(of(who[4]))); a.click('snsblock'); await tick(); shot('流れ:届けた・外した');
+  a.click('snszoom', at(L.find(e => e.photo && e.who === who[0]) || L.find(e => e.photo))); shot('写真', a.sheet()); a.run('closeSheet()');
+  a.click('snshint'); a.click('snstab', { v: 'follow' }); await tick(); shot('流れ:フォロー中が0人');
+  a.click('snspage', { who: who[0] }); await tick(); shot('人のページ'); a.click('snsfollow'); await tick(); shot('人のページ:フォロー中');
+  a.click('snsmenu', { who: who[0] }); shot('人のメニュー', a.sheet()); a.run('closeSheet()');
+  a.click('snspage', { who: who[3] }); await tick(); shot('人のページ:流れに出していない人'); a.click('snspage', { who: who[4] }); await tick(); shot('人のページ:開けない');
+  a.click('snsback'); a.click('snspage', {}); await tick(); shot('自分のページ'); a.click('snsset'); await tick(); shot('設定の窓', a.sheet());
+  a.input({ id: 'snsnm', value: '' }); a.click('snsrename'); await tick(); a.run('closeSheet()');
+  a.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'))"); a.click('snsback'); a.click('snsnew'); await tick(); shot('圏外');
+  a.run("tab='today';cur=TODAY();render();postSheet('m1')"); shot('日記の入力', a.sheet()); a.click('pubsel', { v: 'flow' }); shot('日記の入力:出し方', a.$('#pubbox').innerHTML);
+  a.run('closeSheet();chatSheet()'); shot('雑談の入力', a.sheet()); a.run('closeSheet()');
+  shot('今日の画面の「公開中」', (a.view().match(/<span class="pubtag[^>]*>[^<]*<\/span>/g) || []).join(''));
+  for (const [k, h] of out) assert(h && h.length > 30, '画面を集められていない: ' + k);
+  return { a, out };
+}
+
+test('SNS 合格の線: 375px で横にはみ出さない決まりと、押す所 40px 以上(SNS の画面に出る、押す所の全部)', async () => {
+  // 実際の幅は内蔵ブラウザで測る(テストのやり方.md)。ここでは、決まりが CSS にあり、消されていない事を見る
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1], { out } = await snsScreens();
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^{}]*)\}/g)].flatMap(m => m[1].split(',').map(s => [s.trim(), m[2]]));
+  const px = (d, k) => { const m = d.match(new RegExp(`(?:^|;)\\s*${k}:\\s*(\\d+(?:\\.\\d+)?)px`)); return m ? +m[1] : null; };
+  const html = out.map(x => x[1]).join('\n'), used = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)));
+  /* その部品に当たる決まりのうち、高さ(min-height・height。無ければ 上下の余白+字の高さ)がいちばん大きい物 */
+  const tall = (tag, classes) => Math.max(0, ...rules.map(([sel, d]) => {
+    const parts = sel.split(/[\s>+~]+/), last = parts.pop(), lc = [...last.matchAll(/\.([\w-]+)/g)].map(m => m[1]), lt = (last.match(/^[a-z]+/) || [''])[0];
+    if (/:|\[/.test(last)) return 0;
+    if (!(lc.length ? lc.every(c => classes.includes(c)) && (!lt || lt === tag) : lt === tag)) return 0;
+    if (!parts.every(p => !/^body\b/.test(p) && [...p.matchAll(/\.([\w-]+)/g)].every(m => used.has(m[1])))) return 0;
+    const h = Math.max(px(d, 'min-height') || 0, px(d, 'height') || 0), pad = (d.match(/(?:^|;)\s*padding:\s*(\d+)px/) || [])[1], fs = px(d, 'font-size');
+    return Math.max(h, pad != null && fs ? 2 * pad + fs * 1.5 + (/border:\s*1px/.test(d) ? 2 : 0) : 0);
+  }));
+  const small = []; let n = 0;
+  for (const [where, h] of out) for (const m of h.matchAll(/<(button|summary|input|textarea)\b([^>]*)>/g)) {
+    const act = (m[2].match(/data-act="([^"]*)"/) || [])[1] || '', id = (m[2].match(/\bid="([^"]*)"/) || [])[1] || '';
+    if (/(^|\s)hidden(\s|$)/.test(m[2]) || !(/^(sns|pubsel|mytype|close$)/.test(act) || /^sns/.test(id) || (m[1] === 'summary' && where.includes('メニュー')))) continue;   // SNS が足した押す所だけ
+    const cls = ((m[2].match(/class="([^"]*)"/) || [])[1] || '').split(/\s+/).filter(Boolean), t0 = tall(m[1], cls); n++;
+    if (t0 < 40) small.push(`${where}: <${m[1]} class="${cls.join(' ')}" data-act="${act}"> ${t0}px`);
+  }
+  assert.deepStrictEqual([...new Set(small)], [], '40px に足りない(かもしれない)押す所');
+  assert(n > 150, '(くらべ方の確かめ)押す所を集められている: ' + n);
+  // 横にはみ出さない決まり:長い名前・長い食べ物の名前・切れ目の無い文・細い画面
+  const rule = (sel, re, why) => assert(rules.some(([s, d]) => s === sel && re.test(d)), `${why}: ${sel}`);
+  rule('.snswho', /min-width:0/, '名前の押す所は、ちぢむ'); rule('.snswho b', /overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/, '長い名前は、…で切る');
+  rule('.snstx', /min-width:0/, 'ひとことの箱は、ちぢむ'); rule('.snsnames', /overflow:hidden[^}]*overflow-wrap:anywhere/, '食べた物の名前は、2行まで');
+  rule('.snstabs', /flex-wrap:wrap/, '切りかえは、細い画面で折り返す'); rule('.snsr', /flex-wrap:wrap/, '反応の列は、折り返す');
+  rule('.snsph', /flex:none[^}]*width:88px/, '写真は小さく横に'); rule('.snsp h2', /overflow-wrap:anywhere/, 'ページの名前');
+  rule('.snsprow span', /min-width:0[^}]*overflow-wrap:anywhere/, '設定の一覧の名前'); rule('.snsc.snsx .note', /min-width:0/, '外した行');
+  rule('.pubsel .chip', /flex:1/, '出し方の3つは、等分'); rule('.pubtag', /white-space:nowrap/, '「公開中」');
+  rule('.snsbar h1', /min-width:0/, '人のページの題');
+  assert(rules.some(([s, d]) => /(^|\s)\.dtx$/.test(s) && /overflow-wrap:anywhere|word-break:break-(word|all)/.test(d)), 'ひとことの文は、切れ目が無くても折り返す');
+  // 反応の列(絵5つ+グー・ブー)は、375px の1行に入る:40px×7 + すきま4px×5 + 列のすきま4px ≤ 375 - 画面の余白 - カードの余白と線
+  const feels = load().json('SNSFEELS').length, row = 40 * (feels + 2) + 4 * (feels - 1) + 4 + 4;
+  assert(/\nmain\{[^}]*padding:10px 14px/.test(css) && /\n\.snsc\{padding:8px 12px/.test(css), '余白を変えたら、下の式も直す');
+  assert(row <= 375 - 2 * 14 - 2 * 12 - 2, `反応の列が広い: ${row}px`);
+  // 下のメニュー:5つにしても、1つが 40px より広い(375px を等分)
+  assert(/\nnav button\{[^}]*flex:1/.test(css) || /\nnav\{[^}]*display:flex/.test(css), '下のメニューは等分');
+});
+
+test('SNS 合格の線: 日本語と英語の言葉が全部ある。英語で開くと、SNS の画面に日本語が残らない', async () => {
+  const a = load({ guide: 1 }), W = a.json("Object.fromEntries(Object.entries(WORDS).filter(([k])=>k.startsWith('sns.')))"), JA = /[\u3041-\u30ff\u4e00-\u9fff]/;
+  const keys = Object.keys(W); assert(keys.length > 100, 'SNS の言葉の数: ' + keys.length);
+  const holes = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join();
+  for (const k of keys) {
+    const [ja, en] = W[k];
+    assert(ja && ja.trim() && en && en.trim(), '空の言葉: ' + k); assert(!JA.test(en), '英語の列に日本語: ' + k);
+    assert.strictEqual(holes(ja), holes(en), '差しこむ所が、日本語と英語でちがう: ' + k);
+  }
+  // 画面に出る一覧(気持ちの絵・通報の理由・出し方・見本の人と日記)は、どれも言葉の表から
+  for (const lang of ['ja', 'en']) {
+    const b = load({ guide: 1 }, undefined, undefined, lang === 'en' ? 'en' : undefined), i = lang === 'en' ? 1 : 0;
+    b.json('SNSFEELS').forEach(f => assert.strictEqual(f[2], W['sns.feel.' + f[0]][i])); b.json('SNSWHYS').forEach(w => assert.strictEqual(w[1], W['sns.why.' + w[0]][i]));
+    assert.deepStrictEqual(b.json('SNSPUBS').map(p => p[1]), ['flow', 'page', 'none'].map(k => W['sns.pub.' + k][i]));
+    b.json('SNSDEMO.people').forEach(p => assert(W['sns.demo.name.' + p[0]], '見本の人の名前が無い: ' + p[0])); b.json('SNSDEMO.posts').forEach((p, n) => assert(W['sns.demo.say.' + n], '見本のひとことが無い: ' + n));
+  }
+  assert.strictEqual(keys.filter(k => k.startsWith('sns.demo.say.')).length, a.json('SNSDEMO.posts').length, '使っていない見本のひとことが残っている');
+  assert.strictEqual(keys.filter(k => k.startsWith('sns.demo.name.')).length, a.json('SNSDEMO.people').length, '使っていない見本の名前が残っている');
+  // 日本語:どの画面にも、鍵のままの言葉・差しこみ忘れ・変な値が無い
+  const KEYLEAK = /.{0,20}(\bsns\.[a-z]+\.[a-zA-Z.]+|\{[a-zA-Z]+\}).{0,20}/;
+  const ja = await snsScreens();
+  for (const [where, h] of ja.out) { clean(h, where); const m = (textOf(h) + attrsOf(h)).match(KEYLEAK); assert(!m, `${where}: 鍵のまま・差しこみ忘れ「${m && m[0].trim()}」`); }
+  assert.deepStrictEqual(ja.a.alerts.filter(m => /undefined|NaN|\bsns\./.test(m)), []);
+  // 英語:食べた物の名前(食品の表の言葉)のほかに、日本語が残らない
+  const en = await snsScreens('en');
+  assert.strictEqual(en.out.length, ja.out.length);
+  for (const [where, h] of en.out) {
+    clean(h, where + '(英語)');
+    const body = h.replace(/<p class="snsnames">[\s\S]*?<\/p>/g, ''), s = textOf(body) + attrsOf(body), m = s.match(/.{0,30}[\u3041-\u30ff\u4e00-\u9fff].{0,20}/), k = s.match(KEYLEAK);
+    assert(!m, `${where}(英語): 日本語が残っている「${m && m[0].trim()}」`); assert(!k, `${where}(英語): 鍵のまま・差しこみ忘れ「${k && k[0].trim()}」`);
+  }
+  assert.deepStrictEqual(en.a.alerts.filter(m => JA.test(m)), [], 'お知らせの文に日本語');
+});
+
+/* --- 点検で見つかった不具合の直し(2026-12-28 夜)。1件ずつ、その不具合を見つけるテスト --- */
+test('SNS 直し: 参加した時に、日記に残っていた古い出し方の印を外す(参加しただけでは、1件も出ない)。参加ずみの人がもう一度呼んでも外さない', async () => {
+  const a = load({ guide: 1, snsTry: true });
+  a.run("note(0,{id:postId(day(0),'m0'),text:'むかしの',post:'m0',at:'08:00',pub:'flow'});note(1,{id:postId(day(1),'m1'),text:'ページ',post:'m1',at:'12:00',pub:'page'});save()");
+  a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'テストの人',p_agree:true}))");
+  assert.strictEqual(a.run('snsMember()'), true);
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).filter(n=>'pub' in n).length"), 0, '前の書き出し・同期で入ってきた印は、参加の時に外す');
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).length"), 2, '日記そのものは残る');
+  const me = a.run('SNSME.who');
+  assert.deepStrictEqual(snsPageAll(a, null), []); assert(!snsFlows(a, 'demo-mame').some(e => e.who === me));
+  assert(!a.store['karada.v1'].includes('"pub"'));
+  // 参加ずみの人が、もう一度 sn_join の返事を受けても(2回押し)、選んだ印は外さない
+  a.run("putPost(TODAY(),'m2','よる',false,null,'flow')"); a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'べつ',p_agree:true}))");
+  assert.strictEqual(a.run("postOf(TODAY(),'m2').pub"), 'flow');
+  // 2台めの端末:参加を知らないまま「参加する」を押しても、1台めで選んだ印は外さない(先に sn_me で確かめて、sn_join を呼ばない)
+  a.run("SNSME={member:false,closed:false};tab='sns';snsV.name='べつ';snsV.agree=true;snsJoin()"); await tick(); await tick();
+  assert.strictEqual(a.run('snsMember()'), true); assert.strictEqual(a.run('SNSME.name'), 'テストの人');
+  assert.strictEqual(a.run("postOf(TODAY(),'m2').pub"), 'flow', '2台めで参加の流れを通っても、出している日記はそのまま');
+  // やめて、入り直した時も同じ(やめた後に、印の付いた日記が入ってきていても)
+  a.run("snsTook('sn_leave',snsMock.call('sn_leave'))"); a.run("postOf(TODAY(),'m2').pub='flow';save()");
+  a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'テストの人',p_agree:true}))");
+  assert.strictEqual(a.run("postOf(TODAY(),'m2').pub"), undefined); assert.deepStrictEqual(snsPageAll(a, null), []);
+});
+
+test('SNS 直し: スイッチを切った端末・参加を知らない端末で、出している日記を直すと、出し方の印が外れる(直した文が、そのまま出ない)', () => {
+  const a = snsIn({});
+  a.run("putPost(TODAY(),'m0','あさ',false,null,'flow');putPost(TODAY(),'m1','ひる',false,null,'flow')");
+  a.run('snsSwitch(false)'); a.run("postSheet('m0')");
+  assert(!a.sheet().includes('pubsel'), 'スイッチを切った端末には、出し方の欄が出ない');
+  a.$('#ptx').value = 'ひみつ'; a.click('psave');
+  assert.deepStrictEqual(a.json("[postOf(TODAY(),'m0').text,postOf(TODAY(),'m0').pub]"), ['ひみつ', null], '直した日記は「自分だけ」に戻る');
+  assert.strictEqual(a.run("postOf(TODAY(),'m1').pub"), 'flow', '直していない日記の印には、さわらない');
+  assert(!JSON.stringify(a.json('localEntries()')).includes('ひみつ","pub') && !/"text":"ひみつ"[^}]*"pub"/.test(a.store['karada.v1']));
+  a.run('snsSwitch(true)'); a.run("snsTook('sn_me',snsMock.call('sn_me'))");
+  assert(!snsPageAll(a, null).some(e => e.text === 'ひみつ') && snsPageAll(a, null).some(e => e.text === 'ひる'));
+  // 2台目(スイッチを入れていない)に、印の付いた日記が同期で来ている時。雑談も同じ
+  const b = load({ guide: 1 });
+  b.run("note(0,{id:postId(day(0),'m0'),text:'あさ',post:'m0',at:'08:00',pub:'flow'});note(0,{id:'chat-'+day(0)+'-0',text:'ざつだん',chat:true,at:'09:00',pub:'flow'});save()");
+  b.run("postSheet('m0')"); b.$('#ptx').value = 'なおした'; b.click('psave');
+  b.run("chatSheet('chat-'+day(0)+'-0')"); b.$('#ctx').value = 'なおした雑談'; b.click('csave');
+  assert.deepStrictEqual(b.json("[postOf(TODAY(),'m0').pub,chatsOf(TODAY())[0].pub,chatsOf(TODAY())[0].text]"), [null, null, 'なおした雑談']);
+});
+
+test('SNS 直し: ブロック・ミュート・通報・ブーで外した日記は、圏外用の写し(端末の last)からも外れる。圏外で開き直しても出ない', async () => {
+  for (const kind of ['block', 'mute', 'report', 'boo']) {
+    const a = await snsOpen({}); const e = a.json('snsV.items[0]'), at = { who: e.who, id: e.id };
+    if (kind === 'boo') a.click('snsgb', { ...at, v: '-1' });
+    else { a.click('snsmenu', at); await tick(); if (kind === 'report') { a.click('snswhy', { k: 'ad' }); a.click('snsreport'); } else a.click('sns' + kind); }
+    await tick();
+    const last = JSON.parse(a.store['karada.sns']).last.items, hit = x => kind === 'block' || kind === 'mute' ? x.who === e.who : x.who === e.who && x.id === e.id;
+    assert(last.length > 0 && !last.some(hit), kind + ': 端末の写しから外れる');
+    const b = load(undefined, { ...a.store }); b.run("snsBack.send=()=>Promise.reject(new Error('Failed to fetch'));tab='sns'"); b.view(); await tick();
+    assert(b.run('snsV.items.length') > 0 && !b.json('snsV.items').some(hit), kind + ': 圏外で開き直しても出ない');
+  }
+});
+
+test('SNS 直し: この端末の記録を片づける時・IDを切りかえる時に、SNSの「自分」の写しと見本の状態も消す(保存先1つに1人)', () => {
+  const a = snsIn({}); snsCall(a, 'sn_follow', { p_who: 'demo-mame' });
+  assert(a.store['karada.sns'] && a.store['karada.sns.mock']);
+  a.run('deviceClear()');
+  assert(!('karada.sns' in a.store) && !('karada.sns.mock' in a.store), '端末の2つの置き場を消す');
+  assert.strictEqual(a.reloads, 1);
+  const b = load(undefined, { ...a.store }); assert.strictEqual(b.run('snsOn()'), false);
+  b.run('snsSwitch(true)'); assert.deepStrictEqual(snsCall(b, 'sn_me'), { member: false, closed: false }, '次の保存先でスイッチを入れても、前の人の名前で参加中にならない');
+  // スイッチを入れていない人が片づけても、こわれない
+  const c = load({ guide: 1 }); c.run('deviceClear()'); assert.strictEqual(c.reloads, 1);
+});
+
+test('SNS 直し: 出す日記の80字は、改行でぬけられない(1回ぶんで数える)。継ぎ足しは、1回ぶんごとに80字・5回まで。字数の案内は1つ', async () => {
+  const a = snsIn({}), F = (t, ats) => a.run(`snsFits(${JSON.stringify(t)}${ats ? ',' + JSON.stringify(ats) : ''})`);
+  assert.strictEqual(F('あ'.repeat(80)), true); assert.strictEqual(F('あ'.repeat(40) + '\n' + 'い'.repeat(39)), true, '改行も1字');
+  assert.strictEqual(F('あ'.repeat(40) + '\n' + 'い'.repeat(40)), false, '改行で分けても、1回は1回');
+  assert.strictEqual(F(Array.from({ length: 5 }, () => 'あ'.repeat(80)).join('\n')), false, '80字×5行を、1回で出せない');
+  assert.strictEqual(F('あ'.repeat(80) + '\n' + 'い'.repeat(80), ['08:00', '09:00']), true, '継ぎ足し(時刻つき)は、1回ぶんごとに80字');
+  assert.strictEqual(F('あ'.repeat(80) + '\n' + 'い'.repeat(81), ['08:00', '09:00']), false);
+  assert.strictEqual(F('あ\nい\nう\nえ\nお\nか', ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00']), false, '6回ぶんは出せない');
+  assert.strictEqual(F('あ\nい\nう', ['08:00', '', '']), true, '時刻の無い行は、前の1回ぶんの続き');
+  // 画面:2行で 81字は、保存できない(流れに出す)。残りの字数は、行ごとではなく、全部で数える
+  a.run("postSheet('m0')"); a.click('pubsel', { v: 'flow' });
+  assert.strictEqual(a.$('#pcntp').hidden, true, '出す時は、400字・140字の案内をしまう(字数の案内は「あと◯字」の1つ)');
+  const two = 'あ'.repeat(30) + '\n' + 'い'.repeat(30); a.$('#ptx').value = two; a.input({ id: 'ptx', value: two });
+  assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.left', { n: 19 })), '2行で61字 → あと19字');
+  const long = Array.from({ length: 4 }, () => 'あ'.repeat(80)).join('\n'); /* 80字×4行=323字(出さない日記の400字には入る) */ a.$('#ptx').value = long; a.input({ id: 'ptx', value: long });
+  assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.over', { max: 80, n: 243 })));
+  a.click('psave');
+  assert.strictEqual(a.run("postOf(TODAY(),'m0')"), undefined, '80字×4行は、1回の保存で出せない');
+  assert.strictEqual(a.$('#pnote').textContent, tx(a, 'sns.pub.tooLong', { n: 80, none: tx(a, 'sns.pub.none') }));
+  assert(!a.$('#pubnote').innerHTML.includes('80'), '同じ事を2回言わない(保存で断った時は、出し方の欄の「80字まで」を引っこめる)');
+  a.input({ id: 'ptx', value: long }); assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.over', { max: 80, n: 243 })), '打ち直すと、残りの字数に戻る');
+  a.click('pubsel', { v: '' }); assert.strictEqual(a.$('#pcntp').hidden, false, '出さない日記は、今の案内のまま');
+  a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'m0').text.length"), 323, '出さない日記は、今までどおり保存できる');
+  // 雑談も同じ
+  a.run('chatSheet()'); a.click('pubsel', { v: 'flow' }); assert.strictEqual(a.$('#ccnt').hidden, true);
+  a.$('#ctx').value = 'あ'.repeat(40) + '\n' + 'い'.repeat(40); a.click('csave'); assert.strictEqual(a.run('chatsOf(TODAY()).length'), 0);
+  // 継ぎ足し:前の分が80字でも、足す1回ぶんは80字まで書ける。前の分が長い(出していなかった)日記は、短い継ぎ足しでも出せない
+  a.run("putPost(TODAY(),'m1','" + 'あ'.repeat(80) + "',false,null,'flow')"); a.run("postSheet('m1')");
+  assert(a.sheet().includes(`<b class="num">${tx(a, 'sns.pub.left', { n: 80 })}</b>`), '継ぎ足しの欄は、新しい1回ぶん');
+  a.$('#ptx').value = 'あ'.repeat(80); a.$('#padd').value = 'い'.repeat(80); a.input({ id: 'padd', value: 'い'.repeat(80) });
+  assert(a.$('#pubnote').innerHTML.includes(tx(a, 'sns.pub.left', { n: 0 }))); a.click('psave');
+  assert.deepStrictEqual(a.json("[postOf(TODAY(),'m1').pub,postOf(TODAY(),'m1').ats.length,Array.from(postOf(TODAY(),'m1').text).length]"), ['flow', 2, 161]);
+  a.run("postSheet('m0')"); a.$('#ptx').value = a.run("postOf(TODAY(),'m0').text"); a.$('#padd').value = '';   // 偽の画面は、欄の中身を作り直さないので、本物と同じ値を入れておく
+  a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(tx(a, 'sns.pub.over', { max: 80, n: 243 })), '前に書いた分が長い時も、理由が出る');
+  a.$('#padd').value = 'みじかい'; a.click('psave'); assert.strictEqual(a.run("postOf(TODAY(),'m0').pub"), undefined);
+  // 同期で届いた「改行で長くした日記」は、だれにも出ない
+  a.run("postOf(TODAY(),'m0').pub='flow';save()"); assert(!snsPageAll(a, null).some(e => e.slot === 'm0') && snsPageAll(a, null).some(e => e.slot === 'm1'));
+});
+
+test('SNS 直し: 「新しい参加を待ってもらっています」「止められた」は、「みんな」を開くたびに確かめ直す(運営が戻したら、開き直さなくても進める)', async () => {
+  const a = load({ guide: 1, snsTry: true }); a.run('snsBoot()'); await tick();
+  snsCall(a, 'sn_admin_gate', { p_closed: true, p_why: 'こんでいる' });
+  a.click('tab', { v: 'sns' }); await tick(); a.run("snsV.name='なまえ';snsV.agree=true;snsJoin()"); await tick();
+  assert.strictEqual(a.run('SNSME.closed'), true); assert(snsView(a).includes(tx(a, 'sns.closed')));
+  snsCall(a, 'sn_admin_gate', { p_closed: false });
+  a.click('tab', { v: 'today' }); a.click('tab', { v: 'sns' }); await tick();
+  assert.strictEqual(a.run('SNSME.closed'), false, '弁が開いた事を、開き直さなくても知る');
+  assert(snsView(a).includes('data-act="snsstep"') && !snsView(a).includes(tx(a, 'sns.closed')));
+  // 止められた人も同じ
+  const b = await snsOpen({}); const me = b.run('SNSME.who');
+  snsCall(b, 'sn_admin_rule', { p_who: me, p_verdict: 'stop' }); b.click('snsnew'); await tick();
+  assert.strictEqual(b.run('SNSME.state'), 'stopped'); assert(snsView(b).includes(tx(b, 'sns.stopped')));
+  snsCall(b, 'sn_admin_rule', { p_who: me, p_verdict: 'restore' });
+  b.click('tab', { v: 'today' }); b.click('tab', { v: 'sns' }); await tick(); b.view(); await tick();
+  assert.strictEqual(b.run('snsMember()'), true); assert(!snsView(b).includes(tx(b, 'sns.stopped')));
+});
+
+test('SNS 直し: 試しのスイッチは端末の物。書き出しの読みこみでは変わらない。ほかのタブで変えたら、下のメニューを合わせる', () => {
+  const imp = (a, o) => { a.put({ FileReader: class { readAsText(f) { this.result = f.text; this.onload(); } } }); a.change({ id: 'imp', files: [{ text: JSON.stringify(o) }], value: '' }); };
+  const on = snsIn({}); on.run("food(0,vec({kcal:100}),{m:0,id:'f1',n:'卵'});save()"); const out = JSON.parse(on.store['karada.v1']);
+  assert.strictEqual(out.snsTry, true);
+  const a = load({ guide: 1 }); imp(a, out);
+  assert.strictEqual(a.run("getDay(TODAY()).foods.length"), 1, '読みこみは、できている');
+  assert.strictEqual(a.run('snsOn()'), false, 'スイッチを入れていない端末は、読みこんでも入らない');
+  assert(!JSON.parse(a.store['karada.v1']).snsTry);
+  const b = snsIn({}); imp(b, { days: {}, guide: 1 }); assert.strictEqual(b.run('snsOn()'), true, '入れている端末は、スイッチの無い書き出しを読みこんでも切れない');
+  // ほかのタブで切った・入れた(storage で、記録を入れかえる道)
+  const c = snsIn({}); c.run("food(0,vec({kcal:100}),{m:0,id:'f1',n:'卵'});save()"); assert.strictEqual(c.run('snsShown'), true);
+  const off = JSON.parse(c.store['karada.v1']); delete off.snsTry;
+  c.handlers.storage.forEach(f => f({ key: 'karada.v1', newValue: JSON.stringify(off) }));
+  assert.deepStrictEqual(c.json('[snsOn(),snsShown,snsMember()]'), [false, false, false], 'ほかのタブで切ったら、こちらの「みんな」も片づける');
+  c.handlers.storage.forEach(f => f({ key: 'karada.v1', newValue: JSON.stringify({ ...off, snsTry: true }) }));
+  assert.deepStrictEqual(c.json('[snsOn(),snsShown]'), [true, true], 'ほかのタブで入れたら、こちらにも出す');
+});
+
+test('SNS 直し: はじめて出した時刻は、日記の番号(日と欄)に付く。消して同じ欄に書き直しても、上に上げ直さない。ブーは、外して出し直しても残る', () => {
+  const a = snsIn({}); snsClear(a); const me = a.run('SNSME.who'), id = a.run("postId(TODAY(),'m0')");
+  const at = () => snsPageAll(a, null).find(e => e.id === id).out_at;
+  a.run("putPost(TODAY(),'m0','あさ',false,null,'flow')"); const t0 = at();
+  snsCall(a, 'sn_react', { p_who: me, p_id: id, p_gb: -1, p_em: 'yum' }, 'demo-mame'); snsCall(a, 'sn_react', { p_who: me, p_id: id, p_gb: 1, p_em: 'great' }, 'demo-kome');
+  assert(!snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(id) && snsIds(snsAll(a, 'all', false, 'demo-kome')).includes(id));
+  a.run("dropDiary(TODAY(),'m0');save()"); assert.deepStrictEqual(snsPageAll(a, null), []);
+  a.run("Date.now=(f=>()=>f()+5*60*1000)(Date.now)");   // 5分後に、同じ欄へ書き直す
+  a.run("putPost(TODAY(),'m0','かきなおし',false,null,'flow')");
+  assert.strictEqual(at(), t0, '消して書き直しても、出した時刻は前のまま(流れの上に上げ直せない)');
+  assert(!snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(id), 'ブーした人の流れには、書き直しても戻らない');
+  assert(snsIds(snsAll(a, 'all', false, 'demo-kome')).includes(id));
+  const rows = a.json('snsMock.tables().react').filter(r => r[1] === me && r[2] === id);
+  assert.deepStrictEqual(rows.map(r => [r[0], r[3], r[4]]), [['demo-mame', -1, null]], '気持ちの絵とグーは消え、ブーの行だけ残る');
+  a.run("putPost(TODAY(),'m0','かきなおし',false,null,'')"); a.run("putPost(TODAY(),'m0','かきなおし',false,null,'flow')");
+  assert(!snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(id) && at() === t0, '外して出し直しても同じ');
+  assert.deepStrictEqual(snsAudit(a), []);
+});
+
+test('SNS 直し: 今日の画面の小さい印は、裏側の状態を見る(確かめ待ち・今は見えていません)。状態 → 言葉は1か所', async () => {
+  const a = await snsOpen({}); const me = a.run('SNSME.who'), id = a.run("postId(TODAY(),'m0')");
+  a.run("putPost(TODAY(),'m0','あさ',false,null,'flow');putPost(TODAY(),'m1','ひる',false,null,'page')");
+  a.run("tab='today'"); let v = a.view();
+  assert(v.includes(`<span class="pubtag wait">${tx(a, 'sns.state.wait')}</span>`) && v.includes(`<span class="pubtag">${tx(a, 'sns.state.page')}</span>`), '「ページだけ」は、待たない');
+  snsClear(a); a.click('tab', { v: 'sns' }); await tick(); a.click('snsnew'); await tick();
+  assert.strictEqual(a.run('SNSME.cleared'), true, '読んだ返事に合わせる');
+  a.run("tab='today'"); assert(a.view().includes(`<span class="pubtag">${tx(a, 'sns.state.out')}</span>`));
+  // 2人に通報されて隠れた日記
+  snsCall(a, 'sn_report', { p_who: me, p_id: id, p_why: 'ad' }, 'demo-mame'); snsCall(a, 'sn_report', { p_who: me, p_id: id, p_why: 'ad' }, 'demo-kome');
+  a.click('tab', { v: 'sns' }); await tick(); a.click('snspage', {}); await tick();
+  assert(snsView(a).includes(tx(a, 'sns.state.hidden')));
+  a.run("tab='today'"); v = a.view();
+  assert(v.includes(`<span class="pubtag hidden">${tx(a, 'sns.state.hidden')}</span>`), '今日の画面でも「今は見えていません」');
+  assert.strictEqual((APPSRC.match(/t\('sns\.state\.(out|page|wait|hidden)'\)/g) || []).length, 4, '状態の言葉を引くのは snsStateTx の1か所');
+});
+
+test('SNS 直し: グー・ブーの定義、人に見えるタイプの分類、参加の段階の数は、それぞれ1か所', () => {
+  assert.strictEqual((APPSRC.match(/'👍'/g) || []).length, 1); assert.strictEqual((APPSRC.match(/'👎'/g) || []).length, 1);
+  assert.strictEqual((APPSRC.match(/const GBS=/g) || []).length, 1); assert.strictEqual((APPSRC.match(/const SNSSTEPS=/g) || []).length, 1);
+  const a = snsIn({ type: { goal: 'lose', pace: 'easy', tags: ['veg'], tone: 'hard' } });
+  assert.deepStrictEqual(Object.keys(snsCall(a, 'sn_me').type), a.json('SNSTYPEKEYS'), '見本の返事の type は、SNSTYPEKEYS の分類だけ(言い方 tone は出ない)');
+  assert.deepStrictEqual(snsCall(a, 'sn_me').type, { goal: 'lose', pace: 'easy', tags: ['veg'] });
+  const b = load({ guide: 1, snsTry: true }); b.run("snsTook('sn_me',snsMock.call('sn_me'));tab='sns';snsV.name='なまえ'");
+  for (let n = 1; n <= b.run('SNSSTEPS'); n++) { b.run(`snsStep(${n})`); assert(b.view().includes(tx(b, 'sns.join.step', { n, all: b.run('SNSSTEPS') })), '段階 ' + n); }
+  assert(b.view().includes('data-act="snsjoin"'), '最後の段階に「参加する」');
+  b.run('snsStep(SNSSTEPS+1)'); assert.strictEqual(b.run('snsV.step'), b.run('SNSSTEPS'));
+});
+
+test('SNS 直し 画面: やめる確かめの窓の取り消しは「やめる」にしない。「みんな」では右下の「＋」を出さない。カードの1行目は名前だけ', async () => {
+  const a = await snsOpen({});
+  a.run('ask=askReal'); a.click('snsset'); await tick(); a.click('snsleave');
+  const box = a.$('#dlg').innerHTML;
+  assert(box.includes(`data-act="dlgno">${tx(a, 'sns.leave.no')}</button>`) && box.includes(`data-act="dlgok">${tx(a, 'sns.leave.go')}</button>`));
+  assert(!box.includes(`>${tx(a, 'common.cancel')}<`), '問いが「やめますか」なので、取り消しを「やめる」と書かない');
+  assert.strictEqual(a.run('snsMember()'), true);
+  // ほかの確かめの窓は、今までどおり
+  const c = load({ guide: 1 }); c.run("ask=askReal;ask('x',()=>{})"); assert(c.$('#dlg').innerHTML.includes(`data-act="dlgno">${tx(c, 'common.cancel')}</button>`));
+  // 右下の「＋」
+  const b = await snsOpen({}); assert.strictEqual(b.run("document.body.classList.contains('sns')"), true);
+  b.click('tab', { v: 'today' }); assert.strictEqual(b.run("document.body.classList.contains('sns')"), false);
+  assert(/body\.sns \.fab\{display:none\}/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')));
+  const off = load({ guide: 1 }); off.view(); assert.strictEqual(off.run("document.body.classList.contains('sns')"), false);
+  // カード:日付・欄・時刻は、名前の下の行(名前の幅を取らない)
+  b.click('tab', { v: 'sns' }); await tick(); const v = snsView(b), e = b.json('snsV.items[0]');
+  assert(!v.includes('class="snswhen"'), '流れのカードの1行目に、日付と時刻を置かない');
+  assert(v.includes(`<b>${escH(e.name)}</b><small>`) && /<button class="snswho"[^>]*><b>[^<]*<\/b><small>[^<]*<span class="num">\d\d:\d\d<\/span>/.test(v), '名前の下に、日付・欄・時刻');
+  b.click('snspage', { who: e.who }); await tick(); assert(snsView(b).includes('class="snswhen wide"'), '人のページは、今までどおり');
+});
+
+test('SNS 直し 見本の裏側: 1日に新しく出せる数・ブロックとミュートの数・ブロックで消える気持ちの絵・運営の一覧の並び', () => {
+  const a = snsIn({}), L = a.json('LIMITS'), me = a.run('SNSME.who');
+  // 1日に新しく出せる数
+  a.run(`for(let i=0;i<${L.snsOutDay + 2};i++)putPost(day(i),'m0','にっき'+i,false,null,'flow')`);
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).filter(n=>n.pub).length"), L.snsOutDay, 'こえた分は、出ない(保存はできる)');
+  assert.strictEqual(a.run("Object.values(S.days).flatMap(D=>D.notes||[]).length"), L.snsOutDay + 2);
+  a.run("putPost(day(0),'m0','なおした',false,null,'page')"); assert.strictEqual(a.run("postOf(day(0),'m0').pub"), 'page', '前に出した日記は、数に入れない');
+  // ブロックすると、相手が付けていた気持ちの絵が、届いた数から消える
+  const id = a.run("postId(day(0),'m0')");
+  snsCall(a, 'sn_react', { p_who: me, p_id: id, p_em: 'yum' }, 'demo-mame'); snsCall(a, 'sn_react', { p_who: 'demo-mame', p_id: 'demo-0', p_em: 'great', p_gb: 1 });
+  assert.deepStrictEqual(snsPageAll(a, null).find(e => e.id === id).got.yum, 1);
+  snsCall(a, 'sn_block', { p_who: 'demo-mame' });
+  assert.strictEqual(snsPageAll(a, null).find(e => e.id === id).got.yum, undefined);
+  assert.strictEqual(a.json('snsMock.tables().react').filter(r => r[0] === me && r[1] === 'demo-mame').length, 0);
+  // ブロック・ミュートの数の上限
+  a.run(`LIMITS.snsHideMax=2`); snsCall(a, 'sn_block', { p_who: 'demo-kome' });
+  assert.strictEqual(snsErr(a, 'sn_block', { p_who: 'demo-niku' }), 'busy'); assert.deepStrictEqual(snsCall(a, 'sn_block', { p_who: 'demo-kome' }), { ok: true, blocked: true }, 'もう付いている人は、数えない');
+  snsCall(a, 'sn_mute', { p_who: 'demo-saba' }); snsCall(a, 'sn_mute', { p_who: 'demo-yasai' }); assert.strictEqual(snsErr(a, 'sn_mute', { p_who: 'demo-ama' }), 'busy');
+  // 運営の一覧:確かめ待ちが100件をこえていても、通報の付いた日記が先に出る
+  const b = snsIn({});
+  b.run(`for(let i=0;i<${L.snsAdmin + 5};i++)note(i,{id:postId(day(i),'m1'),text:'まち'+i,post:'m1',at:'12:00',pub:'flow'});save()`);
+  snsCall(b, 'sn_report', { p_who: 'demo-niku', p_id: 'demo-1', p_why: 'ad' });
+  const r = snsCall(b, 'sn_admin_list');
+  assert.strictEqual(r.wait.length, L.snsAdmin);
+  assert.deepStrictEqual([r.wait[1].id, r.wait[1].reports], ['demo-1', [{ why: 'ad', n: 1 }]], '後から来た通報が、古い確かめ待ちに埋もれない');
+  assert(r.wait[0].id === 'demo-29' && r.counts.reported === 2 && r.counts.first >= L.snsAdmin + 5, '通報の付いた物どうしは古い順。数は、切る前の数');
+  assert(r.wait.slice(2).every(e => e.reports.length === 0 && e.first === true));
+});
+
+test('SNS 直し 下書き: サーバーの下書きに、点検の直しが入っている(番号の形・1回ぶんの字数・印と列の食い違い・ブーを残す・鍵の順・運営の一覧)', () => {
+  const file = path.join(__dirname, '..', 'server', 'draft_sns.sql'); if (!fs.existsSync(file)) return;
+  const sql = fs.readFileSync(file, 'utf8'), fn = name => { const m = sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\n(?:end )?\\$\\$;`)); assert(m, name + ' が無い'); return m[0]; };
+  const pub = fn('_sn_pub');
+  assert(/'\^m\[0-3\]\$' and p_id = 'post-'/.test(pub) && pub.includes("'^chat-'") && pub.includes('-x-[A-Za-z0-9_-]{1,40}$'), '日記の番号は、日と欄で決まる形だけを出す');
+  assert(pub.includes('o.id <> p_id') && pub.includes("_kr_lim('sn_out_day')") && pub.includes('_sn_fits(p_data)'));
+  assert(fn('_sn_fits').includes("p_data->'ats'") && !/char_length\(l\.v\) > public\._kr_lim\('sn_say'\)/.test(sql), '1行ごとではなく、1回ぶんで数える');
+  const put = fn('_kr_put');
+  assert(put.includes("d := d - 'pub'") && /values \(s,p_id,p_day,p_kind,d,p_src/.test(put), '出せない時は data.pub も落とす(data.pub と列 pub は同じ)');
+  assert(put.includes('insert into public.sn_out') && put.includes('coalesce(excluded.pub_at, t.pub_at)') && put.includes('_sn_unreact(s, p_id)'));
+  assert(/delete from public\.sn_react where space = s and entry = p_entry and gb is distinct from -1/.test(fn('_sn_unreact')), 'ブーの行は残す');
+  assert(!/sn_react[\s\S]{0,700}references public\.kr_entry\(space, id\) on delete cascade/.test(sql.slice(sql.indexOf('create table public.sn_react'), sql.indexOf('create table public.sn_report'))), '日記を消しても、ブーが一緒に消えない');
+  assert(sql.includes('create trigger sn_entry_gone after delete on public.kr_entry'));
+  const leave = fn('sn_leave');
+  assert(leave.indexOf('from public.kr_space where id = s for update') > 0 && leave.indexOf('from public.kr_space where id = s for update') < leave.indexOf('if exists (select 1 from public.kr_entry'), '先に保存先の行に鍵をかけてから、印を外す');
+  const react = fn('sn_react');
+  assert(react.indexOf('from public.sn_member where id = me for update') < react.indexOf('select c.gb, c.em into g, e') && react.includes("exception when foreign_key_violation then"), '同じ人の反応は順に。失敗の説明で、保存先の番号を返さない');
+  assert(fn('sn_block').includes("_kr_lim('sn_hide_max')") && fn('sn_mute').includes("_kr_lim('sn_hide_max')") && fn('sn_block').includes('delete from public.sn_react'));
+  const list = fn('sn_admin_list');
+  assert(list.includes('order by x.rep desc, x.pub_at, x.id') && list.includes("'reported', v_rep") && list.includes("'edited', w.edited"), '通報の付いた日記を先に。数も返す');
+  assert.strictEqual((sql.match(/\$\$/g) || []).length % 2, 0, '関数の本体の囲みが、開いたままになっていない');
+});
+
+test('SNS 直し: 設定の窓の返事を待つ間にスイッチを切っても、落ちない(窓は開かない)', async () => {
+  const a = await snsOpen();
+  a.run("snsSetSheet();snsSwitch(false)"); await tick(); await tick();
+  assert.strictEqual(a.run('SNSME'), null); assert.ok(!a.sheet().includes(tx(a, 'sns.set.title')), '切った後に、設定の窓は開かない');
+  // 切らなければ、開く
+  const b = await snsOpen(); b.run('snsSetSheet()'); await tick(); assert.ok(b.sheet().includes(tx(b, 'sns.set.title')));
 });
 
 let failed = 0;
