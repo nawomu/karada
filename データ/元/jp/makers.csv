@@ -35,7 +35,7 @@ orion,オリオンビール,お酒,https://www.orionbeer.co.jp/brand/nutritionfa
 hoppy,ホッピービバレッジ,お酒,https://www.hoppy-happy.com/products/hoppy/,/products/[a-z]+/,,collect_makers,読める,30,1ページに何品も並ぶ
 kirin,キリン,お酒,https://www.kirin.co.jp/alcohol/beer/,/(alcohol|softdrink)/([a-z_]+/)?,/(alcohol|softdrink)/[a-z_]+/[a-z0-9_]+/([a-z0-9_]+/)?,collect_makers,読める,30,栄養成分の一覧(products.kirin.co.jp)は年齢確認の先なので読まない。ブランドのページに書いてある分だけ
 choya,チョーヤ梅酒,お酒,https://www.choya.co.jp/products/,/products/[a-z]+/,/products/[a-z]+/[^/#?]+/,collect_makers,読める,30,
-pokka,ポッカサッポロ,飲み物,https://www.pokkasapporo-fb.jp/products/,,,,読めていない,90,一覧は動きで出る(/ajax/products/)。読む道具はまだ作っていない
+pokka,ポッカサッポロ,飲み物,https://www.pokkasapporo-fb.jp/products/,,,,読めていない,90,商品は77品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 morinagamilk,森永乳業,乳製品・デザート,https://www.morinagamilk.co.jp/products/,/products/[a-z]+/,/products/[a-z]+/[a-z_0-9]+/\d+\.html,collect_makers,読める,30,
 megmilk,雪印メグミルク,乳製品・デザート,https://www.meg-snow.com/products/,/products/list\.php\?c=(milk|juice|yogurt|dessert|cheese),/products/detail\.php\?p=[^&#]+,collect_makers,読める,30,
 tirol,チロルチョコ,お菓子,https://www.tirol-choco.com/lineup/index.php,,/lineup/detail\.php\?product=\w+,collect_makers,読める,30,
@@ -66,17 +66,20 @@ freshness,フレッシュネスバーガー,外食,https://www.freshnessburger.c
 matsuya,松屋,外食,https://www.matsuyafoods.co.jp/matsuya/pdf/261222_nutritional_matsuya.pdf,,,collect_shops,読める,30,1つの表に全部の品が並ぶ(collect_shops.py)。PDF の名前は日付で変わる。入口は /matsuya/safety/allergen.html
 sukiya,すき家,外食,https://images.zensho.co.jp/materials/sukiya/allergen/nutrition.pdf,,,collect_shops,読める,30,1つの表に全部の品が並ぶ(collect_shops.py)
 nakau,なか卯,外食,https://images.zensho.co.jp/materials/nakau/allergen/nutrition.pdf,,,collect_shops,読める,30,1つの表に全部の品が並ぶ(collect_shops.py)
-yoshinoya,吉野家,外食,https://www.yoshinoya.com/,,,,読めていない,90,文字の中に数字が見つからない。「吉野家」は一般の牛丼へつないだ
-sushiro,スシロー,外食,https://www.akindo-sushiro.co.jp/,,,,読めていない,90,文字の中に数字が見つからない
-skylark,すかいらーく(ガスト),外食,https://www.skylark.co.jp/,,,,読めていない,90,文字の中に数字が見つからない
-saizeriya,サイゼリヤ,外食,https://www.saizeriya.co.jp/,,,,読めていない,90,検索が動きで出る
-marugame,丸亀製麺,外食,https://jp.marugame.com/,,,,読めていない,90,文字の中に数字が見つからない
-burgerking,バーガーキング,外食,https://www.burgerking.co.jp/,,,,読めていない,90,文字の中に数字が見つからない
-kfc,ケンタッキー,外食,https://www.kfc.co.jp/,,,,読めていない,90,栄養の PDF が絵で、文字が無い
+yoshinoya,吉野家,外食,https://www.yoshinoya.com/,,,,読めていない,90,商品は129品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+sushiro,スシロー,外食,https://www.akindo-sushiro.co.jp/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+skylark,ガスト,外食,https://www.skylark.co.jp/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+bamiyan,バーミヤン,外食,https://www.skylark.co.jp/bamiyan/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+jonathan,ジョナサン,外食,https://www.skylark.co.jp/jonathan/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+karayoshi,から好し,外食,https://www.skylark.co.jp/karayoshi/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+saizeriya,サイゼリヤ,外食,https://www.saizeriya.co.jp/,,,,カロリーだけ,90,2026-12-28 に読み直した。公式にはカロリーと塩分だけ
+marugame,丸亀製麺,外食,https://jp.marugame.com/,,,,読めていない,90,商品は102品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+burgerking,バーガーキング,外食,https://www.burgerking.co.jp/,,,,読めていない,90,商品は105品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+kfc,ケンタッキー,外食,https://www.kfc.co.jp/,,,,読めていない,90,2026-12-28 読むのを断っている
 kurasushi,くら寿司,外食,https://www.kurasushi.co.jp/,,,,カロリーだけ,90,カロリーだけ
 hamazushi,はま寿司,外食,https://www.hama-sushi.co.jp/,,,,読めていない,90,栄養の PDF が開けない(403)
 komeda,コメダ珈琲店,外食,https://www.komeda.co.jp/,,,,カロリーだけ,90,カロリーが中心
-doutor,ドトール,外食,https://www.doutor.co.jp/,,,,読めていない,90,検索のフォームで出る。読む道具はまだ作っていない
+doutor,ドトール,外食,https://www.doutor.co.jp/,,,,読めていない,90,商品は93品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 myojo,明星食品,めん,https://www.myojofoods.co.jp/products/,,/products/items/\d+/,collect_makers,読める,30,一覧は /api/ の返事で読む
 sbfoods,エスビー食品,レトルト・調味料,https://www.sbfoods.co.jp/products/,/products/category/.*,/products/detail/\d+\.html,,読めていない,90,一覧が、鍵の要る別の仕組みから出る。無理に読まない
 inaba,いなば食品,缶詰,https://www.inaba-foods.jp/products/tuna,/products/[a-z_]+(?:\?page=\d+)?,/products/detail/\d+,collect_makers,読める,30,
@@ -104,7 +107,7 @@ yudetaro,ゆで太郎,外食,https://yudetaro.jp/,,,,カロリーだけ,90,カ�
 dennys,デニーズ,外食,https://www.dennys.jp/safety/pdf/new-dennys-nutritive_value2.pdf,,,,読めていない,90,栄養の PDF はあるが、暗号つきで開けない
 pizzala,ピザーラ,外食,https://www.pizza-la.co.jp/Contents/pdf/Calorie_pizzala.pdf,,,,カロリーだけ,90,カロリーのPDF
 vie,ヴィ・ド・フランス,パン,https://www.viedefrance.co.jp/menus/,,/wp-content/uploads/.*VDF_cal_(?:bread|sandwich)_\d+\.pdf,collect_shops,読める,30,栄養の PDF。名前は日付で変わるので、一覧のページからたどる
-firstkitchen,ファーストキッチン,外食,https://wendys-firstkitchen.co.jp/calorie/,,,,読めていない,90,PDF はアレルギーと産地だけ
+firstkitchen,ファーストキッチン,外食,https://wendys-firstkitchen.co.jp/calorie/,,,,読めていない,90,商品は110品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 saintgermain,サンジェルマン,パン,https://www.saint-germain.co.jp/menu/meal_bread/;https://www.saint-germain.co.jp/menu/white_bread/;https://www.saint-germain.co.jp/menu/french_bread/,,,collect_shops,読める,30,1ページに何品も並ぶ
 danone,ダノン,乳製品・デザート,https://www.danone.co.jp/oikos/,,,collect_shops,読める,30,オイコスだけ。1ページに何品も並ぶ
 hagoromo,はごろもフーズ,缶詰,https://www.hagoromofoods.co.jp/sitemap.xml,,/products/detail/\d+\.html,collect_makers,読める,90,
@@ -163,22 +166,22 @@ cocos,ココス,外食,https://www.cocos-jpn.co.jp/,,,,自動の読みこみを�
 lotteria,ロッテリア,外食,https://www.lotteria.jp/,,,,自動の読みこみを断る,,無理に読まない
 ministop,ミニストップ,コンビニ,https://www.ministop.co.jp/,,,,自動の読みこみを断る,,無理に読まない
 tenkaippin,天下一品,外食,https://www.tenkaippin.co.jp/,,,,自動の読みこみを断る,,無理に読まない
-kelloggs,ケロッグ,シリアル,https://www.kelloggs.com/ja-jp/,,,,読めていない,90,ページが動きで出る
-qbb,六甲バター(QBB),乳製品・デザート,https://www.qbb.co.jp/,,,,読めていない,90,ページが開けない
+kelloggs,ケロッグ,シリアル,https://www.kelloggs.com/ja-jp/,,,,読めていない,90,2026-12-28 読むのを断っている(robots.txt)
+qbb,QBB,乳製品・デザート,https://www.qbb.co.jp/,,,,読めていない,90,商品は50品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 oyatsu,おやつカンパニー,お菓子,https://www.oyatsu.co.jp/,,,,読めていない,90,商品のページの場所が分からない
 kasugai,春日井製菓,お菓子,https://www.kasugai.co.jp/,,,,読めていない,90,
 denroku,でん六,お菓子,https://www.denroku.co.jp/products/,,,,読めていない,90,ページが動きで出る
 furuta,フルタ製菓,お菓子,https://www.furuta.co.jp/products/,,,,読めていない,90,ページが動きで出る
 takaki,タカキベーカリー,パン,https://www.takaki-bakery.co.jp/,,,,読めていない,90,ページが動きで出る
-kimuraya,木村屋總本店,パン,https://www.kimuraya-sohonten.co.jp/,,,,読めていない,90,数字は載っている。お店のパンだけで、スーパーの品はまだ見ていない
-rikevita,理研ビタミン,レトルト・調味料,https://www.rike-vita.jp/products/,,,,読めていない,90,つながらない
-azuma,あづま食品,豆腐・納豆,https://www.adumas.co.jp/,,,,読めていない,90,ページが動きで出る
-baskin,サーティワン,外食,https://www.31ice.co.jp/,,,,読めていない,90,ページが動きで出る
+kimuraya,木村屋總本店,パン,https://www.kimuraya-sohonten.co.jp/,,,,読めていない,90,商品は108品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+rikevita,理研ビタミン,レトルト・調味料,https://www.rikenvitamin.jp/,,,,読めていない,90,商品は59品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+azuma,あづま食品,豆腐・納豆,https://www.adumas.co.jp/,,,,読めていない,90,商品は18品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
+baskin,サーティワン,外食,https://www.31ice.co.jp/,,,,読めていない,90,2026-12-28 公式の PDF に「二次転用はご遠慮ください」とあるので、使わない
 pizzahut,ピザハット,外食,https://www.pizzahut.jp/,,,,読めていない,90,ページが動きで出る
 gindaco,築地銀だこ,外食,https://www.gindaco.com/menu/,,,,読めていない,90,
-starbucks,スターバックス,外食,https://menu.starbucks.co.jp/,,,,読めていない,90,商品は23品入っている。新しい品の見方がまだ
+starbucks,スターバックス,外食,https://menu.starbucks.co.jp/,,,,読めていない,90,商品は99品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 mcdonalds,マクドナルド,外食,https://www.mcdonalds.co.jp/products/nutrient/,,,,読めていない,90,商品は50品入っている。新しい品の見方がまだ
-mos,モスバーガー,外食,https://www.mos.jp/menu/,,,,読めていない,90,商品は26品入っている。新しい品の見方がまだ
+mos,モスバーガー,外食,https://www.mos.jp/menu/,,,,読めていない,90,商品は107品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 mondelez,モンデリーズ(オレオ・リッツ),お菓子,https://www.ritzcrackers.jp/;https://www.premiumcrackers.jp/,,,collect_makers,読める,30,オレオは数字が無い
 yotsuba,よつ葉乳業,乳製品・デザート,https://www.yotsuba.co.jp/product/milk/;https://www.yotsuba.co.jp/product/yogurt/;https://www.yotsuba.co.jp/product/cheese/;https://www.yotsuba.co.jp/product/butter/;https://www.yotsuba.co.jp/product/ice-cream/;https://www.yotsuba.co.jp/product/milk-powder/;https://www.yotsuba.co.jp/product/freshcream/;https://www.yotsuba.co.jp/product/other/,/product/[\w-]+/(index\.html)?(\?[^#]*)?,/product/[\w-]+_\d+\.html,collect_makers,読める,30,
 futaba,フタバ食品(サクレ),乳製品・デザート,https://www.futabafoods.co.jp/catalog/,/catalog/(page/\d+/?|[a-z_-]+/(page/\d+/?)?)?,/catalog/\d+/,collect_makers,読める,30,

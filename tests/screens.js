@@ -131,7 +131,7 @@ function extra(load, all, text) {
     ['登録重複', "foodSheet(0);newFoodForm(undefined,'卵');$('#nfn').value='卵';saveFood()"], ['登録空', "foodSheet(0);newFoodForm();saveFood()"], ['隠すK', 'S.hideK=true;foodSheet(0);foodDetail(0)'], ['隠すK一覧', 'foodSheet(0)'], ['隠すKカロリー', 'foodSheet(0);roughForm()'], ['隠すK登録', 'foodSheet(0);newFoodForm()'], ['隠すK運動', 'exSheet();exDetail(0)']]);
   for (const txt of ['ごはん', '卵2個、ごはん茶碗1杯、牛乳コップ1杯、すし3貫、納豆1パック', 'むね肉100g、牡蠣3個、食パン半分、味噌汁大さじ2、肉大盛り、鮭少なめ、豆腐1丁、ビール2缶', 'バナナ3尾、りんごジュース200ml、ごはん3本、味噌汁2袋、カレー2つ、刺身5枚、うどん1食、おにぎり大盛り', '', 'ああああ'])
     world('まとめて' + txt.slice(0, 6), "S.days={};", [['読む', `foodSheet(0);fs.bulk={text:'${txt}',lines:null};bulkDraw();$('#bulk').value=fs.bulk.text;bulkAct('bulkread',{})`], ['開く', `if(fs.bulk.lines&&fs.bulk.lines[0])bulkAct('bulkalt',{i:0})`], ['隠す', `S.hideK=true;bulkList()`]]);
-  world('まとめて直す', 'S.days={};', [['違う', "foodSheet(0);fs.bulk={text:'さけ、zzz',lines:null};bulkDraw();$('#bulk').value=fs.bulk.text;bulkAct('bulkread',{})"], ['開く', "bulkAct('bulkalt',{i:0})"], ['カロリー', "bulkAct('bulknfr',{i:1})"], ['登録', "bulkAct('bulknfn',{i:1})"], ['外す', "bulkAct('bulkdel',{i:0})"], ['入れる', "bulkDraw();$('#bulk').value='卵、なぞ';bulkAct('bulkread',{});bulkAct('bulkadd',{})"], ['読めない', "bulkDraw();$('#bulk').value='、、';bulkAct('bulkread',{})"]]);
+  world('まとめて直す', 'S.days={};', [['違う', "foodSheet(0);fs.bulk={text:'さけ、zzz',lines:null};bulkDraw();$('#bulk').value=fs.bulk.text;bulkAct('bulkread',{})"], ['開く', "bulkAct('bulkalt',{i:0})"], ['カロリー', "bulkAct('bulknfr',{i:1})"], ['登録', "bulkAct('bulknfn',{i:1})"], ['外す', "bulkAct('bulkdel',{i:0})"], ['入れる', "bulkDraw();$('#bulk').value='卵、みしらぬ';bulkAct('bulkread',{});bulkAct('bulkadd',{})"], ['読めない', "bulkDraw();$('#bulk').value='、、';bulkAct('bulkread',{})"]]);
   world('気持ち', "note(0,{id:'r9',text:'e',re:'day',ai:true,em:'love'});", [['開く', "feelOpen='r9';render()"], ['閉じる', "feelOpen='';render()"]]);
   world('傾き', EMPTYDAYS + 'for(let k=0;k<35;k++){food(k,ideal(),{m:0});exr(k,100,{min:30,mets:k%2?5:2});}S.exGoal=300;', [['履歴', H], ['目標', ST]]);
   world('栄養の割合', EMPTYDAYS + 'for(let k=0;k<8;k++)food(k,ideal().map(v=>v*0.9),{m:0});exr(0,100,{});', [['半分', 'S.exRate=50;nutSheet(IX.kcal)'], ['零', 'S.exRate=0;nutSheet(IX.kcal)'], ['全部', 'S.exRate=100;nutSheet(IX.kcal)'], ['目標なし', 'S.my={1:[null,null]};nutSheet(IX.p)'], ['完了', "foodSheet(0);addCopies([{n:'x',g:1,v:vec({kcal:1})}],0,'x');addCopies([{n:'y',g:1,v:vec({kcal:1})}],0,'y');detailAdded()"], ['食品のまとめ', "foodSheet(0);fs.q='卵';foodRows()"]]);
@@ -182,7 +182,7 @@ function snapshot(load, raw) {
   sheet('カロリーだけ', 'foodSheet(0); roughForm()', ['#fbody']);
   sheet('食品の登録', 'foodSheet(0); newFoodForm()', ['#fbody']);
   sheet('食品を直す', 'foodSheet(0); newFoodForm(0)', ['#fbody']);
-  sheet('まとめて入れる', "foodSheet(0); fs.bulk={text:'卵2個、ごはん茶碗1杯、なぞのもの',lines:null}; bulkDraw(); fs.bulk.lines=null; bulkAct('bulkread',{})", ['#fbody', '#blist'], 2000);
+  sheet('まとめて入れる', "foodSheet(0); fs.bulk={text:'卵2個、ごはん茶碗1杯、みしらぬのもの',lines:null}; bulkDraw(); fs.bulk.lines=null; bulkAct('bulkread',{})", ['#fbody', '#blist'], 2000);
   sheet('セットを作る', 'foodSheet(0); setOpen(null)', ['#fbody']);
   sheet('セットを直す', 'foodSheet(0); setOpen(S.sets[0])', ['#fbody']);
   sheet('セットに足す', 'foodSheet(0); setOpen(null); setPick()', ['#fbody', '#slist'], LISTMAX);
