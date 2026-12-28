@@ -895,6 +895,33 @@ test('食事のカード: 入れた=got、時間が来てまだ=yet、これか�
   assert.deepStrictEqual(a.json('[0,1,2,3].map(m=>mealState(shift(T,-1),m))'), ['yet', 'yet', 'yet', '']); assert.strictEqual(a.run('mealState(shift(T,1),0)'), '');
   a.run("S.days[T].notes=[{id:'r',rest:true}]"); assert.strictEqual(a.run('mealState(T,1)'), '');
 });
+test('見せる栄養素: 記録の行は、食品の表に書いた順に出す。表に無い物と自分の食品は、いつも見る栄養素', () => {
+  const a = load({ guide: 1 });
+  const row = (n, x = '') => a.json(`(()=>{const f=FOODS.find(x=>x[0]===${JSON.stringify(n)}),e={id:'z',n:f?f[0]:${JSON.stringify(n)},g:100,m:0,...(f?{fid:FID[FOODS.indexOf(f)]}:{}),v:f?f.slice(FV,FV+N.length):vec({kcal:100,p:5,f:5,c:20,fib:1})};${x};return (rowNut(e).match(/<span>[^<]+/g)||[]).map(s=>s.slice(6))})()`);
+  const nm = k => a.run(`N[IX.${k}][1]`), pins = a.json("S.pins.filter(i=>i!==IX.kcal).slice(0,LIMITS.rowNut).map(i=>N[i][1])");
+  assert.strictEqual(a.run('SHOW.length'), a.run('FOODS.length'), '食品と同じ並び');
+  assert.strictEqual(row('にんじん')[0], nm('a')); assert(row('牛乳').includes(nm('ca'))); assert(row('ほうれん草(ゆで)').includes(nm('fol')));
+  assert(!row('ほうれん草(ゆで)').includes(nm('f')), '野菜に脂質は出さない');
+  assert.deepStrictEqual(row('ごはん(白米)'), pins, '空欄の食品は今までどおり');
+  assert.deepStrictEqual(row('表に無いなぞの料理'), pins);
+  assert.deepStrictEqual(row('にんじん', "e.fid='xm-000000000001'"), pins, '自分の食品は、名前が同じでも表につながない');
+  // AIが入れた物は番号が無い。名前(言いかえ・量の言葉つき)で表につなぎ、足りない値は表から借りる
+  assert.strictEqual(row('人参のラペ(オレンジジュース入り、多めの一口)', "e.ai=true")[0], nm('a'));
+  // 値が無い栄養素は「0」と出さず、とばして、いつも見る栄養素で3つにする
+  assert.deepStrictEqual(row('にんじん', "e.v=e.v.slice();e.v[IX.a]=null").length, 3); assert(!row('にんじん', "e.v=e.v.slice();e.v[IX.a]=null").includes(nm('a')));
+  // 言葉の元は表の1か所。画面のコードに、食品の種類ごとの栄養素の一覧を持たない
+  assert.strictEqual((APPSRC.match(/\bSHOW\[/g) || []).length, 1);
+});
+test('運動: ヘルスケアの「押さなくても届くようにする」は、自動で入れる設定がオフの時だけ出て、設定の場所を開く', () => {
+  const a = load({ guide: 1 }); a.run("C={token:'x'};navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)';S.hk={[TODAY()]:{steps:5000,kcal:200}}");
+  const line = () => a.run('hkLine(TODAY(),getDay(TODAY()))');
+  assert(line().includes('data-act="hkhow"')); a.click('hkhow');
+  assert.strictEqual(a.run('tab'), 'settings'); assert(a.run("openG.has('sethk')")); assert(a.view().includes('id="hkauto0"'));
+  // 手順に、ふつうの人が読めない言葉を出さない(阿部さん「JSONとかやられても普通の人わからない」)
+  a.run("C={token:'x',ai:true,aik:'k'}"); const h = plain(a.run('hkCard()')); assert(h.includes('コピーしてiPhoneに追加する') && !/JSON|POST|steps/.test(h));
+  a.run('S.hkAuto=true'); assert(!line().includes('hkhow'), 'オンなら出さない');
+  a.run('S.hkAuto=false;navigator.userAgent=""'); assert(!line().includes('hkhow'), 'iPhoneでなければ出さない');
+});
 test('IDを入れる: 確認の文のとおりに、記録は合わさり、設定はクラウドの内容になる', () => {
   const a = load({ kcal: 1800, days: { '2026-03-10': { foods: [{ id: 'mine', n: 'この端末', g: 100, m: 0, v: [100] }], ex: [] } }, weights: { '2026-03-10': 60 }, myFoods: [] });
   a.run(`C={token:'${CODE}',known:{},queue:[]}; commStart('send',C)`);
@@ -971,7 +998,7 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   assert.strictEqual(who(e('キウイ', 400)), null, 'カロリーが離れていれば借りない'); assert.strictEqual(who(e('キウイの何か', 53)), null);
   assert.strictEqual(who(e('キウイ', 53, 100, { ai: undefined, id: 'x' })), null, '自分で入れた記録には使わない');
   a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
-  assert(/class="am">[^<]*<\/span> <span>たんぱく質<b class="num">\d/.test(a.view())); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
+  assert(/class="am">[^<]*<\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
 test('声をかけるブロッコZ: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
   const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZLINES')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
@@ -5012,7 +5039,7 @@ test('会社の商品のファイル: 番号が合うときだけつなぐ。無
   const TEST = HTML.replace('const TERMS=1;', 'const TERMS=0;'), without = [scriptOf(TEST, ''), scriptOf(TEST, COTEXT.replace(`v:'${r.co.v}'`, "v:'old'"))], full = load({ guide: 1 });
   const co = r.rows.filter(x => x['会社']), n = full.run('FOODS.length'), maker = co.find(x => x['名前'].startsWith('白い恋人 ホワイト')), i = full.run(`FID.indexOf('${maker['番号']}')`);
   assert.strictEqual(n, r.foods.length); assert(i >= n - co.length, '会社の商品は後ろ'); assert.strictEqual(full.run(`FOODS[${i}][0]`), maker['名前']);
-  for (const k of ['FID', 'YOMI', 'GRP']) assert.strictEqual(full.run(k + '.length'), n, k);
+  for (const k of ['FID', 'YOMI', 'GRP', 'SHOW']) assert.strictEqual(full.run(k + '.length'), n, k);
   assert(full.run('NOWT.every(id=>UNIT[id])') && !full.run('coBar()'));
   // 会社の商品の記録とセットを持つ人が、読めなかった日に開く
   const e = { id: 'f1', n: maker['名前'], fid: maker['番号'], g: 20, m: 1, v: full.json(`rowV(FOODS[${i}])`) }, today = full.run('TODAY()');

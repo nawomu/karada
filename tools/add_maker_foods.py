@@ -83,4 +83,5 @@ def main():
     if write:
         o = io.StringIO(); csv.writer(o, lineterminator='\r\n' if '\r\n' in raw else '\n').writerows(T + new)
         open(f, 'w', encoding='utf-8-sig', newline='').write(o.getvalue()); print('foods.csv に書きました')
+        import subprocess; subprocess.run([sys.executable, '-I', 'tools/fill_show.py', '--write'], check=True)  # 見せる栄養素の下書き
 main()

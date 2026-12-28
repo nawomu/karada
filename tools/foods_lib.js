@@ -11,7 +11,7 @@ const APP_REGION = 'jp'; // いま index.html に入っている地域
 const FILES = { nutrients: path.join(SRC, 'nutrients.csv'), targets: path.join(SRC, APP_REGION, 'targets.csv'), starters: path.join(SRC, APP_REGION, 'starters.csv'), lock: path.join(SRC, 'ids.lock'), ui: path.join(SRC, 'ui.csv'), categories: path.join(SRC, APP_REGION, 'categories.csv'), ...regionFiles(APP_REGION) };
 
 // foods.csv の、栄養素より前の列。栄養素の列は「記号:名前(単位)」で、nutrients.csv の順にならぶ
-const FIXED = ['番号', '名前', '前の名前', '読み', '分類', '種別', '売り場', '素材', '加工', '味つけ', 'グループ', '代表', '食材例', '会社', 'もとの食品', '1食の量', '重さ', '食べない所', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', '公式ページ', 'メモ'];
+const FIXED = ['番号', '名前', '前の名前', '読み', '分類', '種別', '売り場', '素材', '加工', '味つけ', 'グループ', '代表', '食材例', '会社', 'もとの食品', '1食の量', '重さ', '食べない所', '見せる栄養素', '言いかえ', '出どころ', '成分表番号', '作り方', '確認', '状態', '公式ページ', 'メモ'];
 const nutHeader = n => `${n[0]}:${n[1]}(${n[2]})`;
 
 /* ===== CSV ===== */
@@ -77,6 +77,7 @@ function loadApp() {
     for (const k of ['FOODS', 'FID', 'UNIT', 'UNIT2', 'ALIAS']) vm.runInContext(`coJoin(${k},'${k}')`, ctx);
   }
   // vm の中の配列は別の世界の物なので、ふつうの物に写して返す
+  let lastAlias = null; const formsOf = new Map();
   const get = c => JSON.parse(vm.runInContext(`JSON.stringify(${c})`, ctx));
   return {
     ZN: get('ZN'), WORDS: get('WORDS'), N: get('N'), GROUPS: get('GROUPS'), KEYN: get('KEYN'), PINS: get('PINS'), STD: get('STD'), REF: get('REF'), FOODS: get('FOODS'), FID: get('FID'), OLDNAME: get('OLDNAME'), BUILDS: get('BUILDS'), UNIT: get('UNIT'), UNIT2: get('UNIT2'), START: get('START'), ALIAS: get('ALIAS'),
@@ -84,7 +85,14 @@ function loadApp() {
     kana: vm.runInContext('kana', ctx),
     subLines: s => Array.from(vm.runInContext('subLines', ctx)(s)), // ロゴの下の字の分け方
     // 渡した言いかえの表で、打った言葉の候補を作る(アプリの qForms そのもの)
-    forms: (alias, word) => { ctx.ALIAS2 = alias; return Array.from(vm.runInContext(`ALIAS=ALIAS2;SPELL=ALIAS.filter(x=>x[2]===3).map(([a,b])=>[kana(a),kana(b)]);qForms(${JSON.stringify(word)})`, ctx), a => Array.from(a)); },
+    forms: (alias, word) => {
+      if (alias !== lastAlias) { // 表の下ごしらえは、表が変わった時だけ。同じ字のかなは覚えておく(言いかえは1万語近く、毎回やり直すと3分かかる)
+        lastAlias = alias; formsOf.clear(); ctx.ALIAS2 = alias;
+        vm.runInContext('var KANA0=KANA0||kana;{const m=new Map();kana=x=>{let y=m.get(x);if(y===undefined)m.set(x,y=KANA0(x));return y}};ALIAS=ALIAS2;SPELL=ALIAS.filter(x=>x[2]===3).map(([a,b])=>[kana(a),kana(b)])', ctx);
+      }
+      if (!formsOf.has(word)) { ctx.WORD2 = word; formsOf.set(word, Array.from(vm.runInContext('qForms(WORD2)', ctx), a => Array.from(a))); }
+      return formsOf.get(word);
+    },
   };
 }
 
