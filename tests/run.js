@@ -929,6 +929,16 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
   assert(/class="am">[^<]*<\/span> <span>たんぱく質<b class="num">\d/.test(a.view())); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
+test('声をかけるブロッコZ: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
+  const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZLINES')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
+  a.run('LIMITS.nowMeal=[0,24,24];render()'); assert(is('ask1', 'call').includes('data-act="food" data-m="1"'), '押すと昼食の入力へ');
+  a.run("food(0,vec({kcal:300}),{n:'パン',m:0});render()"); is('done0', 'good');
+  a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); is('done1', 'good');
+  a.run("food(0,vec({kcal:300}),{n:'米',m:2});render()"); is('full', 'joy');
+  for (let i = 0; i < 6; i++) { a.click('coach'); assert(!/undefined|\{|z\.next/.test(plain(c())), plain(c())); }
+  a.run("food(0,vec({kcal:9000}),{n:'大盛り',m:2});render()"); is('much', 'sad');
+  a.run('S.hideZ=1;render()'); assert.strictEqual(c(), ''); a.run('S.hideZ=0;cur=day(1);render()'); assert.strictEqual(c(), '');
+});
 test('3食の印: 朝・昼・夕が入ると点が増え、そろうと王冠。「食べなかった」も済みに数え、まだの食事は押すと入力へ', () => {
   const a = load({ guide: 1 }), row = () => a.view().match(/<div class="mrow">[\s\S]*?<\/span><\/div>/)[0], cell = () => a.view().match(/<button class="here tdy"[\s\S]*?<\/button>/)[0];
   assert(row().includes('0/3') && !row().includes('mcrown on') && (cell().match(/<u><\/u>/g) || []).length === 3);
@@ -3642,10 +3652,11 @@ test('さがす: 食べた人の言葉で、材料より先に食べる物が出
 test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同じ。押すとダッシュ、続けて5回でプンプン。さわらないと立ち止まって、描くのをやめる', () => {
   require('child_process').execFileSync('node', [path.join(__dirname, '..', 'tools', 'build_run.js'), '--check'], { stdio: 'pipe' });
   const a = load({ guide: 1 }), Z = a.json('ZRUN'), n = Z.art.split('~').length - 1;
-  for (const k of ['run', 'stand', 'mad']) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
+  for (const k of ['run', 'stand', 'mad', 'call', 'good', 'joy', 'sad']) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
   a.run(`var RAF=[],NOW=1e12,EL={innerHTML:'',dataset:{},getBoundingClientRect:()=>({top:10,bottom:60})},oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
-    document.querySelector=q=>q==='#view .zline .logo'?EL:oldQ(q);$('#sheet').inert=true;zOn=false;zm=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
+    var UP={innerHTML:'',dataset:{k:'joy'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .zline .logo'?EL:q==='#view .coach .logo'?UP:oldQ(q);$('#sheet').inert=true;zOn=false;zm=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
   a.run('zWake();step(0);step(40)'); assert.strictEqual(a.run('zm.k'), 'jog'); assert(/<mask/.test(a.run('EL.innerHTML')) && !/~|NaN|undefined/.test(a.run('EL.innerHTML')));
+  assert(a.run('UP.innerHTML').includes('id="zcoach"') && !a.run('EL.innerHTML').includes('zcoach') && !/~|NaN|undefined/.test(a.run('UP.innerHTML')), '上のブロッコZも動く。くりぬきの番号は分ける');
   a.run('zPoke();step(40)'); assert.strictEqual(a.run('zm.k'), 'dash');
   a.run('for(let i=0;i<4;i++){NOW+=200;zPoke()}step(40)'); assert.strictEqual(a.run('zm.k'), 'mad'); assert(!/~|NaN|undefined/.test(a.run('EL.innerHTML')));
   a.run('zPoke()'); assert.strictEqual(a.run('zm.k'), 'mad', 'プンプンの途中で押しても、切らない');
@@ -4822,7 +4833,7 @@ getComputedStyle = () => ({ getPropertyValue: n => VARS[n] || '' });
 test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大きさ・位置・透明度だけを動かし、くり返さない', () => {
   const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
   const sec = v => (/ms$/.test(v) ? parseFloat(v) / 1000 : parseFloat(v));
-  for (const n of ['--jl-t', '--jr-t', '--jl-late', '--up-t', '--press-t', '--run-t']) assert(sec(CSSVAR(n)) > 0 && sec(CSSVAR(n)) <= 0.6, n + '=' + CSSVAR(n));
+  for (const n of ['--jl-t', '--jr-t', '--jl-late', '--up-t', '--press-t', '--run-t', '--crown-t']) assert(sec(CSSVAR(n)) > 0 && sec(CSSVAR(n)) <= 0.6, n + '=' + CSSVAR(n));
   assert(sec(CSSVAR('--jl-late')) + sec(CSSVAR('--jr-t')) <= 1, '待ちを入れても1秒以内');
   for (const k of ['jl', 'jr', 'upin', 'runin', 'namein']) {
     const frames = css.match(new RegExp('@keyframes ' + k + '\\{((?:[^{}]*\\{[^{}]*\\})+)\\}'));
@@ -4840,7 +4851,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lr]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`#flist .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .zline .logo'", "'#view .zline span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "'#fgo'", '`#flist .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'", "'#view .zline .logo'", "'#view .zline span','jr'"]);
 });
 test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
   const a = load({ guide: 1 });
@@ -5177,7 +5188,8 @@ const all = [];
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 for (const [name, fn] of cases.splice(0).filter((c, i) => (only ? c[0].includes(only) : i % parts === part - 1) && all.push(c))) {
-  try { await fn(); console.log('ok   ' + name); }
+  const t0 = Date.now();
+  try { await fn(); const w = Math.round((Date.now() - t0) / 1000); console.log('ok   ' + name + (w > 5 ? ` … ${w}秒` : '')); }
   catch (e) {
     failed++;
     console.log('FAIL ' + name);

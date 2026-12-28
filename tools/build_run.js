@@ -13,7 +13,12 @@ const STAND = {aba: -38, abb: 26, afa: 34, afb: 30, lba: -12, lbb: 0, lfa: 14, l
 const POSES = {
   run: Array.from({length: RUNS}, (_, i) => { const phi = i / RUNS * Math.PI * 2, o = K.runPose(SH, phi), up = K.bounce(o, phi, 2, 1); o.fr = 1; return [o, Math.round(up * 1.6)]; }),
   stand: [[{...SH, ...STAND}, 0], [{...SH, ...STAND, hy: 9, by: 4, aba: -44, afa: 40}, 0]],        // 息をする(頭がゆっくり上下)
-  mad: [[{...SH, ...STAND, aba: -66, abb: 118, afa: 66, afb: -118, lfa: 66, lfb: -62, hd: 12}, 6], [{...SH, ...STAND, aba: -80, abb: 118, afa: 80, afb: -118, lba: -62, lbb: 58, hd: -7}, 6]]   // 腰に手を当てて、足をふみならす
+  mad: [[{...SH, ...STAND, aba: -66, abb: 118, afa: 66, afb: -118, lfa: 66, lfb: -62, hd: 12}, 6], [{...SH, ...STAND, aba: -80, abb: 118, afa: 80, afb: -118, lba: -62, lbb: 58, hd: -7}, 6]],   // 腰に手を当てて、足をふみならす
+  // ここから下は、上で声をかけるブロッコZの形。上げた手が頭にかくれないように、うでを横へ長く出してから曲げる
+  call: [[{...SH, ...STAND, aba: -40, abb: 70, afa: 84, afb: 86, afl: 150, afm: 112, hd: 8}, 0], [{...SH, ...STAND, aba: -40, abb: 70, afa: 84, afb: 46, afl: 150, afm: 112, hd: 2}, 10]],        // 片手をふって呼ぶ
+  good: [[{...SH, ...STAND, aba: -48, abb: 96, afa: 62, afb: 112, afl: 120, afm: 84, hd: 3}, 0], [{...SH, ...STAND, aba: -52, abb: 100, afa: 78, afb: 100, afl: 120, afm: 84, hd: -5}, 14]],       // 片うでを曲げて、小さくガッツポーズ
+  joy: [[{...SH, ...STAND, aba: -74, abb: -84, abl: 150, abm: 100, afa: 74, afb: 84, afl: 150, afm: 100, lba: -20, lbb: -20, lfa: 24, lfb: -14, hd: 6}, 0], [{...SH, ...STAND, aba: -96, abb: -74, abl: 150, abm: 112, afa: 96, afb: 74, afl: 150, afm: 112, lba: -40, lbb: -50, lfa: 50, lfb: -50, hd: -4}, 70]],   // 両手を上げて、とび上がる
+  sad: [[{...SH, ...STAND, aba: 10, abb: 6, afa: 44, afb: -16, lba: -20, lbb: 26, lfa: 26, lfb: -30, ba: 22, hd: 26, hy: 26, by: 14}, 0], [{...SH, ...STAND, aba: 6, abb: 6, afa: 40, afb: -14, lba: -20, lbb: 26, lfa: 26, lfb: -30, ba: 24, hd: 31, hy: 36, by: 16}, 0]]   // 頭とうでを、だらんと下げる
 };
 const art = ([o, up]) => {                                    // 折れ線と目は、くりぬく(下の画面の色が見える)
   const s = K.shapes(o, CUT), at = s.indexOf('<g fill="none" stroke-linecap="round"><path'), box = 'x="-1000" y="-1000" width="2512" height="2512"';

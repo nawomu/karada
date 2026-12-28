@@ -44,7 +44,7 @@ function load() {
   run(cut(src, 'function qForms(', '}'));
   run(cut(src, 'function findFoods(', '}'));
   // さがし方は画面と同じ関数(findFoods)。nameSearch は読みがなを使わずにさがす(言いかえの効き目を見るため)
-  vm.runInContext('function search(q){return findFoods(FOODS.map((f,i)=>[f,i]),qForms(q)).map(x=>x[1])}function nameSearch(q){const y=YOMI;YOMI=[];const r=search(q);YOMI=y;return r}', ctx);
+  vm.runInContext('const ALLF=FOODS.map((f,i)=>[f,i]),HIT=[new Map(),new Map()];function hits(q,j){let r=HIT[j].get(q);if(!r)HIT[j].set(q,r=findFoods(ALLF,qForms(q)).map(x=>x[1]));return r}function search(q){return hits(q,0)}function nameSearch(q){const y=YOMI;YOMI=[];const r=hits(q,1);YOMI=y;return r}', ctx);
   const get = c => vm.runInContext(c, ctx);
 
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
