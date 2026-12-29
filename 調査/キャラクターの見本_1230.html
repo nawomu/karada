@@ -110,15 +110,15 @@ const CH=[
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
  +SHUGA_MASK+T('S',315,184,64,16))},
-{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体を太くした、たてに長いだ円。手足は短い。口に、大きなおしゃぶり(顔の外へ出た、たてのふたと、大きな輪っか)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
+{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体を太くした、たてに長いだ円。手足は短い。口に、おしゃぶり(目と目の間の真下。ぼよんぼよんと、大きくなったり小さくなったりする)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
  `<ellipse cx="256" cy="366" rx="66" ry="82" transform="rotate(17 256 366)" fill="currentColor"/>`
  +`<path d="M206 340L176 366M318 352L348 370" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M214 432L204 458M262 440L266 464" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/>`
  +`<g transform="translate(276 300) scale(.84) translate(-276 -300)">`+LOGO_NECK+SHUGA_HAIR+SHUGA_MASK+T('S',315,184,64,16)
- +`<g transform="rotate(22 346 292)"><rect x="318" y="246" width="56" height="92" rx="27" fill="var(--cut)"/><rect x="327" y="255" width="38" height="74" rx="19" fill="currentColor"/><circle cx="398" cy="292" r="27" fill="none" stroke="currentColor" stroke-width="13"/></g></g>`)},
-{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない。大きなあめ玉の頭(つや、ねじった包みのはし)に、小さいワンピースの体。きらっとした目、まつげ、ウインク。',q:'ねえ…ひとくちだけ。ね?',d:()=>
+ +`<g transform="translate(291 268) rotate(19)"><g><animateTransform attributeName="transform" type="scale" dur=".5s" repeatCount="indefinite" values="1;1.2;1"/><ellipse rx="46" ry="30" fill="var(--cut)"/><ellipse rx="37" ry="21" fill="currentColor"/><circle r="12" fill="none" stroke="var(--cut)" stroke-width="7"/></g></g></g>`)},
+{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない。大きなあめ玉の頭(つや、ねじった包みのはし)に、たてに長い三角っぽいワンピースの体。きらっとした目、まつげ、ウインク。',q:'ねえ…ひとくちだけ。ね?',d:()=>
  `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g>`
  +`<ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/>`
- +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M172 250L228 250L262 338Q200 352 138 338Z"/>`
+ +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M187 246L213 246L258 344Q200 356 142 344Z"/>`
  +limb([[176,262],[150,284]],16)+limb([[224,262],[252,244],[258,222]],16)
  +limb([[184,350],[183,388]],18)+limb([[216,350],[217,388]],18)+feet(183,217,390)
  +cutPath('M104 108Q122 70 162 62',9)
