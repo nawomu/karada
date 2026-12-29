@@ -255,6 +255,7 @@ function step(app, ctx) {
     app.run('globalThis').confirm = () => r.chance(0.8);
     if (!broken) {
       const after = app.json('S');
+      Object.values(before.days || {}).forEach(D => (D.notes || []).forEach(n => { delete n.pub; })); // 読み込みは、公開の印を落とす(読み直した後に残っていたら、ここで違いになる)
       for (const k of ['days', 'myFoods', 'sets', 'exSets', 'weights', 'my']) {
         const d = firstDiff(canon(before[k]), canon(after[k]), k);
         if (d) throw new Error(`書き出して読み込むと変わる: ${d}`);

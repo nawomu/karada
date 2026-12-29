@@ -114,7 +114,7 @@ main{max-width:560px;margin:0 auto;padding:10px 14px 20px}
 .rem-word{margin:0 0 8px;font-size:22px;font-weight:700}
 .bar.main{height:20px;margin-top:8px}
 .bar.main u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
-.bar-l{margin:4px 0 0;font-size:12px;color:var(--sub);text-align:right}
+.bar-l{margin:4px 0 0;font-size:12px;color:var(--sub);text-align:right} .bar-l.go-why{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 6px;width:100%;min-height:40px;margin:0}
 .rem{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:4px}.rem .of{color:var(--sub)}.rem .pc{margin-left:auto;font-size:28px;font-weight:700}
 .rem-left{margin:0 0 8px;font-size:15px}.rem-left b{font-size:20px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
@@ -183,8 +183,9 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .copyday .chip{flex:none;min-height:40px}
 .card.got{border-color:var(--food-line);background:linear-gradient(180deg,var(--food-deep),var(--card) 70%)} .card.yet{border:2px dashed var(--gold);padding:15px} .rec-h h2 .star{width:20px;height:20px;margin-right:5px;vertical-align:-3px} .card.yet h2 .star{stroke:var(--gold)} .yetw{font-size:14px;white-space:nowrap;color:var(--gold)}
 .card.yet .add{animation:yet 1.8s ease-in-out infinite} @keyframes yet{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--food) 28%,transparent)}}
-.skiprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.skiprow .chip,.item.skip .chip{flex:none;min-height:40px;color:var(--ink)}
+.item.skip .chip,.vac .skp{flex:none;min-height:40px;color:var(--ink)}
+/* 何も入れていない食事の欄は低くする:名前の下に小さく「まだ」などを添えて、ボタンと1行に */
+.card.vac{padding-top:8px;padding-bottom:8px} .card.vac.yet{padding:7px 15px} .vac .rec-h{margin:0;gap:6px} .vac .vt{flex:1;min-width:0;line-height:1.3} .vac .vt h2{margin:0} .vac .rec-h .vt .sum{display:block;font-size:12px} .vac .rec-h .vt .sum .kb{font-size:12px;font-weight:400;color:var(--sub)} .vac .vt .yetw{font-size:12px;white-space:normal} .vac .skp{padding:8px 10px} .vac .rec-h .add{width:44px;height:44px;margin-left:0;font-size:24px}
 .pop{animation:pop .45s var(--spring)}
 /* ごほうび(記録した時に、ブロッコZがほめる)。s1=食事を1つ(小さく、後ろを暗くしない)/ s2=3食そろった / s3=3食+運動(いちばん大きい)。txt=動きを減らす設定の人(絵なし、言葉だけ)。
    押せるのは「みんなに出す」だけ。ほかは pointer-events を切ってあり、どこを押しても消えて、押した先がそのまま効く。出ている長さは :root の --cheer・--cheer-long・--cheer-pub */
@@ -267,8 +268,8 @@ body.welcome nav{display:none}
 .wt-m span{font-size:12px;color:var(--sub);line-height:1.5} .wt-m b{color:var(--ink)} .wt-m em{font-style:normal;font-size:13px;font-weight:700;color:var(--food);line-height:1.5} .wt-r{flex:1;min-width:0;max-width:150px;margin-left:auto}
 .coach{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;text-align:left} .coach .logo{flex:none;width:66px;height:66px;margin:-2px 6px -2px 0;overflow:visible;pointer-events:none;transform:scaleX(-1)}
 .coach span{flex:1;min-width:0;position:relative;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge);font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere} .coach span::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border:solid var(--edge);border-width:1px 1px 0 0;transform:rotate(45deg)}
-.zline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 6px;padding:0 4px;text-align:left;font-size:14px;max-width:100%}
-.zline .logo{width:56px;height:56px;margin:-4px 0;overflow:visible;pointer-events:none} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45}
+.zline{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:44px;margin:-4px 0 10px;padding:0 4px;text-align:left;font-size:14px;max-width:100%} /* ひとことは、絵を置かずにふきだしだけ(ブロッコZは上の1人) */
+.zline small{font-size:12px;font-weight:700;color:var(--sub);line-height:1.3;padding-left:6px} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45} .zline span::before{content:"";position:absolute;left:16px;top:-6px;width:10px;height:10px;background:var(--card);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
@@ -396,7 +397,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--edge);border-ra
 .dlgbox p{margin:0 0 16px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .dlgbox input{width:100%;min-height:44px;padding:8px 12px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px}
 .btn.paste{width:100%;min-height:46px;margin:0 0 12px;font-weight:700}
-.who{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.6;color:var(--sub)} .who b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere} .who.ok{border-color:var(--ok)} .who.bad{border-color:var(--warn);color:var(--warn)}
+.who{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.6;color:var(--sub)} .who b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere} .who.ok{border-color:var(--ok)} .who.bad{border-color:var(--warn);color:var(--warn)} .mine{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-size:15px} .mine input{flex:none;width:22px;height:22px;accent-color:var(--food)} .btn[data-act="cjoingo"]:disabled,.btn[data-act="cswitch"]:disabled{opacity:.4}
 .dlgbox .err{color:var(--warn);font-size:13px;margin:0 0 12px}
 .dlgb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .dlgb .btn{min-height:46px;font-weight:700} .dlgb .btn.del{background:var(--warn);color:var(--bg)}
@@ -464,7 +465,8 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .micb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .micb.on{background:var(--food);color:#14100E;animation:micon 1.2s ease-in-out infinite} @keyframes micon{50%{opacity:.6}}
 .michint{margin:6px 2px 0}
-.prow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)} .prow .pick{flex:1;min-width:0;border-bottom:0}
+.prow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)} .prow .pick{flex:1;min-width:0;border-bottom:0} .prow .pick>span{min-width:0;overflow-wrap:anywhere} .prow .pick>span small{display:block;text-align:left;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-top:4px} .flinks .link{padding:0 4px;font-size:13px}
 .qa{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--food);touch-action:manipulation} .qa::before{content:"+";width:30px;height:30px;border:1.5px solid var(--food);border-radius:50%;font:400 23px/26px sans-serif;text-align:center}
 /* 具のある料理:3列のます。押すと1つ増える。選んだますの左下に「−」 */
 .bldg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -1033,9 +1035,6 @@ const WORDS={
 'today.why.raised':['目安を少し上げました','Target raised a little'],
 'today.why.exSome':['運動の一部を、食べられる量に足しています','Part of your exercise is added to what you can eat'],
 'today.why.exAll':['運動の分を、食べられる量に足しています','Your exercise is added to what you can eat'],
-'today.why.base':['もとの目安 {range}','Base target {range}'],
-'today.why.adj':['この数日の{word}分 {n}','{word} lately: {n}'],
-'today.why.plan':['予定の分 {n}','plan: {n}'],
 'today.why.exPart':['運動 {ex}kcal のうち {off}','Of {ex}kcal exercise, {off}'],
 'today.why.exPartOff':['{n}kcal を、食べられる量に足しています','{n}kcal added to what you can eat'],
 'today.why.exNone':['運動の分は、食べられる量に足していません','Exercise isn’t added to what you can eat'],
@@ -1181,9 +1180,9 @@ const WORDS={
 'food.set.editAria':['セット「{name}」を修正','Edit set “{name}”'],
 'food.set.deleteAria':['セット「{name}」を削除','Delete set “{name}”'],
 'food.set.new':['セットを作る','Create a set'],
-'food.freqMeal':['{meal}でよく食べるもの(押すと前と同じ量)','Often eaten at {meal} (tap to add the same amount as before)'],
+'food.freqMeal':['{meal}でよく食べるもの','Often eaten at {meal}'],
 'food.freqOther':['ほかの食事でよく食べるもの','Often eaten at other meals'],
-'food.freq':['よく食べるもの(押すと同じ量)','Often eaten (tap to add the same amount)'],
+'food.freq':['よく食べるもの','Often eaten'],
 'food.search':['食品名でさがす','Search foods by name'],
 'food.search.ph':['さがす(例:鮭、たまご)','Search foods (e.g. egg)'],
 'food.bulk.raw':['「{t}」','“{t}”'],
@@ -1192,7 +1191,7 @@ const WORDS={
 'food.rough.title':['カロリーだけで入れる','Enter calories only'],
 'food.cat.aria':['食品の分類','Food categories'],
 'food.set.metaTap':['{meta}(押すとまとめて入れます)','{meta} (tap to add all)'],
-'food.relog':['前と同じ {g}g','{g}g like last time'],
+'food.relog':['前と同じ {amt}','{amt} like last time'],
 'food.per.unit':['{unit}あたり(目安)','per {unit} (approx.)'],
 'food.per.official':['{unit}あたり(公表値)','per {unit} (official)'],
 'food.per.serving':['{unit}({g}g)','{unit} ({g} g)'],
@@ -1685,7 +1684,16 @@ const WORDS={
 'cloud.join.empty':['この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。','Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.'],
 'cloud.join.go':['この内容でログイン','Log in like this'],
 'cloud.join.same':['このIDで、もうログインしています。','You are already logged in with this ID.'],
-'cloud.join.link':['自分が送ったメールのリンクかどうか、ご確認ください。','Please make sure this link came from an email you sent yourself.'],
+'cloud.join.link':['このリンクは、自分で自分に送ったものですか。ちがう場合は、あなたの記録が相手に見えます。','Did you send this link to yourself? If not, the other person can see your records.'],
+'cloud.join.mine':['自分で送ったリンクです','I sent this link to myself'],
+'cloud.gone':['このIDは、消されたか、作り直されて、使えなくなりました。','This ID was deleted or replaced and can no longer be used.'],
+'cloud.gone.kept':['記録はこの端末に残っています。クラウドには送らずに、とってあります。','Your records are still on this device. They are kept here and not sent to the cloud.'],
+'cloud.gone.short':['IDが使えません','ID not usable'],
+'cloud.gone.title':['このIDは使えません','This ID can’t be used'],
+'cloud.gone.queue.one':['まだクラウドに送れていない記録の変更が{n}件あります。','{n} change has not been sent to the cloud.'],
+'cloud.gone.queue.other':['まだクラウドに送れていない記録の変更が{n}件あります。','{n} changes have not been sent to the cloud.'],
+'cloud.gone.next':['先に「{export}」で控えを取ると安心です。新しいIDがある時は、「{stop}」を押してから「{join}」で入れてください。送れていない直しや削除は、新しいIDに引きつがれないことがあります。','It’s safest to back up with “{export}” first. If you have a new ID, tap “{stop}” and then “{join}”. Changes and deletions not yet sent may not carry over to the new ID.'],
+'cloud.busy':['いまは混み合っています。少し後で、もう一度お試しください。','The server is busy. Please try again in a little while.'],
 'cloud.join.ios':['ここはブラウザです。ホーム画面のアイコンから使うときは、アイコンのほうを開いて、このIDを貼り付けてください。','This is the browser. If you use the Home Screen icon, open the icon and paste this ID there.'],
 'cloud.switch.lead':['この端末は、いま別のID(終わりが {now})でログイン中です。切りかえると、この端末の記録を片づけて、メールのID(終わりが {next})の記録を開きます。','This device is logged in with a different ID (ending in {now}). Switching clears the records on this device and opens the ones for the ID in the email (ending in {next}).'],
 'cloud.switch.warn':['いまの記録は、いまのIDのクラウドに残ります。あとで開けるように、いまのIDを保存してください。','Your current records stay in the cloud under the current ID. Save it so you can open them later.'],
@@ -1919,6 +1927,7 @@ const WORDS={
 'dlg.yes':['はい','Yes'],
 'dlg.replace':['置きかえる','Replace'],
 'dlg.ok':['OK','OK'],
+'z.who':['ブロッコZ','Brocco Z'],
 'z.aria':['ブロッコZのひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.next':['次は{n}だな。{food}なんか、どうだ。','Next up: {n}. How about {food}?'],
 'z.nextHard':['{n}が足りん。{food}を食え。','You need {n}. Eat {food}.'],
@@ -3630,7 +3639,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-29.127'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-29.128'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -7576,7 +7585,7 @@ function replayCarry(nets,lo0,hi0,day,today){
 const carryWord=c=>r0(c)>0?WORD.over+' '+r0(c):r0(c)<0?WORD.under+' '+-r0(c):'0';
 function whySheet(){
   const {lo0,hi0,carry,adj,plan,lo,hi,steps,gap}=viewStats(),dw=cur===TODAY()?t('common.today'):t('common.thisDay'),rows=steps.slice(-7),rest=Math.abs(carry)-Math.abs(adj);
-  const hk=S.hideK,h=(rows.length?`<p class="note" style="margin:0 0 8px">${hk?t('why.carryHidden',{over:WORD.over,under:WORD.under}):t('why.carry',{over:WORD.over,under:WORD.under})}${steps.length>rows.length?t('why.older'):''}</p>`+
+  const hk=S.hideK,h=((S.span||1)<2?'':rows.length?`<p class="note" style="margin:0 0 8px">${hk?t('why.carryHidden',{over:WORD.over,under:WORD.under}):t('why.carry',{over:WORD.over,under:WORD.under})}${steps.length>rows.length?t('why.older'):''}</p>`+
     rows.map((s,i)=>`${s.reset&&i?`<p class="note">${t('why.gapHere',{n:LIMITS.gapDays})}</p>`:''}<div class="item"><span class="nm">${label(s.d)}${hk?'':`<small>${t('why.row.net',{n:`<span class="num">${s.n}</span>`})}</small><small>${t('why.row.target',{range:`<span class="num">${r0(s.lo)}${til()}${r0(s.hi)}</span>`})}</small>`}${s.plan?`<small>${hk?t('why.row.planHidden'):t('why.row.plan',{n:`<span class="num">${s.plan}</span>`})}</small>`:''}</span>
       <span style="text-align:right;white-space:nowrap"><b class="num" style="color:var(${s.diff>0?'--over':s.diff<0?'--low':'--ok'})">${s.diff>0?WORD.over+(hk?'':' +'+r0(s.diff)):s.diff<0?WORD.under+(hk?'':' −'+-r0(s.diff)):WORD.ok}</b><small style="display:block;font-size:12px;color:var(--sub)">${t('why.row.carry',{v:hk?(r0(s.carry)>0?WORD.over:r0(s.carry)<0?WORD.under:t('common.none')):carryWord(s.carry)})}</small></span></div>`).join(''):
     `<div class="empty">${t('why.empty')}</div>`)+
@@ -7826,7 +7835,7 @@ function zText(state){const Z=zTone();const d=getDay(cur),day=Math.round(Date.pa
   const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],n=day+zTap-Math.floor(zTap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
   const turn=[own,ZFACT,Z.any,ZFACT,isRest(cur)||d.ex.length?[]:ZNUDGE,ZFACT].filter(l=>l.length),at=n%turn.length,l=turn[at],per=turn.filter(x=>x===l).length; // 様子 → 話 → いつでも → 話 → 小さい運動 → 話。2回に1回は、栄養などの話
   return l[(Math.floor(n/turn.length)*per+turn.slice(0,at).filter(x=>x===l).length)%l.length]}
-const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}">${logoMark()}<span>${text}</span></button>`};
+const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}"><small>${t('z.who')}</small><span>${text}</span></button>`};
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる
    (調べたこと:調査/人に配る前の宿題.md の2章)。iPad は Mac と名乗るので、指で押せる数で見分ける */
 const isIOS=()=>{const n=navigator;return /iP(hone|ad|od)/.test(n.userAgent||'')||(n.platform==='MacIntel'&&n.maxTouchPoints>1)};
@@ -7878,12 +7887,14 @@ function askName(text,el){text=cut(text.trim(),LIMITS.bulkText-20);if(!text)retu
 /* 食事のカードの姿。got=入れた(星と緑)、yet=もう時間なのに、まだ(金の点線。「まだ入れてないよ」)、later=まだ時間が来ていない(静か)、''=間食・おやすみ・先の日・AI待ち。
    印は持たず、記録と時間から毎回決める */
 function mealState(k,m){if(!SKIPMEALS.includes(m)||k>TODAY())return '';if(mealsIn(k)[SKIPMEALS.indexOf(m)])return 'got';if(isRest(k)||asksOf(k,m).length)return '';return k<TODAY()||m<=nowMeal()?'yet':'later'}
-/* 記録の無い食事の欄。「食べなかった」は、この決まったボタンを押したときだけ付く */
+/* 記録の無い食事の欄。何も無い間は低い箱(見出しと「食べなかった」と ＋ が1行)。「食べなかった」は、この決まったボタンを押したときだけ付く */
+const mealVacant=mi=>!getDay(cur).foods.some(e=>e.m===mi)&&!skipped(cur,mi)&&!asksOf(cur,mi).length;
+const skipBtn=(mi,m)=>SKIPMEALS.includes(mi)&&cur<=TODAY()?`<button class="chip skp" data-act="skip" data-m="${mi}" aria-label="${t('skip.aria',{meal:m})}">${t('skip.label')}</button>`:'';
 function mealEmpty(mi,m){
   if(skipped(cur,mi))return `<div class="item skip"><span class="nm">${t('skip.label')}<small>${t('skip.help')}</small></span><button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.undoAria',{meal:m})}">${t('common.undo')}</button></div>`;
-  if(asksOf(cur,mi).length)return ''; // 頼みごとの行が、すぐ下に出る
-  const ask=SKIPMEALS.includes(mi)&&cur<=TODAY();
-  return `<div class="empty${ask?' skiprow':''}"><span>${ask?(mealState(cur,mi)?t('meal.earn'):t('common.noRecords')):t('common.noRecords')}</span>${ask?`<button class="chip" data-act="skip" data-m="${mi}" aria-label="${t('skip.aria',{meal:m})}">${t('skip.label')}</button>`:''}</div>`}
+  return ''} // 頼みごとがある時は、その行がすぐ下に出る
+/* 星の知らせは、まだ入れていない欄のうち、いちばん上の1つにだけ出す */
+const earnAt=()=>SKIPMEALS.find(m=>mealState(cur,m)==='yet'||mealState(cur,m)==='later');
 /* 前の日の食事を、まるごと入れる。出すのは、その日に食べ物の記録がまだ無いときだけ(二重に入らない)。「食べなかった」を付けた食事には入れない。
    食事ごとに足すのは「前回の同じ食事」(食品を足す窓)があるので、ここには作らない */
 let dayCopy=null; // 直前にまるごと入れた分 {day,ids}
@@ -7953,12 +7964,14 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   // 1本の棒。食べた量と、目安の帯(運動の分だけ右へ動かす。日ごとの行 dayRow と同じ見方)。右の端は、上限の少し先か、食べた量の大きいほう
   const scale=Math.max(can*1.15,eat,1),pos=v=>Math.max(0,Math.min(100,v/scale*100));
   const bar=`<div class="bar main" aria-hidden="true"><span class="band" style="left:${pos(lo+off)}%;width:${pos(can)-pos(lo+off)}%"></span><i style="background:var(--food);width:0" data-w="${pos(eat)}"></i><u style="left:${pos(lo+off)}%"></u><u style="left:${pos(can)}%"></u></div>`;
-  const nums=hk?`<p class="note">${t('today.bar.hidden')}</p>`:`<p class="bar-l">${adj||plan?t('today.targetOf',{day:dw}):t('common.target')} <span class="num">${lo}${til()}${hi}</span>${off?` <span class="nw">${t('today.bar.ex',{n:`<span class="num">${off}</span>`})}</span>`:''}</p>`;
-  // 目安が変わった理由と、運動を引いた分。繰り越しがある見方のときは、押すと計算が見られる
-  const lines=hk?[adj?(adj>0?t('today.why.lowered'):t('today.why.raised')):'',plan?t('why.row.planHidden'):'',ex&&exRate()?(part?t('today.why.exSome'):t('today.why.exAll')):''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(adj||plan?`<span>${t('today.why.base',{range:`<span class="nw num">${lo0}${til()}${hi0}</span>`})} → <span class="nw">${t('today.targetOf',{day:dw})} <b class="num">${lo}${til()}${hi}</b></span><wbr>${adj?`<span class="nw">${t('common.open')}${t('today.why.adj',{word:adj>0?WORD.over:WORD.under,n:bn((adj>0?'−':'+')+Math.abs(adj))})}${plan?'':')'}</span>`:''}<wbr>${plan?`<span class="nw">${adj?dot():t('common.open')}${t('today.why.plan',{n:bn('+'+plan)})})</span>`:''}</span>`:'')+
-    (!ex?'':part&&!exRate()?`<span>${t('today.why.exNone')}</span>`:part?`<span>${t('today.why.exPart',{ex:`<span class="num">${ex}</span>`,off:`<span class="nw">${t('today.why.exPartOff',{n:bn(off)})}</span>`})}</span>`:
-      multi&&!adj&&!plan?`<span>${t('why.title')}</span>`:'');
-  const why=!lines?'':multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
+  // 目安の内訳は、いつもは出さない。目安が動いた日と、繰り越しがある見方の時は、目安の行を押すと「目安の計算」が開く
+  const opens=!hk&&!!(adj||plan||(multi&&!rest));
+  const target=`${adj||plan?t('today.targetOf',{day:dw}):t('common.target')} <span class="num">${lo}${til()}${hi}</span>${off?` <span class="nw">${t('today.bar.ex',{n:`<span class="num">${off}</span>`})}</span>`:''}`;
+  const nums=hk?`<p class="note">${t('today.bar.hidden')}</p>`:opens?`<button class="bar-l go-why" data-act="why">${target}<span aria-hidden="true">›</span></button>`:`<p class="bar-l">${target}</p>`;
+  // 運動を引いた分。数字をかくす人には、目安が動いた事も、ここに言葉で出す(押すと計算)
+  const lines=hk?[adj?(adj>0?t('today.why.lowered'):t('today.why.raised')):'',plan?t('why.row.planHidden'):'',ex&&exRate()?(part?t('today.why.exSome'):t('today.why.exAll')):''].filter(Boolean).map(x=>`<span>${x}</span>`).join(''):(!ex?'':part&&!exRate()?`<span>${t('today.why.exNone')}</span>`:part?`<span>${t('today.why.exPart',{ex:`<span class="num">${ex}</span>`,off:`<span class="nw">${t('today.why.exPartOff',{n:bn(off)})}</span>`})}</span>`:
+      '');
+  const why=!lines?'':hk&&multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
   const any=hasRec();
   const rel=relDay(cur);
   let h=`<div class="datebar stick"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
@@ -7968,7 +7981,6 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
   </div>${zLine(state)}
-  ${any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" style="margin:0 2px 6px"><b aria-hidden="true" style="color:var(--ink)">${t('today.span.aria')}</b>${t('today.span.help')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:''}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
@@ -7989,11 +8001,13 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}<button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>${postLine(cur,'x:'+e.id)}`).join(''):`<div class="empty">${t('common.noRecords')}</div>`)+'</div>';
   // 食事
   h+=copyRow();
+  const earn=earnAt();
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
-    const st=mealState(cur,mi);
-    h+=`<div class="card${st?' '+st:''}"><div class="sec-h rec-h"><h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>
-      ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>`+
+    const st=mealState(cur,mi),vac=mealVacant(mi);
+    const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
+    h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
+      ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+
       (its.length?its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+askRows(mi)+
       (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+postLine(cur,'m'+mi)+'</div>';
@@ -8016,7 +8030,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     (unk?`<p class="note">${t('today.sugg.unknown')}</p>`:'')+
     (WK.length?`<h3 class="grp" style="margin-top:12px">${t('today.week.title')}</h3>`+WK.map(x=>`<div class="adv"><b>${N[x.i][1]}</b> <span class="sum">${t('today.week.pct',{n:x.pct})}</span>${x.c.length?`<div class="chips">${suggChips(x.c,x.i)}</div>`:''}</div>`).join('')+(room>0?'':`<p class="note">${t('today.week.full')}</p>`):'')+
     (A.over.length?`<div class="adv"><b style="color:var(--over)">${WORD.over}</b> <span class="sum">${t('today.sugg.over',{ok:WORD.ok,list:A.over.map(([i,d])=>t('today.sugg.overItem',{name:N[i][1],n:fmt(d,i)+N[i][2]})).join(t('common.listSep'))})}</span></div>`:''))+'</div>';
-  h+=weightCard(cur)+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
+  // まとめて見る日数は、それが効く段(直近の日・とるとよい物・栄養素)のすぐ上
+  const spans=any?recDays()<2?`<p class="note" style="margin:0 2px 12px">${t('today.span.oneDay')}</p>`:`<p class="note" style="margin:0 2px 6px"><b aria-hidden="true" style="color:var(--ink)">${t('today.span.aria')}</b>${t('today.span.help')}</p><div class="chips" role="group" aria-label="${t('today.span.aria')}" style="padding:0 2px 12px">${SPANS.map(([n,l])=>`<button class="chip s${(S.span||1)===n?' on':''}" data-act="span" data-n="${n}" aria-pressed="${(S.span||1)===n}">${cur===TODAY()?l:n===1?t('today.span.thisDay'):n===2?t('today.span.prevThis'):l}</button>`).join('')}</div>`:'';
+  h+=weightCard(cur)+spans+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素
   if(!hasFood())return h+`<div class="card"><div class="sec-h"><h2>${t('common.nutrients')}</h2></div><div class="empty">${t('today.nut.empty')}</div></div>`;
   h+=`<div class="card"><div class="sec-h"><h2>${t('common.nutrients')}</h2><span class="sum">${multi&&k>1?t('today.nut.avg',{day:dw,n:k}):t('today.nut.band')}</span></div>`;
@@ -8126,15 +8142,13 @@ const ZRUN={art:'<g transform="translate(0 ~)"><g transform="translate(256 256) 
    下のブロッコZは、食べた量や体重では動きを変えない(怒られている、と感じさせない)。上で声をかけるほう(coachNow)だけが、記録で姿を変える。
    電池のため:見えていないとき・窓を開いているときは描かない。さわらずに ZREST ミリ秒たつと立ち止まって、描くのをやめる。
    端末の「視差効果を減らす」では、止まった絵のまま */
-const ZMODE={jog:{pose:'run',hz:1.5,ms:[5000,9000]},dash:{pose:'run',hz:3.6,ms:[1100,1500],lean:9},stand:{pose:'stand',hz:.5,ms:[1800,2600]},mad:{pose:'mad',hz:3,ms:[1700,1700]},
+const ZMODE={dash:{pose:'run',hz:3.6,ms:1300,lean:9},mad:{pose:'mad',hz:3,ms:1700}, // 押した時の姿(zPoke が選ぶ)。ms の間だけ見せて、元の姿にもどる
+  stand:{pose:'stand',hz:.5},
   call:{pose:'call',hz:1.6},good:{pose:'good',hz:1.1},sad:{pose:'sad',hz:.4}, // この行は、上で声をかけるとき(coachNow が選ぶ)
   // 3食そろった時のおどり(joy:1)。上のブロッコZは、これを n 回ずつ順に回す。spin は、1回の前半で横に1回転して見せる。足す時は、tools/build_run.js に形を足して、ここに1行
   joy:{pose:'joy',hz:1.5,joy:1,n:4},fever:{pose:'fever',hz:.62,joy:1,n:2},head:{pose:'head',hz:2.6,joy:1,n:6},maiden:{pose:'maiden',hz:.8,joy:1,n:3},hip:{pose:'hip',hz:1.25,joy:1,n:4},spin:{pose:'spin',hz:.55,joy:1,n:2,spin:1}};
 const ZJOYS=Object.keys(ZMODE).filter(k=>ZMODE[k].joy);let zJoy=new Date().getDate()%ZJOYS.length; // 日ごとに、始めのおどりを変える
 const ZREST=45000,ZSTEP=30,ZMIX=160,ZANGRY=5; // 描く間かく、形をつなぐ長さ(ミリ秒)、プンプンになる回数
-let zm=null,zOn=false,zSeen=0,zPokes=[];
-const zGo=(k,now)=>{const [a,b]=ZMODE[k].ms;zm={k,t:now,end:now+a+Math.random()*(b-a),ph:zm&&ZMODE[k].pose===ZMODE[zm.k].pose?zm.ph:0,from:zm&&zm.v,v:zm&&zm.v,last:now}};
-const zNext=k=>k!=='jog'?'jog':Math.random()<.65?'dash':'stand';
 // 飾り:ダッシュは後ろへ流れる線、プンプンは頭の上の湯気
 function zFx(k,now){const f=v=>v.toFixed(1),u=(n,ms)=>((now/ms+n)%1+1)%1;
   if(k==='dash')return `<g stroke="#8B958D" stroke-width="13" stroke-linecap="round">${[[.0,250],[.4,345],[.7,430]].map(([n,y])=>{const a=u(n,300),x=95-130*a;return `<path d="M${f(x)} ${y}h${f(-60*(1-a)-10)}" opacity="${f(1-a)}"/>`}).join('')}</g>`;
@@ -8152,22 +8166,22 @@ function zDraw(el,now,a,id){const m=ZMODE[a.k],L=ZRUN[m.pose],p0=a.ph;a.ph=(a.ph
   a.v=L[i].map((p,n)=>{const y=p+(L[j][n]-p)*q;return w<1?a.from[n]+(y-a.from[n])*w:y});
   const sx=m.spin&&a.ph<.5?Math.cos(a.ph*4*Math.PI):1; // 横に1回転(幅を縮めて、裏返して、もどす)
   el.innerHTML=`<g transform="${sx<1?`translate(256 0) scale(${sx.toFixed(2)} 1) translate(-256 0) `:''}rotate(${((m.lean||0)*w).toFixed(1)} 256 440)">${zArt(a.v,id)}</g>${zFx(a.k,now)}`}
-let zc=null; // 上で声をかけるほうの、今の姿
-function zTick(){const on=!document.hidden&&tab==='today'&&$('#sheet').inert,now=Date.now(),see=q=>{const el=on&&$(q);if(!el)return null;const b=el.getBoundingClientRect();return b.bottom<0||b.top>innerHeight?null:el},el=see('#view .zline .logo'),up=see('#view .coach .logo');
-  if(!el&&!up){zOn=false;return}
-  const sleep=now-zSeen>ZREST;
-  if(el){if(sleep&&zm.k!=='stand')zGo('stand',now);
-    else if(!sleep&&now>=zm.end)zGo(zNext(zm.k),now);
-    if(now-zm.last>=ZSTEP||!el.dataset.z){zDraw(el,now,zm);el.dataset.z='1'}}
-  if(up){let k=up.dataset.k;if(ZMODE[k].joy){if(zc&&ZMODE[zc.k].joy&&(zc.loops||0)>=ZMODE[zc.k].n)zJoy=(zJoy+1)%ZJOYS.length;k=ZJOYS[zJoy]}if(!zc||zc.k!==k)zc={k,t:now,ph:0,last:now,from:zc&&zc.v};if(now-zc.last>=ZSTEP||!up.dataset.z){zDraw(up,now,zc,'zcoach');up.dataset.z='1'}}
-  if(sleep&&(!el||now-zm.t>ZMIX*2)){zOn=false;return} // 立った形で止める
+let zc=null,zx=null,zOn=false,zSeen=0,zPokes=[]; // zc=今の姿、zx=押した後の少しの間だけ見せる姿
+function zTick(){const on=!document.hidden&&tab==='today'&&$('#sheet').inert,now=Date.now(),el=on?$('#view .coach .logo'):null,b=el&&el.getBoundingClientRect();
+  if(!el||b.bottom<0||b.top>innerHeight){zOn=false;return}
+  let k=el.dataset.k;
+  if(zx&&now<zx.end)k=zx.k;
+  else if(ZMODE[k].joy){if(zc&&ZMODE[zc.k].joy&&(zc.loops||0)>=ZMODE[zc.k].n)zJoy=(zJoy+1)%ZJOYS.length;k=ZJOYS[zJoy]}
+  if(!zc||zc.k!==k)zc={k,t:now,ph:0,last:now,from:zc&&zc.v};
+  if(now-zc.last>=ZSTEP||!el.dataset.z){zDraw(el,now,zc,'zcoach');el.dataset.z='1'}
+  if(now-zSeen>ZREST){zOn=false;return}
   requestAnimationFrame(zTick)}
 // さわった・スクロールした・画面を描いたときに呼ぶ。もう動いていれば、休むまでの時間をのばすだけ
-function zWake(touched=true){if(calm()||S.hideZ||typeof requestAnimationFrame!=='function'||typeof innerHeight!=='number')return;const now=Date.now();if(touched||!zSeen)zSeen=now;if(zOn)return;
-  if(!zm||(zm.k==='stand'&&touched))zGo('jog',now);zm.last=now;zOn=true;requestAnimationFrame(zTick)}
-// ブロッコZを押した:ダッシュ。3秒のうちに何度も押すと、プンプン
-function zPoke(){const now=Date.now();zPokes=zPokes.filter(x=>now-x<3000);zPokes.push(now);if(calm())return;zWake();if(!zm)return;
-  if(zPokes.length>=ZANGRY){zPokes=[];zGo('mad',now)}else if(zm.k!=='mad')zGo('dash',now)}
+function zWake(touched=true){if(calm()||S.hideZ||typeof requestAnimationFrame!=='function'||typeof innerHeight!=='number')return;if(touched||!zSeen)zSeen=Date.now();if(zOn)return;zOn=true;requestAnimationFrame(zTick)}
+// ひとことを押した:上のブロッコZがダッシュ。3秒のうちに何度も押すと、プンプン(プンプンは途中で切らない)
+function zPoke(){if(calm())return;const now=Date.now();zPokes=zPokes.filter(x=>now-x<3000);zPokes.push(now);
+  if(zPokes.length>=ZANGRY){zPokes=[];zx={k:'mad',end:now+ZMODE.mad.ms}}else if(!(zx&&zx.k==='mad'&&now<zx.end))zx={k:'dash',end:now+ZMODE.dash.ms};
+  zWake()}
 ['pointerdown','scroll','keydown'].forEach(ev=>addEventListener(ev,()=>zWake(),{passive:true}));document.addEventListener('visibilitychange',()=>zWake());
 const APPNAME='EatMoveZ';
 /* 閉じる(×)とコピーのボタン。どの画面でも、この部品を使う */
@@ -9006,8 +9020,8 @@ function vSettings(){
     <div><div role="group" aria-label="${t('settings.hide.aria')}">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>ckBtn('hide',S[k],l,k)).join('')}</div>
     <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
     <div>${ckBtn('hide',S.hideZ,t('z.hide'),'hideZ')}</div></div>`)}
-  ${setFold('setid',t('nick.title'),C?(cstat==='off'?t('ai.offline'):t('ai.saving')):'',`<div class="sects"><div>${nickField()}</div>
-    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>`)}
+  ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):'',`<div class="sects"><div>${nickField()}</div>
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${t('cloud.gone')}${t('cloud.gone.kept')}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>`)}
   ${setFold('setai',t('ai.connect'),C&&C.ai?t('ai.madeUrl'):'',`<div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
@@ -9078,7 +9092,8 @@ function setPub(day,n,want){if(!snsMember()){delete n.pub;return}
   if(v)n.pub=v;else delete n.pub}
 /* やめた時と、参加した時(入り直しもふくむ):出し方の印を、全部の日記から外す(日記そのものは残る)。サーバーも、やめた時に同じ事をする(sn_leave)。
    参加の時にも外すのは、前の書き出しの読みこみ・ほかの端末からの同期・やめた時に圏外だった端末の送り直しで、古い印が入ってくる道があるため */
-function snsUnpub(){let ch=false;Object.values(S.days).forEach(D=>(D.notes||[]).forEach(n=>{if(n.pub!==undefined){delete n.pub;ch=true}}));if(ch)save()}
+function dropPub(days){let ch=false;Object.values(days).forEach(D=>(D.notes||[]).forEach(n=>{if(n.pub!==undefined){delete n.pub;ch=true}}));return ch} // 印を落とす所は、ここ1か所(書き出しの読みこみも使う)
+function snsUnpub(){if(dropPub(S.days))save()}
 
 /* --- データの口(ここ1か所) --- */
 /* ★裏側を本物に差しかえる所は、ここ1か所。本物にする時は send を (fn,args)=>crpc(fn,{p_token:C.token,...args}) にして、put を消す。
@@ -9650,7 +9665,7 @@ const snsMock=(()=>{
    増えた・変わった分は put、消えた分は del として送る。送れなかった分は queue に残して次回送る。 */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY='karada.cloud';
 /* 控えを「初めて」の形に戻す。IDと送り待ちだけ残す。送った内容の控えが無ければ「消す」は送られず、版の番号が無ければ全部を受け取る */
-const cloudAnew=c=>({token:c.token,...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{})});
+const cloudAnew=c=>({token:c.token,...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
 const okCloud=c=>c===null||(isObj(c)&&typeof c.token==='string'&&!!c.token&&(c.known===undefined||(isObj(c.known)&&Object.values(c.known).every(v=>typeof v==='string')))&&[c.queue,c.rej].every(q=>q===undefined||listOf(isObj)(q)));
 let C;const gotC=readStored(CKEY,okCloud);
 if(gotC.bad){const m=gotC.bad.match(/"token":"([0-9a-f]{48})"/);C=m?cloudAnew({token:m[1]}):null}
@@ -9665,7 +9680,7 @@ if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じて�
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
    IDごとに持つのは、A→B→A とつなぎ直したときも、残っている A の古い通信を忘れないため。
    印を下ろす・cstat を書くのは、始めた控えが今も同じときだけ(やめた・つなぎ直した後に、古い通信が新しい側の印を変えない) */
-let cstat='',rejNote=false,setNote=false,
+let cstat='',cerr='',rejNote=false,setNote=false, // cerr=受ける・つなぐが最後に失敗した言葉(はじめてつなぐ時の知らせを分ける)
   setRej=null; // 断られた設定 {c:つなぎ先の控え, body:送った中身, cloud:そのときのクラウドの設定}。どちらも同じうちは送り直さない(大きすぎる設定を、保存のたびに送らない)。開き直すと、1回だけもう一度ためす
 const comm=new Map(),commStart=(kind,c)=>comm.set(c.token,{kind,own:c});
 /* 通信中なので待つか。ちがうIDの古い通信は、保存先が別なので待たない。同じIDなら待つ(同じ記録を2つの通信で送ると、古い内容が後から届くことがある) */
@@ -9674,7 +9689,12 @@ const commBusy=()=>!!C&&comm.has(C.token);
 function commEnd(c){const now=comm.get(c.token);if(!now||now.own!==c)return;comm.delete(c.token);if(C&&C!==c&&C.token===c.token&&C.rev==null)cloudPull()}
 async function crpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const body=await r.text();let j=null;try{j=body?JSON.parse(body):null}catch(e){if(r.ok)throw new Error('net')}
-  if(!r.ok)throw new Error(r.status>=500||r.status===429||r.status===408||!j||!j.message?'net':j.message);return j} // 'net' は後でもう一度送る。サーバーがはっきり断ったものだけ別の名前になる
+  if(!r.ok){const why=r.status>=500||r.status===429||r.status===408||!j||!j.message?'net':j.message;if(why==='gone')cloudGone(args.p_token);throw new Error(why)}return j} // 'net' は後でもう一度送る。サーバーがはっきり断ったものだけ別の名前になる
+/* 送り待ちに残して、手を止める失敗。net=通信できない / busy=サーバーが今は受けられない / gone=そのIDは消されたか、作り直された。ほかは、サーバーがその1件を断った */
+const holdOn=e=>e instanceof TypeError||['net','busy','gone'].includes(e.message);
+/* ★C.gone=このIDはもう使えない(印の台帳は 流れの図.md の 4-3)。立てるのは、ここ1か所。立っている間は、送りも受け取りもしない。
+   端末の記録と送り待ちは、そのまま残す。下りるのは、控えごと消える時(クラウド保存をやめる)。はじめてつなぐ途中の知らせは、cloudStart がする */
+function cloudGone(tok){if(!C||C.token!==tok||C.gone)return;C.gone=1;csave();if(cjoin===C)return;pend=true;softRender();setTimeout(()=>tell(t('cloud.gone')+t('cloud.gone.kept')),0)}
 function localEntries(){const m={};
   Object.keys(S.days).forEach(k=>{const d=S.days[k];
     (d.foods||[]).forEach(e=>{const {id,...x}=e;m[id]={day:k,kind:'food',data:x}});
@@ -9815,10 +9835,10 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   hkSync(); // 運動の流れ。記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   if(merge)cmSee(cmAll()); // コメントの流れ。はじめてつないだ端末では、それまでのコメントに印を付けない
   store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
-async function cloudFlush(){if(!C||commBusy())return;const c=C;commStart('send',c); // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
+async function cloudFlush(){if(!C||C.gone||commBusy())return;const c=C;commStart('send',c); // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
       try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
-      catch(e){if(e.message==='net'||e instanceof TypeError)throw e;
+      catch(e){if(holdOn(e))throw e;
         if(C===c&&q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
       if(C!==c)throw 0; // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
       C.queue.shift();if(C.rej)C.rej=C.rej.filter(x=>x===q||x.id!==q.id);csave()}
@@ -9826,7 +9846,7 @@ async function cloudFlush(){if(!C||commBusy())return;const c=C;commStart('send',
       const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});if(C!==c)throw 0;mergeSettings(cur0.settings);
       while(C.sdirty){const body=JSON.stringify(settingsOut());
         try{await crpc('kr_settings',{p_token:C.token,p_settings:JSON.parse(body)})}
-        catch(e){if(C!==c||e.message==='net'||e instanceof TypeError)throw e;setRej={c,body,cloud:JSON.stringify(cur0.settings||{})};if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
+        catch(e){if(C!==c||holdOn(e))throw e;setRej={c,body,cloud:JSON.stringify(cur0.settings||{})};if(!setNote){setNote=true;setTimeout(()=>tell(t('cloud.settingsFailed')),0)}break} // サーバーが断ったら、記録の同期は止めずに先へ進む
         if(C!==c)throw 0;C.sent=body;C.sdirty=JSON.stringify(settingsOut())!==body;csave()}} // 送っている間に変わったら、もう一度送る
     cstat='ok'}catch(e){if(C===c)cstat='off'}
   commEnd(c);
@@ -9835,24 +9855,25 @@ function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.kno
   Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
   Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
     delete known[id];q.push({op:'del',id})}});
+  if(C.gone)C.queue=[...new Map(q.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
   csave();cloudFlush()}
 /* 受けた内容を端末に入れたときだけ true を返す */
-async function cloudPull(first){if(!C||commBusy())return;
+async function cloudPull(first){if(!C||C.gone||commBusy())return;
   const c=C;first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
   try{await cloudFlush();if(C!==c||cstat==='off')return;
     commStart('recv',c); // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
       if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{commEnd(c)}
     cstat='ok';setTimeout(aiShare,0);if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
-    cloudPush();if(first)render();else{pend=true;softRender()}return true}catch(e){if(C===c)cstat='off'}}
+    cloudPush();if(first)render();else{pend=true;softRender()}return true}catch(e){if(C===c){cstat='off';cerr=e.message}}}
 /* 開いたとき。受けた内容を入れたときは、applyServer の中で hkSync が済んでいる。入れなかったとき(圏外・前と同じ)だけ、ここで合わせる */
 const cloudOpen=()=>cloudPull().then(done=>{if((!done&&hkSync())|undoOld()){save();softRender()}});
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 let cjoin=null; // つないでいる途中の控え。もう一度押しても、合言葉を作り直さない。途中でやめたら(C が入れかわったら)、古いつなぎを待たずに新しくつなげる
-async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();cstat='';
+async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();cstat='';cerr='';
   try{await cloudPull(true)}finally{if(cjoin===c)cjoin=null}
-  if(C===c&&cstat==='off'&&!C.rev&&C.rev!==0){C=null;csave();tell(t('cloud.connectFailed'))}render()}
+  if(C===c&&cstat==='off'&&!C.rev&&C.rev!==0){const why=C.gone?t('cloud.gone'):cerr==='busy'?t('cloud.busy'):t('cloud.connectFailed');C=null;csave();tell(why)}render()}
 
 /* ===== ID(クラウドの合言葉 C.token)=====
    見せるときだけ頭に EMZ- を付ける(BuyMemoZ の BMZ- と同じ考え。メールで探しやすく、入れるときに合っていると分かる)。中身・サーバーへ送る形は48桁のまま */
@@ -9878,10 +9899,15 @@ function copyFrom(b,text,el,then){const say=w=>{const x=b.querySelector&&b.query
 /* ===== やめる前と、IDを入れる前の確認 =====
    IDはこの端末の控え(karada.cloud)にしか無いので、やめると消える。やめる前に見せて、もう一度押してもらう */
 let joinCode='';
-const sheetBtn=(cls,act,text)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}">${text}</button>`;
+const sheetBtn=(cls,act,text,off)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}"${off?' disabled':''}>${text}</button>`;
 const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3>${closeBtn()}</div>`;
 const idRow=()=>`<div class="idrow"><b id="myid" aria-label="${t('common.transferCode')}">${esc(idText())}</b>${copyBtn('idcopy')}</div>`;
 function stopSheet(){const n=(C.queue||[]).length;
+  if(C.gone){ // 使えないIDは、送り終わるのを待つログアウトができない。端末の記録を残してやめる道だけを出す
+    $('#sheet').innerHTML=sheetHead(t('cloud.gone.title'))+`<div class="sh-b"><p class="idp">${t('cloud.gone')}${t('cloud.gone.kept')}</p>
+    ${n?`<p class="note">${t('cloud.gone.queue',{n,count:n})}</p>`:''}
+    <p class="idp">${t('cloud.gone.next',{export:t('settings.export'),stop:t('cloud.stop.go'),join:t('ai.join')})}</p>
+    ${sheetBtn('btn','cstopgo',t('cloud.stop.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;return openSheet()}
   $('#sheet').innerHTML=sheetHead(t('cloud.stop.title'))+`<div class="sh-b"><p class="idp">${t('cloud.stop.note',{ai:C.ai?t('cloud.stop.ai',{disconnect:t('ai.disconnect')}):''})}</p>
     <p class="idp"><b>${t('cloud.stop.warn')}</b></p>${idRow()}
     ${n?`<p class="note">${t('cloud.stop.queue',{n,count:n})}</p>`:''}
@@ -9902,31 +9928,39 @@ let leaving=null; // 片づけてよいか確かめている間の控え。窓�
 async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=b.textContent;b.textContent=t('cloud.out.wait');
   const no=await cloudAll(c),open=document.body.classList.contains('open')&&$('#myid');leaving=null;
   if(C!==c||!open)return;
+  if(C.gone)return stopSheet(); // 確かめている間に、使えないIDと分かった
   if(!no)return deviceClear(next);
   b.textContent=was;tell(no==='unsent'?t('cloud.out.unsent'):t('cloud.out.onlyHere',{export:t('settings.export'),stop:t('cloud.stop.go')}))}
 /* メールのリンク(#id=…)で開いたとき。IDは、読んだらすぐ画面の上の欄から消す(写真や共有で漏れないように) */
 function openLink(){const v=/^#id=/.test(location.hash||'')?idRead(location.hash):'';if(!v)return;
   history.replaceState(null,'',location.pathname+location.search);
-  if(!C)joinSheet(v,true);else if(C.token===v)tell(t('cloud.join.same'));else switchSheet(v)}
+  if(C&&C.gone)stopSheet();else if(!C)joinSheet(v,true);else if(C.token===v)tell(t('cloud.join.same'));else switchSheet(v)}
 /* だれのIDかを、つなぐ前に見せる。読むだけの kr_pull を使う(kr_join は、無いIDだと空の保存先を作ってしまう)。端末の記録には、何も入れない。
    無いIDと分かったら、ログインのボタンを押せなくする。圏外などで読めない時は、今までどおり進める */
 const whoBox=()=>`<div class="who" id="who" role="status">${t('cloud.who.wait')}</div>`;
-async function whoIs(code){let st=null,no=false;try{st=await crpc('kr_pull',{p_token:code,p_rev:null})}catch(e){no=e.message==='no_space'}
+async function whoIs(code){let st=null,why='';try{st=await crpc('kr_pull',{p_token:code,p_rev:null})}catch(e){why=e.message}
   const el=$('#who');if(!el||joinCode!==code)return; // 待つ間に閉じた・別のIDを入れた
-  if(no){el.className='who bad';el.textContent=t('cloud.who.none');['cjoingo','cswitch'].forEach(a=>{const b=$(`#sheet [data-act="${a}"]`);if(b)b.disabled=true});return}
+  if(why==='no_space'||why==='gone'){el.className='who bad';el.textContent=why==='gone'?t('cloud.gone'):t('cloud.who.none');whoBad=true;joinReady();return}
   if(!st){el.textContent=t('cloud.who.fail')+' '+t('cloud.join.typo');return}
   const nick=cleanNick((st.settings||{}).nick??''),days=(st.entries||[]).map(e=>e.day).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=TODAY()).sort(),last=days[days.length-1];
   el.className='who ok';el.innerHTML=`<b>${nick?t('cloud.who.name',{name:esc(nick)}):t('cloud.who.noName')}</b><span>${last?t('cloud.who.last',{day:t('date.withYear',{y:last.slice(0,4),d:fmtDate(last)}),n:new Set(days).size}):t('cloud.who.empty')}</span>`}
-function switchSheet(code){joinCode=code;
-  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b"><p class="idp">${t('cloud.switch.lead',{now:idTail(C.token),next:idTail(code)})}</p>${whoBox()}<p class="note">${t('cloud.join.link')}</p>
+/* 記録のある端末でリンクから開いた時は、「自分で送ったリンクです」に印を付けるまで、ログインも切りかえもできない(他人が作ったリンクだと、記録が相手に送られる)。
+   joinMust=印がまだ / whoBad=そのIDは使えない。ボタンを押せるかは、joinReady の1か所で決める */
+let joinMust=false,whoBad=false;
+const hasRecords=()=>!!(Object.keys(localEntries()).length||S.myFoods.length||S.sets.length||S.exSets.length);
+const joinReady=()=>['cjoingo','cswitch'].forEach(a=>{const b=$(`#sheet [data-act="${a}"]`);if(b)b.disabled=joinMust||whoBad});
+const linkWarn=()=>`<p class="msg err" style="margin:0 0 12px">${t('cloud.join.link')}</p>`;
+const mineBox=()=>joinMust?`<label class="mine"><input type="checkbox" id="mine"><span>${t('cloud.join.mine')}</span></label>`:'';
+function switchSheet(code){joinCode=code;whoBad=false;joinMust=hasRecords(); // 開くのはリンクからだけ
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${linkWarn()}<p class="idp">${t('cloud.switch.lead',{now:idTail(C.token),next:idTail(code)})}</p>${whoBox()}
     <p class="idp" style="margin-top:12px"><b>${t('cloud.switch.warn')}</b></p>${idRow()}
-    ${sheetBtn('btn','cswitch',t('cloud.switch.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet();whoIs(code)}
+    ${mineBox()}${sheetBtn('btn','cswitch',t('cloud.switch.go'),joinMust)}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;openSheet();whoIs(code)}
 /* 中身は cloudStart(コード) → cloudPull(true) → applyServer(merge) の動きのとおりに書く。動きを変えたら、ここも直す */
-function joinSheet(code,link){joinCode=code;const n=Object.keys(localEntries()).length;
-  const go=`<div class="idrow" style="margin-top:12px"><b>${IDHEAD+code}</b></div>${link?`<p class="note">${t('cloud.join.link')}</p>`:''}${inBrowserIOS()?`<p class="note">${t('cloud.join.ios')}</p>`:''}`+sheetBtn('btn','cjoingo',t('cloud.join.go'))+sheetBtn('btn ghost','close',t('common.cancel'));
-  if(!n&&!S.myFoods.length&&!S.sets.length&&!S.exSets.length){ // 新しい端末。合わさる記録が無いので、短く
-    $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${whoBox()}<p class="idp">${t('cloud.join.empty')}</p>${go}</div>`;openSheet();return whoIs(code)}
-  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${whoBox()}
+function joinSheet(code,link){joinCode=code;whoBad=false;const n=Object.keys(localEntries()).length,has=hasRecords();joinMust=!!link&&has;
+  const go=`<div class="idrow" style="margin-top:12px"><b>${IDHEAD+code}</b></div>${inBrowserIOS()?`<p class="note">${t('cloud.join.ios')}</p>`:''}`+mineBox()+sheetBtn('btn','cjoingo',t('cloud.join.go'),joinMust)+sheetBtn('btn ghost','close',t('common.cancel'));
+  if(!has){ // 新しい端末。合わさる記録が無いので、短く
+    $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${link?linkWarn():''}${whoBox()}<p class="idp">${t('cloud.join.empty')}</p>${go}</div>`;openSheet();return whoIs(code)}
+  $('#sheet').innerHTML=sheetHead(t('cloud.join.title'))+`<div class="sh-b">${link?linkWarn():''}${whoBox()}
     <p style="margin:0 0 8px;font-size:14px">${t('cloud.join.lead')}</p>
     <ul style="margin:0;padding-left:1.2em;font-size:14px">
       <li>${t('cloud.join.keep',{now:n?t('cloud.join.now',{n}):''})}</li>
@@ -10061,9 +10095,9 @@ function stepRec(id,d,i){const e=findRec('foods',id);if(!e)return mealAgain();co
 function stepBox(e,i){const u=stepOf(e),c=cntOf(recKey(e)),n=c?amtE(e):amtN(e,u),nm=esc(foodNm(e)),at=`data-id="${esc(e.id)}"${i!=null?` data-i="${i}"`:''}`,last=e.g-u[1]<u[1]*.01,only=!u[0]&&!e.rough; // only=数の呼び名が無い
   return `<span class="step" role="group" aria-label="${nm}"><button class="sm${last?' rm':''}" data-act="stepsub" ${at} aria-label="${last?t('common.deleteNamed',{name:nm}):t('build.sub.aria',{name:nm})}">${last?'×':'−'}</button><button class="amt" data-act="mealedit" data-id="${esc(e.id)}" aria-label="${t('common.editNamed',{name:nm})}">${only||!n?`${amtE(e)}${only&&n&&n!=='×1'?`<small>${n}</small>`:''}`:`${n}${c||e.rough?'':`<small>${amtE(e)}</small>`}`}</button><button class="sp" data-act="stepadd" ${at} aria-label="${t('build.add.aria',{name:nm,n:n||amtE(e)})}">＋</button></span>`}
 // 一覧の「＋」に、この食事に入っている数を出す
-function markQa(){if(!fs||!fs.added)return;document.querySelectorAll('#flist .qa[data-n]').forEach(b=>b.removeAttribute('data-n'));const M=new Map();
+function markQa(){if(!fs||!fs.added)return;document.querySelectorAll('#fbody .qa[data-n]').forEach(b=>b.removeAttribute('data-n'));const M=new Map();
   mealIts().forEach(e=>{if(e.rough)return;const u=unitRec(e),k=recKey(e);M.set(k,(M.get(k)||0)+(u?e.g/u[1]:1))});
-  M.forEach((n,k)=>document.querySelectorAll(`#flist .qa[data-id="${k.replace(/["\\]/g,'\\$&')}"]`).forEach(b=>b.setAttribute('data-n',n<99?Math.round(n*10)/10:'99+')))}
+  M.forEach((n,k)=>document.querySelectorAll(`#fbody .qa[data-id="${k.replace(/["\\]/g,'\\$&')}"]`).forEach(b=>b.setAttribute('data-n',n<99?Math.round(n*10)/10:'99+')))}
 function drawAdded(fresh,at){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live=A.filter(a=>!a.gone),n=live.reduce((s,a)=>s+a.count,0);
   if(x){if(n)x.textContent=t('common.done');else x.innerHTML=XICON;x.className=n?'done':'xbtn';x.setAttribute('aria-label',n?t('common.doneClose'):t('common.close'))}
   if(at!=null)fs.at=at;else if(fresh)fs.at=A.length-1;
@@ -10169,13 +10203,13 @@ const finePointer=()=>typeof matchMedia==='function'&&matchMedia('(pointer:fine)
    待つ長さは、ぷるんと同じ(--jl-t)。待つ間に続けて押したら待ち直し、打ち直したら消さない */
 let laT=0;
 function listAdded(k){const f=fs,q0=fs.q,id=k==null?'':k.replace(/["\\]/g,'\\$&');clearTimeout(laT);
-  if(id)jelly(`#flist .qa[data-id="${id}"]`);
+  if(id)jelly(`#fbody .qa[data-id="${id}"]`);
   if(!q0)return;
   const go=()=>{if(fs!==f||fs.q!==q0)return;fs.q='';const q=$('#q');if(!q||!$('#flist'))return;q.value='';if(q.blur)q.blur();foodRows();setTop();if(id)jelly('#fgo');if(finePointer())q.focus()},w=id?cssMs('--jl-t'):0;
   if(w)laT=setTimeout(go,w);else go()}
 // 量やカロリーの画面で入れたとき:一覧にもどる
 function detailAdded(){const typed=!!fs.q;fs.q='';if(fs.catWas!=null){fs.cat=fs.catWas;fs.catWas=null}
-  foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=typed?0:fs.y||0;if(finePointer())$('#q').focus()}
+  foodList();const sb=$('.sh-b');if(sb)sb.scrollTop=typed?0:fs.y||0;if(typed&&finePointer())$('#q').focus()} // さがして入れた時だけ、欄に戻す
 /* シート:開いたら中へ、閉じたら開いたボタンへフォーカスを移す。開いている間は後ろを、閉じている間はシートを操作・読み上げの対象から外す。
    後ろの画面は作り直されることがあるので、ボタンは data-* でさがし直す */
 let lastBtn=null,opener='',sheetY=0; // sheetY: シートを開いたときの画面の位置(iPhone は、シートの中の欄に入ると後ろの画面を動かすので、閉じるときに戻す)
@@ -10268,7 +10302,7 @@ function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=ne
   return {freq:mine.concat(other).map(e=>{const f=now.get(recKey(e));return f?{...e,n:f[0],v:rowV(f),...fidProp(ROWFID.get(f))}:e}),mine:mine.length}}
 function foodSheet(m){fs={m,q:'',cat:CAT.all,sort:'',...quickFoods(m),last:lastMeal(m),added:[],st0:heroState(),day0:cur};
   $('#sheet').innerHTML=`<div class="sh-h">${addHead(t('common.addTo',{name:MEALS[m]}))}${closeBtn('fclose')}</div>
-  <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div><div class="fbar" id="fbar"></div>`;foodList();barDraw();openSheet();focusKey('#q')} // 開いたら、さがす欄にカーソルを入れる(阿部さん)。押した操作の中で呼ばないと、iPhone はキーボードを出さない
+  <div class="sh-b"><div id="fbody"></div></div><div class="fadd" id="fadd" hidden></div><div class="fbar" id="fbar"></div>`;foodList();barDraw();openSheet()} // 開いた時は、さがす欄にカーソルを入れない(キーボードで一覧が隠れないように)。欄を押した時だけ出る
 /* 栄養を調べる(記録はしない)。さがす画面は食品の追加と同じ物(foodList・foodRows)で、fs.look のときは入れるためのボタンを出さない。
    食品を押すと、栄養成分の表(foodNut)。fs.li=見ている食品の番号、fs.lz=選んだ量 */
 function lookSheet(){fs={look:true,m:nowMeal(),q:'',cat:CAT.all,sort:'',freq:[],mine:0,last:null};
@@ -10287,19 +10321,30 @@ function foodSections(L,m,shown){const by=new Map();L.forEach(x=>{const k=rowKey
   const used=new Set(shown),pickUp=ks=>ks.flatMap(k=>{if(used.has(k)||!by.has(k))return [];used.add(k);return [by.get(k)]});
   const habit=pickUp(habitFoods(m).map(recKey)),start=pickUp(START[m]),top=new Set(habit.concat(start));
   return [[t('food.section.habit',{meal:MEALS[m]}),habit],[t('food.section.start',{meal:MEALS[m]}),start],[t('food.section.all'),L.filter(x=>!top.has(x))]].filter(s=>s[1].length)}
-const chips=(a,off)=>`<div class="chips" style="flex-wrap:wrap;overflow:visible">${a.map((e,i)=>`<button class="chip" data-act="refood" data-i="${i+off}">${esc(foodNm(e))} ${amtE(e)}</button>`).join('')}</div>`;
+/* 食品の1行の形(さがした結果・前に食べた物・前回の食事で同じ):左に名前、右に kcal と量、右端に「＋」。押した時に何をするかは data-* で渡す */
+const foodRow=(pick,name,side,add)=>`<button class="pick" ${pick}><span>${name}</span><small class="per">${side}</small></button>${add}`;
+const addBtn=(data,label)=>`<button class="qa" ${data} aria-label="${label}"></button>`;
+/* 記録から出す行(前に食べた物・記録にだけある名前) */
+const recSide=(its,amt)=>(S.hideK?'':`<span class="num">${kcalOf(its)}</span>kcal<br>`)+`<i>${amt}</i>`;
+const recRow=(e,i,pick,add)=>{const n=esc(foodNm(e));return `<div class="prow">${foodRow(`data-act="${pick}" data-i="${i}"`,n,recSide([e],t('food.relog',{amt:esc(amtE(e))})),addBtn(`data-act="${add}" data-i="${i}" data-id="${esc(recKey(e))}"`,t('food.qadd.aria',{name:n})))}</div>`};
+/* 数字の入っていない物(カロリーが0で、ほかの数字も無い。名前だけで入れた物・数字が空の自分の食品)は、一覧の下に回す。表の食品の0は本当の数字なので、そのまま */
+const noNum=v=>!v.some(x=>x>0),blankRec=e=>noNum(e.v)&&!FOODS.includes(rowOf(e)),blankFood=([f,i])=>i>=FOODS.length&&noNum(rowV(f));
 function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
   const sets=S.sets||[],sd=k=>fmtDate(k,'slash');
-  const n=fs.mine||0,quick=fs.look?'':(fs.last?`<button class="quick" data-act="copymeal"><b>${t('food.last',{date:sd(fs.last.k),meal:MEALS[fs.m]})}</b><small>${t('common.dishes',{n:fs.last.its.length,count:fs.last.its.length})} ${S.hideK?'':`${dot()}<span class="num">${kcalOf(fs.last.its)}</span>kcal `}${esc(Array.from(fs.last.its.map(e=>e.n).join(t('common.listSep'))).slice(0,60).join(''))}</small></button>`:'')+
+  const n=fs.mine||0,L=fs.last;
+  const lastRow=()=>{const h=t('food.last',{date:sd(L.k),meal:MEALS[fs.m]}),act='data-act="copymeal"';return `<div class="prow">${foodRow(act,`${h}<small>${esc(L.its.map(foodNm).join(t('common.listSep')))}</small>`,recSide(L.its,t('common.dishes',{n:L.its.length,count:L.its.length})),addBtn(act,h))}</div>`};
+  // 前に食べた物:この食事の分→ほかの食事の分→数字の入っていない物
+  const rec=(fs.freq||[]).map((e,i)=>[e,i]),has=rec.filter(x=>!blankRec(x[0])),rows=a=>a.map(([e,i])=>recRow(e,i,'refpick','refood')).join(''),head=(a,text)=>a.length?`<p class="note" style="margin:8px 0 0">${text}</p>${rows(a)}`:'';
+  const quick=fs.look?'':(L?lastRow():'')+
     sets.map(st=>`<div class="quick"><button data-act="useset" data-id="${esc(st.id)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${t('food.set.meta',{n:st.items.length,count:st.items.length})}${S.hideK?'':`${dot()}<span class="num">${kcalOf(st.items)}</span>kcal`}</small></button><button class="chip" data-act="editset" data-id="${esc(st.id)}" aria-label="${t('food.set.editAria',{name:esc(st.n)})}">${t('common.edit')}</button><button class="x" data-act="delset" data-id="${esc(st.id)}" aria-label="${t('food.set.deleteAria',{name:esc(st.n)})}">×</button></div>`).join('')+
-    (n?`<p class="note" style="margin:8px 0 0">${t('food.freqMeal',{meal:MEALS[fs.m]})}</p>${chips(fs.freq.slice(0,n),0)}`:'')+
-    (fs.freq.length>n?`<p class="note" style="margin:8px 0 0">${n?t('food.freqOther'):t('food.freq')}</p>${chips(fs.freq.slice(n),n)}`:'')+
+    head(has.filter(x=>x[1]<n),t('food.freqMeal',{meal:MEALS[fs.m]}))+
+    head(has.filter(x=>x[1]>=n),n?t('food.freqOther'):t('food.freq'))+rows(rec.filter(x=>blankRec(x[0])))+
     `<button class="link" style="display:block;min-height:40px;margin-left:auto" data-act="newset">＋ ${t('food.set.new')}</button>`; // 候補を上に出すため、作るボタンは下
   $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
-    <div class="two" id="ftwo"${fs.look?' style="display:none"':''}><button class="btn ghost" data-act="bulk">${t('food.bulk.title')}</button><button class="btn ghost" data-act="rough">${t('food.rough.title')}</button></div>
+    <div class="flinks" id="ftwo"${fs.look?' style="display:none"':''}><button class="link" data-act="bulk">${t('food.bulk.title')}</button><button class="link" data-act="rough">${t('food.rough.title')}</button></div>
+    <div id="fquick">${quick}</div>
     <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
     <div class="chips" id="fsort" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
-    <div id="fquick" style="margin-top:6px">${quick}</div>
     <div id="flist"></div>`;
   foodRows();barDraw();
 }
@@ -10366,28 +10411,37 @@ function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat
   // さがしているときは、名前の当たるセットと、記録にだけある名前も、上に出す
   const all=qs.length&&fs.cat===CAT.all&&fs.sort===''&&!fs.look,sets=all?(S.sets||[]).filter(st=>nameHit(st.n,qs)):[];
   fs.logs=all?logOnly(fs.m).filter(e=>nameHit(e.n,qs)).slice(0,8):[];
+  const logRows=blank=>fs.logs.map((e,i)=>blankRec(e)===blank?recRow(e,i,'logpick','relog'):'').filter(Boolean);
   const top=sets.map(st=>`<div class="quick"><button data-act="useset" data-id="${esc(st.id)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${t('food.set.metaTap',{meta:t('food.set.meta',{n:st.items.length,count:st.items.length})+(S.hideK?'':`${dot()}<span class="num">${kcalOf(st.items)}</span>kcal`)})}</small></button></div>`).join('')+
-    fs.logs.map((e,i)=>`<div class="prow"><button class="pick" data-act="logpick" data-i="${i}"><span>${esc(foodNm(e))}</span><small class="per">${S.hideK?'':`<span class="num">${kcalOf([e])}</span>kcal<br>`}<i>${t('food.relog',{g:e.g})}</i></small></button><button class="qa" data-act="relog" data-i="${i}" data-id="${esc(recKey(e))}" aria-label="${t('food.qadd.aria',{name:esc(foodNm(e))})}"></button></div>`).join('');
+    logRows(false).join('');
   // 具のある料理は、いちばん上に。料理の素(おでんのもと・カレールウなど)は食べた物ではないので、後ろへ。具を選べる料理では出さない
   const blds=all?buildHit(fs.q,L.length>0&&nameTier(L[0][0],L[0][1],qs,qs.map(al=>al[0]).join(''),kana(fs.q.trim()))===0):[],isMoto=([f])=>MOTO.includes(rowKey(f));
   if(all)L=L.filter(x=>!isMoto(x)).concat(blds.length?[]:L.filter(isMoto));
   const btop=blds.map(b=>`<button class="pick bldp" data-act="build" data-id="${b[0]}"><span><b>${b[1]}</b><i>${b[4].filter(p=>p[3]!==1).slice(0,6).map(p=>p[0]).join('・')}…</i></span><small>${t('build.open')} ›</small></button>`).join('');
   const si=fs.sort===''||fs.sort===IX.kcal?null:fs.sort;
   const mine=fs.cat===CAT.mine&&!fs.look,row=(h,f,i)=>mine?`<div class="myrow">${h}<button class="chip" data-act="editmy" data-id="${esc(rowKey(f))}" aria-label="${t('common.editNamed',{name:esc(f[0])})}">${t('common.edit')}</button></div>`:fs.sort!==''?h:`<div class="prow">${h}</div>`; // マイ食品を選んでいるときは、直すボタンを横に出す
-  const html=([f,i])=>row(`<button class="pick" data-act="pick" data-id="${esc(rowKey(f))}"><span>${esc(f[0])}</span>
-    <small class="per"><span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ${dot().trim()} ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br><i>${perText(f)}</i></small></button>`+(mine||fs.look||fs.sort!==''?'':`<button class="qa" data-act="qadd" data-id="${esc(rowKey(f))}" aria-label="${t('food.qadd.aria',{name:esc(f[0])})}"></button>`),f,i);
+  const html=([f,i])=>row(foodRow(`data-act="pick" data-id="${esc(rowKey(f))}"`,esc(f[0]),
+    `<span class="num">${kc(pu(f,IX.kcal+FV))}</span>${S.hideK?'':'kcal'}${si!=null?` ${dot().trim()} ${N[si][1]} <span class="num">${pu(f,si+FV)??'—'}</span>${f[si+FV]!=null?N[si][2]:''}`:''}<br><i>${perText(f)}</i>`,
+    mine||fs.look||fs.sort!==''?'':addBtn(`data-act="qadd" data-id="${esc(rowKey(f))}"`,t('food.qadd.aria',{name:esc(f[0])}))),f,i);
   const plainList=fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''; // さがす・分類・並べ替えのときは、これまでどおりの並び
   // 打った言葉に品がいくつも並んでいたら、まとめて入れる画面へ移れるようにする(読点・コンマで区切ったとき、または、そのままでは見つからないとき)
   const several=!fs.look&&splitSpoken(fs.q).length>1&&(/[、，,]/.test(fs.q)||(!L.length&&!top&&!btop));
   const offer=several?`<button class="btn ghost" style="width:100%;min-height:44px;margin-bottom:10px" data-act="bulkfrom">${t('food.bulk.fromSearch')}</button>`:'';
   // 一度に並べるのは LIMITS.rowsFirst 件まで。下まで流したら、続きを足す(foodMore)。全部を並べると、iPhone で欄を押しても1秒ほど固まる
-  const rows=plainList?L.map(x=>()=>html(x)):foodSections(L,fs.m,fs.freq.map(recKey)).flatMap(([h,a])=>a.map((x,i)=>()=>(i?'':`<h4 class="xh">${h}</h4>`)+html(x))),lk=[fs.q,fs.cat,fs.sort].join('\n');
+  // 数字の入っていない物は、ここまでの物より下に
+  const full=L.filter(x=>!blankFood(x)),rows=(plainList?full.map(x=>()=>html(x)):foodSections(full,fs.m,fs.freq.map(recKey)).flatMap(([h,a])=>a.map((x,i)=>()=>(i?'':`<h4 class="xh">${h}</h4>`)+html(x))))
+    .concat(L.filter(blankFood).map(x=>()=>html(x)),logRows(true).map(h=>()=>h)),lk=[fs.q,fs.cat,fs.sort].join('\n');
   if(fs.lk!==lk){fs.lk=lk;fs.lim=LIMITS.rowsFirst}
   fs.rest=rows.slice(fs.lim);
   $('#flist').innerHTML=offer+btop+top+(rows.length?rows.slice(0,fs.lim).map(f=>f()).join('')+'<i id="fend" hidden></i>':'')+(rows.length?'':top||btop?'':fs.q.trim()?notFound():`<p class="empty" style="padding:14px 0">${t('food.empty')}</p>`)+
-    (fs.look||(!top&&!btop&&!L.length&&fs.q.trim())?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ ${t('food.register')}</button>`)+coBar();
+    (fs.look||(!top&&!btop&&!rows.length&&fs.q.trim())?'':`<button class="btn ghost" style="margin-top:14px;width:100%;min-height:44px" data-act="newfood">＋ ${t('food.register')}</button>`)+coBar();
   markQa();
 }
+/* 分類・並べ替えを選ぶと、上の「前に食べた物」が隠れるので、一覧の上まで戻す(分類の列が画面の外に流れないように) */
+const listTop=()=>{const sb=$('.sh-b');if(sb)sb.scrollTop=0};
+/* 記録の行の名前を押した時:表や自分の食品にあれば、その食品の量の画面。無ければ、記録の値のまま、前と同じ量で */
+function recPick(e){const sb=$('.sh-b'),f=rowOf(e);fs.bld=null;fs.y=sb?sb.scrollTop:0;if(f)return foodDetail(foodAt(rowKey(f)));
+  const row=[e.n,CAT.log,...e.v];if(e.fid)ROWFID.set(row,e.fid);foodDetail(-1,row,e.g)}
 // 一覧の下に近づいたら、続きを足す
 function foodMore(){const e=$('#fend');if(!e||!fs||!fs.rest||!fs.rest.length)return;const add=fs.rest.splice(0,LIMITS.rowsMore);fs.lim+=add.length;e.insertAdjacentHTML('beforebegin',add.map(f=>f()).join(''));markQa()}
 document.addEventListener('scroll',e=>{const b=e.target;if(b.classList&&b.classList.contains('sh-b')&&b.scrollHeight-b.scrollTop-b.clientHeight<900)foodMore()},true);
@@ -11023,7 +11077,7 @@ document.addEventListener('click',ev=>{
   else if(a==='wstart')wDone(1);
   else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
   else if(a==='coach'){coachTap++;keepRender();zWake();jelly('#view .coach span','jr')}
-  else if(a==='znext'){zTap++;keepRender();zPoke();jelly('#view .zline .logo');jelly('#view .zline span','jr')}
+  else if(a==='znext'){zTap++;keepRender();zPoke();jelly('#view .zline span','jr')}
   else if(a==='whome')openHome();
   else if(a==='whomex'){S.homeHint=2;save();keepRender()}
   else if(a==='wtype')openType();
@@ -11067,15 +11121,15 @@ document.addEventListener('click',ev=>{
   else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
   else if(a==='close')userClose();
   else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
-  else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
-  else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows()}
+  else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
+  else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
   else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.bld=null;fs.y=sb?sb.scrollTop:0;if(fs.look)lookOpen(d.id);else foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
-  else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded()}}
+  else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded(recKey(e))}}
   else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,t('food.from.last',{meal:MEALS[fs.m]}));listAdded()}}
   else if(a==='useset'){const st=setBy('sets',d.id);if(st){addCopies(st.items,fs.m,t('food.from.set',{name:st.n}));listAdded()}else foodList()} // 開いている間に、ほかの端末で消えていたら、一覧を新しくするだけ(下も同じ)
   else if(a==='unadd')unadd(+d.i);
   else if(a==='readd')readd(+d.i);
-  else if(a==='logpick'){const e=fs.logs[+d.i],sb=$('.sh-b');if(e){fs.bld=null;fs.y=sb?sb.scrollTop:0;const row=[e.n,CAT.log,...e.v];if(e.fid)ROWFID.set(row,e.fid);foodDetail(-1,row,e.g)}}
+  else if(a==='refpick'||a==='logpick'){const e=(a==='refpick'?fs.freq:fs.logs)[+d.i];if(e)recPick(e)}
   else if(a==='stepadd'||a==='stepsub')stepRec(d.id,a==='stepadd'?1:-1,d.i!=null?+d.i:null);
   else if(a==='relog'){const e=fs.logs[+d.i];if(e){addCopies([e],fs.m);listAdded(recKey(e))}}
   else if(a==='delset')setDrop('sets',d.id,foodList);
@@ -11165,11 +11219,11 @@ document.addEventListener('click',ev=>{
   else if(a==='boardmore'){boardKeep();boardN+=LIMITS.boardDays;boardDraw()}
   else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next'),paste:true});
-  else if(a==='cjoingo'){const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
+  else if(a==='cjoingo'){if(joinMust)return;const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cstop'){if(C)stopSheet()}
   else if(a==='cstopgo'){C=null;csave();closeSheet();render()}
   else if(a==='cout')cloudOut(b);
-  else if(a==='cswitch'){if(joinCode)cloudOut(b,joinCode)}
+  else if(a==='cswitch'){if(joinCode&&!joinMust)cloudOut(b,joinCode)}
   else if(a==='idcopy')copyFrom(b,idText(),$('#myid'),idKept);
   else if(a==='idcopyset')copyFrom(b,idText(),$('#idmask'),idKept);
   else if(a==='aiurlcopy')copyFrom(b,aiLink(),$('#aiurl'));
@@ -11248,6 +11302,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='snsnm'){if(snsS)snsS.name=el.value}
 });
 document.addEventListener('change',ev=>{const el=ev.target;
+  if(el.id==='mine'){joinMust=!el.checked;joinReady();return}
   if(el.id==='nick'){nickDraft=el.value;saveNick(el);return}
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
@@ -11264,7 +11319,7 @@ document.addEventListener('change',ev=>{const el=ev.target;
     if(r[0]!=null&&r[1]!=null&&r[0]>r[1])r[1-j]=i===IX.kcal?Math.min(LIMITS.targetMax,Math.max(1,r[j]+(j?-400:400))):r[j]; // 下限が上限を超えたら、もう片方を合わせる
     if(r[0]===B[0]&&r[1]===B[1])delete S.my[i];else S.my[i]=r;save();pend=true;setTimeout(softRender,0)}
   else if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);
-    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);if(S.guide===1)nx.guide=1;keysWhere(f=>f.keep).forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});keysWhere(f=>f.local).forEach(k=>{if(S[k]===undefined)delete nx[k];else nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
+    if(!o||!o.days||typeof o.days!=='object'||Array.isArray(o.days))throw 0;const nx=cleanState(o);dropPub(nx.days);/* 読みこんだ日記は「自分だけ」にする(前に外した日記や、他人の書き出しの印が、そのまま公開に戻らないように) */if(S.guide===1)nx.guide=1;keysWhere(f=>f.keep).forEach(k=>{if(o[k]===undefined)nx[k]=S[k]});keysWhere(f=>f.local).forEach(k=>{if(S[k]===undefined)delete nx[k];else nx[k]=S[k]});let lost=0;if(C){const old=localEntries(),prev=S;S=nx;const now=localEntries();S=prev;lost=Object.keys(old).filter(id=>!now[id]).length}
     const days=C?0:Object.keys({...S.days,...S.weights}).filter(k=>(S.days[k]&&filled(S.days[k])&&!filled(nx.days[k]))||(S.weights&&S.weights[k]&&!(nx.weights||{})[k])).length;
     ask(lost?t('import.confirm.lost',{n:lost,count:lost}):days?t('import.confirm.days',{n:days,count:days}):t('import.confirm'),()=>{const end=cheerHold();S=nx;migrate();hkSync();end();cmSee(cmAll());save();render()},{ok:t('dlg.replace'),del:lost+days>0})}
     catch(e){tell(t('import.failed'))}};fr.readAsText(el.files[0]);el.value=''}

@@ -55,9 +55,9 @@ revoke all on function public._kr_h(text), public._kr_sid(text), public._kr_ai_s
   public._kr_put(uuid, text, date, text, jsonb, text), public._kr_ai_pull(text), public._kr_ai_put(text, text, date, text, jsonb) from public, anon, authenticated;
 revoke all on function public.kr_join(text), public.kr_pull(text, bigint), public.kr_put(text, text, date, text, jsonb), public.kr_del(text, text),
   public.kr_settings(text, jsonb), public.kr_ai_make(text), public.kr_ai_off(text) from public, authenticated;`;
-const ANON_OK = ['kr_join', 'kr_pull', 'kr_put', 'kr_del', 'kr_settings', 'kr_ai_make', 'kr_ai_off', 'kr_create', 'kr_delete', 'kr_rotate', 'kr_changes',
+const ANON_OK = ['kr_join', 'kr_pull', 'kr_put', 'kr_del', 'kr_settings', 'kr_ai_make', 'kr_ai_off', 'kr_create', 'kr_delete', 'kr_rotate', 'kr_changes', 'sn_put',
   'sn_me', 'sn_join', 'sn_rename', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
-const AUTH_OK = ['kr_admin', 'sn_admin_list', 'sn_admin_rule', 'sn_admin_gate'];
+const AUTH_OK = ['kr_admin', 'sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'];
 
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'boolean' || typeof v === 'number' ? String(v)
   : typeof v === 'object' ? `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb` : `'${String(v).replace(/'/g, "''")}'`;
@@ -76,10 +76,11 @@ const eq = (name, a, b) => ok(name, JSON.stringify(canon(a)) === JSON.stringify(
 
 /* 1つの世界=メモリの中のデータベース1つ。drafts=false なら、今の本番の形(schema.sql + admin.sql)だけ */
 async function world(drafts = true) {
+  const files = Array.isArray(drafts) ? drafts : drafts ? ['draft_foundation.sql', 'draft_sns.sql'] : [];
   const db = new PGlite();
   await db.exec(FAKE);
   const applied = [];
-  for (const f of ['schema.sql', 'admin.sql', ...(drafts ? ['draft_foundation.sql', 'draft_sns.sql'] : [])]) {
+  for (const f of ['schema.sql', 'admin.sql', ...files]) {
     try { await db.exec(read(f)); applied.push(f); if (f === 'schema.sql') await db.exec(SCHEMA_WORDS); }
     catch (e) { try { await db.exec('rollback'); } catch (_) {} throw new Error(`server/${f} が当たらない: ${e.message}${e.position ? '(' + e.position + '字目)' : ''}`); }
   }
@@ -106,14 +107,19 @@ async function world(drafts = true) {
   w.admin = async (fn, args) => w.as('authenticated', fn, args, await w.master());
   w.day = async n => w.one(`select to_char((now() at time zone 'Asia/Tokyo')::date - ${n}, 'YYYY-MM-DD')`);
   /* にせの人。days=参加してからの日数(通報の「7日以上」に使う)。clear=運営の「問題なし」3件ぶん */
+  /* 参加の条件(保存先を作って3日・記録3日)を満たした形にする。記録は、ずっと前の日に直接入れる */
+  w.ready = async p => db.exec(`update public.kr_space set created_at = now() - interval '10 days' where id = '${p.space}';
+    insert into public.kr_entry (space, id, day, kind, data) select '${p.space}', 'ready-' || g, current_date - 300 - g, 'food', '{"n":"a","m":0}'::jsonb from generate_series(1, 3) g`);
   w.person = async (name, { days = 10, clear = true, join = true, type } = {}) => {
     const t = tokOf(++nTok), p = { t, name };
     const c = await w.call('kr_create', { p_token: t }); if (c && c.ERR) throw new Error('kr_create: ' + c.ERR);
     p.space = await w.one(`select id from public.kr_space where token_hash = public._kr_h('${t}')`);
     p.hash = await w.one(`select public._kr_h('${t}')`);
     if (type) await w.call('kr_settings', { p_token: t, p_settings: { type, nick: 'よびな' + name, weight: 61.5 } });
+    await w.ready(p);
     if (!join) return p;
     const j = await w.call('sn_join', { p_token: t, p_name: name, p_agree: true }); if (j.ERR) throw new Error('sn_join: ' + j.ERR);
+    await db.exec(`delete from public.kr_entry where space = '${p.space}' and id like 'ready-%'`);
     p.who = j.who;
     if (days) await db.exec(`update public.sn_member set joined_at = now() - interval '${days} days' where id = '${p.who}'`);
     if (clear) for (const i of [1, 2, 3]) await w.admin('sn_admin_rule', { p_who: p.who, p_id: 'seen-' + i, p_verdict: 'ok' });
@@ -121,8 +127,23 @@ async function world(drafts = true) {
   };
   w.put = (p, id, day, kind, data) => w.call('kr_put', { p_token: p.t, p_id: id, p_day: day, p_kind: kind, p_data: data });
   w.food = (p, id, day, m, n = 'ごはん') => w.put(p, id, day, 'food', { n, m, g: 150, v: { kcal: 252 }, fid: 'rice' });
-  w.diary = (p, day, slot, text, pub, more = {}) => w.put(p, `post-${day}-${slot}`, day, 'note', { post: slot, text, at: '08:10', ...(pub ? { pub } : {}), ...more });
-  w.chat = (p, day, i, text, pub) => w.put(p, `chat-${day}-${i}`, day, 'note', { chat: true, text, at: '21:00', ...(pub ? { pub } : {}) });
+  /* いちばん新しい端末が知っている版の番号と参加の回 */
+  w.fresh = async (p, id) => {
+    const n = await w.one(`select coalesce((select n from public.sn_out where space='${p.space}' and entry=${lit(id)}), 0)`);
+    const e = await w.one(`select public._sn_epoch(agreed_at) from public.sn_member where space='${p.space}'`);
+    return { pubn: n, ...(e === undefined ? {} : { pube: Number(e) }) };
+  };
+  /* その欄の、本人が画面で見る名前の並び */
+  w.names = async (p, day, post) => w.q(/^x:/.test(post || '')
+    ? `select id, data->>'n' as n from public.kr_entry where space='${p.space}' and kind='ex' and id=${lit(post.slice(2))}`
+    : `select id, data->>'n' as n from public.kr_entry where space='${p.space}' and kind='food' and day=${lit(day)} and data->>'m'=${lit(String(post || '').slice(1))} order by created_at, id`);
+  /* 「出す」を押して送る(sn_put)。extra で、版の番号などを古い物に差しかえる */
+  w.post = async (p, id, day, data, extra = {}) => w.call('sn_put', { p_token: p.t, p_id: id, p_day: day, p_data: { ...data, ...(await w.fresh(p, id)), ...extra }, p_names: await w.names(p, day, data.post) });
+  const note = (p, id, day, data) => data.pub ? w.post(p, id, day, data) : w.put(p, id, day, 'note', data);
+  w.diary = (p, day, slot, text, pub, more = {}) => note(p, `post-${day}-${slot}`, day, { post: slot, text, at: '08:10', ...(pub ? { pub } : {}), ...more });
+  w.chat = (p, day, i, text, pub) => note(p, `chat-${day}-${i}`, day, { chat: true, text, at: '21:00', ...(pub ? { pub } : {}) });
+  /* 出した日を1日前にする(1日に出せる数の試験用) */
+  w.age = p => db.exec(`update public.sn_out set at = at - interval '25 hours' where space='${p.space}'; update public.kr_entry set pub_at = pub_at - interval '25 hours' where space='${p.space}' and pub_at is not null`);
   w.col = async (p, id) => (await w.q(`select pub, pub_at::text as pub_at, data from public.kr_entry where space='${p.space}' and id=${lit(id)}`))[0];
   /* 流れ・ページを、終わりまで読む。重なりがあれば投げる */
   w.flow = async (p, tab = 'all', same = false) => {
@@ -170,7 +191,7 @@ section('許しと、行の守り(RLS)');
   const fns = await W.q(`select p.proname as n, has_function_privilege('anon', p.oid, 'execute') as a, has_function_privilege('authenticated', p.oid, 'execute') as u,
       p.prosecdef as def, coalesce(array_to_string(p.proconfig, ','), '') as cfg from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' order by 1`);
   eq('許し: anon が呼べる関数は、決めた一覧だけ', fns.filter(f => f.a).map(f => f.n).sort(), [...ANON_OK].sort());
-  eq('許し: authenticated が呼べる関数は、運営の4つだけ', fns.filter(f => f.u).map(f => f.n).sort(), [...AUTH_OK].sort());
+  eq('許し: authenticated が呼べる関数は、運営の5つだけ', fns.filter(f => f.u).map(f => f.n).sort(), [...AUTH_OK].sort());
   eq('許し: 全部の関数が search_path を空にしている', fns.filter(f => !/search_path=""?/.test(f.cfg)).map(f => f.n), []);
   const tbs = await W.q(`select c.relname as n, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as pol,
       has_table_privilege('anon', c.oid, 'select,insert,update,delete') as a, has_table_privilege('authenticated', c.oid, 'select,insert,update,delete') as u
@@ -214,20 +235,21 @@ section('参加・やめる');
     outs[i].push(['_kr_ai_pull', await w.as('service_role', '_kr_ai_pull', { p_key: key })]);
     outs[i].push(['kr_admin(運営でない)', await w.as('authenticated', 'kr_admin')]);
   }
-  eq('1: 参加していない保存先で、kr_join・kr_put・kr_pull・kr_del・kr_settings・受け口の返事が、当てる前と同じ', outs[1], outs[0]);
+  const noMark = v => JSON.parse(JSON.stringify(v, (k, x) => k === 'mark' ? undefined : x));
+  eq('1: 参加していない保存先で、kr_join・kr_put・kr_pull・kr_del・kr_settings・受け口の返事が、当てる前と同じ(ちがいは保存先の印 mark だけ)', noMark(outs[1]), outs[0]);
   const Z = { t: T, space: await W.one(`select id from public.kr_space where token_hash = public._kr_h('${T}')`) };
   await W.diary(Z, D0, 'm1', '出したい', 'flow');
   const z = await W.col(Z, `post-${D0}-m1`);
   ok('1: 参加していない人が data.pub を付けて書いても、列 pub は null。data.pub も落ちる', z.pub === null && !('pub' in z.data) && z.data.text === '出したい', z);
   const ch = await W.call('kr_changes', { p_token: T, p_since: 0 });
-  ok('1: kr_changes の返事の鍵は rev・upto・more・ai・entries・gone(と settings)だけ', Object.keys(ch).sort().join() === 'ai,entries,gone,more,rev,settings,upto', Object.keys(ch));
+  ok('1: kr_changes の返事の鍵は rev・upto・more・ai・mark・entries・gone(と settings)だけ', Object.keys(ch).sort().join() === 'ai,entries,gone,mark,more,rev,settings,upto', Object.keys(ch));
 
   /* 2 */
   const A = await W.person('あ', { join: false });
   eq('2: 参加前の sn_me', await W.call('sn_me', { p_token: A.t }), { closed: false, member: false });
   const j1 = await W.call('sn_join', { p_token: A.t, p_name: '  あ \u0007 さん\n  ', p_agree: true });
   ok('2: sn_join → member:true・state:on・cleared:false・名前はそろえる', j1.member === true && j1.state === 'on' && j1.cleared === false && j1.name === 'あ さん', j1);
-  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['cleared', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
+  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['cleared', 'epoch', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
   const j2 = await W.call('sn_join', { p_token: A.t, p_name: 'べつの名前', p_agree: true });
   ok('2: もう1回 → 同じ who・名前は変えない・人の行は1つ', j2.who === j1.who && j2.name === 'あ さん' && await W.one(`select count(*)::int from public.sn_member where space='${A.space}'`) === 1, j2);
   const B0 = await W.person('い', { join: false });
@@ -314,16 +336,16 @@ const D = await W.person('でー');
   eq('7b: 書き直した日記は、B の日記より下のまま', fl, ['びー', 'えー']);
 
   /* 7c */
-  await W.put(A, 'a1', D0, 'note', { post: 'm3', text: '番号がちがう', pub: 'flow' });
+  await W.post(A, 'a1', D0, { post: 'm3', text: '番号がちがう', pub: 'flow' });
   let c = await W.col(A, 'a1');
   ok('7c: 番号の形がちがう日記は、保存はできるが、列 pub は null・data に pub が無い', c && c.pub === null && !('pub' in c.data) && c.data.text === '番号がちがう', c);
-  await W.put(A, `post-${D1}-m3`, D0, 'note', { post: 'm3', text: '日がちがう番号', pub: 'flow' });
+  await W.post(A, `post-${D1}-m3`, D0, { post: 'm3', text: '日がちがう番号', pub: 'flow' });
   ok('7c: 番号の日と、日記の日がちがう → 出ない', (await W.col(A, `post-${D1}-m3`)).pub === null);
-  await W.put(A, `post-${D0}-m3`, D0, 'note', { post: 'm2', text: '欄がちがう番号', pub: 'flow' });
+  await W.post(A, `post-${D0}-m3`, D0, { post: 'm2', text: '欄がちがう番号', pub: 'flow' });
   ok('7c: 番号の欄と、data.post がちがう → 出ない', (await W.col(A, `post-${D0}-m3`)).pub === null);
   await W.put(A, 'ex1', D0, 'ex', { n: 'ジョギング', min: 30, kcal: 200 });
-  await W.put(A, `post-${D0}-x-ex1`, D0, 'note', { post: 'x:ex1', text: '走った', pub: 'flow' });
-  await W.put(A, `post-${D0}-x-zz`, D0, 'note', { post: 'x:ex1', text: '同じ欄の2件目', pub: 'flow' });
+  await W.post(A, `post-${D0}-x-ex1`, D0, { post: 'x:ex1', text: '走った', pub: 'flow' });
+  await W.post(A, `post-${D0}-x-zz`, D0, { post: 'x:ex1', text: '同じ欄の2件目', pub: 'flow' });
   ok('7c: 同じ日・同じ欄で2件目 → 出ない(1件目は出る)', (await W.col(A, `post-${D0}-x-ex1`)).pub === 'flow' && (await W.col(A, `post-${D0}-x-zz`)).pub === null);
   const ex = (await W.flow(B)).find(x => x.id === `post-${D0}-x-ex1`);
   ok('7c: 運動の日記は slot=x・names は運動の名前1つ', ex && ex.slot === 'x' && JSON.stringify(ex.names) === '["ジョギング"]', ex);
@@ -348,17 +370,17 @@ const D = await W.person('でー');
 
   /* 7d・8 */
   const key = await W.call('kr_ai_make', { p_token: A.t });
-  await W.as('service_role', '_kr_ai_put', { p_key: key, p_id: `post-${D1}-m0`, p_day: D1, p_kind: 'note', p_data: { post: 'm0', text: 'AIが書いた', pub: 'flow' } });
+  await W.as('service_role', '_kr_ai_put', { p_key: key, p_id: `post-${D1}-m0`, p_day: D1, p_kind: 'note', p_data: { post: 'm0', text: 'AIが書いた', pub: 'flow', ...(await W.fresh(A, `post-${D1}-m0`)) } });
   c = await W.col(A, `post-${D1}-m0`);
   ok('7d: 受け口(src=ai)から pub つきで書く → data.pub が落ちて保存される', c.pub === null && !('pub' in c.data) && c.data.text === 'AIが書いた', c);
   await W.diary(A, D1, 'm1', 'きのうの昼', 'flow');
-  await W.as('service_role', '_kr_ai_put', { p_key: key, p_id: `post-${D1}-m1`, p_day: D1, p_kind: 'note', p_data: { post: 'm1', text: 'AIが直した', pub: 'flow' } });
+  await W.as('service_role', '_kr_ai_put', { p_key: key, p_id: `post-${D1}-m1`, p_day: D1, p_kind: 'note', p_data: { post: 'm1', text: 'AIが直した', pub: 'flow', ...(await W.fresh(A, `post-${D1}-m1`)) } });
   c = await W.col(A, `post-${D1}-m1`);
   ok('7d: 出している日記を、受け口が直す → 出し方が外れる(直した文が、そのまま出ない)', c.pub === null && !('pub' in c.data) && !(await W.has(B, A, `post-${D1}-m1`)), c);
   const rev0 = (await W.call('kr_pull', { p_token: A.t })).rev;
-  await W.put(A, `post-${D1}-m2`, D1, 'note', { post: 'm2', text: 'AIのコメント', pub: 'flow', re: 'x', ai: 1 });
+  await W.post(A, `post-${D1}-m2`, D1, { post: 'm2', text: 'AIのコメント', pub: 'flow', re: 'x', ai: 1 });
   ok('8: AIのコメント(re・ai つき)に pub を付けても出ない', (await W.col(A, `post-${D1}-m2`)).pub === null);
-  for (const k of ['ask', 'undo']) { await W.put(A, `post-${D1}-m2`, D1, 'note', { post: 'm2', text: 'x', pub: 'flow', [k]: 1 }); ok(`8: ${k} つきの日記は出ない`, (await W.col(A, `post-${D1}-m2`)).pub === null); }
+  for (const k of ['ask', 'undo']) { await W.post(A, `post-${D1}-m2`, D1, { post: 'm2', text: 'x', pub: 'flow', [k]: 1 }); ok(`8: ${k} つきの日記は出ない`, (await W.col(A, `post-${D1}-m2`)).pub === null); }
   const chg = await W.call('kr_changes', { p_token: A.t, p_since: rev0 });
   ok('7d: kr_changes で、pub の無い形が届く', chg.entries.length === 1 && !('pub' in chg.entries[0].data), chg.entries);
   const fits = async (text, ats) => { await W.diary(A, D1, 'm3', text, 'flow', ats ? { ats } : {}); const r = await W.col(A, `post-${D1}-m3`); return r.pub === 'flow' && r.data.text === text ? true : r.pub === null && r.data.text === text ? false : 'こわれた'; };
@@ -486,7 +508,7 @@ section('通報・判断');
   eq('15: 自分の日記の通報 → cannot。理由の形がちがう → bad_arg', [(await W.call('sn_report', { p_token: P.t, p_who: P.who, p_id: id, p_why: 'ad' })).ERR, (await W.call('sn_report', { p_token: D.t, p_who: P.who, p_id: id, p_why: 'BAD WHY' })).ERR], ['cannot', 'bad_arg']);
   let list = await W.admin('sn_admin_list'), row = list.wait.find(x => x.who === P.who && x.id === id);
   ok('15: 運営の一覧の wait に、hidden:true と理由ごとの数で出る', row && row.hidden === true && row.ruled === null && JSON.stringify([...row.reports].map(x => x.why + x.n).sort()) === '["ad2","harass1","starve1"]', row);
-  eq('15: 運営の一覧の日記1件の鍵', Object.keys(row).sort(), [...DKEYS, 'hidden', 'first', 'ruled', 'edited', 'reports'].sort());
+  eq('15: 運営の一覧の日記1件の鍵', Object.keys(row).sort(), [...DKEYS, 'hidden', 'first', 'ruled', 'edited', 'reports', 'reporters'].sort());
 
   /* 16 */
   eq('16: sn_admin_rule(ok)', await W.admin('sn_admin_rule', { p_who: P.who, p_id: id, p_verdict: 'ok', p_note: 'みた' }), { ok: true });
@@ -521,7 +543,7 @@ section('通報・判断');
   const E = await W.person('いー', { clear: false }), ids = ['m0', 'm1', 'm2'].map(s => `post-${D0}-${s}`);
   await W.call('sn_follow', { p_token: D.t, p_who: E.who });
   for (const s of ['m0', 'm1', 'm2']) await W.diary(E, D0, s, '新しい人の ' + s, 'flow');
-  await W.diary(E, D0, 'm3', '新しい人のページだけ', 'page');
+  await W.age(E); await W.diary(E, D0, 'm3', '新しい人のページだけ', 'page');   // 最初の3件が済む前は、1日3件まで
   const none = async () => { for (const v of [A, B, C, D]) for (const [tab, same] of [['all', false], ['all', true], ['follow', false]]) if ((await W.flow(v, tab, same)).some(x => x.who === E.who)) return false; return true; };
   ok('17: 新しい人の flow の日記は、だれの流れにも出ない(フォローしていても)', await none());
   const mineE = (await W.flow(E)).filter(x => x.who === E.who);
@@ -529,7 +551,7 @@ section('通報・判断');
   eq('17: その人のページには出る(ほかの人が開いても)', (await W.page(D, E.who)).map(x => x.id).sort(), [...ids, `post-${D0}-m3`].sort());
   list = await W.admin('sn_admin_list');
   const we = list.wait.filter(x => x.who === E.who);
-  ok('17: 運営の一覧の wait に first:true で出る(ページだけの日記も)', we.length === 4 && we.every(x => x.first === true && x.ruled === null && x.hidden === false), we);
+  ok('17: 運営の一覧の wait に first:true で出る(1人3件まで)', we.length === 3 && we.every(x => x.first === true && x.ruled === null && x.hidden === false), we);
   await W.admin('sn_admin_rule', { p_who: E.who, p_id: ids[0], p_verdict: 'ok' }); await W.admin('sn_admin_rule', { p_who: E.who, p_id: ids[1], p_verdict: 'ok' });
   ok('17: 2件の「問題なし」では出ない。sn_me の cleared は false', await none() && (await W.call('sn_me', { p_token: E.t })).cleared === false);
   await W.admin('sn_admin_rule', { p_who: E.who, p_id: ids[1], p_verdict: 'ok' });
@@ -597,7 +619,7 @@ section('通報・判断');
   ok('19: 何も変わっていない', JSON.stringify(await W.q(`select (select count(*) from public.sn_ruling) as r, (select closed from public.sn_gate) as g, (select count(*) from public.sn_member where state='stopped') as s`)) === before);
   eq('19: sn_admin_gate(null) → bad_arg', (await W.admin('sn_admin_gate', { p_closed: null })).ERR, 'bad_arg');
   const al = await W.admin('sn_admin_list');
-  eq('19: 運営の一覧の鍵', [Object.keys(al).sort(), Object.keys(al.gate).sort(), Object.keys(al.counts).sort()], [['counts', 'gate', 'ok', 'stopped', 'wait'], ['at', 'closed', 'why'], ['first', 'on', 'out', 'reported', 'stopped']]);
+  eq('19: 運営の一覧の鍵', [Object.keys(al).sort(), Object.keys(al.gate).sort(), Object.keys(al.counts).sort()], [['counts', 'gate', 'ok', 'renamed', 'stopped', 'wait'], ['at', 'closed', 'why'], ['first', 'on', 'out', 'reported', 'stopped']]);
   ok('19: counts.on・counts.out は、表の数と同じ', al.counts.on === await W.one(`select count(*)::int from public.sn_member where state='on'`) && al.counts.out === await W.one(`select count(*)::int from public.kr_entry where pub is not null`), al.counts);
 }
 
@@ -634,7 +656,7 @@ section('点検の select');
 let lineupFirst;
 {
   const [one, two, three] = lineupFirst = await W.lineup();
-  ok('点検: その1 の文が動き、30行(点検1つ=1行)を返す', one.length === 30 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
+  ok('点検: その1 の文が動き、31行(点検1つ=1行)を返す', one.length === 31 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
   eq('点検: ひととおり使った後、「知らせ」でない行は全部 0', one.filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
   ok('点検: 「知らせ」の行は、終わりに並ぶ', one.map(r => r.kind === '知らせ').join().replace(/^(false,)*(true,?)*$/, '') === '');
   ok('点検: 「知らせ」(消した日記へのブー・通報・判断・時刻)が、決まりどおり残っている', one.filter(r => r.kind === '知らせ' && Number(r.n) > 0).length >= 3, one.filter(r => r.kind === '知らせ'));
@@ -717,11 +739,11 @@ section('やめる・消す・もれない事');
   await W.call('sn_react', { p_token: K.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'joy' }); await W.call('sn_react', { p_token: A.t, p_who: K.who, p_id: `post-${D0}-m0`, p_gb: -1 });
   await W.call('sn_report', { p_token: K.t, p_who: B.who, p_id: `post-${D0}-m0`, p_why: 'ad' }); await W.call('sn_report', { p_token: D.t, p_who: K.who, p_id: `post-${D0}-m0`, p_why: 'ad' });
   eq('24: kr_delete', await W.call('kr_delete', { p_token: K.t }), '');
-  eq('24: その人の sn_member・フォロー・ブロック・ミュート・反応・通報・判断・時刻の行が全部消える', await W.q(`select (select count(*)::int from public.sn_member where id='${K.who}') as m,
+  eq('24: フォロー・ブロック・ミュート・反応・時刻・記録は消える。人の行(名前は空)と、通報・判断は残る', await W.q(`select (select count(*)::int from public.sn_member where id='${K.who}' and space is null and name = '' and state = 'left') as m,
       (select count(*)::int from public.sn_follow where a='${K.who}' or b='${K.who}') as f, (select count(*)::int from public.sn_block where a='${K.who}' or b='${K.who}') as b,
       (select count(*)::int from public.sn_mute where a='${K.who}' or b='${K.who}') as u, (select count(*)::int from public.sn_react where who='${K.who}' or space='${K.space}') as r,
       (select count(*)::int from public.sn_report where who='${K.who}' or owner='${K.who}') as p, (select count(*)::int from public.sn_ruling where member='${K.who}') as g,
-      (select count(*)::int from public.sn_out where space='${K.space}') as o, (select count(*)::int from public.kr_entry where space='${K.space}') as e`), [{ m: 0, f: 0, b: 0, u: 0, r: 0, p: 0, g: 0, o: 0, e: 0 }]);
+      (select count(*)::int from public.sn_out where space='${K.space}') as o, (select count(*)::int from public.kr_entry where space='${K.space}') as e`), [{ m: 1, f: 0, b: 0, u: 0, r: 0, p: 2, g: 3, o: 0, e: 0 }]);
   let fine = true; for (const v of [A, B, C, D]) { const f = await W.flow(v); if (f.some(x => x.who === K.who)) fine = false; if ((await W.call('sn_people', { p_token: v.t })).ERR) fine = false; }
   ok('24: ほかの人の流れと一覧が、こわれずに返る', fine);
   eq('24: 消した後の sn_me・sn_join → gone', [(await W.call('sn_me', { p_token: K.t })).ERR, (await W.call('sn_join', { p_token: K.t, p_name: 'けー', p_agree: true })).ERR], ['gone', 'gone']);
@@ -735,7 +757,7 @@ section('やめる・消す・もれない事');
   eq(`9: sn_ の返事 ${W.seen.length} 個を全部文字にしても、ID・その sha256・保存先の番号・呼び名・体重・量・栄養の値が入っていない`, leak, []);
   ok('9: (くらべ方の確かめ)返事には、人の番号と名前は入っている', all.includes(A.who) && all.includes('えー') && W.seen.length > 300, W.seen.length);
   const keys = new Set(); for (const s of W.seen) { const j = JSON.parse(s); for (const it of (j && (j.items || j.wait)) || []) for (const k of Object.keys(it)) keys.add(k); }
-  eq('9: 日記1件の鍵は、頭の一覧の鍵だけ', [...keys].filter(k => ![...DKEYS, 'state', 'got', 'my', 'hidden', 'first', 'ruled', 'edited', 'reports'].includes(k)), []);
+  eq('9: 日記1件の鍵は、頭の一覧の鍵だけ', [...keys].filter(k => ![...DKEYS, 'state', 'got', 'my', 'hidden', 'first', 'ruled', 'edited', 'reports', 'reporters'].includes(k)), []);
 }
 
 /* ============================================================ 流れの続き(20)・運営の一覧が100件をこえる時(18b)・数の上限(12b) ============================================================ */
@@ -771,12 +793,12 @@ section('流れの続き・運営の一覧・数の上限');
 
   /* 18b:確かめ待ちが100件をこえている時 */
   const news = [];
-  for (let k = 0; k < 4; k++) { const p = await X.person('しんじん' + k, { clear: false }); news.push(p); await X.db.exec('begin'); for (let i = 0; i < 28; i++) await X.diary(p, d[Math.floor(i / 4)], slots[i % 4], 'まち ' + i, 'flow'); await X.db.exec('commit'); }
+  for (let k = 0; k < 40; k++) { const p = await X.person('しんじん' + k, { clear: false }); news.push(p); await X.db.exec('begin'); for (let i = 0; i < 3; i++) await X.diary(p, d[0], slots[i], 'まち ' + i, 'flow'); await X.db.exec('commit'); }
   await X.diary(P1, d[11], 'm0', '後から出て、通報される', 'flow');
   await X.call('sn_report', { p_token: P2.t, p_who: P1.who, p_id: `post-${d[11]}-m0`, p_why: 'ad' });
   const al = await X.admin('sn_admin_list');
   ok('18b: 待ちが100件をこえていても、後から出て通報された日記が wait の先頭に出る。一覧は100件まで', al.wait.length === 100 && al.wait[0].who === P1.who && al.wait[0].id === `post-${d[11]}-m0` && al.wait[0].first === false && JSON.stringify(al.wait[0].reports.map(x => x.why + x.n)) === '["ad1"]', [al.wait.length, al.wait[0]]);
-  eq('18b: counts.reported・counts.first は、100件で切る前の数', [al.counts.reported, al.counts.first], [1, 112]);
+  eq('18b: counts.reported・counts.first は、100件で切る前の数', [al.counts.reported, al.counts.first], [1, 120]);
   ok('18b: 2件目からは、古い順', al.wait.slice(1).every((x, i, a) => i === 0 || a[i - 1].out_at <= x.out_at));
 
   /* 12b:ブロック・ミュートの数の上限。フォローの数の上限。人の行は、まとめて直接入れる(にせの人) */
@@ -957,6 +979,233 @@ section('土台');
   ok('土台5: 1時間に create_hour をこえて作る → busy(kr_create も、古い版の kr_join も)。今ある保存先の読み書きは通る', !okLast.ERR && over.ERR === 'busy' && overJoin.ERR === 'busy' && !(await c('kr_pull', { p_token: T3 })).ERR && !(await c('kr_join', { p_token: T3 })).ERR
     && !(await c('kr_put', { p_token: T3, p_id: 'after', p_day: D0, p_kind: 'food', p_data: { n: 'a' } }))?.ERR, [okLast.ERR, over, overJoin]);
   await X.db.close();
+}
+
+/* ============================================================ 土台の設計(調査/SNS_土台の設計_1229.md)の穴 ============================================================ */
+const F = (day, slot) => `post-${day}-${slot}`;
+const pubOf = async (X, p, id) => { const r = await X.col(p, id); return r ? r.pub : undefined; };
+const namesFor = async (X, viewer, owner, id) => (await X.page(viewer, owner.who)).find(x => x.id === id)?.names;
+section('H1・H9 名前は、出す時に見た物だけ');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), id = F(D0, 'm0'), xid = `post-${D0}-x-e1`;
+  await X.food(P, 'f1', D0, 0, 'ごはん');
+  const r = await X.post(P, id, D0, { post: 'm0', text: '朝', pub: 'flow' });
+  eq('H1: sn_put の返事の鍵と中身', [Object.keys(r).sort(), r.pub, r.pubn, r.kept], [['kept', 'pub', 'pube', 'pubn'], 'flow', 1, false]);
+  await X.food(P, 'f2', D0, 0, 'ないしょの食べ物');
+  eq('H1: 出した後に足した食べ物の名前は、ほかの人に出ない', await namesFor(X, V, P, id), ['ごはん']);
+  ok('H1: data.pubf には、名前そのものが入らない', Object.keys((await X.col(P, id)).data.pubf).join() === 'f1' && !JSON.stringify((await X.col(P, id)).data.pubf).includes('ごはん'));
+  await X.admin('sn_admin_rule', { p_who: P.who, p_id: id, p_verdict: 'ok' });
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  eq('H1: 保存し直すと、足した名前も出る', await namesFor(X, V, P, id), ['ごはん', 'ないしょの食べ物']);
+  let row = (await X.admin('sn_admin_list')).wait.find(x => x.who === P.who && x.id === id);
+  ok('H9: 文が同じでも、出す名前が増えたら、見回りに edited で上がる', row && row.edited === true, row);
+  await X.admin('sn_admin_rule', { p_who: P.who, p_id: id, p_verdict: 'ok' });
+  await X.food(P, 'f1', D0, 0, '宣伝 example.invalid');
+  eq('H9: 出した後に名前を書きかえると、その名前は出ない', await namesFor(X, V, P, id), ['ないしょの食べ物']);
+  const key = await X.call('kr_ai_make', { p_token: P.t });
+  await X.as('service_role', '_kr_ai_put', { p_key: key, p_id: 'f2', p_day: D0, p_kind: 'food', p_data: { n: 'AIが書きかえた', m: 0 } });
+  eq('H9: AI(受け口)が名前を書きかえても、出ない', await namesFor(X, V, P, id), []);
+  await X.put(P, id, D0, 'note', { post: 'm0', text: '朝', at: '08:10', pub: 'flow', ...(await X.fresh(P, id)), pubf: { f1: await X.one(`select public._sn_nh('宣伝 example.invalid')`) } });
+  eq('H9: kr_put で pubf を自分で作って送っても、使わない', await namesFor(X, V, P, id), []);
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  row = (await X.admin('sn_admin_list')).wait.find(x => x.who === P.who && x.id === id);
+  ok('H9: 書きかえた名前は、保存し直すと出て、見回りに上がる', JSON.stringify(row && row.names) === '["宣伝 example.invalid","AIが書きかえた"]' && row.edited === true, row);
+  await X.put(P, 'e1', D0, 'ex', { n: 'さんぽ' }); await X.post(P, xid, D0, { post: 'x:e1', text: '歩いた', pub: 'flow' });
+  const before = await namesFor(X, V, P, xid);
+  await X.put(P, 'e1', D0, 'ex', { n: '書きかえた運動' });
+  eq('H9: 運動の名前も、書きかえると出ない', [before, await namesFor(X, V, P, xid)], [['さんぽ'], []]);
+  /* 公開用の名前 */
+  const rn = await X.call('sn_rename', { p_token: P.t, p_name: 'あたらしい' });
+  const al = await X.admin('sn_admin_list');
+  ok('H9: 公開用の名前を変えた人は、運営の一覧の renamed に出る', rn.name === 'あたらしい' && al.renamed.length === 1 && al.renamed[0].who === P.who && al.renamed[0].name === 'あたらしい', al.renamed);
+  eq('H9: 見た印を付けると、renamed から外れる', [await X.admin('sn_admin_seen_name', { p_who: P.who }), (await X.admin('sn_admin_list')).renamed], [{ ok: true }, []]);
+  eq('名前: 7日に1回(こえたら busy)。同じ名前を送るのは通る', [(await X.call('sn_rename', { p_token: P.t, p_name: 'また' })).ERR, (await X.call('sn_rename', { p_token: P.t, p_name: 'あたらしい' })).name], ['busy', 'あたらしい']);
+  await X.call('sn_leave', { p_token: P.t });
+  eq('名前: やめて入り直して変える、もできない', (await X.call('sn_join', { p_token: P.t, p_name: 'また', p_agree: true })).ERR, 'busy');
+  await X.db.exec(`update public.sn_member set renamed_at = now() - interval '8 days' where id = '${P.who}'`);
+  ok('名前: 7日たてば変えられて、また renamed に出る', (await X.call('sn_join', { p_token: P.t, p_name: 'また', p_agree: true })).name === 'また' && (await X.admin('sn_admin_list')).renamed.length === 1);
+  await X.db.close();
+}
+
+section('H2・H11 古い端末');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), id = F(D0, 'm0');
+  const data = (text, pub, more = {}) => ({ post: 'm0', text, at: '08:10', ...(pub ? { pub } : {}), ...more });
+  const send = (d, extra) => X.call('sn_put', { p_token: P.t, p_id: id, p_day: D0, p_data: { ...d, ...extra }, p_names: [] });
+  const r1 = await X.post(P, id, D0, data('朝', 'flow')), old = { pubn: r1.pubn, pube: r1.pube };
+  const again = await send(data('朝', 'flow'), { pubn: 0, pube: r1.pube });
+  ok('H2: はじめの送りが2回届いても、中身は同じで kept は false', again.pub === 'flow' && again.kept === false && again.pubn === 1, again);
+  await X.diary(P, D0, 'm0', '朝', null);
+  const s1 = await send(data('朝', 'flow'), old);
+  ok('H2: 外した後、古い控えを持つ端末が送っても、出ない', s1.pub === null && s1.pubn === 2 && !(await X.has(V, P, id)), s1);
+  ok('H2: 断った時も、data.pubn は今の版になる', (await X.col(P, id)).data.pubn === 2);
+  await X.put(P, id, D0, 'note', data('朝', 'flow', old));
+  eq('H2: kr_put で古い版を送っても、出ない', await pubOf(X, P, id), null);
+  await X.put(P, id, D0, 'note', data('朝', 'flow'));
+  eq('H2: 版の番号の無い送り(版119〜126の古い印)は、出ない', await pubOf(X, P, id), null);
+  const a = await X.post(P, id, D0, data('朝\n病院の名前', 'flow')), stale = { pubn: a.pubn, pube: a.pube };
+  ok('H11: (くらべ方の確かめ)新しい版なら、出せる', a.pub === 'flow', a);
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  const s2 = await send(data('朝\n病院の名前', 'flow'), stale);
+  ok('H11: 1行消して保存した後、古い端末が送っても、消した文は戻らない。出たまま・kept:true', s2.pub === 'flow' && s2.kept === true && (await X.col(P, id)).data.text === '朝' && (await X.page(V, P.who)).find(x => x.id === id).text === '朝', s2);
+  const s3 = await send(data('朝\n病院の名前', 'page'), stale);
+  ok('H11: 古い端末でも「ページだけ」に狭くするのは通る。文は今のまま', s3.pub === 'page' && (await X.col(P, id)).data.text === '朝', s3);
+  const s4 = await send(data('朝', 'flow'), { pubn: stale.pubn, pube: stale.pube });
+  eq('H11: 古い端末は「ページだけ」を「流れ」に広げられない', s4.pub, 'page');
+  await X.put(P, id, D0, 'note', data('朝'));
+  eq('H2: 外すのは、版が古くても(無くても)いつでも通る', await pubOf(X, P, id), null);
+  const b = await X.post(P, id, D0, data('朝', 'flow')), pre = { pubn: b.pubn, pube: b.pube };
+  await X.call('kr_del', { p_token: P.t, p_id: id });
+  eq('H2: 消した日記を、別の端末が作り直しても出ない', (await send(data('朝', 'flow'), pre)).pub, null);
+  await X.call('kr_del', { p_token: P.t, p_id: id });
+  const c1 = await send(data('書き直し', 'flow'), pre), c2 = await send(data('書き直し', 'flow'), { pubn: c1.pubn, pube: c1.pube });
+  eq('H2: 消して同じ欄に書き直す → 1回目は断って今の版を返し、2回目で出る', [c1.pub, c2.pub], [null, 'flow']);
+  /* 一度も出していない日記を消した後 */
+  const id1 = F(D0, 'm1'), e = await X.fresh(P, id1);
+  await X.diary(P, D0, 'm1', '昼', null); await X.call('kr_del', { p_token: P.t, p_id: id1 });
+  eq('H2: 圏外で「出す」を押した端末より後に、消した → 出ない', (await X.call('sn_put', { p_token: P.t, p_id: id1, p_day: D0, p_data: { post: 'm1', text: '昼', pub: 'flow', ...e }, p_names: [] })).pub, null);
+  const c3 = await X.post(P, id1, D0, { post: 'm1', text: '昼', pub: 'flow' });
+  ok('H2: 消しただけの番号も、押し直せば出て、出た時刻は今', c3.pub === 'flow' && await X.one(`select (at > now() - interval '1 minute') from public.sn_out where space='${P.space}' and entry='${id1}'`) === true, c3);
+  /* 参加の回 */
+  const ep = (await X.call('sn_me', { p_token: P.t })).epoch, id2 = F(D0, 'm2');
+  await X.call('sn_leave', { p_token: P.t });
+  await sleep(5); await X.call('sn_join', { p_token: P.t, p_name: 'ぬし', p_agree: true });
+  const s5 = await X.call('sn_put', { p_token: P.t, p_id: id2, p_day: D0, p_data: { post: 'm2', text: '前の参加の時の控え', pub: 'flow', pubn: 0, pube: ep }, p_names: [] });
+  ok('H2: やめて入り直した後、前の回の控えは出ない', s5.pub === null && s5.pube !== ep, s5);
+  eq('H2: 古い端末のやりとりの後も、点検は0', (await X.lineup())[0].filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
+  await X.db.close();
+}
+
+section('H5・H8 変わった分の受け取り');
+{
+  const X = await world(), P = await X.person('ぬし');
+  await X.db.exec(`insert into public.kr_entry (space, id, day, kind, data, pub, pub_at) select '${P.space}', 'post-x-' || g, current_date, 'note', '{"pub":"flow","text":"a"}'::jsonb, 'flow', now() from generate_series(1, 601) g`);
+  const since = (await X.call('kr_pull', { p_token: P.t })).rev;
+  await X.call('sn_leave', { p_token: P.t });
+  const r = await X.call('kr_changes', { p_token: P.t, p_since: since });
+  ok('H5: 同じ通し番号が500件をこえても、全部届く(more は false)', r.entries.length === 601 && r.more === false && r.upto === r.rev && r.entries.every(e => !('pub' in e.data)), [r.entries.length, r.more, r.upto, r.rev]);
+  await X.db.exec(`insert into public.kr_gone (space, id, seq) select '${P.space}', 'g' || g, g from generate_series(1, 30000) g`);
+  await X.put(P, 'del-me', D0, 'food', { n: 'a' }); await X.call('kr_del', { p_token: P.t, p_id: 'del-me' });
+  eq('H8: 消した知らせが上限をこえたら、古い順にこえた分だけ捨てる', await X.q(`select count(*)::int as n, min(seq)::int as lo, (select gone_floor::int from public.kr_space where id='${P.space}') as fl from public.kr_gone where space='${P.space}'`), [{ n: 30000, lo: 2, fl: 1 }]);
+  await X.db.close();
+}
+
+section('H10 通報の数え方');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), id = F(D0, 'm0');
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  const rep2 = async (a, b, e = id) => { for (const p of [a, b]) await X.call('sn_report', { p_token: p.t, p_who: P.who, p_id: e, p_why: 'ad' }); };
+  const n1 = await X.person('なし1', { clear: false }), n2 = await X.person('なし2', { clear: false });
+  await rep2(n1, n2);
+  ok('H10: 最初の3件が済んでいない2人の通報では、隠れない', await X.has(V, P, id));
+  let row = (await X.admin('sn_admin_list')).wait.find(x => x.id === id);
+  ok('H10: 運営の一覧に、通報した人(番号・名前・参加日・却下された数・数えたか)が出る', row && row.reporters.length === 2 && JSON.stringify(Object.keys(row.reporters[0]).sort()) === '["counted","joined_at","name","rejected","who"]' && row.reporters.every(x => x.counted === false && x.rejected === 0), row && row.reporters);
+  const s1 = await X.person('やく1'), s2 = await X.person('やく2');
+  for (const s of ['m1', 'm2', 'm3']) { await X.diary(P, D0, s, '昼 ' + s, 'flow'); await rep2(s1, s2, F(D0, s)); await X.admin('sn_admin_rule', { p_who: P.who, p_id: F(D0, s), p_verdict: 'ok' }); }
+  await X.diary(P, D1, 'm0', 'きのう', 'flow'); await rep2(s1, s2, F(D1, 'm0'));
+  ok('H10: 却下が3件ある2人の通報では、隠れなくなる', await X.has(V, P, F(D1, 'm0')));
+  row = (await X.admin('sn_admin_list')).wait.find(x => x.id === F(D1, 'm0'));
+  ok('H10: 運営には、却下された数が出る。一覧には通報として上がる', row && row.reporters.every(x => x.rejected === 3 && x.counted === false), row && row.reporters);
+  const g1 = await X.person('よい1'), g2 = await X.person('よい2');
+  await rep2(g1, g2, F(D1, 'm0'));
+  ok('H10: 却下の無い2人の通報なら、隠れる', !(await X.has(V, P, F(D1, 'm0'))));
+  await X.db.close();
+}
+
+section('H12 見回りの行列');
+{
+  const X = await world(), Q = await X.person('ごみ', { clear: false }), Z = await X.person('ふつう', { clear: false }), slots = ['m0', 'm1', 'm2', 'm3'];
+  for (let i = 0; i < 4; i++) await X.diary(Q, D0, slots[i], 'ごみ ' + i, 'flow');
+  eq('H12: 最初の3件が済む前の人は、1日に新しく出せるのは3件', await X.one(`select count(*)::int from public.kr_entry where space='${Q.space}' and pub is not null`), 3);
+  for (const d of [D1, D2]) { await X.age(Q); for (let i = 0; i < 3; i++) await X.diary(Q, d, slots[i], 'ごみ', 'flow'); }
+  await X.diary(Z, D0, 'm0', 'ふつうの人', 'flow');
+  const al = await X.admin('sn_admin_list');
+  ok('H12: 待ちの一覧は1人3件まで。ほかの人が埋もれない。counts.first は切る前の数', al.wait.filter(x => x.who === Q.who).length === 3 && al.wait.some(x => x.who === Z.who) && al.counts.first === 10, [al.wait.length, al.counts]);
+  const id = F(D2, 'm2'), V = await X.person('みる');
+  await X.call('sn_report', { p_token: V.t, p_who: Q.who, p_id: id, p_why: 'ad' });
+  ok('H12: 通報の付いた日記は、3件の外でも出る', (await X.admin('sn_admin_list')).wait.some(x => x.id === id && x.who === Q.who));
+  await X.db.close();
+}
+
+section('H7 保存先を消した人');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), r1 = await X.person('つう1'), r2 = await X.person('つう2'), id = F(D0, 'm0');
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  for (const p of [r1, r2]) await X.call('sn_report', { p_token: p.t, p_who: P.who, p_id: id, p_why: 'ad' });
+  for (const p of [r1, r2]) await X.call('kr_delete', { p_token: p.t });
+  ok('H7: 通報した人が保存先を消しても、隠れた日記は戻らない', !(await X.has(V, P, id)));
+  eq('H7: 人の行は残り、名前は空。通報も残る', await X.q(`select (select count(*)::int from public.sn_member where space is null and name = '' and state = 'left' and left_at is not null) as m, (select count(*)::int from public.sn_report) as r`), [{ m: 2, r: 2 }]);
+  eq('H7: 運営は、消えた人も止められる(戻すと、やめた状態)', [await X.admin('sn_admin_rule', { p_who: r1.who, p_id: null, p_verdict: 'stop' }), await X.has(V, P, id)], [{ ok: true }, true]);
+  await X.admin('sn_admin_rule', { p_who: r1.who, p_id: null, p_verdict: 'restore' });
+  eq('H7: (restore)また数える', [await X.one(`select state from public.sn_member where id='${r1.who}'`), await X.has(V, P, id)], ['left', false]);
+  await X.db.exec(`update public.sn_member set left_at = now() - interval '15 days' where space is null`);
+  ok('H7: 消えた人の通報を数えるのは、14日まで', await X.has(V, P, id));
+  const S = await X.person('とめ');
+  await X.admin('sn_admin_rule', { p_who: S.who, p_id: null, p_verdict: 'stop' }); await X.call('kr_delete', { p_token: S.t });
+  eq('H7: 止められた人が保存先を消しても、止められたまま残る', await X.one(`select state from public.sn_member where id='${S.who}'`), 'stopped');
+  eq('H7: 消した人がいても、点検は0', (await X.lineup())[0].filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
+  await X.db.close();
+}
+
+section('段2の残り:参加の条件・作り直し・書きこみの上限・3万件・保存先の印');
+{
+  const X = await world(), t = tokOf(700), j = () => X.call('sn_join', { p_token: t, p_name: 'はじめ', p_agree: true });
+  await X.call('kr_create', { p_token: t });
+  const sp = await X.one(`select id from public.kr_space where token_hash = public._kr_h('${t}')`);
+  eq('参加: 作ったばかりの保存先 → early', (await j()).ERR, 'early');
+  await X.db.exec(`update public.kr_space set created_at = now() - interval '4 days' where id='${sp}'`);
+  for (const d of [D0, D1]) await X.call('kr_put', { p_token: t, p_id: 'f-' + d, p_day: d, p_kind: 'food', p_data: { n: 'a', m: 0 } });
+  eq('参加: 記録が2日 → early', (await j()).ERR, 'early');
+  await X.call('kr_put', { p_token: t, p_id: 'f-3', p_day: D2, p_kind: 'food', p_data: { n: 'a', m: 0 } });
+  await X.db.exec(`insert into public.sn_member (space, name) select null, '' from generate_series(1, 50)`);
+  eq('参加: 1日に50人をこえる → busy', (await j()).ERR, 'busy');
+  await X.db.exec(`delete from public.sn_member`);
+  const me = await j();
+  ok('参加: 3日・記録3日で参加できる', me.member === true, me);
+  /* 作り直し */
+  const mark = (await X.call('kr_pull', { p_token: t })).mark;
+  await X.call('kr_rotate', { p_token: t, p_new: tokOf(701) });
+  const after = await X.call('sn_me', { p_token: tokOf(701) });
+  ok('作り直し: 参加中の人は「止めた」になる。運営の restore で戻る', after.state === 'stopped' && (await X.admin('sn_admin_rule', { p_who: me.who, p_id: null, p_verdict: 'restore' })).ok === true && (await X.call('sn_me', { p_token: tokOf(701) })).state === 'on', after);
+  const p2 = await X.call('kr_pull', { p_token: tokOf(701) }), ch = await X.call('kr_changes', { p_token: tokOf(701), p_since: 1 });
+  ok('保存先の印: 作り直しても同じ。kr_changes にも入る。別の保存先はちがう', /^[0-9a-f]{32}$/.test(mark) && p2.mark === mark && ch.mark === mark && (await X.call('kr_create', { p_token: tokOf(702) })).mark !== mark, [mark, p2.mark, ch.mark]);
+  /* 書きこみの上限 */
+  const put = (id, n = 'a') => X.call('kr_put', { p_token: tokOf(701), p_id: id, p_day: D0, p_kind: 'food', p_data: { n } });
+  await X.db.exec(`update public.kr_space set w_from = now(), w_n = 5000 where id='${sp}'`);
+  eq('上限: 10分で5000回をこえる → busy(kr_put・kr_del)。何も変わらない', [(await put('over')).ERR, (await X.call('kr_del', { p_token: tokOf(701), p_id: 'f-3' })).ERR, await X.one(`select count(*)::int from public.kr_entry where space='${sp}' and (id='over' or id='f-3')`)], ['busy', 'busy', 1]);
+  await X.db.exec(`update public.kr_space set w_from = now() - interval '11 minutes' where id='${sp}'`);
+  eq('上限: 10分たつと通る', (await put('over'))?.ERR, undefined);
+  /* 3万件 */
+  await X.db.exec(`insert into public.kr_entry (space, id, day, kind, data) select '${sp}', 'm' || g, current_date, 'food', '{}'::jsonb from generate_series(1, 30000) g`);
+  eq('3万件: 今ある記録の直しは通る。新しい番号は full', [(await put('m1', 'b'))?.ERR, (await put('brand-new')).ERR], [undefined, 'full']);
+  await X.db.close();
+}
+
+section('H15 もどす順番');
+{
+  const block = (file, name) => { const m = read(file).match(new RegExp(`/\\* ${name}\\n([\\s\\S]*?)\\n${name}ここまで \\*/`)); if (!m) throw new Error(name + ' が無い'); return m[1]; };
+  const schemaFn = n => read('schema.sql').match(new RegExp(`create or replace function public\\.${n}\\([\\s\\S]*?\\$\\$;`))[0];
+  /* 全部当てた後:その2はもどせない。アプリだけを kr_pull に戻しても、外すとやめるが効く */
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), id = F(D0, 'm0');
+  let err = ''; try { await X.db.exec(block('draft_foundation.sql', '戻し2')); } catch (e) { err = e.message; }
+  eq('H15: SNS を当てた後に「その2の戻し方」を流すと、sns_applied で止まる', err, 'sns_applied');
+  await X.diary(P, D0, 'm0', '朝', 'flow'); const seen = await X.has(V, P, id);
+  await X.put(P, id, D0, 'note', { post: 'm0', text: '朝' });
+  ok('H15: 段8まで当てて、同期を kr_pull に戻しても、外すと流れから消える', seen && !(await X.has(V, P, id)) && !('pub' in (await X.call('kr_pull', { p_token: P.t })).entries.find(e => e.id === id).data));
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  eq('H15: やめるも効く', [await X.call('sn_leave', { p_token: P.t }), await X.one(`select count(*)::int from public.kr_entry where space='${P.space}' and pub is not null`)], [{ ok: true }, 0]);
+  await X.db.close();
+  /* SNS の前:その2 → その1 の順にもどす。消したID・前のIDは、もどした後も gone */
+  const Y = await world(['draft_foundation.sql']), c = (fn, a) => Y.call(fn, a), [T1, T2, T3] = [tokOf(1), tokOf(2), tokOf(3)];
+  await c('kr_create', { p_token: T1 }); await c('kr_delete', { p_token: T1 });
+  await c('kr_create', { p_token: T2 }); await c('kr_rotate', { p_token: T2, p_new: T3 });
+  await Y.db.exec(['begin;', block('draft_foundation.sql', '戻し2'), ...['_kr_state', '_kr_put', 'kr_del', 'kr_settings'].map(schemaFn), 'commit;'].join('\n'));
+  const p1 = await c('kr_put', { p_token: T3, p_id: 'a', p_day: D0, p_kind: 'food', p_data: {} }), d1 = await c('kr_del', { p_token: T3, p_id: 'a' }), s1 = await c('kr_settings', { p_token: T3, p_settings: {} });
+  ok('H15: その2をもどした後も、今のアプリの読み書きが通る。kr_changes は無い', ![p1, d1, s1].some(r => r && r.ERR) && !(await c('kr_pull', { p_token: T3 })).ERR && /does not exist/.test((await c('kr_changes', { p_token: T3, p_since: 0 })).ERR), [p1, d1, s1]);
+  await Y.db.exec(block('draft_foundation.sql', '戻し1'));
+  eq('H15: その1をもどした後も、消したID・前のIDは gone(kr_pull・kr_join・kr_put)', [(await c('kr_pull', { p_token: T1 })).ERR, (await c('kr_join', { p_token: T1 })).ERR, (await c('kr_join', { p_token: T2 })).ERR, (await c('kr_put', { p_token: T2, p_id: 'a', p_day: D0, p_kind: 'food', p_data: {} })).ERR], ['gone', 'gone', 'gone', 'gone']);
+  ok('H15: ボタンの先の関数は無くなり、今ある人は kr_join で開ける', /does not exist/.test((await c('kr_delete', { p_token: T3 })).ERR) && !(await c('kr_join', { p_token: T3 })).ERR);
+  await Y.db.close();
 }
 
 await W.db.close();

@@ -14,7 +14,7 @@
 -- 断る時の言葉(アプリが見分ける。今あるのは bad_token・no_space・bad_id・bad_day・bad_data・full):
 --   gone   = そのIDは、消されたか、作り直されて、もう使えない
 --   exists = そのIDは、もうある(新しく作れない)
---   busy   = 今は新しく作れない(作る数の上限)
+--   busy   = 今は新しく作れない(作る数の上限)/書きこみが多すぎる(保存先ごと)。アプリは圏外と同じに扱い、送り待ちに残す
 
 -- ============================================================
 -- その1:IDの土台
@@ -30,6 +30,7 @@ create or replace function public._kr_lim(k text) returns int language sql immut
     when 'gone_days'   then 90       -- 消した知らせを残す日数(その2)
     when 'gone_max'    then 30000    -- 保存先1つの、消した知らせの上限(その2)
     when 'page'        then 500      -- 変わった分を1回で返す件数(その2)
+    when 'write_10min' then 5000     -- 保存先1つが、10分で書きこめる回数(その2)
   end $$;
 revoke all on function public._kr_lim(text) from public, anon, authenticated;
 
@@ -122,6 +123,10 @@ end $$;
 -- 保存先の性質:IDを最後に作り直した時刻(続けて何回も作り直して、kr_dead を増やすのを防ぐ)。
 alter table public.kr_space add column rotated_at timestamptz;
 
+-- 保存先の変わらない印(秘密でない。権限には使わない)。IDを作り直しても同じ。
+-- 端末が「新しいIDを入れる」時に、同じ保存先かを見分けて、別の保存先の記録と混ざるのを防ぐ(設計の H14)。返すのは その2 の _kr_state と kr_changes。
+alter table public.kr_space add column mark text not null default replace(gen_random_uuid()::text,'-','');
+
 -- IDの作り直し。記録はそのまま。前のIDと、AI用の鍵は使えなくなる。
 -- 新しいIDは端末が作り、送る前に端末に控える。返事が届かなかった時は、次に開いた時に
 -- 新しいIDで kr_pull を呼び、開ければ「済んでいた」、前のIDで開ければ「まだ」と分かる。
@@ -146,8 +151,15 @@ grant execute on function public.kr_create(text), public.kr_delete(text), public
 commit;
 
 -- その1の戻し方(当てた後に、やめる時):
---   _kr_sid と kr_join を server/schema.sql の形に戻す → kr_create・kr_delete・kr_rotate・_kr_new・_kr_dead_check・_kr_lim を drop
---   → kr_space.rotated_at を drop → kr_dead は、行が1つでもあれば残す(消すと、消したIDがまた使えるようになる)。
+--   外すのは、ボタンの先の関数だけ。kr_dead の表・_kr_dead_check・_kr_sid と kr_join の中の確かめ・上限は、残す。
+--   残さないと、消した人の別の端末が前のIDでつなぎ直し、消した記録がまた送られる(設計の H15)。
+--   下の「戻し1」の間の文を流す(手元の試験 tests/sql_draft.mjs も、この文を流して、戻した後も gone になるかを見る)。
+--   SNS(draft_sns.sql)を当てた後は、先に SNS を戻してから(後の段から順に)。
+/* 戻し1
+drop function public.kr_create(text);
+drop function public.kr_delete(text);
+drop function public.kr_rotate(text, text);
+戻し1ここまで */
 
 -- ============================================================
 -- その2:変わった分だけ受け取る同期
@@ -183,6 +195,29 @@ create index kr_gone_seq on public.kr_gone (space, seq);
 alter table public.kr_gone enable row level security;
 revoke all on table public.kr_gone from public, anon, authenticated;
 
+-- 書きこみの回数の上限(10分で write_10min 回。設計 1章)。数は保存先の行に持つ。こえたら busy(その書きこみは、丸ごと無かった事になる)。
+alter table public.kr_space add column w_from timestamptz;
+alter table public.kr_space add column w_n int not null default 0;
+create or replace function public._kr_busy(s uuid) returns void language plpgsql security definer set search_path to '' as $$
+declare n int;
+begin
+  update public.kr_space set w_n = case when w_from > now() - interval '10 minutes' then w_n + 1 else 1 end,
+    w_from = case when w_from > now() - interval '10 minutes' then w_from else now() end where id=s returning w_n into n;
+  if n > public._kr_lim('write_10min') then raise exception 'busy'; end if;
+end $$;
+revoke all on function public._kr_busy(uuid) from public, anon, authenticated;
+
+-- 保存先の中身を返す所(kr_join・kr_pull・受け口)。schema.sql の形に、保存先の印 mark を足しただけ。
+create or replace function public._kr_state(s uuid, p_rev bigint) returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare r bigint; st jsonb; ai boolean; mk text;
+begin
+  select rev, settings, ai_hash is not null, mark into r, st, ai, mk from public.kr_space where id=s;
+  if p_rev is not null and p_rev=r then return jsonb_build_object('rev',r,'same',true); end if;
+  return jsonb_build_object('rev',r,'settings',st,'ai',ai,'mark',mk,'entries',
+    coalesce((select jsonb_agg(jsonb_build_object('id',e.id,'day',e.day,'kind',e.kind,'data',e.data,'src',e.src) order by e.created_at)
+      from public.kr_entry e where e.space=s and e.day > current_date - 400),'[]'::jsonb));
+end $$;
+
 -- 書きこむ所(アプリも AI もここを通る)。ちがいは、先に rev を上げて、その番号を記録に付ける事。
 -- 先に保存先の行を更新するので、同じ保存先への書きこみは1つずつ順番になり、番号の順=確定の順になる。
 create or replace function public._kr_put(s uuid, p_id text, p_day date, p_kind text, p_data jsonb, p_src text) returns void language plpgsql security definer set search_path to '' as $$
@@ -192,30 +227,35 @@ begin
   if p_day is null or p_day < date '2020-01-01' or p_day > current_date + 7 then raise exception 'bad_day'; end if;
   if p_data is null or jsonb_typeof(p_data)<>'object' or octet_length(p_data::text) > 3000 then raise exception 'bad_data'; end if;
   update public.kr_space set rev=rev+1, updated_at=now() where id=s returning rev into r;
-  if (select count(*) from public.kr_entry where space=s) >= 30000 then raise exception 'full'; end if;   -- 今と同じ(断った時は、上の rev も元に戻る)
+  perform public._kr_busy(s);
+  -- 30,000件の数えは、新しい番号の時だけ(直し・「自分だけ」に戻す、は通す。断った時は、上の rev も元に戻る)
+  if not exists (select 1 from public.kr_entry where space=s and id=p_id)
+     and (select count(*) from public.kr_entry where space=s) >= 30000 then raise exception 'full'; end if;
   insert into public.kr_entry(space,id,day,kind,data,src,seq) values (s,p_id,p_day,p_kind,p_data,p_src,r)
     on conflict (space,id) do update set day=excluded.day, kind=excluded.kind, data=excluded.data, seq=excluded.seq;
   delete from public.kr_gone where space=s and id=p_id;
 end $$;
--- ↑ 30,000件に達すると、今ある記録の直しも full で断る所は、今の本番のまま(見つけた点。確認事項.md に書いた。ここでは変えない)。
-
 create or replace function public.kr_del(p_token text, p_id text) returns void language plpgsql security definer set search_path to '' as $$
-declare s uuid := public._kr_sid(p_token); r bigint; n int; f bigint;
+declare s uuid := public._kr_sid(p_token); r bigint; n int; f bigint; g bigint;
 begin
   update public.kr_space set rev=rev+1, updated_at=now() where id=s returning rev into r;
+  perform public._kr_busy(s);
   delete from public.kr_entry where space=s and id=p_id;
   get diagnostics n = row_count;
   if n = 0 then return; end if;                       -- 無い記録を消した時は、知らせを残さない
   insert into public.kr_gone(space,id,seq) values (s,p_id,r)
     on conflict (space,id) do update set seq=excluded.seq, at=now();
-  -- 古い知らせを捨てる。捨てた分より前の番号で聞かれたら、全部を返すように、floor を上げる。
-  select max(seq) into f from public.kr_gone
-    where space=s and (at < now() - make_interval(days => public._kr_lim('gone_days'))
-      or (select count(*) from public.kr_gone where space=s) > public._kr_lim('gone_max'));
-  if f is not null then
-    delete from public.kr_gone where space=s and seq <= f;
-    update public.kr_space set gone_floor=greatest(gone_floor, f) where id=s;
+  -- 古い知らせを捨てる:①日数をすぎた分 → ②まだ上限より多ければ、古い順に、こえた分だけ。
+  -- 捨てた番号まで floor を上げる(それより前の番号で聞かれたら、全部を返す)。全部は捨てない(設計の H8)。
+  with x as (delete from public.kr_gone where space=s and at < now() - make_interval(days => public._kr_lim('gone_days')) returning seq)
+    select max(seq) into f from x;
+  select count(*) - public._kr_lim('gone_max') into n from public.kr_gone where space=s;
+  if n > 0 then
+    with x as (delete from public.kr_gone where space=s and id in (select id from public.kr_gone where space=s order by seq limit n) returning seq)
+      select max(seq) into g from x;
+    f := greatest(f, g);                              -- greatest は null を飛ばす
   end if;
+  if f is not null then update public.kr_space set gone_floor=greatest(gone_floor, f) where id=s; end if;
 end $$;
 
 create or replace function public.kr_settings(p_token text, p_settings jsonb) returns void language plpgsql security definer set search_path to '' as $$
@@ -223,6 +263,7 @@ declare s uuid := public._kr_sid(p_token);
 begin
   if p_settings is null or jsonb_typeof(p_settings)<>'object' or octet_length(p_settings::text) > 80000 then raise exception 'bad_data'; end if;
   update public.kr_space set settings=p_settings, rev=rev+1, set_rev=rev+1, updated_at=now() where id=s;
+  perform public._kr_busy(s);
 end $$;
 
 -- 変わった分だけ返す。p_since=端末が最後に受け取った番号(upto)。
@@ -231,6 +272,8 @@ end $$;
 --   {rev, full:true, settings, ai, entries}           … 全部(kr_pull と同じ中身)。端末は入れ直して、rev を控える
 --   {rev, upto, more, ai, entries, gone, settings?}   … 変わった分。端末は entries を入れ、gone の番号を消し、upto を控える。
 --                                                       more が true なら、upto を p_since にして、もう一度呼ぶ。
+--                                                       同じ番号の記録は、page 件をこえても、まとめて1回で返す(設計の H5)。
+--                                                       full と変わった分には、保存先の印 mark も入る。
 -- 全部を返す時:p_since が無い/rev より大きい(別の保存先の番号)/gone_floor より小さい(捨てた知らせがある)。
 -- stable なので、rev と記録は、同じ1つの時点の物を読む。
 -- 端末の決まり:最後に受け取った番号は、IDと組で控える。別のIDにつなぎ直した時は、番号を捨てて、全部を受け取る
@@ -238,9 +281,9 @@ end $$;
 -- 未決定:400日より前の記録。全部の返事には入らないので、変わった分にも入れない。端末で400日より前をどう残すかは、アプリを直す時に決める(確認事項.md)。
 create or replace function public.kr_changes(p_token text, p_since bigint) returns jsonb language plpgsql stable security definer set search_path to '' as $$
 declare s uuid := public._kr_sid(p_token); r bigint; sr bigint; gf bigint; st jsonb; ai boolean;
-  lim int := public._kr_lim('page'); n int; up bigint; es jsonb;
+  lim int := public._kr_lim('page'); n int; up bigint; es jsonb; mk text;
 begin
-  select rev, set_rev, gone_floor, settings, ai_hash is not null into r, sr, gf, st, ai from public.kr_space where id=s;
+  select rev, set_rev, gone_floor, settings, ai_hash is not null, mark into r, sr, gf, st, ai, mk from public.kr_space where id=s;
   if p_since is null or p_since < 0 or p_since > r or p_since < gf then
     return public._kr_state(s, null) || jsonb_build_object('full', true);
   end if;
@@ -248,22 +291,34 @@ begin
   select count(*), max(x.seq), coalesce(jsonb_agg(jsonb_build_object('id',x.id,'day',x.day,'kind',x.kind,'data',x.data,'src',x.src) order by x.seq), '[]'::jsonb)
     into n, up, es
     from (select e.id, e.day, e.kind, e.data, e.src, e.seq from public.kr_entry e
-          where e.space=s and e.seq > p_since and e.day > current_date - 400 order by e.seq limit lim) x;   -- 400日は _kr_state と同じ線
+          where e.space=s and e.seq > p_since and e.day > current_date - 400   -- 400日は _kr_state と同じ線
+          order by e.seq fetch first (lim) rows with ties) x;   -- with ties:同じ番号(sn_leave がまとめて付ける)の途中で切らない
   if n < lim then up := r; end if;                    -- 最後まで読めた
-  return jsonb_build_object('rev', r, 'upto', up, 'more', n >= lim, 'ai', ai, 'entries', es,
+  return jsonb_build_object('rev', r, 'upto', up, 'more', n >= lim and up < r, 'ai', ai, 'mark', mk, 'entries', es,
       'gone', coalesce((select jsonb_agg(g.id order by g.seq) from public.kr_gone g where g.space=s and g.seq > p_since and g.seq <= up), '[]'::jsonb))
     || case when sr > p_since then jsonb_build_object('settings', st) else '{}'::jsonb end;
 end $$;
 revoke all on function public.kr_changes(text, bigint) from public, authenticated;
 grant execute on function public.kr_changes(text, bigint) to anon;
 
--- kr_pull・_kr_state・_kr_ai_pull・_kr_ai_put・kr_ai_make・kr_ai_off・kr_admin は、変えない。
+-- kr_pull・_kr_ai_pull・_kr_ai_put・kr_ai_make・kr_ai_off・kr_admin は、変えない。
 -- (消した記録は、今までどおり本当に消えるので、どの読み出しにも出てこない。)
 
 commit;
 
--- その2の戻し方:_kr_put・kr_del・kr_settings を server/schema.sql の形に戻す → kr_changes を drop
---   → kr_gone を drop → kr_entry.seq、kr_space.set_rev・gone_floor を drop(どれも、無くても今のアプリは動く)。
+-- その2の戻し方(SNS を当てる前だけ。後の段から順にもどす。設計の H15):
+--   SNS を当てた後にこれをすると、列 pub が更新されなくなり、「自分だけ」にしても流れに出続け、sn_leave が失敗する。
+--   だから、SNS を当てた後は、データベースは変えずに、アプリだけを kr_pull に戻す。下の文は、SNS の表があると sns_applied で止まる。
+--   手順:下の「戻し2」の間の文を流す → _kr_state・_kr_put・kr_del・kr_settings を server/schema.sql の形に戻す(同じまとまりの中で)。
+--     kr_space.mark・w_from・w_n は残してよい。
+/* 戻し2
+do $$ begin if to_regclass('public.sn_member') is not null then raise exception 'sns_applied'; end if; end $$;
+drop function public.kr_changes(text, bigint);
+drop function public._kr_busy(uuid);
+drop table public.kr_gone;
+alter table public.kr_entry drop column seq;
+alter table public.kr_space drop column set_rev, drop column gone_floor;
+戻し2ここまで */
 
 -- ============================================================
 -- 確かめ(試験用の場所で。本番では、仮の保存先だけを使い、後で kr_delete で消す。阿部さんの保存先には触らない)

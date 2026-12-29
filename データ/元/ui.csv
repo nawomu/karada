@@ -325,9 +325,6 @@ today.why.lowered,目安を少し下げました,Target lowered a little,今日�
 today.why.raised,目安を少し上げました,Target raised a little,今日の画面。英語は未確認
 today.why.exSome,運動の一部を、食べられる量に足しています,Part of your exercise is added to what you can eat,今日の画面。英語は未確認
 today.why.exAll,運動の分を、食べられる量に足しています,Your exercise is added to what you can eat,今日の画面。英語は未確認
-today.why.base,もとの目安 {range},Base target {range},今日の画面。英語は未確認
-today.why.adj,この数日の{word}分 {n},{word} lately: {n},今日の画面。英語は未確認
-today.why.plan,予定の分 {n},plan: {n},今日の画面。英語は未確認
 today.why.exPart,運動 {ex}kcal のうち {off},"Of {ex}kcal exercise, {off}",今日の画面。英語は未確認
 today.why.exPartOff,{n}kcal を、食べられる量に足しています,{n}kcal added to what you can eat,今日の画面。英語は未確認
 today.why.exNone,運動の分は、食べられる量に足していません,Exercise isn’t added to what you can eat,今日の画面。差し引く割合が0%のとき。英語は未確認
@@ -473,9 +470,9 @@ food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。
 food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
 food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
-food.freqMeal,{meal}でよく食べるもの(押すと前と同じ量),Often eaten at {meal} (tap to add the same amount as before),食品を足す画面。英語は未確認
+food.freqMeal,{meal}でよく食べるもの,Often eaten at {meal},食品を足す画面。英語は未確認
 food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
-food.freq,よく食べるもの(押すと同じ量),Often eaten (tap to add the same amount),食品を足す画面。英語は未確認
+food.freq,よく食べるもの,Often eaten,食品を足す画面。英語は未確認
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
 food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を足す画面。英語は未確認
 food.bulk.raw,「{t}」,“{t}”,読み取った元の言葉。英語は未確認
@@ -484,7 +481,7 @@ food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきま�
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
 food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
 food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
-food.relog,前と同じ {g}g,{g}g like last time,食品を足す画面。英語は未確認
+food.relog,前と同じ {amt},{amt} like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
 food.per.official,{unit}あたり(公表値),per {unit} (official),重さが公表されていない会社の商品。英語は未確認
 food.per.serving,{unit}({g}g),{unit} ({g} g),食品を足す画面。英語は未確認
@@ -977,7 +974,16 @@ cloud.who.fail,いまは、だれのIDか確かめられませんでした(電�
 cloud.join.empty,この端末には、まだ記録がありません。ログインすると、このIDの記録と設定を、この端末で開けます。,Nothing is logged on this device yet. Log in to open the records and settings saved under this ID.,クラウド保存をやめる・つなぐ窓。記録がまだ無い端末のとき。英語は未確認
 cloud.join.go,この内容でログイン,Log in like this,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.same,このIDで、もうログインしています。,You are already logged in with this ID.,クラウド保存をやめる・つなぐ窓。英語は未確認
-cloud.join.link,自分が送ったメールのリンクかどうか、ご確認ください。,Please make sure this link came from an email you sent yourself.,クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.link,このリンクは、自分で自分に送ったものですか。ちがう場合は、あなたの記録が相手に見えます。,"Did you send this link to yourself? If not, the other person can see your records.",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.mine,自分で送ったリンクです,I sent this link to myself,記録のある端末でリンクから開いた時の印。英語は未確認
+cloud.gone,このIDは、消されたか、作り直されて、使えなくなりました。,This ID was deleted or replaced and can no longer be used.,使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.kept,記録はこの端末に残っています。クラウドには送らずに、とってあります。,"Your records are still on this device. They are kept here and not sent to the cloud.",使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.short,IDが使えません,ID not usable,使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.title,このIDは使えません,This ID can’t be used,使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.queue.one,まだクラウドに送れていない記録の変更が{n}件あります。,{n} change has not been sent to the cloud.,使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.queue.other,まだクラウドに送れていない記録の変更が{n}件あります。,{n} changes have not been sent to the cloud.,使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.gone.next,先に「{export}」で控えを取ると安心です。新しいIDがある時は、「{stop}」を押してから「{join}」で入れてください。送れていない直しや削除は、新しいIDに引きつがれないことがあります。,"It’s safest to back up with “{export}” first. If you have a new ID, tap “{stop}” and then “{join}”. Changes and deletions not yet sent may not carry over to the new ID.",使えなくなったIDの知らせ(サーバーが gone を返した時)。英語は未確認
+cloud.busy,いまは混み合っています。少し後で、もう一度お試しください。,The server is busy. Please try again in a little while.,サーバーが busy を返した時。英語は未確認
 cloud.join.ios,ここはブラウザです。ホーム画面のアイコンから使うときは、アイコンのほうを開いて、このIDを貼り付けてください。,"This is the browser. If you use the Home Screen icon, open the icon and paste this ID there.",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.switch.lead,この端末は、いま別のID(終わりが {now})でログイン中です。切りかえると、この端末の記録を片づけて、メールのID(終わりが {next})の記録を開きます。,This device is logged in with a different ID (ending in {now}). Switching clears the records on this device and opens the ones for the ID in the email (ending in {next}).,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.switch.warn,いまの記録は、いまのIDのクラウドに残ります。あとで開けるように、いまのIDを保存してください。,Your current records stay in the cloud under the current ID. Save it so you can open them later.,クラウド保存をやめる・つなぐ窓。英語は未確認
@@ -1211,6 +1217,7 @@ home.first,先にホーム画面に置くと、記録が消えにくくなりま
 dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
+z.who,ブロッコZ,Brocco Z,今日の画面。ひとことのふきだしの上に出す名前
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.next,次は{n}だな。{food}なんか、どうだ。,Next up: {n}. How about {food}?,上で声をかけるブロッコZを押したとき。英語は未確認
 z.nextHard,{n}が足りん。{food}を食え。,You need {n}. Eat {food}.,同じ。言い方が「ビシッと」のとき。英語は未確認
