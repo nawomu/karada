@@ -92,6 +92,9 @@ const CH=[
 {n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。首のマフラーが、後ろへなびく。こしに黒いベルト。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
  `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><polygon points="240,178 298,196 250,214" fill="currentColor"/><polygon points="368,178 310,196 358,214" fill="currentColor"/></g>`+T('K',296,152,64,6)+`<g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g>`,
  `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="246,290 96,244 130,296 76,326 250,324;246,290 92,270 132,300 70,300 250,324;246,290 96,244 130,296 76,326 250,324"/></polygon>`)},
+{n:'カリフラ仮面(目が丸い版)',s:'見くらべ用',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、丸。首のマフラーが、後ろへなびく。こしに黒いベルト。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
+ `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><circle cx="272" cy="196" r="15" fill="currentColor"/><circle cx="336" cy="196" r="15" fill="currentColor"/></g>`+T('K',296,152,64,6)+`<g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g>`,
+ `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="246,290 96,244 130,296 76,326 250,324;246,290 92,270 132,300 70,300 250,324;246,290 96,244 130,296 76,326 250,324"/></polygon>`)},
 {n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'走らない。運動なんかしない。正面を向いて立つ、太った体。ぼうし、マント、つえ(実は、大きなキャンディー)。にやりと笑い、口のはしから、よだれ。',q:'ポテトの L は、いかがですか?',d:()=>
  poly([[136,226],[112,394],[288,394],[264,226]],8)+poly([[130,222],[84,170],[150,196]],6)+poly([[270,222],[316,170],[250,196]],6)
  +`<ellipse cx="200" cy="304" rx="126" ry="96" fill="currentColor"/>`+circ(200,152,80)
@@ -106,10 +109,10 @@ const CH=[
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
  +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',300,176,64,10))},
-{n:'ミス・キャンディー',s:'敵か、味方か',c:'#e8434f',r:'走らない(甘い物の仲間は、走らなくていい)。少しぽっちゃり。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、ふりふりのスカート。',q:'ねえ…ひとくちだけ。ね?',d:()=>
- `<path fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round" d="M120 136L52 86Q32 112 52 140Q32 166 56 190Z"/><path fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round" d="M280 136L348 86Q368 112 348 140Q368 166 344 190Z"/>`
- +circ(200,140,94)+`<ellipse cx="200" cy="282" rx="60" ry="54" fill="currentColor"/>`
- +poly([[146,290],[112,356],[288,356],[254,290]],10)+circ(130,358,20)+circ(176,362,20)+circ(224,362,20)+circ(270,358,20)
+{n:'ミス・キャンディー',s:'敵か、味方か',c:'#e8434f',r:'走らない(甘い物の仲間は、走らなくていい)。少しぽっちゃり。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、すっきり広がるスカート。',q:'ねえ…ひとくちだけ。ね?',d:()=>
+ `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="108,130 44,90 54,116 34,140 54,164 44,190 108,150"/><polygon points="292,130 356,90 346,116 366,140 346,164 356,190 292,150"/></g>`
+ +`<ellipse cx="200" cy="140" rx="102" ry="82" fill="currentColor"/><ellipse cx="200" cy="278" rx="56" ry="50" fill="currentColor"/>`
+ +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M152 292Q200 280 248 292L284 362Q200 378 116 362Z"/>`
  +limb([[184,380],[183,402]],20)+limb([[216,380],[217,402]],20)+feet(183,217,404)
  +limb([[152,270],[132,290],[150,304]],18)+limb([[248,268],[276,256],[284,234]],18)
  +eye(172,150,22)+circ(179,143,7)+cutLine([[154,132],[144,120]],6)+cutLine([[166,126],[160,112]],6)
@@ -124,7 +127,7 @@ const CH=[
  +eye(306,380,7)+eye(330,380,7)+cutPath('M308 402Q318 410 328 402',5)+limb([[304,436],[302,462]],14)+limb([[332,436],[334,462]],14)+`</g>`},
 {n:'Z のロボット',s:'仮の名前(ブロッコ ZZ など)',c:'#aab4bd',r:'四角い頭、四角い体、角ばった手足。合体する。出番は、ごほうびなど。',q:'ゴウ・タイ。',d:()=>logoFig(ROBO_LIMBS
  +H(`<rect x="244" y="262" width="64" height="52"/><rect x="150" y="76" width="252" height="196" rx="6"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/>`)
- +`<g transform="rotate(19 302 207)"><rect x="220" y="180" width="168" height="54" rx="4" fill="var(--cut)"/><rect x="240" y="195" width="40" height="24" fill="currentColor"/><rect x="298" y="195" width="40" height="24" fill="currentColor"/></g>`
+ +`<g transform="rotate(6 276 180)"><rect x="192" y="150" width="168" height="54" rx="4" fill="var(--cut)"/><rect x="212" y="165" width="40" height="24" fill="currentColor"/><rect x="300" y="165" width="40" height="24" fill="currentColor"/></g>`
  +T('Z',258,368,62,17))}
 ];
 const svg=x=>`<svg viewBox="6 0 398 430" class="${x.w?'w':''}" style="color:${x.c}" role="img" aria-label="${x.n}">${x.d()}</svg>`;
