@@ -2,7 +2,7 @@
 /* 元の表(データ/元/)から、index.html の中の FOODS・UNIT・ALIAS・YOMI と、栄養素の N・GROUPS・KEYN・PINS・STD、性別と年齢ごとの目標の REF(targets.csv)、食事ごとの候補の START(starters.csv)、画面の言葉の WORDS(ui.csv と nutrients.csv の名前)を作る道具。
    node tools/build_foods.js          … 表の点検だけ(何も書きかえない)
    node tools/build_foods.js --check  … 点検のうえ、index.html の印の間が、いまの表から作る中身と同じかを比べる
-   node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、データ/ の一覧表も作り直す
+   node tools/build_foods.js --write  … index.html の印の間(▼表から作る: 〜 ▲表から作る:)だけを作り直し、会社の商品(foods-jp-co.js)・AI の受け口が読む表(foods-ai.json)・データ/ の一覧表も作り直す
    node tools/build_foods.js --print [--region us] … その地域の JS の塊を tools/out/<地域>.js に書き出す(index.html は変えない)
    --region us を付けると、その地域の表だけを点検する。付けないと全部の地域を点検する。
    表は データ/元/<地域>/foods.csv。index.html に入るのは日本(jp)だけ。
@@ -439,6 +439,18 @@ function coFile(d, kana, cat) {
   const v = require('crypto').createHash('sha256').update(body + COKEYS).digest('hex').slice(0, 10);
   return { v, text: `/* 会社の商品。自動で作る。手で直さない。直すのは データ/元/jp/foods.csv。直したら node tools/build_foods.js --write */\nvar FOODSCO=(()=>{const _=null;\n${body}\nreturn{v:'${v}',${COKEYS}}})();\n` };
 }
+/* AI の受け口(server/mcp.ts)が読む食品の表(foods-ai.json)。受け口は、動く時にこのリポジトリを読めないので、公開したサイトのこのファイルを取りに行く。アプリは読まない。
+   形(データの決まり.md の「AI の受け口が読む食品の表」): {v:1, k:栄養素の記号の並び, co:会社の商品が始まる位置(f の中で。その前が、ふつうの食品と郷土料理), w:[打つ言葉,言いかえ先] の並び(words.csv の「書き方」と「名前の一部」),
+   f:食品1つが1行 [番号, 名前, 読み(/ で区切る), 言いかえ(| で区切る), 1食の量(「1枚=60」を | で区切る。1つめが、ふだんの量), 100g あたりの値(k の順に , で区切る。空は値なし。後ろの空は詰める), 重さが公表されていない食品だけ 1]}。廃止の食品は入らない */
+const AIFILE = path.join(ROOT, 'foods-ai.json'); // 地域は、まず jp だけ
+function aiFile(d, N) {
+  const names = new Map(d.foods.map((f, i) => [f[0], i])), al = d.foods.map(() => []), nw = new Set(d.noWeight);
+  for (const [a, b, k] of d.alias) if (k === 1 && names.has(b) && !al[names.get(b)].includes(a)) al[names.get(b)].push(a);
+  const rows = d.foods.map((f, i) => { const id = d.fids[i], u = d.unit[id] ? [d.unit[id], ...(d.sizes[id] || [])].map(x => `${x[0]}=${x[1]}`).join('|') : '';
+    return JSON.stringify([id, f[0], list(d.readings[i]).join('/'), al[i].join('|'), u, f.slice(2).map(x => x == null ? '' : x).join(',').replace(/,+$/, ''), ...(nw.has(id) ? [1] : [])]); });
+  const words = d.alias.filter(a => !a[2] || a[2] === 3).map(a => [a[0], a[1]]);
+  return { count: rows.length, text: `{"v":1,"k":${JSON.stringify(N.map(n => n[0]))},"co":${d.cutAt.foods},"w":${JSON.stringify(words)},"f":[\n${rows.join(',\n')}\n]}\n` };
+}
 /* 地域の食品のファイル(foods-us.js)。<地域>.html が開くときに読み、index.html の同じ印の間と入れかえる */
 const regionFile = region => path.join(ROOT, `foods-${region}.js`);
 const regionText = (region, blocks) => `/* 自動で作る。手で直さない。直すのは データ/元/${region}/ の表。直したら node tools/build_foods.js --write */\n` +
@@ -526,6 +538,7 @@ const word = x => x ? '同じ' : '違う';
 const pair = a => `[${a.map(x => x == null ? '_' : x).join(',')}]`;
 const nutRow = n => `[${n.map(str).join(',')}]`;
 const co = coFile(half(d, true), app.kana, catOf);
+const ai = aiFile(d, N);
 const neta = require('./neta.js').build({ N, foods, fids, unit, std: nutrients.std, ...require('./neta.js').readMets(fs.readFileSync(INDEX, 'utf8')) });
 errors.push(...neta.errors);
 const fixed = {
@@ -547,7 +560,7 @@ const summary = [
   `栄養素の並び: index.html と${word(nApp)}、server/mcp.ts と${word(!nServer.length)}`,
   dishSummary,
 ].filter(Boolean);
-return { errors, warns, stale, summary, blocks, full, co, lockText, lockFile, N, words, catOf, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
+return { errors, warns, stale, summary, blocks, full, co, ai, lockText, lockFile, N, words, catOf, foods, unit, alias, rows: table.rows.filter(r => r['状態'] !== '廃止') };
 }
 
 /* ===== index.html の印の間を入れかえる ===== */
@@ -592,7 +605,7 @@ function compare(blocks) {
   return bad;
 }
 
-module.exports = { MEALNAMES, checkLock, readLock, readWords, generate, readStarters, readTargets, generateRegion, sanity, apply, compare, COFILE, COKEYS, readServerNutrients, serverDiff, INDEX };
+module.exports = { MEALNAMES, checkLock, readLock, readWords, generate, readStarters, readTargets, generateRegion, sanity, apply, compare, COFILE, AIFILE, COKEYS, readServerNutrients, serverDiff, INDEX };
 
 /* ===== アプリに入っていない地域の点検の表示 ===== */
 function printSanity(s, label) {
@@ -650,6 +663,7 @@ if (require.main === module) {
     if (next === html) console.log('index.html は変わりません');
     else { fs.writeFileSync(INDEX, next); console.log(`index.html の印の間を書きかえました(${Buffer.byteLength(html)} → ${Buffer.byteLength(next)} バイト)`); }
     if (readLock(COFILE) !== r.co.text) { fs.writeFileSync(COFILE, r.co.text); console.log(`foods-jp-co.js を書きました(${Buffer.byteLength(r.co.text)} バイト)`); }
+    if (readLock(AIFILE) !== r.ai.text) { fs.writeFileSync(AIFILE, r.ai.text); console.log(`foods-ai.json を書きました(食品 ${r.ai.count}、${Buffer.byteLength(r.ai.text)} バイト)`); }
     if (!fs.existsSync(r.lockFile) || fs.readFileSync(r.lockFile, 'utf8') !== r.lockText) { fs.writeFileSync(r.lockFile, r.lockText); console.log('出した番号の控え(ids.lock)を書きました'); }
     require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'table.js')], { stdio: 'inherit' });
   }
@@ -657,6 +671,7 @@ if (require.main === module) {
     const html = fs.readFileSync(INDEX, 'utf8');
     const bad = compare(r.full);
     if (readLock(COFILE) !== r.co.text) bad.push('foods-jp-co.js(会社の商品)が表と違います。node tools/build_foods.js --write で作り直します');
+    if (readLock(AIFILE) !== r.ai.text) bad.push('foods-ai.json(AI の受け口が読む食品の表)が表と違います。node tools/build_foods.js --write で作り直します');
     if (apply(html, r.blocks) !== html) bad.push('index.html の印の間の文字が、表から作る中身と違います');
     if (!fs.existsSync(r.lockFile) || fs.readFileSync(r.lockFile, 'utf8') !== r.lockText) bad.push('ids.lock(出した番号の控え)が表と違います。node tools/build_foods.js --write で作り直します');
     if (bad.length || r.stale.length) { console.log(`不一致(FAIL): ${bad.length + r.stale.length} 件\n  ${[...bad, ...r.stale].slice(0, 20).join('\n  ')}`); process.exitCode = 1; }

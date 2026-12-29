@@ -48,8 +48,8 @@ node tools/table.js
 
 ```sh
 node tools/build_foods.js           # 表の点検(何も書きかえない)
-node tools/build_foods.js --check   # index.html の中身が、表から作るものと同じかを比べる
-node tools/build_foods.js --write   # index.html の印の間と、データ/ の一覧表を作り直す
+node tools/build_foods.js --check   # index.html の中身・会社の商品(foods-jp-co.js)・AI の受け口が読む表(foods-ai.json)が、表から作るものと同じかを比べる
+node tools/build_foods.js --write   # index.html の印の間、foods-jp-co.js、foods-ai.json、データ/ の一覧表を作り直す
 node tools/build_foods.js --region us           # アメリカの表だけ点検
 node tools/build_foods.js --print --region us   # アメリカの JS の塊を tools/out/us.js に書き出す
 ```

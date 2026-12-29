@@ -31,13 +31,15 @@ async function contract() {
   // アプリの時計(固定)に合わせる。受け口は日本時間の今日を使う
   const NOWMS = h.getNow();
   const store = new Map();
-  let settings = {}, handler = null, pulls = 0, broken = null, failAt = 0;   // broken: 読むときに起こす失敗('net'=つながらない、500=サーバーの失敗、'off'=鍵が切られた)
-  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOWMS); } static now() { return NOWMS; } }
+  let settings = {}, handler = null, pulls = 0, broken = null, failAt = 0, skew = 0, foodsUp = false, foodsGot = 0;   // skew: 時計を進める分。foodsUp: 食品の表(foods-ai.json)が取れるか   // broken: 読むときに起こす失敗('net'=つながらない、500=サーバーの失敗、'off'=鍵が切られた)
+  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(NOWMS + skew); } static now() { return NOWMS + skew; } }
   const reply = x => Promise.resolve(new Response(JSON.stringify(x)));
   const ctx = vm.createContext({
-    console, Date: D, URL, Response, Request, crypto: require('crypto').webcrypto,
+    console, Date: D, URL, Response, Request, AbortSignal, crypto: require('crypto').webcrypto,
     Deno: { env: { get: () => 'x' }, serve: f => { handler = f; } },
     fetch: (url, init) => {
+      // 食品の表は、公開サイトでなく手元のファイルを読ませる(通信しない)
+      if (url.endsWith('/foods-ai.json')) { foodsGot++; return foodsUp ? Promise.resolve(new Response(read('foods-ai.json'))) : foodsGot % 2 ? Promise.reject(new TypeError('net')) : Promise.resolve(new Response('<html>', { status: 404 })); }
       const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
       if (fn === '_kr_ai_put' && failAt && --failAt === 0) return Promise.resolve(new Response('{}', { status: 500 }));
       if (fn === '_kr_ai_put') { store.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); return reply({}); }
@@ -102,10 +104,79 @@ async function contract() {
   }
   const T = mix.json('targets()');
   if (got.daily_targets.kcal.min !== T[0][0] || got.daily_targets.kcal.max !== T[0][1]) err('受け口', '目標カロリーが違います');
+  await foodList({ store, call, app, setFoods: v => { foodsUp = v; }, foodsGot: () => foodsGot, wait: ms => { skew += ms; } }); skew = 0;
   await requests({ store, call, failPut: n => { failAt = n; } });
   await edits({ store, call, setSettings: v => { settings = v; }, failPut: n => { failAt = n; } });
   await missing({ store, call, setSettings: v => { settings = v; }, failPut: n => { failAt = n; } });
   await gate({ store, post, call, setSettings: v => { settings = v; }, setBroken: v => { broken = v; }, pullsOf: () => pulls });
+}
+
+/* AI も、食品の表からさがして入れる(流れの図.md の 6-A):search_foods で候補 → add_food に food_id と g → 表の名前と数字が入る。表が取れない時・番号が無い時は、何も書かない */
+const FOODWORDS = ['食パン', '卵', '納豆', 'ごはん', 'ローストビーフ', 'きんぴら', '味噌汁', 'サニーレタス', 'コーヒー', '牛乳', 'バナナ', '鮭', '鶏むね', '豆腐', 'ヨーグルト', 'りんご', 'みかん', 'うどん', 'そば', 'カレーライス', 'ラーメン', '餃子', 'キャベツ', 'トマト', 'ブロッコリー', 'チーズ', 'おにぎり', 'さば', 'バター', 'ビール'];
+async function foodList({ store, call, app, setFoods, foodsGot, wait }) {
+  const want = (ok, msg) => { if (!ok) err('食品をさがす', msg); }, today = app.run('TODAY()');
+  const no = async (name, args, re, msg) => { const n = store.size; let e = ''; try { await call(name, args); } catch (x) { e = x.message; } want(re.test(e) && store.size === n, `${msg}: ${e || '通ってしまいました'}${store.size === n ? '' : '(記録が書かれた)'}`); };
+  store.clear();
+  // 表が1回も取れていない時:さがすと見積もりの案内。food_id 付きは断る。見積もりは入る
+  let r = await call('search_foods', { queries: ['ローストビーフ'] });
+  want(r.food_list_available === false && !r.results && /Estimate/.test(r.note) && /protein/.test(r.note), `表が取れない時の案内が違います: ${canon(r)}`);
+  await no('add_food', { date: today, items: [{ meal: 'breakfast', name: '見積もりの品', kcal: 100 }, { meal: 'breakfast', food_id: 'jp-0461', g: 70 }] }, /cannot be read/, '表が取れない時の food_id');
+  await call('add_food', { date: today, items: [{ meal: 'breakfast', name: '見積もりの品', g: 80, kcal: 100, p: 5, f: 3, c: 12, salt: 0.5 }] }); want(store.size === 1, '表が取れない時に、見積もりが入りません');
+  await no('search_foods', { queries: [] }, /Give 1 to 20/, '言葉なし'); await no('search_foods', {}, /Give 1 to 20/, '言葉なし');
+  // 表が取れる時
+  setFoods(true); store.clear();
+  r = await call('search_foods', { queries: ['ローストビーフ', 'きんぴら', 'なめこ 味噌汁', 'ろーすとびーふ', 'ﾛｰｽﾄﾋﾞｰﾌ', 'このよにないたべもの', ' '] });
+  const ids = i => r.results[i].candidates.map(c => c.food_id), F = app.json('FOODS'), FID = app.json('FID'), U = app.json('UNIT'), NOWT = app.json('NOWT'), kc = app.run('IX.kcal+FV'), row = id => F[FID.indexOf(id)];
+  want(r.food_list_available === true && r.results.length === 7 && r.results.every(x => x.candidates.length <= 5), `候補の形が違います: ${canon(r).slice(0, 300)}`);
+  [['jp-0461', 0], ['jp-0425', 1], ['jp-0968', 2], ['jp-0461', 3], ['jp-0461', 4]].forEach(([id, i]) => want(ids(i).includes(id), `「${r.results[i].query}」の候補に ${id} がありません: ${ids(i)}`));
+  want(ids(0)[0] === 'jp-0461' && !ids(5).length && !ids(6).length, `ぴったり同じ名前が1番目でない、または、無い言葉に候補が出ます: ${ids(0)} / ${ids(5)}`);
+  for (const x of r.results) for (const c of x.candidates) {
+    const f = row(c.food_id), u = U[c.food_id];
+    want(f && c.name === f[0] && c.kcal_per_100g === f[kc] && canon(c.serving) === canon(u ? { amount: u[0], g: u[1] } : undefined) && !!c.weight_not_published === NOWT.includes(c.food_id), `候補がアプリの表と違います: ${canon(c)}`);
+  }
+  // 表の数と中身が、アプリの食品(ふつうの食品+会社の商品)と同じ
+  const J = JSON.parse(read('foods-ai.json')), N = app.json('N').map(n => n[0]), FVn = app.run('FV');
+  want(J.f.length === F.length && canon(J.k) === canon(N), `foods-ai.json の食品の数か栄養素の並びが、アプリと違います: ${J.f.length} / ${F.length}`);
+  // アプリは開く時に、炭水化物・糖質・食物繊維を埋める(fillCarb)。表の生の値に同じ事をして比べる
+  const fill = v => app.json(`fillCarb(${JSON.stringify(v)})`), raw = x => N.map((k, j) => { const v = x[5].split(',')[j]; return v === undefined || v === '' ? null : +v; }), CB = app.json('CARB'), cut = f => f.slice(FVn, FVn + N.length).map(v => v ?? null);
+  const badRow = J.f.findIndex((x, i) => { if (x[0] !== FID[i] || x[1] !== F[i][0]) return true; const a = raw(x), b = cut(F[i]); return a.some((v, j) => !CB.includes(j) && v !== b[j]) || ((i % 97 === 0 || x[0] === 'jp-0461') && canon(fill(a).map(v => v ?? null)) !== canon(b)); });
+  want(J.co === app.run('FROM[1]'), `会社の商品が始まる位置が、アプリと違います: ${J.co}`);
+  want(badRow < 0, `foods-ai.json の ${badRow + 1} 番目の食品が、アプリと違います: ${canon(J.f[Math.max(0, badRow)]).slice(0, 120)}`);
+  // 番号と量で入れる:表の名前・番号・100g あたりの37個が入り、アプリが変えずに読む
+  r = await call('add_food', { date: today, items: [{ meal: 'breakfast', food_id: 'jp-0461', g: 70, name: 'ローストビーフ(約70g)', kcal: 1 }, { meal: 'breakfast', name: 'カロリーだけの品', kcal: 100 }, { meal: 'lunch', name: '見積もりの品', g: 50, kcal: 80, p: 4, f: 2, sug: 9, fib: 1 }] });
+  const rec = [...store.values()].find(e => e.data.fid === 'jp-0461'), beef = row('jp-0461');
+  want(rec && rec.kind === 'food' && rec.day === today && canon(rec.data) === canon({ n: beef[0], g: 70, m: 0, v: beef.slice(FVn, FVn + N.length).map(v => v ?? null), fid: 'jp-0461' }), `番号で入れた記録が、アプリが食品を入れた時の形と違います: ${canon(rec && rec.data).slice(0, 200)}`);
+  want(rec && rec.data.v.length === 37 && rec.data.v[N.indexOf('p')] > 0, 'たんぱく質が入っていません');
+  want(canon(r.saved.map(x => [x.name, x.kcal, x.source, x.saved_without])) === canon([[beef[0], Math.round(beef[kc] * 0.7), 'food_list', undefined], ['カロリーだけの品', 100, 'your_estimate', ['protein', 'fat', 'carbohydrate']], ['見積もりの品', 80, 'your_estimate', undefined]]), `返事が違います: ${canon(r.saved)}`);
+  want(/protein, fat, carbohydrate: カロリーだけの品\./.test(r.missing_nutrients || ''), `空の栄養素を伝えていません: ${r.missing_nutrients}`);
+  for (const e of store.values()) { app.run('globalThis').__e = JSON.stringify(e); app.run('{const e=JSON.parse(__e);delLocals(new Set([e.id]));putLocal(e.id,e)}'); want(canon((app.json('localEntries()')[e.id] || {}).data) === canon(e.data), `アプリが変えて読みます: ${canon(e.data).slice(0, 120)}`); }
+  { const d = (await call('get_records', { days: 1 })).days[0], f = d.foods.find(x => x.name === beef[0]); want(f && f.kcal === Math.round(beef[kc] * 0.7) && d.some_foods_lack_values_for.includes('p'), `読み直した記録が違います: ${canon(d.foods)}`); }
+  r = await call('add_food', { date: today, items: [{ meal: 'dinner', name: '全部ある品', kcal: 80, p: 4, f: 2, c: 10 }] }); want(!r.missing_nutrients, '空が無いのに、空と伝えています');
+  // 断る時は、その回は何も書かない(1品でも)
+  const ok1 = { meal: 'dinner', food_id: 'jp-0425', g: 60 };
+  await no('add_food', { date: today, items: [ok1, { meal: 'dinner', food_id: 'jp-0000', g: 50 }] }, /not in the food list.*search_foods/, '表に無い番号');
+  await no('add_food', { date: today, items: [ok1, { meal: 'dinner', food_id: 5, g: 50 }] }, /not in the food list/, '番号が文字でない');
+  await no('add_food', { date: today, items: [ok1, { meal: 'dinner', food_id: 'jp-0461' }] }, /needs g/, '量なし');
+  await no('add_food', { date: today, items: [ok1, { meal: 'dinner', food_id: 'jp-0461', g: 6000 }] }, /needs g/, '量が多すぎ');
+  await no('add_food', { date: today, items: [ok1, { meal: 'dinner', g: 50 }] }, /either food_id and g/, '名前もカロリーも番号も無い');
+  // 重さが公表されていない食品は、候補に、そう書く
+  { const id = NOWT[0], x = (await call('search_foods', { queries: [row(id)[0]] })).results[0].candidates.find(c => c.food_id === id); want(x && /g = 100/.test(x.weight_not_published) && x.serving.g === 100, `重さの無い食品の案内がありません: ${canon(x)}`); }
+  // アプリでさがして1番目に出る物が、受け口の候補に入る(よく使う言葉で。さがし方は2か所にあるので、ここで見張る)
+  r = await call('search_foods', { queries: FOODWORDS.slice(0, 20) }); const r2 = await call('search_foods', { queries: FOODWORDS.slice(20) }), res = r.results.concat(r2.results);
+  want(FOODWORDS.length === 30 && res.length === 30, 'よく使う言葉が30個でない');
+  FOODWORDS.forEach((w, i) => { const top = app.json(`(()=>{const R=rankFoods(${JSON.stringify(w)},matchCtx(0)),x=R[0]||(y=>y&&{f:y[0],i:y[1]})(findFoods(allFoods().map((f,i)=>[f,i]),qForms(${JSON.stringify(w)}))[0]);return x?[FID[x.i],x.f[0]]:null})()`), got = res[i].candidates.map(c => c.food_id);
+    want(top && got.includes(top[0]), `「${w}」: アプリの1番目 ${top && top.join(' ')} が、受け口の候補にありません: ${res[i].candidates.map(c => c.name).join(' / ')}`); });
+  // 「AIにまかせる」の答えも、番号で入れられる
+  store.set('ask-ff1', { id: 'ask-ff1', day: today, kind: 'note', data: { text: 'きんぴらを小鉢で', ask: 2, at: '19:00' } });
+  await call('add_food', { request_id: 'ask-ff1', items: [ok1] });
+  want(canon([...store.values()].filter(e => e.id.startsWith('aiff1-')).map(e => [e.data.fid, e.data.g, e.data.m])) === canon([['jp-0425', 60, 2]]) && store.get('ask-ff1').data.done === true, '頼みごとの答えが、番号で入りません');
+  // 10分たって取り直す時にサイトが落ちていても、持っている古い表で答える。10分の内は、取りに行かない
+  let n = foodsGot(); await call('search_foods', { queries: ['卵'] }); want(foodsGot() === n, '10分の内に、表を取り直しています');
+  setFoods(false); wait(11 * 60e3); n = foodsGot();
+  r = await call('search_foods', { queries: ['ローストビーフ'] }); want(foodsGot() === n + 1 && r.food_list_available === true && r.results[0].candidates[0].food_id === 'jp-0461', '取り直せない時に、古い表で答えていません');
+  await call('search_foods', { queries: ['卵'] }); want(foodsGot() === n + 1, '取り直せなかった直後に、また取りに行っています');
+  wait(2 * 60e3); setFoods(true); await call('search_foods', { queries: ['卵'] }); want(foodsGot() === n + 2, '取り直せなかった1分あとに、取り直していません');
+  store.clear();
 }
 
 /* AIが直す・消す:許したときだけ、番号と名前が合う1件だけ。元の中身が控えに残り、アプリで戻すと元どおり */
@@ -273,6 +344,7 @@ function assets() {
 /* ===== 食品の表:一覧にするだけ ===== */
 function foods() {
   const r = build.generate();
+  if (!fs.existsSync(build.AIFILE) || fs.readFileSync(build.AIFILE, 'utf8') !== r.ai.text) err('食品をさがす', 'foods-ai.json(AI の受け口が読む食品の表)が、表から作った物と違います。node tools/build_foods.js --write で作り直します');
   const app = h.load();
   const F = app.json('FOODS'), N = app.json('N'), U = app.json('UNIT');
   const ix = Object.fromEntries(N.map((x, i) => [x[0], i + 2]));

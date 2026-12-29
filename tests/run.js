@@ -2212,7 +2212,7 @@ test('ホームページ: 7枚は、元(データ/ページ と ui.csv)から作
   // 公開先の住所の元は、index.html の canonical。ドメインを変えるときに、直し忘れをここで見つける
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), mcp = fs.readFileSync(path.join(root, 'server/mcp.ts'), 'utf8'), base = /<link rel="canonical" href="([^"]+)"/.exec(html)[1];
   assert(html.includes(`property="og:url" content="${base}"`) && html.includes(`property="og:image" content="${base}icon-512.png"`), 'index.html の og の住所が canonical とちがう');
-  assert(mcp.includes(`websiteUrl: "${base}about.html"`), 'server/mcp.ts の websiteUrl が canonical とちがう(直したら配置もする)');
+  assert(mcp.includes(`const SITE = "${base}";`) && mcp.includes('websiteUrl: `${SITE}about.html`') && mcp.includes('FOODS_URL = SITE + "foods-ai.json"'), 'server/mcp.ts の公開サイトの住所(SITE)が canonical とちがう(直したら配置もする)');
   assert(mcp.includes(`serverInfo: { name: "${a.run('APPNAME')}", title: "${a.run('APPNAME')}"`), '受け口が名乗る名前が、アプリの名前とちがう');
   for (const w of ['app.sub', 'app.desc']) assert(out['about.html'].includes(a.run(`t('${w}')`)));
   // ロゴの下の字の決まり(仕様書 6-3):言葉は app.sub のまま、「・」だけ出さない。2行に分ける所は1か所
