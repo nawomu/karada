@@ -218,7 +218,8 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .nut{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;padding:7px 0;font-size:13px;width:100%;min-height:44px;text-align:left;cursor:pointer}
 .nut .st::after{content:"›";color:var(--sub);font-weight:400;font-size:15px;margin-left:6px}
 .nut.csub,.nrow.csub>span:first-child{padding-left:16px} .ctot{font-size:11px;color:var(--sub);margin-left:4px} .nrow .ctot{display:inline}
-.nut .bar{grid-column:1/-1;grid-row:2} .nut .eat{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.55;color:var(--sub)} .nut .eat b{color:var(--low);margin-right:2px} .nut .eat span{white-space:nowrap} .nut .pc{font-size:15px;margin-left:4px}
+.pnone{margin:6px 0 0} .pnone:empty{display:none}
+.nut .bar{grid-column:1/-1;grid-row:2} .nut .eat{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.55;color:var(--sub)} .nut .eat span{white-space:nowrap} .nut .pc{font-size:15px;margin-left:4px}
 .nut .st{text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}
 .nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--over)} .nut .st.under{color:var(--low)}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--over)} .nut.under .bar i{background:var(--low)}
@@ -1109,7 +1110,8 @@ const WORDS={
 'today.nut.left':['{day}あと{n}','{day}: {n} to go'],
 'today.nut.remain':['残り{n}','{n} left'],
 'today.nut.pinHint':['「{goals}」の☆を押すと、ここに出ます。','Tap ☆ in {goals} to show items here.'],
-'today.nut.eat':['{food}{amount}で{n}','{food} ({amount}) {n}'],
+'today.nut.from':['{food} {n}','{food} {n}'],
+'food.prev.kcalOnly':['この記録には、カロリーだけが入っています。「—」は、数字が無い栄養素です(0とはかぎりません)。','This record has calories only. “—” means there is no value (not necessarily 0).'],
 'today.nut.missing':['※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。','※ Some foods or records have no value for that nutrient, so the real amount may be higher.'],
 'today.nut.note':['1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。','No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.'],
 'diary.btn.write':['{name}の日記を書く','Write a diary entry: {name}'],
@@ -3720,7 +3722,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.132'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.133'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8041,14 +8043,22 @@ function foodNut(f,g){const T=targets(),v=rowV(f);let none=false;
   const h=GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(row).join('')}`).join('');
   return `<div class="fnut">${h}<p class="note">${t('today.nut.band')}<br>${t('look.note')}${none?'<br>'+t('look.noneNote'):''}</p></div>`}
 const barsOn=q=>document.querySelectorAll(q+' [data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
-function nutRows({t:tot,cp,miss,ex,T,k,sum,avg,cavg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};let pool; // 食材例(足りない行の下の小さい字)を選ぶもと
-  // 右は「231/1209mg 19%」、足りない行の下は「今日あと81%:牛乳コップ1杯で18%…」。%は、1日の目標の下限(増やすことをすすめない脂質・炭水化物などと、下限の無い塩分などは上限)を100とした数なので、足して見くらべられる
-  const baseOf=i=>goalOf(T,i),pc=(a,i)=>r0(a/baseOf(i)*100)+'%',eats=(i,a)=>[k>1?t('today.nut.today',{day:dw,n:pc(tot[i],i)}):'',`<b>${a>0?t('today.nut.left',{day:dw,n:pc(a,i)}):WORD.under}</b>`,suggFor(i,T,pool||(pool=safeFoods(allFoods(),T,cp)),5).map(x=>`<span>${t('today.nut.eat',{food:esc(x.n.replace(/\(.*?\)/g,'')),amount:esc((unitOf(x.f)||[x.g+'g'])[0]),n:pc(x.a,i)})}</span>`).join(t('common.listSep'))].filter(Boolean).join(' ');
+/* 何から摂ったか:見ている日々(ks)の記録を、食品ごと(番号)に足して、多い順に並べる。決めるのは、ここ1か所(今日の画面の行の下の3つと、行を押した窓の内訳が、同じ物を読む)。
+   all=[名前, 量の合計](0より多い物だけ。出す名前は、いちばん新しい記録のもの)/ no=数値の無い食品 / total=all の合計。1日あたりにするのは、読む側(k で割る) */
+function nutSources(i,ks){const by=new Map(),no=new Map();
+  ks.forEach(d=>getDay(d).foods.forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
+  const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {all,no,total:all.reduce((a,r)=>a+r[1],0)}}
+const NUTFROM=3; // 今日の画面の行の下に出す数
+function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};
+  // 右は「231/1209mg 19%」、行の下は「何を食べてこの数字か」の多い順に3つ(「納豆 12%・牛乳 5%」)。%は、1日の目標の下限(増やすことをすすめない脂質・炭水化物などと、下限の無い塩分などは上限)を100とした数なので、足すと右の%になる。目標の無い栄養素は、量で出す。
+  // 「何を食べたらよいか」は、行を押した窓(nutSheet の「とるとよいもの」)にある
+  // 数日の平均で足りない行は、その日の分だけの%(「今日の分は53%」)を先に言う
+  const baseOf=i=>goalOf(T,i),pc=(a,i)=>r0(a/baseOf(i)*100)+'%',from=i=>nutSources(i,ks).all.slice(0,NUTFROM).map(([n,a])=>[n,baseOf(i)?pc(a/k,i):fmt(a/k,i)+N[i][2]]).filter(x=>parseFloat(x[1])>0).map(([n,x])=>`<span>${t('today.nut.from',{food:esc(n.replace(/\(.*?\)/g,'')),n:x})}</span>`).join(dot());
   o.row=(i,plain)=>{const n=N[i],kc=i===IX.kcal,[l,u]=kc?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=kc?net:avg[i],c=kc?net:cavg[i],none=l==null&&u==null;
     const cap=!kc&&k>1&&u!=null&&dayCap(i)&&cp[i]>u,st=kc?(rest?'':stateOf(net,lo,hi)):cap?'over':nutState(v,l,u,c); // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
-    let left=0;const base=kc?null:baseOf(i),eat=st==='under'&&!plain&&!kc&&!NOSUG.includes(i);const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):cap&&c<=u?t('today.nut.cap',{day:dw,n:r0(cp[i]/u*100)+'%'}):st==='over'?`${fmt(c-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-c,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(left=Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
+    const base=kc?null:baseOf(i),eat=!plain&&!kc;const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):cap&&c<=u?t('today.nut.cap',{day:dw,n:r0(cp[i]/u*100)+'%'}):st==='over'?`${fmt(c-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-c,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
     if(miss[i])o.any=true;
-    return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b>${eat?'':' '+txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?eats(i,left):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
+    return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b> ${txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?[k>1&&st==='under'&&base&&!NOSUG.includes(i)?`<span>${t('today.nut.today',{day:dw,n:pc(tot[i],i)})}</span>`:'',from(i)].filter(Boolean).join(' '):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
   return o}
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const vs=viewStats(),day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=vs,planned=planOf(cur);
@@ -8636,9 +8646,7 @@ function nutSheet(i,span){
   const V=span?spanStats(span):viewStats(),{T,ks,k,sum,avg,lo,hi,miss}=V,[,name,unit]=N[i],dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const {t:tot,ex,multi}=V,unk=span&&unknownShare(i,ks)>1/3;
   const [l,u]=i===IX.kcal?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i];
-  const by=new Map(),no=new Map();   // 食品ごと(番号)にまとめる。出す名前は、いちばん新しい記録のもの
-  ks.forEach(d=>getDay(d).foods.forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
-  const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),total=all.reduce((a,r)=>a+r[1],0),rest=all.slice(8);
+  const {all,no,total}=nutSources(i,ks),rest=all.slice(8); // 食品ごとの内訳(今日の画面の行の下と同じ物)
   const L=all.slice(0,8);if(rest.length)L.push([t('common.other',{n:rest.length}),rest.reduce((a,r)=>a+r[1],0)]);
   const hid=i===IX.kcal&&S.hideK,range=hid?'':rangeTxt(l,u,i);
   let h=(hid?'':`<p class="note" style="margin:0">${range?`${i===IX.kcal&&!span?{0:t('nutsheet.body.target0',{day:dw}),50:t('nutsheet.body.target1',{day:dw}),[EXREC]:t('nutsheet.body.targetRec',{day:dw,rate:EXREC}),100:t('nutsheet.body.target2',{day:dw})}[exRate()]:i===IX.kcal&&V.pa?t('nutsheet.body.dailyPlan'):t('nutsheet.body.daily')} <b class="num">${range}</b>`:t('nutsheet.body.noTarget')}</p>`)+
@@ -8646,7 +8654,8 @@ function nutSheet(i,span){
     (span&&!ks.length?'':`<h4 class="xh">${span?t('nutsheet.body.spanAvg',{n:span,m:ks.length}):multi&&k>1?t('nutsheet.body.daysAvg',{n:k}):t('nutsheet.body.dayTotal',{day:dw})} <span class="num">${unk?'−':hid?kc(''):fmt(avg[i],i)}</span>${unk||hid?'':unit}${i===IX.kcal?t('nutsheet.body.eatenMark'):''}</h4>`)+
     (i===IX.a&&u!=null&&VEGA.size&&!unk?`<p class="note">${t('nutsheet.body.capA',{n:fmt(V.cavg[i],i)+unit})}</p>`:'')+
     (unk?`<p class="note">${t('nutsheet.body.unknown')}</p>`:'')+
-    (L.map(([n,a])=>{const p=a/total*100;return `<div class="src"><div><span>${esc(n)}</span><b class="num">${hid?'':fmt(a/k,i)+unit}<small>${p<1?t('nutsheet.body.under1'):r0(p)+'%'}</small></b></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')||
+    (L.map(([n,a])=>{const p=a/total*100,g=i===IX.kcal?0:goalOf(T,i),q=g?a/k/g*100:p; // 字の%は、今日の画面の行と同じで、1日の目標を100とした数(目標の無い栄養素とカロリーは、合計の中の割合)。棒は、合計の中の割合
+      return `<div class="src"><div><span>${esc(n)}</span><b class="num">${hid?'':fmt(a/k,i)+unit}<small>${q<1?t('nutsheet.body.under1'):r0(q)+'%'}</small></b></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')||
       `<div class="empty">${ks.some(d=>getDay(d).foods.length)?t('nutsheet.body.noFoodHas'):span?t('nutsheet.body.noneInSpan',{n:span}):t('nutsheet.body.noRecord')}</div>`)+
     (no.size?`<p class="note">${t('nutsheet.body.noValue',{list:esc([...no.values()].join(t('common.listSep')))})}</p>`:'');
   // おすすめは「とるとよいもの」と同じ考え方(カロリー・脂質・炭水化物には出さない)
@@ -11089,7 +11098,7 @@ function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)f
     ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(u[0]),g:u[1]})}</p>`:''}
     <div class="chips">${(c?[[c.n/2,t('food.half')]]:u?[...REGION==='us'?[]:[[4,'1/4'],[3,'1/3']].map(([k,l])=>[Math.round(u[1]/k*10)/10,l]),[Math.round(u[1]/2*10)/10,t('food.half')],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
       .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
-    </div><div class="prev" id="prev"></div><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
+    </div><div class="prev" id="prev"></div><p class="note pnone" id="pnone"></p><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
 // row は、食品の一覧に無い物(前の記録だけにある名前)を開くとき。1つ分は、前に食べた量
 function foodDetail(i,row,prev){
   const f=row||allFoods()[i],u=row?[t('food.prevAmt'),prev]:unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;fs.typed=fs.szt=false;fs.more=UNIT2[rowKey(f)];const was=lastGrams(rowKey(f),fs.m);
@@ -11109,6 +11118,7 @@ function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=f
   const sz=$('#szs');if(sz&&fs.sz)sz.innerHTML=szTiles();
   if(fs.w)$('#wnote').textContent=fs.wo?t('food.wasteOn',{part:fs.w[0],g}):t('food.wasteOff',{part:fs.w[0]});
   $('#prev').innerHTML=[IX.kcal,IX.p,IX.f,IX.salt,...CARB.filter(i=>i===IX.c||f[i+FV]!=null),IX.a,IX.d].map(i=>`<div class="${carbCls(i)}"><b class="num">${i!==IX.kcal?c(i):kc(c(i))}</b>${i!==IX.kcal?`${N[i][1]}${carbTag(i)} ${N[i][2]}`:N[i][2]}</div>`).join('');
+  const pn=$('#pnone');if(pn)pn.textContent=f[IX.kcal+FV]!=null&&[IX.p,IX.f,IX.c].every(i=>f[i+FV]==null)?t('food.prev.kcalOnly'):''; // カロリーしか無い記録(AI が書いた物・カロリーだけで入れた物)は、「—」の訳を1行で言う
   const fn=$('#fnut');if(fn){fn.innerHTML=foodNut(f,g);barsOn('#fnut')} // いま打っている量の、全部の栄養成分
 }
 /* ざっくり記録:外食などを、カロリー(と分かれば PFC)だけで入れる。追加と直すときで同じ欄を使う */

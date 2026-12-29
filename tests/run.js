@@ -883,17 +883,38 @@ test('AIに聞いてみよう: つないだのに7日使っていない人と、
   assert(page.includes('<p>' + a.json('out')[0] + '</p>')); for (const x of a.json('AITIPS.map(aiTipText)')) assert(page.includes('<p>' + x + '</p>'), x);
   a.click('aitipx'); assert(!on(a)); a.run('S.aiTip=shift(TODAY(),-29)'); assert(!on(a)); a.run('S.aiTip=shift(TODAY(),-30)'); assert(on(a));
 });
-test('栄養素の行: 「何分の何」と%を出し、足りない行の下に、あと何%と、身近な食材の量と%を多い順に出す', () => {
+test('栄養素の行: 「何分の何」と%を出し、行の下に、何を食べてこの数字になったかを多い順に3つ出す(窓の内訳と同じ物)', () => {
   const a = load(); a.run("S.guide=1;S.days={};food(0,FOODS[foodAt('jp-0317')].slice(FV));render()");
-  const v = a.view(), row = v.split('<button class="nut ').find(x => x.includes('>カルシウム')), T = a.json('targets()[IX.ca]');
+  const rows = v => v.split('<button class="nut ').slice(1).map(x => x.split('</button>')[0]);
+  let v = a.view(), row = rows(v).find(x => x.includes('>カルシウム')); const T = a.json('targets()[IX.ca]');
   assert(row.startsWith('under') && row.includes('/' + a.run('fmt(targets()[IX.ca][0],IX.ca)') + 'mg') && /class="pc num">\d+%</.test(row));
-  assert(/今日あと\d+%/.test(row) && !/あと\d+mg/.test(row) && /牛乳コップ1杯で29%/.test(row), row);
-  const eat = row.match(/で(\d+)%/g).map(x => +x.match(/\d+/)[0]); assert(eat.length === 5 && eat.every((x, i) => !i || x <= eat[i - 1]), String(eat));
-  assert(T[0] === 750 && !v.split('<button class="nut ').filter(x => !x.startsWith('under')).some(x => x.split('</button>')[0].includes('class="eat"')), '足りている行には出さない');
+  assert(T[0] === 750 && /今日あと\d+mg/.test(row) && !/コップ1杯で/.test(v), '候補は一覧に出さない(行を押した窓にある)');
+  const eatOf = r => ((r.split('class="eat">')[1] || '').match(/<span>.*?<\/span>/g) || []).map(x => x.replace(/<[^>]+>/g, ''));
+  assert.strictEqual(eatOf(row).length, 1, row); // 1品だけ:その品と、行と同じ%
+  assert.strictEqual(eatOf(row)[0].match(/(\d+)%$/)[1], row.match(/class="pc num">(\d+)%/)[1]);
+  // 4品入れると3つ。多い順で、足しても行の%をこえない。足りている行にも出る。窓の上から3つと同じ名前・同じ%
+  a.run("['jp-0317','jp-1834','jp-0001','jp-1500'].forEach((k,j)=>{const i=foodAt(k);if(i>=0)food(j%3,FOODS[i].slice(FV))});render()"); v = a.view();
+  let seen = 0;
+  for (const r of rows(v)) { const e = eatOf(r); if (!e.length) continue; seen++;
+    assert(e.length <= 3, r); const pcs = e.map(x => /%$/.test(x) ? +x.match(/(\d+)%$/)[1] : null), top = r.match(/class="pc num">(\d+)%/);
+    if (top && pcs.every(x => x != null)) { assert(pcs.every((x, i) => !i || x <= pcs[i - 1]), e.join('/')); assert(pcs.reduce((s, x) => s + x, 0) <= +top[1] + 2, e.join('/') + ' > ' + top[1]); }
+    const i = +r.match(/data-i="(\d+)"/)[1]; a.run(`nutSheet(${i})`);
+    const src = a.sheet().split('<div class="src">').slice(1, 1 + e.length).map(x => x.split('</span>')[0].replace(/<[^>]+>/g, '').replace(/\(.*?\)/g, ''));
+    assert.deepStrictEqual(e.map(x => x.replace(/ [^ ]+$/, '')), src, '窓と同じ順・同じ名前'); a.run('closeSheet()'); }
+  assert(seen >= 5, '行の下の内訳が出ている: ' + seen);
+  assert(rows(v).some(r => !r.startsWith('under') && r.includes('class="eat"')), '足りている行にも出す');
+  assert(!rows(v).find(x => x.includes('data-i="' + a.run('IX.kcal') + '"')).includes('class="eat"'), 'カロリーの行には出さない');
+  const z = load(); z.run("S.guide=1;S.days={};render()"); assert(!z.view().includes('class="eat"'), '何も食べていない日は出さない');
   // どの栄養素にも、印を付けた食材が3つ以上ある。会社の商品は出さない
   const few = a.json("N.map((n,i)=>NOSUG.includes(i)||targets()[i][0]==null?null:[n[1],suggFor(i,targets(),FOODS,10)]).filter(x=>x&&(x[1].length<3||x[1].some(y=>!EXFOOD.has(rowKey(y.f))))).map(x=>[x[0],x[1].length])");
   assert.deepStrictEqual(few, []);
   a.run('nutSheet(IX.ca,0)'); assert((a.sheet().match(/data-act="sugg"/g) || []).length === 10);
+});
+test('記録を直す窓: カロリーしか無い記録(AI が書いた物など)は、「—」の訳を1行で言う。数字のある記録には出さない', () => {
+  const a = load({ guide: 1 }); a.run("S.days[TODAY()]={foods:[{id:'k1',n:'ローストビーフ',g:100,m:0,v:[171]},{id:'k2',n:'卵',g:50,m:0,v:[70,6,5,0.2]}],ex:[]};render()");
+  const note = a.run("t('food.prev.kcalOnly')"); assert(note.includes('カロリーだけ'));
+  a.run("editFood('k1')"); assert.strictEqual(a.run("$('#pnone').textContent"), note); a.run('closeSheet()');
+  a.run("editFood('k2')"); assert.strictEqual(a.run("$('#pnone').textContent"), '');
 });
 test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない・多いものは断る', () => {
   const a = load();

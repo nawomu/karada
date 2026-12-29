@@ -380,7 +380,8 @@ today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語�
 today.nut.left,{day}あと{n},{day}: {n} to go,今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
 today.nut.pinHint,「{goals}」の☆を押すと、ここに出ます。,Tap ☆ in {goals} to show items here.,今日の画面。英語は未確認
-today.nut.eat,{food}{amount}で{n},{food} ({amount}) {n},今日の画面。足りない栄養素の棒の下。例:牛乳コップ1杯で18%。英語は未確認
+today.nut.from,{food} {n},{food} {n},今日の画面。栄養素の棒の下。何を食べてこの数字になったかの多い順に3つ。例:納豆 12%。英語は未確認
+food.prev.kcalOnly,この記録には、カロリーだけが入っています。「—」は、数字が無い栄養素です(0とはかぎりません)。,This record has calories only. “—” means there is no value (not necessarily 0).,量を決める窓・記録を直す窓。カロリーしか無い記録の、数字の箱の下。英語は未確認
 today.nut.missing,※ その栄養素の数値が無い食品や記録が含まれるので、実際はもう少し多い可能性があります。,"※ Some foods or records have no value for that nutrient, so the real amount may be higher.",今日の画面。英語は未確認
 today.nut.note,1日でぴったり合わせる必要はありません。数日の平均が青緑の帯に入っていれば大丈夫です。上に出す項目は「{goals}」の☆で選べます。,No need to be exact each day; it is fine if the average of several days is in the teal band. Choose the items shown at the top with ☆ in {goals}.,今日の画面。英語は未確認
 diary.btn.write,{name}の日記を書く,Write a diary entry: {name},日記(今日の画面と日記の流れ)。英語は未確認
