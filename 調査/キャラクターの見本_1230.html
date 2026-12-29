@@ -59,15 +59,18 @@ const neck=()=>poly([[150,222],[250,222],[222,300],[178,300]]);
 const stalk=()=>limb([[200,294],[200,336]],54);
 const legs=(w=24,y0=346)=>limb([[188,y0],[176,410]],w)+limb([[212,y0],[226,410]],w)+feet(176,226);
 
-const RUN='.38s';
-const AN=(a,b)=>`<animate attributeName="d" dur="${RUN}" repeatCount="indefinite" values="${a};${b};${a}" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>`;
-const LB=(a,b,w,st='currentColor')=>`<path d="${a}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${AN(a,b)}</path>`;
-/* A=アイコンの姿、B=手足を入れかえた姿 */
-const ARM1=['M252.5 314.5L192.3 303.5L169.0 349.9','M252.5 314.5L300 345L345 320'],ARM2=['M277.9 322.3L345.7 346.5L376.8 309.9','M277.9 322.3L225 330L190 365'];
-const LEG1=['M239.9 380.0L200.3 432.6L144.5 401.7','M239.9 380.0L300 410L330 455'],LEG2=['M248.5 396.9L310.6 403.4L322.6 461.0','M248.5 396.9L205 440L150 415'];
-const LOGO_LIMBS=LB(...ARM1,40)+LB(...LEG1,40)+LB(...LEG2,40)+`<path d="M269.0 312.0L247.9 380.0" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/>`+LB(...ARM2,40);
-const NETLEGS=LB(LEG1[0]+LEG2[0],LEG1[1]+LEG2[1],40,'url(#net)');
-const HANDMOVE=`<animateTransform attributeName="transform" type="translate" dur="${RUN}" repeatCount="indefinite" values="0 0;-187 55;0 0" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>`;
+const RUN='.38s',CYC='.76s';
+/* 手足は4つの姿を回る:A(アイコンの姿)→ 間 → B(手足を入れかえた姿)→ 間 → A */
+const AN=v=>`<animate attributeName="d" dur="${CYC}" repeatCount="indefinite" values="${v[0]};${v[1]};${v[2]};${v[3]};${v[0]}" keyTimes="0;.25;.5;.75;1"/>`;
+const LB=(v,w,st='currentColor',sq=0)=>`<path d="${v[0]}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="${sq?'square':'round'}" stroke-linejoin="${sq?'miter':'round'}">${AN(v)}</path>`;
+const ARM1=['M252.5 314.5L192.3 303.5L169.0 349.9','M252.5 314.5L228 352L262 374','M252.5 314.5L300 345L345 320','M252.5 314.5L228 352L262 374'];
+const ARM2=['M277.9 322.3L345.7 346.5L376.8 309.9','M277.9 322.3L292 360L322 350','M277.9 322.3L225 330L190 365','M277.9 322.3L292 360L322 350'];
+const LEG1=['M239.9 380.0L200.3 432.6L144.5 401.7','M239.9 380.0L276 426L244 462','M239.9 380.0L300 410L330 455','M239.9 380.0L240 436L216 470'];
+const LEG2=['M248.5 396.9L310.6 403.4L322.6 461.0','M248.5 396.9L246 440L222 470','M248.5 396.9L205 440L150 415','M248.5 396.9L282 432L250 464'];
+const mkLimbs=sq=>LB(ARM1,sq?36:40,'currentColor',sq)+LB(LEG1,sq?36:40,'currentColor',sq)+LB(LEG2,sq?36:40,'currentColor',sq)+`<path d="M269.0 312.0L247.9 380.0" fill="none" stroke="currentColor" stroke-width="${sq?96:76}" stroke-linecap="${sq?'square':'round'}"/>`+LB(ARM2,sq?36:40,'currentColor',sq);
+const LOGO_LIMBS=mkLimbs(0),ROBO_LIMBS=mkLimbs(1);
+const NETLEGS=LB(LEG1.map((x,k)=>x+LEG2[k]),40,'url(#net)');
+const HANDMOVE=`<animateTransform attributeName="transform" type="translate" dur="${CYC}" repeatCount="indefinite" values="0 0;-55 40;-187 55;-55 40;0 0" keyTimes="0;.25;.5;.75;1"/>`;
 const BOB=`<animateTransform attributeName="transform" type="translate" dur="${RUN}" repeatCount="indefinite" values="0 0;0 -10;0 0"/>`;
 const LOGO_NECK=`<path d="M132.0 222.0L215.3 277.0L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308.0L233.0 330.0L304.0 330.0L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287.0L324.6 283.9L328.4 281.1L332.6 278.5L382.0 252.0L410.0 215.0L140.0 185.0Z" fill="currentColor"/>`,LOGO_HEAD=`<g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.1800 1.1800) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46.0"/><circle cx="152" cy="104" r="48.0"/><circle cx="208" cy="68" r="50.0"/><circle cx="278" cy="60" r="52.0"/><circle cx="342" cy="92" r="50.0"/><circle cx="386" cy="150" r="46.0"/><circle cx="184" cy="166" r="40.0"/><circle cx="254" cy="176" r="42.0"/><circle cx="326" cy="166" r="40.0"/></g></g>`,LOGO_Z=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M68.6 151.4L126.4 204.4" stroke="var(--cut)" stroke-width="33.8"/><path d="M126.4 204.4L174.3 162.9" stroke="var(--cut)" stroke-width="33.8"/><path d="M174.3 162.9L224.2 180.1" stroke="var(--cut)" stroke-width="33.8"/></g>`,LOGO_EYES=`<circle cx="277.0" cy="198.4" r="19.9" fill="var(--cut)"/><circle cx="327.5" cy="215.9" r="19.9" fill="var(--cut)"/>`;
 /* 全員、今のアイコン(logo.svg)のブロッコZと同じ体・同じ走る姿。頭と小物だけを変える */
@@ -97,19 +100,21 @@ const CH=[
  +limb([[306,286],[344,300]],22)
  +`<path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/>`
  +`<path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/>`+cutPath('M164 186Q200 214 236 186',9)+cutLine([[234,192],[236,214]],7)+eye(236,219,7)+T('F',200,338,96,0)},
-{n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみ、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
+{n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみに大きな S、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
  H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),
  `<defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs>`
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
- +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',258,366,58,17))},
-{n:'ミス・キャンディー',s:'敵か、味方か',c:'#35cfc0',r:'ポップで、キュート。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、ふりふりのスカート。ブロミーのリボンと、同じ形。',q:'ねえ…ひとくちだけ。ね?',d:()=>fig(
- H(`<circle cx="276" cy="184" r="108"/><path stroke="currentColor" stroke-width="16" stroke-linejoin="round" d="M184 180L104 120Q80 150 104 184Q80 214 108 244Z"/><path stroke="currentColor" stroke-width="16" stroke-linejoin="round" d="M368 180L448 120Q472 150 448 184Q472 214 444 244Z"/>`),
- `<polygon points="264,322 186,398 318,414" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><circle cx="198" cy="402" r="22" fill="currentColor"/><circle cx="250" cy="410" r="22" fill="currentColor"/><circle cx="302" cy="416" r="22" fill="currentColor"/>`
- +`<circle cx="252" cy="196" r="24" fill="var(--cut)"/><circle cx="260" cy="188" r="8" fill="currentColor"/>`
- +`<path d="M232 176L220 162M246 170L240 154" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round"/>`
- +`<path d="M306 214q20 -16 40 4M350 214L364 206M342 204L352 192" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/>`
- +`<path d="M276 246q16 12 30 4" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round"/>`)},
+ +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',282,128,96,6))},
+{n:'ミス・キャンディー',s:'敵か、味方か',c:'#35cfc0',r:'走らない(甘い物の仲間は、走らなくていい)。少しぽっちゃり。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、ふりふりのスカート。',q:'ねえ…ひとくちだけ。ね?',d:()=>
+ `<path fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round" d="M120 136L52 86Q32 112 52 140Q32 166 56 190Z"/><path fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round" d="M280 136L348 86Q368 112 348 140Q368 166 344 190Z"/>`
+ +circ(200,140,94)+`<ellipse cx="200" cy="282" rx="60" ry="54" fill="currentColor"/>`
+ +poly([[146,290],[112,356],[288,356],[254,290]],10)+circ(130,358,20)+circ(176,362,20)+circ(224,362,20)+circ(270,358,20)
+ +limb([[182,380],[180,410]],20)+limb([[218,380],[220,410]],20)+feet(180,220)
+ +limb([[150,268],[120,294],[146,314]],18)+limb([[250,266],[292,250],[306,212]],18)
+ +eye(172,150,22)+circ(179,143,7)+cutLine([[154,132],[144,120]],6)+cutLine([[166,126],[160,112]],6)
+ +cutPath('M214 160q17 -14 34 3',7)+cutLine([[250,160],[262,153]],6)+cutLine([[243,151],[251,140]],6)
+ +cutPath('M186 188q14 11 27 3',6)},
 {n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ(丸い穴が口)、ポテト(紙の入れ物)、コーラ(ストロー)。「L!L!」とはやす。',q:'L!L!',d:()=>`<g transform="translate(6 -50)">`
  +circ(84,376,60)+eye(84,392,21)+eye(64,346,8)+eye(104,346,8)+limb([[66,434],[64,462]],14)+limb([[102,434],[104,462]],14)
  +`<path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M158 346Q205 322 252 346L240 432L170 432Z"/>`
@@ -117,9 +122,10 @@ const CH=[
  +eye(190,376,7)+eye(220,376,7)+cutPath('M192 398Q205 408 218 398',5)+limb([[186,436],[184,462]],14)+limb([[224,436],[226,462]],14)
  +poly([[284,352],[352,352],[344,432],[292,432]],6)+`<rect x="276" y="336" width="84" height="18" rx="6" fill="currentColor"/>`+limb([[324,336],[324,292],[344,280]],9)
  +eye(306,380,7)+eye(330,380,7)+cutPath('M308 402Q318 410 328 402',5)+limb([[304,436],[302,462]],14)+limb([[332,436],[334,462]],14)+`</g>`},
-{n:'Z のロボット',s:'仮の名前(ブロッコ ZZ など)',c:'#aab4bd',r:'四角い頭のブロッコリー。合体する。出番は、ごほうびなど。',q:'ゴウ・タイ。',d:()=>fig(
- H(`<rect x="150" y="76" width="252" height="196" rx="14"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/>`),
- `<g transform="rotate(19 302 207)"><rect x="220" y="180" width="168" height="54" rx="8" fill="var(--cut)"/><rect x="240" y="195" width="40" height="24" fill="currentColor"/><rect x="298" y="195" width="40" height="24" fill="currentColor"/></g>`)}
+{n:'Z のロボット',s:'仮の名前(ブロッコ ZZ など)',c:'#aab4bd',r:'四角い頭、四角い体、角ばった手足。合体する。出番は、ごほうびなど。',q:'ゴウ・タイ。',d:()=>logoFig(ROBO_LIMBS
+ +H(`<rect x="244" y="262" width="64" height="52"/><rect x="150" y="76" width="252" height="196" rx="6"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/>`)
+ +`<g transform="rotate(19 302 207)"><rect x="220" y="180" width="168" height="54" rx="4" fill="var(--cut)"/><rect x="240" y="195" width="40" height="24" fill="currentColor"/><rect x="298" y="195" width="40" height="24" fill="currentColor"/></g>`
+ +T('Z',258,368,62,17))}
 ];
 const svg=x=>`<svg viewBox="6 0 398 430" class="${x.w?'w':''}" style="color:${x.c}" role="img" aria-label="${x.n}">${x.d()}</svg>`;
 document.getElementById('grid').innerHTML=CH.map(x=>`<div class="c">${svg(x)}<h2>${x.n}<small>${x.s}</small></h2><p>${x.r}</p><q>${x.q}</q></div>`).join('');
