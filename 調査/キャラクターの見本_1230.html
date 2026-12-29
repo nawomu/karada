@@ -55,6 +55,7 @@ const logoFig=x=>`<g transform="translate(-21 -6) scale(.82)">${x}</g>`;
 const fig=(head,over='',under='')=>logoFig(under+LOGO_LIMBS+LOGO_NECK+head+over);
 const H=x=>`<g transform="rotate(6 276 180)" fill="currentColor">${x}</g>`;
 const C=x=>`<g fill="var(--cut)" stroke="var(--cut)" stroke-linejoin="round">${x}</g>`;
+const T=(ch,x,y,sz,rot)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(${rot} ${x} ${y-sz/3})">${ch}</text>`;
 const SCARF=`<polygon points="246,292 140,262 166,298 128,318 250,322" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`;
 const COAT=`<polygon points="264,322 184,400 320,418" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/>`;
 const CH=[
@@ -65,9 +66,9 @@ const CH=[
  H(`<path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/>`),
  `<circle cx="218" cy="304" r="30" fill="currentColor"/><circle cx="314" cy="338" r="30" fill="currentColor"/>`
  +`<path fill="var(--cut)" transform="translate(298 246) rotate(14) scale(1.05) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/>`
- +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`)},
+ +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`+T('M',258,366,58,17))},
 {n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。長いマフラー。',q:'…礼は、いらない。野菜を食べたまえ。',d:()=>fig(LOGO_HEAD,
- `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><polygon points="240,178 298,196 250,214" fill="currentColor"/><polygon points="368,178 310,196 358,214" fill="currentColor"/></g>`,
+ `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><polygon points="240,178 298,196 250,214" fill="currentColor"/><polygon points="368,178 310,196 358,214" fill="currentColor"/></g>`+T('K',296,152,64,6),
  `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`)},
 {n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'走らない。運動なんかしない。正面を向いて立つ、太った体。ぼうし、マント、つえ(実は、大きなキャンディー)。にやりと笑い、口のはしから、よだれ。',q:'ポテトの L は、いかがですか?',d:()=>
  poly([[136,226],[112,394],[288,394],[264,226]],8)+poly([[130,222],[84,170],[150,196]],6)+poly([[270,222],[316,170],[250,196]],6)
@@ -76,13 +77,13 @@ const CH=[
  +limb([[176,396],[174,412]],26)+limb([[224,396],[226,412]],26)+feet(174,226)
  +limb([[306,286],[344,300]],22)
  +`<path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/>`
- +`<path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/>`+cutPath('M164 186Q200 214 236 186',9)+cutLine([[234,192],[236,214]],7)+eye(236,219,7)},
+ +`<path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/>`+cutPath('M164 186Q200 214 236 186',9)+cutLine([[234,192],[236,214]],7)+eye(236,219,7)+T('F',200,338,96,0)},
 {n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみ、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
  H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),
  `<defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs>`
  +`<path d="M239.9 380.0L200.3 432.6L144.5 401.7M248.5 396.9L310.6 403.4L322.6 461.0" fill="none" stroke="url(#net)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`
  +`<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>`
- +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`)},
+ +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',258,366,58,17))},
 {n:'ミス・キャンディー',s:'敵か、味方か',c:'#e5484d',r:'つつみ紙のキャンディーの頭。甘く、ささやく。ブロミーのリボンと、同じ形。',q:'ねえ…ひとくちだけ。ね?',d:()=>fig(
  H(`<circle cx="276" cy="180" r="114"/><polygon points="182,172 84,100 68,182 96,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="370,172 468,100 484,182 456,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`),
  `<circle cx="262" cy="196" r="17" fill="var(--cut)"/><path d="M306 222q20 -12 38 6" fill="none" stroke="var(--cut)" stroke-width="10" stroke-linecap="round"/>`)},
