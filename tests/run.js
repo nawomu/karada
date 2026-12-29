@@ -3869,11 +3869,15 @@ test('さがす: 食べた人の言葉で、材料より先に食べる物が出
 test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同じ。押すとダッシュ、続けて5回でプンプン。さわらないと立ち止まって、描くのをやめる', () => {
   require('child_process').execFileSync('node', [path.join(__dirname, '..', 'tools', 'build_run.js'), '--check'], { stdio: 'pipe' });
   const a = load({ guide: 1 }), Z = a.json('ZRUN'), n = Z.art.split('~').length - 1;
-  for (const k of ['run', 'stand', 'mad', 'call', 'good', 'joy', 'sad']) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
+  for (const k of ['run', 'stand', 'mad', 'call', 'good', 'joy', 'sad', ...a.json('ZJOYS')]) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
   a.run(`var RAF=[],NOW=1e12,EL={innerHTML:'',dataset:{},getBoundingClientRect:()=>({top:10,bottom:60})},oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
     var UP={innerHTML:'',dataset:{k:'joy'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .zline .logo'?EL:q==='#view .coach .logo'?UP:oldQ(q);$('#sheet').inert=true;zOn=false;zm=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
   a.run('zWake();step(0);step(40)'); assert.strictEqual(a.run('zm.k'), 'jog'); assert(/<mask/.test(a.run('EL.innerHTML')) && !/~|NaN|undefined/.test(a.run('EL.innerHTML')));
   assert(a.run('UP.innerHTML').includes('id="zcoach"') && !a.run('EL.innerHTML').includes('zcoach') && !/~|NaN|undefined/.test(a.run('UP.innerHTML')), '上のブロッコZも動く。くりぬきの番号は分ける');
+  // 3食そろった時のおどり:印(joy:1)の付いた物を、n 回ずつ順に回す。どれも星が出て、形がくずれない
+  assert(a.json('ZJOYS').length >= 6 && a.json('ZJOYS').every(k => a.run(`ZMODE['${k}'].n>0&&!!ZRUN[ZMODE['${k}'].pose]`)), 'おどりは6種より多く、形と回数がある');
+  a.run("var SEEN={};for(let i=0;i<2600;i++){step(33);SEEN[zc.k]=1;if(/NaN|undefined|~/.test(UP.innerHTML))SEEN.bad=1;if(!UP.innerHTML.includes('var(--gold)'))SEEN.nostar=1}zSeen=0");
+  assert.deepStrictEqual(Object.keys(a.json('SEEN')).sort(), a.json('ZJOYS').sort(), '全部のおどりが順に出る');
   a.run('zPoke();step(40)'); assert.strictEqual(a.run('zm.k'), 'dash');
   a.run('for(let i=0;i<4;i++){NOW+=200;zPoke()}step(40)'); assert.strictEqual(a.run('zm.k'), 'mad'); assert(!/~|NaN|undefined/.test(a.run('EL.innerHTML')));
   a.run('zPoke()'); assert.strictEqual(a.run('zm.k'), 'mad', 'プンプンの途中で押しても、切らない');
