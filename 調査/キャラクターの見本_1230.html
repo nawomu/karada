@@ -37,23 +37,25 @@ body.sil .card{background:#d9ddd6}
 body.sil .stage{--cut:currentColor}
 /* ショート動画の試し(#short で開く)。たて 9:16。大きさは、わくの高さの 1/100 を 1em にして決める */
 .go{display:flex;align-items:center;min-height:44px;padding:0 16px;margin:0 0 12px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
-#short{display:none;position:fixed;inset:0;z-index:9;background:#000;align-items:center;justify-content:center}
-body.short #short{display:flex}
-#short .fr{position:relative;overflow:hidden;font-size:min(1svh,1.7778vw);width:56.25em;height:100em;background:var(--bg);--cut:var(--bg);color:var(--ink)}
-#short .fr>div{position:absolute}
-#short .fr svg{display:block;width:100%;height:auto}
-#short .t{left:3em;right:3em;text-align:center;font-weight:900;line-height:1.35}
-#short .x{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border-radius:22px;background:#0008;color:#fff;font-size:22px;line-height:44px;text-align:center;text-decoration:none}
+#short,#short2{display:none;position:fixed;inset:0;z-index:9;background:#000;align-items:center;justify-content:center}
+body.short #short,body.short2 #short2{display:flex}
+#short .fr,#short2 .fr{position:relative;overflow:hidden;font-size:min(1svh,1.7778vw);width:56.25em;height:100em;background:var(--bg);--cut:var(--bg);color:var(--ink)}
+#short .fr>div,#short2 .fr>div{position:absolute}
+#short .fr svg,#short2 .fr svg{display:block;width:100%;height:auto}
+#short .t,#short2 .t{left:3em;right:3em;text-align:center;font-weight:900;line-height:1.35}
+#short .x,#short2 .x{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;border-radius:22px;background:#0008;color:#fff;font-size:22px;line-height:44px;text-align:center;text-decoration:none}
 </style></head><body>
 <h1>キャラクターの見本</h1>
 <p class="note">見本です(アプリには入れていません)。絵は、形を決めるための仮の絵です。全員、今のアイコンのブロッコZと同じ体・同じ走る姿で、頭と小物だけを変えています。絵は、その場で走り続けます(ミスター F は、走りません)。1人につき1色、ほかは目・リボン・マスクなどの「ぬき」だけ。「シルエットだけ」を押すと、色と目を消して、形だけで見分けられるかを確かめられます。</p>
-<a class="go" href="#short">▶ ショート動画の試し(FM バーガーの CM・16秒)</a>
+<a class="go" href="#short">▶ ショート動画の試し 1(FM バーガーの CM・16秒)</a>
+<a class="go" href="#short2">▶ ショート動画の試し 2(ブロレンジャー・16秒)</a>
 <h3 style="margin-top:4px">アニメーション(20秒でくり返し)</h3><div class="stage" id="stage"><div class="cap" id="cap"></div><div class="gnd"></div></div>
 <div class="sw"><button class="on" data-m="">色つき</button><button data-m="sil">シルエットだけ</button></div>
 <div class="grid" id="grid"></div>
 <h3>ならべた時(同じ大きさ)</h3><div class="row big" id="line"></div>
 <h3>小さくした時(顔の絵の大きさ・40px)</h3><div class="row" id="small"></div>
 <div id="short"><div class="fr" id="fr"></div><a class="x" href="#" aria-label="とじる">×</a></div>
+<div id="short2"><div class="fr" id="fr2"></div><a class="x" href="#" aria-label="とじる">×</a></div>
 <script>
 const P=a=>a.map(p=>p.join(',')).join(' ');
 const limb=(pts,w)=>`<polyline points="${P(pts)}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -175,37 +177,53 @@ document.getElementById('small').innerHTML=CH.map(svg).join('');
  document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>')})();
 document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.className=b.dataset.m;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b))});
 
-/* ショート動画の試し:FM バーガーの CM(16秒でくり返し)。絵は、上の CH をそのまま使う(ここに絵は持たない) */
-(()=>{const D=16,fr=document.getElementById('fr');let css='',html='';
- const who=n=>svg(CH.find(x=>x.n===n)),pc=t=>(Math.min(Math.max(t,0),D)/D*100).toFixed(2)+'%';
- /* a〜b 秒だけ見える */
- const show=(id,a,b)=>{css+=`@keyframes s${id}{0%,${pc(a)}{opacity:0}${pc(a+.25)},${pc(b-.25)}{opacity:1}${pc(b)},100%{opacity:0}}#k${id}{opacity:0;animation:s${id} ${D}s linear infinite}`};
- /* 横へ動く。stops=[[秒,左(em)],…] */
- const move=(id,stops)=>{css+=`@keyframes m${id}{0%{left:${stops[0][1]}em}${stops.map(p=>`${pc(p[0])}{left:${p[1]}em}`).join('')}100%{left:${stops[stops.length-1][1]}em}}#v${id}{animation:m${id} ${D}s linear infinite}`};
- let n=0;
- const put=(inner,st,a,b,stops)=>{n++;show(n,a,b);if(stops)move(n,stops);html+=`<div id="v${n}" style="${st}"><div id="k${n}">${inner}</div></div>`};
- const txt=(t,top,size,a,b,color='')=>{n++;show(n,a,b);html+=`<div id="v${n}" class="t" style="top:${top}em"><div id="k${n}" style="font-size:${size}em;${color?'color:'+color:''}">${t}</div></div>`};
- const F=CH.find(x=>x.n==='F 軍団').c,MI=CH.find(x=>x.n==='ブロッコ・ミー').c,Z=CH.find(x=>x.n==='ブロッコZ').c;
- /* 1:店(0〜12.4秒) */
- put(`<div style="background:${F};color:#1a1206;font-weight:900;font-size:5.2em;padding:.25em .7em;border-radius:.5em;white-space:nowrap">FM バーガー</div>`,'top:6em;left:50%;transform:translateX(-50%)',0,12.4);
- txt('脂肪たっぷり、脂肪100%',17.5,2.6,.4,12.4,F);
- put(who('ミスター F'),'top:22em;left:11em;width:34em',0,12.4);
- txt('いらっしゃいませ。<br>FM バーガーへ。',59,3.4,.4,2.8);
- txt('肉は、ギトギトの油で揚げて。',59,3.2,2.9,4.5);
- txt('パンにも油。<br>バターも、たっぷり。',59,3.2,4.6,6.2);
- txt('チーズの代わりに、バター。',59,3.2,6.3,7.8);
- txt('サイズは、L から。',59,3.4,7.9,9.6);
- txt('L ・ LL ・ 3L ・ 5L ・ 10L ・ L MAX',65,2.2,8.2,9.6,F);
- put(who('F 軍団'),'top:61em;width:26em',6.3,10.6,[[6.3,-30],[7.3,15],[9.7,15],[10.6,62]]);
- /* 2:ブロミーが止める(9.8〜12.4秒) */
- put(who('ブロッコ・ミー'),'top:68em;width:26em',9.7,12.4,[[9.7,-30],[10.5,15]]);
- txt('食べすぎたら、<br>アカンですよ。',58,3.8,10.3,12.4,MI);
- /* 3:終わりの1枚(12.5〜16秒) */
- put(`<div style="width:56.25em;height:100em;background:var(--bg)"></div>`,'top:0;left:0',12.4,16);
- put(who('ブロッコZ'),'top:26em;width:30em',12.5,16,[[12.5,-32],[13.6,13]]);
- txt('食べたら、動け。',62,5.4,13.3,15.9);
- txt('EatMoveZ',72,4,13.8,15.9,Z);
- fr.innerHTML=html;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- const sync=()=>document.body.classList.toggle('short',location.hash==='#short');addEventListener('hashchange',sync);sync();
+/* ショート動画の試し(#short、#short2 で開く)。絵は、上の CH をそのまま使う(ここに絵は持たない) */
+(()=>{let n=0,css='';
+ const C=name=>CH.find(x=>x.n===name),pic=(name,c)=>svg(c?{...C(name),c}:C(name));
+ /* 1本を作る。D=長さ(秒)。scene には、置く道具 {put,txt} をわたす */
+ const mk=(frId,D,scene)=>{let html='';
+  const pc=t=>(Math.min(Math.max(t,0),D)/D*100).toFixed(2)+'%';
+  const show=(a,b)=>{css+=`@keyframes s${n}{0%,${pc(a)}{opacity:0}${pc(a+.2)},${pc(b-.2)}{opacity:1}${pc(b)},100%{opacity:0}}#k${n}{opacity:0;animation:s${n} ${D}s linear infinite}`};
+  const move=stops=>{css+=`@keyframes m${n}{0%{left:${stops[0][1]}em}${stops.map(p=>`${pc(p[0])}{left:${p[1]}em}`).join('')}100%{left:${stops[stops.length-1][1]}em}}#v${n}{animation:m${n} ${D}s linear infinite}`};
+  /* put:絵や箱を置く(stops=[[秒,左(em)],…] で横へ動く)。txt:字を置く */
+  const put=(inner,st,a,b,stops)=>{n++;show(a,b);if(stops)move(stops);html+=`<div id="v${n}" style="${st}"><div id="k${n}">${inner}</div></div>`};
+  const txt=(t,top,size,a,b,color='')=>{n++;show(a,b);html+=`<div id="v${n}" class="t" style="top:${top}em"><div id="k${n}" style="font-size:${size}em;${color?'color:'+color:''}">${t}</div></div>`};
+  const end=(a)=>{put(`<div style="width:56.25em;height:100em;background:var(--bg)"></div>`,'top:0;left:0',a,D);put(pic('ブロッコZ'),'top:26em;width:30em',a+.1,D,[[a+.1,-32],[a+1.2,13]]);txt('食べたら、動け。',62,5.4,a+.9,D-.1);txt('EatMoveZ',72,4,a+1.4,D-.1,C('ブロッコZ').c)};
+  scene({put,txt,end});document.getElementById(frId).innerHTML=html};
+ const F=C('F 軍団').c,MI=C('ブロッコ・ミー').c,Z=C('ブロッコZ').c,K=C('カリフラ仮面').c,YE='#f2c230',BL='#4aa3e8';
+ /* 1本目:FM バーガーの CM(16秒) */
+ mk('fr',16,({put,txt,end})=>{
+  put(`<div style="background:${F};color:#1a1206;font-weight:900;font-size:5.2em;padding:.25em .7em;border-radius:.5em;white-space:nowrap">FM バーガー</div>`,'top:6em;left:50%;transform:translateX(-50%)',0,12.4);
+  txt('脂肪たっぷり、脂肪100%',17.5,2.6,.4,12.4,F);
+  put(pic('ミスター F'),'top:22em;left:11em;width:34em',0,12.4);
+  txt('いらっしゃいませ。<br>FM バーガーへ。',59,3.4,.4,2.8);
+  txt('肉は、ギトギトの油で揚げて。',59,3.2,2.9,4.5);
+  txt('パンにも油。<br>バターも、たっぷり。',59,3.2,4.6,6.2);
+  txt('チーズの代わりに、バター。',59,3.2,6.3,7.8);
+  txt('サイズは、L から。',59,3.4,7.9,9.6);
+  txt('L ・ LL ・ 3L ・ 5L ・ 10L ・ L MAX',65,2.2,8.2,9.6,F);
+  put(pic('F 軍団'),'top:61em;width:26em',6.3,10.6,[[6.3,-30],[7.3,15],[9.7,15],[10.6,62]]);
+  put(pic('ブロッコ・ミー'),'top:68em;width:26em',9.7,12.4,[[9.7,-30],[10.5,15]]);
+  txt('食べすぎたら、<br>アカンですよ。',58,3.8,10.3,12.4,MI);
+  end(12.4)});
+ /* 2本目:戦隊の名のり(16秒)。はじめに題。色ちがいは、ブロッコZ の絵の色だけを変える */
+ mk('fr2',16,({put,txt,end})=>{
+  const E=12,slot=[[2,30],[20,30],[38,30],[11,52],[29,52]];
+  txt('野菜戦隊',30,4,.1,1.3,'#9aa39c');
+  txt('ブロレンジャー!',38,6.4,.2,1.3,Z);
+  txt('野菜戦隊 ブロレンジャー',4,2.8,1.3,E,'#9aa39c');
+  const call=(k,t,label,color,pose)=>{put(pose,`top:${slot[k][1]}em;width:16em`,t,E,[[t,-20],[t+.45,slot[k][0]]]);txt(label,11,5.2,t+.3,t+1.15,color)};
+  call(0,1.4,'グリーン・ブロ!',Z,pic('ブロッコZ'));
+  call(1,2.6,'ピンク・ブロ!',MI,pic('ブロッコ・ミー'));
+  call(2,3.8,'イエロー・ブロ!',YE,pic('ブロッコZ',YE));
+  call(3,5.0,'ブルー・ブロ!',BL,pic('ブロッコZ',BL));
+  call(4,6.2,'ホワイト・ブロ!',K,pic('カリフラ仮面'));
+  txt('5人そろって…',11,4.2,7.5,8.3);
+  txt('なんでやねん。',76,6,8.4,10,MI);
+  txt('カリフラワーやん。',84,3.2,8.8,10,MI);
+  txt('…いや、白だし。',76,5,10.1,E,K);
+  end(E)});
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const sync=()=>{document.body.classList.toggle('short',location.hash==='#short');document.body.classList.toggle('short2',location.hash==='#short2')};addEventListener('hashchange',sync);sync();
 })();
 </script></body></html>
