@@ -26,9 +26,17 @@ h3{font-size:13px;font-weight:400;color:var(--sub);margin:22px 0 8px}
 svg.w{--cut:#f4f4ee}
 body.sil .c,body.sil .row,body.sil svg.w{--cut:currentColor}
 body.sil svg{color:#d9ddd6!important}
+.stage{position:relative;height:210px;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;--cut:var(--card)}
+.gnd{position:absolute;left:0;right:0;bottom:30px;border-top:2px dashed var(--line)}
+.actor{position:absolute;bottom:14px;width:104px;left:-30%;text-align:center;font-size:10px;color:var(--sub);white-space:nowrap}
+.actor svg{display:block;width:104px;height:114px}
+.cap{position:absolute;left:10px;right:10px;top:12px;text-align:center;font-size:14px;font-weight:700;min-height:22px}
+.cap span{position:absolute;left:0;right:0;opacity:0}
+body.sil .stage{--cut:currentColor}
 </style></head><body>
 <h1>キャラクターの見本</h1>
-<p class="note">見本です(アプリには入れていません)。絵は、形を決めるための仮の絵です。全員、今のアイコンのブロッコZと同じ体・同じ走る姿で、頭と小物だけを変えています。1人につき1色、ほかは目・リボン・マスクなどの「ぬき」だけ。「シルエットだけ」を押すと、色と目を消して、形だけで見分けられるかを確かめられます。</p>
+<p class="note">見本です(アプリには入れていません)。絵は、形を決めるための仮の絵です。全員、今のアイコンのブロッコZと同じ体・同じ走る姿で、頭と小物だけを変えています。絵は、その場で走り続けます(ミスター F は、走りません)。1人につき1色、ほかは目・リボン・マスクなどの「ぬき」だけ。「シルエットだけ」を押すと、色と目を消して、形だけで見分けられるかを確かめられます。</p>
+<h3 style="margin-top:4px">アニメーション(20秒でくり返し)</h3><div class="stage" id="stage"><div class="cap" id="cap"></div><div class="gnd"></div></div>
 <div class="sw"><button class="on" data-m="">色つき</button><button data-m="sil">シルエットだけ</button></div>
 <div class="grid" id="grid"></div>
 <h3>ならべた時(同じ大きさ)</h3><div class="row big" id="line"></div>
@@ -49,9 +57,19 @@ const neck=()=>poly([[150,222],[250,222],[222,300],[178,300]]);
 const stalk=()=>limb([[200,294],[200,336]],54);
 const legs=(w=24,y0=346)=>limb([[188,y0],[176,410]],w)+limb([[212,y0],[226,410]],w)+feet(176,226);
 
-const LOGO_LIMBS=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M252.5 314.5L192.3 303.5L169.0 349.9" stroke="currentColor" stroke-width="40.0"/><path d="M239.9 380.0L200.3 432.6L144.5 401.7" stroke="currentColor" stroke-width="40.0"/><path d="M248.5 396.9L310.6 403.4L322.6 461.0" stroke="currentColor" stroke-width="40.0"/><path d="M269.0 312.0L247.9 380.0" stroke="currentColor" stroke-width="76.0"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" stroke="currentColor" stroke-width="40.0"/></g>`,LOGO_NECK=`<path d="M132.0 222.0L215.3 277.0L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308.0L233.0 330.0L304.0 330.0L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287.0L324.6 283.9L328.4 281.1L332.6 278.5L382.0 252.0L410.0 215.0L140.0 185.0Z" fill="currentColor"/>`,LOGO_HEAD=`<g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.1800 1.1800) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46.0"/><circle cx="152" cy="104" r="48.0"/><circle cx="208" cy="68" r="50.0"/><circle cx="278" cy="60" r="52.0"/><circle cx="342" cy="92" r="50.0"/><circle cx="386" cy="150" r="46.0"/><circle cx="184" cy="166" r="40.0"/><circle cx="254" cy="176" r="42.0"/><circle cx="326" cy="166" r="40.0"/></g></g>`,LOGO_Z=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M68.6 151.4L126.4 204.4" stroke="var(--cut)" stroke-width="33.8"/><path d="M126.4 204.4L174.3 162.9" stroke="var(--cut)" stroke-width="33.8"/><path d="M174.3 162.9L224.2 180.1" stroke="var(--cut)" stroke-width="33.8"/></g>`,LOGO_EYES=`<circle cx="277.0" cy="198.4" r="19.9" fill="var(--cut)"/><circle cx="327.5" cy="215.9" r="19.9" fill="var(--cut)"/>`;
+const RUN='.38s';
+const AN=(a,b)=>`<animate attributeName="d" dur="${RUN}" repeatCount="indefinite" values="${a};${b};${a}" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>`;
+const LB=(a,b,w,st='currentColor')=>`<path d="${a}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${AN(a,b)}</path>`;
+/* A=アイコンの姿、B=手足を入れかえた姿 */
+const ARM1=['M252.5 314.5L192.3 303.5L169.0 349.9','M252.5 314.5L300 345L345 320'],ARM2=['M277.9 322.3L345.7 346.5L376.8 309.9','M277.9 322.3L225 330L190 365'];
+const LEG1=['M239.9 380.0L200.3 432.6L144.5 401.7','M239.9 380.0L300 410L330 455'],LEG2=['M248.5 396.9L310.6 403.4L322.6 461.0','M248.5 396.9L205 440L150 415'];
+const LOGO_LIMBS=LB(...ARM1,40)+LB(...LEG1,40)+LB(...LEG2,40)+`<path d="M269.0 312.0L247.9 380.0" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/>`+LB(...ARM2,40);
+const NETLEGS=LB(LEG1[0]+LEG2[0],LEG1[1]+LEG2[1],40,'url(#net)');
+const HANDMOVE=`<animateTransform attributeName="transform" type="translate" dur="${RUN}" repeatCount="indefinite" values="0 0;-187 55;0 0" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>`;
+const BOB=`<animateTransform attributeName="transform" type="translate" dur="${RUN}" repeatCount="indefinite" values="0 0;0 -10;0 0"/>`;
+const LOGO_NECK=`<path d="M132.0 222.0L215.3 277.0L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308.0L233.0 330.0L304.0 330.0L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287.0L324.6 283.9L328.4 281.1L332.6 278.5L382.0 252.0L410.0 215.0L140.0 185.0Z" fill="currentColor"/>`,LOGO_HEAD=`<g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.1800 1.1800) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46.0"/><circle cx="152" cy="104" r="48.0"/><circle cx="208" cy="68" r="50.0"/><circle cx="278" cy="60" r="52.0"/><circle cx="342" cy="92" r="50.0"/><circle cx="386" cy="150" r="46.0"/><circle cx="184" cy="166" r="40.0"/><circle cx="254" cy="176" r="42.0"/><circle cx="326" cy="166" r="40.0"/></g></g>`,LOGO_Z=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M68.6 151.4L126.4 204.4" stroke="var(--cut)" stroke-width="33.8"/><path d="M126.4 204.4L174.3 162.9" stroke="var(--cut)" stroke-width="33.8"/><path d="M174.3 162.9L224.2 180.1" stroke="var(--cut)" stroke-width="33.8"/></g>`,LOGO_EYES=`<circle cx="277.0" cy="198.4" r="19.9" fill="var(--cut)"/><circle cx="327.5" cy="215.9" r="19.9" fill="var(--cut)"/>`;
 /* 全員、今のアイコン(logo.svg)のブロッコZと同じ体・同じ走る姿。頭と小物だけを変える */
-const logoFig=x=>`<g transform="translate(-21 -6) scale(.82)">${x}</g>`;
+const logoFig=x=>`<g transform="translate(-21 -6) scale(.82)"><g>${BOB}${x}</g></g>`;
 const fig=(head,over='',under='')=>logoFig(under+LOGO_LIMBS+LOGO_NECK+head+over);
 const H=x=>`<g transform="rotate(6 276 180)" fill="currentColor">${x}</g>`;
 const C=x=>`<g fill="var(--cut)" stroke="var(--cut)" stroke-linejoin="round">${x}</g>`;
@@ -62,11 +80,10 @@ const CH=[
 {n:'ブロッコZ',s:'ズィー',c:'#5fa83c',r:'きびしく、とぼける。主役。今のアイコンの絵、そのまま。',q:'Z とは最強。Z とは究極。…そう信じている。',d:()=>fig(LOGO_HEAD,LOGO_Z+LOGO_EYES)},
 {n:'ブロッコ・ミー',s:'ブロミー。Z からは「ブロ子」',c:'#ee5f9c',r:'やさしく、心配する。京都・関西のことば。折れ線の代わりに黒いリボン。スカーフ、三角のスカート。',q:'食べすぎたら、あかんですよ。',d:()=>fig(LOGO_HEAD,
  COAT+`<g transform="rotate(12 150 176)" stroke-width="8">`+C(`<polygon points="150,176 84,138 90,220"/><polygon points="150,176 216,138 210,214"/><circle cx="150" cy="176" r="14"/>`)+`</g>`+LOGO_EYES,SCARF)},
-{n:'ムッシュ・マッシュ',s:'「ムッキー!」と出てくる。わざは、スマッシュ・パンチ',c:'#b9814a',r:'三角のかさのキノコ。フランスの紳士の、大きなひげ。ムキムキ。たんぱく質が大好き。',q:'トレビアン!筋肉が喜んでいる。',d:()=>fig(
+{n:'ムッシュ・マッシュ',s:'「ムッキー!」と出てくる。わざは、スマッシュ・パンチ',c:'#b9814a',r:'三角のかさのキノコ。フランスの紳士の、大きなひげ。たんぱく質が大好き。',q:'トレビアン!筋肉が喜んでいる。',d:()=>fig(
  H(`<path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/>`),
- `<circle cx="218" cy="304" r="30" fill="currentColor"/><circle cx="314" cy="338" r="30" fill="currentColor"/>`
- +`<path fill="var(--cut)" transform="translate(298 246) rotate(14) scale(1.05) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/>`
- +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`+T('M',258,366,58,17))},
+ `<path fill="var(--cut)" transform="translate(298 246) rotate(14) scale(1.05) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/>`
+ +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`)},
 {n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。長いマフラー。',q:'…礼は、いらない。野菜を食べたまえ。',d:()=>fig(LOGO_HEAD,
  `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><polygon points="240,178 298,196 250,214" fill="currentColor"/><polygon points="368,178 310,196 358,214" fill="currentColor"/></g>`+T('K',296,152,64,6),
  `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`)},
@@ -81,8 +98,8 @@ const CH=[
 {n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみ、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
  H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),
  `<defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs>`
- +`<path d="M239.9 380.0L200.3 432.6L144.5 401.7M248.5 396.9L310.6 403.4L322.6 461.0" fill="none" stroke="url(#net)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`
- +`<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>`
+ +`${NETLEGS}`
+ +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
  +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',258,366,58,17))},
 {n:'ミス・キャンディー',s:'敵か、味方か',c:'#e5484d',r:'つつみ紙のキャンディーの頭。甘く、ささやく。ブロミーのリボンと、同じ形。',q:'ねえ…ひとくちだけ。ね?',d:()=>fig(
  H(`<circle cx="276" cy="180" r="114"/><polygon points="182,172 84,100 68,182 96,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="370,172 468,100 484,182 456,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`),
@@ -102,5 +119,17 @@ const svg=x=>`<svg viewBox="6 0 398 430" class="${x.w?'w':''}" style="color:${x.
 document.getElementById('grid').innerHTML=CH.map(x=>`<div class="c">${svg(x)}<h2>${x.n}<small>${x.s}</small></h2><p>${x.r}</p><q>${x.q}</q></div>`).join('');
 document.getElementById('line').innerHTML=CH.map(svg).join('');
 document.getElementById('small').innerHTML=CH.map(svg).join('');
+/* 舞台:順に走りぬける。ミスター F だけは走らず、ゆっくり出てきて立つ */
+(()=>{const T=20,st=document.getElementById('stage'),cap=document.getElementById('cap');let css='';
+ const pc=x=>(x/T*100).toFixed(2)+'%';
+ const run=[['ブロッコZ',0,2.2],['ブロッコ・ミー',1.3,4.3],['ムッシュ・マッシュ',3.2,6.2],['カリフラ仮面',5.4,7.6],['Z のロボット',6.8,9.4],['レディー・シュガ',9.2,12.2],['ミス・キャンディー',10.2,13.2],['F 軍団',12.4,19.6]];
+ run.forEach(([n,a,b],k)=>{const x=CH.find(c=>c.n===n);css+=`@keyframes act${k}{0%,${pc(a)}{left:-30%}${pc(b)},100%{left:104%}}`;
+  st.insertAdjacentHTML('beforeend',`<div class="actor" style="animation:act${k} ${T}s linear infinite">${svg(x)}${n}</div>`)});
+ const f=CH.find(c=>c.n==='ミスター F');css+=`@keyframes actF{0%,${pc(13.6)}{left:-34%}${pc(16.4)},${pc(18.6)}{left:36%}${pc(19.8)},100%{left:104%}}`;
+ st.insertAdjacentHTML('beforeend',`<div class="actor" style="animation:actF ${T}s linear infinite">${svg(f)}ミスター F</div>`);
+ [['食べたら、動け。',0.2,2.4],['食べすぎたら、あかんですよ。',2.6,4.6],['ムッキー!',4.8,6.2],['カリフラ仮面様〜!',6.4,8.2],['がんばったんだもの。ごほうび、あげなきゃ。',9.6,12.2],['L!L!',12.8,14.6],['いらっしゃいませ。ポテトの L は、いかがですか?',16.2,19]].forEach(([w,a,b],k)=>{
+  css+=`@keyframes cap${k}{0%,${pc(a)}{opacity:0}${pc(a+.25)},${pc(b)}{opacity:1}${pc(b+.25)},100%{opacity:0}}`;
+  cap.insertAdjacentHTML('beforeend',`<span style="animation:cap${k} ${T}s linear infinite">${w}</span>`)});
+ document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>')})();
 document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.className=b.dataset.m;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b))});
 </script></body></html>
