@@ -110,20 +110,21 @@ const CH=[
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
  +SHUGA_MASK+T('S',315,184,64,16))},
-{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体を太くした、たてに長いだ円。手足は短い。口に、大きなおしゃぶり(口をおおう丸いふたと、まん中の輪っか)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
+{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体を太くした、たてに長いだ円。手足は短い。口に、大きなおしゃぶり(顔の外へ出た、たてのふたと、大きな輪っか)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
  `<ellipse cx="256" cy="366" rx="66" ry="82" transform="rotate(17 256 366)" fill="currentColor"/>`
  +`<path d="M206 340L176 366M318 352L348 370" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M214 432L204 458M262 440L266 464" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/>`
  +`<g transform="translate(276 300) scale(.84) translate(-276 -300)">`+LOGO_NECK+SHUGA_HAIR+SHUGA_MASK+T('S',315,184,64,16)
- +`<g transform="rotate(16 288 264)"><path fill="var(--cut)" d="M288 256C312 248 332 262 332 280C332 298 312 308 288 302C264 308 244 298 244 280C244 262 264 248 288 256Z"/><circle cx="288" cy="281" r="14" fill="none" stroke="currentColor" stroke-width="7"/></g></g>`)},
-{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない(甘い物の仲間は、走らなくていい)。少しぽっちゃり。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、すっきり広がるスカート。',q:'ねえ…ひとくちだけ。ね?',d:()=>
- `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="108,130 44,90 54,116 34,140 54,164 44,190 108,150"/><polygon points="292,130 356,90 346,116 366,140 346,164 356,190 292,150"/></g>`
- +`<ellipse cx="200" cy="140" rx="102" ry="82" fill="currentColor"/><ellipse cx="200" cy="278" rx="56" ry="50" fill="currentColor"/>`
- +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M152 292Q200 280 248 292L284 362Q200 378 116 362Z"/>`
- +limb([[184,380],[183,402]],20)+limb([[216,380],[217,402]],20)+feet(183,217,404)
- +limb([[152,270],[132,290],[150,304]],18)+limb([[248,268],[276,256],[284,234]],18)
- +eye(172,150,22)+circ(179,143,7)+cutLine([[154,132],[144,120]],6)+cutLine([[166,126],[160,112]],6)
- +cutPath('M214 160q17 -14 34 3',7)+cutLine([[250,160],[262,153]],6)+cutLine([[243,151],[251,140]],6)
- +cutPath('M186 188q14 11 27 3',6)},
+ +`<g transform="rotate(22 346 292)"><rect x="318" y="246" width="56" height="92" rx="27" fill="var(--cut)"/><rect x="327" y="255" width="38" height="74" rx="19" fill="currentColor"/><circle cx="398" cy="292" r="27" fill="none" stroke="currentColor" stroke-width="13"/></g></g>`)},
+{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない。大きなあめ玉の頭(つや、ねじった包みのはし)に、小さいワンピースの体。きらっとした目、まつげ、ウインク。',q:'ねえ…ひとくちだけ。ね?',d:()=>
+ `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g>`
+ +`<ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/>`
+ +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M172 250L228 250L262 338Q200 352 138 338Z"/>`
+ +limb([[176,262],[150,284]],16)+limb([[224,262],[252,244],[258,222]],16)
+ +limb([[184,350],[183,388]],18)+limb([[216,350],[217,388]],18)+feet(183,217,390)
+ +cutPath('M104 108Q122 70 162 62',9)
+ +eye(160,160,27)+circ(169,151,9)+cutLine([[138,138],[126,124]],7)+cutLine([[152,130],[145,114]],7)
+ +cutPath('M214 170q22 -18 44 4',9)+cutLine([[260,172],[274,164]],7)+cutLine([[252,160],[262,148]],7)
+ +cutPath('M178 206q18 14 36 4',8)},
 {n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ(丸い穴が口。ぱくぱく)、ポテト(ゆさゆさ)、コーラ(ストローが上下)。足を、ぺこぺこ動かして歩く。',q:'L!L!',d:()=>{
  const leg=(x1,x2,ph)=>`<line x1="${x1}" y1="432" x2="${x2}" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"><animate attributeName="y2" dur=".5s" begin="${ph?'-.25s':'0s'}" repeatCount="indefinite" values="462;444;462"/></line>`;
  return `<g transform="translate(6 -50)">`
