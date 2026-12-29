@@ -196,7 +196,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .cheer.s3 .cheerz::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--gold) 55%,transparent) 0 7deg,transparent 7deg 30deg);-webkit-mask:radial-gradient(circle,transparent 40%,#000 42%,transparent 70%);mask:radial-gradient(circle,transparent 40%,#000 42%,transparent 70%);opacity:.3;animation:cheerrays 1.4s ease-out both}
 .cheerstars{display:flex;justify-content:center;gap:6px;margin:10px 0 6px} .cheerstars .star{width:34px;height:34px;animation:crownin var(--crown-t) var(--spring) both} .cheerstars .star:nth-child(2){animation-delay:.12s} .cheerstars .star:nth-child(3){animation-delay:.24s}
 .cheer>b{display:block;font-size:22px;line-height:1.3;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} .cheer p{margin:6px 0 8px;font-size:15px;font-weight:700;line-height:1.5;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} .cheer small{display:block;color:var(--gold);font-size:14px;font-weight:700} .cheer small .nw{margin-right:8px}
-.cheer.s1>b{font-size:18px} .cheer.s1 p{margin:2px 0 4px;font-size:14px} .cheer.s1 small{font-size:13px} .cheer .daymk{justify-content:center;margin:0 0 4px}
+.cheer.s1>b{font-size:18px} .cheer.s1 p{margin:2px 0 4px;font-size:14px} .cheer.s1 small{font-size:13px}
 .cheer .cheerpub{pointer-events:auto;width:100%;min-height:44px;margin-top:12px;font-weight:700} .cheer.s1 .cheerpub{background:none;border:1px solid var(--edge);color:var(--ink)}
 .cheer.txt{display:block;text-align:center;box-shadow:0 12px 40px #000;animation:none} .cheer.txt>p{margin-bottom:0}
 @keyframes zhop{0%{transform:none}22%{transform:translateY(3%) scale(1.07,.88)}55%{transform:translateY(-20%) scale(.96,1.06)}82%{transform:scale(1.04,.95)}100%{transform:none}}
@@ -648,7 +648,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsc.snsx{display:flex;align-items:center;gap:8px;padding:6px 12px} .snsc.snsx .note{flex:1;min-width:0;margin:0} .snsc.snsx .chip{flex:none;min-height:40px}
 .snsc.in,.snslist.in{animation:fadein .3s ease}
 .pubtag{flex:none;padding:1px 8px;border:1px solid var(--food-line);border-radius:99px;font-size:11px;font-weight:400;color:var(--food);white-space:nowrap} .pubtag.wait,.pubtag.hidden{border-color:var(--edge);color:var(--sub)}
-.snsdayh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:14px 2px 6px} .snsdayh .snsday,.snsdayh .snsrec{margin:0} /* 人のページ:日付の横に「記録◯日目」とその日の印を1回だけ */
+.snsdayh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:14px 2px 6px} .snsdayh .snsday,.snsdayh .snsrec{margin:0} /* 人のページ:日付の横に「記録◯日目」とその日の星を1回だけ */
 .snsday{margin:14px 2px 6px;font-size:14px}
 .snsp h2{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere} .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
 .snsj h2{margin:0 0 8px;font-size:17px} .snslead{margin:0 0 6px;font-size:16px;font-weight:700} .snsl{margin:0 0 12px;padding-left:1.3em;font-size:14px} .snsl li{margin:6px 0}
@@ -656,7 +656,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsdemo .snsfl{justify-content:center;gap:8px 14px;margin:8px 0 12px;font-size:14px} .snsdemo .snsfl i{font-size:22px;vertical-align:-3px} .snsdemo li{animation:namein var(--jl-t) ease-out both}
 .snsdemo li:nth-child(2){animation-delay:.07s} .snsdemo li:nth-child(3){animation-delay:.14s} .snsdemo li:nth-child(4){animation-delay:.21s} .snsdemo li:nth-child(5){animation-delay:.28s}
 .recline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;margin:-4px 2px 12px;font-size:12px;line-height:1.5;color:var(--sub)} .recline b{color:var(--ink);font-size:13px} .recline>*,.snsrec>*{white-space:nowrap}
-.daymk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap} .pips{display:inline-flex;gap:3px} .pips i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sub);box-sizing:border-box} .pips i.on{border-color:var(--ok);background:var(--ok)}
+.daymk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap} .daymk>[role=img]{display:inline-flex} /* その日の星。星の形と大きさは、日付の列と同じ .mpip */
 .snsrec{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--sub)} .snsrec b{font-size:14px;color:var(--ink)}
 .snstoday{margin:0 2px 10px;font-size:13px;color:var(--sub)} .snstoday b{color:var(--ink)}
 .snsj .link{display:block;margin:6px auto 0;padding:8px 12px;font-size:13px} .snsj .ckb{margin-bottom:6px}
@@ -2098,10 +2098,9 @@ const WORDS={
 'rec.since':['使い始めて{n}日目','Day {n} since you started'],
 'rec.times.one':['記録{n}回','Logged {n} time'],
 'rec.times.other':['記録{n}回','Logged {n} times'],
-'rec.mark.1':['記録した','Logged'],
-'rec.mark.2':['3食そろった','All 3 meals'],
-'rec.mark.3':['3食+運動','3 meals + exercise'],
-'rec.mark.aria':['その日の印: {mark}','Day mark: {mark}'],
+'rec.mark.all':['3食そろった','All 3 meals'],
+'rec.mark.aria':['星が付いた食事: {meals}','Meals with a star: {meals}'],
+'rec.mark.none':['星はまだありません','No stars yet'],
 'sns.tab':['みんな','Everyone'],
 'sns.title':['みんなの日記','Everyone’s diary'],
 'sns.try.title':['試している機能','Features in testing'],
@@ -2213,7 +2212,7 @@ const WORDS={
 'sns.pub.flow.note':['みんなの流れと、あなたのページに出ます。','Appears in everyone’s feed and on your page.'],
 'sns.pub.page.note':['あなたのページにだけ出ます。流れには出ません。','Appears only on your page, not in the feed.'],
 'sns.pub.none.note':['だれにも見えません。','Nobody else can see it.'],
-'sns.pub.what':['出るのは、名前・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の印(3食そろったか、運動をしたか)です。量・カロリー・体重は出ません。','Others see your name, note, photo, food names, which day of logging it is and the day’s mark (whether all three meals and any exercise were logged). Amounts, calories and weight are never shown.'],
+'sns.pub.what':['出るのは、名前・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重は出ません。','Others see your name, note, photo, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories and weight are never shown.'],
 'sns.pub.left':['あと{n}字','{n} characters left'],
 'sns.pub.over':['出す日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。','Notes on shared entries can be up to {max} characters. Trim {n} more to share.'],
 'sns.pub.tooLong':['出す日記のひとことは、{n}字までです。短くするか、「{none}」にすると保存できます。','Notes on shared entries can be up to {n} characters. Shorten it, or choose “{none}” to save.'],
@@ -3626,7 +3625,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-29.121'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-29.122'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8655,33 +8654,40 @@ function crownSheet(){const w=crownOf(cur),n=w.on.filter(Boolean).length,row=(ok
     ${CROWNS.filter(c=>w.goal||c!=='silver').map(c=>`<div class="crw ${c}${w.c===c?' now':''}">${CROWN}<span>${crownName(c)}<small>${c==='bronze'?t('crown.how.bronze'):c==='silver'?t('crown.how.silver'):w.goal?t('crown.how.gold'):t('crown.how.goldNoEx')}</small></span></div>`).join('')}</div>`;openSheet()}
 /* 集めた星の数。朝・昼・夕の1食につき1つ(同じ食事に足しても増えない)。数は持たず、記録から毎回数えるので、消せば減り、どの端末でも同じになる */
 const starsIn=k=>mealsIn(k).filter(Boolean).length;
-/* ===== 記録の日数と、その日の印 =====
+/* ===== 記録の日数と、その日の星 =====
    数は保存しない。記録から、その場で数える(決めるのは、ここ1か所。図は 流れの図.md の 7-3)。「連続」は数えない(休んでも減らない数だけを出す)。
-   その日の印 dayMark: 0=記録なし / 1=記録した(logged と同じ日) / 2=3食そろった(mealsIn が全部。王冠の「3食」と同じ) / 3=3食+運動(運動は足し算だけ。目安に届いたかは見ない)
-   運動に数えるのは exOwn だけ:ヘルスケアの1日の合計(isHk。hkauto-日付)は「その日の動き」で、運動をした印ではないので、印・回数・使い始めの日に入れない
+   その日の星 dayStars: 朝・昼・夕の3字('101' は、朝と夕に星)。食事の星(mealsIn)を字にしただけで、判定は足さない(「食べなかった」も星。間食と運動は星にしない)。
+     日付の列・食事のボタン・今日の画面の小さい1行・みんなの日記のカードが、同じ星を出す。王冠は、目安のカロリーが元なので、人には見せない
+   starsOn(s) : 3字を、星の並び(true/false が3つ)に戻す。形がちがう物(古い版の 0〜3 の数など)は null
+   その日の段 dayStep: 0=記録なし / 1=記録した(logged と同じ日) / 2=3食そろった(mealsIn が全部) / 3=3食+運動。ごほうび(下)が出す段を決めるためだけの数で、画面にも、みんなの日記にも出さない
+   運動に数えるのは exOwn だけ:ヘルスケアの1日の合計(isHk。hkauto-日付)は「その日の動き」で、運動をした印ではないので、段・回数・使い始めの日に入れない
    recNth(k)  : その日までに、食事を記録した日の数(「記録◯日目」)
-   recStats() : 今日までの数。days=記録◯日目 / since=使い始めて◯日目(最初の記録の日を1日目とする)/ times=記録した回数(食べ物を入れた食事の欄の数+運動の件数)/ mark=今日の印 */
-const DAYMARKS=[1,2,3];
+   recStats() : 今日までの数。days=記録◯日目 / since=使い始めて◯日目(最初の記録の日を1日目とする)/ times=記録した回数(食べ物を入れた食事の欄の数+運動の件数)/ mark=今日の星(dayStars) */
+const DAYSTEPS=[1,2,3];
+const dayStars=k=>mealsIn(k).map(x=>x?1:0).join('');
+const starsOn=s=>typeof s==='string'&&/^[01]{3}$/.test(s)?[...s].map(x=>x==='1'):null;
 const exOwn=D=>D.ex.filter(e=>!isHk(e));
-const dayMark=k=>!logged(k)?0:!mealsIn(k).every(Boolean)?1:exOwn(getDay(k)).length?3:2;
+const dayStep=k=>!logged(k)?0:!mealsIn(k).every(Boolean)?1:exOwn(getDay(k)).length?3:2;
 const recNth=k=>Object.keys(S.days).filter(d=>d<=k&&logged(d)).length;
 function recStats(){const today=TODAY(),ks=Object.keys(S.days).filter(k=>k<=today),first=ks.filter(k=>S.days[k].foods.length||exOwn(S.days[k]).length||logged(k)).sort()[0];
   return {days:recNth(today),since:first?Math.round((Date.parse(today)-Date.parse(first))/864e5)+1:0,
-    times:ks.reduce((n,k)=>n+new Set(S.days[k].foods.map(f=>f.m)).size+exOwn(S.days[k]).length,0),mark:dayMark(today)}}
-/* その日の印の小さい絵(点3つと言葉)。今日の画面と、みんなの日記のカードで同じ物 */
-const markTag=m=>DAYMARKS.includes(m)?`<span class="daymk"><span class="pips" role="img" aria-label="${t('rec.mark.aria',{mark:t('rec.mark.'+m)})}">${DAYMARKS.map(i=>`<i${i<=m?' class="on"':''}></i>`).join('')}</span><span aria-hidden="true">${t('rec.mark.'+m)}</span></span>`:'';
+    times:ks.reduce((n,k)=>n+new Set(S.days[k].foods.map(f=>f.m)).size+exOwn(S.days[k]).length,0),mark:dayStars(today)}}
+/* その日の星の小さい絵(星3つ。左から朝・昼・夕)。今日の画面と、みんなの日記のカードで同じ物。星の絵は、日付の列と同じ starRow。
+   言葉は、3つそろった日にだけ「3食そろった」を出す。星が無い日は、日付の列と同じで、空の星を3つ出す。形がちがう物(古い版の数)は、何も出さない */
+const markTag=s=>{const on=starsOn(s);if(!on)return '';const got=SKIPMEALS.filter((m,i)=>on[i]).map(m=>MEALS[m]);
+  return `<span class="daymk"><span role="img" aria-label="${got.length?t('rec.mark.aria',{meals:got.join(dot())}):t('rec.mark.none')}">${starRow(on)}</span>${on.every(Boolean)?`<span aria-hidden="true">${t('rec.mark.all')}</span>`:''}</span>`};
 const nthTag=n=>n>0?`<b class="nw">${t('rec.nth',{n:`<span class="num">${+n}</span>`})}</b>`:'';
-/* 今日の画面の小さい1行。記録が1日でもある人に、今日だけ出す(「連続」「切れた」は出さない) */
+/* 今日の画面の小さい1行。記録が1日でもある人に、今日だけ出す(「連続」「切れた」は出さない)。休みの日は、日付の列と同じで、星を出さない */
 function recLine(){if(cur!==TODAY())return '';const r=recStats(),b=x=>`<span class="num">${x}</span>`;if(!r.since)return '';
-  return `<p class="recline">${nthTag(r.days)}<span class="nw">${t('rec.since',{n:b(r.since)})}</span><span class="nw">${t('rec.times',{n:b(r.times),count:r.times})}</span>${markTag(r.mark)}</p>`}
+  return `<p class="recline">${nthTag(r.days)}<span class="nw">${t('rec.since',{n:b(r.since)})}</span><span class="nw">${t('rec.times',{n:b(r.times),count:r.times})}</span>${isRest(cur)?'':markTag(r.mark)}</p>`}
 const starSum=()=>Object.keys(S.days).reduce((n,k)=>k<=TODAY()?n+starsIn(k):n,0);
 /* 星が集まると、ブロッコが育つ。[要る星の数, 名前] */
 const GROW=[[0,t('grow.seed')],[3,t('grow.sprout')],[15,t('grow.leaf')],[45,t('grow.bud')],[90,t('grow.broc')],[180,t('grow.big')],[365,t('grow.forest')],[1000,t('grow.legend')]];
 const growAt=n=>GROW.reduce((r,g,i)=>n>=g[0]?i:r,0);
 /* ===== ごほうび(記録した時に、ブロッコZがほめる。図は 流れの図.md の 7-4) =====
-   段は、その日の印(DAYMARKS・dayMark)と同じ3つ。ここで数え直さない。
+   段は、その日の段(DAYSTEPS・dayStep)の3つ。ここで数え直さない。
      1 = 食事を1つ記録した(朝・昼・夕の欄の星が、初めて付いた。継ぎ足しでは出さない)。小さく出す
-     2 = 3食そろった(dayMark が 2 に上がった) / 3 = 3食+運動(dayMark が 3 に上がった)。大きく出す
+     2 = 3食そろった(dayStep が 2 に上がった) / 3 = 3食+運動(dayStep が 3 に上がった)。大きく出す(星3つは cheerstars。その日の星 markTag は重ねない)
    出すのは、この端末で、今日の分を、手で入れた時だけ(cheerArm。入れる所の copyFood・addEx・toggleSkip が立てる)。
    過去の日・AIが書いた記録・ほかの端末から届いた記録・読みこみ・「元に戻す」では出さない(だれも印を立てない。ほかの画面で立った印が残っている時のために、外から入る記録は cheerSkip も通す)。
    同じ日の同じ段は1回だけ(cheerSeen。消して入れ直しても、もう出さない)。印は2つともメモリだけ(保存しない。開き直すと消える)。
@@ -8692,17 +8698,17 @@ const CHEERPOSE={1:'good',2:'joy',3:'joy'}; // 段ごとのブロッコZの姿(Z
 let cheerT=0,cheerArm=null,cheerSeen={k:'',s:{}};
 const cheerArmed=key=>{cheerArm={k:cur,key:key||''}}; // key は、つなぐ先の日記(m0〜m2 か x:運動の番号。食べなかった、は無し)
 function cheerOff(){clearTimeout(cheerT);const e=$('.cheer');if(e)e.remove()}
-/* 今の変わり方で、どの段を出すか。出さない時は null。got=星が初めて付いた欄 / m0→m1=その日の印の前と今 */
+/* 今の変わり方で、どの段を出すか。出さない時は null。got=星が初めて付いた欄 / m0→m1=その日の段の前と今 */
 function cheerPick(got,m0,m1,arm){if(!arm||arm.k!==cur||cur!==TODAY())return null;if(cheerSeen.k!==cur)cheerSeen={k:cur,s:{}};
   const s=cheerSeen.s,step=m1>m0&&m1>1?m1:got.length?1:0,ids=step>1?['d'+step]:got.map(i=>'m'+i),fresh=ids.some(i=>!s[i]);
-  got.forEach(i=>s['m'+i]=1);DAYMARKS.forEach(i=>{if(i>1&&i<=step)s['d'+i]=1});
+  got.forEach(i=>s['m'+i]=1);DAYSTEPS.forEach(i=>{if(i>1&&i<=step)s['d'+i]=1});
   return step&&fresh?{step,got,key:arm.key}:null}
 /* 「みんなに出す」へつなげるか(参加中で、その日記の相手が今日の記録にある時だけ) */
 const cheerPubKey=key=>key&&snsMember()&&(key[0]==='x'?!!exOf(cur,key):getDay(cur).foods.some(f=>'m'+f.m===key))?key:'';
 function cheer(ev,on){cheerOff();if(S.hideZ)return;const {step,got}=ev,tone=toneKey(),sum=starSum(),g=growAt(sum),up=got.length>0&&g>growAt(sum-got.length),pub=cheerPubKey(ev.key),still=calm(),num=x=>`<span class="num">${x}</span>`;
   const e=document.createElement('div');e.className=`cheer s${step}${still?' txt':''}`;e.setAttribute('role','status');
   e.innerHTML=(still?'':`<span class="cheerz" aria-hidden="true">${zStill(CHEERPOSE[step],'zcheer',false)}</span>${step>1?`<div class="cheerstars" aria-hidden="true">${on.map(()=>starOf(true)).join('')}</div>`:''}`)+
-    `${step>1?markTag(step):''}<b>${t('cheer.yay.'+step+'.'+tone)}</b><p>${t('cheer.say.'+step+'.'+tone,{meal:MEALS[got[got.length-1]]||''})}</p>`+
+    `<b>${t('cheer.yay.'+step+'.'+tone)}</b><p>${t('cheer.say.'+step+'.'+tone,{meal:MEALS[got[got.length-1]]||''})}</p>`+
     (still?'':`<small>${up?t('cheer.grow.'+tone,{name:GROW[g][1]}):`${step>1?nthTag(recNth(cur)):got.length?`<span class="nw">${t('cheer.got',{n:got.length})}</span>`:''}${t('cheer.sum',{n:num(sum)})}`}</small>`)+
     (pub?`<button class="btn cheerpub" data-act="snscheer" data-k="${esc(pub)}">${t('cheer.pub')}</button>`:'');
   document.body.appendChild(e);cheerT=setTimeout(cheerOff,cssMs(pub?'--cheer-pub':step>1||up?'--cheer-long':'--cheer'))}
@@ -8713,11 +8719,11 @@ function cheerPub(key){cheerOff();const k=cheerPubKey(key);if(!k||cur!==TODAY())
    通すのは、手で入れた物でない記録が入る所の全部:同期で届いた分(recvEntries の中)・aiadd(貼りつけたAIの記録)・ファイルの読みこみ・ほかのタブでの保存(storage)。
    記録 S を丸ごと入れかえる所(読みこみ・storage)は、cheerHold で前を控え、入れかえた後に、返ってきた関数を呼ぶ(中身は cheerSkip と同じ)。
    ほかの画面で立った印 cheerArm は、今日の画面に戻るまで残るので、通さないと、戻った時に その分もまとめてほめてしまう */
-const cheerHold=()=>{const o=starOld,a=o?mealsIn(o.k):null,m=o?dayMark(o.k):0;return ()=>{if(!o||starOld!==o)return;const b=mealsIn(o.k),m2=dayMark(o.k);o.on=o.on.map((x,i)=>x||(b[i]&&!a[i]));if(m2>m)o.mark=Math.max(o.mark,m2)}};
+const cheerHold=()=>{const o=starOld,a=o?mealsIn(o.k):null,m=o?dayStep(o.k):0;return ()=>{if(!o||starOld!==o)return;const b=mealsIn(o.k),m2=dayStep(o.k);o.on=o.on.map((x,i)=>x||(b[i]&&!a[i]));if(m2>m)o.mark=Math.max(o.mark,m2)}};
 function cheerSkip(fn){const end=cheerHold();fn();end()}
 /* 増えた星と、上がった王冠だけを動かす。ボタンの星と日付の下の星は、同じ時に動く。入力の窓が開いている間は待って、閉じたときに動かす。ごほうびを出すかも、ここで決める(前と今をくらべる所は、ここ1か所) */
 let starOld=null;
-function starPop(){if(tab!=='today'||document.body.classList.contains('open'))return;const {on,c}=crownOf(cur),mark=dayMark(cur),o=starOld,arm=cheerArm;starOld={k:cur,on,c,mark};cheerArm=null;if(!o||o.k!==cur)return;
+function starPop(){if(tab!=='today'||document.body.classList.contains('open'))return;const {on,c}=crownOf(cur),mark=dayStep(cur),o=starOld,arm=cheerArm;starOld={k:cur,on,c,mark};cheerArm=null;if(!o||o.k!==cur)return;
   const got=on.flatMap((x,i)=>x&&!o.on[i]?[i]:[]),ev=cheerPick(got,o.mark,mark,arm);if(ev)cheer(ev,on);if(calm())return;
   const q=[];on.forEach((x,i)=>{if(x&&!o.on[i])q.push(`#view .mrow [data-m="${i}"] .star`,`#view .strip .here .star:nth-child(${i+1})`)});
   if(CROWNS.indexOf(c)>CROWNS.indexOf(o.c))q.push('#view .mcrown .crown','#view .strip .here .crown');
@@ -9170,16 +9176,16 @@ function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="
 function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0).map(f=>`<span class="nw" title="${f[2]}"><span aria-hidden="true">${f[1]}</span><span class="sr">${f[2]}</span> <b class="num">${+e.got[f[0]]}</b></span>`).join('');
   return `<div class="snsr">${snsStateTag(e)}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:''}</div>`+
     (e.state==='wait'?`<p class="note snssent">${t('sns.state.wait.note',{n:LIMITS.snsFirst})}</p>`:e.state==='hidden'?`<p class="note snssent">${t('sns.state.hidden.note')}</p>`:'')}
-/* 「記録◯日目」とその日の印(続けた事が先。カロリー・点数・順位は出さない)。同じ人の同じ日では同じ物なので、続けて2回は出さない:
+/* 「記録◯日目」とその日の星(続けた事が先。カロリー・点数・順位は出さない)。同じ人の同じ日では同じ物なので、続けて2回は出さない:
    人のページでは、日付の見出しの横に1回だけ(カードの中には出さない)。流れでは、すぐ上が同じ人の同じ日のカードなら、出さない(上が細い行になっている時は出す) */
-const snsRec=e=>{const r=nthTag(e.nth)+markTag(+e.mark);return r?`<p class="snsrec">${r}</p>`:''};
+const snsRec=e=>{const r=nthTag(e.nth)+markTag(e.mark);return r?`<p class="snsrec">${r}</p>`:''};
 const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
 function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name),goal=snsGoal(e.type);
   if(g&&!(inPage&&g!=='report'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}"><p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
   const whenTx=`${inPage?'':(relDay(e.day)||label(e.day))+dot()}${snsSlot(e)}${snsAt(e.at)?`<span class="num">${snsAt(e.at)}</span>`:''}`; // 日付・欄・時刻。流れでは名前の下の行(タイプの前)に置く。名前の幅を取らない
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
   const ph=snsPhoto(e,'t','');
-  const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の印
+  const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
   return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}"><b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}${e.mine?'':`<button class="snsmore" data-act="snsmenu" ${at} aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div>
     <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
@@ -9337,7 +9343,7 @@ function pubStop(){if(pubLive()){pubMe.told=true;pubDraw(true)}pnote(pubLong())}
 /* --- 見本(試しの間だけ。本物の裏側につないだら、ここから下の SNSDEMO と snsMock を消す) --- */
 /* 見本の人と、その日記。元はここ1か所(名前とひとことは、言葉の表の sns.demo.name.〜 と sns.demo.say.〜)。
    people : [鍵, 目的, ペース, 好み, 参加して何日か, 運営が「問題なし」とした日記の数, 今日が「記録◯日目」か(作り物)](目的・ペース・好みの値は TYPES と同じ)
-   posts  : [人の鍵, 何日前, 欄(m0〜m3 / x=運動 / chat=雑談), 時刻, 食べた物の番号(FID)か運動の鍵(EXMET)の並び, 出し方, 写真の絵('' は写真なし), その日の印(DAYMARKS の 1〜3。作り物。その日が終わった時の印で、今日の分は demoPosts が、夕食の日記が出るまで 1 に止める)]
+   posts  : [人の鍵, 何日前, 欄(m0〜m3 / x=運動 / chat=雑談), 時刻, 食べた物の番号(FID)か運動の鍵(EXMET)の並び, 出し方, 写真の絵('' は写真なし), その日の星(朝・昼・夕の3字。dayStars と同じ形。作り物。その日が終わった時の星で、今日の分は demoPosts が、まだ来ていない食事の星を外す)]
             ひとことは sns.demo.say.<並びの番号>。人の鍵が '' の行は、前の行への継ぎ足し(時刻だけを使う)
    reports: [posts の番号, 通報した人の鍵, 理由(SNSWHYS の鍵)] */
 const SNSDEMO={
@@ -9346,37 +9352,37 @@ const SNSDEMO={
     ['kin','muscle','normal',['protein','cook'],35,3,88],['soto','health','normal',['eatout'],15,3,17],['yuru','health','easy',[],10,3,9],
     ['shin','lose','normal',[],1,0,2]], // しん入り:参加したばかり。まだ3件たまっていないので、流れには出ない(ページには出る)
   posts:[
-    ['mame',0,'m0','07:10',['jp-0321','jp-0382'],'flow','🥣',1],
-    ['niku',0,'m0','07:40',['jp-0153','jp-0688'],'flow','',1],
-    ['hashi',0,'x','06:20',['jog'],'flow','🏃',3],
-    ['kome',0,'m1','12:15',['jp-0326','jp-0273'],'flow','🍜',2],
-    ['saba',0,'m1','12:30',['jp-0005','jp-0316','jp-0676'],'flow','🐟',2],
-    ['yasai',0,'m1','12:40',['jp-0743','jp-0317'],'flow','🥦',1],
-    ['ama',0,'m3','15:05',['jp-0489'],'flow','🍰',1],
-    ['kanpai',1,'m2','19:30',['jp-0540','jp-0280','jp-0456'],'flow','🍺',2],
-    ['kin',1,'x','20:10',['lift_hard'],'flow','🏋️',3],
-    ['kin',1,'m2','21:00',['jp-0100','jp-0174','jp-0316'],'flow','🍗',3],
-    ['soto',1,'m1','12:50',['jp-0691'],'flow','🍚',1],
-    ['yuru',1,'chat','22:10',[],'flow','',2],
-    ['mame',1,'m2','19:00',['jp-0750'],'flow','🍢',2],
-    ['hashi',1,'m0','07:30',['jp-0285','jp-0382'],'page','',1],
-    ['kome',2,'m2','19:20',['jp-0274','jp-0002','jp-0676'],'flow','🍱',3],
-    ['niku',2,'x','19:00',['lift_hard'],'flow','',3],
-    ['saba',2,'m0','07:00',['jp-0273','jp-0316','jp-0154'],'flow','🍳',1],
-    ['yasai',3,'x','18:30',['walk_brisk'],'flow','',3],
-    ['ama',3,'m1','12:20',['jp-0721'],'flow','🍛',1],
-    ['kanpai',3,'m2','20:00',['jp-0760','jp-0750'],'page','',2],
-    ['soto',4,'m2','19:40',['jp-0712'],'flow','🍜',2],
-    ['yuru',4,'m0','08:10',['jp-0336','jp-0533'],'flow','☕',1],
-    ['mame',5,'x','07:00',['radio1'],'flow','',1],
-    ['hashi',6,'x','06:30',['run8'],'flow','🏃',3],
-    ['kin',8,'m1','12:30',['jp-0693'],'flow','🍚',1],
-    ['kome',12,'m3','15:30',['jp-0378'],'flow','🍎',2],
-    ['niku',35,'m2','19:30',['jp-0100','jp-0317'],'flow','🍗',2], // 30日より前:写真は返らない(文は残る)
-    ['shin',0,'m1','12:10',['jp-0318'],'flow','🍙',1],
-    ['shin',0,'x','18:00',['walk'],'flow','',1],
-    ['soto',2,'chat','21:30',[],'flow','',1],                     // 2人に通報されて、隠れている
-    ['yuru',0,'m2','18:50',['jp-0718'],'flow','🍲',2],
+    ['mame',0,'m0','07:10',['jp-0321','jp-0382'],'flow','🥣','100'],
+    ['niku',0,'m0','07:40',['jp-0153','jp-0688'],'flow','','100'],
+    ['hashi',0,'x','06:20',['jog'],'flow','🏃','111'],
+    ['kome',0,'m1','12:15',['jp-0326','jp-0273'],'flow','🍜','111'],
+    ['saba',0,'m1','12:30',['jp-0005','jp-0316','jp-0676'],'flow','🐟','111'],
+    ['yasai',0,'m1','12:40',['jp-0743','jp-0317'],'flow','🥦','110'],
+    ['ama',0,'m3','15:05',['jp-0489'],'flow','🍰','110'],
+    ['kanpai',1,'m2','19:30',['jp-0540','jp-0280','jp-0456'],'flow','🍺','111'],
+    ['kin',1,'x','20:10',['lift_hard'],'flow','🏋️','111'],
+    ['kin',1,'m2','21:00',['jp-0100','jp-0174','jp-0316'],'flow','🍗','111'],
+    ['soto',1,'m1','12:50',['jp-0691'],'flow','🍚','110'],
+    ['yuru',1,'chat','22:10',[],'flow','','111'],
+    ['mame',1,'m2','19:00',['jp-0750'],'flow','🍢','111'],
+    ['hashi',1,'m0','07:30',['jp-0285','jp-0382'],'page','','100'],
+    ['kome',2,'m2','19:20',['jp-0274','jp-0002','jp-0676'],'flow','🍱','111'],
+    ['niku',2,'x','19:00',['lift_hard'],'flow','','111'],
+    ['saba',2,'m0','07:00',['jp-0273','jp-0316','jp-0154'],'flow','🍳','101'],
+    ['yasai',3,'x','18:30',['walk_brisk'],'flow','','111'],
+    ['ama',3,'m1','12:20',['jp-0721'],'flow','🍛','110'],
+    ['kanpai',3,'m2','20:00',['jp-0760','jp-0750'],'page','','111'],
+    ['soto',4,'m2','19:40',['jp-0712'],'flow','🍜','111'],
+    ['yuru',4,'m0','08:10',['jp-0336','jp-0533'],'flow','☕','100'],
+    ['mame',5,'x','07:00',['radio1'],'flow','','100'],
+    ['hashi',6,'x','06:30',['run8'],'flow','🏃','111'],
+    ['kin',8,'m1','12:30',['jp-0693'],'flow','🍚','011'],
+    ['kome',12,'m3','15:30',['jp-0378'],'flow','🍎','111'],
+    ['niku',35,'m2','19:30',['jp-0100','jp-0317'],'flow','🍗','111'], // 30日より前:写真は返らない(文は残る)
+    ['shin',0,'m1','12:10',['jp-0318'],'flow','🍙','110'],
+    ['shin',0,'x','18:00',['walk'],'flow','','100'],
+    ['soto',2,'chat','21:30',[],'flow','','100'],                     // 2人に通報されて、隠れている
+    ['yuru',0,'m2','18:50',['jp-0718'],'flow','🍲','111'],
     ['',0,'','20:30',[],'',''],                                 // 上の1件への継ぎ足し
   ],
   reports:[[29,'mame','ad'],[29,'saba','ad']],
@@ -9416,11 +9422,11 @@ const snsMock=(()=>{
       out.push({who:DEMO+k,id:DEMO+i,day:iso(d),slot,at,text:tx,ats:null,
         names:slot==='chat'?[]:slot==='x'?items.map(x=>t('ex.'+x)):items.map(id=>foodOf(id)).filter(Boolean).map(f=>f[0]),
         photo:pic?demoPic(pic,i):null,pub,out:d.getTime(),nth:Math.max(1,rec[k]-ago-(late?1:0)),mark})}); // nth・mark: 見本は作り物。本物は、その人の記録から数える
-    /* その日の印は、人と日で1つ。前の日にずれた日記が、同じ日の日記と重なった時は、大きいほうにそろえる(同じ人の同じ日に、ちがう印を出さない) */
-    const top={},dk=e=>e.who+'|'+e.day;out.forEach(e=>{top[dk(e)]=Math.max(top[dk(e)]||0,e.mark)});
-    /* 今日の分は、まだ1日の途中。夕食の日記(m2)が出るまでは「記録した」まで(朝の運動や昼食のカードに「3食そろった」「3食+運動」を出さない)。定義の印は、その日が終わった時の物 */
-    const today=iso(base),sup=new Set(out.filter(e=>e.day===today&&e.slot==='m2').map(e=>e.who));
-    out.forEach(e=>{e.mark=e.day===today&&!sup.has(e.who)?Math.min(DAYMARKS[0],top[dk(e)]):top[dk(e)]});
+    /* その日の星は、人と日で1つ。前の日にずれた日記が、同じ日の日記と重なった時は、どちらかに有る星を全部付ける(同じ人の同じ日に、ちがう星を出さない) */
+    const top={},dk=e=>e.who+'|'+e.day,or=(a,b)=>[...a].map((x,i)=>+x|+b[i]).join('');out.forEach(e=>{top[dk(e)]=or(top[dk(e)]||'000',e.mark)});
+    /* 今日の分は、まだ1日の途中。昼食の星は正午から、夕食の星は夕食の日記(m2)が出てから(朝のカードに、まだ食べていない食事の星を出さない)。定義の星は、その日が終わった時の物 */
+    const today=iso(base),sup=new Set(out.filter(e=>e.day===today&&e.slot==='m2').map(e=>e.who)),noon=base.getHours()>=12;
+    out.forEach(e=>{const m=top[dk(e)];e.mark=e.day!==today?m:m[0]+(noon||sup.has(e.who)?m[1]:'0')+(sup.has(e.who)?m[2]:'0')});
     return out}
   /* 反応を片づける(印を外した・日記を消した・やめた・ブロックした時)。気持ちの絵とグーは消す。ブーだけは残す(ブーは、押した人の好みの印。持ち主が外して出し直しても、押した人の流れには戻らない) */
   const unreact=hit=>{st.react=st.react.flatMap(r=>!hit(r)?[r]:r[3]===-1?[[r[0],r[1],r[2],-1,null,r[5]]]:[])};
@@ -9432,7 +9438,7 @@ const snsMock=(()=>{
       const key=n.post||'',ex=key[0]==='x'?exOf(day,key):null;
       out.push({who:me.who,id:n.id,day,slot:key[0]==='m'?key:key[0]==='x'?'x':'chat',at:n.at||null,text:n.text||'',ats:atsOf(n),
         names:(key[0]==='m'?getDay(day).foods.filter(e=>e.m===+key[1]).slice(0,LIMITS.snsNames).map(e=>foodNm(e)):ex?[ex.n]:[]).filter(Boolean).map(x=>cut(x,LIMITS.nameMax)),
-        photo:n.ph?'local:'+n.id:null,pub,out:st.out[n.id],nth:recNth(day),mark:dayMark(day)})})); // nth・mark: 記録から、その場で数える(recNth・dayMark。数を持たない)
+        photo:n.ph?'local:'+n.id:null,pub,out:st.out[n.id],nth:recNth(day),mark:dayStars(day)})})); // nth・mark: 記録から、その場で数える(recNth・dayStars。数を持たない)
     unreact(r=>r[1]===me.who&&!live.has(r[2]));return out}
   /* 1回の呼び出しで見る、全部の表。見本の人の「問題なし」と通報は、定義から行にする(持つ場所は SNSDEMO だけ) */
   function db(){const people=demoPeople();if(st.me)people.push({who:st.me.who,name:st.me.name,state:st.me.state,joined:st.me.joined,type:myType()});
@@ -9514,7 +9520,7 @@ const snsMock=(()=>{
           &&canSee(D,me,e,true)),
         e=>[e.out,e.who,e.id],c?[Date.parse(c.at),c.who,c.id]:null,e=>item(D,me,e));
       /* today: 今日、食事を記録した参加中の人の数(出したかどうかは見ない。順位は作らない)。見本の人は、今日の日記がある人を数える */
-      const td=TODAY(),today=new Set(D.posts.filter(e=>e.day===td&&e.mark>0&&D.P.get(e.who).demo&&D.P.get(e.who).state==='on').map(e=>e.who)).size+(st.me&&st.me.state==='on'&&logged(td)?1:0);
+      const td=TODAY(),today=new Set(D.posts.filter(e=>e.day===td&&D.P.get(e.who).demo&&D.P.get(e.who).state==='on').map(e=>e.who)).size+(st.me&&st.me.state==='on'&&logged(td)?1:0);
       return {items:r.items,next:r.next?{at:isoT(r.next[0]),who:r.next[1],id:r.next[2]}:null,today}},
     sn_page(D,a,me){const who=a.p_who==null?me:a.p_who,p=D.P.get(who),c=a.p_next;if(!p||p.state!=='on'||(who!==me&&blocked(D,me,who)))bad('not_found');
       if(c!=null&&!(isObj(c)&&okDate(c.day)&&Number.isFinite(Date.parse(c.at))&&typeof c.id==='string'))bad('bad_arg');

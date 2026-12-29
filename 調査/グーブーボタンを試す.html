@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>グー・ブーのボタンを試す</title>
+<style>
+:root{--bg:#0C0E0D;--card:#171A18;--ink:#E9EDE8;--sub:#98A29B;--line:#343B36;--edge:#667068;--ok:#2FBFB0;--boo:#B9A2FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Hiragino Sans",sans-serif}
+.wrap{max-width:420px;margin:0 auto;padding:12px 12px 60px}
+h1{font-size:18px;margin:0 0 2px} p{margin:4px 0;color:var(--sub);font-size:13px}
+.stage{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.big{display:flex;justify-content:center;gap:4px;align-items:center;padding:4px 0;background:var(--card);border-radius:14px}
+.big svg{width:92px;height:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 13px;margin-top:6px}
+.row{display:flex;align-items:center;gap:6px}
+.feel{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:19px;flex:none}
+.gb{background:none;border:0;padding:0;margin:0;color:var(--ink);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.gb svg{display:block;overflow:visible}
+.frame{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke}
+.ring{fill:none;stroke:currentColor;opacity:.55}
+.lb{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;letter-spacing:.4px;fill:currentColor}
+.on.goo{color:#06231F}.on.goo .frame{fill:var(--ok);stroke:var(--ok)}
+.on.boo{color:#1B1336}.on.boo .frame{fill:var(--boo);stroke:var(--boo)}
+.sl{display:grid;grid-template-columns:8.6em 1fr 3em;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid #20251f}
+.sl label{font-size:13px}.sl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--sub);font-size:13px}
+input[type=range]{width:100%;height:40px;accent-color:var(--ok)}
+h2{font-size:14px;margin:18px 0 2px;color:var(--sub)}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btns button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);background:none;color:var(--ink);font:inherit}
+.btns button.main{background:var(--ok);border-color:var(--ok);color:#06231F;font-weight:700}
+textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+#msg{font-size:13px;color:var(--ok);min-height:1.4em}
+</style></head><body><div class="wrap">
+<h1>グー・ブーのボタンを試す</h1>
+<p>つまみを動かすと、上の絵がすぐ変わります。上の段は大きい見本(左2つが押す前、右2つが押した後)、下の段は日記のカードに置いた実物の大きさです(押すと色が変わります)。決まったら「数字を写す」を押して、会話に貼ってください。</p>
+<div class="stage">
+  <div class="big" id="big"></div>
+  <div class="card"><div class="row" id="feels"></div><div class="row" id="real" style="justify-content:flex-end;margin-top:6px"></div></div>
+</div>
+<div class="btns"><button data-pre="sq">四角から始める</button><button data-pre="ci">丸から始める</button></div>
+<div id="ctl"></div>
+<div class="btns"><button class="main" id="copy">数字を写す</button></div>
+<div id="msg"></div>
+<textarea id="out" readonly aria-label="今の数字"></textarea>
+</div>
+<script>
+// つまみの元は、ここ1か所。[鍵, 名前, 最小, 最大, きざみ, はじめの値(四角), まとまり]
+const P=[
+ ['w','面の幅',24,56,.5,36,'面(こぶし)'],['h','面の高さ',24,56,.5,36,'面(こぶし)'],['rx','角の丸み(いっぱいで丸)',0,28,.5,10.5,'面(こぶし)'],
+ ['tk','親指の大きさ',1.2,4.5,.05,2.4,'親指'],['tl','親指の長さ(のび)',.6,2,.02,1,'親指'],['tt','親指の太さ(のび)',.6,2,.02,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-9,'親指'],['ty','親指の上下',-14,14,.5,0,'親指'],
+ ['fs','字の大きさ',8,22,.5,12.5,'字'],['rot','字の傾き(回す)',-25,15,1,-10,'字'],['it','斜体(0=まっすぐ 1=ななめ)',0,1,1,1,'字'],['sp','字の間',-1,3,.1,.4,'字'],['dx','字の左右',-10,10,.5,0,'字'],['dy','字の上下',-10,10,.5,0,'字'],
+ ['sw','外の線の太さ',.6,3.5,.1,1.4,'線と囲み'],['ring','内側の線(0=なし 1=あり)',0,1,1,0,'線と囲み'],['ri','内側の線のすき間',1.5,8,.1,3.6,'線と囲み'],['rw','内側の線の太さ',.5,2.5,.1,1,'線と囲み'],
+ ['size','実物の幅(px)',40,80,1,56,'大きさ'],['gap','グーとブーのすき間',0,16,1,6,'大きさ']
+];
+const PRE={sq:{},ci:{rx:28,w:36,h:36,tx:-7.5,ty:1.5}};
+const V={};P.forEach(p=>V[p[0]]=p[5]);
+const B=72,CX=39,CY=43; // 絵の箱と、面の真ん中
+// 元の線の手の絵の親指。つけ根を下へのばしてある(面の中にかくれる)
+const THUMB='M5.2 17 L7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 L12.6 17 Z';
+const f=n=>(+n).toFixed(2);
+function face(inset,cls,st){const{w,h,rx}=V,W=w-2*inset,H=h-2*inset,r=Math.max(0,Math.min(rx-inset,W/2,H/2));
+  return `<rect class="${cls}" x="${f(CX-W/2)}" y="${f(CY-H/2)}" width="${f(W)}" height="${f(H)}" rx="${f(r)}" style="${st}"/>`}
+function svg(boo,w){const{tk,tl,tt,ta,tx,ty,fs,rot,it,sp,dx,dy,sw,ring,ri,rw,h}=V,X=boo?B-CX-dx:CX+dx,Y=boo?B-CY-dy:CY+dy;
+  // 親指:つけ根の真ん中(9.5,12.3)を、面の上の辺の所へ置き、そこを軸に回す・のばす
+  const T=`translate(${f(CX+tx)} ${f(CY-h/2+2+ty)}) rotate(${ta}) scale(${f(tk*tt)} ${f(tk*tl)}) rotate(-17) translate(-9.5 -12.3)`;
+  return `<svg width="${w}" height="${w}" viewBox="0 0 ${B} ${B}"><g${boo?` transform="rotate(180 ${B/2} ${B/2})"`:''}>${face(0,'frame','stroke-width:'+sw)}<path class="frame" d="${THUMB}" stroke-linejoin="round" transform="${T}" style="stroke-width:${sw}"/>${face(sw/2,'frame','stroke:none')}${ring?face(ri,'ring','stroke-width:'+rw):''}</g><text class="lb" x="${f(X)}" y="${f(Y+fs*.36)}" text-anchor="middle" style="font-size:${fs}px;font-style:${it?'italic':'normal'};letter-spacing:${sp}px" transform="rotate(${rot} ${f(X)} ${f(Y)})">${boo?'BOO':'GOO'}</text></svg>`}
+const btn=(boo,on,w)=>`<button class="gb ${boo?'boo':'goo'}${on?' on':''}" aria-label="${boo?'ブー':'グー'}">${svg(boo,w)}</button>`;
+function draw(){
+  document.getElementById('big').innerHTML=btn(0,0,92)+btn(1,0,92)+btn(0,1,92)+btn(1,1,92);
+  const r=document.getElementById('real'),on=[...r.querySelectorAll('.gb')].map(b=>b.classList.contains('on'));
+  r.style.gap=V.gap+'px';r.innerHTML=btn(0,on[0],V.size)+btn(1,on[1],V.size);
+  document.getElementById('out').value=JSON.stringify(V);
+  P.forEach(p=>{document.getElementById('o_'+p[0]).textContent=V[p[0]]})}
+document.getElementById('feels').innerHTML=['💪','👏','🍵','🤝','😋'].map(e=>`<span class="feel">${e}</span>`).join('');
+let g='';document.getElementById('ctl').innerHTML=P.map(p=>(p[6]!==g?(g=p[6],`<h2>${g}</h2>`):'')+`<div class="sl"><label for="i_${p[0]}">${p[1]}</label><input type="range" id="i_${p[0]}" data-k="${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}" value="${p[5]}"><output id="o_${p[0]}"></output></div>`).join('');
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;V[k]=+e.target.value;draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b&&b.closest('#real')){b.classList.toggle('on');return}
+  const p=e.target.closest('[data-pre]');if(p){P.forEach(q=>{V[q[0]]=PRE[p.dataset.pre][q[0]]??q[5];document.getElementById('i_'+q[0]).value=V[q[0]]});draw()}});
+document.getElementById('copy').onclick=async()=>{const o=document.getElementById('out'),m=document.getElementById('msg');
+  try{await navigator.clipboard.writeText(o.value);m.textContent='写しました。会話に貼ってください。'}catch(_){o.select();m.textContent='下の字を全部えらんで、写してください。'}};
+draw();
+</script></body></html>

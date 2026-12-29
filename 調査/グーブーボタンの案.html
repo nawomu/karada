@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>グー・ブーのボタンの案</title>
+<style>
+:root{--bg:#0C0E0D;--card:#171A18;--ink:#E9EDE8;--sub:#98A29B;--line:#343B36;--edge:#667068;--ok:#2FBFB0;--boo:#B9A2FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Hiragino Sans",sans-serif;padding:16px 12px 60px}
+h1{font-size:19px;margin:0 0 4px} h2{font-size:16px;margin:28px 0 2px} p{margin:4px 0;color:var(--sub);font-size:13px}
+.wrap{max-width:375px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 13px;margin-top:10px}
+.who{font-weight:700} .meta{font-size:12px;color:var(--sub)} .txt{margin:6px 0 10px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.feel{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:19px;flex:none}
+.sp{flex:1}
+.gb{-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0;margin:0;color:var(--ink);cursor:pointer;font:inherit;flex:none;display:grid;place-items:center}
+.gb svg{display:block;overflow:visible}
+.gb .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gb .lb{font:italic 900 9px/1 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:.4px;fill:currentColor}
+.gb .frame{fill:var(--card);stroke:var(--edge);stroke-width:1.2}
+.gb.on.goo{color:#06231F} .gb.on.goo .frame{fill:var(--ok);stroke:var(--ok)}
+.gb.on.boo{color:#1B1336} .gb.on.boo .frame{fill:var(--boo);stroke:var(--boo)}
+.gb:active{transform:scale(.94)}
+.gb .hl{stroke:currentColor;stroke-width:.75;vector-effect:none}
+.gb .ko{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.gb.on.goo .hl{stroke:var(--ok)} .gb.on.boo .hl{stroke:var(--boo)} .gb.on.goo .ko{stroke:var(--ok)} .gb.on.boo .ko{stroke:var(--boo)}
+.big{background:var(--card)}
+.big{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.big .gb{zoom:1.6}
+.note{font-size:12px;color:var(--sub);margin-top:6px}
+</style></head><body><div class="wrap">
+<h1>グー・ブーのボタンの案</h1>
+<p>2026-12-29。絵文字の 👍 👎 をやめて、線だけの平らな絵と「GOO」「BOO」の字にする案です。押すと、押した後の色に変わります。カードは、みんなの日記の実物の幅(375px)です。下の点線の中は、同じ物を大きくした物です。</p>
+<p>阿部さんの言葉(1回目の C と D を見て):「イメージ的には今作ってもらった丸いような感じで、でもこの丸に指っぽいのをつけてみたらどう?」「丸が握り拳の中に入っていて、丸でいいんだけど。丸より変形して指っぽくすると、デザイン的にどうだろうか」「グッドの方は左上につけるとしても、バッドの方は右下につける方がバランス良くない?並べた時のボタンのバランス」</p>
+<p>阿部さんの言葉(B の線の手の絵を見て):「この手のマークで、手首のところはなしで指先の部分で」「四角いけど少し丸みを帯びさせて。指の角度も、この角度が自然な指の角度なんだよね。親指の曲がっている角度で、これを丸っぽくして、中にグーっと入れて」「ブーの方は、右下に親指でって感じ。少し角度をつけてね。中心の方に向かってかな。左のグーの反対にするわけだけど」</p>
+<p>阿部さんの言葉(E の線の手の絵を見て):「この手の指の上にグーと乗せてみれる?ただ、指の向きは逆。右下はね、右下になるように」</p>
+<p>阿部さんの言葉(N・P を見て):「結局、親指の感じが元のちゃんとした指の形のやつが一番親指の形がいいんだよね。今NとかPとかって、親指が太くて指に見えないんだよ」「この指の形をそのまま残しつつ、手のひらの握りこぶしの部分を丸は、この二重丸になってる。これにそのまま指をのせた感じ。二重丸にするか、一重丸にしてもいいけど」</p>
+<p>阿部さんの言葉(S を見て):「これで、丸と指のところの線、丸の線を塗って外してくれる?」「丸バージョンじゃなくて、角の丸い四角。iPhone、Apple系の角の丸い四角でやってみて。丸バージョンと四角のバージョンで、四角とか丸の線、指のところは繋がってるようにして」</p>
+<div id="out"></div>
+<h2>色について</h2>
+<p>押した後のグーは、アプリの青緑。ブーは、赤にすると責める感じが出るので、うす紫にしてあります。色は後で変えられます。</p>
+</div>
+<script>
+// 親指の線の絵(24×24)。ブーは上下を返す。
+const HAND='M7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 H18.4 a2 2 0 0 1 2 2.4 l-1.2 7 a2 2 0 0 1 -2 1.6 H7.2 Z',CUFF='M3 10.6 h4.2 v9 H3 z';
+const thumb=(down,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})${down?' translate(0 24) scale(1 -1)':''}"><path class="ln" d="${HAND}"/><path class="ln" d="${CUFF}"/></g>`;
+const L=d=>d?'BOO':'GOO';
+const D2={};
+const D={
+A:{name:'A 丸の中に、親指と字',why:'今の丸いボタンと同じ大きさ(40px)。気持ちの絵と同じ段に入る。変わるのは中身だけなので、いちばん無理が無い。',
+  f:d=>`<svg width="42" height="42" viewBox="0 0 42 42"><circle class="frame" cx="21" cy="21" r="20"/>${thumb(d,11.5,d?13:5,.8)}<text class="lb" x="21" y="${d?12.5:35}" text-anchor="middle" style="font-size:8.5px">${L(d)}</text></svg>`},
+B:{name:'B 横長のボタンに、親指と字',why:'字が大きく読める。「GOO」「BOO」が言葉として目に入る。幅を取るので、気持ちの絵とは段を分ける。',
+  two:1,f:d=>`<svg width="84" height="42" viewBox="0 0 84 42"><rect class="frame" x="1" y="1" width="82" height="40" rx="20"/>${thumb(d,11,9,1)}<text class="lb" x="38" y="26" style="font-size:15px">${L(d)}</text></svg>`},
+C:{name:'C ボタンの形が、親指',why:'形そのものが親指なので、影絵でも分かる。こぶしの中に字。グー・ブーがこのアプリの印になる。',
+  two:1,f:d=>{const p='M2 20 h9 l5 -13.5 a4.6 4.6 0 0 1 8.8 2.6 L23 15 h30 a6 6 0 0 1 6 7 l-2.4 14 a6 6 0 0 1 -6 5 H2 Z';
+    return `<svg width="62" height="44" viewBox="0 0 62 44"><path class="frame" d="${p}" ${d?'transform="translate(0 44) scale(1 -1)"':''} stroke-linejoin="round"/><text class="lb" x="33" y="${d?21:34}" text-anchor="middle" style="font-size:13.5px">${L(d)}</text></svg>`}},
+D:{name:'D はんこ(丸で囲んだ字)',why:'絵を使わず、字だけ。ななめの太い字は、アプリの名前の字と同じ調子。親指が無いので、初めての人には意味が弱いかもしれない。',
+  f:d=>`<svg width="42" height="42" viewBox="0 0 42 42"><circle class="frame" cx="21" cy="21" r="20"/><circle class="ln" cx="21" cy="21" r="16.2" stroke-width="1" opacity=".55"/><text class="lb" x="21" y="25" text-anchor="middle" style="font-size:11.5px" transform="rotate(-10 21 21)">${L(d)}</text></svg>`},
+E:{name:'E 囲みなし(親指と字だけ)',why:'丸の線を無くして、親指と字だけ。線が減って軽い。押した後は、親指が色でぬられる。押せる所だと気づきにくいかもしれない。',
+  f:d=>`<svg width="44" height="44" viewBox="0 0 44 44"><circle class="frame" cx="22" cy="22" r="21" style="stroke:none"/>${thumb(d,11,d?12:4,.92)}<text class="lb" x="22" y="${d?11.5:38}" text-anchor="middle" style="font-size:10.5px">${L(d)}</text></svg>`}
+};
+// 2回目の案:丸に親指を付ける。グーは左上、ブーは右下(180度回した形)。字はまっすぐ読める向きのまま。
+const SIL=(cx,cy,r,x1,x2,top)=>{const w=(x2-x1)/2,y=x=>cy-Math.sqrt(r*r-(x-cx)*(x-cx));return `M${x1} ${y(x1).toFixed(2)} L${x1} ${top+w} A${w} ${w} 0 0 1 ${x2} ${top+w} L${x2} ${y(x2).toFixed(2)} A${r} ${r} 0 1 1 ${x1} ${y(x1).toFixed(2)} Z`};
+const FIST=(x0,yt,xr,yb,rx,w,top)=>`M${x0+rx} ${yb} A${rx} ${rx} 0 0 1 ${x0} ${yb-rx} L${x0} ${top+w/2} A${w/2} ${w/2} 0 0 1 ${x0+w} ${top+w/2} L${x0+w} ${yt} L${xr-rx} ${yt} A${rx} ${rx} 0 0 1 ${xr} ${yt+rx} L${xr} ${yb-rx} A${rx} ${rx} 0 0 1 ${xr-rx} ${yb} Z`;
+const pin=(d,path,cx,cy,o={})=>{const X=(o.mir?!d:d)?52-cx:cx,Y=d?52-cy:cy,tl=o.tilt||0;
+  return `<svg width="52" height="52" viewBox="0 0 52 52"><g transform="${d?'rotate(180 26 26) ':''}${o.mir?'translate(52 0) scale(-1 1) ':''}rotate(${tl} ${cx} ${cy})"><path class="frame" d="${path}" stroke-linejoin="round" style="stroke-width:1.4"/>${o.ring?`<circle class="ln" cx="${cx}" cy="${cy}" r="${o.ring}" style="stroke-width:1" opacity=".5"/>`:''}</g><text class="lb" x="${X}" y="${Y+4.6}" text-anchor="middle" style="font-size:12.5px" transform="rotate(-8 ${X} ${Y})">${L(d)}</text></svg>`};
+Object.assign(D2,{
+F:{name:'F 丸に親指(グーは左上、ブーは右下)',why:'阿部さんの案。丸いはんこに、親指が1本生えた形。並べると、親指が左上と右下で向かい合って、2つで1組に見える。',two:1,
+  f:d=>pin(d,SIL(29,31,17,14.5,26.5,8),29,31,{tilt:-20})},
+G:{name:'G 丸に親指 + 内側の輪(はんこ)',why:'F に、D のはんこの輪を足した形。はんこらしさが強い。線は1本増える。',two:1,
+  f:d=>pin(d,SIL(29,31,17,14.5,26.5,8),29,31,{tilt:-20,ring:13})},
+H:{name:'H こぶしに親指(丸を少し四角く)',why:'丸を、にぎりこぶしの形に寄せた物。親指がこぶしの横から立つ。丸より「手」に見える。',two:1,
+  f:d=>pin(d,FIST(8,19,47,47,11,12.5,5),27.5,33,{tilt:-8})},
+I:{name:'I 丸に親指(向きを逆に:グーは右上、ブーは左下)',why:'F の左右を返した物。くらべる用。',two:1,
+  f:d=>pin(d,SIL(29,31,17,14.5,26.5,8),29,31,{tilt:-20,mir:1})}
+});
+
+// 3回目の案:線の手の絵(B の親指)から、手首を取って、こぶしを丸くした形。親指は、手の絵と同じ自然な角度。ブーは180度回す(親指は右下、真ん中へ向く)。
+const D3={};
+const HANDSIL=r=>`M${8+r} 46 A${r} ${r} 0 0 1 8 ${46-r} L8 27 L15.2 9.5 A4.6 4.6 0 0 1 23.9 12.2 L22 20 H${50-r} A${r} ${r} 0 0 1 49.9 ${20+r*1.15} L48 ${46-r*.8} A${r} ${r} 0 0 1 ${48-r} 46 Z`;
+const hand=(d,r,o={})=>{const X=d?27:29,Y=d?19:33;return `<svg width="${o.w||56}" height="${(o.w||56)*52/56}" viewBox="0 0 56 52"><path class="frame" d="${HANDSIL(r)}" stroke-linejoin="round" style="stroke-width:1.5"${d?' transform="rotate(180 28 26)"':''}/><text class="lb" x="${X}" y="${Y+5}" text-anchor="middle" style="font-size:${o.fs||14}px">${L(d)}</text></svg>`};
+Object.assign(D3,{
+J:{name:'J 手の形(少し丸く)',why:'阿部さんの案。B の線の手の絵から手首を取り、こぶしの角を丸くして、中に字。親指の角度は手の絵のまま。ブーは親指が右下。',two:1,f:d=>hand(d,8)},
+K:{name:'K 手の形(もっと丸く)',why:'J のこぶしを、もっと丸くした物。丸いボタンに近づく。',two:1,f:d=>hand(d,12)},
+M:{name:'M 手の形(J を小さく:気持ちの絵と同じ段に)',why:'J を 44px に縮めた物。段を増やさずに入るかを見る用。字は小さくなる。',f:d=>hand(d,8,{w:46})}
+});
+
+// 4回目の案:E の線の手の絵(手首つき)を大きくして、こぶしの上に字を乗せる。ブーは180度回す(親指が右下)。
+const D4={};
+const over=(d,o={})=>{const k=o.k||2.25,ox=o.cuff===0?-6:1,X0=ox+13.8*k,Y0=1+14.3*k,X=d?56-X0:X0,Y=d?54-Y0:Y0,fs=o.fs||13;
+  return `<svg width="56" height="54" viewBox="0 0 56 54"><g${d?' transform="rotate(180 28 27)"':''}><g transform="translate(${ox} 1) scale(${k})"><path class="frame hl" d="${HAND}" stroke-linejoin="round"/>${o.cuff===0?'':`<path class="frame hl" d="${CUFF}" stroke-linejoin="round"/>`}</g></g><text class="lb ko" x="${X}" y="${Y+fs*.36}" text-anchor="middle" style="font-size:${fs}px">${L(d)}</text></svg>`};
+Object.assign(D4,{
+N:{name:'N 線の手の上に字(手首つき)',why:'阿部さんの案。E の線の手の絵を大きくして、こぶしの上に字を乗せた物。ブーは回して、親指が右下。',two:1,f:d=>over(d)},
+O:{name:'O 線の手の上に字(手首なし)',why:'N から手首を取った物。くらべる用。',two:1,f:d=>over(d,{cuff:0,k:2.5})}
+});
+
+// 5回目の案:阿部さんの手の写真に合わせた形。親指が太く、つけ根が広く、こぶしへなだらかにつながる。「試す道具」と同じ式。
+const D5={};
+const PH=(V)=>{const X0=11,YB=54,f=n=>(+n).toFixed(2),{r,W,H,t,tw,len,ang,bl,bw}=V,yt=YB-H,xr=X0+W,a=ang*Math.PI/180,bx=X0+bw/2,by=yt+bl/2,cx=bx+len*Math.sin(a),cy=by-len*Math.cos(a),h=tw/2,Lx=[cx-h*Math.cos(a),cy-h*Math.sin(a)],Rx=[cx+h*Math.cos(a),cy+h*Math.sin(a)];
+  return `M${f(X0+r)} ${YB} A${r} ${r} 0 0 1 ${X0} ${f(YB-r)} L${X0} ${f(yt+bl)} L${f(Lx[0])} ${f(Lx[1])} A${h} ${h} 0 0 1 ${f(Rx[0])} ${f(Rx[1])} L${f(X0+bw)} ${f(yt)} H${f(xr-r)} A${r} ${r} 0 0 1 ${f(xr)} ${f(yt+r)} L${f(xr-t)} ${f(YB-r)} A${r} ${r} 0 0 1 ${f(xr-t-r)} ${YB} Z`};
+const photo=(d,V)=>{const cx=11+V.W/2+(V.dx||0),cy=54-V.H/2,X=d?64-cx:cx,Y=d?62-cy:cy;return `<svg width="60" height="58" viewBox="0 0 64 62"><path class="frame" d="${PH(V)}" stroke-linejoin="round" style="stroke-width:1.5"${d?' transform="rotate(180 32 31)"':''}/><text class="lb" x="${X}" y="${Y+5}" text-anchor="middle" style="font-size:${V.fs||13.5}px">${L(d)}</text></svg>`};
+const VP={r:10,W:40,H:28,t:3,tw:13,len:15,ang:14,bl:13,bw:20,dx:1.5};
+Object.assign(D5,{
+P:{name:'P 写真の手に合わせた形',why:'阿部さんの手の写真を見て、親指を太く、つけ根を広くした物。親指は少しだけ内へ傾く。ブーは回して、親指が右下。',two:1,f:d=>photo(d,VP)},
+Q:{name:'Q 写真の手(親指を長めに)',why:'P の親指を長くして、はっきり立てた物。',two:1,f:d=>photo(d,{...VP,len:20,tw:12,ang:10})}
+});
+
+// 6回目の案:元の線の手の絵の親指(形はそのまま)を、D のはんこの丸に乗せる。ブーは180度回す(親指が右下)。
+const D6={};
+const THUMB='M6.3 12.6 L7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 L12.8 12 Z';
+const stamp=(d,o={})=>{const cx=31,cy=34.5,r=o.r||18,k=o.k||2.4,X=d?56-cx:cx,Y=d?56-cy:cy,fs=o.fs||12.5;
+  return `<svg width="56" height="56" viewBox="0 0 56 56"><g${d?' transform="rotate(180 28 28)"':''}><path class="frame" d="${THUMB}" stroke-linejoin="round" transform="translate(${o.tx??-1} ${o.ty??-3}) scale(${k})" style="stroke-width:${1.4/k}"/><circle class="frame" cx="${cx}" cy="${cy}" r="${r}" style="stroke-width:1.4"/>${o.ring?`<circle class="ln" cx="${cx}" cy="${cy}" r="${r-3.6}" style="stroke-width:1" opacity=".55"/>`:''}</g><text class="lb" x="${X}" y="${Y+fs*.36}" text-anchor="middle" style="font-size:${fs}px" transform="rotate(-10 ${X} ${Y})">${L(d)}</text></svg>`};
+Object.assign(D6,{
+R:{name:'R 二重丸に、元の親指',why:'阿部さんの案。親指は、元の線の手の絵の形のまま。こぶしを、D のはんこの二重丸にした物。ブーは回して、親指が右下。',two:1,f:d=>stamp(d,{ring:1})},
+S:{name:'S 一重丸に、元の親指',why:'R の内側の輪を取った物。線が1本少ない。',two:1,f:d=>stamp(d)},
+T:{name:'T 二重丸に、元の親指(親指を大きめに)',why:'R の親指を大きくして、丸から長く出した物。',two:1,f:d=>stamp(d,{ring:1,k:2.9,tx:-7,ty:-8,r:17})}
+});
+
+// 7回目の案:親指と面の線をつなぐ(間の線を消す)。丸と、角の丸い四角。
+// 描く順:面(線+ぬり)→ 親指(線+ぬり。面の線のうち、親指の下の所が消える)→ 面のぬりだけ(少し小さく。面の中に入った親指の線が消える)
+const D7={};
+const joined=(d,o={})=>{const k=o.k||2.4,sw=1.4,fs=o.fs||12.5,sq=o.sq,cx=sq?31:31,cy=sq?36:34.5,r=o.r||18,h=o.h||18,rx=o.rx||10.5,X=d?56-cx:cx,Y=d?56-cy:cy;
+  const face=(inset,cls,st)=>sq?`<rect class="${cls}" x="${cx-h+inset}" y="${cy-h+inset}" width="${2*(h-inset)}" height="${2*(h-inset)}" rx="${rx-inset}" style="${st}"/>`:`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${r-inset}" style="${st}"/>`;
+  return `<svg width="56" height="56" viewBox="0 0 56 56"><g${d?' transform="rotate(180 28 28)"':''}>${face(0,'frame','stroke-width:'+sw)}<path class="frame" d="${THUMB}" stroke-linejoin="round" transform="translate(${o.tx??-1} ${o.ty??-3}) scale(${k})" style="stroke-width:${sw/k}"/>${face(sw/2,'frame','stroke:none')}${o.ring?face(3.6,'ln','stroke-width:1;opacity:.55'):''}</g><text class="lb" x="${X}" y="${Y+fs*.36}" text-anchor="middle" style="font-size:${fs}px" transform="rotate(-10 ${X} ${Y})">${L(d)}</text></svg>`};
+Object.assign(D7,{
+U:{name:'U 丸と親指(線をつなぐ)',why:'S の、丸と親指の間の線を消して、1つの形にした物。',two:1,f:d=>joined(d)},
+V:{name:'V 角の丸い四角と親指(線をつなぐ)',why:'丸の代わりに、iPhone のアイコンのような角の丸い四角。親指とは線がつながる。',two:1,f:d=>joined(d,{sq:1,tx:3,ty:-2})},
+W:{name:'W 角の丸い四角と親指(内側にも線)',why:'V に、内側の線を足した物。はんこの感じ。',two:1,f:d=>joined(d,{sq:1,tx:3,ty:-2,ring:1,fs:11.5})}
+});
+const feels=['💪','👏','🍵','🤝','😋'].map(e=>`<span class="feel">${e}</span>`).join('');
+const btn=(k,d,on)=>`<button class="gb ${d?'boo':'goo'}${on?' on':''}" data-k="${k}" aria-label="${d?'ブー':'グー'}" aria-pressed="${!!on}">${D[k].f(d)}</button>`;
+const show=o=>Object.entries(o).map(([k,v])=>`<h2>${v.name}</h2><p>${v.why}</p>
+<div class="card"><div class="who">まめ太(見本)</div><div class="meta">今日・朝食 07:10</div><div class="txt">オートミールにバナナ。朝はこれで落ち着きます。</div>
+<div class="row">${feels}${v.two?'</div><div class="row" style="margin-top:8px;justify-content:flex-end">':'<span class="sp"></span>'}${btn(k,0)}${btn(k,1)}</div></div>
+<div class="big">${btn(k,0)}${btn(k,1)}${btn(k,0,1)}${btn(k,1,1)}</div><div class="note">左から:グー、ブー、押した後のグー、押した後のブー</div>`).join('');
+Object.assign(D,D2,D3,D4,D5,D6,D7);document.getElementById('out').innerHTML='<h2 style="color:var(--ok)">7回目の案(線をつなぐ。丸と、角の丸い四角)</h2>'+show(D7)+'<div style="height:30px"></div>'+'<h2 style="color:var(--ok)">6回目の案(丸に、元の親指)</h2>'+show(D6)+'<div style="height:30px"></div>'+'<h2 style="color:var(--ok)">5回目の案(写真の手に合わせた形)</h2>'+show(D5)+'<div style="height:30px"></div>'+'<h2 style="color:var(--ok)">4回目の案(線の手の上に字)</h2>'+show(D4)+'<div style="height:30px"></div>'+'<h2 style="color:var(--ok)">3回目の案(手の形の中に字)</h2>'+show(D3)+'<div style="height:30px"></div>'+'<h2 style="color:var(--sub)">2回目の案(丸に親指を付ける)</h2>'+show(D2)+'<h2 style="color:var(--sub);margin-top:44px">1回目の案</h2>'+show(Object.fromEntries(Object.entries(D).filter(([k])=>!D2[k]&&!D3[k]&&!D4[k]&&!D5[k]&&!D6[k]&&!D7[k])));
+document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(!b)return;const on=!b.classList.contains('on');
+  b.parentElement.querySelectorAll('.gb').forEach(x=>{if(x!==b&&x.closest('.big')===b.closest('.big')&&!b.closest('.big')){x.classList.remove('on');x.setAttribute('aria-pressed',false)}});
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+</script></body></html>

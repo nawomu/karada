@@ -23,7 +23,7 @@ const ROOT = path.join(__dirname, '..');
 
 /* アプリの中で動かして、表と、定義の一覧を集める文(見るだけ。何も変えない) */
 const COLLECT = `(()=>{const T=snsMock.tables();return {tables:T,
-  lists:{feel:SNSFEELS.map(x=>x[0]),why:SNSWHYS.map(x=>x[0]),pub:SNSPUBS.map(x=>x[0]).filter(Boolean),mark:[0].concat(DAYMARKS),
+  lists:{feel:SNSFEELS.map(x=>x[0]),why:SNSWHYS.map(x=>x[0]),pub:SNSPUBS.map(x=>x[0]).filter(Boolean),mark:[0,1,2,3,4,5,6,7].map(n=>n.toString(2).padStart(3,'0')).filter(x=>starsOn(x)),
     types:Object.fromEntries(TYPES.map(x=>[x[0],x[2].map(y=>y[0])]))},
   names:LIMITS.snsNames,
   notes:Object.keys(S.days).flatMap(day=>(S.days[day].notes||[]).filter(n=>n.post||n.chat).map(n=>({id:n.id,day,pub:pubOf(n)||''}))),
@@ -61,7 +61,7 @@ const SHEETS = [
     { k: 'pub', need: 1, sql: 'kr_entry.pub', note: 'flow / page(元は日記の中の pub)' },
     { k: 'out', need: 1, sql: 'kr_entry.pub_at', note: 'はじめて出した時刻(下の表と同じ値)' },
     { k: 'nth', need: 1, sql: '', note: '持たない。記録から数える(下書きは _sn_nth)' },
-    { k: 'mark', need: 1, sql: '', note: '持たない。記録から数える(下書きは _sn_mark)' }] },
+    { k: 'mark', need: 1, sql: '', note: '持たない。記録から数える(下書きは _sn_mark)。朝・昼・夕の3字' }] },
   { key: 'out', ja: 'はじめて出した時刻', sql: 'sn_out', id: ['id'], cols: [
     { k: 'id', need: 1, sql: 'sn_out.entry', note: '日記の番号。日記を消しても残る' },
     { k: 'at', need: 1, sql: 'sn_out.at', note: '' }] },
@@ -178,7 +178,7 @@ function lineup(snap) {
     listed('posts', 'slot', e.slot, SLOTS); listed('posts', 'pub', e.pub, L.pub); listed('posts', 'mark', e.mark, L.mark); time('posts', 'out', e.out);
     if (!blank(e.day) && !/^\d{4}-\d\d-\d\d$/.test(e.day)) bad('posts', '食い違い', `day が日付でない: ${k}`);
     if (!blank(e.at) && !/^\d\d:\d\d$/.test(e.at)) bad('posts', '食い違い', `at が時刻でない: ${k}`);
-    if (!blank(e.nth) && !(Number.isInteger(e.nth) && e.nth >= (e.mark > 0 ? 1 : 0))) bad('posts', '食い違い', `nth(記録◯日目)が、印 mark と合わない: ${k} nth=${e.nth} mark=${e.mark}`);
+    if (!blank(e.nth) && !(Number.isInteger(e.nth) && e.nth >= (e.mark === '111' ? 1 : 0))) bad('posts', '食い違い', `nth(記録◯日目)が、星 mark と合わない: ${k} nth=${e.nth} mark=${e.mark}`);
     if (!Array.isArray(e.names) || e.names.length > snap.names || e.names.some(blank)) bad('posts', '食い違い', `names(食べた物の名前)の形: ${k}`);
     if (e.ats != null && !Array.isArray(e.ats)) bad('posts', '食い違い', `ats(継ぎ足しの時刻)が、並びでない: ${k}`);
     if (mine) {
@@ -188,12 +188,12 @@ function lineup(snap) {
       if (!T.out || T.out[e.id] !== e.out) bad('posts', '食い違い', `out が「はじめて出した時刻」の表とちがう: ${k}`);
     }
   });
-  /* 同じ人の同じ日:食事の欄は1件ずつ。「記録◯日目」とその日の印は、日に1つ。日が進んで、日数が減る事は無い */
+  /* 同じ人の同じ日:食事の欄は1件ずつ。「記録◯日目」とその日の星は、日に1つ。日が進んで、日数が減る事は無い */
   const byDay = new Map(), slots = new Set();
   rows.posts.forEach(e => {
     const dk = e.who + '|' + e.day, sk = dk + '|' + e.slot, d = byDay.get(dk);
     if (/^m[0-3]$/.test(e.slot || '')) { if (slots.has(sk)) bad('posts', '重複', `同じ人の同じ日・同じ欄に、日記が2件: ${sk}`); slots.add(sk); }
-    if (!d) byDay.set(dk, e); else { if (d.nth !== e.nth) bad('posts', '食い違い', `同じ人の同じ日なのに、nth(記録◯日目)がちがう: ${dk} ${d.nth} と ${e.nth}`); if (d.mark !== e.mark) bad('posts', '食い違い', `同じ人の同じ日なのに、mark(その日の印)がちがう: ${dk} ${d.mark} と ${e.mark}`); }
+    if (!d) byDay.set(dk, e); else { if (d.nth !== e.nth) bad('posts', '食い違い', `同じ人の同じ日なのに、nth(記録◯日目)がちがう: ${dk} ${d.nth} と ${e.nth}`); if (d.mark !== e.mark) bad('posts', '食い違い', `同じ人の同じ日なのに、mark(その日の星)がちがう: ${dk} ${d.mark} と ${e.mark}`); }
   });
   [...byDay.values()].sort((x, y) => (x.who + x.day < y.who + y.day ? -1 : 1)).forEach((e, i, A) => { const b = A[i - 1];
     if (b && b.who === e.who && e.nth < b.nth) bad('posts', '食い違い', `日が進んだのに、nth(記録◯日目)が減っている: ${e.who} ${b.day} の ${b.nth} → ${e.day} の ${e.nth}`); });

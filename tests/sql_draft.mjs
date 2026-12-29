@@ -814,34 +814,34 @@ section('流れの続き・運営の一覧・数の上限');
   const tE = Date.now(); const bigA = await X.admin('sn_admin_list'); const ms5 = Date.now() - tE;
   ok(`22: 人が200人あまり・出している日記 ${total} 件で、sn_flow・sn_page・sn_admin_list が返る(参考:流れ1回目 ${ms1}ms・続き ${ms2}ms・同じタイプ ${ms3}ms・ページ ${ms4}ms・運営 ${ms5}ms。PGlite の数)`,
     total > 10000 && big1.items.length === 20 && big2.items.length === 20 && bigP.items.length === 20 && !bigS.ERR && bigA.ok === true && new Set([...big1.items, ...big2.items].map(x => x.who + x.id)).size === 40, [total, big1.ERR, big2.ERR, bigS.ERR, bigP.ERR, bigA.ERR]);
-  ok('22: 人のページの nth・mark は、記録から数えた数(3食の日が13日)', bigP.items.every(x => x.mark === 2) && bigP.items[0].nth === 13 && bigP.items[19].nth < 13, bigP.items.map(x => [x.day, x.nth, x.mark]));
+  ok('22: 人のページの nth・mark は、記録から数えた数(3食の日が13日)', bigP.items.every(x => x.mark === '111') && bigP.items[0].nth === 13 && bigP.items[19].nth < 13, bigP.items.map(x => [x.day, x.nth, x.mark]));
   X.speed = { total, ms1, ms2, ms3, ms4, ms5 }; W.speed = X.speed;
   eq('点検: 200人・1万件の世界でも、点検の select が動き、「知らせ」でない行は全部 0', (await X.lineup())[0].filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
   await X.db.close();
 }
 
 /* ============================================================ 記録の日数と印(25) ============================================================ */
-section('記録の日数と印');
+section('記録の日数と星');
 {
   const X = await world(), d = []; for (let i = 0; i < 9; i++) d.push(await X.day(i));
   const M = await X.person('まーく');
   const three = async (day, pre) => { for (const m of [0, 1, 2]) await X.food(M, `${pre}${m}`, day, m); };
-  await X.food(M, 'a0', d[8], 0);                                                      // 1食だけ → 1
-  await three(d[7], 'b');                                                              // 3食 → 2
-  await three(d[6], 'c'); await X.put(M, 'cx', d[6], 'ex', { n: 'ジョギング', min: 20 });   // 3食+運動 → 3
-  await X.put(M, 'dx', d[5], 'ex', { n: 'さんぽ', min: 20 });                           // 運動だけ → 0
-  await X.food(M, 'e0', d[4], 0); for (const m of [1, 2]) await X.put(M, `skip-${d[4]}-m${m}`, d[4], 'note', { text: '食べなかった', skip: m });   // 1食+食べなかった2つ → 2
-  for (const m of [0, 1, 2]) await X.put(M, `skip-${d[3]}-m${m}`, d[3], 'note', { text: '食べなかった', skip: m });                              // 3食とも食べなかった → 2
-  await X.put(M, `skip-${d[2]}-m0`, d[2], 'note', { text: '食べなかった', skip: 0 });                                                           // 食べなかった1つだけ → 0
-  await three(d[1], 'h'); await X.put(M, `hkauto-${d[1]}`, d[1], 'ex', { n: 'ヘルスケア', hk: 1, steps: 8000 });                                // 3食+ヘルスケアの合計だけ → 2
-  await X.food(M, 'i0', d[0], 0); await X.food(M, 'i3', d[0], 3, 'おやつ'); await X.put(M, `skip-${d[0]}-m0`, d[0], 'note', { text: '食べなかった', skip: 0 });   // 朝と間食(朝の「食べなかった」は効かない)→ 1
+  await X.food(M, 'a0', d[8], 0);                                                      // 1食だけ → 100
+  await three(d[7], 'b');                                                              // 3食 → 111
+  await three(d[6], 'c'); await X.put(M, 'cx', d[6], 'ex', { n: 'ジョギング', min: 20 });   // 3食+運動 → 111(運動は星にしない)
+  await X.put(M, 'dx', d[5], 'ex', { n: 'さんぽ', min: 20 });                           // 運動だけ → 000
+  await X.food(M, 'e0', d[4], 0); for (const m of [1, 2]) await X.put(M, `skip-${d[4]}-m${m}`, d[4], 'note', { text: '食べなかった', skip: m });   // 1食+食べなかった2つ → 111
+  for (const m of [0, 1, 2]) await X.put(M, `skip-${d[3]}-m${m}`, d[3], 'note', { text: '食べなかった', skip: m });                              // 3食とも食べなかった → 111
+  await X.put(M, `skip-${d[2]}-m0`, d[2], 'note', { text: '食べなかった', skip: 0 });                                                           // 食べなかった1つだけ → 100(星は付く。記録した日には数えない)
+  await three(d[1], 'h'); await X.put(M, `hkauto-${d[1]}`, d[1], 'ex', { n: 'ヘルスケア', hk: 1, steps: 8000 });                                // 3食+ヘルスケアの合計だけ → 111
+  await X.food(M, 'i0', d[0], 0); await X.food(M, 'i3', d[0], 3, 'おやつ'); await X.put(M, `skip-${d[0]}-m0`, d[0], 'note', { text: '食べなかった', skip: 0 });   // 朝と間食(朝の「食べなかった」は効かない)→ 100
   for (let i = 0; i < 9; i++) await X.chat(M, d[i], 0, '日 ' + i, 'page');
   const pg = await X.page(M), by = Object.fromEntries(pg.map(x => [x.day, [x.mark, x.nth]]));
-  eq('25: その日の印 mark(1食・3食・3食+運動・運動だけ・1食+食べなかった・全部食べなかった・食べなかった1つ・3食+ヘルスケアの合計・朝と間食)', [8, 7, 6, 5, 4, 3, 2, 1, 0].map(i => by[d[i]][0]), [1, 2, 3, 0, 2, 2, 0, 2, 1]);
+  eq('25: その日の星 mark(1食・3食・3食+運動・運動だけ・1食+食べなかった・全部食べなかった・食べなかった1つ・3食+ヘルスケアの合計・朝と間食)', [8, 7, 6, 5, 4, 3, 2, 1, 0].map(i => by[d[i]][0]), ['100', '111', '111', '000', '111', '111', '100', '111', '100']);
   eq('25: 記録◯日目 nth は、間の日があいても減らない(記録していない日は、前の数のまま)', [8, 7, 6, 5, 4, 3, 2, 1, 0].map(i => by[d[i]][1]), [1, 2, 3, 3, 4, 5, 5, 6, 7]);
   await X.call('kr_del', { p_token: M.t, p_id: 'a0' });
   eq('25: 記録を消すと、nth が減る', (await X.page(M)).find(x => x.day === d[0]).nth, 6);
-  /* アプリの dayMark・recNth と、同じ記録でくらべる(でたらめに作った40日ぶん) */
+  /* アプリの dayStars・recNth と、同じ記録でくらべる(でたらめに作った40日ぶん) */
   {
     const app = createRequire(import.meta.url)('./harness.js').makeHarness().load(), Z = await X.person('くらべ'), days = {}, ds = [];
     let seed = 11; const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) % n; };
@@ -861,10 +861,10 @@ section('記録の日数と印');
     }
     await X.db.exec('commit');
     app.run(`S.days=${JSON.stringify(days)}`);
-    const mine = ds.map(k => [app.run(`dayMark('${k}')`), app.run(`recNth('${k}')`)]);
-    const theirs = []; for (const k of ds) theirs.push([await X.one(`select public._sn_mark('${Z.space}', '${k}')`), await X.one(`select public._sn_nth('${Z.space}', '${k}')`)]);
-    eq('25: アプリの dayMark・recNth と、同じ記録で同じ答え(でたらめに作った40日ぶん)', theirs, mine);
-    ok('25: (くらべ方の確かめ)印 0・1・2・3 が、どれも出ている', [0, 1, 2, 3].every(v => mine.some(x => x[0] === v)) && mine[0][1] > 5, mine.map(x => x[0]).join(''));
+    const mine = ds.map(k => [app.run(`dayStars('${k}')`), app.run(`recNth('${k}')`), app.run(`logged('${k}')`)]);
+    const theirs = []; for (const k of ds) theirs.push([await X.one(`select public._sn_mark('${Z.space}', '${k}')`), await X.one(`select public._sn_nth('${Z.space}', '${k}')`), await X.one(`select public._sn_logged('${Z.space}', '${k}')`)]);
+    eq('25: アプリの dayStars・recNth・logged と、同じ記録で同じ答え(でたらめに作った40日ぶん)', theirs, mine);
+    ok('25: (くらべ方の確かめ)星の形 000・111・1つ・2つ と、記録した日・していない日が、どれも出ている', ['000', '111'].every(v => mine.some(x => x[0] === v)) && [1, 2].every(n => mine.some(x => x[0].split('1').length - 1 === n)) && [true, false].every(v => mine.some(x => x[2] === v)) && mine[0][1] > 5, mine.map(x => x[0]).join(' '));
   }
   /* アプリの snsFits(出せる長さか)と、同じ文でくらべる */
   {

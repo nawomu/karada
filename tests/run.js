@@ -929,7 +929,7 @@ test('ごほうび: 言葉は表から。初めの値はやさしい調子、「
     const S1 = a.json('shown'), tx1 = (k, v) => a.run(`t(${JSON.stringify(k)}${v ? ',' + JSON.stringify(v) : ''})`), meal = a.json('MEALS')[0];
     assert.deepStrictEqual(S1.map(x => x.c), ['cheer s1', 'cheer s1', 'cheer s2', 'cheer s3']);
     assert(S1[0].h.includes(tx1('cheer.yay.1.soft')) && S1[0].h.includes(tx1('cheer.say.1.soft', { meal })), lang + ': 1段目は、食事の名前を入れてほめる');
-    [2, 3].forEach(n => assert(S1[n].h.includes(tx1(`cheer.yay.${n}.soft`)) && S1[n].h.includes(tx1(`cheer.say.${n}.soft`)) && S1[n].h.includes(tx1('rec.mark.' + n)), lang + ': ' + n + '段目は、その日の印と同じ言葉を出す'));
+    [2, 3].forEach(n => assert(S1[n].h.includes(tx1(`cheer.yay.${n}.soft`)) && S1[n].h.includes(tx1(`cheer.say.${n}.soft`)) && !S1[n].h.includes('daymk') && (S1[n].h.match(/<svg class="star on"/g) || []).length === 3, lang + ': ' + n + '段目は、星3つを1回だけ(その日の星の小さい行を重ねない)'));
     assert(S1.every(x => x.h.includes('class="logo"') && x.h.includes('zcheer') && !x.h.includes('zcoach')), 'ブロッコZの絵(zStill)。上で声をかける方と、絵の中の番号が重ならない');
     assert(!S1[0].h.includes('cheerstars') && S1[2].h.includes('cheerstars'), '星の列は、3食そろった段から');
     assert(S1.every(x => !/連続|in a row|streak|つづ/.test(plain(x.h))), '「連続」を言わない');
@@ -946,7 +946,7 @@ test('ごほうび: 言葉は表から。初めの値はやさしい調子、「
 test('ごほうび: 動きを減らす設定の人には、絵と星を出さず、言葉だけを短く出す', () => {
   const a = cheerApp(); a.run('matchMedia=()=>({matches:true});fd(0);fd(1);fd(2)'); const L = a.json('shown');
   assert.deepStrictEqual(L.map(x => x.c), ['cheer s1 txt', 'cheer s1 txt', 'cheer s2 txt']);
-  L.forEach(x => assert(!/<svg|cheerz|cheerstars|<small/.test(x.h.replace(/<span class="daymk">.*?<\/span><\/span>/, '')) && /<b>.+<\/b><p>.+<\/p>/.test(x.h), x.h));
+  L.forEach(x => assert(!/<svg|cheerz|cheerstars|daymk|<small/.test(x.h) && /<b>.+<\/b><p>.+<\/p>/.test(x.h), x.h));
   assert(/prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{transition:none!important;animation:none!important/.test(HTML), '動きは CSS でも止まる');
   const css = HTML.slice(0, HTML.indexOf('</style>')), ms = n => parseFloat((css.match(new RegExp('--' + n + ':(\\d+)ms')) || [])[1]);
   assert(ms('cheer') <= 2000 && ms('cheer-long') <= 3000 && ms('cheer-pub') <= 5000 && ms('cheer') < ms('cheer-long') && ms('cheer-long') < ms('cheer-pub'), '出ている長さは短く');
@@ -4103,8 +4103,8 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']", 'aitip.': "AITIPS.flatMap(k=>[k,k+'.say'])",
-  'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['boo','mute','block','report']", 'rec.mark.': 'DAYMARKS',
-  'cheer.yay.': "DAYMARKS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.say.': "DAYMARKS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.grow.': "['soft','hard']",
+  'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['boo','mute','block','report']",
+  'cheer.yay.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.say.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.grow.': "['soft','hard']",
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
 const builtKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+\.)'\+/g)].map(m => m[1]);
@@ -6746,23 +6746,28 @@ test('SNS 直し: 設定の窓の返事を待つ間にスイッチを切って�
   const b = await snsOpen(); b.run('snsSetSheet()'); await tick(); assert.ok(b.sheet().includes(tx(b, 'sns.set.title')));
 });
 
-/* ===== 記録の日数と、その日の印(G19・G20) ===== */
-test('記録の日数: 記録◯日目・使い始めて◯日目・記録した回数・その日の印は、記録から数える(数を保存しない)。休んでも減らない', () => {
+/* ===== 記録の日数と、その日の星(G19・G20) ===== */
+test('記録の日数: 記録◯日目・使い始めて◯日目・記録した回数・その日の星は、記録から数える(数を保存しない)。休んでも減らない', () => {
   const a = load({ guide: 1 });
-  a.run("S.days={}"); assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: 0 });
+  a.run("S.days={}"); assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: '000' });
   assert(!a.view().includes('recline'), '記録が無い人には出さない');
   // 20日前に1食、10日前に3食、3日前に3食+運動、今日は間食だけ。間の日は何も無い
   a.run("food(20,vec({kcal:300}),{m:0});for(const m of [0,1,2])food(10,vec({kcal:300}),{m});for(const m of [0,1,2])food(3,vec({kcal:300}),{m});exr(3,100,{});food(0,vec({kcal:100}),{m:3});food(0,vec({kcal:50}),{m:3})");
-  assert.deepStrictEqual(a.json('[20,19,10,3,0].map(k=>dayMark(day(k)))'), [1, 0, 2, 3, 1], '印は3段(記録した/3食そろった/3食+運動)');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 4, since: 21, times: 1 + 3 + 3 + 1 + 1, mark: 1 }, '日の数は、間があいても減らない。回数は、食べ物を入れた欄の数+運動の件数');
+  assert.deepStrictEqual(a.json('[20,19,10,3,0].map(k=>dayStars(day(k)))'), ['100', '000', '111', '111', '000'], '星は朝・昼・夕の3字。運動と間食は星にしない');
+  assert.deepStrictEqual(a.json('[20,19,10,3,0].map(k=>dayStep(day(k)))'), [1, 0, 2, 3, 1], 'ごほうびの段(画面には出さない)');
+  assert.deepStrictEqual(a.json('recStats()'), { days: 4, since: 21, times: 1 + 3 + 3 + 1 + 1, mark: '000' }, '日の数は、間があいても減らない。回数は、食べ物を入れた欄の数+運動の件数');
   assert.deepStrictEqual(a.json('[25,20,11,10,3,0].map(k=>recNth(day(k)))'), [0, 1, 1, 2, 3, 4]);
   // 運動だけの日・雑談だけの日は「食事を記録した日」に数えない。使い始めの日には数える
   a.run("exr(30,100,{});note(5,{id:'chat-'+day(5)+'-0',text:'a',chat:true})");
-  assert.deepStrictEqual(a.json('[recStats().days,recStats().since,dayMark(day(30)),dayMark(day(5))]'), [4, 31, 0, 0]);
+  assert.deepStrictEqual(a.json('[recStats().days,recStats().since,dayStars(day(30)),dayStars(day(5)),dayStep(day(30))]'), [4, 31, '000', '000', 0]);
   // 今ある数え方と同じ日を見る:記録した日=logged、3食=星3つ(王冠が出る日)。「食べなかった」でそろった日も入る
   a.run("food(7,vec({kcal:300}),{m:0});note(7,{id:'skip-'+day(7)+'-m1',skip:1});note(7,{id:'skip-'+day(7)+'-m2',skip:2})");
-  assert.strictEqual(a.run('dayMark(day(7))'), 2);
-  assert(a.json("Object.keys(S.days).every(k=>(dayMark(k)>0)===logged(k)&&(dayMark(k)>=2)===(logged(k)&&mealsIn(k).every(Boolean))&&(k>TODAY()||isRest(k)||(dayMark(k)>=2)===!!crownOf(k).c))"), 'logged・mealsIn・王冠と食い違わない');
+  assert.strictEqual(a.run('dayStars(day(7))'), '111', '「食べなかった」も星(食事の星と同じ)');
+  assert(a.json("Object.keys(S.days).every(k=>dayStars(k)===mealsIn(k).map(x=>x?1:0).join('')&&JSON.stringify(starsOn(dayStars(k)))===JSON.stringify(mealsIn(k))&&JSON.stringify(crownOf(k).on)===JSON.stringify(mealsIn(k)))"), '星の判定は mealsIn の1か所(日付の列・食事のボタン・王冠と同じ)');
+  assert(a.json("Object.keys(S.days).every(k=>(dayStep(k)>0)===logged(k)&&(dayStep(k)>=2)===(dayStars(k)==='111')&&(k>TODAY()||isRest(k)||(dayStep(k)>=2)===!!crownOf(k).c))"), 'logged・mealsIn・王冠と食い違わない');
+  assert.strictEqual(APPSRC.split('mealsIn(k).map(').length - 1, 1, '星を字にする所は dayStars の1か所'); assert(!/dayMark|DAYMARKS|class="pips"|\.pips/.test(HTML), '段の丸は残っていない');
+  assert.deepStrictEqual(a.json("[0,1,2,3,'1','10','1111','abc',null,undefined,[1,1,1],'２２２'].map(x=>starsOn(x))"), Array(12).fill(null), '形がちがう物(古い版の数など)は星にしない');
+  assert.deepStrictEqual(a.json("[0,2,'2','<i>',null].map(x=>markTag(x))"), ['', '', '', '', '']);
   // 先の日の記録(予定)は数えない
   a.run("food(-2,vec({kcal:300}),{m:0})"); assert.strictEqual(a.run('recStats().days'), 5);
   // 保存する記録に、数を持たない
@@ -6770,27 +6775,40 @@ test('記録の日数: 記録◯日目・使い始めて◯日目・記録した
   assert(!/"(nth|mark|recDays|streak)"/.test(before));
   // 今日の画面の小さい1行。今日だけ。「連続」「切れた」は出さない
   const line = plain((v.match(/<p class="recline">.*?<\/p>/) || [''])[0]);
-  assert(line.includes('記録5日目') && line.includes('使い始めて31日目') && line.includes('記録11回') && line.includes('記録した'), line);
+  assert(line.includes('記録5日目') && line.includes('使い始めて31日目') && line.includes('記録11回') && !/記録した|3食/.test(line), line);
   assert(!/連続|切れ|つづ/.test(line));
+  { // 今日は間食だけ:星は空が3つ(日付の列と同じ絵)。言葉は出さない
+    const rl = v.match(/<p class="recline">.*?<\/p>/)[0], strip = v.match(/<button class="here tdy"[^>]*>.*?<\/button>/)[0], row = h => (h.match(/<span class="mpip" aria-hidden="true">.*?<\/span>/) || [''])[0];
+    assert(row(rl) && row(rl) === row(strip), '今日の画面の小さい行の星は、日付の列の星と同じ物');
+    assert.strictEqual((rl.match(/<svg class="star"/g) || []).length, 3); assert(!rl.includes('star on') && rl.includes(`aria-label="${a.run("t('rec.mark.none')")}"`), rl); }
+  // 朝と夕だけ:左と右の星。読み上げは、星が付いた食事の名前
+  a.run("food(0,vec({kcal:300}),{m:0});food(0,vec({kcal:300}),{m:2})");
+  { const rl = a.view().match(/<p class="recline">.*?<\/p>/)[0];
+    assert.deepStrictEqual((rl.match(/<svg class="star( on)?"/g) || []).map(x => x.includes(' on')), [true, false, true]);
+    assert(rl.includes('aria-label="星が付いた食事: 朝食・夕食"') && !plain(rl).includes('3食'), rl); }
+  // 休みの日は、日付の列と同じで、星を出さない
+  a.run("note(0,{id:'rest-x',rest:true})"); assert(a.run('isRest(TODAY())') && !(a.view().match(/<p class="recline">.*?<\/p>/) || [''])[0].includes('daymk')); a.run("S.days[TODAY()].notes=[]");
+  a.run("S.days[TODAY()].foods=S.days[TODAY()].foods.filter(f=>f.m===3)");
   a.run("cur=day(3)"); assert(!a.view().includes('recline'), '前の日を見ている時は出さない');
-  // 今日が3食+運動になると、印が変わる
+  // 今日が3食+運動になると、星が3つ。言葉は「3食そろった」だけ(運動は星にも言葉にもしない)
   a.run("cur=TODAY();for(const m of [0,1,2])food(0,vec({kcal:300}),{m});exr(0,50,{})");
-  assert(plain((a.view().match(/<p class="recline">.*?<\/p>/) || [''])[0]).includes('3食+運動'));
-  assert.strictEqual((a.view().match(/<p class="recline">.*?<\/p>/)[0].match(/<i class="on">/g) || []).length, 3);
+  { const rl = a.view().match(/<p class="recline">.*?<\/p>/)[0];
+    assert(plain(rl).includes('3食そろった') && !/運動|記録した/.test(plain(rl).replace(/記録\d+[日回]目?/g, '')), plain(rl));
+    assert.strictEqual((rl.match(/<svg class="star on"/g) || []).length, 3); assert(!/<i class="on">|pips/.test(rl)); }
   // 英語
   const en = load({ guide: 1 }, null, null, 'en'); en.run("S.days={};food(0,vec({kcal:300}),{m:0})");
   const el = plain((en.view().match(/<p class="recline">.*?<\/p>/) || [''])[0]);
-  assert(el.includes('Day1oflogging') && el.includes('Logged1time') && !el.includes('times') && !/[぀-ヿ一-鿿]/.test(el), el);
+  assert(el.includes('Day1oflogging') && el.includes('Logged1time') && !el.includes('times') && !el.includes('All3meals') && !/[぀-ヿ一-鿿]/.test(el), el);
 });
 
-test('SNS 記録の日数: カードの一番上は「記録◯日目」とその日の印。カロリーは出さない。見本の人は定義の作り物、自分の日記は記録から数える', async () => {
+test('SNS 記録の日数: カードの一番上は「記録◯日目」とその日の星。カロリーは出さない。見本の人は定義の作り物、自分の日記は記録から数える', async () => {
   const a = snsIn({ type: { goal: 'lose', pace: '', tags: [] } }); snsClear(a);
   a.run("S.days={};food(9,vec({kcal:300}),{m:0});for(const m of [0,1,2])food(0,vec({kcal:777}),{m,n:'ごはん'});exr(0,456,{});putPost(day(0),'m1','ひる',false,null,'flow');putPost(day(9),'m0','あさ',false,null,'flow');const x=getDay(day(0)).ex[0];putPost(day(0),'x:'+x.id,'うごいた',false,null,'flow')");
   const flow = snsAll(a, 'all'), mine = flow.filter(e => e.mine), demo = flow.filter(e => !e.mine);
-  assert.deepStrictEqual(mine.map(e => [e.slot, e.nth, e.mark]).sort(), [['m0', 1, 1], ['m1', 2, 3], ['x', 2, 3]], '自分の日記:その日までの日数と、その日の印(今の記録から)');
-  assert(demo.length > 10 && demo.every(e => Number.isInteger(e.nth) && e.nth >= 1 && [1, 2, 3].includes(e.mark)), '見本の人にも、作り物の日数と印');
+  assert.deepStrictEqual(mine.map(e => [e.slot, e.nth, e.mark]).sort(), [['m0', 1, '100'], ['m1', 2, '111'], ['x', 2, '111']], '自分の日記:その日までの日数と、その日の星(今の記録から。運動は星にしない)');
+  assert(demo.length > 10 && demo.every(e => Number.isInteger(e.nth) && e.nth >= 1 && /^[01]{3}$/.test(e.mark)), '見本の人にも、作り物の日数と星');
   const D = a.json('SNSDEMO');
-  assert(D.people.every(p => p.length === 7 && p[6] >= 1) && D.posts.every(p => !p[0] || [1, 2, 3].includes(p[7])), '見本の定義1か所に持つ');
+  assert(D.people.every(p => p.length === 7 && p[6] >= 1) && D.posts.every(p => !p[0] || /^[01]{3}$/.test(p[7])), '見本の定義1か所に持つ');
   assert.strictEqual(demo.find(e => e.id === 'demo-0').nth, D.people.find(p => p[0] === 'mame')[6]);
   // 数を持たない:記録を足すと、同じ日記の数が変わる
   a.run("food(4,vec({kcal:300}),{m:0})"); assert.strictEqual(snsAll(a, 'all').find(e => e.mine && e.slot === 'm1').nth, 3);
@@ -6799,7 +6817,16 @@ test('SNS 記録の日数: カードの一番上は「記録◯日目」とそ�
   const L0 = a.json('snsV.items'), again = i => i > 0 && L0[i - 1].who === L0[i].who && L0[i - 1].day === L0[i].day; // すぐ上が同じ人の同じ日なら、くり返さない
   assert(cards.length > 10 && cards.length === L0.length && cards.every((c, i) => /^[^>]*><p class="snsrec"><b class="nw">/.test(c) === !again(i)), 'カードの一番上が「記録◯日目」(同じ人の同じ日が続く時は、1枚目だけ)');
   const my = cards.find(c => c.includes('ひる'));
-  assert(plain(my).includes('記録3日目') && plain(my).includes('3食+運動') && (my.match(/<i class="on">/g) || []).length === 3);
+  assert(plain(my).includes('記録3日目') && plain(my).includes('3食そろった') && !plain(my).includes('3食+運動') && (my.match(/<p class="snsrec">.*?<\/p>/)[0].match(/<svg class="star on"/g) || []).length === 3 && !/pips|crown/.test(my));
+  { // 星の絵は、日付の列と同じ starRow。3つそろっていない日は、星だけ(言葉なし)
+    const recs = cards.map(c => (c.match(/<p class="snsrec">.*?<\/p>/) || [''])[0]).filter(Boolean);
+    assert(recs.every(r => (r.match(/<span class="mpip" aria-hidden="true">/g) || []).length === 1 && (r.match(/<svg class="star( on)?"/g) || []).length === 3), '星は3つ、1回だけ');
+    assert(recs.every(r => plain(r).includes('3食そろった') === ((r.match(/<svg class="star on"/g) || []).length === 3)), '言葉は、3つそろった時だけ');
+    assert(recs.some(r => (r.match(/<svg class="star on"/g) || []).length < 3) && !/記録した|運動|王冠|crown/.test(plain(recs.join(''))), '王冠・段の言葉は出さない');
+    const old = a.run("snsRec({nth:1,mark:'100'})"); assert(old.includes(a.run('starRow([true,false,false])')) && old.includes('aria-label="星が付いた食事: 朝食"'), old); }
+  // 古い版の数の mark(0〜3)が残っていても落ちない。星を出さないだけ(「記録◯日目」は出る)
+  assert.deepStrictEqual(a.json("[0,1,2,3,'2',null,undefined].map(m=>snsRec({nth:5,mark:m})).map(h=>[h.includes('記録'),/star|daymk/.test(h)])"), Array(7).fill([true, false]));
+  assert.strictEqual(a.run("snsRec({nth:0,mark:2})"), ''); { const none = a.run("snsRec({nth:0,mark:'000'})"); assert(none.includes('aria-label="星はまだありません"') && none.includes(a.run('starRow([false,false,false])')) && !none.includes('star on'), '運動だけの日は、空の星3つ(日付の列と同じ)'); }
   const bad = plain(cards.join('')).match(/.{0,12}(kcal|カロリー|777|456).{0,12}/); assert(!bad, String(bad));
   assert(true && !/位|点/.test(plain(cards.map(c => (c.match(/<p class="snsrec">.*?<\/p>/) || [''])[0]).join(''))), 'カロリー・点数・順位を出さない');
   // 人のページでも同じ
@@ -6942,7 +6969,7 @@ test('SNS 並べる: わざと入れた抜け・重複・相手のいない行�
   hit('自分あてのミュート', '食い違い', 'mute', T => { T.mute.push([me, me, 5]); });
   hit('止めた印だけがある', '食い違い', 'stop', T => { T.stop.push('demo-mame'); });
   hit('同じ日なのに、記録◯日目がちがう', '食い違い', 'posts', T => { T.posts.push({ ...T.posts[0], id: 'demo-97', slot: 'x', nth: T.posts[0].nth + 1 }); });
-  hit('同じ日なのに、印がちがう', '食い違い', 'posts', T => { T.posts.push({ ...T.posts[0], id: 'demo-96', slot: 'x', mark: 3 - T.posts[0].mark + 1 }); });
+  hit('同じ日なのに、印がちがう', '食い違い', 'posts', T => { T.posts.push({ ...T.posts[0], id: 'demo-96', slot: 'x', mark: T.posts[0].mark === '111' ? '110' : '111' }); });
   hit('出し方の印の付いた日記が、表に無い', '抜け', 'posts', (T, s) => { s.notes.push({ id: 'post-2026-03-15-m0', day: '2026-03-15', pub: 'flow' }); });
 });
 
@@ -6988,21 +7015,21 @@ test('SNS 並べる: 見本の列と、サーバーの下書きの列の対応�
 test('点検の直し: ヘルスケアの1日の合計(hkauto)は、運動に数えない(その日の印・記録した回数・使い始めの日・ごほうびの段)', () => {
   const a = cheerApp(); a.run("S.hkAuto=true;S.hk={[T]:{kcal:210,steps:5000},[shift(T,-30)]:{kcal:50,steps:900}};hkSync();render()");
   assert(a.run('getDay(T).ex.length===1&&isHk(getDay(T).ex[0])&&S.days[shift(T,-30)].ex.length===1'), 'ヘルスケアの分が、運動の所に入っている');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: 0 }, 'ヘルスケアの記録だけの人は、まだ使い始めていない');
+  assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: '000' }, 'ヘルスケアの記録だけの人は、まだ使い始めていない');
   a.run('fd(0);fd(1);fd(2)');
-  assert.strictEqual(a.run('dayMark(T)'), 2, '3食だけなら「3食そろった」');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 1, since: 1, times: 3, mark: 2 });
+  assert.strictEqual(a.run('dayStep(T)'), 2, '3食だけなら「3食そろった」');
+  assert.deepStrictEqual(a.json('recStats()'), { days: 1, since: 1, times: 3, mark: '111' });
   assert.deepStrictEqual(a.json('gots.map(x=>x.slice(0,3))'), ['1:0', '1:1', '2:2'], 'ごほうびは 2段目(3段目へ飛ばない)');
   // 押して入れた分(hkadd)も同じ記録(hkauto-日付)。運動には数えない
   const b = cheerApp(); b.run("S.hk={[T]:{kcal:210,steps:5000}};fd(0);fd(1);fd(2)"); b.click('hkadd');
-  assert(b.run('getDay(T).ex.some(isHk)') && b.run('dayMark(T)') === 2 && b.run('recStats().times') === 3);
+  assert(b.run('getDay(T).ex.some(isHk)') && b.run('dayStep(T)') === 2 && b.run('recStats().times') === 3);
   // 自分で運動を入れたら、3段目。回数も1つ増える(ヘルスケアの分は増やさない)
-  a.run('S.hkAuto=false;xd()'); assert.strictEqual(a.run('dayMark(T)'), 3); assert.strictEqual(a.run('recStats().times'), 4);
+  a.run('S.hkAuto=false;xd()'); assert.strictEqual(a.run('dayStep(T)'), 3); assert.strictEqual(a.run('recStats().times'), 4);
   assert(/^3::x:/.test(a.json('gots')[3]));
-  // みんなの日記のカードの印も、同じ数え方(dayMark を読むだけ)
-  assert.strictEqual(APPSRC.split('exOwn(').length - 1, 3, '運動を数える所は、dayMark と recStats だけ');
+  // みんなの日記のカードの星は、運動を見ない(食事の星だけ)。下書きの _sn_mark も、運動の行を読まない
+  assert.strictEqual(APPSRC.split('exOwn(').length - 1, 3, '運動を数える所は、dayStep と recStats だけ');
   const sql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_sns.sql'), 'utf8'), mk = sql.slice(sql.indexOf('function public._sn_mark'), sql.indexOf('function public._sn_nth'));
-  assert(/e\.kind = 'ex' and e\.id not like 'hkauto-%'/.test(mk), '下書きの _sn_mark も、ヘルスケアの分を運動に数えない');
+  assert(/returns text/.test(mk) && !/kind = 'ex'/.test(mk) && /function public\._sn_logged/.test(mk), '下書きの _sn_mark は、朝・昼・夕の3字。運動は星にしない');
   assert.strictEqual(a.run("hkId('x')"), 'hkauto-x');
 });
 test('点検の直し: 自分で終わった聞き手は micOld に残さない(次のマイクを、途中で止めて始め直さない)', () => {
@@ -7033,44 +7060,46 @@ test('点検の直し: ほかの画面で立ったごほうびの印が残って
   // 貼りつけたAIの記録(aiadd)
   const a = cheerApp(); a.run("tab='history';render();copyFood(E,0)");
   a.run("ai={date:T,foods:[{n:'ごはん',g:150,m:1,v:[250]},{n:'魚',g:80,m:2,v:[150]}],ex:[{n:'歩く',mets:null,min:null,kcal:50}]}"); a.click('aiadd');
-  assert.strictEqual(a.run('dayMark(T)'), 3); assert.deepStrictEqual(a.json('gots'), ['1:0:m0'], '手で入れた朝食だけ(3段目を出さない)');
+  assert.strictEqual(a.run('dayStep(T)'), 3); assert.deepStrictEqual(a.json('gots'), ['1:0:m0'], '手で入れた朝食だけ(3段目を出さない)');
   // ファイルの読みこみ
   const imp = (x, o) => { x.put({ FileReader: class { readAsText(f) { this.result = f.text; this.onload(); } } }); x.change({ id: 'imp', files: [{ text: JSON.stringify(o) }], value: '' }); };
   const full = cheerApp(); full.run('raw(0);raw(1);raw(2);save()'); const out = JSON.parse(full.store['karada.v1']);
   const b = cheerApp(); b.run("tab='history';render();copyFood(E,0);save()"); imp(b, out); b.run("tab='today';render()");
-  assert.strictEqual(b.run('dayMark(T)'), 2, '読みこみの後'); assert.deepStrictEqual(b.json('gots'), ['1:0:m0'], '読みこみで入った昼・夕は、ほめない(手で入れた朝食の1段目だけ。2段目を出さない)');
+  assert.strictEqual(b.run('dayStep(T)'), 2, '読みこみの後'); assert.deepStrictEqual(b.json('gots'), ['1:0:m0'], '読みこみで入った昼・夕は、ほめない(手で入れた朝食の1段目だけ。2段目を出さない)');
   // ほかのタブでの保存(storage)
   const c = cheerApp(); c.run("tab='history';render();copyFood(E,0);save()"); const mine = JSON.parse(c.store['karada.v1']);
   mine.days[c.run('T')].foods.push({ id: 'o1', n: '卵', g: 50, m: 1, v: [70] }, { id: 'o2', n: '卵', g: 50, m: 2, v: [70] });
   c.handlers.storage.forEach(f => f({ key: 'karada.v1', newValue: JSON.stringify(mine) })); c.run("tab='today';render()");
-  assert.strictEqual(c.run('dayMark(T)'), 2, 'ほかのタブの保存の後'); assert.deepStrictEqual(c.json('gots'), ['1:0:m0'], 'この端末で手で入れた朝食だけ');
+  assert.strictEqual(c.run('dayStep(T)'), 2, 'ほかのタブの保存の後'); assert.deepStrictEqual(c.json('gots'), ['1:0:m0'], 'この端末で手で入れた朝食だけ');
   // 手で入れた時は、前のとおり(ほかの画面で3食を入れて戻ったら、2段目)
   const d = cheerApp(); d.run("tab='history';render();copyFood(E,0);copyFood(E,1);copyFood(E,2);tab='today';render()"); assert.deepStrictEqual(d.json('gots.map(x=>x.slice(0,1))'), ['2']);
 });
-test('点検の直し: 見本の人の今日の印は、夕食の日記が出るまで「記録した」まで。出し方の説明に、その日の印。説明の帯は文だけ', async () => {
+test('点検の直し: 見本の人の今日の星は、まだ来ていない食事に付けない(昼食は正午から、夕食は夕食の日記が出てから)。出し方の説明に、その日の星。説明の帯は文だけ', async () => {
   const at = (h, m) => { const T = new Date(2026, 2, 15, h, m).getTime(), a = snsIn({});
     a.put({ Date: class extends Date { constructor(...x) { if (x.length) super(...x); else super(T); } static now() { return T; } } }); return a; };
   for (const [h, m] of [[7, 30], [12, 30], [18, 0], [19, 0], [23, 50]]) {
     const a = at(h, m), today = a.run('TODAY()'), P = a.json('snsMock.tables().posts').filter(e => e.who.startsWith('demo-'));
     const sup = new Set(P.filter(e => e.day === today && e.slot === 'm2').map(e => e.who)), tag = h + ':' + m;
-    assert(P.some(e => e.day === today), tag); assert(P.every(e => [1, 2, 3].includes(e.mark)), tag);
-    assert.deepStrictEqual(P.filter(e => e.day === today && !sup.has(e.who) && e.mark > 1).map(e => e.id), [], tag + ' 夕食の日記の前に、3食の印');
+    assert(P.some(e => e.day === today), tag); assert(P.every(e => /^[01]{3}$/.test(e.mark)), tag);
+    assert.deepStrictEqual(P.filter(e => e.day === today && !sup.has(e.who) && e.mark[2] === '1').map(e => e.id), [], tag + ' 夕食の日記の前に、夕食の星');
+    assert.deepStrictEqual(P.filter(e => e.day === today && h < 12 && e.mark[1] === '1').map(e => e.id), [], tag + ' 正午の前に、昼食の星');
     const by = {}; P.forEach(e => (by[e.who + e.day] || (by[e.who + e.day] = new Set())).add(e.mark)); assert(Object.values(by).every(x => x.size === 1), tag + ' 印は、人と日で1つ');
     assert.deepStrictEqual(a.json(LINEUP.COLLECT) && LINEUP.problems(a.json(LINEUP.COLLECT)), [], tag);
   }
   const am = at(7, 30).json('snsMock.tables().posts'), pm = at(19, 0).json('snsMock.tables().posts'), of = (L, id) => L.find(e => e.id === id);
-  assert.strictEqual(of(am, 'demo-2').mark, 1, '朝の運動のカードは「記録した」');
-  assert.strictEqual(of(am, 'demo-3').mark, 2, '前の日にずれた昼食は、終わった日の印');
-  assert.strictEqual(of(pm, 'demo-30').mark, 2, '夕食の日記が出た後は、定義の印');
+  assert.strictEqual(of(am, 'demo-2').mark, '100', '朝の運動のカードは、朝食の星だけ');
+  assert.strictEqual(of(am, 'demo-3').mark, '111', '前の日にずれた昼食は、終わった日の星');
+  assert.strictEqual(of(pm, 'demo-30').mark, '111', '夕食の日記が出た後は、定義の星');
+  assert.strictEqual(of(at(12, 30).json('snsMock.tables().posts'), 'demo-2').mark, '110', '正午を過ぎたら、昼食の星まで');
   // 出し方の説明
-  const a = await snsOpen({}); assert(/その日の印/.test(tx(a, 'sns.pub.what')) && /day’s mark/.test(a.run("t('sns.pub.what',{},'en')")));
+  const a = await snsOpen({}); assert(/その日の星/.test(tx(a, 'sns.pub.what')) && !/運動/.test(tx(a, 'sns.pub.what')) && /day’s stars/.test(a.run("t('sns.pub.what',{},'en')")));
   // 説明の帯は文だけ(絵の一覧は、参加の説明だけ)
   const v = snsView(a), list = a.run('snsFeelList()'); assert(v.includes('rhint snshint">') && !v.includes(list) && !v.includes('snsfl'));
   assert.strictEqual(APPSRC.split('snsFeelList()').length - 1, 1, '一覧を出すのは、参加の説明の1か所');
 });
 
 /* ===== 見た目の小さい直し(2026-12-29。版121。ONLY='見た目の直し' node tests/run.js) ===== */
-test('見た目の直し: 同じ人の同じ日のカードが続く時、「記録◯日目」とその日の印は1回だけ(人のページは日付の横、流れは1枚目)。部品は1つ', async () => {
+test('見た目の直し: 同じ人の同じ日のカードが続く時、「記録◯日目」とその日の星は1回だけ(人のページは日付の横、流れは1枚目)。部品は1つ', async () => {
   const a = snsIn({}); snsClear(a);
   a.run("S.days={};for(const m of [0,1,2])food(0,vec({kcal:300}),{m});putPost(day(0),'m0','あさの分',false,null,'flow');putPost(day(0),'m1','ひるの分',false,null,'flow');putPost(day(0),'m2','よるの分',false,null,'flow')");
   a.run("tab='sns'"); a.view(); await tick();
@@ -7089,7 +7118,7 @@ test('見た目の直し: 同じ人の同じ日のカードが続く時、「記
   assert.strictEqual((pv.match(/class="snsrec"/g) || []).length, 1, '同じ事を2回言わない');
   // 部品は今ある物(nthTag・markTag)を、1か所(snsRec)から使う
   assert.strictEqual(APPSRC.split('class="snsrec"').length - 1, 1, '「記録◯日目」の行を作る所は1か所');
-  assert(/const snsRec=e=>\{const r=nthTag\(e\.nth\)\+markTag\(\+e\.mark\)/.test(APPSRC));
+  assert(/const snsRec=e=>\{const r=nthTag\(e\.nth\)\+markTag\(e\.mark\)/.test(APPSRC)); assert.strictEqual(APPSRC.split('starRow(').length - 1, 3, '星3つの列を描く所は、日付の列(7日・カレンダーの帯)と markTag だけ');
   // 見本の人:上のカードが細い行(ブー)になったら、下のカードに出す。元に戻すと、また1回だけ
   const T = new Date(2026, 2, 15, 20, 30).getTime(), b = snsIn({});
   b.put({ Date: class extends Date { constructor(...x) { if (x.length) super(...x); else super(T); } static now() { return T; } } });

@@ -29,7 +29,7 @@
 --     photo  写真の置き場所か null(30日をすぎたら null)。★写真の送り方・見せ方は未決定
 --     pub    'flow'=流れに出す / 'page'=ページだけ     out_at はじめて出した時刻(直しても変わらない)
 --     nth    記録◯日目(その日までに、その人が食事を記録した日の数。休んでも減らない。「連続」は数えない)
---     mark   その日の印 0=食事の記録なし / 1=記録した / 2=3食そろった / 3=3食+運動(アプリの dayMark と同じ決まり。列で持たずに、記録から数える)
+--     mark   その日の星。朝・昼・夕の3字('101' は、朝と夕に星。アプリの dayStars と同じ決まり。列で持たずに、記録から数える)。運動と間食は、星にしない
 --            カロリー・量・点数・順位は、どの返事にも入れない
 --     mine   自分の日記か
 --     自分の日記だけ: state 'out'=出ている / 'wait'=運営が見るのを待っている(流れに出ていない)/ 'hidden'=今ほかの人に見えていない
@@ -465,27 +465,27 @@ begin
 end $$;
 revoke all on function public._sn_target(uuid, uuid, text) from public, anon, authenticated;
 
--- その日の印(0〜3)。アプリの dayMark(logged・mealsIn)と同じ決まりを、記録から数える。列で持たない。
---   食事を記録した日 = 食べ物が1つでもある。または、朝・昼・夕が「食べ物」か「食べなかった」でそろっている(食べなかった が1つ以上)。
---   「食べなかった」(note の skip)は、その欄に食べ物が無い時だけ効く。運動は、あるかどうかだけを見る(目安に届いたかは見ない)。
-create or replace function public._sn_mark(p_space uuid, p_day date) returns int language sql stable security definer set search_path to '' as $$
-  with f as (select distinct e.data->>'m' as m from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'food'),
-       k as (select distinct e.data->>'skip' as m from public.kr_entry e
-             where e.space = p_space and e.day = p_day and e.kind = 'note' and e.data ? 'skip'
-               and not exists (select 1 from f where f.m = e.data->>'skip')),
-       s as (select (select count(*) from f) as foods,
-                    (select count(*) from k where k.m in ('0','1','2')) as skips,
-                    (select count(*) from (select f.m from f where f.m in ('0','1','2') union select k.m from k where k.m in ('0','1','2')) u) as meals,
-                    exists (select 1 from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'ex' and e.id not like 'hkauto-%') as moved)   -- ヘルスケアの1日の合計(hkauto-日付)は、運動に数えない(アプリの exOwn と同じ)
-  select case when s.foods = 0 and not (s.skips > 0 and s.meals = 3) then 0 when s.meals < 3 then 1 when s.moved then 3 else 2 end from s
+-- その日の星(朝・昼・夕の3字。'101' は、朝と夕に星)。アプリの dayStars(mealsIn)と同じ決まりを、記録から数える。列で持たない。
+--   星が付く食事 = その欄に食べ物がある。または、その欄が「食べなかった」(note の skip)。間食(m=3)と運動は、星にしない。
+create or replace function public._sn_mark(p_space uuid, p_day date) returns text language sql stable security definer set search_path to '' as $$
+  with f as (select distinct e.data->>'m' as m from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'food'
+             union
+             select distinct e.data->>'skip' from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'note' and e.data ? 'skip')
+  select string_agg(case when exists (select 1 from f where f.m = x.m) then '1' else '0' end, '' order by x.m) from (values ('0'), ('1'), ('2')) x(m)
 $$;
 revoke all on function public._sn_mark(uuid, date) from public, anon, authenticated;
+-- 食事を記録した日か(アプリの logged と同じ決まり)。食べ物が1つでもある(間食だけでもよい)。または、朝・昼・夕が「食べ物」か「食べなかった」でそろっている。
+--   星が3つそろっていて食べ物が1つも無い日は、3つとも「食べなかった」の日なので、星(_sn_mark)を見れば足りる。
+create or replace function public._sn_logged(p_space uuid, p_day date) returns boolean language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from public.kr_entry e where e.space = p_space and e.day = p_day and e.kind = 'food') or public._sn_mark(p_space, p_day) = '111'
+$$;
+revoke all on function public._sn_logged(uuid, date) from public, anon, authenticated;
 -- 記録◯日目:その日までに、食事を記録した日の数(アプリの recNth と同じ)。減るのは、記録を消した時だけ。
 -- ★人数と日数が増えたら重い(日記1件ごとに、その人の全部の日を数える)。当てる前に、日ごとの数を持つか、試験用の場所で速さを測る。
 create or replace function public._sn_nth(p_space uuid, p_day date) returns int language sql stable security definer set search_path to '' as $$
   select count(*)::int from (select distinct e.day from public.kr_entry e
     where e.space = p_space and e.day <= p_day and e.kind in ('food','note')) d
-  where public._sn_mark(p_space, d.day) > 0
+  where public._sn_logged(p_space, d.day)
 $$;
 revoke all on function public._sn_nth(uuid, date) from public, anon, authenticated;
 
@@ -635,7 +635,7 @@ begin
   return jsonb_build_object('items', items, 'next', case when n > lim then nx end,
     -- 今日、食事を記録した参加中の人の数(出したかどうかは見ない)。★日の境目は未決定(今は日本の時刻)。人が増えたら、数を別に持つ
     'today', (select count(*) from public.sn_member m where m.state = 'on'
-              and public._sn_mark(m.space, (now() at time zone 'Asia/Tokyo')::date) > 0));
+              and public._sn_logged(m.space, (now() at time zone 'Asia/Tokyo')::date)));
 end $$;
 
 -- 人のページ(日ごと)。flow も page も出る。p_who が null なら自分。
@@ -933,8 +933,8 @@ commit;
 -- 消す
 -- 24. kr_delete(保存先をまとめて消す)→ その人の sn_member・フォロー・ブロック・反応・通報・判断の行が全部消える。ほかの人の流れが、こわれずに返る。
 -- 記録の日数と印
--- 25. 1食だけの日・3食の日・3食+運動の日・運動だけの日・「食べなかった」でそろった日に日記を出す → mark が 1・2・3・0・2。nth は、間の日があいても減らない。
---     アプリの dayMark・recNth と同じ答えになる(同じ記録を両方に入れて、くらべる)。sn_flow の today は、今日の食事を記録した参加中の人の数。
+-- 25. 1食だけの日・3食の日・3食+運動の日・運動だけの日・「食べなかった」でそろった日に日記を出す → mark が '100'・'111'・'111'・'000'・'111'(運動は星にしない)。nth は、間の日があいても減らない。
+--     アプリの dayStars・recNth と同じ答えになる(同じ記録を両方に入れて、くらべる)。sn_flow の today は、今日の食事を記録した参加中の人の数。
 
 -- ============================================================
 -- 戻し方(当てた後に、やめる時)
@@ -942,7 +942,7 @@ commit;
 --  1. _kr_put と _kr_lim を、draft_foundation.sql(当てた後なら server/schema.sql)の形に戻す。
 --  2. sn_ と _sn_ で始まる関数を全部 drop(sn_me・sn_join・sn_rename・sn_leave・sn_flow・sn_page・sn_people・sn_follow・sn_block・sn_mute・
 --     sn_react・sn_report・sn_admin_list・sn_admin_rule・sn_admin_gate、_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_me_json・_sn_blocked・
---     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_mark・_sn_nth・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
+--     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_mark・_sn_logged・_sn_nth・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
 --  3. 表を drop(sn_photo・sn_react・sn_report・sn_ruling・sn_follow・sn_block・sn_mute・sn_out → sn_member → sn_gate)。
 --  4. kr_entry の索引 kr_entry_flow・kr_entry_out と、列 pub・pub_at・pub_edit を drop(無くても、今のアプリは動く)。
 --  5. 日記の data.pub は残る(ただの鍵。古い版は、直した時に落とす)。消すなら update kr_entry set data = data - 'pub'。その時は seq も上げる。
