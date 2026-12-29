@@ -23,7 +23,7 @@ const ROOT = path.join(__dirname, '..');
 
 /* アプリの中で動かして、表と、定義の一覧を集める文(見るだけ。何も変えない) */
 const COLLECT = `(()=>{const T=snsMock.tables();return {tables:T,
-  lists:{feel:SNSFEELS.map(x=>x[0]),why:SNSWHYS.map(x=>x[0]),pub:SNSPUBS.map(x=>x[0]).filter(Boolean),mark:[0,1,2,3,4,5,6,7].map(n=>n.toString(2).padStart(3,'0')).filter(x=>starsOn(x)),
+  lists:{face:SNSFACES.map(x=>x[0]),feel:SNSFEELS.map(x=>x[0]),why:SNSWHYS.map(x=>x[0]),pub:SNSPUBS.map(x=>x[0]).filter(Boolean),mark:[0,1,2,3,4,5,6,7].map(n=>n.toString(2).padStart(3,'0')).filter(x=>starsOn(x)),
     types:Object.fromEntries(TYPES.map(x=>[x[0],x[2].map(y=>y[0])]))},
   names:LIMITS.snsNames,bio:[LIMITS.snsBio,LIMITS.snsBioLines],
   notes:Object.keys(S.days).flatMap(day=>(S.days[day].notes||[]).filter(n=>n.post||n.chat).map(n=>({id:n.id,day,pub:pubOf(n)||''}))),
@@ -35,6 +35,7 @@ const SHEETS = [
     { k: 'who', need: 1, sql: 'sn_member.id', note: '人の番号。見本は端末が作り、下書きはサーバーが出す' },
     { k: 'name', need: 1, sql: 'sn_member.name', note: '公開用の名前' },
     { k: 'bio', sql: 'sn_member.bio', note: '自己紹介(空でよい。やめた人は空)' },
+    { k: 'face', sql: 'sn_member.face', note: '顔の絵の番号(SNSFACES の鍵。空は表示名の1字。やめた人は空)' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: 'on / left / stopped' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: 'はじめて参加した時' },
     { k: 'goal', sql: '', note: '持たない。設定のタイプを読む(下書きは _sn_type)' },
@@ -46,6 +47,7 @@ const SHEETS = [
     { k: 'who', need: 1, sql: 'sn_member.id', note: '人の表と同じ番号' },
     { k: 'name', need: 1, sql: 'sn_member.name', note: '' },
     { k: 'bio', sql: 'sn_member.bio', note: '' },
+    { k: 'face', sql: 'sn_member.face', note: '' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: '' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: '' },
     { k: 'agreed', need: 1, sql: 'sn_member.agreed_at', note: '決まりと年齢に印を付けた時' },
@@ -125,8 +127,8 @@ function lineup(snap) {
   const bad = (sheet, kind, msg) => issues.push({ sheet, kind, msg });
   const fyi = (sheet, msg) => notes.push({ sheet, msg });
   const rows = {
-    people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
-    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left }] : [],
+    people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, face: p.face, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
+    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, face: T.me.face, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left }] : [],
     posts: T.posts.map(e => ({ who: e.who, id: e.id, day: e.day, slot: e.slot, at: e.at, text: e.text, ats: e.ats, names: e.names, photo: e.photo, pub: e.pub, out: e.out, nth: e.nth, mark: e.mark })),
     out: Object.keys(T.out || {}).map(id => ({ id, at: T.out[id] })),
     follow: T.follow.map(r => ({ a: r[0], b: r[1], at: r[2] })),
@@ -158,6 +160,8 @@ function lineup(snap) {
 
   /* 人 */
   rows.people.forEach(p => {
+    listed('people', 'face', p.face, L.face);
+    if (p.state === 'left' && p.face) bad('people', '食い違い', `やめた人の顔の絵が残っている: ${p.who}`);
     listed('people', 'state', p.state, STATES); listed('people', 'goal', p.goal, L.types.goal); listed('people', 'pace', p.pace, L.types.pace);
     (Array.isArray(p.tags) ? p.tags : []).forEach(x => listed('people', 'tags', x, L.types.tags));
     if (!blank(p.tags) && new Set(p.tags).size !== p.tags.length) bad('people', '重複', `tags に同じ鍵が2つ: ${p.who}`);
@@ -171,7 +175,7 @@ function lineup(snap) {
   if (me) {
     const p = P.get(me.who);
     if (!p) bad('me', '相手なし', '自分の行が、人の表に無い');
-    else ['name', 'state', 'joined'].forEach(k => { if (p[k] !== me[k]) bad('me', '食い違い', `人の表と ${k} がちがう`); });
+    else ['name', 'face', 'state', 'joined'].forEach(k => { if (p[k] !== me[k]) bad('me', '食い違い', `人の表と ${k} がちがう`); });
     listed('me', 'state', me.state, STATES); ['joined', 'agreed', 'left'].forEach(k => time('me', k, me[k]));
     if (me.state === 'left' && blank(me.left)) bad('me', '抜け', 'やめたのに、やめた時刻 left が空');
     if (me.state === 'on' && !blank(me.left)) bad('me', '食い違い', '参加中なのに、やめた時刻 left が入っている');

@@ -20,9 +20,9 @@
 --   pub が null なら「自分だけ」で保存した。pubn がちがって断った時は、返事の pubn でもう一度押せば出る。
 --   kept true=出ている日記を古い版から直したので、文・時刻・名前・出し方は、サーバーの物を残した。
 --
--- 【自分】 sn_me(p_token) / sn_join(p_token, p_name, p_agree) / sn_rename(p_token, p_name) / sn_bio(p_token, p_bio) が返す
+-- 【自分】 sn_me(p_token) / sn_join(p_token, p_name, p_agree) / sn_rename(p_token, p_name) / sn_bio(p_token, p_bio) / sn_face(p_token, p_face) が返す
 --   参加していない(やめた後もふくむ): {member:false, closed}        closed=新しい参加を止めているか
---   参加中・止められた              : {member:true, who, name, bio, state, joined_at, epoch, cleared, type}
+--   参加中・止められた              : {member:true, who, name, bio, face, state, joined_at, epoch, cleared, type}
 --     bio     自己紹介(本人が書く短い文。無ければ '')。sn_bio で書く。空を送ると消える。行は sn_bio_lines まで(こえた改行は、最後の行に続ける)
 --     epoch   参加の回(入り直すと変わる)。出す日記の data.pube に、そのまま入れる
 --     state   'on'=参加中 / 'stopped'=運営が止めた(この時、下の関数は stopped で断る)
@@ -37,12 +37,12 @@
 --     text   ひとこと     names 食べた物の名前の並び(量は無い)。運動の時は運動の名前1つ。雑談は []
 --            names は、本人が出す時に見た名前で、今も同じ物だけ(後から足した物・書きかえた物は出ない)
 --     photo  写真の置き場所か null(30日をすぎたら null)。★写真の送り方・見せ方は未決定
---     pub    'flow'=流れに出す / 'page'=ページだけ     out_at はじめて出した時刻(直しても変わらない)
+--     pub    'flow'=公開 / 'page'=前の版の「ページだけ」 / null=非公開(本人の sn_page にだけ出る。out_at も null)     out_at はじめて出した時刻(直しても変わらない)
 --     nth    記録◯日目(その日までに、その人が食事を記録した日の数。休んでも減らない。「連続」は数えない)
 --     mark   その日の星。朝・昼・夕の3字('101' は、朝と夕に星。アプリの dayStars と同じ決まり。列で持たずに、記録から数える)。運動と間食は、星にしない
 --            カロリー・量・点数・順位は、どの返事にも入れない
 --     mine   自分の日記か
---     自分の日記だけ: state 'out'=出ている / 'wait'=運営が見るのを待っている(流れに出ていない)/ 'hidden'=今ほかの人に見えていない
+--     自分の日記だけ: state 'private'=非公開 / 'out'=出ている / 'wait'=運営が見るのを待っている(流れに出ていない)/ 'hidden'=今ほかの人に見えていない
 --                     got   {気持ちの鍵: 数}(自分に届いた気持ちの絵。だれからかは、最初の版では返さない)
 --     人の日記だけ  : my    {gb, em}  自分が付けた反応。gb=1(グー)/-1(ブー)/null、em=気持ちの鍵か null
 --   グー・ブーの数と、押した人は、だれにも返さない。
@@ -51,7 +51,7 @@
 --   today 今日、食事を記録した参加中の人の数(出したかどうかは見ない。だれかは返さない。順位は作らない)。★日の境目(どの時刻で「今日」が変わるか)は未決定。今は日本の時刻
 --   p_tab 'all'=みんな / 'follow'=フォロー中    p_same true=同じタイプだけ(type.goal が自分と同じ人。自分の goal が空なら、自分の日記だけ)
 --   next  続きの印(そのまま次の p_next に渡す。中身は見ない)。null なら終わり。1回20件、新しく出した順
--- 【人のページ】 sn_page(p_token, p_who, p_next) → {person:{who, name, bio, type, me, following, muted}, items:[…], next}
+-- 【人のページ】 sn_page(p_token, p_who, p_next) → {person:{who, name, face, bio, type, me, following, muted}, items:[…], next}
 --   bio は、ブロックしている間は返事ごと not_found。その人の日記を通報した人には ''(自由な文なので)。流れ(sn_flow)の返事には入れない
 --   p_who が null なら自分。日の新しい順。ブーした日記も出る(my.gb=-1。外せるように)
 -- 【人の一覧】 sn_people(p_token) → {follows:[{who,name}], blocks:[{who,name}], mutes:[{who,name}]}(ブロックを外す入口)
@@ -80,6 +80,7 @@
 --   not_member = 参加していない(やめた後もふくむ)    stopped  = 運営が止めている
 --   closed     = 今は新しい参加を止めている          bad_name = 名前が空・長い
 --   bad_bio    = 自己紹介が長い
+--   bad_face   = 一覧に無い顔の絵
 --   bad_agree  = 決まりと16歳以上の印が無い           bad_arg  = 渡した値の形がちがう
 --   cannot     = 今はできない(相手がいない・ブロックされている・自分自身。理由は分けない)
 --   not_found  = その人・その日記は見えない(無い・ブロック・隠れている、を分けない)
@@ -151,7 +152,8 @@ create or replace function public._kr_lim(k text) returns int language sql immut
     when 'sn_bio'        then 80     -- 自己紹介の字数
     when 'sn_bio_lines'  then 5      -- 自己紹介の行の数(こえた改行は、最後の行に続ける)
     when 'sn_photo_days' then 30     -- サーバーの写真を出す日数
-    when 'sn_first'      then 3      -- 新しい人が流れに出るまでに要る、問題なしの日記の数
+    when 'sn_review'     then 0      -- はじめの日記の「確かめ待ち」を使うか(0=使わない。出したらすぐ流れに出る。1=使う)。アプリの LIMITS.snsReview と同じ(阿部さん 2026-12-30)
+    when 'sn_first'      then 3      -- sn_review が 1 の時:新しい人が流れに出るまでに要る、問題なしの日記の数
     when 'sn_rep_days'   then 7      -- 通報が「先に隠す」に数えられるまでの、参加からの日数
     when 'sn_rep_n'      then 2      -- 先に隠すのに要る、ちがう人の数
     when 'sn_follow_max' then 2000   -- 1人がフォローできる数
@@ -176,6 +178,7 @@ create table public.sn_member (
   space uuid unique references public.kr_space(id) on delete set null,   -- 保存先をまとめて消した人は null(人の行は残す)
   name text not null,                                  -- 公開用の名前(呼び名 nick とは別)。保存先を消した人は空
   bio text not null default '',                        -- 自己紹介(本人が書く短い文)。やめた人・保存先を消した人は空
+  face text not null default '',                       -- 顔の絵の番号(_sn_faces の1つ。'' は名前の1字)。やめた人・保存先を消した人は空
   bio_at timestamptz,                                  -- 自己紹介を最後に変えた時(運営の一覧 renamed に出すため。名前の 7日に1回とは別に数える)
   state text not null default 'on' check (state in ('on','left','stopped')),
   agreed_at timestamptz not null default now(),        -- 決まりと「16歳以上」に印を付けた時
@@ -338,8 +341,9 @@ $$;
 revoke all on function public._sn_fits(jsonb) from public, anon, authenticated;
 
 -- 「見てから出す」も列で持たない。今の判断が ok の日記が、3件あるか(ここ1か所)。
+-- スイッチ sn_review が 0 の時は、だれでも通った扱い(確かめ待ちを作らない)。この1か所を通るので、流れ・state・運営の一覧・1日に出せる数・通報の数え方が、そろって切りかわる。
 create or replace function public._sn_cleared(p_member uuid) returns boolean language sql stable security definer set search_path to '' as $$
-  select (select count(*) from (
+  select public._kr_lim('sn_review') = 0 or (select count(*) from (
       select distinct on (g.entry) g.verdict from public.sn_ruling g
       where g.member = p_member and g.entry is not null order by g.entry, g.id desc) x
     where x.verdict = 'ok') >= public._kr_lim('sn_first')
@@ -498,7 +502,7 @@ begin
     delete from public.sn_block where a = me or b = me;
     delete from public.sn_mute where a = me or b = me;
     delete from public.sn_react where who = me;
-    update public.sn_member set name = '', bio = '', state = case when state = 'stopped' then 'stopped' else 'left' end, left_at = now() where id = me;
+    update public.sn_member set name = '', bio = '', face = '', state = case when state = 'stopped' then 'stopped' else 'left' end, left_at = now() where id = me;
   end if;
   return old;
 end $$;
@@ -554,6 +558,20 @@ begin
 end $$;
 revoke all on function public._sn_bio(text) from public, anon, authenticated;
 
+-- 顔の絵の番号の一覧(下書きでは、ここ1か所。元は index.html の SNSFACES。食い違いはテストが見つける)。'' は名前の1字。
+create or replace function public._sn_faces() returns text[] language sql immutable set search_path to '' as $$
+  select array['','z:green','z:pink','z:purple','z:orange','z:blue','e:1','e:2','e:3','e:4','e:5','e:6','e:7','e:8','e:9','e:10']
+$$;
+revoke all on function public._sn_faces() from public, anon, authenticated;
+
+-- 一覧に無い値(null も)は断る。
+create or replace function public._sn_face(p text) returns text language plpgsql immutable set search_path to '' as $$
+begin
+  if p is null or not (p = any (public._sn_faces())) then raise exception 'bad_face'; end if;
+  return p;
+end $$;
+revoke all on function public._sn_face(text) from public, anon, authenticated;
+
 -- 人のタイプ。保存先の設定 type を読んで、決まった形だけを返す(設定は端末が自由に書けるので、形の合わない物は落とす)。
 create or replace function public._sn_type(s uuid) returns jsonb language sql stable security definer set search_path to '' as $$
   select jsonb_build_object(
@@ -574,7 +592,7 @@ begin
   if m.id is null or m.state = 'left' then
     return jsonb_build_object('member', false, 'closed', (select closed from public.sn_gate));
   end if;
-  return jsonb_build_object('member', true, 'who', m.id, 'name', m.name, 'bio', m.bio, 'state', m.state, 'joined_at', m.joined_at,
+  return jsonb_build_object('member', true, 'who', m.id, 'name', m.name, 'bio', m.bio, 'face', m.face, 'state', m.state, 'joined_at', m.joined_at,
     'epoch', public._sn_epoch(m.agreed_at), 'cleared', public._sn_cleared(m.id), 'type', public._sn_type(s));
 end $$;
 revoke all on function public._sn_me_json(uuid) from public, anon, authenticated;
@@ -680,17 +698,17 @@ begin
     select coalesce(jsonb_agg(q.n order by q.c, q.i), '[]'::jsonb) into names from (
       select left(f.data->>'n', 40) as n, f.created_at as c, f.id as i from public.kr_entry f
       where f.space = p_space and f.day = p_day and f.kind = 'food' and f.data->>'m' = substr(post, 2, 1) and coalesce(f.data->>'n','') <> ''
-        and p_data->'pubf'->>f.id = public._sn_nh(f.data->>'n')   -- 出す時に見た名前のままの物だけ
+        and ((mine and p_pub is null) or p_data->'pubf'->>f.id = public._sn_nh(f.data->>'n'))   -- 出す時に見た名前のままの物だけ(非公開は本人しか見ないので、全部)
       order by f.created_at, f.id limit public._kr_lim('sn_names')) q;
   elsif post like 'x:%' then
     slot := 'x';                                       -- 運動:その運動の名前
     select coalesce(jsonb_agg(left(f.data->>'n', 40)), '[]'::jsonb) into names from public.kr_entry f
       where f.space = p_space and f.id = substr(post, 3) and f.kind = 'ex' and coalesce(f.data->>'n','') <> ''
-        and p_data->'pubf'->>f.id = public._sn_nh(f.data->>'n');
+        and ((mine and p_pub is null) or p_data->'pubf'->>f.id = public._sn_nh(f.data->>'n'));
   else
     slot := 'chat';
   end if;
-  j := jsonb_build_object('who', p_who, 'name', p_name, 'type', public._sn_type(p_space),
+  j := jsonb_build_object('who', p_who, 'name', p_name, 'face', (select f.face from public.sn_member f where f.id = p_who), 'type', public._sn_type(p_space),
     'id', p_id, 'day', p_day, 'slot', slot,
     'at', case when p_data->>'at' ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then p_data->>'at' end,
     'text', coalesce(p_data->>'text',''),
@@ -705,7 +723,7 @@ begin
     'nth', public._sn_nth(p_space, p_day), 'mark', public._sn_mark(p_space, p_day), 'mine', mine);
   if mine then
     j := j || jsonb_build_object(
-      'state', case when public._sn_hidden(p_who, p_id) then 'hidden'
+      'state', case when p_pub is null then 'private' when public._sn_hidden(p_who, p_id) then 'hidden'
                     when p_pub = 'flow' and not public._sn_cleared(p_who) then 'wait' else 'out' end,
       'got', coalesce((select jsonb_object_agg(x.em, x.n) from (
                 select c.em, count(*) as n from public.sn_react c
@@ -782,6 +800,15 @@ begin
   return public._sn_me_json(public._kr_sid(p_token));
 end $$;
 
+-- 顔の絵を選ぶ。一覧に無い値は bad_face。守りは名前・自己紹介と同じ(参加中の人だけ・止められた人は stopped)。
+-- 一覧から選ぶだけなので、日の間かくは置かず、運営の一覧にも出さない。
+create or replace function public.sn_face(p_token text, p_face text) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare me uuid := public._sn_me(p_token); f text := public._sn_face(p_face);
+begin
+  update public.sn_member set face = f where id = me;
+  return public._sn_me_json(public._kr_sid(p_token));
+end $$;
+
 -- 日記を書く(出す時はここ)。中で _kr_put を通る(決める所は1か所)。ちがいは、本人が見た名前を渡す事と、返事がある事。
 create or replace function public.sn_put(p_token text, p_id text, p_day date, p_data jsonb, p_names jsonb default '[]') returns jsonb language plpgsql security definer set search_path to '' as $$
 declare s uuid := public._kr_sid(p_token); d jsonb;
@@ -816,7 +843,7 @@ begin
         || coalesce((select jsonb_build_object('pubn', o.n) from public.sn_out o where o.space = s and o.entry = e.id), '{}'::jsonb)
       where e.space = s and (e.pub is not null or e.data ? 'pub');
   end if;
-  update public.sn_member set state = case when st = 'stopped' then 'stopped' else 'left' end, bio = '', left_at = now() where id = me;   -- 止められた人は、やめても入り直せない
+  update public.sn_member set state = case when st = 'stopped' then 'stopped' else 'left' end, bio = '', face = '', left_at = now() where id = me;   -- 止められた人は、やめても入り直せない
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -869,21 +896,23 @@ begin
     if c_day is null or c_at is null or c_id is null then raise exception 'bad_arg'; end if;
   end if;
   for r in
-    select e.id, e.day, e.data, e.pub, e.pub_at
+    select e.id, e.day, e.data, e.pub, e.pub_at, coalesce(e.pub_at, e.created_at) as at
     from public.kr_entry e
-    where e.space = m.space and e.pub is not null and e.kind = 'note'
-      and (c_day is null or (e.day, e.pub_at, e.id) < (c_day, c_at, c_id))
+    where e.space = m.space and e.kind = 'note'
+      and (e.pub is not null or (who = me and e.id ~ '^(post|chat)-' and not (e.data ? 're') and not (e.data ? 'ai')   -- 非公開の日記は、本人のページにだけ出る
+                                 and not (e.data ? 'ask') and not (e.data ? 'undo')))
+      and (c_day is null or (e.day, coalesce(e.pub_at, e.created_at), e.id) < (c_day, c_at, c_id))
       and public._sn_can_see(me, who, e.id, false)
-    order by e.day desc, e.pub_at desc, e.id desc
+    order by e.day desc, coalesce(e.pub_at, e.created_at) desc, e.id desc
     limit lim + 1
   loop
     n := n + 1;
     exit when n > lim;
     items := items || jsonb_build_array(public._sn_item(me, who, m.space, m.name, r.id, r.day, r.data, r.pub, r.pub_at));
-    nx := jsonb_build_object('day', r.day, 'at', r.pub_at, 'id', r.id);
+    nx := jsonb_build_object('day', r.day, 'at', r.at, 'id', r.id);
   end loop;
   return jsonb_build_object(
-    'person', jsonb_build_object('who', who, 'name', m.name,
+    'person', jsonb_build_object('who', who, 'name', m.name, 'face', m.face,
       'bio', case when who <> me and exists (select 1 from public.sn_report q where q.who = me and q.owner = m.id) then '' else m.bio end, 'type', public._sn_type(m.space), 'me', who = me,
       'following', exists (select 1 from public.sn_follow f where f.a = me and f.b = who),
       'muted', exists (select 1 from public.sn_mute u where u.a = me and u.b = who)),
@@ -998,11 +1027,11 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke all on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_leave(text),
+revoke all on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_face(text, text), public.sn_leave(text),
   public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text),
   public.sn_follow(text, uuid, boolean), public.sn_block(text, uuid, boolean), public.sn_mute(text, uuid, boolean),
   public.sn_react(text, uuid, text, int, text), public.sn_report(text, uuid, text, text), public.sn_put(text, text, date, jsonb, jsonb) from public, authenticated;
-grant execute on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_leave(text),
+grant execute on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_face(text, text), public.sn_leave(text),
   public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text),
   public.sn_follow(text, uuid, boolean), public.sn_block(text, uuid, boolean), public.sn_mute(text, uuid, boolean),
   public.sn_react(text, uuid, text, int, text), public.sn_report(text, uuid, text, text), public.sn_put(text, text, date, jsonb, jsonb) to anon;
@@ -1181,7 +1210,7 @@ commit;
 --  0. トリガー sn_rotated・sn_space_gone(kr_space)と、関数 _sn_rotated・_sn_space_gone を drop。
 --  1. _kr_put と _kr_lim を、draft_foundation.sql(当てた後なら server/schema.sql)の形に戻す。
 --  2. sn_ と _sn_ で始まる関数を全部 drop(sn_me・sn_join・sn_rename・sn_leave・sn_flow・sn_page・sn_people・sn_follow・sn_block・sn_mute・
---     sn_react・sn_report・sn_put・sn_admin_list・sn_admin_rule・sn_admin_gate・sn_admin_seen_name・sn_bio、_sn_bio・_sn_epoch・_sn_nh・_sn_rejected・_sn_counts・_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_me_json・_sn_blocked・
+--     sn_react・sn_report・sn_put・sn_admin_list・sn_admin_rule・sn_admin_gate・sn_admin_seen_name・sn_bio・sn_face、_sn_faces・_sn_face・_sn_bio・_sn_epoch・_sn_nh・_sn_rejected・_sn_counts・_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_me_json・_sn_blocked・
 --     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_mark・_sn_logged・_sn_nth・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
 --  3. 表を drop(sn_photo・sn_react・sn_report・sn_ruling・sn_follow・sn_block・sn_mute・sn_out → sn_member → sn_gate)。
 --  4. kr_entry の索引 kr_entry_flow・kr_entry_out と、列 pub・pub_at・pub_edit を drop(無くても、今のアプリは動く)。
@@ -1209,6 +1238,8 @@ select * from (
             select 'sn_member' as tbl, '抜け' as kind, '名前が空' as what, count(*)::bigint as n from public.sn_member where btrim(name) = '' and space is not null
   union all select 'sn_member', '食い違い', '保存先を消した人なのに、参加中か、名前が残っている', count(*) from public.sn_member where space is null and (state = 'on' or name <> '')
   union all select 'sn_member', '食い違い', 'やめた・保存先を消した人の自己紹介が残っている', count(*) from public.sn_member where left_at is not null and bio <> ''
+  union all select 'sn_member', '食い違い', 'やめた・保存先を消した人の顔の絵が残っている', count(*) from public.sn_member where left_at is not null and face <> ''
+  union all select 'sn_member', '一覧に無い', '顔の絵の番号', count(*) from public.sn_member where not (face = any (public._sn_faces()))
   union all select 'sn_member', '抜け', 'やめたのに、やめた時 left_at が空', count(*) from m where state = 'left' and left_at is null
   union all select 'sn_member', '食い違い', '参加中なのに left_at が入っている', count(*) from m where state = 'on' and left_at is not null
   union all select 'sn_member', '食い違い', '止めた印(state)と、人への今の判断が合わない', count(*) from m left join lastp l on l.member = m.id

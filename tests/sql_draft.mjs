@@ -56,7 +56,7 @@ revoke all on function public._kr_h(text), public._kr_sid(text), public._kr_ai_s
 revoke all on function public.kr_join(text), public.kr_pull(text, bigint), public.kr_put(text, text, date, text, jsonb), public.kr_del(text, text),
   public.kr_settings(text, jsonb), public.kr_ai_make(text), public.kr_ai_off(text) from public, authenticated;`;
 const ANON_OK = ['kr_join', 'kr_pull', 'kr_put', 'kr_del', 'kr_settings', 'kr_ai_make', 'kr_ai_off', 'kr_create', 'kr_delete', 'kr_rotate', 'kr_changes', 'sn_put',
-  'sn_me', 'sn_join', 'sn_rename', 'sn_bio', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
+  'sn_me', 'sn_join', 'sn_rename', 'sn_bio', 'sn_face', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
 const AUTH_OK = ['kr_admin', 'sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'];
 
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'boolean' || typeof v === 'number' ? String(v)
@@ -75,7 +75,7 @@ const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' 
 const eq = (name, a, b) => ok(name, JSON.stringify(canon(a)) === JSON.stringify(canon(b)), { got: a, want: b });
 
 /* 1つの世界=メモリの中のデータベース1つ。drafts=false なら、今の本番の形(schema.sql + admin.sql)だけ */
-async function world(drafts = true) {
+async function world(drafts = true, { review = true } = {}) {   // review: 「確かめ待ち」のスイッチ(sn_review)。下書きの初めの値は 0(切)。前からの項目は入にして見る。切の時は「確かめ待ち 切」の項目が見る
   const files = Array.isArray(drafts) ? drafts : drafts ? ['draft_foundation.sql', 'draft_sns.sql'] : [];
   const db = new PGlite();
   await db.exec(FAKE);
@@ -83,6 +83,11 @@ async function world(drafts = true) {
   for (const f of ['schema.sql', 'admin.sql', ...files]) {
     try { await db.exec(read(f)); applied.push(f); if (f === 'schema.sql') await db.exec(SCHEMA_WORDS); }
     catch (e) { try { await db.exec('rollback'); } catch (_) {} throw new Error(`server/${f} が当たらない: ${e.message}${e.position ? '(' + e.position + '字目)' : ''}`); }
+  }
+  if (review && applied.includes('draft_sns.sql')) {
+    const lim = read('draft_sns.sql').match(/create or replace function public\._kr_lim\([\s\S]*?\$\$;/)[0], on = lim.replace(/(when 'sn_review'\s+then )0/, '$11');
+    if (on === lim) throw new Error('sn_review の行(初めの値 0)が見つからない');
+    await db.exec(on);
   }
   const seen = [];   // sn_ の返事を、全部ためる(もれの点検に使う)
   let nTok = 0, masterUid = null;
@@ -175,7 +180,7 @@ async function world(drafts = true) {
   return w;
 }
 
-const DKEYS = ['who', 'name', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine'];
+const DKEYS = ['who', 'name', 'face', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine'];
 const section = s => { if (VERBOSE) console.log('\n■ ' + s); };
 const t0 = Date.now();
 
@@ -249,7 +254,7 @@ section('参加・やめる');
   eq('2: 参加前の sn_me', await W.call('sn_me', { p_token: A.t }), { closed: false, member: false });
   const j1 = await W.call('sn_join', { p_token: A.t, p_name: '  あ \u0007 さん\n  ', p_agree: true });
   ok('2: sn_join → member:true・state:on・cleared:false・名前はそろえる', j1.member === true && j1.state === 'on' && j1.cleared === false && j1.name === 'あ さん', j1);
-  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['bio', 'cleared', 'epoch', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
+  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['bio', 'cleared', 'epoch', 'face', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
   const j2 = await W.call('sn_join', { p_token: A.t, p_name: 'べつの名前', p_agree: true });
   ok('2: もう1回 → 同じ who・名前は変えない・人の行は1つ', j2.who === j1.who && j2.name === 'あ さん' && await W.one(`select count(*)::int from public.sn_member where space='${A.space}'`) === 1, j2);
   const B0 = await W.person('い', { join: false });
@@ -289,7 +294,11 @@ const D = await W.person('でー');
   for (const [tab, same] of [['all', true], ['follow', false]]) ok(`5: 切りかえ ${tab}/${same} でも、page と印なしは出ない`, !(await W.has(B, A, id1, tab, same)) && !(await W.has(B, A, id0, tab, same)));
   const pb = await W.page(B, A.who);
   eq('5: B が見る A のページには、page と flow', pb.map(x => x.id).sort(), [id1, id2]);
-  eq('5: A 自身のページにも、印なしの日記は出ない', (await W.page(A)).map(x => x.id).sort(), [id1, id2]);
+  const own = await W.page(A), priv = own.find(x => x.id === id0);
+  eq('5: A 自身のページには、非公開(印なし)の日記も出る', own.map(x => x.id).sort(), [id0, id1, id2]);
+  ok('5: 非公開の日記は state:private・pub と out_at は null。食べた物の名前は本人に全部出る', priv.state === 'private' && priv.pub === null && priv.out_at === null && priv.mine === true && priv.names.join() === 'ごはん,みそしる' && JSON.stringify(priv.got) === '{}', priv);
+  ok('5: 非公開の日記は、ほかの人のどこにも出ない(流れ・ページ・反応・通報)', !(await W.has(B, A, id0)) && !(await W.page(B, A.who)).some(x => x.id === id0)
+    && (await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id0, p_gb: 1 })).ERR === 'not_found' && (await W.call('sn_report', { p_token: B.t, p_who: A.who, p_id: id0, p_why: 'ad' })).ERR === 'not_found');
   const it = pb.find(x => x.id === id2);
   eq('5: 日記1件の鍵(人の日記)', Object.keys(it).sort(), [...DKEYS, 'my'].sort());
   ok('5: 日記1件の中身(欄・日・時刻・文・食べた物の名前・タイプ。量は無い)', it.slot === 'm2' && it.day === D0 && it.at === '08:10' && it.text === '流れに出す夕' && JSON.stringify(it.names) === '["カレー"]'
@@ -656,7 +665,7 @@ section('点検の select');
 let lineupFirst;
 {
   const [one, two, three] = lineupFirst = await W.lineup();
-  ok('点検: その1 の文が動き、32行(点検1つ=1行)を返す', one.length === 32 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
+  ok('点検: その1 の文が動き、34行(点検1つ=1行)を返す', one.length === 34 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
   eq('点検: ひととおり使った後、「知らせ」でない行は全部 0', one.filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
   ok('点検: 「知らせ」の行は、終わりに並ぶ', one.map(r => r.kind === '知らせ').join().replace(/^(false,)*(true,?)*$/, '') === '');
   ok('点検: 「知らせ」(消した日記へのブー・通報・判断・時刻)が、決まりどおり残っている', one.filter(r => r.kind === '知らせ' && Number(r.n) > 0).length >= 3, one.filter(r => r.kind === '知らせ'));
@@ -1062,6 +1071,28 @@ section('自己紹介');
   await X.db.close();
 }
 
+section('顔の絵');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる');
+  const face = (who, f) => X.call('sn_face', { p_token: who.t, p_face: f }), seen = async () => (await X.page(V, P.who)).person?.face;
+  const stored = () => X.one(`select face from public.sn_member where id='${P.who}'`);
+  eq('顔の絵: はじめは空(名前の1字)', [(await X.call('sn_me', { p_token: P.t })).face, await seen()], ['', '']);
+  eq('顔の絵: 一覧の値は通る。自分の返事と、人のページに出る', [(await face(P, 'z:pink')).face, await seen()], ['z:pink', 'z:pink']);
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  eq('顔の絵: 流れの日記にも出る', (await X.call('sn_flow', { p_token: V.t })).items.filter(e => e.who === P.who).map(e => e.face), ['z:pink']);
+  eq('顔の絵: 一覧に無い値・null は bad_face。今の値は変わらない', [(await face(P, 'z:red')).ERR, (await face(P, 'e:11')).ERR, (await face(P, '<b>')).ERR, (await face(P, null)).ERR, await stored()], ['bad_face', 'bad_face', 'bad_face', 'bad_face', 'z:pink']);
+  eq('顔の絵: 空を送ると、名前の1字に戻る', [(await face(P, '')).face, (await face(P, 'e:10')).face], ['', 'e:10']);
+  await X.admin('sn_admin_rule', { p_who: P.who, p_id: null, p_verdict: 'stop' });
+  eq('顔の絵: 止められた人は変えられない', [(await face(P, 'e:1')).ERR, await stored()], ['stopped', 'e:10']);
+  await X.admin('sn_admin_rule', { p_who: P.who, p_id: null, p_verdict: 'restore' });
+  await X.call('sn_leave', { p_token: P.t });
+  eq('顔の絵: やめると消える。やめた後は not_member', [await stored(), (await face(P, 'e:1')).ERR], ['', 'not_member']);
+  await X.call('sn_join', { p_token: P.t, p_name: 'ぬし', p_agree: true }); await face(P, 'z:blue');
+  await X.call('kr_delete', { p_token: P.t });
+  eq('顔の絵: 保存先を消すと空になる', await stored(), '');
+  await X.db.close();
+}
+
 section('H2・H11 古い端末');
 {
   const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), id = F(D0, 'm0');
@@ -1241,6 +1272,24 @@ section('H15 もどす順番');
   eq('H15: その1をもどした後も、消したID・前のIDは gone(kr_pull・kr_join・kr_put)', [(await c('kr_pull', { p_token: T1 })).ERR, (await c('kr_join', { p_token: T1 })).ERR, (await c('kr_join', { p_token: T2 })).ERR, (await c('kr_put', { p_token: T2, p_id: 'a', p_day: D0, p_kind: 'food', p_data: {} })).ERR], ['gone', 'gone', 'gone', 'gone']);
   ok('H15: ボタンの先の関数は無くなり、今ある人は kr_join で開ける', /does not exist/.test((await c('kr_delete', { p_token: T3 })).ERR) && !(await c('kr_join', { p_token: T3 })).ERR);
   await Y.db.close();
+}
+
+section('確かめ待ち 切');
+{
+  const X = await world(true, { review: false }), d0 = await X.day(0);
+  ok('切: 下書きの初めの値は 0', await X.one(`select public._kr_lim('sn_review')`) === 0);
+  const N = await X.person('あたら', { clear: false, days: 0 }), V = await X.person('みる', { clear: false }), W2 = await X.person('みる2', { clear: false });
+  eq('切: 参加した人は cleared:true', (await X.call('sn_me', { p_token: N.t })).cleared, true);
+  await X.food(N, 'f0', d0, 0); await X.diary(N, d0, 'm0', '朝', 'flow'); await X.food(N, 'f1', d0, 1); await X.diary(N, d0, 'm1', '昼', 'flow');
+  await X.food(N, 'f2', d0, 2); await X.diary(N, d0, 'm2', '夕', 'flow'); await X.food(N, 'f3', d0, 3); await X.diary(N, d0, 'm3', '間', 'flow');
+  const id = `post-${d0}-m0`, mine = (await X.page(N)).filter(x => x.pub === 'flow');
+  ok('切: 新しい人の日記も、出したらすぐ流れに出る。本人の state は out', (await X.flow(V)).filter(x => x.who === N.who).length === 4 && mine.length === 4 && mine.every(x => x.state === 'out'), mine.map(x => x.state));
+  const al = await X.admin('sn_admin_list');
+  ok('切: 運営の一覧に、確かめ待ちは並ばない', al.wait.length === 0 && al.counts.first === 0, al.counts);
+  await X.db.exec(`update public.sn_member set joined_at = now() - interval '10 days' where id in ('${V.who}', '${W2.who}')`);
+  for (const p of [V, W2]) await X.call('sn_report', { p_token: p.t, p_who: N.who, p_id: id, p_why: 'ad' });
+  ok('切: 参加7日以上の2人の通報で、先に隠れる(確かめが無くても数える)', (await X.page(N)).find(x => x.id === id).state === 'hidden' && (await X.admin('sn_admin_list')).wait.some(x => x.id === id));
+  await X.db.close();
 }
 
 await W.db.close();

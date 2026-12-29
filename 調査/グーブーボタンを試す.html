@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>グー・ブーのボタンを試す</title>
 <style>
-:root{--bg:#0C0E0D;--card:#171A18;--ink:#E9EDE8;--sub:#98A29B;--line:#343B36;--edge:#667068;--ok:#2FBFB0;--boo:#B9A2FF}
+:root{--bg:#0C0E0D;--card:#171A18;--ink:#E9EDE8;--sub:#98A29B;--line:#343B36;--edge:#667068;--ok:#2FBFB0;--boo:#918AB4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Hiragino Sans",sans-serif}
 .wrap{max-width:420px;margin:0 auto;padding:12px 12px 60px}
@@ -13,7 +13,7 @@ h1{font-size:18px;margin:0 0 2px} p{margin:4px 0;color:var(--sub);font-size:13px
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 13px;margin-top:6px}
 .row{display:flex;align-items:center;gap:6px}
 .feel{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:19px;flex:none}
-.gb{background:none;border:0;padding:0;margin:0;color:var(--ink);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.gb{background:none;border:0;padding:0;margin:0;min-width:40px;min-height:40px;color:var(--edge);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .gb svg{display:block;overflow:visible}
 .frame{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke}
 .ring{fill:none;stroke:currentColor;opacity:.55}
@@ -40,6 +40,7 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 </style></head><body><div class="wrap">
 <h1>グー・ブーのボタンを試す</h1>
 <p>「候補1」「候補2」は、阿部さんが 12-29 に決めた形です。「候補3」が決まった形で、アプリのボタンはこの形です。開いた時は、候補3から始まります。気に入った形は「今の形を候補に足す」で、候補2、候補3…と残せます(このブラウザの中に残ります)。字の位置は、GOO と BOO で別々に動かせます。</p>
+<p>12-30 から、アプリのボタンは実物の幅が 38 で、押す前は字も線も同じグレーです。つまみの先頭の「形の調整」の3つは、0 が今の形です(アプリには、まだ入れていません)。</p>
 <p>黄色い縦の線が、はじめの値です。－と＋を押すと、1きざみずつ動きます。「はじめの値にもどす」で全部もどります。</p>
 <p>つまみを動かすと、上の絵がすぐ変わります。上の段は大きい見本(左2つが押す前、右2つが押した後)、下の段は日記のカードに置いた実物の大きさです(押すと色が変わります)。決まったら「数字を写す」を押して、会話に貼ってください。</p>
 <div class="stage">
@@ -58,12 +59,13 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 // つまみの元は、ここ1か所。[鍵, 名前, 最小, 最大, きざみ, はじめの値(四角), まとまり]
 const FONTS=[['Arial Black','"Arial Black","Helvetica Neue",Arial,sans-serif',900],['Impact','Impact,"Arial Narrow",sans-serif',400],['Futura','Futura,"Avenir Next",sans-serif',700],['Avenir Next Heavy','"Avenir Next","Helvetica Neue",sans-serif',900],['Helvetica Neue','"Helvetica Neue",Arial,sans-serif',700],['丸い字(Arial Rounded)','"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif',700]];
 const P=[
+ ['bend','親指の反り(上半分を外へ)',0,3,.1,0,'形の調整(12-30)'],['wr','手首の幅(大きいほど小さく)',0,6,.5,0,'形の調整(12-30)'],['tap','両はしのすぼまり',0,6,.5,0,'形の調整(12-30)'],
  ['w','面の幅',24,56,.5,40,'面(こぶし)'],['h','面の高さ',24,56,.5,40,'面(こぶし)'],['rx','外側の角の丸み(親指の側)',0,28,.5,13.5,'面(こぶし)'],['rxi','内側の角の丸み(となりの側)',0,28,.5,13.5,'面(こぶし)'],
  ['tk','親指の大きさ',1.2,4.5,.05,2.7,'親指'],['tl','親指の長さ(のび)',.3,2,.02,.6,'親指'],['tb','根元の太さ(倍)',.4,2,.05,.9,'親指'],['tp','先の太さ(倍)',.4,2,.05,.9,'親指'],['tr','先の丸み(0=四角 1=元 2=まん丸)',0,2,.05,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-8,'親指'],['ty','親指の上下',-14,14,.5,-.5,'親指'],
  ['ft','字の形(フォント)',0,FONTS.length-1,1,0,'字(グー・ブー共通)'],['fs','字の大きさ',8,26,.5,19.5,'字(グー・ブー共通)'],['rot','字の傾き(回す)',-25,15,1,-10,'字(グー・ブー共通)'],['it','斜体(0=まっすぐ 1=ななめ)',0,1,1,1,'字(グー・ブー共通)'],['sp','字の間',-3,3,.1,-1,'字(グー・ブー共通)'],
  ['gdx','GOO の左右',-14,14,.5,-2,'字の位置(別々)'],['gdy','GOO の上下',-14,14,.5,0,'字の位置(別々)'],['bdx','BOO の左右',-14,14,.5,2,'字の位置(別々)'],['bdy','BOO の上下',-14,14,.5,0,'字の位置(別々)'],
  ['sw','外の線の太さ',.6,3.5,.1,2,'線と囲み'],['ring','内側の線(0=なし 1=あり)',0,1,1,0,'線と囲み'],['ri','内側の線のすき間',1.5,8,.1,3.6,'線と囲み'],['rw','内側の線の太さ',.5,2.5,.1,1,'線と囲み'],
- ['size','実物の幅(px)',40,80,1,52,'大きさ'],['gap','グーとブーのすき間',0,16,1,6,'大きさ']
+ ['size','実物の幅(px)',34,80,1,38,'大きさ'],['gap','グーとブーのすき間',0,16,1,6,'大きさ']
 ];
 // 候補1:阿部さんが 2026-12-29 に貼った数字(その時の道具の鍵のまま)。
 //   {"w":40,"h":40,"rx":13.5,"tk":2.7,"tl":0.6,"tt":0.9,"ta":17,"tx":-8,"ty":-0.5,"fs":19.5,"rot":-10,"it":1,"sp":-1,"dx":-2,"dy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6}
@@ -71,8 +73,8 @@ const P=[
 const K1=Object.fromEntries(P.map(p=>[p[0],p[5]]));
 // 候補2:阿部さんが 2026-12-29 に貼った数字(そのまま)。
 const K2={"w":40,"h":40,"rx":11,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":0.9,"tp":0.85,"tr":1,"ta":17,"tx":-9,"ty":-0.5,"ft":0,"fs":20,"rot":-10,"it":1,"sp":-1,"gdx":-2,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6};
-// 候補3:阿部さんが 2026-12-29 に「できた」と貼った数字(そのまま)。アプリのボタン(index.html の GBSHAPE)は、この形。
-const K3={"w":42,"h":40,"rx":10.5,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":1.1,"tp":1.2,"tr":2,"ta":17,"tx":-8.5,"ty":-0.5,"ft":0,"fs":21,"rot":-10,"it":1,"sp":-0.7,"gdx":-3,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6};
+// 候補3:阿部さんが 2026-12-29 に「できた」と貼った数字。アプリのボタン(index.html の GBSHAPE)は、この形。大きさ(size)だけ、12-30 に 52 → 38。
+const K3={"w":42,"h":40,"rx":10.5,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":1.1,"tp":1.2,"tr":2,"ta":17,"tx":-8.5,"ty":-0.5,"ft":0,"fs":21,"rot":-10,"it":1,"sp":-0.7,"gdx":-3,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":38,"gap":6};
 const KEY='gb_cands2';let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){SAVED=[]}
 const cands=()=>[['候補1(12-29)',K1],['候補2(12-29)',K2],['候補3(決定。アプリの形)',K3],...SAVED.map((v,i)=>['候補'+(i+4),{...K1,...v,rxi:v.rxi??v.rx}])];
 const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=K3[p[0]]??p[5]); // 開いた時は、決まった形(候補3)から // BASE=はじめの値(えらんだ形の基準)
@@ -85,15 +87,28 @@ function thumb(){const{tl,tb,tp,tr}=V,sq=Math.max(0,1-tr),ax=1+Math.max(0,tr-1)*
   const mid=(a0+a1)/2,pts=[[5.2,17],[7.2,10.6]];
   for(let i=0;i<=24;i++){const t=a0+(a1-a0)*i/24,ph=t-mid,k=1/Math.pow(Math.max(Math.abs(Math.cos(ph)),Math.abs(Math.sin(ph))),sq);const a=R*k*Math.cos(ph)*ax,b=R*k*Math.sin(ph);pts.push([C[0]+a*Math.cos(mid)-b*Math.sin(mid),C[1]+a*Math.sin(mid)+b*Math.cos(mid)])}
   pts.push([13.2,8.6],[12.6,17]);
-  const c=Math.cos(-17*Math.PI/180),sn=Math.sin(-17*Math.PI/180),q=pts.map(([x,y])=>[(x-9.5)*c-(y-12.3)*sn,(x-9.5)*sn+(y-12.3)*c]),H=Math.max(...q.map(v=>-v[1]));
-  return 'M'+q.map(([x,y])=>{const t=Math.min(1,Math.max(0,-y/H));return f(x*(tb+(tp-tb)*t))+' '+f(y*tl)}).join(' L')+' Z'}
+  const c=Math.cos(-17*Math.PI/180),sn=Math.sin(-17*Math.PI/180),q=pts.map(([x,y])=>[(x-9.5)*c-(y-12.3)*sn,(x-9.5)*sn+(y-12.3)*c]),H=Math.max(...q.map(v=>-v[1])),
+  line=V.bend?split(q,10):q; // 反らせる時だけ、まっすぐな辺を細かく分けて、曲がるようにする
+  return 'M'+line.map(([x,y])=>{const t=Math.min(1,Math.max(0,-y/H)),o=Math.max(0,t-.5)*2;return f(x*(tb+(tp-tb)*t)-V.bend*o*o)+' '+f(y*tl)}).join(' L')+' Z'} // 反り:上半分を、先へ行くほど外(手首の側)へ
+// 多角形の辺を n 等分する
+const split=(pts,n)=>pts.flatMap(([x,y],i)=>{const[X,Y]=pts[(i+1)%pts.length];return Array.from({length:n},(_,k)=>[x+(X-x)*k/n,y+(Y-y)*k/n])});
 const f=n=>(+n).toFixed(2);
 // 面:左(外側。親指の側)と右(内側。となりのボタンの側)で、角の丸みを別々に持つ。ブーは回すので、外側が右に来る。
 function face(inset,cls,st){const{w,h,rx,rxi}=V,W=w-2*inset,H=h-2*inset,x0=CX-W/2,y0=CY-H/2,x1=x0+W,y1=y0+H,
   ro=Math.max(0,Math.min(rx-inset,H/2,W)),ri=Math.max(0,Math.min(rxi-inset,H/2,W-ro));
+  if(V.wr||V.tap)return `<path class="${cls}" d="${narrowed(x0,y0,x1,y1,ro,ri)}" style="${st}"/>`;
   return `<path class="${cls}" d="M${f(x0+ro)} ${f(y0)} H${f(x1-ri)} A${f(ri)} ${f(ri)} 0 0 1 ${f(x1)} ${f(y0+ri)} V${f(y1-ri)} A${f(ri)} ${f(ri)} 0 0 1 ${f(x1-ri)} ${f(y1)} H${f(x0+ro)} A${f(ro)} ${f(ro)} 0 0 1 ${f(x0)} ${f(y1-ro)} V${f(y0+ro)} A${f(ro)} ${f(ro)} 0 0 1 ${f(x0+ro)} ${f(y0)} Z" style="${st}"/>`}
+// 手首の幅・両はしのすぼまり:面の輪かくを点にして、左右のはしへ向かって、上下から ななめに寄せる(左=手首の側、右=指先)。
+// どこを寄せるかは、内側に縮めた面でも同じになるように、もとの面の幅で決める。
+function narrowed(x0,y0,x1,y1,ro,ri){const{h}=V,pts=[];
+  const arc=(cx,cy,r,a)=>{for(let i=0;i<=12;i++){const t=(a+90*i/12)*Math.PI/180;pts.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}},
+    edge=(ax,ay,bx,by)=>{for(let i=1;i<24;i++)pts.push([ax+(bx-ax)*i/24,ay+(by-ay)*i/24])};
+  arc(x0+ro,y0+ro,ro,180);edge(x0+ro,y0,x1-ri,y0);arc(x1-ri,y0+ri,ri,270);edge(x1,y0+ri,x1,y1-ri);arc(x1-ri,y1-ri,ri,0);edge(x1-ri,y1,x0+ro,y1);arc(x0+ro,y1-ro,ro,90);edge(x0,y1-ro,x0,y0+ro);
+  return 'M'+pts.map(([x,y])=>f(x)+' '+f(CY+(y-CY)*Math.max(.2,1-2*cut(x)/h))).join(' L')+' Z'}
+// 横の場所 x で、上と下からそれぞれ寄せる量(0 なら今の形)。親指の根元も、同じだけ下げて、面から離れないようにする
+function cut(x){const{w,wr,tap}=V,u=Math.min(1,Math.max(0,(x-(CX-w/2))/w));return wr*Math.max(0,1-u/.5)+tap*Math.max(0,1-Math.min(u,1-u)/.4)}
 function svg(boo,w){const{tk,ta,tx,ty,ft,fs,rot,it,sp,gdx,gdy,bdx,bdy,sw,ring,ri,rw,h}=V,X=boo?B-CX+bdx:CX+gdx,Y=boo?B-CY+bdy:CY+gdy,F=FONTS[ft]||FONTS[0];
-  const T=`translate(${f(CX+tx)} ${f(CY-h/2+2+ty)}) rotate(${ta}) scale(${f(tk)})`;
+  const T=`translate(${f(CX+tx)} ${f(CY-h/2+2+ty+cut(CX+tx))}) rotate(${ta}) scale(${f(tk)})`;
   return `<svg width="${w}" height="${w}" viewBox="0 0 ${B} ${B}"><g${boo?` transform="rotate(180 ${B/2} ${B/2})"`:''}>${face(0,'frame','stroke-width:'+sw)}<path class="frame" d="${thumb()}" stroke-linejoin="round" transform="${T}" style="stroke-width:${sw}"/>${face(sw/2,'frame','stroke:none')}${ring?face(ri,'ring','stroke-width:'+rw):''}</g><text class="lb" x="${f(X)}" y="${f(Y+fs*.36)}" text-anchor="middle" style="font-family:${F[1].replace(/"/g,'&quot;')};font-weight:${F[2]};font-size:${fs}px;font-style:${it?'italic':'normal'};letter-spacing:${sp}px" transform="rotate(${rot} ${f(X)} ${f(Y)})">${boo?'BOO':'GOO'}</text></svg>`}
 const btn=(boo,on,w)=>`<button class="gb ${boo?'boo':'goo'}${on?' on':''}" aria-label="${boo?'ブー':'グー'}">${svg(boo,w)}</button>`;
 function draw(){
