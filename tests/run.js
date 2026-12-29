@@ -3758,7 +3758,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course=['protein'];S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.snsPriv=true;S.snsAuto=true;S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
+  a.run("S.course=['protein'];S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.snsPriv=true;S.snsAuto=true;S.foodReq=false;S.foodReqFrom='2026-03-01';S.reqSent={box:0,h:['000000000001']};S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);
@@ -7533,6 +7533,76 @@ test('見た目の直し: 英語の読み直し(数が2つ以上でもおかし�
   assert(!/\bamounts\./.test(en('sns.join.p2')) && !/—/.test(en('sns.join.lead')));
   assert(/the feelings you sent/.test(en('sns.leave.confirm')));
   for (const k of ['sns.pub.over', 'sns.pub.tooLong']) assert(/^Notes on public entries can be up to /.test(en(k, { max: 80, n: 80, none: 'x' })), k);
+});
+
+/* ===== 無かった食べ物を、知らせる(下書き。流れの図.md の 11)===== */
+const reqApp = () => { const a = load({ guide: 1 });
+  a.run("var sentLog=[];const _rs=reqBack.send;reqBack.send=x=>{sentLog.push(x);return _rs(x)};var D=n=>shift(TODAY(),-n);var put=(n,o)=>{(S.days[D(n)]||(S.days[D(n)]={foods:[],ex:[]})).foods.push({id:uid(),g:100,m:0,v:cleanV([123]),...o})}");
+  return a; };
+const reqSentNow = a => a.json('sentLog.flat()');
+test('知らせる: 送るのは言葉と種類だけ。食品の表にある物・今日の分・古い分は送らない', async () => {
+  const a = reqApp();
+  a.run("put(1,{n:'謎のぬぬ菓子'});put(1,{n:'枝豆'});put(1,{n:'外食',rough:true});put(1,{n:'Eating out',rough:true});put(1,{n:'ぬぬ弁当',rough:true});put(0,{n:'今日のぬぬ'});put(LIMITS.reqDays,{n:'古いぬぬ'});put(2,{n:'自分のぬぬ',fid:'xm-000000000001'});put(2,{n:'表の品',fid:FID[0]})");
+  a.run("S.miss=[{w:'ぬぬもなか',n:3,d:D(1)},{w:'今日のもなか',n:1,d:TODAY()},{w:'枝豆',n:1,d:D(1)}]");
+  await a.run('reqFlush()');
+  const got = reqSentNow(a);
+  assert.deepStrictEqual(got.map(x => [x.word, x.kind]).sort(), [['ぬぬもなか', 'search'], ['ぬぬ弁当', 'name'], ['自分のぬぬ', 'name'], ['謎のぬぬ菓子', 'name']].sort());
+  got.forEach(x => assert.deepStrictEqual(Object.keys(x).sort(), ['kind', 'word']));
+  assert.strictEqual(a.run('S.reqSent.h.length'), 4);
+  assert(a.run('S.reqSent.h').every(h => /^[0-9]{12}$/.test(h)), '印に、言葉そのものは持たない');
+});
+test('知らせる: 1人が同じ言葉を2回数えない。かな・カナの違いも同じ。何人以上の言葉だけが一覧に出る', async () => {
+  const a = reqApp();
+  a.run("put(1,{n:'ヌヌもなか'});S.miss=[{w:'ぬぬもなか',n:1,d:D(2)}]");
+  await a.run('reqFlush()'); await a.run('reqFlush()');
+  assert.strictEqual(reqSentNow(a).length, 1);
+  a.run("put(3,{n:'ぬぬもなか'})"); await a.run('reqFlush()'); assert.strictEqual(reqSentNow(a).length, 1);
+  assert.deepStrictEqual(a.json('reqMock.list()'), [], '1人では出ない');
+  a.run("reqMock.send([{word:'ぬぬもなか',kind:'search'}])"); assert.deepStrictEqual(a.json('reqMock.list()'), [], '2人でも出ない');
+  a.run("reqMock.send([{word:'ぬぬもなか',kind:'search'},{word:'ヌヌモナカ',kind:'name'}])");
+  const L = a.json('reqMock.list()'); assert.strictEqual(L.length, 1); assert.strictEqual(L[0].people, a.run('LIMITS.reqPeople'), '1回の中の同じ言葉は1回'); assert.strictEqual(L[0].searched + L[0].named, 3);
+  assert(!/pid|token|day|date|kcal|"g"/.test(a.run('localStorage.getItem(REQKEY)')), '裏側は、言葉と人数だけ');
+});
+test('知らせる: 個人の情報らしい物は送らず、長さに上限がある', () => {
+  const a = load({ guide: 1 }), w = x => a.run(`reqWord(${JSON.stringify(x)})`);
+  for (const x of ['a@example.com', 'https://example.com', 'www.example.com', '090-1234-5678', '０９０１２３４５６７８', 'あ', '  ', '']) assert.strictEqual(w(x), '', x);
+  assert.strictEqual(w('  ぬぬ\nもなか  '), 'ぬぬ もなか'); assert.strictEqual(Array.from(w('ぬ'.repeat(99))).length, a.run('LIMITS.nameMax')); assert.strictEqual(w('ヤクルト1000'), 'ヤクルト1000');
+});
+test('知らせる: 数が多いときは分けて送る。失敗した分は、印を付けずに次の機会に送る', async () => {
+  const a = reqApp();
+  a.run("for(let i=0;i<LIMITS.reqBatch+5;i++)put(1,{n:'ぬぬ'+String.fromCharCode(0x4e00+i)})");
+  a.run("var ok1=reqBack.send;reqBack.send=()=>Promise.reject(new Error('net'))"); await a.run('reqFlush()'); assert.strictEqual(a.run('S.reqSent'), undefined);
+  a.run('reqBack.send=ok1'); await a.run('reqFlush()');
+  assert.deepStrictEqual(a.json('sentLog.map(x=>x.length)'), [a.run('LIMITS.reqBatch'), 5]);
+});
+test('知らせる: 設定ははじめから入。切ると何も送らず、ためない。入れ直しても、切の間の分は送らない', async () => {
+  const a = reqApp();
+  a.run("tab='settings';render()"); const v = a.view();
+  assert(v.includes('data-act="foodreq" aria-pressed="true"')); assert(v.includes('無かった食べ物を、知らせる') && v.includes('個人の情報は、ふくまれません'));
+  a.click('foodreq'); assert.strictEqual(a.run('S.foodReq'), false); assert(a.view().includes('data-act="foodreq" aria-pressed="false"'));
+  a.run("put(1,{n:'切のぬぬ'});S.miss=[{w:'切のもなか',n:1,d:D(1)}]"); await a.run('reqFlush()');
+  assert.deepStrictEqual(reqSentNow(a), []); assert.strictEqual(a.run('S.reqSent'), undefined); assert.strictEqual(a.run('localStorage.getItem(REQKEY)'), null);
+  a.click('foodreq'); assert.strictEqual(a.run('S.foodReq'), true); assert.strictEqual(a.run('S.foodReqFrom===TODAY()'), true);
+  await a.run('reqFlush()'); assert.deepStrictEqual(reqSentNow(a), []);
+  a.run("S.foodReqFrom=D(5);put(1,{n:'入のぬぬ'})"); await a.run('reqFlush()'); assert(reqSentNow(a).some(x => x.word === '入のぬぬ'));
+});
+test('知らせる: 送った印とスイッチは端末をまたいで合わせる。裏側を差しかえたら印は使わない', () => {
+  const a = load({ guide: 1 }), j = (x, y) => a.json(`joinReqSent(${JSON.stringify(x)},${JSON.stringify(y)})`);
+  assert.deepStrictEqual(j({ box: 0, h: ['1'] }, { box: 0, h: ['2', '1'] }), { box: 0, h: ['1', '2'] });
+  assert.deepStrictEqual(j({ box: 0, h: ['1'] }, { box: 1, h: ['2'] }), { box: 1, h: ['2'] });
+  a.run("S.reqSent={box:0,h:['000000000002']};var o=settingsOut();o.course=[];o.reqSent={box:0,h:['000000000001']};o.foodReq=false;useSettings(o,null)");
+  assert.deepStrictEqual(a.json('S.reqSent.h'), ['000000000001', '000000000002']); assert.strictEqual(a.run('reqOn()'), false);
+  a.run("C={token:'x',sent:JSON.stringify(settingsOut())};S.reqSent.h.push('000000000003');var sv=settingsOut();sv.course=[];sv.reqSent={box:0,h:['000000000004']};mergeSettings(sv)");
+  assert.deepStrictEqual(a.json('S.reqSent.h'), ['000000000004', '000000000001', '000000000002', '000000000003']);
+  assert.strictEqual(a.run("S.reqSent={box:reqBack.box+1,h:['000000000001']};reqSentList().length"), 0);
+});
+test('知らせる: 数はサーバーの下書き・受け口と同じ。裏側を呼ぶのは1か所', () => {
+  const a = load({ guide: 1 }), L = a.json('LIMITS'), root = path.join(__dirname, '..'), sql = path.join(root, 'server/draft_foodreq.sql');
+  assert.strictEqual(L.reqDays, +/const MISSDAYS = (\d+)/.exec(fs.readFileSync(path.join(root, 'server/mcp.ts'), 'utf8'))[1]);
+  if (fs.existsSync(sql)) { const q = fs.readFileSync(sql, 'utf8'), n = k => +new RegExp(`when '${k}'\\s+then (\\d+)`).exec(q)[1];
+    assert.deepStrictEqual([n('req_people'), n('req_batch'), n('req_len'), n('req_rows')], [L.reqPeople, L.reqBatch, L.nameMax, L.reqRowsMax]); }
+  assert.strictEqual((APPSRC.match(/reqMock\.send\(/g) || []).length, 1); assert.strictEqual((APPSRC.match(/reqBack\.send\(/g) || []).length, 1);
+  assert.strictEqual((APPSRC.match(/S\.foodReq!==false/g) || []).length, 1);
 });
 
 let failed = 0;

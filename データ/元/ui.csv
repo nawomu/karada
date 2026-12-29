@@ -897,6 +897,9 @@ miss.title.one,見つからなかった食べ物({n}件),Foods not found ({n}),�
 miss.title.other,見つからなかった食べ物({n}件),Foods not found ({n}),設定。英語は未確認
 miss.note,さがして見つからなかった言葉です。食品を増やす手がかりにします。IDを作った人は、クラウドにも保存します。,"Words you searched for that were not found. They help us add foods. If you made an ID, they are also saved to the cloud.",設定。英語は未確認
 miss.clear,この一覧を消す,Clear this list,設定。英語は未確認
+foodreq.title,無かった食べ物を、知らせる,Report missing foods,設定の見出しと切りかえ(阿部さんの言葉 2026-12-30)。英語は未確認
+foodreq.note,食品の一覧に無かった食べ物の名前を、自動で送ります。食品を足す参考にします。個人の情報は、ふくまれません。,"Names of foods that were not in the food list are sent automatically, to help us add foods. No personal information is included.",設定の説明(阿部さんの言葉 2026-12-30)。英語は未確認
+foodreq.soon,準備中です。今は、まだ送っていません。,Coming soon. Nothing is sent yet.,本物の裏側につなぐまでの間だけ出す(つないだら、この行と使っている2か所を消す)。英語は未確認
 aiedit.allow,AIに修正・削除を許可する,Let AI edit and delete,AIとつなぐ(設定)。英語は未確認
 aiedit.note,頼んだ食事や運動だけを、1件ずつ修正・削除します。{n}日のあいだは、その日の画面から元に戻せます。,"AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.",AIとつなぐ(設定)。英語は未確認
 aiedit.card.one,AIが修正・削除した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認

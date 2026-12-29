@@ -1292,6 +1292,31 @@ section('確かめ待ち 切');
   await X.db.close();
 }
 
+section('無かった食べ物を、知らせる(draft_foodreq.sql)');
+{
+  const X = await world(['draft_foodreq.sql']);
+  const send = items => X.call('kr_foodreq_send', { p_items: items }), rows = async () => (await X.db.query('select word, people, searched, named from public.kr_foodreq order by key')).rows;
+  const list = async () => X.as('authenticated', 'kr_foodreq_admin', undefined, await X.master());
+  eq('知らせ: anon が送れる(IDは要らない)', await send([{ word: 'ヌヌもなか', kind: 'search' }, { word: 'ぬぬもなか', kind: 'name' }]), { ok: true });
+  eq('知らせ: 1回の中の同じ言葉(かな・カナ)は1回', (await rows()).map(r => r.people), [1]);
+  await send([{ word: ' ぬぬもなか ', kind: 'name' }]);
+  eq('知らせ: 2人では、一覧に出ない', (await list()).items, []);
+  await send([{ word: 'ぬぬもなか', kind: 'search' }]);
+  const L = (await list()).items;
+  ok('知らせ: 3人で一覧に出る', L.length === 1 && L[0].people === 3 && L[0].searched + L[0].named === 3, L);
+  await send([{ word: 'a@example.com' }, { word: 'https://example.com' }, { word: '090-1234-5678' }, { word: 'あ' }, { word: '' }, 'x', null]);
+  eq('知らせ: 個人の情報らしい物と、形のちがう物は入らない', (await rows()).length, 1);
+  await send([{ word: 'ぬ'.repeat(99), kind: 'name' }]);
+  ok('知らせ: 長い言葉は40字まで', (await rows()).every(r => r.word.length <= 40));
+  ok('知らせ: 21件は断る', !!(await send(Array.from({ length: 21 }, (_, i) => ({ word: 'ぬぬ' + i })))).ERR);
+  ok('知らせ: 配列でない物は断る', !!(await send({ word: 'ぬぬ' })).ERR);
+  eq('知らせ: 列は、言葉と人数だけ(だれが・いつ、が無い)', (await X.db.query("select column_name from information_schema.columns where table_name='kr_foodreq' order by ordinal_position")).rows.map(r => r.column_name), ['key', 'word', 'people', 'searched', 'named']);
+  ok('知らせ: 表は直に読めない', !!(await X.raw('anon', 'select * from public.kr_foodreq')).ERR && !!(await X.raw('authenticated', 'select * from public.kr_foodreq')).ERR);
+  ok('知らせ: anon は一覧を呼べない', !!(await X.as('anon', 'kr_foodreq_admin')).ERR);
+  eq('知らせ: 許可の無い人には ok:false', await X.as('authenticated', 'kr_foodreq_admin'), { ok: false });
+  await X.db.close();
+}
+
 await W.db.close();
 const sec = ((Date.now() - t0) / 1000).toFixed(1);
 console.log(`\nサーバーの下書き(PGlite): 通った ${passed} / 流した ${passed + failed}(項目の種類 ${items.size})。${sec} 秒`);

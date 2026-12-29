@@ -255,7 +255,7 @@ const N = 260; // 前は控えが200件までで、はみ出した分が次の�
       console.log('ok  別のタブからこわれた中身が届いても、いまの記録を使い続ける');
     }
     { // ログアウト・切りかえ:全部がクラウドにあると確かめたときだけ片づける。「消す」は送らない
-      const out = async (a, act, code) => { a.run('globalThis').setTimeout = f => setTimeout(f, 1); a.run(act === 'cswitch' ? `switchSheet('${code}')` : 'stopSheet()'); a.click(act); await wait(); await new Promise(ok => setTimeout(ok, 400)); await wait(); };
+      const out = async (a, act, code) => { a.run('globalThis').setTimeout = f => setTimeout(f, 1); a.run(act === 'cswitch' ? `switchSheet('${code}')` : 'stopSheet()'); if (act === 'cswitch') { assert(a.run('joinMust'), '記録がある端末は、印を付けるまで切りかえられない'); a.click(act); assert(!a.reloads, '印を付けていなければ、押しても片づけない'); a.change({ id: 'mine', checked: true }); } a.click(act); await wait(); await new Promise(ok => setTimeout(ok, 400)); await wait(); };
       const run = async prep => { srv.calls.length = 0; const a = boot(srv, { ...full }); await wait(); await a.run('cloudPull()'); await wait(); if (prep) await prep(a); return a; };
       const kept = a => a.run('!!C') && Object.keys(a.json('S.days')).length >= Object.keys(want).length && !a.reloads;
       let a = await run(); await out(a, 'cout');

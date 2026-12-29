@@ -1625,6 +1625,9 @@ const WORDS={
 'miss.title.other':['見つからなかった食べ物({n}件)','Foods not found ({n})'],
 'miss.note':['さがして見つからなかった言葉です。食品を増やす手がかりにします。IDを作った人は、クラウドにも保存します。','Words you searched for that were not found. They help us add foods. If you made an ID, they are also saved to the cloud.'],
 'miss.clear':['この一覧を消す','Clear this list'],
+'foodreq.title':['無かった食べ物を、知らせる','Report missing foods'],
+'foodreq.note':['食品の一覧に無かった食べ物の名前を、自動で送ります。食品を足す参考にします。個人の情報は、ふくまれません。','Names of foods that were not in the food list are sent automatically, to help us add foods. No personal information is included.'],
+'foodreq.soon':['準備中です。今は、まだ送っていません。','Coming soon. Nothing is sent yet.'],
 'aiedit.allow':['AIに修正・削除を許可する','Let AI edit and delete'],
 'aiedit.note':['頼んだ食事や運動だけを、1件ずつ修正・削除します。{n}日のあいだは、その日の画面から元に戻せます。','AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.'],
 'aiedit.card.one':['AIが修正・削除した記録({n}件)','Changed or deleted by AI ({n})'],
@@ -3713,7 +3716,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.130'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.131'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -3727,6 +3730,12 @@ const LIMITS={
   mealShare:3, // 食事の「バランス」で、1食の目安を1日の目標の何分の1にするか
   // さがして見つからなかった食べ物
   missMax:60,     // ためる言葉の数。設定としてクラウドに送るので、古い物から落とす
+  // 無かった食べ物を、知らせる(下書き)。reqPeople・reqBatch・reqRowsMax は server/draft_foodreq.sql の _kr_req_lim と同じ(テストで比べる)
+  reqPeople:3,    // 運営の一覧に出すのは、この人数以上が入れた言葉だけ。人の名前やふざけた言葉が、まじらないように
+  reqDays:60,     // 名前だけの記録を見る日数。受け口の MISSDAYS と同じ(テストで比べる)
+  reqBatch:20,    // 1回に送る言葉の数
+  reqSentMax:300, // 「送った」の印を持つ数。設定としてクラウドに送るので、古い物から落とす
+  reqRowsMax:20000, // 裏側が持つ言葉の数の上限。いたずらで、ふくらみ続けないように
 
   // AIが直した・消した物
   undoDays:30,    // 元に戻せる日数。過ぎたら控えを消す。受け口の undoDays と同じ(テストで比べる)
@@ -7134,6 +7143,10 @@ const SETTINGS={
   hk:{on:'data',ok:v=>v===null||(isObj(v)&&Object.values(v).every(isObj)),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(okDate(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
   aiEdit:{on:'sync',added:true,keep:true,init:()=>false,clean:v=>v===undefined?undefined:v===true}, // AIに、食事と運動を1件ずつ直す・消すのを許すか。受け口が見る
   miss:{on:'sync',added:true,keep:true,ok:v=>v==null||listOf(isObj)(v),init:()=>[],clean:v=>v===undefined?undefined:cleanMiss(v)}, // さがして見つからなかった食べ物 {w 言葉, n 回数, d 最後の日}。食品を増やす手がかり。足すのは missAdd だけ
+  // 無かった食べ物を、知らせる。どれも local(書き出しの読みこみで変えない。切ったのが、古いファイルで入に戻らないように)
+  foodReq:{on:'sync',added:true,keep:true,local:true,ok:v=>v==null||typeof v==='boolean',init:()=>undefined,clean:v=>typeof v==='boolean'?v:undefined}, // false=送らない。無ければ入
+  foodReqFrom:{on:'sync',added:true,keep:true,local:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>okDate(v)?v:undefined}, // 切ってから入れ直した日。この日までの言葉は送らない
+  reqSent:{on:'sync',added:true,keep:true,local:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanReqSent(v),join:(a,b)=>joinReqSent(a,b)}, // 送った印 {box:裏側の番号, h:[言葉を変換した番号]}。join=端末どうしは、足し合わせる
   hkAuto:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 届いたカロリーを運動に自動で入れる
   hkSeen:{on:'device',ok:v=>v===null||isObj(v),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{if(okDate(k)&&typeof v[k]==='string'&&v[k])o[k]=v[k].slice(0,4000)});return o}}, // 重複の知らせに「重複していない」と答えた日。中身は、そのときのほかの運動の番号
   hkDone:{on:'device',ok:v=>v===null||isObj(v),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(okDate(k)&&n>0&&n<1e6)o[k]=n});return o}},
@@ -7159,12 +7172,15 @@ const SETTINGS={
   snsAuto:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='boolean',init:()=>undefined,clean:v=>typeof v==='boolean'?v:undefined}, // true=食事を入れたら公開する。無ければ、まだ選んでいない(出さない)
 };
 const cleanMiss=v=>(Array.isArray(v)?v:[]).filter(x=>isObj(x)&&typeof x.w==='string'&&x.w.trim()&&okDate(x.d)).slice(0,LIMITS.missMax).map(x=>({w:cut(x.w.trim(),LIMITS.nameMax),n:Math.min(999,Math.max(1,Math.round(+x.n)||1)),d:x.d}));
+const cleanReqSent=v=>isObj(v)&&Array.isArray(v.h)?{box:Math.max(0,Math.round(+v.box)||0),h:v.h.filter(x=>typeof x==='string'&&/^[0-9]{12}$/.test(x)).slice(0,LIMITS.reqSentMax)}:undefined;
+/* 送った印を合わせる。a(クラウド)を先に並べる。裏側の番号がちがえば、新しい方だけ */
+const joinReqSent=(a,b)=>!a?b:!b?a:a.box!==b.box?(a.box>b.box?a:b):{box:a.box,h:[...new Set([...a.h,...b.h])].slice(0,LIMITS.reqSentMax)};
 const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
 const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.randomUUID)return c.randomUUID();
   return Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('')};
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
 const keysWhere=test=>Object.keys(SETTINGS).filter(k=>test(SETTINGS[k]));
-const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),IDKEYS=LISTKEYS.filter(k=>SETTINGS[k].id),listKey=k=>SETTINGS[k].id||SETTINGS[k].byName,ROWKEYS=keysWhere(f=>f.byKey);
+const SYNCKEYS=keysWhere(f=>f.on==='sync'),LISTKEYS=keysWhere(f=>f.byName),IDKEYS=LISTKEYS.filter(k=>SETTINGS[k].id),listKey=k=>SETTINGS[k].id||SETTINGS[k].byName,ROWKEYS=keysWhere(f=>f.byKey),JOINKEYS=keysWhere(f=>f.join);
 /* 端末に保存してあった中身を状態にする。何か保存してある(前から使っている)のに無い項目は legacy の値 */
 const fromStored=o=>{const s=Object.assign(def(),o),used=o&&Object.keys(o).length;
   if(used)Object.entries(SETTINGS).forEach(([k,f])=>{if(f.legacy!==undefined&&o[k]===undefined)s[k]=f.legacy});return s};
@@ -9126,6 +9142,7 @@ function vSettings(){
     `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button><button class="btn ghost" data-act="board">${t('board.title')}</button></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
   ${hkCard()}
   ${missCard()}
+  <div class="card">${ckBtn('foodreq',reqOn(),t('foodreq.title'))}<p class="note">${t('foodreq.note')}</p><p class="note">${t('foodreq.soon')}</p></div>
   ${setFold('settry',t('sns.try.title'),snsOn()?t('sns.try.now'):'',`<div class="sects"><div>${ckBtn('snstry',snsOn(),t('sns.try.on'))}<p class="note">${t('sns.try.note')}</p></div>${snsMember()?`<div><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}</div>`)}
   ${setFold('setdata',t('settings.data'),'',`
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
@@ -9932,7 +9949,8 @@ function hkCard(){const n=Object.keys(S.hk||{}).length,last=Object.keys(S.hk||{}
 const settingsOut=()=>({...Object.fromEntries(SYNCKEYS.map(k=>{const f=SETTINGS[k];return [k,f.out?f.out(S[k]):S[k]]})),
   ...Object.fromEntries(IDKEYS.filter(k=>SETTINGS[k].ids).map(k=>[SETTINGS[k].ids,idsIn(S)(k)])),typeText:typeLines().join(' / '),targets:targets(),courseName:courseNames()+(Object.keys(S.my||{}).length?t('course.adjusted'):'')}); // myIds は番号だけを分けた写し。後ろの3つは、受け口に見せるために作る値
 /* サーバーの設定をこの端末に入れる。mine があれば(初めてつなぐとき)、この端末で登録した食品とセットを足す */
-function useSettings(sv,mine){const was=S.myFoods||[],c=cleanState({days:{},...sv});giveIds(c,idsIn(S));SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();keepLinks(was);let add=false;
+function useSettings(sv,mine){const joined=Object.fromEntries(JOINKEYS.map(k=>[k,S[k]])),was=S.myFoods||[],c=cleanState({days:{},...sv});giveIds(c,idsIn(S));SYNCKEYS.forEach(k=>{if(sv[k]!==undefined&&!(SETTINGS[k].first&&!c[k]))S[k]=c[k];else if(sv[k]===undefined&&sv.course!==undefined&&SETTINGS[k].legacy!==undefined)S[k]=SETTINGS[k].legacy});if(Array.isArray(sv.custom))S.custom=c.custom;migrate();keepLinks(was);let add=false;
+  JOINKEYS.forEach(k=>{if(sv[k]===undefined||!joined[k])return;const all=SETTINGS[k].join(c[k],joined[k]);if(JSON.stringify(all)!==JSON.stringify(c[k]))add=true;S[k]=all});
   if(mine)LISTKEYS.forEach(k=>{const f=SETTINGS[k],name=f.byName,key=listKey(k),J=JSON.stringify,list=S[k]||(S[k]=[]),cloud=list.slice();
     (mine[k]||[]).forEach(st=>{const same=cloud.filter(x=>key(x)===key(st)||name(x)===name(st));
       if(same.length&&(!f.id||same.some(x=>J(f.body(x))===J(f.body(st)))))return; // 同じ物。番号のある一覧は、中身がちがえば両方残す
@@ -9954,7 +9972,8 @@ function mergeSettings(sv){if(!sv||sv.course===undefined)return;let base={};try{
   base.exRate=exMoved(base.exRate);
   const J=JSON.stringify,was=S.myFoods||[],loc=JSON.parse(J({...settingsOut(),...Object.fromEntries(IDKEYS.map(k=>[k,S[k]||[]]))})),c=cleanState({days:{},...sv}),got=asSent(sv,JSON.parse(J(c)),{}); // 番号のある一覧は、番号の付いた端末の形でくらべる
   giveIds(base,idsIn(S));giveIds(c,k=>idsIn(base)(k).concat(idsIn(S)(k)));
-  SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  SYNCKEYS.filter(k=>!SETTINGS[k].byName&&!SETTINGS[k].byKey&&!SETTINGS[k].join).forEach(k=>{if(J(loc[k]??null)===J(base[k]??null)&&sv[k]!==undefined)S[k]=c[k]});
+  JOINKEYS.forEach(k=>{if(sv[k]!==undefined)S[k]=SETTINGS[k].join(c[k],S[k])});
   SYNCKEYS.forEach(k=>{if(SETTINGS[k].first&&c[k])S[k]=c[k]}); // 人の番号は、クラウドに先にあるほうを使う
   ROWKEYS.forEach(k=>{if(sv[k]===undefined)return;const b=base[k]||{},l=loc[k]||{},m={};new Set([...Object.keys(b),...Object.keys(l),...Object.keys(c[k])]).forEach(i=>{const v=J(l[i])!==J(b[i])?l[i]:c[k][i];if(v)m[i]=v});S[k]=m}); // 目標は栄養素ごとに合わせる
   LISTKEYS.forEach(k=>{const key=listKey(k);if(SETTINGS[k].skipAbsent&&sv[k]===undefined)return; // 運動のセットを知らない版が送った設定。この端末の分は消さない
@@ -10036,7 +10055,7 @@ async function cloudPull(first){if(!C||C.gone||commBusy())return;
     commStart('recv',c); // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
       if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{commEnd(c)}
-    cstat='ok';setTimeout(aiShare,0);if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
+    cstat='ok';setTimeout(aiShare,0);setTimeout(reqFlush,0);if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
     cloudPush();if(first)render();else{pend=true;softRender()}return true}catch(e){if(C===c){cstat='off';cerr=e.message}}}
 /* 開いたとき。受けた内容を入れたときは、applyServer の中で hkSync が済んでいる。入れなかったとき(圏外・前と同じ)だけ、ここで合わせる */
 const cloudOpen=()=>cloudPull().then(done=>{if((!done&&hkSync())|undoOld()){save();softRender()}});
@@ -10093,7 +10112,7 @@ async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),qui
   const old=shift(TODAY(),-CLOUDKEEP);
   return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
 /* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
-function deviceClear(next){C=null;csave();S=fromStored({});store(KEY,JSON.stringify(S));snsWipe();if(next)sessionStorage.setItem(NEXTID,next);location.reload()}
+function deviceClear(next){C=null;csave();S=fromStored({});store(KEY,JSON.stringify(S));snsWipe();try{localStorage.removeItem(REQKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);location.reload()}
 const NEXTID='karada.next'; // 切りかえるID。開き直したあとに1回だけ使う(このタブだけ)
 let leaving=null; // 片づけてよいか確かめている間の控え。窓を閉じたら、片づけない
 async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=b.textContent;b.textContent=t('cloud.out.wait');
@@ -10628,11 +10647,52 @@ function missAdd(w){w=cut(String(w||'').trim(),LIMITS.nameMax);if(w.length<2)ret
   if(was&&was.d===d)return;
   S.miss=cleanMiss([{w,n:(was?was.n:0)+1,d},...L.filter(x=>x!==was&&!(x.d===d&&x.n===1&&k.startsWith(kana(x.w))))]);save()}
 const missWait=()=>{clearTimeout(missT);const q=fs.q;if(fs.cat===CAT.all)missT=setTimeout(()=>{if(fs&&fs.q===q)missAdd(q)},2000)};
-const missOpen=()=>(S.miss||[]).filter(x=>!findFoods(allFoods().map((f,i)=>[f,i]),qForms(x.w)).length);
+const foodFound=w=>findFoods(allFoods().map((f,i)=>[f,i]),qForms(w)).length>0;
+const missOpen=()=>(S.miss||[]).filter(x=>!foodFound(x.w));
 function missCard(){const L=missOpen();return L.length?setFold('miss',t('miss.title',{n:L.length,count:L.length}),'',`<p class="note">${t('miss.note')}</p>${L.map(x=>`<div class="item"><span class="nm" style="overflow-wrap:anywhere">${esc(x.w)}</span></div>`).join('')}<div class="duobtn"><button class="btn ghost" data-act="missclear">${t('miss.clear')}</button></div>`):''}
 function notFound(){missWait();const q=cut(fs.q.trim(),LIMITS.nameMax),b=(act,text)=>`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px;overflow-wrap:anywhere" data-act="${act}">${text}</button>`;
   return `<p class="empty" style="padding:14px 0 6px;overflow-wrap:anywhere">${fs.cat===CAT.all?t('food.notFound',{q:esc(q)}):t('food.notFoundIn',{q:esc(q),cat:esc(catName(fs.cat))})}</p>`+
     (fs.cat===CAT.all?'':b('allcat',t('food.searchAll')))+(fs.look?'':b('nfask',t('aiask.later'))+b('nfrough',t('food.nfRough'))+b('nfnew',t('food.nfNew')))}
+/* ===== 無かった食べ物を、知らせる(下書き。流れの図.md の 11)=====
+   送る言葉の元は2つで、どちらも今ある記録から、ここで作る(画面の側に、送る所を足さない):さがして見つからなかった言葉(S.miss)と、食品の表に無い名前で記録した物(S.days)。
+   送るのは、言葉と種類だけ。量・カロリー・日付・体重・人の番号は送らない。1人が同じ言葉を2回数えないように、送った印(S.reqSent)をこちらに持つ(裏側に、人の目印を置かない) */
+const reqOn=()=>S.foodReq!==false; // スイッチを見る所は、ここ1か所
+function reqSwitch(on){S.foodReq=on;if(on)S.foodReqFrom=TODAY();save()} // 切の間の分は、入れ直しても送らない
+/* 送る言葉の形。送れない物は ''。メール・URL・電話番号らしい物は送らない */
+const reqWord=w=>{const s=cut(String(w??'').replace(/[\u0000-\u001f\u007f\s]+/g,' ').trim(),LIMITS.nameMax).trim(),n=s.normalize('NFKC');
+  return s.length<2||/@|https?:|www\./i.test(n)||/\d{7,}/.test(n.replace(/[-\s()+.]/g,''))?'':s};
+const reqKey=w=>kana(w.normalize('NFKC'));      // 同じ言葉の見分け(かな・カナ、全角・半角、大文字・小文字をそろえる)
+const reqHash=w=>nameId('',reqKey(w));          // 送った印に持つ形(言葉そのものは持たない)
+/* 食品の表に無い名前だけの記録か。自分で登録した食品(xm-)もふくむ。名前を空で入れた時の名前(外食)は、食べ物の名前ではない */
+const reqNameOnly=e=>{const id=fidOf(e);return (!id||okMyId(id))&&!NAMEFID.has(e.n)&&!Object.hasOwn(OLDNAME,e.n)&&!['ja','en'].some(l=>e.n===t('food.rough.default',{},l))};
+const reqSentList=()=>S.reqSent&&S.reqSent.box===reqBack.box?S.reqSent.h:[];
+/* これから送る物 [{h,word,kind}]。今日の分は送らない(打ちかけや打ちまちがいを、その日のうちに直せるように) */
+function reqPending(){const now=TODAY(),from=S.foodReqFrom||'',since=shift(now,1-LIMITS.reqDays),seen=new Set(reqSentList()),out=[];
+  const add=(w,kind,d,found)=>{if(d>=now||d<=from)return;const word=reqWord(w);if(!word)return;const h=reqHash(word);if(seen.has(h)||(found&&found(word)))return;seen.add(h);out.push({h,word,kind})};
+  Object.keys(S.days).filter(d=>d>=since).sort().forEach(d=>(S.days[d].foods||[]).forEach(e=>{if(reqNameOnly(e))add(e.n,'name',d)}));
+  (S.miss||[]).forEach(x=>add(x.w,'search',x.d,foodFound)); // 今は見つかる言葉は送らない
+  return out}
+let reqBusy=false;
+/* 送る。切の時と、会社の商品をまだ読めていない時(あるのに「無い」と見誤る)は、何もしない。失敗したら印を付けず、次の機会に送る */
+async function reqFlush(){if(reqBusy||!reqOn()||(COV&&!CO))return;reqBusy=true;
+  try{const L=reqPending();for(let i=0;i<L.length&&reqOn();i+=LIMITS.reqBatch){const part=L.slice(i,i+LIMITS.reqBatch);
+      await reqBack.send(part.map(x=>({word:x.word,kind:x.kind})));
+      S.reqSent={box:reqBack.box,h:[...part.map(x=>x.h),...reqSentList()].slice(0,LIMITS.reqSentMax)};save()}}
+  catch(e){}finally{reqBusy=false}}
+const reqSoon=()=>{if(!C)reqFlush()}; // クラウドを使う端末は、取りこめた後(cloudPull)に送る(ほかの端末で切ったスイッチと、送った印を先に受け取る)
+/* 見本の裏側(本物のサーバーの代わり。形は server/draft_foodreq.sql と同じ)。言葉ごとの人数だけを持ち、だれが・いつは持たない */
+const REQKEY='karada.foodreq.mock';
+const reqMock={
+  read(){try{const o=JSON.parse(localStorage.getItem(REQKEY));return isObj(o)?o:{}}catch(e){return {}}},
+  send(items){const o=this.read(),seen=new Set();let n=Object.keys(o).length;
+    (items||[]).slice(0,LIMITS.reqBatch).forEach(x=>{const word=reqWord(x&&x.word);if(!word)return;const k='w:'+reqKey(word);if(seen.has(k))return;seen.add(k);
+      if(!o[k]){if(n>=LIMITS.reqRowsMax)return;n++;o[k]={word,people:0,searched:0,named:0}}
+      o[k].people++;o[k][x.kind==='name'?'named':'searched']++});
+    localStorage.setItem(REQKEY,JSON.stringify(o));return {ok:true}},
+  list(){return Object.values(this.read()).filter(r=>r.people>=LIMITS.reqPeople).sort((a,b)=>b.people-a.people||(a.word<b.word?-1:1))} // 運営が見る一覧
+};
+/* 裏側を本物に差しかえる所は、ここ1か所。box は裏側の番号:見本は0。本物にする時は1にする(見本に送った印を、本物に送った事にしない) */
+const reqBack={box:0,send:items=>new Promise(ok=>ok(reqMock.send(items)))};
 /* ===== セット(食事と運動):まとめて入れる組み合わせ。記録が無くても作れる。番号で見分ける =====
    食事 {id,n,items:[{n,g,v,rough?}]}、運動 {id,n,items:[{n,mets,min,kcal}]}。どちらも12個まで・1つに12件まで(設定としてクラウドに送るので、大きさを抑える) */
 const SETMAX=LIMITS.setMax;
@@ -11289,6 +11349,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
   else if(a==='snstry')snsSwitch(!snsOn());
+  else if(a==='foodreq'){reqSwitch(!reqOn());keepRender()}
   else if(a==='pubsel')pubPick(d.v);
   else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
   else if(a==='close')userClose();
@@ -11535,12 +11596,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cmFlush(tr
 keepStorage();
 {let next='';try{next=idRead(sessionStorage.getItem(NEXTID)||'');sessionStorage.removeItem(NEXTID)}catch(e){}
 if(C)cloudOpen();else if(next)cloudStart(next)}
+setTimeout(reqSoon,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reqSoon()});
 openLink();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)cloudPull()});
 setInterval(()=>{if(!document.hidden&&C)cloudPull()},LIMITS.pollMs);
 // 日付が変わったら、開きっぱなしでも「今日」を新しい日にする
 const filled=d=>!!d&&!!((d.foods||[]).length||(d.ex||[]).length||(d.notes||[]).length);
-let lastDay=TODAY();function dayCheck(){if(document.body.classList.contains('open')){paintAdd();return}const today=TODAY();if(today!==lastDay){if(cur===lastDay)cur=today;lastDay=today;pend=true;softRender()}}
+let lastDay=TODAY();function dayCheck(){if(document.body.classList.contains('open')){paintAdd();return}const today=TODAY();if(today!==lastDay){if(cur===lastDay)cur=today;lastDay=today;pend=true;softRender();reqSoon()}}
 setInterval(dayCheck,30000);
 /* しばらく離れて戻ったら、今日を開き直す(昨日を開いたままにして、今日と間違えないように)。開き直した時は、はじめから今日。
    下の窓か確かめの窓を開いたままの時は、日を変えない(入れかけの物が、別の日に入らないように。窓の題に日が出ている) */
