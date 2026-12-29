@@ -69,9 +69,9 @@ const CH=[
 {n:'カリフ様',s:'仮の名前',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。目もとのマスク、長いマフラー。',q:'…礼は、いらない。野菜を食べたまえ。',d:()=>fig(LOGO_HEAD,
  `<g transform="rotate(19 302 207)"><rect x="222" y="180" width="164" height="54" rx="27" fill="var(--cut)"/></g><circle cx="277" cy="198.4" r="13" fill="currentColor"/><circle cx="327.5" cy="215.9" r="13" fill="currentColor"/>`,
  `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`)},
-{n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'ぼうしとコート。かげの中に、目と口だけが見える。ていねいに、大きいサイズをすすめる。',q:'ポテトの L は、いかがですか?',d:()=>fig(
+{n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'ぼうしと、太った丸い体。目と口だけが見える。ていねいに、大きいサイズをすすめる。',q:'ポテトの L は、いかがですか?',d:()=>fig(
  `<circle cx="276" cy="196" r="116" fill="currentColor"/>`+H(`<rect x="200" y="14" width="152" height="96" rx="16"/><ellipse cx="276" cy="106" rx="176" ry="25"/>`),
- COAT+`<path fill="var(--cut)" d="M226 172L296 200L236 214ZM372 198L318 208L364 236Z"/><path d="M246 250Q300 288 354 256" fill="none" stroke="var(--cut)" stroke-width="11" stroke-linecap="round"/>`)},
+ `<ellipse cx="256" cy="350" rx="104" ry="84" fill="currentColor"/><path fill="var(--cut)" d="M226 172L296 200L236 214ZM372 198L318 208L364 236Z"/><path d="M246 250Q300 288 354 256" fill="none" stroke="var(--cut)" stroke-width="11" stroke-linecap="round"/>`)},
 {n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみ、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
  H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),
  `<defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs>`
@@ -81,11 +81,13 @@ const CH=[
 {n:'ミス・キャンディー',s:'敵か、味方か',c:'#e5484d',r:'つつみ紙のキャンディーの頭。甘く、ささやく。ブロミーのリボンと、同じ形。',q:'ねえ…ひとくちだけ。ね?',d:()=>fig(
  H(`<circle cx="276" cy="180" r="114"/><polygon points="182,172 84,100 68,182 96,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="370,172 468,100 484,182 456,250" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`),
  `<circle cx="262" cy="196" r="17" fill="var(--cut)"/><path d="M306 222q20 -12 38 6" fill="none" stroke="var(--cut)" stroke-width="10" stroke-linecap="round"/>`)},
-{n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ、ポテト、からあげ。「L!L!」とはやす。',q:'L!L!',d:()=>`<g transform="translate(0 -50)">`
- +circ(92,372,58)+eye(92,356,20)+eye(74,398,6)+eye(110,398,6)+limb([[74,428],[72,462]],14)+limb([[110,428],[112,462]],14)
- +poly([[166,330],[238,330],[228,430],[176,430]],6)+limb([[178,328],[172,286]],10)+limb([[192,328],[190,274]],10)+limb([[206,328],[208,280]],10)+limb([[222,328],[230,290]],10)
- +eye(190,372,6)+eye(214,372,6)+limb([[188,434],[186,462]],14)+limb([[216,434],[218,462]],14)
- +circ(318,380,36)+circ(290,362,26)+circ(346,366,26)+circ(300,400,26)+circ(338,402,26)+eye(306,380,6)+eye(330,380,6)+limb([[304,424],[302,462]],14)+limb([[332,424],[334,462]],14)+`</g>`},
+{n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ(丸い穴が口)、ポテト(紙の入れ物)、コーラ(ストロー)。「L!L!」とはやす。',q:'L!L!',d:()=>`<g transform="translate(6 -50)">`
+ +circ(84,376,60)+eye(84,392,21)+eye(64,346,8)+eye(104,346,8)+limb([[66,434],[64,462]],14)+limb([[102,434],[104,462]],14)
+ +`<path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M158 346Q205 322 252 346L240 432L170 432Z"/>`
+ +limb([[168,338],[160,292]],11)+limb([[182,332],[178,276]],11)+limb([[197,330],[196,266]],11)+limb([[212,330],[214,272]],11)+limb([[227,332],[232,282]],11)+limb([[241,338],[250,296]],11)
+ +eye(190,376,7)+eye(220,376,7)+cutPath('M192 398Q205 408 218 398',5)+limb([[186,436],[184,462]],14)+limb([[224,436],[226,462]],14)
+ +poly([[284,352],[352,352],[344,432],[292,432]],6)+`<rect x="276" y="336" width="84" height="18" rx="6" fill="currentColor"/>`+limb([[324,336],[324,292],[344,280]],9)
+ +eye(306,380,7)+eye(330,380,7)+cutPath('M308 402Q318 410 328 402',5)+limb([[304,436],[302,462]],14)+limb([[332,436],[334,462]],14)+`</g>`},
 {n:'Z のロボット',s:'仮の名前(ブロッコ ZZ など)',c:'#aab4bd',r:'四角い頭のブロッコリー。合体する。出番は、ごほうびなど。',q:'ゴウ・タイ。',d:()=>fig(
  H(`<rect x="150" y="76" width="252" height="196" rx="14"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/>`),
  `<g transform="rotate(19 302 207)"><rect x="220" y="180" width="168" height="54" rx="8" fill="var(--cut)"/><rect x="240" y="195" width="40" height="24" fill="currentColor"/><rect x="298" y="195" width="40" height="24" fill="currentColor"/></g>`)}
