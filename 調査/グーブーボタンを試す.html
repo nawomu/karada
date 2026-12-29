@@ -39,7 +39,7 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 #msg{font-size:13px;color:var(--ok);min-height:1.4em}
 </style></head><body><div class="wrap">
 <h1>グー・ブーのボタンを試す</h1>
-<p>「候補1」は、阿部さんが 12-29 に決めた形です。気に入った形は「今の形を候補に足す」で、候補2、候補3…と残せます(このブラウザの中に残ります)。字の位置は、GOO と BOO で別々に動かせます。</p>
+<p>「候補1」「候補2」は、阿部さんが 12-29 に決めた形です。開いた時は、候補2から始まります。気に入った形は「今の形を候補に足す」で、候補2、候補3…と残せます(このブラウザの中に残ります)。字の位置は、GOO と BOO で別々に動かせます。</p>
 <p>黄色い縦の線が、はじめの値です。－と＋を押すと、1きざみずつ動きます。「はじめの値にもどす」で全部もどります。</p>
 <p>つまみを動かすと、上の絵がすぐ変わります。上の段は大きい見本(左2つが押す前、右2つが押した後)、下の段は日記のカードに置いた実物の大きさです(押すと色が変わります)。決まったら「数字を写す」を押して、会話に貼ってください。</p>
 <div class="stage">
@@ -59,7 +59,7 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 const FONTS=[['Arial Black','"Arial Black","Helvetica Neue",Arial,sans-serif',900],['Impact','Impact,"Arial Narrow",sans-serif',400],['Futura','Futura,"Avenir Next",sans-serif',700],['Avenir Next Heavy','"Avenir Next","Helvetica Neue",sans-serif',900],['Helvetica Neue','"Helvetica Neue",Arial,sans-serif',700],['丸い字(Arial Rounded)','"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif',700]];
 const P=[
  ['w','面の幅',24,56,.5,40,'面(こぶし)'],['h','面の高さ',24,56,.5,40,'面(こぶし)'],['rx','外側の角の丸み(親指の側)',0,28,.5,13.5,'面(こぶし)'],['rxi','内側の角の丸み(となりの側)',0,28,.5,13.5,'面(こぶし)'],
- ['tk','親指の大きさ',1.2,4.5,.05,2.7,'親指'],['tl','親指の長さ(のび)',.3,2,.02,.6,'親指'],['tb','根元の太さ(倍)',.4,2,.05,.9,'親指'],['tp','先の太さ(倍)',.4,2,.05,.9,'親指'],['tr','先の丸み(0=四角 1=丸)',0,1,.05,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-8,'親指'],['ty','親指の上下',-14,14,.5,-.5,'親指'],
+ ['tk','親指の大きさ',1.2,4.5,.05,2.7,'親指'],['tl','親指の長さ(のび)',.3,2,.02,.6,'親指'],['tb','根元の太さ(倍)',.4,2,.05,.9,'親指'],['tp','先の太さ(倍)',.4,2,.05,.9,'親指'],['tr','先の丸み(0=四角 1=元 2=まん丸)',0,2,.05,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-8,'親指'],['ty','親指の上下',-14,14,.5,-.5,'親指'],
  ['ft','字の形(フォント)',0,FONTS.length-1,1,0,'字(グー・ブー共通)'],['fs','字の大きさ',8,26,.5,19.5,'字(グー・ブー共通)'],['rot','字の傾き(回す)',-25,15,1,-10,'字(グー・ブー共通)'],['it','斜体(0=まっすぐ 1=ななめ)',0,1,1,1,'字(グー・ブー共通)'],['sp','字の間',-3,3,.1,-1,'字(グー・ブー共通)'],
  ['gdx','GOO の左右',-14,14,.5,-2,'字の位置(別々)'],['gdy','GOO の上下',-14,14,.5,0,'字の位置(別々)'],['bdx','BOO の左右',-14,14,.5,2,'字の位置(別々)'],['bdy','BOO の上下',-14,14,.5,0,'字の位置(別々)'],
  ['sw','外の線の太さ',.6,3.5,.1,2,'線と囲み'],['ring','内側の線(0=なし 1=あり)',0,1,1,0,'線と囲み'],['ri','内側の線のすき間',1.5,8,.1,3.6,'線と囲み'],['rw','内側の線の太さ',.5,2.5,.1,1,'線と囲み'],
@@ -69,16 +69,19 @@ const P=[
 //   {"w":40,"h":40,"rx":13.5,"tk":2.7,"tl":0.6,"tt":0.9,"ta":17,"tx":-8,"ty":-0.5,"fs":19.5,"rot":-10,"it":1,"sp":-1,"dx":-2,"dy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6}
 //   今の鍵では:rx 13.5 → rx(外側)13.5・rxi(内側)13.5、tt(太さののび 0.9)→ tb 0.9・tp 0.9(根元と先の倍)・tr 1、dx -2 → gdx -2・bdx 2。上の P の「はじめの値」が、これ。
 const K1=Object.fromEntries(P.map(p=>[p[0],p[5]]));
+// 候補2:阿部さんが 2026-12-29 に貼った数字(そのまま)。
+const K2={"w":40,"h":40,"rx":11,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":0.9,"tp":0.85,"tr":1,"ta":17,"tx":-9,"ty":-0.5,"ft":0,"fs":20,"rot":-10,"it":1,"sp":-1,"gdx":-2,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6};
 const KEY='gb_cands2';let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){SAVED=[]}
-const cands=()=>[['候補1(12-29)',K1],['候補1を丸に',{...K1,rx:28,rxi:28}],['外側だけ丸',{...K1,rx:28}],['内側だけ丸',{...K1,rxi:28}],...SAVED.map((v,i)=>['候補'+(i+2),{...K1,...v,rxi:v.rxi??v.rx}])];
-const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=p[5]); // BASE=はじめの値(えらんだ形の基準)
+const cands=()=>[['候補1(12-29)',K1],['候補2(12-29)',K2],...SAVED.map((v,i)=>['候補'+(i+3),{...K1,...v,rxi:v.rxi??v.rx}])];
+const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=K2[p[0]]??p[5]); // 開いた時は、いちばん新しい候補2から // BASE=はじめの値(えらんだ形の基準)
 const B=72,CX=39,CY=43; // 絵の箱と、面の真ん中
 // 親指:元の線の手の絵の親指そのまま(M5.2 17 L7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 L12.6 17 Z)。
 // 点の並びにしてから、根元と先の太さ・長さ・先の丸みを掛ける。倍が全部はじめの値なら、元の絵と同じ形。
-function thumb(){const{tl,tb,tp,tr}=V,sq=1-tr,A0=[10.4,3.6],A1=[14.1,4.9],R=2,hx=A1[0]-A0[0],hy=A1[1]-A0[1],hl=Math.hypot(hx,hy),d=Math.sqrt(R*R-hl*hl/4),
+function thumb(){const{tl,tb,tp,tr}=V,sq=Math.max(0,1-tr),ax=1+Math.max(0,tr-1)*(tp/tl-1), // 1より上は、先を軸の向きにのばして、縮めた後にまん丸になるようにする
+  A0=[10.4,3.6],A1=[14.1,4.9],R=2,hx=A1[0]-A0[0],hy=A1[1]-A0[1],hl=Math.hypot(hx,hy),d=Math.sqrt(R*R-hl*hl/4),
   C=[(A0[0]+A1[0])/2-hy/hl*d,(A0[1]+A1[1])/2+hx/hl*d],a0=Math.atan2(A0[1]-C[1],A0[0]-C[0]);let a1=Math.atan2(A1[1]-C[1],A1[0]-C[0]);if(a1<a0)a1+=2*Math.PI;
   const mid=(a0+a1)/2,pts=[[5.2,17],[7.2,10.6]];
-  for(let i=0;i<=24;i++){const t=a0+(a1-a0)*i/24,ph=t-mid,k=1/Math.pow(Math.max(Math.abs(Math.cos(ph)),Math.abs(Math.sin(ph))),sq);pts.push([C[0]+R*k*Math.cos(t),C[1]+R*k*Math.sin(t)])}
+  for(let i=0;i<=24;i++){const t=a0+(a1-a0)*i/24,ph=t-mid,k=1/Math.pow(Math.max(Math.abs(Math.cos(ph)),Math.abs(Math.sin(ph))),sq);const a=R*k*Math.cos(ph)*ax,b=R*k*Math.sin(ph);pts.push([C[0]+a*Math.cos(mid)-b*Math.sin(mid),C[1]+a*Math.sin(mid)+b*Math.cos(mid)])}
   pts.push([13.2,8.6],[12.6,17]);
   const c=Math.cos(-17*Math.PI/180),sn=Math.sin(-17*Math.PI/180),q=pts.map(([x,y])=>[(x-9.5)*c-(y-12.3)*sn,(x-9.5)*sn+(y-12.3)*c]),H=Math.max(...q.map(v=>-v[1]));
   return 'M'+q.map(([x,y])=>{const t=Math.min(1,Math.max(0,-y/H));return f(x*(tb+(tp-tb)*t))+' '+f(y*tl)}).join(' L')+' Z'}
@@ -108,8 +111,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b&&b.cl
     V[k]=+Math.min(q[3],Math.max(q[2],V[k]+st.dataset.step*q[4])).toFixed(d);document.getElementById('i_'+k).value=V[k];draw();return}
   if(e.target.closest('#reset')){setAll(BASE);return}
   const m=document.getElementById('msg');
-  if(e.target.closest('#keep')){SAVED.push({...V});try{localStorage.setItem(KEY,JSON.stringify(SAVED));m.textContent='候補'+(SAVED.length+1)+' に足しました。'}catch(_){m.textContent='この画面では保存できません。「数字を写す」で会話に貼ってください。'}showCands();return}
-  if(e.target.closest('#drop')){if(SAVED.length&&confirm('足した候補('+SAVED.length+'個)を消します。候補1は消えません。よろしいですか?')){SAVED=[];try{localStorage.removeItem(KEY)}catch(_){}showCands();m.textContent='消しました。'}return}
+  if(e.target.closest('#keep')){SAVED.push({...V});try{localStorage.setItem(KEY,JSON.stringify(SAVED));m.textContent='候補'+(SAVED.length+2)+' に足しました。'}catch(_){m.textContent='この画面では保存できません。「数字を写す」で会話に貼ってください。'}showCands();return}
+  if(e.target.closest('#drop')){if(SAVED.length&&confirm('足した候補('+SAVED.length+'個)を消します。候補1と候補2は消えません。よろしいですか?')){SAVED=[];try{localStorage.removeItem(KEY)}catch(_){}showCands();m.textContent='消しました。'}return}
   const p=e.target.closest('[data-cand]');if(p){const c=cands()[+p.dataset.cand];P.forEach(q=>BASE[q[0]]=c[1][q[0]]??q[5]);setAll(BASE);m.textContent=c[0]+' から始めます。'}});
 document.getElementById('copy').onclick=async()=>{const o=document.getElementById('out'),m=document.getElementById('msg');
   try{await navigator.clipboard.writeText(o.value);m.textContent='写しました。会話に貼ってください。'}catch(_){o.select();m.textContent='下の字を全部えらんで、写してください。'}};
