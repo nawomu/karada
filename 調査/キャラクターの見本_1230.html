@@ -110,21 +110,23 @@ const CH=[
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
  +SHUGA_MASK+T('S',315,184,64,16))},
-{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体をそのまま太く、短くした形。手足は短い。口に、おしゃぶり(横向きの形。目と目の間の真下。ぼよんぼよんと、大きくなったり小さくなったりする)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
+{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は、レディーの体をそのまま太く、短くした形。手足は短い。口に、おしゃぶり(実は、指輪の形のキャンディー。横向きの形。目と目の間の真下。ぼよんぼよんと、大きくなったり小さくなったりする)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
  `<path d="M268.0 322.0L255.0 362.0" fill="none" stroke="currentColor" stroke-width="118" stroke-linecap="round"/>`
  +`<path d="M214 328L184 352M320 340L350 356" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M228 404L218 432M274 412L278 438" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/>`
  +`<g transform="translate(276 300) scale(.84) translate(-276 -300)">`+LOGO_NECK+SHUGA_HAIR+SHUGA_MASK+T('S',315,184,64,16)
  +`<g transform="translate(294 280) rotate(22)"><g><animateTransform attributeName="transform" type="scale" dur=".5s" repeatCount="indefinite" values="1;1.2;1"/><rect x="-21" y="-31" width="42" height="62" rx="21" fill="var(--cut)"/><rect x="-13" y="-23" width="26" height="46" rx="13" fill="currentColor"/><circle cx="42" cy="0" r="24" fill="none" stroke="currentColor" stroke-width="12"/></g></g></g>`)},
-{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない。大きなあめ玉の頭(つや、ねじった包みのはし)に、たてに長い三角っぽいワンピースの体。きらっとした目、まつげ、ウインク。',q:'ねえ…ひとくちだけ。ね?',d:()=>
- `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g>`
- +`<ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/>`
+{n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない。大きなあめ玉の頭(つや、ねじった包みのはし)に、たてに長い三角っぽいワンピースの体。きらっとした目、まつげ、ウインク。首を左右にふり、足ぶみをする。目の光が、きらきらする。',q:'ねえ…ひとくちだけ。ね?',d:()=>{
+ const step=(x,fx,ph)=>`<g><animateTransform attributeName="transform" type="translate" dur=".6s" begin="${ph?'-.3s':'0s'}" repeatCount="indefinite" values="0 0;0 -12;0 0"/>`+limb([[x,350],[x,388]],18)+limb([[x,390],[fx,390]],20)+`</g>`;
+ return step(184,168,0)+step(216,232,1)
  +`<path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M187 246L213 246L258 344Q200 356 142 344Z"/>`
  +limb([[176,262],[150,284]],16)+limb([[224,262],[252,244],[258,222]],16)
- +limb([[184,350],[183,388]],18)+limb([[216,350],[217,388]],18)+feet(183,217,390)
+ +`<g><animateTransform attributeName="transform" type="rotate" dur="1.2s" repeatCount="indefinite" values="-7 200 250;7 200 250;-7 200 250" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>`
+ +`<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g>`
+ +`<ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/>`
  +cutPath('M104 108Q122 70 162 62',9)
- +eye(160,160,27)+circ(169,151,9)+cutLine([[138,138],[126,124]],7)+cutLine([[152,130],[145,114]],7)
+ +eye(160,160,27)+`<circle cx="169" cy="151" r="9" fill="currentColor"><animate attributeName="r" dur=".9s" repeatCount="indefinite" values="9;4;11;9"/></circle>`+cutLine([[138,138],[126,124]],7)+cutLine([[152,130],[145,114]],7)
  +cutPath('M214 170q22 -18 44 4',9)+cutLine([[260,172],[274,164]],7)+cutLine([[252,160],[262,148]],7)
- +cutPath('M178 206q18 14 36 4',8)},
+ +cutPath('M178 206q18 14 36 4',8)+`</g>`}},
 {n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ(丸い穴が口。ぱくぱく)、ポテト(ゆさゆさ)、コーラ(ストローが上下)。足を、ぺこぺこ動かして歩く。',q:'L!L!',d:()=>{
  const leg=(x1,x2,ph)=>`<line x1="${x1}" y1="432" x2="${x2}" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"><animate attributeName="y2" dur=".5s" begin="${ph?'-.25s':'0s'}" repeatCount="indefinite" values="462;444;462"/></line>`;
  return `<g transform="translate(6 -50)">`
