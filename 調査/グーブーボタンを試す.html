@@ -39,6 +39,7 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 #msg{font-size:13px;color:var(--ok);min-height:1.4em}
 </style></head><body><div class="wrap">
 <h1>グー・ブーのボタンを試す</h1>
+<p>はじめの値は、阿部さんが 12-29 に決めた形です。字の位置は、GOO と BOO で別々に動かせます。</p>
 <p>黄色い縦の線が、はじめの値です。－と＋を押すと、1きざみずつ動きます。「はじめの値にもどす」で全部もどります。</p>
 <p>つまみを動かすと、上の絵がすぐ変わります。上の段は大きい見本(左2つが押す前、右2つが押した後)、下の段は日記のカードに置いた実物の大きさです(押すと色が変わります)。決まったら「数字を写す」を押して、会話に貼ってください。</p>
 <div class="stage">
@@ -53,33 +54,35 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 </div>
 <script>
 // つまみの元は、ここ1か所。[鍵, 名前, 最小, 最大, きざみ, はじめの値(四角), まとまり]
+const FONTS=[['Arial Black','"Arial Black","Helvetica Neue",Arial,sans-serif',900],['Impact','Impact,"Arial Narrow",sans-serif',400],['Futura','Futura,"Avenir Next",sans-serif',700],['Avenir Next Heavy','"Avenir Next","Helvetica Neue",sans-serif',900],['Helvetica Neue','"Helvetica Neue",Arial,sans-serif',700],['丸い字(Arial Rounded)','"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif',700]];
 const P=[
- ['w','面の幅',24,56,.5,36,'面(こぶし)'],['h','面の高さ',24,56,.5,36,'面(こぶし)'],['rx','角の丸み(いっぱいで丸)',0,28,.5,10.5,'面(こぶし)'],
- ['tk','親指の大きさ',1.2,4.5,.05,2.4,'親指'],['tl','親指の長さ(のび)',.6,2,.02,1,'親指'],['tt','親指の太さ(のび)',.6,2,.02,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-9,'親指'],['ty','親指の上下',-14,14,.5,0,'親指'],
- ['fs','字の大きさ',8,22,.5,12.5,'字'],['rot','字の傾き(回す)',-25,15,1,-10,'字'],['it','斜体(0=まっすぐ 1=ななめ)',0,1,1,1,'字'],['sp','字の間',-1,3,.1,.4,'字'],['dx','字の左右',-10,10,.5,0,'字'],['dy','字の上下',-10,10,.5,0,'字'],
- ['sw','外の線の太さ',.6,3.5,.1,1.4,'線と囲み'],['ring','内側の線(0=なし 1=あり)',0,1,1,0,'線と囲み'],['ri','内側の線のすき間',1.5,8,.1,3.6,'線と囲み'],['rw','内側の線の太さ',.5,2.5,.1,1,'線と囲み'],
- ['size','実物の幅(px)',40,80,1,56,'大きさ'],['gap','グーとブーのすき間',0,16,1,6,'大きさ']
+ ['w','面の幅',24,56,.5,40,'面(こぶし)'],['h','面の高さ',24,56,.5,40,'面(こぶし)'],['rx','角の丸み(いっぱいで丸)',0,28,.5,13.5,'面(こぶし)'],
+ ['tk','親指の大きさ',1.2,4.5,.05,2.7,'親指'],['tl','親指の長さ(のび)',.3,2,.02,.6,'親指'],['tb','根元の太さ',2,12,.1,5.8,'親指'],['tp','先の太さ',1,12,.1,3.5,'親指'],['tr','先の丸み(0=四角 1=丸)',0,1,.05,1,'親指'],['ta','親指の角度',-30,60,1,17,'親指'],['tx','親指の左右',-24,24,.5,-8,'親指'],['ty','親指の上下',-14,14,.5,-.5,'親指'],
+ ['ft','字の形(フォント)',0,FONTS.length-1,1,0,'字(グー・ブー共通)'],['fs','字の大きさ',8,26,.5,19.5,'字(グー・ブー共通)'],['rot','字の傾き(回す)',-25,15,1,-10,'字(グー・ブー共通)'],['it','斜体(0=まっすぐ 1=ななめ)',0,1,1,1,'字(グー・ブー共通)'],['sp','字の間',-3,3,.1,-1,'字(グー・ブー共通)'],
+ ['gdx','GOO の左右',-14,14,.5,-2,'字の位置(別々)'],['gdy','GOO の上下',-14,14,.5,0,'字の位置(別々)'],['bdx','BOO の左右',-14,14,.5,2,'字の位置(別々)'],['bdy','BOO の上下',-14,14,.5,0,'字の位置(別々)'],
+ ['sw','外の線の太さ',.6,3.5,.1,2,'線と囲み'],['ring','内側の線(0=なし 1=あり)',0,1,1,0,'線と囲み'],['ri','内側の線のすき間',1.5,8,.1,3.6,'線と囲み'],['rw','内側の線の太さ',.5,2.5,.1,1,'線と囲み'],
+ ['size','実物の幅(px)',40,80,1,52,'大きさ'],['gap','グーとブーのすき間',0,16,1,6,'大きさ']
 ];
-const PRE={sq:{},ci:{rx:28,w:36,h:36,tx:-7.5,ty:1.5}};
+const PRE={sq:{},ci:{rx:28}};
 const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=p[5]); // BASE=はじめの値(えらんだ形の基準)
 const B=72,CX=39,CY=43; // 絵の箱と、面の真ん中
-// 元の線の手の絵の親指。つけ根を下へのばしてある(面の中にかくれる)
-const THUMB='M5.2 17 L7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 L12.6 17 Z';
+// 親指:つけ根の真ん中が (0,0)、上へのびる。つけ根は下へのばしてある(面の中にかくれる)。先の角は、丸みで丸〜四角。
+function thumb(){const{tl,tb,tp,tr}=V,L=9*tl,wb=tb/2,wt=tp/2,r=Math.min(wt,L*.6)*tr,sl=Math.hypot(wb-wt,L)||1,ux=(wb-wt)/sl,uy=L/sl;
+  return `M${f(-wb-1)} 6 L${f(-wb)} 0 L${f(-wt-ux*r)} ${f(-L+uy*r)} Q${f(-wt)} ${f(-L)} ${f(-wt+r)} ${f(-L)} L${f(wt-r)} ${f(-L)} Q${f(wt)} ${f(-L)} ${f(wt+ux*r)} ${f(-L+uy*r)} L${f(wb)} 0 L${f(wb+1)} 6 Z`}
 const f=n=>(+n).toFixed(2);
 function face(inset,cls,st){const{w,h,rx}=V,W=w-2*inset,H=h-2*inset,r=Math.max(0,Math.min(rx-inset,W/2,H/2));
   return `<rect class="${cls}" x="${f(CX-W/2)}" y="${f(CY-H/2)}" width="${f(W)}" height="${f(H)}" rx="${f(r)}" style="${st}"/>`}
-function svg(boo,w){const{tk,tl,tt,ta,tx,ty,fs,rot,it,sp,dx,dy,sw,ring,ri,rw,h}=V,X=boo?B-CX-dx:CX+dx,Y=boo?B-CY-dy:CY+dy;
-  // 親指:つけ根の真ん中(9.5,12.3)を、面の上の辺の所へ置き、そこを軸に回す・のばす
-  const T=`translate(${f(CX+tx)} ${f(CY-h/2+2+ty)}) rotate(${ta}) scale(${f(tk*tt)} ${f(tk*tl)}) rotate(-17) translate(-9.5 -12.3)`;
-  return `<svg width="${w}" height="${w}" viewBox="0 0 ${B} ${B}"><g${boo?` transform="rotate(180 ${B/2} ${B/2})"`:''}>${face(0,'frame','stroke-width:'+sw)}<path class="frame" d="${THUMB}" stroke-linejoin="round" transform="${T}" style="stroke-width:${sw}"/>${face(sw/2,'frame','stroke:none')}${ring?face(ri,'ring','stroke-width:'+rw):''}</g><text class="lb" x="${f(X)}" y="${f(Y+fs*.36)}" text-anchor="middle" style="font-size:${fs}px;font-style:${it?'italic':'normal'};letter-spacing:${sp}px" transform="rotate(${rot} ${f(X)} ${f(Y)})">${boo?'BOO':'GOO'}</text></svg>`}
+function svg(boo,w){const{tk,ta,tx,ty,ft,fs,rot,it,sp,gdx,gdy,bdx,bdy,sw,ring,ri,rw,h}=V,X=boo?B-CX+bdx:CX+gdx,Y=boo?B-CY+bdy:CY+gdy,F=FONTS[ft]||FONTS[0];
+  const T=`translate(${f(CX+tx)} ${f(CY-h/2+2+ty)}) rotate(${ta}) scale(${f(tk)})`;
+  return `<svg width="${w}" height="${w}" viewBox="0 0 ${B} ${B}"><g${boo?` transform="rotate(180 ${B/2} ${B/2})"`:''}>${face(0,'frame','stroke-width:'+sw)}<path class="frame" d="${thumb()}" stroke-linejoin="round" transform="${T}" style="stroke-width:${sw}"/>${face(sw/2,'frame','stroke:none')}${ring?face(ri,'ring','stroke-width:'+rw):''}</g><text class="lb" x="${f(X)}" y="${f(Y+fs*.36)}" text-anchor="middle" style="font-family:${F[1].replace(/"/g,'&quot;')};font-weight:${F[2]};font-size:${fs}px;font-style:${it?'italic':'normal'};letter-spacing:${sp}px" transform="rotate(${rot} ${f(X)} ${f(Y)})">${boo?'BOO':'GOO'}</text></svg>`}
 const btn=(boo,on,w)=>`<button class="gb ${boo?'boo':'goo'}${on?' on':''}" aria-label="${boo?'ブー':'グー'}">${svg(boo,w)}</button>`;
 function draw(){
   document.getElementById('big').innerHTML=btn(0,0,92)+btn(1,0,92)+btn(0,1,92)+btn(1,1,92);
   const r=document.getElementById('real'),on=[...r.querySelectorAll('.gb')].map(b=>b.classList.contains('on'));
   r.style.gap=V.gap+'px';r.innerHTML=btn(0,on[0],V.size)+btn(1,on[1],V.size);
   document.getElementById('out').value=JSON.stringify(V);
-  P.forEach(p=>{const k=p[0],o=document.getElementById('o_'+k);o.textContent=V[k];o.classList.toggle('same',V[k]===BASE[k]);
-    document.getElementById('b_'+k).textContent='はじめ '+BASE[k];
+  P.forEach(p=>{const k=p[0],o=document.getElementById('o_'+k);o.textContent=k==='ft'?FONTS[V[k]][0]:V[k];o.classList.toggle('same',V[k]===BASE[k]);
+    document.getElementById('b_'+k).textContent='はじめ '+(k==='ft'?FONTS[BASE[k]][0]:BASE[k]);
     document.getElementById('t_'+k).style.left=`calc(10px + ${(BASE[k]-p[2])/(p[3]-p[2])} * (100% - 20px))`})}
 document.getElementById('feels').innerHTML=['💪','👏','🍵','🤝','😋'].map(e=>`<span class="feel">${e}</span>`).join('');
 let g='';document.getElementById('ctl').innerHTML=P.map(p=>(p[6]!==g?(g=p[6],`<h2>${g}</h2>`):'')+`<div class="sl"><div class="top"><label for="i_${p[0]}">${p[1]}</label><span><output id="o_${p[0]}"></output><span class="base" id="b_${p[0]}"></span></span></div><div class="bar"><button class="stp" data-step="-1" data-k="${p[0]}" aria-label="${p[1]}を1きざみ下げる">－</button><div class="trk"><input type="range" id="i_${p[0]}" data-k="${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}" value="${p[5]}"><i class="tick" id="t_${p[0]}"></i></div><button class="stp" data-step="1" data-k="${p[0]}" aria-label="${p[1]}を1きざみ上げる">＋</button></div></div>`).join('');
