@@ -30,6 +30,8 @@ body.sil svg{color:#d9ddd6!important}
 .gnd{position:absolute;left:0;right:0;bottom:30px;border-top:2px dashed var(--line)}
 .actor{position:absolute;bottom:14px;width:104px;left:-30%;text-align:center;font-size:10px;color:var(--sub);white-space:nowrap}
 .actor svg{display:block;width:104px;height:114px}
+.card{position:absolute;bottom:96px;left:-10%;width:18px;height:26px;border-radius:3px;background:#f1f1ea}
+body.sil .card{background:#d9ddd6}
 .cap{position:absolute;left:10px;right:10px;top:12px;text-align:center;font-size:14px;font-weight:700;min-height:22px}
 .cap span{position:absolute;left:0;right:0;opacity:0}
 body.sil .stage{--cut:currentColor}
@@ -84,9 +86,9 @@ const CH=[
  H(`<path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/>`),
  `<path fill="var(--cut)" transform="translate(298 246) rotate(14) scale(1.05) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/>`
  +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`)},
-{n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。長いマフラー。',q:'…礼は、いらない。野菜を食べたまえ。',d:()=>fig(LOGO_HEAD,
+{n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。後ろへなびくマント。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
  `<g transform="rotate(6 276 180)"><rect x="184" y="166" width="240" height="60" fill="var(--cut)"/><polygon points="240,178 298,196 250,214" fill="currentColor"/><polygon points="368,178 310,196 358,214" fill="currentColor"/></g>`+T('K',296,152,64,6),
- `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`)},
+ `<polygon points="262,284 150,280 70,330 40,430 110,404 150,446 196,398 236,430 262,330" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`)},
 {n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'走らない。運動なんかしない。正面を向いて立つ、太った体。ぼうし、マント、つえ(実は、大きなキャンディー)。にやりと笑い、口のはしから、よだれ。',q:'ポテトの L は、いかがですか?',d:()=>
  poly([[136,226],[112,394],[288,394],[264,226]],8)+poly([[130,222],[84,170],[150,196]],6)+poly([[270,222],[316,170],[250,196]],6)
  +`<ellipse cx="200" cy="304" rx="126" ry="96" fill="currentColor"/>`+circ(200,152,80)
@@ -127,9 +129,12 @@ document.getElementById('small').innerHTML=CH.map(svg).join('');
   st.insertAdjacentHTML('beforeend',`<div class="actor" style="animation:act${k} ${T}s linear infinite">${svg(x)}${n}</div>`)});
  const f=CH.find(c=>c.n==='ミスター F');css+=`@keyframes actF{0%,${pc(13.6)}{left:-34%}${pc(16.4)},${pc(18.6)}{left:36%}${pc(19.8)},100%{left:104%}}`;
  st.insertAdjacentHTML('beforeend',`<div class="actor" style="animation:actF ${T}s linear infinite">${svg(f)}ミスター F</div>`);
- [['食べたら、動け。',0.2,2.4],['食べすぎたら、あかんですよ。',2.6,4.6],['ムッキー!',4.8,6.2],['カリフラ仮面様〜!',6.4,8.2],['がんばったんだもの。ごほうび、あげなきゃ。',9.6,12.2],['L!L!',12.8,14.6],['いらっしゃいませ。ポテトの L は、いかがですか?',16.2,19]].forEach(([w,a,b],k)=>{
+ [['食べたら、動け。',0.2,2.4],['食べすぎたら、あかんですよ。',2.6,4.6],['ムッキー!',3.6,4.9],['参上!',5.2,6.3],['カリフラ仮面様〜!',6.5,8.2],['がんばったんだもの。ごほうび、あげなきゃ。',9.6,12.2],['L!L!',12.8,14.6],['いらっしゃいませ。ポテトの L は、いかがですか?',16.2,19]].forEach(([w,a,b],k)=>{
   css+=`@keyframes cap${k}{0%,${pc(a)}{opacity:0}${pc(a+.25)},${pc(b)}{opacity:1}${pc(b+.25)},100%{opacity:0}}`;
   cap.insertAdjacentHTML('beforeend',`<span style="animation:cap${k} ${T}s linear infinite">${w}</span>`)});
+ /* カリフラ仮面が出る前に、カードが先に飛ぶ */
+ css+=`@keyframes card{0%,${pc(4.8)}{left:-10%;transform:rotate(0)}${pc(5.6)},100%{left:108%;transform:rotate(1440deg)}}`;
+ st.insertAdjacentHTML('beforeend',`<div class="card" style="animation:card ${T}s linear infinite"></div>`);
  document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>')})();
 document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.className=b.dataset.m;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b))});
 </script></body></html>
