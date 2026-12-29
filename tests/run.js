@@ -1461,7 +1461,7 @@ test('はじめに: ログインの入口は1歩目の一番上に1つだけ。2
 test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
   const T = (st, ex) => load(st, ex, TERMSON), a = T(); let v = a.view();
   assert(isWelcome(v) && v.includes('class="terms"') && v.includes('data-act="termsok"') && !/data-act="(wnext|wskip|wstart)"/.test(v), '進むボタンは1つだけ');
-  assert(v.indexOf('data-act="cjoin"') > 0 && v.indexOf('data-act="cjoin"') < v.indexOf('class="terms"'), '前にも使っていた人は、読む前にログインできる');
+  assert(v.indexOf('data-act="cjoin"') > v.indexOf('data-act="termsok"') && v.split('data-act="cjoin"').length === 2 && v.includes('前にも使っていた方'), '前にも使っていた人は、読む前にログインできる。入口は、緑のボタンの下に1つ(2026-12-30)');
   for (const w of ['目安', 'お約束するものではありません', '日本食品標準成分表', '日本人の食事摂取基準', 'AIの推定', '個人差', '妊娠中']) assert(v.includes(w), w);
   a.click('termsok'); v = a.view();
   assert(isWelcome(v) && !v.includes('class="terms"') && v.includes('data-act="wnext"')); assert.strictEqual(JSON.parse(a.store['karada.v1']).terms, 1);
@@ -1474,9 +1474,8 @@ test('お使いになる前に: 初めての人は、読んで押すまで進め
 });
 test('はじめに: 飛ばすと次からは出ず、今日の画面には1行だけ残る。タイプを選ぶか×で消え、設定から直せる', () => {
   const a = load(); a.view(); a.click('wskip');
-  // 記録がまだ無い間は「まずは1品」の行が先。閉じると、タイプの1行が出る
-  assert(a.view().includes('data-act="wfirst"') && !a.view().includes('data-act="wtype"'));
-  a.click('wfirstx');
+  // 「まずは1品」の行は無くした(2026-12-30。ブロッコZのせりふが同じ役)。すぐに、タイプの1行が出る
+  assert(!a.view().includes('data-act="wfirst"'));
   assert(!isWelcome(a.view()) && a.view().includes('data-act="wtype"'));
   const b = load(a.store['karada.v1']);
   assert(!isWelcome(b.view()) && b.view().includes('data-act="wtype"'));
@@ -2204,7 +2203,7 @@ test('ホームページ: 7枚は、元(データ/ページ と ui.csv)から作
 test('今日の一番上の体重: いまの体重・7日前との差・目標まで・折れ線。前の日には出さず、隠す設定では数字を出さない', () => {
   const a = load({ guide: 1, weights: {} }), day = n => a.run(`shift(TODAY(),${-n})`), top = () => plain(a.run('weightTop()'));
   assert(top().includes('折れ線が出ます') && top().includes('今日の体重'));
-  a.run(`S.weights={[TODAY()]:70.4}`); assert(top().includes('70.4kg') && top().includes('もう1日') && !top().includes('今日の体重'));
+  a.run(`S.weights={[TODAY()]:70.4}`); assert(top().includes('70.4kg') && top().includes('明日も入れると、折れ線が始まります') && a.run('weightTop()').includes('<small class="wt-hint">') && !top().includes('今日の体重'));
   a.run(`S.weights={};for(let i=0;i<=20;i++)S.weights[shift(TODAY(),-i)]=70;S.goalW=68`);
   assert(top().includes('7日前より±0.0kg') && top().includes('目標まであと2.0kg'), top());
   const h = a.run('weightTop()'), c = a.run('weightCard()'); assert.strictEqual((h.match(/<polyline/g) || []).length, 1); assert.strictEqual((h.match(/<circle/g) || []).length, (c.match(/<circle/g) || []).length + 1); // 点は同じ元。いまの所の丸だけ多い
@@ -2926,6 +2925,8 @@ test('確認の画面: 入れた物の量を直す・消す・戻す。1食の�
   a.click('mealview');
   const body = () => a.$('#fbody').innerHTML;
   assert(body().includes('前の品') && body().includes('次の品') && body().includes('朝食の栄養素') && body().includes('朝食だけ') && body().includes('3分の1'));
+  assert(!/class="nb |class="nut (under|over|ok)|少なめ|多め|範囲内/.test(body()) && body().includes('class="band"'), '1食だけを見ている時は、少なめ・多めの札も色も出さない。数字と棒と帯だけ(2026-12-30)');
+  a.click('nbase', { v: 'day' }); assert(/class="nut[^"]* (under|over|ok)/.test(body()), '今日の全部では、今までどおり出す'); a.click('nbase', { v: 'meal' });
   assert.strictEqual(a.$('#fadd').hidden, true);
   assert(a.$('#fbar').innerHTML.includes('完了'));
   a.click('mealedit', { id: 'z1' });
@@ -3867,7 +3868,7 @@ test('保存: 注意書きを読んだあとに開き直しても、「こわれ
   const kept = a.store['karada.v1'], b = T(kept); assert.strictEqual(JSON.parse(kept).terms, 1);
   assert.deepStrictEqual(Object.keys(b.store).filter(k => k.includes('.broken-')), []); assert.strictEqual(b.run('broken'), undefined);
   // 項目を足したときの見落としを防ぐ:clean を通した値は、どれも okState を通る
-  assert.deepStrictEqual(b.json("Object.entries({terms:TERMS,firstHint:1,idHint:2,homeHint:2,aiTip:'2026-12-27',aiBox:'A'.repeat(60),nick:'あ',pid:'12345678-abcd',guide:1,hideW:true,hideK:true,hideZ:true,hkAuto:true,reactHint:true,span:7,kcal:1800,exGoal:200,exRate:50,weight:60,goalW:55}).filter(([k,v])=>!okState({[k]:v})).map(x=>x[0])"), []);
+  assert.deepStrictEqual(b.json("Object.entries({terms:TERMS,idHint:2,homeHint:2,aiTip:'2026-12-27',aiBox:'A'.repeat(60),nick:'あ',pid:'12345678-abcd',guide:1,hideW:true,hideK:true,hideZ:true,hkAuto:true,reactHint:true,span:7,kcal:1800,exGoal:200,exRate:50,weight:60,goalW:55}).filter(([k,v])=>!okState({[k]:v})).map(x=>x[0])"), []);
   const old = '{"days":{},"terms":1}', c = load(kept, { 'karada.v1.broken-1': old, 'karada.v1.broken-2': old, 'karada.v1.broken-0': '{こわれ' }, TERMSON);
   assert.deepStrictEqual(Object.keys(c.store).filter(k => k.includes('.broken-')).sort(), ['karada.v1.broken-0', 'karada.v1.broken-2'], '本当にこわれた物と、いちばん新しい写しは残す');
 });
@@ -5154,25 +5155,14 @@ test('元に戻すの帯: 消える前にうすくなり、その間も帯が押
   assert(/id="nick"[^>]*autocomplete="off"/.test(a.run('nickField()')) || /autocomplete="off"/.test(a.run('nickField()')));
   assert(!APPSRC.includes('autocomplete="nickname"'));
 });
-test('まずは1品: 終えた人・飛ばした人にだけ出て、押すと食品の窓。1件記録するか×で、二度と出ない', () => {
-  const start = act => { const a = load(); a.view(); a.click(act); return a; };
-  const has = a => a.view().includes('data-act="wfirst"');
+test('まずは1品: 今日の画面に、この行は出さない(2026-12-30。記録の入口が3つあった)。印も保存しない', () => {
   for (const act of ['wstart', 'wskip']) {
-    const a = start(act);
-    assert(has(a) && !a.view().includes('data-act="wtype"'), '出す行は1つだけ');
-    assert(load(a.store['karada.v1']).view().includes('data-act="wfirst"'));
-    a.click('wfirst'); assert(a.run("document.body.classList.contains('open') && !!fs"));
+    const a = load(); a.view(); a.click(act);
+    assert(!/wfirst|まずは1品/.test(a.view()) && a.view().includes('class="mrow"'), '入口は、食事のボタンと右下の＋');
+    assert(!('firstHint' in JSON.parse(a.store['karada.v1'])));
   }
-  const x = start('wstart'); x.click('wfirstx');
-  assert(!has(x) && !load(x.store['karada.v1']).view().includes('data-act="wfirst"'));
-  const r = start('wstart'); r.run('food(0, ideal()); save()');
-  assert(!has(r));
-  r.run('S.days={}; save(); keepRender()');
-  assert(!has(r), '記録を消しても、もう出さない');
-  assert(!has(load({ guide: 1 })), '前から使っている人には出さない');
-  assert(!has(load({ weights: { '2026-03-01': 60 } })));
-  const j = start('wstart'); j.run("C={token:'t',known:{},queue:[]}; applyServer({entries:[],settings:{},rev:1,ai:false},true)");
-  assert.strictEqual(j.run('S.firstHint'), 2);
+  assert(!/firstHint|firstLine|welcome\.first/.test(HTML));
+  const old = load({ guide: 1, firstHint: 1 }); assert(!/wfirst/.test(old.view()) && old.run('broken') === undefined, '前の版の印が残っていても、こわれた物としない');
 });
 
 test('セットの量の欄: 数でない字を打ったまま作り直しても、画面に NaN を出さない', () => {
@@ -5307,7 +5297,7 @@ test('記録が消えにくくする知らせ: iPhone・iPad のブラウザで�
     assert(!a.view().includes('whome'), k + ': 記録が無いうちは出さない');
     a.run('flat(0,500)'); assert.strictEqual(a.view().includes('data-act="whome"'), on, k);
     a.run("tab='settings'"); assert.strictEqual(a.view().includes('id="homebox"'), on, k); a.run("tab='today'");
-    const w = load(); w.run(code); assert.strictEqual(w.view().includes('先にホーム画面に置くと'), on, k);
+    const w = load(); w.run(code); assert(!w.view().includes('ホーム画面'), k + ': はじめの設定には出さない(2026-12-30)');
     if (on) { a.click('whomex'); assert(!a.view().includes('data-act="whome"')); assert.strictEqual(JSON.parse(a.store['karada.v1']).homeHint, 2); }
   }
   const p = load({ guide: 1 }); p.run("var n=0; navigator.storage={persisted:()=>({then:f=>{f(false);return {catch(){}}}}),persist:()=>{n++}}; keepStorage()");
@@ -7045,7 +7035,10 @@ test('記録の日数: 記録◯日目・使い始めて◯日目・記録した
   assert(!/"(nth|mark|recDays|streak)"/.test(before));
   // 今日の画面の小さい1行。今日だけ。「連続」「切れた」は出さない
   const line = plain((v.match(/<p class="recline">.*?<\/p>/) || [''])[0]);
-  assert(line.includes('記録5日目') && line.includes('使い始めて31日目') && line.includes('記録11回') && !/記録した|3食/.test(line), line);
+  assert(line.startsWith('今日の星') && line.endsWith('あと3食で、3つそろいます') && !/記録|使い始めて|3食そろった/.test(line), line);
+  // 記録◯日目・使い始めて◯日目・記録◯回は、王冠の窓に1か所(2026-12-30)
+  a.click('crown'); { const sum = plain((a.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert.strictEqual(sum, '記録5日目使い始めて31日目記録11回'); } a.run('closeSheet()');
+  assert.strictEqual(APPSRC.split("t('rec.since'").length - 1, 1);
   assert(!/連続|切れ|つづ/.test(line));
   { // 今日は間食だけ:星は空が3つ(日付の列と同じ絵)。言葉は出さない
     const rl = v.match(/<p class="recline">.*?<\/p>/)[0], strip = v.match(/<button class="here tdy"[^>]*>.*?<\/button>/)[0], row = h => (h.match(/<span class="mpip" aria-hidden="true">.*?<\/span>/) || [''])[0];
@@ -7055,20 +7048,21 @@ test('記録の日数: 記録◯日目・使い始めて◯日目・記録した
   a.run("food(0,vec({kcal:300}),{m:0});food(0,vec({kcal:300}),{m:2})");
   { const rl = a.view().match(/<p class="recline">.*?<\/p>/)[0];
     assert.deepStrictEqual((rl.match(/<svg class="star( on)?"/g) || []).map(x => x.includes(' on')), [true, false, true]);
-    assert(rl.includes('aria-label="星が付いた食事: 朝食・夕食"') && !plain(rl).includes('3食'), rl); }
+    assert(rl.includes('aria-label="星が付いた食事: 朝食・夕食"') && !plain(rl).includes('3食') && plain(rl).endsWith('あと1食で、3つそろいます'), rl); }
   // 休みの日は、日付の列と同じで、星を出さない
-  a.run("note(0,{id:'rest-x',rest:true})"); assert(a.run('isRest(TODAY())') && !(a.view().match(/<p class="recline">.*?<\/p>/) || [''])[0].includes('daymk')); a.run("S.days[TODAY()].notes=[]");
+  a.run("note(0,{id:'rest-x',rest:true})"); assert(a.run('isRest(TODAY())') && !a.view().includes('recline'), '星を出さない日は、行ごと出さない'); a.run("S.days[TODAY()].notes=[]");
   a.run("S.days[TODAY()].foods=S.days[TODAY()].foods.filter(f=>f.m===3)");
   a.run("cur=day(3)"); assert(!a.view().includes('recline'), '前の日を見ている時は出さない');
-  // 今日が3食+運動になると、星が3つ。言葉は「3食そろった」だけ(運動は星にも言葉にもしない)
+  // 今日が3食+運動になると、星が3つ。言葉は「3つ、そろいました」だけ(運動は星にも言葉にもしない)
   a.run("cur=TODAY();for(const m of [0,1,2])food(0,vec({kcal:300}),{m});exr(0,50,{})");
   { const rl = a.view().match(/<p class="recline">.*?<\/p>/)[0];
-    assert(plain(rl).includes('3食そろった') && !/運動|記録した/.test(plain(rl).replace(/記録\d+[日回]目?/g, '')), plain(rl));
+    assert.strictEqual(plain(rl), '今日の星3つ、そろいました', rl);
     assert.strictEqual((rl.match(/<svg class="star on"/g) || []).length, 3); assert(!/<i class="on">|pips/.test(rl)); }
   // 英語
   const en = load({ guide: 1 }, null, null, 'en'); en.run("S.days={};food(0,vec({kcal:300}),{m:0})");
   const el = plain((en.view().match(/<p class="recline">.*?<\/p>/) || [''])[0]);
-  assert(el.includes('Day1oflogging') && el.includes('Logged1time') && !el.includes('times') && !el.includes('All3meals') && !/[぀-ヿ一-鿿]/.test(el), el);
+  assert(el.includes('Today’sstars') && el.includes('2moremealsforall3') && !/[぀-ヿ一-鿿]/.test(el), el);
+  en.click('crown'); { const es = plain((en.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert(es.includes('Day1oflogging') && es.includes('Logged1time') && !es.includes('times') && !/[぀-ヿ一-鿿]/.test(es), es); }
 });
 
 test('SNS 記録の日数: カードの一番上は「記録◯日目」とその日の星。カロリーは出さない。見本の人は定義の作り物、自分の日記は記録から数える', async () => {

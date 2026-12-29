@@ -653,7 +653,7 @@ weight.top.week,7日前より {d}{wu},{d}{wu} vs. 7 days ago,今日の画面の�
 weight.top.goal,目標まで あと {n}{wu},{n}{wu} to target,今日の画面の一番上の体重。英語は未確認
 weight.top.add,今日の体重,Today’s weight,今日の画面の一番上の体重。英語は未確認
 weight.top.none,体重を入れると、ここに折れ線が出ます。,Enter your weight to see your line here.,今日の画面の一番上の体重。英語は未確認
-weight.top.one,もう1日入れると、折れ線になります。,One more day and a line appears.,今日の画面の一番上の体重。英語は未確認
+weight.top.one,明日も入れると、折れ線が始まります。,Enter it tomorrow too and your line begins.,今日の画面の一番上の体重。英語は未確認
 weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
 weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
 weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
@@ -856,6 +856,7 @@ settings.body,からだ,Body,目標・設定の画面。英語は未確認
 settings.weight,体重({wu}),Weight ({wu}),目標・設定の画面。英語は未確認
 settings.weightHelp,運動の消費カロリー計算に使います,Used to calculate exercise calories,目標・設定の画面。英語は未確認
 settings.goalWHelp,グラフの線と、減らすペースの計算に使います。空欄で消せます,Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove,目標・設定の画面。英語は未確認
+welcome.goalWHelp,グラフの線と、減らすペースの計算に使います。,Used for the line on the weight chart and for the weight-loss pace.,はじめにの画面の目標体重(まだ何も入れていないので「空欄で消せます」は付けない)。英語は未確認
 settings.exGoal,運動の目安(1日あたり kcal),Exercise goal (kcal per day),目標・設定の画面。英語は未確認
 settings.exGoalHelp,動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません,Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it,目標・設定の画面。英語は未確認
 settings.exRate,運動を差し引く割合,Share of exercise to subtract,目標・設定の画面。英語は未確認
@@ -1193,7 +1194,6 @@ welcome.why.ref,国の基準から、目安を出すのに使います。,We ask
 welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.weight,運動の計算と、体重の変化を見るのに使います。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.course,目標の数字を決めるのに使います。いくつでも選べます。,This sets your targets. Choose any number.,はじめにの画面と「目標・設定」。英語は未確認
-welcome.first,まずは1品、記録してみましょう,Try logging your first food,今日の画面の1行(記録がまだ無い人)。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
 pace.note,"体重1{wu}を約{n}kcalとして、1日の目安を少なくする計算です。実際の変わり方には、個人差があります。","Your daily target is lowered, counting 1 {wu} of body weight as about {n}kcal. Actual change varies from person to person.",減らすペースの欄。英語は未確認
 pace.none,決めない,Not set,減らすペースの欄。英語は未確認
@@ -1217,11 +1217,10 @@ pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなけ�
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
 hist.care.few,まだ出せません(食事の記録が、目安の下限の半分に届く日があると出ます),Not yet (it appears once a day’s meals reach half the lower target),履歴の「7日間のふり返り」。記録はあるが、平均に入れられる日が無いとき。英語は未確認
 today.span.oneDay,記録が2日分になると、数日をまとめて見られます。,"Once you have two days of records, you can see several days together.",今日の画面。日数の切りかえの代わり(記録のある日が1日だけのとき)。英語は未確認
-home.line,ホーム画面に置くと、記録が消えにくくなります,Add to your Home Screen to help keep your records,今日の画面の1行(iPhone・iPad のブラウザで開いていて、記録がある人)。押すと「目標・設定」のデータの欄へ。英語は未確認
+home.line,ホーム画面に置くと、次から1回で開けます,Add to your Home Screen to open it in one tap,今日の画面の1行(iPhone・iPad のブラウザで開いていて、記録がある人)。押すと「目標・設定」のデータの欄へ。英語は未確認
 home.title,記録を消えにくくする,Help keep your records,「目標・設定」のデータの欄。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
 home.body,ブラウザのままだと、しばらく開かないときに、記録が消えることがあります。共有ボタンの「ホーム画面に追加」で置いて、そちらを使うと安心です。,"In the browser, records can be cleared if you don’t open the app for a while. Use the Share button, then “Add to Home Screen”, and open the app from there.",同じ欄の説明。「必ず消えない」とは書かない。英語は未確認
 home.move,置いたアプリは、はじめは空です。先にここで「{export}」を押してファイルを作り、置いたアプリで「{import}」から入れてください。日記の写真は移せません。,"The app on your Home Screen starts empty. Press “{export}” here first, then use “{import}” in that app. Diary photos can’t be moved.",同じ欄。すでに記録がある人だけ。英語は未確認
-home.first,先にホーム画面に置くと、記録が消えにくくなります(共有ボタン →「ホーム画面に追加」)。,"Add this to your Home Screen first to help keep your records (Share button, then “Add to Home Screen”).",はじめにの画面。iPhone・iPad のブラウザで開いているときだけ。英語は未確認
 dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
@@ -1412,6 +1411,10 @@ rec.times.other,記録{n}回,Logged {n} times,記録の日数とその日の星(
 rec.mark.all,3食そろった,All 3 meals,記録の日数とその日の星(今日の画面と、みんなの日記のカード。元は recStats・dayStars)。英語は未確認。星が3つそろった日にだけ、星の横に出す言葉
 rec.mark.aria,星が付いた食事: {meals},Meals with a star: {meals},記録の日数とその日の星(今日の画面と、みんなの日記のカード。元は recStats・dayStars)。英語は未確認。星の読み上げ(meals は、星が付いた食事の名前の並び)
 rec.mark.none,星はまだありません,No stars yet,記録の日数とその日の星(今日の画面と、みんなの日記のカード。元は recStats・dayStars)。英語は未確認。星の読み上げ(星が1つも無い日)
+rec.today,今日の星,Today’s stars,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認
+rec.left.one,あと{n}食で、3つそろいます,{n} more meal for all 3,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認。星が付いていない食事の数
+rec.left.other,あと{n}食で、3つそろいます,{n} more meals for all 3,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認。星が付いていない食事の数
+rec.all,3つ、そろいました,All 3 collected,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認。星が3つそろった日
 sns.tab,みんな,Everyone,みんなの日記(SNS。試し)。英語は未確認。下のメニューの字
 sns.title,みんなの日記,Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認
 sns.try.title,試している機能,Features in testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出し
