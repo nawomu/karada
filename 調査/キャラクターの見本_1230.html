@@ -80,6 +80,8 @@ const H=x=>`<g transform="rotate(6 276 180)" fill="currentColor">${x}</g>`;
 const C=x=>`<g fill="var(--cut)" stroke="var(--cut)" stroke-linejoin="round">${x}</g>`;
 const T=(ch,x,y,sz,rot)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(${rot} ${x} ${y-sz/3})">${ch}</text>`;
 /* 目の場所は、全員ブロッコZと同じ:(277.0,198.4) と (327.5,215.9)。マスクは、その2点のまん中 (302.25,207.15) を中心に、19度かたむける */
+/* レディー・シュガの頭(ベビー・シュガも同じ物を小さくして使う) */
+const SHUGA_HAIR=H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),SHUGA_MASK=`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`;
 const SCARF=`<polygon points="246,292 140,262 166,298 128,318 250,322" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>`;
 const COAT=`<polygon points="264,322 184,400 320,418" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/>`;
 const CH=[
@@ -90,10 +92,7 @@ const CH=[
  H(`<path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/>`),
  `<path fill="var(--cut)" transform="translate(298 246) rotate(14) scale(1.05) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/>`
  +`<circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/>`)},
-{n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、悪者と見まちがえる、つり上がった三角。首のマフラーが、後ろへなびく。こしに黒いベルト。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
- `<g transform="rotate(19 302.25 207.15)"><rect x="206" y="175" width="192" height="64" fill="var(--cut)"/><polygon points="255,193 299,206 266,224" fill="currentColor"/><polygon points="349,193 305,206 338,224" fill="currentColor"/></g>`+T('K',296,152,64,6)+`<g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g>`,
- `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="246,290 96,244 130,296 76,326 250,324;246,290 92,270 132,300 70,300 250,324;246,290 96,244 130,296 76,326 250,324"/></polygon>`)},
-{n:'カリフラ仮面(目が丸い版)',s:'見くらべ用',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、丸。首のマフラーが、後ろへなびく。こしに黒いベルト。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
+{n:'カリフラ仮面',s:'ブロミーは毎回「カリフラ仮面様」と、長いまま呼ぶ',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。四角い黒いマスク。目は、丸(ウインクなど、表情を付けやすい)。首のマフラーが、後ろへなびく。こしに黒いベルト。カードを投げて「参上!」。',q:'カリフラ仮面、参上!',d:()=>fig(LOGO_HEAD,
  `<g transform="rotate(19 302.25 207.15)"><rect x="206" y="175" width="192" height="64" fill="var(--cut)"/><circle cx="275.5" cy="207.15" r="16" fill="currentColor"/><circle cx="329" cy="207.15" r="16" fill="currentColor"/></g>`+T('K',296,152,64,6)+`<g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g>`,
  `<polygon points="246,290 96,244 130,296 76,326 250,324" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="246,290 96,244 130,296 76,326 250,324;246,290 92,270 132,300 70,300 250,324;246,290 96,244 130,296 76,326 250,324"/></polygon>`)},
 {n:'ミスター F',s:'ファットマフィアのボス。正体は、なぞ(仮の形)',c:'#566076',w:1,r:'走らない。運動なんかしない。正面を向いて立つ、太った体。ぼうし、マント、つえ(実は、大きなキャンディー)。にやりと笑い、口のはしから、よだれ。',q:'ポテトの L は、いかがですか?',d:()=>
@@ -105,18 +104,16 @@ const CH=[
  +`<path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/>`
  +`<path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/>`+cutPath('M164 186Q200 214 236 186',9)+cutLine([[234,192],[236,214]],7)+eye(236,219,7)+T('F',200,338,96,0)},
 {n:'レディー・シュガ',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみに大きな S、アイマスク、あみタイツ、ムチ。悪の女王。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>fig(
- H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),
+ SHUGA_HAIR,
  `<defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs>`
  +`${NETLEGS}`
  +`<g>${HANDMOVE}<path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`
- +`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`+T('S',300,176,64,10))},
-{n:'ベビー・シュガ',s:'レディー・シュガの子(仮)',c:'#d3c2fa',r:'小さいわたあめのかみ。口に、おしゃぶり。走らない(まだ、よちよち)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>
- circ(200,196,96)+circ(140,128,46)+circ(200,102,52)+circ(260,128,46)
- +`<ellipse cx="200" cy="330" rx="62" ry="52" fill="currentColor"/>`
- +limb([[150,312],[118,330]],22)+limb([[250,312],[282,330]],22)
- +limb([[176,376],[168,404]],24)+limb([[224,376],[232,404]],24)+feet(168,232,406)
- +eye(162,190,15)+eye(238,190,15)+circ(167,185,5)+circ(243,185,5)
- +eye(200,238,22)+circ(200,238,10)+`<circle cx="200" cy="268" r="15" fill="none" stroke="var(--cut)" stroke-width="7"/>`},
+ +SHUGA_MASK+T('S',300,176,64,10))},
+{n:'ベビー・シュガ',s:'レディー・シュガを、そのまま小さくした赤ちゃん',c:'#d3c2fa',r:'頭は、レディーと同じ(わたあめのかみ、アイマスク、S)で、少し小さい。体は丸く大きく、手足は短い。口に、おしゃぶり(横向き)。',q:'ばぶ。(あまいの、ちょうだい)',d:()=>logoFig(
+ `<ellipse cx="256" cy="372" rx="80" ry="68" fill="currentColor"/>`
+ +`<path d="M196 356L168 384M318 360L346 382" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M230 428L224 452M282 430L290 452" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/>`
+ +`<g transform="translate(276 300) scale(.84) translate(-276 -300)">`+LOGO_NECK+SHUGA_HAIR+SHUGA_MASK+T('S',300,176,64,10)
+ +`<circle cx="326" cy="264" r="15" fill="var(--cut)"/><circle cx="350" cy="274" r="14" fill="none" stroke="currentColor" stroke-width="8"/></g>`)},
 {n:'ミス・キャンディー',s:'敵か、味方か(保留)',c:'#e8434f',r:'走らない(甘い物の仲間は、走らなくていい)。少しぽっちゃり。つつみ紙のキャンディーの頭、きらっとした大きな目、まつげ、すっきり広がるスカート。',q:'ねえ…ひとくちだけ。ね?',d:()=>
  `<g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="108,130 44,90 54,116 34,140 54,164 44,190 108,150"/><polygon points="292,130 356,90 346,116 366,140 346,164 356,190 292,150"/></g>`
  +`<ellipse cx="200" cy="140" rx="102" ry="82" fill="currentColor"/><ellipse cx="200" cy="278" rx="56" ry="50" fill="currentColor"/>`
