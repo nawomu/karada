@@ -6382,16 +6382,16 @@ test('SNS 合格の線: 375px で横にはみ出さない決まりと、押す�
   rule('.snswho', /min-width:0/, '名前の押す所は、ちぢむ'); rule('.snswho b', /overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/, '長い名前は、…で切る');
   rule('.snstx', /min-width:0/, 'ひとことの箱は、ちぢむ'); rule('.snsnames', /overflow:hidden[^}]*overflow-wrap:anywhere/, '食べた物の名前は、2行まで');
   rule('.snstabs', /flex-wrap:wrap/, '切りかえは、細い画面で折り返す'); rule('.snsr', /flex-wrap:wrap/, '反応の列は、折り返す');
-  rule('.snsph', /flex:none[^}]*width:88px/, '写真は小さく横に'); rule('.snsp h2', /overflow-wrap:anywhere/, 'ページの名前');
+  rule('.snsph', /width:100%[^}]*min-height:44px[^}]*aspect-ratio:3\/1[^}]*max-height:120px/, '写真は文の上に、程よい高さで(横いっぱいの大きい写真にしない)'); rule('.snsp h2', /overflow-wrap:anywhere/, 'ページの名前');
   rule('.snsprow span', /min-width:0[^}]*overflow-wrap:anywhere/, '設定の一覧の名前'); rule('.snsc.snsx .note', /min-width:0/, '外した行');
   rule('.pubsel .chip', /flex:1/, '出し方の3つは、等分'); rule('.pubtag', /white-space:nowrap/, '「公開中」');
   rule('.snsbar h1', /min-width:0/, '人のページの題');
   assert(rules.some(([s, d]) => /(^|\s)\.dtx$/.test(s) && /overflow-wrap:anywhere|word-break:break-(word|all)/.test(d)), 'ひとことの文は、切れ目が無くても折り返す');
-  // 反応の列は2段:上に気持ちの絵(40px ずつ、すきま4px)、下にグー・ブー(GBSHAPE の幅とすきま)。どちらの段も、375px のカードの中に入る
-  const A0 = load(), feels = A0.json('SNSFEELS').length, gbs = A0.json('GBSHAPE'), inner = 375 - 2 * 14 - 2 * 12 - 2;
-  assert(/\nmain\{[^}]*padding:10px 14px/.test(css) && /\n\.snsc\{padding:8px 12px/.test(css), '余白を変えたら、下の式も直す');
-  assert(40 * feels + 4 * (feels - 1) <= inner, `気持ちの絵の段が広い: ${40 * feels + 4 * (feels - 1)}px`);
-  assert(gbs.size * 2 + gbs.gap <= inner && gbs.size >= 40, `グー・ブーの段が広い: ${gbs.size * 2 + gbs.gap}px`);
+  // 反応の列は1段:左に気持ちの絵(40px ずつ、すきま4px)、右にグー・ブー(GBSHAPE の幅とすきま)。375px の流れの幅(わく無し)に、間を8px空けて入る
+  const A0 = load(), feels = A0.json('SNSFEELS').length, gbs = A0.json('GBSHAPE'), inner = 375 - 2 * 14;
+  assert(/\nmain\{[^}]*padding:10px 14px/.test(css) && /\n\.snsc\{[^}]*padding:10px 0 6px/.test(css), '余白を変えたら、下の式も直す');
+  assert(40 * feels + 4 * (feels - 1) + 8 + gbs.size * 2 + gbs.gap <= inner && gbs.size >= 40, `反応の列が1段に入らない: ${40 * feels + 4 * (feels - 1) + 8 + gbs.size * 2 + gbs.gap}px / ${inner}px`);
+  assert(/data-i="\$\{esc\(/.test(APPSRC) && /\.snswho::before\{content:attr\(data-i\)/.test(css), '丸い顔は、名前の1字(逃がして出す)');
   // 下のメニュー:5つにしても、1つが 40px より広い(375px を等分)
   assert(/\nnav button\{[^}]*flex:1/.test(css) || /\nnav\{[^}]*display:flex/.test(css), '下のメニューは等分');
 });

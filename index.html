@@ -631,17 +631,20 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsb{flex:none;min-height:40px;padding:10px 9px} .snstop h1{min-width:0;overflow-wrap:anywhere} .snstop .dc{flex:none;gap:6px;margin-left:6px}
 .snspull{height:0;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--sub)} .snspull .b,.snspull.snsgo .a{display:none} .snspull.snsgo .b{display:inline;color:var(--ink)}
 .snstabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px} .snstabs .chip{min-height:40px} .snsseg{display:flex;gap:6px} .snssame{margin-left:auto}
-.snsc{padding:8px 12px;margin-bottom:10px}
+.snsc{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 0 6px;margin:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0} .snsc>*{grid-column:1} /* 流れは、わくの無い行。線で区切る(昔の Twitter の形) */
+.snsc>.snsh{grid-row:1} .snsc>.snsrec{grid-row:1;justify-self:end;align-self:start;margin:3px 44px 0 0;font-size:12px;pointer-events:none} .snsc>.snsrec b{font-size:12px} .snsc>.snsrec .daymk>[aria-hidden]{display:none} /* 「記録◯日目」と星は、名前と同じ行の右 */
+.snsc:has(>.snsrec) .snswho b{max-width:calc(100% - 122px)}
 .snsh{display:flex;align-items:center;gap:8px;min-height:40px}
-.snswho{flex:1;min-width:0;min-height:40px;display:flex;flex-direction:column;justify-content:center;text-align:left;line-height:1.3}
+.snswho{flex:1;min-width:0;min-height:44px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-content:center;text-align:left;line-height:1.3}
+.snswho::before{content:attr(data-i);grid-row:1/3;width:40px;height:40px;border-radius:50%;background:var(--av,var(--field));display:grid;place-items:center;font-size:17px;font-weight:700;color:#fff} /* 丸い顔:名前の1字と、人ごとの色 */
 .snswho b,.snswho small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .snswho b{font-size:15px} .snswho small{font-size:12px;color:var(--sub)}
 .snswhen.wide{flex:1;min-width:0;font-size:13px;color:var(--ink)} .snswhen .num,.snswho .num{margin-left:4px;color:var(--sub)}
 .snsmore{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--sub)}
-.snsbody{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
-.snsph{flex:none;width:88px;height:88px;border-radius:12px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
-.snstx{flex:1;min-width:0} .snstx .dtx{margin:0 0 4px;line-height:1.45}
+.snsbody{margin:4px 0 0 50px} .snsc>.snsh:has(.snswhen)+.snsbody{margin-left:0}
+.snsph{display:block;width:100%;min-height:44px;aspect-ratio:3/1;max-height:120px;margin:0 0 6px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
+.snstx{flex:1;min-width:0} .snstx .dtx{margin:0 0 4px;font-size:16px;line-height:1.45}
 .snsnames{margin:2px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:auto}
+.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:auto} .snsfs .rb{border-color:transparent;background:none}
 .snsr .rb{width:40px;padding:0;display:grid;place-items:center;font-size:18px;color:var(--ink)} .snsr .rb i{font-style:normal;transition:scale .15s var(--spring)}
 .gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--ink);min-width:40px;min-height:40px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor}
 .gbb[aria-pressed="true"][data-v="1"]{color:#06231F} .gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok);stroke:var(--ok)} .gbb[aria-pressed="true"][data-v="-1"]{color:#1B1336} .gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo);stroke:var(--boo)}
@@ -3627,7 +3630,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-29.126'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-29.127'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -9237,6 +9240,7 @@ function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0)
 /* 「記録◯日目」とその日の星(続けた事が先。カロリー・点数・順位は出さない)。同じ人の同じ日では同じ物なので、続けて2回は出さない:
    人のページでは、日付の見出しの横に1回だけ(カードの中には出さない)。流れでは、すぐ上が同じ人の同じ日のカードなら、出さない(上が細い行になっている時は出す) */
 const snsRec=e=>{const r=nthTag(e.nth)+markTag(e.mark);return r?`<p class="snsrec">${r}</p>`:''};
+const snsHue=w=>{let h=0;for(const c of String(w))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 42% 36%)`}; // 丸い顔の色。人の番号から決める(データは足さない)
 const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
 function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name),goal=snsGoal(e.type);
   if(g&&!(inPage&&g!=='report'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}"><p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
@@ -9244,7 +9248,7 @@ function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-wh
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
   const ph=snsPhoto(e,'t','');
   const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
-  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}"><b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}${e.mine?'':`<button class="snsmore" data-act="snsmenu" ${at} aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div>
+  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}" data-i="${esc([...String(e.name||'')][0]||'')}" style="--av:${snsHue(e.who)}"><b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}${e.mine?'':`<button class="snsmore" data-act="snsmenu" ${at} aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div>
     <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
 /* 1件だけを、その場で作り直す(写真をちらつかせない)。見つからなければ、画面ごと */
