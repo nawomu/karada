@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>キャラクターの見本(1人1色・シルエットで分かる)</title>
+<style>
+/* 見本。アプリには入れていない。決まり:ベタぬり・1人1色・ほかは目だけ・シルエットで分かる(2026-12-30 阿部さん) */
+:root{--bg:#0f1110;--card:#191c1a;--line:#2f3431;--ink:#ecefe9;--sub:#9aa39c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Hiragino Sans",sans-serif;max-width:760px;margin:0 auto;padding:12px 14px 60px}
+h1{font-size:18px;margin:0 0 4px}
+.note{font-size:12px;color:var(--sub);margin:0 0 12px}
+.sw{display:flex;gap:6px;margin:0 0 14px}
+.sw button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:21px;font:inherit;font-size:13px;color:var(--sub);background:none}
+.sw button.on{background:var(--ink);color:#111;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px 12px;--cut:var(--card)}
+.c svg{display:block;width:100%;height:auto}
+.c h2{font-size:15px;margin:2px 0 0}
+.c h2 small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.c p{font-size:12px;color:var(--sub);margin:4px 0 0}
+.c q{display:block;font-size:12.5px;margin:6px 0 0;quotes:"「" "」"}
+h3{font-size:13px;font-weight:400;color:var(--sub);margin:22px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;--cut:var(--card)}
+.row svg{width:40px;height:50px}
+.row.big svg{width:74px;height:92px}
+body.sil .c,body.sil .row{--cut:currentColor}
+body.sil svg{color:#d9ddd6!important}
+</style></head><body>
+<h1>キャラクターの見本</h1>
+<p class="note">見本です(アプリには入れていません)。絵は、形を決めるための仮の絵です。1人につき1色、ほかは目だけ。「シルエットだけ」を押すと、色と目を消して、形だけで見分けられるかを確かめられます。</p>
+<div class="sw"><button class="on" data-m="">色つき</button><button data-m="sil">シルエットだけ</button></div>
+<div class="grid" id="grid"></div>
+<h3>ならべた時(同じ大きさ)</h3><div class="row big" id="line"></div>
+<h3>小さくした時(顔の絵の大きさ・40px)</h3><div class="row" id="small"></div>
+<script>
+const P=a=>a.map(p=>p.join(',')).join(' ');
+const limb=(pts,w)=>`<polyline points="${P(pts)}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const poly=(pts,r=8)=>`<polygon points="${P(pts)}" fill="currentColor" stroke="currentColor" stroke-width="${r}" stroke-linejoin="round"/>`;
+const circ=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
+const eye=(x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--cut)"/>`;
+const cutLine=(pts,w)=>`<polyline points="${P(pts)}" fill="none" stroke="var(--cut)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const cutPath=(d,w)=>`<path d="${d}" fill="none" stroke="var(--cut)" stroke-width="${w}" stroke-linecap="round"/>`;
+/* ブロッコリーの頭(今のロゴと同じ丸の並び) */
+const cloud=(cx,cy,s)=>`<g fill="currentColor" transform="translate(${cx} ${cy}) scale(${s}) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46"/><circle cx="152" cy="104" r="48"/><circle cx="208" cy="68" r="50"/><circle cx="278" cy="60" r="52"/><circle cx="342" cy="92" r="50"/><circle cx="386" cy="150" r="46"/><circle cx="184" cy="166" r="40"/><circle cx="254" cy="176" r="42"/><circle cx="326" cy="166" r="40"/></g>`;
+const feet=(x1,x2,y=462)=>limb([[x1,y],[x1-18,y]],22)+limb([[x2,y],[x2+18,y]],22);
+
+const CH=[
+{n:'ブロッコZ',s:'ズィー',c:'#5fa83c',r:'きびしく、とぼける。主役。',q:'Z とは最強。Z とは究極。…そう信じている。',d:()=>
+ cloud(200,135,.62)+poly([[140,172],[260,172],[222,258],[178,258]])+limb([[200,250],[200,330]],58)
+ +limb([[185,264],[135,292],[166,326]],26)+limb([[215,264],[272,250],[302,198]],26)
+ +limb([[190,335],[170,400],[162,462]],28)+limb([[210,335],[236,400],[246,462]],28)+feet(162,246)
+ +cutLine([[104,118],[140,152],[170,128],[202,138]],18)+eye(216,152)+eye(252,160)},
+{n:'ブロッコ・ミー',s:'ブロミー。Z からは「ブロ子」',c:'#ee5f9c',r:'やさしく、心配する。リボン、スカーフ、三角のスカート。',q:'ブロミーって呼んでくださいね。',d:()=>
+ poly([[258,56],[214,24],[220,84]],6)+poly([[258,56],[302,24],[296,84]],6)+circ(258,56,13)
+ +cloud(200,142,.58)+poly([[152,178],[248,178],[218,250],[182,250]])
+ +poly([[176,232],[92,200],[110,238],[78,262],[180,262]],6)+limb([[172,244],[228,244]],24)
+ +limb([[200,252],[200,300]],42)+poly([[200,262],[122,366],[278,366]],12)
+ +limb([[184,272],[146,304],[152,338]],20)+limb([[216,272],[264,288],[288,250]],20)
+ +limb([[184,370],[182,462]],20)+limb([[216,370],[218,462]],20)+feet(182,218)
+ +eye(184,152,13)+eye(232,152,13)},
+{n:'ムッシュ・ムッキルーム',s:'「ムッキー!」と出てくる',c:'#b9814a',r:'フランスの紳士で、ムキムキ。ひげ。たんぱく質が大好き。',q:'トレビアン!筋肉が喜んでいる。',d:()=>
+ `<path fill="currentColor" d="M100 150C100 44 300 44 300 150C300 178 100 178 100 150Z"/>`
+ +poly([[166,160],[234,160],[238,214],[162,214]],8)
+ +`<path d="M200 204C180 222 140 222 126 200C120 188 134 180 140 192" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M200 204C220 222 260 222 274 200C280 188 266 180 260 192" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>`
+ +poly([[122,244],[278,244],[240,366],[160,366]],14)
+ +limb([[128,258],[72,272]],46)+limb([[72,272],[58,204]],34)+circ(98,250,31)+circ(56,190,23)
+ +limb([[272,258],[328,272]],46)+limb([[328,272],[342,204]],34)+circ(302,250,31)+circ(344,190,23)
+ +limb([[176,370],[168,456]],42)+limb([[224,370],[232,456]],42)+feet(168,232,460)
+ +eye(184,186,8)+eye(216,186,8)},
+{n:'カリフ様',s:'仮の名前',c:'#f1f1ea',r:'白い、なぞの助っ人。ブロミーのあこがれ。',q:'…礼は、いらない。野菜を食べたまえ。',d:()=>
+ poly([[122,206],[88,96],[156,170]],6)+poly([[278,206],[312,96],[244,170]],6)
+ +cloud(200,138,.5)+poly([[160,172],[240,172],[216,250],[184,250]])
+ +`<rect x="134" y="128" width="132" height="34" rx="17" fill="var(--cut)"/>`+circ(176,145,8)+circ(224,145,8)
+ +poly([[226,230],[336,196],[320,232],[354,252],[228,260]],6)+limb([[172,242],[228,242]],22)
+ +limb([[200,246],[200,336]],46)
+ +limb([[186,264],[150,302],[192,320]],22)+limb([[214,264],[250,302],[208,320]],22)
+ +limb([[190,340],[180,462]],24)+limb([[210,340],[222,462]],24)+feet(180,222)},
+{n:'ミスター F',s:'ファットマフィアのボス',c:'#e9b730',r:'正体は、なぞ。ぼうしとマスク、つり上がった目と、にやりとした口。ていねいに、大きいサイズをすすめる。',q:'ポテトの L は、いかがですか?',d:()=>
+ `<path fill="currentColor" d="M200 108C250 190 306 250 306 336A106 106 0 0 1 94 336C94 250 150 190 200 108Z"/>`
+ +`<rect x="148" y="62" width="104" height="92" rx="16" fill="currentColor"/><ellipse cx="200" cy="152" rx="116" ry="18" fill="currentColor"/>`
+ +`<rect x="126" y="216" width="148" height="38" rx="19" fill="var(--cut)"/>`+poly([[152,226],[186,236],[156,244]],2)+poly([[248,226],[214,236],[244,244]],2)+cutPath('M162 286Q204 318 246 278',8)
+ +limb([[108,322],[66,346]],22)+limb([[292,322],[334,332]],22)
+ +poly([[318,302],[374,302],[364,354],[328,354]],6)+limb([[328,300],[320,262]],9)+limb([[341,300],[340,254]],9)+limb([[354,300],[358,260]],9)+limb([[366,300],[376,268]],9)
+ +limb([[166,432],[162,462]],26)+limb([[234,432],[238,462]],26)+feet(162,238)},
+{n:'レディー・シュガー',s:'糖質の女王',c:'#b99cf2',r:'わたあめのかみ、サングラス、長いドレス。ゆったり、さそう。',q:'がんばったんだもの。ごほうび、あげなきゃ。',d:()=>
+ circ(200,96,64)+circ(136,124,50)+circ(264,124,50)+circ(160,62,46)+circ(240,62,46)+circ(200,36,40)+circ(200,168,42)
+ +limb([[200,204],[200,228]],18)+poly([[172,226],[228,226],[214,286],[186,286]],8)
+ +`<path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round" d="M186 282C150 332 110 420 98 462L302 462C290 420 250 332 214 282Z"/>`
+ +limb([[174,236],[140,272],[182,292]],16)+limb([[226,236],[268,258],[290,218]],16)
+ +poly([[290,218],[270,166],[332,180]],6)
+ +`<path fill="var(--cut)" d="M160 152L196 156Q198 182 178 182Q160 180 160 152ZM240 152L204 156Q202 182 222 182Q240 180 240 152Z"/>`+cutLine([[194,160],[206,160]],6)},
+{n:'ミス・キャンディー',s:'敵か、味方か',c:'#e5484d',r:'つつみ紙のキャンディーの頭。甘く、ささやく。',q:'ねえ…ひとくちだけ。ね?',d:()=>
+ poly([[164,104],[100,52],[88,100],[108,138]],6)+poly([[236,104],[300,52],[312,100],[292,138]],6)+circ(200,112,48)
+ +limb([[200,156],[204,180]],14)+limb([[204,180],[212,234],[194,292]],36)+circ(198,298,30)
+ +limb([[194,194],[148,238],[180,284]],14)+limb([[216,194],[264,208],[252,152]],14)+circ(252,148,10)
+ +limb([[186,314],[174,392],[180,458]],18)+limb([[212,314],[236,388],[252,458]],18)
+ +poly([[180,458],[160,464],[180,464]],4)+poly([[252,458],[274,464],[252,464]],4)
+ +eye(183,110,9)+cutPath('M208 112q10 -9 20 0',6)},
+{n:'F 軍団',s:'手下たち',c:'#f08a3c',r:'ドーナツ、ポテト、からあげ。「L!L!」とはやす。',q:'L!L!',d:()=>
+ circ(92,372,58)+eye(92,356,20)+eye(74,398,6)+eye(110,398,6)+limb([[74,428],[72,462]],14)+limb([[110,428],[112,462]],14)
+ +poly([[166,330],[238,330],[228,430],[176,430]],6)+limb([[178,328],[172,286]],10)+limb([[192,328],[190,274]],10)+limb([[206,328],[208,280]],10)+limb([[222,328],[230,290]],10)
+ +eye(190,372,6)+eye(214,372,6)+limb([[188,434],[186,462]],14)+limb([[216,434],[218,462]],14)
+ +circ(318,380,36)+circ(290,362,26)+circ(346,366,26)+circ(300,400,26)+circ(338,402,26)+eye(306,380,6)+eye(330,380,6)+limb([[304,424],[302,462]],14)+limb([[332,424],[334,462]],14)},
+{n:'Z のロボット',s:'仮の名前(ブロッコ ZZ など)',c:'#aab4bd',r:'四角い頭のブロッコリー。合体する。出番は、ごほうびなど。',q:'ゴウ・タイ。',d:()=>
+ limb([[200,48],[200,18]],8)+circ(200,14,10)
+ +`<g fill="currentColor"><rect x="128" y="74" width="144" height="112" rx="8"/><rect x="108" y="100" width="34" height="56"/><rect x="258" y="100" width="34" height="56"/><rect x="152" y="46" width="42" height="40"/><rect x="206" y="46" width="42" height="40"/><rect x="182" y="186" width="36" height="22"/><rect x="148" y="204" width="104" height="124" rx="10"/><rect x="100" y="204" width="46" height="46" rx="6"/><rect x="254" y="204" width="46" height="46" rx="6"/><rect x="110" y="250" width="28" height="72"/><rect x="262" y="250" width="28" height="72"/><rect x="104" y="318" width="40" height="30" rx="6"/><rect x="256" y="318" width="40" height="30" rx="6"/><rect x="158" y="328" width="34" height="122"/><rect x="208" y="328" width="34" height="122"/><rect x="144" y="444" width="52" height="24" rx="6"/><rect x="204" y="444" width="52" height="24" rx="6"/></g>`
+ +`<rect x="148" y="116" width="104" height="30" rx="6" fill="var(--cut)"/><rect x="162" y="124" width="26" height="14" fill="currentColor"/><rect x="212" y="124" width="26" height="14" fill="currentColor"/>`
+ +cutLine([[176,236],[224,236],[176,296],[224,296]],12)}
+];
+const svg=x=>`<svg viewBox="20 0 360 480" style="color:${x.c}" role="img" aria-label="${x.n}">${x.d()}</svg>`;
+document.getElementById('grid').innerHTML=CH.map(x=>`<div class="c">${svg(x)}<h2>${x.n}<small>${x.s}</small></h2><p>${x.r}</p><q>${x.q}</q></div>`).join('');
+document.getElementById('line').innerHTML=CH.map(svg).join('');
+document.getElementById('small').innerHTML=CH.map(svg).join('');
+document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.className=b.dataset.m;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b))});
+</script></body></html>
