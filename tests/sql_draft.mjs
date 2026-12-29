@@ -290,12 +290,12 @@ const D = await W.person('でー');
   ok('6: 外して付け直しても out_at は同じ(外している間は、列 pub が null)', mid.pub === null && !('pub' in mid.data) && (await W.col(A, id1)).pub_at === at1 && (await W.col(A, id1)).pub === 'page', mid);
 
   /* 7・7b */
-  const r1 = await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id2, p_gb: 1, p_em: 'yum' });
-  const r2 = await W.call('sn_react', { p_token: C.t, p_who: A.who, p_id: id2, p_gb: -1, p_em: 'great' });
-  eq('7: 反応の返事', [r1, r2], [{ ok: true, gb: 1, em: 'yum' }, { ok: true, gb: -1, em: 'great' }]);
+  const r1 = await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id2, p_gb: 1, p_em: 'joy' });
+  const r2 = await W.call('sn_react', { p_token: C.t, p_who: A.who, p_id: id2, p_gb: -1, p_em: 'love' });
+  eq('7: 反応の返事', [r1, r2], [{ ok: true, gb: 1, em: 'joy' }, { ok: true, gb: -1, em: 'love' }]);
   await W.db.exec(`insert into public.sn_photo (space, entry, path) values ('${A.space}', '${id2}', 'p/えー/1.jpg')`);
   ok('7: 写真の置き場所が返事に出る(30日の中)', (await W.page(B, A.who)).find(x => x.id === id2).photo === 'p/えー/1.jpg');
-  eq('7: 持ち主の got に、気持ちの絵の数', (await W.page(A)).find(x => x.id === id2).got, { great: 1, yum: 1 });
+  eq('7: 持ち主の got に、気持ちの絵の数', (await W.page(A)).find(x => x.id === id2).got, { love: 1, joy: 1 });
   await W.diary(A, D0, 'm2', '直した夕', null);
   const rows = async () => W.q(`select m.name, c.gb, c.em from public.sn_react c join public.sn_member m on m.id = c.who where c.space='${A.space}' and c.entry='${id2}' order by 1`);
   eq('7: data.pub を外す → 気持ちの絵とグーは消え、ブーの行だけ em 無しで残る', await rows(), [{ name: 'しー', gb: -1, em: null }]);
@@ -303,7 +303,7 @@ const D = await W.person('でー');
   await W.diary(A, D0, 'm2', '直した夕', 'flow');
   ok('7b: 外して付け直しても、ブーした人の流れに戻らない。ほかの人には出る。out_at は前のまま', !(await W.has(C, A, id2)) && await W.has(B, A, id2) && (await W.col(A, id2)).pub_at === at0);
   eq('7b: ブーした人が、その人のページを開くと my.gb=-1 で出る', (await W.page(C, A.who)).find(x => x.id === id2).my, { gb: -1, em: null });
-  await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id2, p_em: 'same' });
+  await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id2, p_em: 'shock' });
   await W.db.exec(`insert into public.sn_photo (space, entry, path) values ('${A.space}', '${id2}', 'p/えー/2.jpg')`);
   await W.call('kr_del', { p_token: A.t, p_id: id2 });
   eq('7: kr_del でも同じ(ブーだけ残る)', await rows(), [{ name: 'しー', gb: -1, em: null }]);
@@ -399,8 +399,8 @@ section('関係');
 
   /* 11 */
   await W.call('sn_follow', { p_token: A.t, p_who: B.who }); await W.call('sn_follow', { p_token: B.t, p_who: A.who });
-  await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'yum' });
-  await W.call('sn_react', { p_token: D.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'yum' });
+  await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'joy' });
+  await W.call('sn_react', { p_token: D.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'joy' });
   const b1 = await W.call('sn_block', { p_token: A.t, p_who: B.who }), b2 = await W.call('sn_block', { p_token: A.t, p_who: B.who });
   eq('11: sn_block を2回 → 返事は同じ・行は1つ', [b1, b2, await W.one(`select count(*)::int from public.sn_block`)], [{ ok: true, blocked: true }, { ok: true, blocked: true }, 1]);
   const bad = [];
@@ -413,7 +413,7 @@ section('関係');
   eq('11: たがいのフォローが消える', await W.one(`select count(*)::int from public.sn_follow where (a='${A.who}' and b='${B.who}') or (a='${B.who}' and b='${A.who}')`), 0);
   eq('11: ブロックされた側からの sn_follow → cannot', (await W.call('sn_follow', { p_token: B.t, p_who: A.who })).ERR, 'cannot');
   eq('11: ブロックされた側の反応・通報 → not_found', [(await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: `post-${D0}-m2`, p_gb: 1 })).ERR, (await W.call('sn_report', { p_token: B.t, p_who: A.who, p_id: `post-${D0}-m2`, p_why: 'ad' })).ERR], ['not_found', 'not_found']);
-  eq('12b: ブロックすると、相手が自分の日記に付けていた気持ちの絵が got から消える(ほかの人の分は残る)', (await W.page(A)).find(x => x.id === `post-${D0}-m2`).got, { yum: 1 });
+  eq('12b: ブロックすると、相手が自分の日記に付けていた気持ちの絵が got から消える(ほかの人の分は残る)', (await W.page(A)).find(x => x.id === `post-${D0}-m2`).got, { joy: 1 });
   ok('11: C には両方見える', (await W.flow(C)).some(x => x.who === B.who) && (await W.flow(D)).some(x => x.who === A.who) && (await W.flow(D)).some(x => x.who === B.who));
   const pp = await W.call('sn_people', { p_token: A.t });
   eq('11: sn_people の blocks(外す入口)。相手の側には出ない', [pp.blocks, (await W.call('sn_people', { p_token: B.t })).blocks], [[{ who: B.who, name: 'びー' }], []]);
@@ -445,14 +445,14 @@ section('反応');
   eq('13: A が B のページを開くと my.gb=-1 で出る', (await W.page(A, B.who)).find(x => x.id === id).my, { gb: -1, em: null });
   const off = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: 0 });
   ok('13: gb=0 で流れに戻り、行が消える', off.gb === null && await W.has(A, B, id) && await cnt() === 0, off);
-  await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_em: 'yum' }); const both = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: 1 });
-  eq('13b: 気持ちの絵 → グーを、順に送る → 両方が残る(★同時は確かめていない)', both, { ok: true, gb: 1, em: 'yum' });
+  await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_em: 'joy' }); const both = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: 1 });
+  eq('13b: 気持ちの絵 → グーを、順に送る → 両方が残る(★同時は確かめていない)', both, { ok: true, gb: 1, em: 'joy' });
   const both2 = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: -1 });
-  eq('13b: ブーと気持ちの絵でも同じ', [both2, await W.q(`select gb, em from public.sn_react where who='${A.who}' and space='${B.space}'`)], [{ ok: true, gb: -1, em: 'yum' }, [{ gb: -1, em: 'yum' }]]);
-  const sw = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: 1, p_em: 'great' });
-  eq('14: 気持ちの絵は1つだけ(付けかえると、前の絵は消える)', [sw.em, (await W.page(B)).find(x => x.id === id).got], ['great', { great: 1 }]);
-  await W.call('sn_react', { p_token: C.t, p_who: B.who, p_id: id, p_em: 'great' });
-  eq('14: 持ち主の got に数が出る', (await W.page(B)).find(x => x.id === id).got, { great: 2 });
+  eq('13b: ブーと気持ちの絵でも同じ', [both2, await W.q(`select gb, em from public.sn_react where who='${A.who}' and space='${B.space}'`)], [{ ok: true, gb: -1, em: 'joy' }, [{ gb: -1, em: 'joy' }]]);
+  const sw = await W.call('sn_react', { p_token: A.t, p_who: B.who, p_id: id, p_gb: 1, p_em: 'love' });
+  eq('14: 気持ちの絵は1つだけ(付けかえると、前の絵は消える)', [sw.em, (await W.page(B)).find(x => x.id === id).got], ['love', { love: 1 }]);
+  await W.call('sn_react', { p_token: C.t, p_who: B.who, p_id: id, p_em: 'love' });
+  eq('14: 持ち主の got に数が出る', (await W.page(B)).find(x => x.id === id).got, { love: 2 });
   const others = (await W.page(D, B.who)).find(x => x.id === id), mineB = (await W.page(B)).find(x => x.id === id);
   ok('14: ほかの人の返事に、gb・em の数も、押した人も出ない。持ち主の返事にも、グー・ブーの数と押した人は無い', !('got' in others) && others.my.gb === null && others.my.em === null
     && !JSON.stringify(others).includes(A.who) && !JSON.stringify(mineB).includes(A.who) && !JSON.stringify(mineB).includes(C.who) && !/"gb"/.test(JSON.stringify(mineB)), [others, mineB]);
@@ -650,7 +650,7 @@ let lineupFirst;
     ['列 pub と、日記の中の pub がちがう', `update public.kr_entry set pub = 'page' where space='${B.space}' and id='post-${D0}-m0'`],
     ['出しているのに sn_out の行が無い', `delete from public.sn_out where space='${B.space}' and entry='post-${D0}-m0'`],
     ['今は出していない日記に、気持ちの絵かグーが残っている', `insert into public.sn_react (who, space, entry, gb) values ('${A.who}', '${B.space}', 'post-${D3}-m0', 1)`],
-    ['自分の日記への反応', `insert into public.sn_react (who, space, entry, em) values ('${B.who}', '${B.space}', 'post-${D0}-m0', 'yum')`],
+    ['自分の日記への反応', `insert into public.sn_react (who, space, entry, em) values ('${B.who}', '${B.space}', 'post-${D0}-m0', 'joy')`],
     ['止めた印(state)と、人への今の判断が合わない', `update public.sn_member set state = 'stopped' where id='${C.who}'`],
     ['同じ判断が続けて2つ(間に新しい通報も、文の直しも無い)', `insert into public.sn_ruling (member, entry, verdict) values ('${C.who}', null, 'restore'), ('${C.who}', null, 'restore')`],
     ['同じ判断が続けて2つ(間に新しい通報も、文の直しも無い)', `insert into public.sn_ruling (member, entry, verdict, at) values ('${B.who}', 'post-${D0}-m0', 'ok', now() + interval '1 hour'), ('${B.who}', 'post-${D0}-m0', 'ok', now() + interval '2 hours')`],
@@ -680,8 +680,8 @@ section('やめる・消す・もれない事');
   await W.food(L, 'f0', D0, 0); await W.diary(L, D0, 'm0', 'えるの朝', 'flow'); await W.diary(L, D0, 'm1', 'えるの昼', 'page'); await W.diary(L, D1, 'm0', 'きのう', null);
   await W.call('sn_follow', { p_token: L.t, p_who: A.who }); await W.call('sn_follow', { p_token: A.t, p_who: L.who }); await W.call('sn_mute', { p_token: L.t, p_who: C.who });
   await W.call('sn_block', { p_token: B.t, p_who: L.who });
-  await W.call('sn_react', { p_token: A.t, p_who: L.who, p_id: id, p_gb: 1, p_em: 'yum' }); await W.call('sn_react', { p_token: C.t, p_who: L.who, p_id: id, p_gb: -1, p_em: 'yum' });
-  await W.call('sn_react', { p_token: L.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'great' });
+  await W.call('sn_react', { p_token: A.t, p_who: L.who, p_id: id, p_gb: 1, p_em: 'joy' }); await W.call('sn_react', { p_token: C.t, p_who: L.who, p_id: id, p_gb: -1, p_em: 'joy' });
+  await W.call('sn_react', { p_token: L.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'love' });
   await W.db.exec(`insert into public.sn_photo (space, entry, path) values ('${L.space}', '${id}', 'p/える/1.jpg')`);
   const rev0 = (await W.call('kr_pull', { p_token: L.t })).rev;
   const l1 = await W.call('sn_leave', { p_token: L.t });
@@ -714,7 +714,7 @@ section('やめる・消す・もれない事');
   const K = await W.person('けー');
   await W.diary(K, D0, 'm0', 'けーの朝', 'flow');
   await W.call('sn_follow', { p_token: K.t, p_who: A.who }); await W.call('sn_follow', { p_token: A.t, p_who: K.who }); await W.call('sn_block', { p_token: K.t, p_who: C.who }); await W.call('sn_mute', { p_token: D.t, p_who: K.who });
-  await W.call('sn_react', { p_token: K.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'yum' }); await W.call('sn_react', { p_token: A.t, p_who: K.who, p_id: `post-${D0}-m0`, p_gb: -1 });
+  await W.call('sn_react', { p_token: K.t, p_who: A.who, p_id: `post-${D0}-m2`, p_em: 'joy' }); await W.call('sn_react', { p_token: A.t, p_who: K.who, p_id: `post-${D0}-m0`, p_gb: -1 });
   await W.call('sn_report', { p_token: K.t, p_who: B.who, p_id: `post-${D0}-m0`, p_why: 'ad' }); await W.call('sn_report', { p_token: D.t, p_who: K.who, p_id: `post-${D0}-m0`, p_why: 'ad' });
   eq('24: kr_delete', await W.call('kr_delete', { p_token: K.t }), '');
   eq('24: その人の sn_member・フォロー・ブロック・ミュート・反応・通報・判断・時刻の行が全部消える', await W.q(`select (select count(*)::int from public.sn_member where id='${K.who}') as m,

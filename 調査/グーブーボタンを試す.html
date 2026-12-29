@@ -39,7 +39,7 @@ textarea{width:100%;height:84px;margin-top:10px;background:#0A0C0B;color:var(--s
 #msg{font-size:13px;color:var(--ok);min-height:1.4em}
 </style></head><body><div class="wrap">
 <h1>グー・ブーのボタンを試す</h1>
-<p>「候補1」「候補2」は、阿部さんが 12-29 に決めた形です。開いた時は、候補2から始まります。気に入った形は「今の形を候補に足す」で、候補2、候補3…と残せます(このブラウザの中に残ります)。字の位置は、GOO と BOO で別々に動かせます。</p>
+<p>「候補1」「候補2」は、阿部さんが 12-29 に決めた形です。「候補3」が決まった形で、アプリのボタンはこの形です。開いた時は、候補3から始まります。気に入った形は「今の形を候補に足す」で、候補2、候補3…と残せます(このブラウザの中に残ります)。字の位置は、GOO と BOO で別々に動かせます。</p>
 <p>黄色い縦の線が、はじめの値です。－と＋を押すと、1きざみずつ動きます。「はじめの値にもどす」で全部もどります。</p>
 <p>つまみを動かすと、上の絵がすぐ変わります。上の段は大きい見本(左2つが押す前、右2つが押した後)、下の段は日記のカードに置いた実物の大きさです(押すと色が変わります)。決まったら「数字を写す」を押して、会話に貼ってください。</p>
 <div class="stage">
@@ -71,9 +71,11 @@ const P=[
 const K1=Object.fromEntries(P.map(p=>[p[0],p[5]]));
 // 候補2:阿部さんが 2026-12-29 に貼った数字(そのまま)。
 const K2={"w":40,"h":40,"rx":11,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":0.9,"tp":0.85,"tr":1,"ta":17,"tx":-9,"ty":-0.5,"ft":0,"fs":20,"rot":-10,"it":1,"sp":-1,"gdx":-2,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6};
+// 候補3:阿部さんが 2026-12-29 に「できた」と貼った数字(そのまま)。アプリのボタン(index.html の GBSHAPE)は、この形。
+const K3={"w":42,"h":40,"rx":10.5,"rxi":16.5,"tk":2.7,"tl":0.58,"tb":1.1,"tp":1.2,"tr":2,"ta":17,"tx":-8.5,"ty":-0.5,"ft":0,"fs":21,"rot":-10,"it":1,"sp":-0.7,"gdx":-3,"gdy":0,"bdx":-2,"bdy":0,"sw":2,"ring":0,"ri":3.6,"rw":1,"size":52,"gap":6};
 const KEY='gb_cands2';let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){SAVED=[]}
-const cands=()=>[['候補1(12-29)',K1],['候補2(12-29)',K2],...SAVED.map((v,i)=>['候補'+(i+3),{...K1,...v,rxi:v.rxi??v.rx}])];
-const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=K2[p[0]]??p[5]); // 開いた時は、いちばん新しい候補2から // BASE=はじめの値(えらんだ形の基準)
+const cands=()=>[['候補1(12-29)',K1],['候補2(12-29)',K2],['候補3(決定。アプリの形)',K3],...SAVED.map((v,i)=>['候補'+(i+4),{...K1,...v,rxi:v.rxi??v.rx}])];
+const V={},BASE={};P.forEach(p=>V[p[0]]=BASE[p[0]]=K3[p[0]]??p[5]); // 開いた時は、決まった形(候補3)から // BASE=はじめの値(えらんだ形の基準)
 const B=72,CX=39,CY=43; // 絵の箱と、面の真ん中
 // 親指:元の線の手の絵の親指そのまま(M5.2 17 L7.2 10.6 L10.4 3.6 a2 2 0 0 1 3.7 1.3 L13.2 8.6 L12.6 17 Z)。
 // 点の並びにしてから、根元と先の太さ・長さ・先の丸みを掛ける。倍が全部はじめの値なら、元の絵と同じ形。
@@ -111,8 +113,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b&&b.cl
     V[k]=+Math.min(q[3],Math.max(q[2],V[k]+st.dataset.step*q[4])).toFixed(d);document.getElementById('i_'+k).value=V[k];draw();return}
   if(e.target.closest('#reset')){setAll(BASE);return}
   const m=document.getElementById('msg');
-  if(e.target.closest('#keep')){SAVED.push({...V});try{localStorage.setItem(KEY,JSON.stringify(SAVED));m.textContent='候補'+(SAVED.length+2)+' に足しました。'}catch(_){m.textContent='この画面では保存できません。「数字を写す」で会話に貼ってください。'}showCands();return}
-  if(e.target.closest('#drop')){if(SAVED.length&&confirm('足した候補('+SAVED.length+'個)を消します。候補1と候補2は消えません。よろしいですか?')){SAVED=[];try{localStorage.removeItem(KEY)}catch(_){}showCands();m.textContent='消しました。'}return}
+  if(e.target.closest('#keep')){SAVED.push({...V});try{localStorage.setItem(KEY,JSON.stringify(SAVED));m.textContent='候補'+(SAVED.length+3)+' に足しました。'}catch(_){m.textContent='この画面では保存できません。「数字を写す」で会話に貼ってください。'}showCands();return}
+  if(e.target.closest('#drop')){if(SAVED.length&&confirm('足した候補('+SAVED.length+'個)を消します。候補1〜3は消えません。よろしいですか?')){SAVED=[];try{localStorage.removeItem(KEY)}catch(_){}showCands();m.textContent='消しました。'}return}
   const p=e.target.closest('[data-cand]');if(p){const c=cands()[+p.dataset.cand];P.forEach(q=>BASE[q[0]]=c[1][q[0]]??q[5]);setAll(BASE);m.textContent=c[0]+' から始めます。'}});
 document.getElementById('copy').onclick=async()=>{const o=document.getElementById('out'),m=document.getElementById('msg');
   try{await navigator.clipboard.writeText(o.value);m.textContent='写しました。会話に貼ってください。'}catch(_){o.select();m.textContent='下の字を全部えらんで、写してください。'}};

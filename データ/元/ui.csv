@@ -1404,11 +1404,11 @@ sns.try.title,試している機能,Features in testing,みんなの日記(SNS�
 sns.try.on,「みんなの日記」を試す,Try “Everyone’s diary”,みんなの日記(SNS。試し)。英語は未確認。設定の切りかえ
 sns.try.now,試しています,Testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出しの右
 sns.try.note,作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。,"This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.",みんなの日記(SNS。試し)。英語は未確認。設定の切りかえの下
-sns.feel.yum,おいしそう,Looks tasty,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
-sns.feel.effort,がんばった,Great effort,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
-sns.feel.great,えらい,Well done,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
-sns.feel.same,わかる,Same here,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
-sns.feel.rest,おつかれさま,Good work today,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)
+sns.feel.joy,うれしい,Happy,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
+sns.feel.love,すてき,Lovely,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
+sns.feel.sad,たいへんだったね,That sounds hard,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんと選んだ5つ(仮)
+sns.feel.shock,びっくり,Wow,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
+sns.feel.good,いいね,Nice,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.why.harass,いやがらせ,Harassment,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
 sns.why.starve,食べなさすぎをすすめている,Encourages eating too little,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)
 sns.why.ad,関係のない宣伝,Unrelated advertising,みんなの日記(SNS。試し)。英語は未確認。通報の理由(元は SNSWHYS)

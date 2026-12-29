@@ -1024,7 +1024,7 @@ select * from (
 -- その2:一覧に無い鍵を数える(n が 0 なら合格)。気持ちの絵と理由の一覧は、アプリの SNSFEELS・SNSWHYS と同じ並び(テストがくらべる)。
 --   状態・判断・出し方は、表の check が止めるので、数えない。
             select 'sn_react.em' as col, em as val, count(*) as n from public.sn_react
-              where em is not null and em not in ('effort','great','rest','same','yum') group by em
+              where em is not null and em not in ('joy','love','sad','shock','good') group by em
   union all select 'sn_report.why', why, count(*) from public.sn_report
               where why not in ('harass','starve','ad','other') group by why
   order by 1, 2;
