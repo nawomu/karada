@@ -1499,6 +1499,12 @@ sns.report.send,通報を送る,Send report,みんなの日記(SNS。試し)。�
 sns.set.title,みんなの日記の設定,Everyone’s diary settings,みんなの日記(SNS。試し)。英語は未確認。設定の窓の題
 sns.set.rename,名前を変える,Change name,みんなの日記(SNS。試し)。英語は未確認。設定のボタン
 sns.set.renamed,名前を変えました。,Name changed.,みんなの日記(SNS。試し)。英語は未確認。名前を変えた後
+sns.set.bio,自己紹介,About you,みんなの日記(SNS。試し)。英語は未確認。設定の窓の自己紹介の欄の見出し
+sns.set.bio.ph,好きな食べ物や、がんばっていること,"Favourite food, or what you are working on",みんなの日記(SNS。試し)。英語は未確認。自己紹介の欄のうすい字
+sns.set.bio.note,あなたのページを開いた人が読めます。空にして保存すると消えます。,Anyone who opens your page can read this. Save it empty to remove it.,みんなの日記(SNS。試し)。英語は未確認。自己紹介の欄の下
+sns.set.bio.save,自己紹介を保存,Save,みんなの日記(SNS。試し)。英語は未確認。自己紹介の保存のボタン
+sns.set.bio.saved,自己紹介を保存しました。,Saved.,みんなの日記(SNS。試し)。英語は未確認。自己紹介を保存した後
+sns.set.bio.cleared,自己紹介を消しました。,Removed.,みんなの日記(SNS。試し)。英語は未確認。自己紹介を空で保存した後
 sns.set.follows,フォロー中の人,People you follow,みんなの日記(SNS。試し)。英語は未確認。設定の一覧
 sns.set.mutes,流れに出していない人,Kept out of your feed,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ミュート)
 sns.set.blocks,見えなくした人,Hidden people,みんなの日記(SNS。試し)。英語は未確認。設定の一覧(ブロック)
@@ -1533,6 +1539,18 @@ sns.demo.name.kin,きん太(見本),Kinta (sample),みんなの日記の見本�
 sns.demo.name.soto,そと食べ助(見本),Sototabe (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.name.yuru,ゆる江(見本),Yurue (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.name.shin,しん入り(見本),Shin-iri (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.mame,朝ごはんを大事にしています。,Breakfast matters to me.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.kome,ごはんは少なめ。おかずで楽しみます。,"Less rice, more tasty sides.",みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.niku,週3で筋トレ。たんぱく質を数えています。,Lifting three times a week. Counting protein.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.saba,魚が好きです。自炊を続けたいです。,I love fish and want to keep cooking.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.yasai,野菜を先に食べるようにしています。,I try to eat my veg first.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.ama,甘い物はやめません。量で調整します。,"Keeping sweets, just smaller ones.",みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.kanpai,お酒とつまみの日も、正直に書きます。,I log the drinks and snacks too.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.hashi,朝に走っています。大会が目標です。,"Morning runner, training for a race.",みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.kin,夜に筋トレ。作り置きが得意です。,Evening lifter and meal prepper.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.soto,外食が多めです。選び方を練習中。,I eat out a lot. Learning to choose well.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.yuru,できる日に、できる分だけ。,"I do what I can, when I can.",みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+sns.demo.bio.shin,始めたばかりです。よろしくお願いします。,Just started. Nice to meet you.,みんなの日記の見本の人の自己紹介(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.say.0,オートミールにバナナ。朝はこれで落ち着きます。,Oatmeal with banana. A calm start to the day.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.say.1,ゆで卵2個とサラダチキン。朝からたんぱく質。,Two boiled eggs and salad chicken. Protein first thing.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.say.2,朝ラン30分。空気がつめたくて気持ちいい。,A 30-minute morning run. The cold air felt great.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認

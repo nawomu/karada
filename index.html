@@ -657,7 +657,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .pubtag{flex:none;padding:1px 8px;border:1px solid var(--food-line);border-radius:99px;font-size:11px;font-weight:400;color:var(--food);white-space:nowrap} .pubtag.wait,.pubtag.hidden{border-color:var(--edge);color:var(--sub)}
 .snsdayh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:14px 2px 6px} .snsdayh .snsday,.snsdayh .snsrec{margin:0} /* 人のページ:日付の横に「記録◯日目」とその日の星を1回だけ */
 .snsday{margin:14px 2px 6px;font-size:14px}
-.snsp h2{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere} .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
+.snsp h2{grid-row:1/3;align-self:center;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere} .snsbio{margin:6px 0 4px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere} /* 人のページの上の箱:丸い顔と名前(顔はカードと同じ .snswho)、自己紹介、タイプ */ .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
 .snsj h2{margin:0 0 8px;font-size:17px} .snslead{margin:0 0 6px;font-size:16px;font-weight:700} .snsl{margin:0 0 12px;padding-left:1.3em;font-size:14px} .snsl li{margin:6px 0}
 .snsfl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;padding:0;list-style:none;font-size:13px;color:var(--ink)} .snsfl li{white-space:nowrap} .snsfl i{font-style:normal;margin-right:3px}
 .snsdemo .snsfl{justify-content:center;gap:8px 14px;margin:8px 0 12px;font-size:14px} .snsdemo .snsfl i{font-size:22px;vertical-align:-3px} .snsdemo li{animation:namein var(--jl-t) ease-out both}
@@ -2209,6 +2209,12 @@ const WORDS={
 'sns.set.title':['みんなの日記の設定','Everyone’s diary settings'],
 'sns.set.rename':['名前を変える','Change name'],
 'sns.set.renamed':['名前を変えました。','Name changed.'],
+'sns.set.bio':['自己紹介','About you'],
+'sns.set.bio.ph':['好きな食べ物や、がんばっていること','Favourite food, or what you are working on'],
+'sns.set.bio.note':['あなたのページを開いた人が読めます。空にして保存すると消えます。','Anyone who opens your page can read this. Save it empty to remove it.'],
+'sns.set.bio.save':['自己紹介を保存','Save'],
+'sns.set.bio.saved':['自己紹介を保存しました。','Saved.'],
+'sns.set.bio.cleared':['自己紹介を消しました。','Removed.'],
 'sns.set.follows':['フォロー中の人','People you follow'],
 'sns.set.mutes':['流れに出していない人','Kept out of your feed'],
 'sns.set.blocks':['見えなくした人','Hidden people'],
@@ -2243,6 +2249,18 @@ const WORDS={
 'sns.demo.name.soto':['そと食べ助(見本)','Sototabe (sample)'],
 'sns.demo.name.yuru':['ゆる江(見本)','Yurue (sample)'],
 'sns.demo.name.shin':['しん入り(見本)','Shin-iri (sample)'],
+'sns.demo.bio.mame':['朝ごはんを大事にしています。','Breakfast matters to me.'],
+'sns.demo.bio.kome':['ごはんは少なめ。おかずで楽しみます。','Less rice, more tasty sides.'],
+'sns.demo.bio.niku':['週3で筋トレ。たんぱく質を数えています。','Lifting three times a week. Counting protein.'],
+'sns.demo.bio.saba':['魚が好きです。自炊を続けたいです。','I love fish and want to keep cooking.'],
+'sns.demo.bio.yasai':['野菜を先に食べるようにしています。','I try to eat my veg first.'],
+'sns.demo.bio.ama':['甘い物はやめません。量で調整します。','Keeping sweets, just smaller ones.'],
+'sns.demo.bio.kanpai':['お酒とつまみの日も、正直に書きます。','I log the drinks and snacks too.'],
+'sns.demo.bio.hashi':['朝に走っています。大会が目標です。','Morning runner, training for a race.'],
+'sns.demo.bio.kin':['夜に筋トレ。作り置きが得意です。','Evening lifter and meal prepper.'],
+'sns.demo.bio.soto':['外食が多めです。選び方を練習中。','I eat out a lot. Learning to choose well.'],
+'sns.demo.bio.yuru':['できる日に、できる分だけ。','I do what I can, when I can.'],
+'sns.demo.bio.shin':['始めたばかりです。よろしくお願いします。','Just started. Nice to meet you.'],
 'sns.demo.say.0':['オートミールにバナナ。朝はこれで落ち着きます。','Oatmeal with banana. A calm start to the day.'],
 'sns.demo.say.1':['ゆで卵2個とサラダチキン。朝からたんぱく質。','Two boiled eggs and salad chicken. Protein first thing.'],
 'sns.demo.say.2':['朝ラン30分。空気がつめたくて気持ちいい。','A 30-minute morning run. The cold air felt great.'],
@@ -3639,7 +3657,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-29.128'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.129'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -3737,6 +3755,8 @@ const LIMITS={
   snsExFlow:3,      // 運動を流れに出せる、1日の件数。その日の4件目からは、自動で「ページだけ」(設計 2b)
   snsPage:20,       // 流れ・人のページを、1回で返す件数(設計 4-3)
   snsName:20,       // 公開用の名前の字数。呼び名(nickname)と同じ長さ
+  snsBio:80,        // 人のページの自己紹介の字数。出す日記のひとこと(snsSay)と同じ長さ(下書きの sn_bio)
+  snsBioLines:5,    // 自己紹介の行の数。こえた改行は、最後の行に続ける(下書きの sn_bio_lines)
   snsNames:20,      // 日記1件に添える、食べた物の名前の数。カードが長くなりすぎない数(下書きの sn_names)
   snsPhotoDays:30,  // 出した写真を、サーバーが返す日数(阿部さん「ためこまず、古いものは消えてよい」)
   snsFirst:3,       // 新しい人が流れに出るまでに要る、運営が「問題なし」とした日記の数(設計 0章の門①)
@@ -9105,7 +9125,7 @@ function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); /
   const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
-  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();
+  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();
       if(fn==='sn_join'&&!was&&snsMember())snsUnpub()}} // 参加した(入り直した)時:日記に残っていた古い印を外す。参加しただけでは、1件も出ない(設計 4-1)
   else if(fn==='sn_leave'){SNSME={member:false,closed:false};snsMeQ=q||snsQ+1;SNSLAST=null;snsKeep();snsUnpub()}}
 const snsNo=()=>Promise.reject(new Error('bad_arg')); // 一覧に無い気持ち・理由は、送らない
@@ -9115,6 +9135,7 @@ const snsApi={
   me:()=>snsCall('sn_me'),
   join:(name,agree)=>snsCall('sn_join',{p_name:name,p_agree:agree}),
   rename:name=>snsCall('sn_rename',{p_name:name}),
+  bio:text=>snsCall('sn_bio',{p_bio:text}),                                                        // 自己紹介。空を送ると消える
   leave:()=>snsCall('sn_leave'),
   flow:(tab,same,next)=>snsCall('sn_flow',{p_tab:tab||'all',p_same:same===true,p_next:next||null}), // tab 'all'=みんな / 'follow'=フォロー中。same=同じタイプだけ
   page:(who,next)=>snsCall('sn_page',{p_who:who||null,p_next:next||null}),                          // who が無ければ自分
@@ -9154,7 +9175,7 @@ function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
 const snsFresh=()=>({step:0,name:null,agree:false,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',today:0,mine:{}});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
-let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,follows,blocks,mutes}
+let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
 const SNSTYPEKEYS=['goal','pace','tags']; // 人に見えるタイプの分類(sn_me の type と同じ。言い方 tone は出さない)。参加の流れ・カード・見本の返事 type が、これを読む
 const SNSSTEPS=3; // 参加の流れの段階の数(1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印)
 const snsKey=(who,id)=>who+'|'+id;
@@ -9256,6 +9277,7 @@ function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0)
    人のページでは、日付の見出しの横に1回だけ(カードの中には出さない)。流れでは、すぐ上が同じ人の同じ日のカードなら、出さない(上が細い行になっている時は出す) */
 const snsRec=e=>{const r=nthTag(e.nth)+markTag(e.mark);return r?`<p class="snsrec">${r}</p>`:''};
 const snsHue=w=>{let h=0;for(const c of String(w))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 42% 36%)`}; // 丸い顔の色。人の番号から決める(データは足さない)
+const snsFace=(who,name)=>`data-i="${esc([...String(name||'')][0]||'')}" style="--av:${snsHue(who)}"`; // .snswho の丸い顔に渡す物(カードと、人のページの上の箱)
 const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
 function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name),goal=snsGoal(e.type);
   if(g&&!(inPage&&g!=='report'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}"><p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
@@ -9263,7 +9285,7 @@ function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-wh
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
   const ph=snsPhoto(e,'t','');
   const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
-  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}" data-i="${esc([...String(e.name||'')][0]||'')}" style="--av:${snsHue(e.who)}"><b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}${e.mine?'':`<button class="snsmore" data-act="snsmenu" ${at} aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div>
+  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}" ${snsFace(e.who,e.name)}><b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}${e.mine?'':`<button class="snsmore" data-act="snsmenu" ${at} aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div>
     <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
 /* 1件だけを、その場で作り直す(写真をちらつかせない)。見つからなければ、画面ごと */
@@ -9289,7 +9311,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   if(!P)return bar+snsWaitNote();
   if(!p)return bar+`<div class="card"><p class="empty" style="margin:0">${snsV.off?t('sns.off.none'):t('sns.page.none')}</p></div>`;
   const ty=snsTypeLine(p.type),name=esc(p.name);let day='';
-  return bar+snsPullBox()+`<div class="card snsp"><h2>${name}</h2>${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
+  return bar+snsPullBox()+`<div class="card snsp"><div class="snswho" ${snsFace(p.who,p.name)}><h2>${name}</h2></div>${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
     <div class="snspa">${p.me?`<button class="btn ghost snsfol" data-act="snsset">${t('sns.set.title')}</button>`
       :`<button class="btn${p.following?' ghost':''} snsfol" data-act="snsfollow" aria-pressed="${!!p.following}">${p.following?'✓ '+t('sns.following'):t('sns.follow.go')}</button><button class="snsmore" data-act="snsmenu" data-who="${esc(p.who)}" aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div></div>
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
@@ -9335,7 +9357,7 @@ function snsWhy(k){if(!snsM||!snsM.id||!SNSWHYS.some(w=>w[0]===k))return;snsM.wh
 /* この場で外した1件を、細い行にする */
 function snsGone(who,id,kind){const k=snsKey(who,id);snsV.gone[k]=kind;snsV.pop=k}
 function snsReport(){const m=snsM;if(!snsMember()||!m||!m.id)return;if(!m.why)return pnote(t('sns.report.need'));
-  snsApi.report(m.who,m.id,m.why).then(()=>{snsGone(m.who,m.id,'report');snsForget(e=>e.who===m.who&&e.id===m.id);closeSheet();snsDraw()},snsFail)}
+  snsApi.report(m.who,m.id,m.why).then(()=>{snsGone(m.who,m.id,'report');const p=snsV.page&&snsV.page.person;if(p&&p.who===m.who&&!p.me)p.bio=''; /* 通報した人の自己紹介は、自分には出さない */snsForget(e=>e.who===m.who&&e.id===m.id);closeSheet();snsDraw()},snsFail)}
 /* ミュート・ブロック。その人の日記を、読んだ分の流れから外す(押した1件は細い行にして、「元に戻す」を出す) */
 function snsHide(kind){const m=snsM;if(!snsMember()||!m||(kind!=='mute'&&kind!=='block'))return;const on=!(kind==='mute'&&m.muted),p=snsV.page&&snsV.page.person&&snsV.page.person.who===m.who?snsV.page.person:null;
   snsApi[kind](m.who,on).then(()=>{closeSheet();
@@ -9345,18 +9367,24 @@ function snsHide(kind){const m=snsM;if(!snsMember()||!m||(kind!=='mute'&&kind!==
     if(p&&kind==='block')return snsClosePage();if(p)p.muted=true;
     snsDraw()},snsFail)}
 
-/* 設定の窓(設計 4-6):名前を変える・フォロー中の人・流れに出していない人・見えなくした人・やめる */
-function snsSetSheet(){if(!snsMember())return;snsApi.people().then(r=>{if(!snsMember())return; /* 返事を待つ間に、スイッチを切った・端末を片づけた */ snsS={name:SNSME.name,follows:r.follows,mutes:r.mutes,blocks:r.blocks};snsSetDraw();openSheet()},snsFail)}
+/* 設定の窓(設計 4-6):名前を変える・自己紹介を書く・フォロー中の人・流れに出していない人・見えなくした人・やめる */
+function snsSetSheet(){if(!snsMember())return;snsApi.people().then(r=>{if(!snsMember())return; /* 返事を待つ間に、スイッチを切った・端末を片づけた */ snsS={name:SNSME.name,bio:SNSME.bio||'',follows:r.follows,mutes:r.mutes,blocks:r.blocks};snsSetDraw();openSheet()},snsFail)}
 function snsSetDraw(){const s=snsS;if(!s)return;
   const rows=(k,h,L,off)=>Array.isArray(L)&&L.length?`<h4 class="xh">${h}</h4>${L.map(p=>`<div class="snsprow"><span>${p.name?esc(p.name):t('sns.set.left')}</span><button class="chip" data-act="snsoff" data-k="${k}" data-who="${esc(p.who)}">${off}</button></div>`).join('')}`:'';
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.set.title')}</h3>${closeBtn()}</div><div class="sh-b">
     <div class="form"><label for="snsnm">${t('sns.join.name.h')}</label><input id="snsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(s.name)}"></div>${countBox('snsnm',LIMITS.snsName,String(s.name??''))}
     <p class="note" id="pnote" role="status" hidden></p><button class="btn snsrow" data-act="snsrename">${t('sns.set.rename')}</button>
+    <div class="form"><label for="snsbio">${t('sns.set.bio')}</label><textarea id="snsbio" rows="3" data-max="${LIMITS.snsBio}" placeholder="${t('sns.set.bio.ph')}">${esc(s.bio)}</textarea></div>${countBox('snsbio',LIMITS.snsBio,s.bio)}<p class="note">${t('sns.set.bio.note')}</p>
+    <p class="note" id="bionote" role="status" hidden></p><button class="btn snsrow" data-act="snsbiosave">${t('sns.set.bio.save')}</button>
     ${rows('follow',t('sns.set.follows'),s.follows,t('sns.set.unfollow'))}${rows('mute',t('sns.set.mutes'),s.mutes,t('common.undo'))}${rows('block',t('sns.set.blocks'),s.blocks,t('common.undo'))}
     <button class="btn ghost snsrow snsquit" data-act="snsleave">${t('sns.leave.title')}</button></div>`}
 function snsRename(){const s=snsS;if(!snsMember()||!s)return;const v=String(s.name??'');
   if(!lenOf(v))return pnote(t('sns.join.name.need'));if(lenOf(v)>LIMITS.snsName)return pnote(t('common.tooLong',{max:LIMITS.snsName}));
   snsApi.rename(v).then(r=>{if(snsS===s){s.name=r.name;pnote(t('sns.set.renamed'))}snsRefresh()},e=>e&&e.message==='bad_name'?pnote(t('sns.join.name.need')):snsFail(e))}
+/* 自己紹介の保存。空にして保存すると消える。お知らせは、そのボタンのすぐ上に出す */
+function snsSaveBio(){const s=snsS,el=$('#snsbio'),say=x=>{const m=$('#bionote');m.textContent=x;m.hidden=!x};if(!snsMember()||!s)return;const v=String(s.bio??'');say('');
+  if(tooLong(el,v,LIMITS.snsBio))return;
+  snsApi.bio(v).then(r=>{if(snsS===s){s.bio=r.bio||'';el.value=s.bio;say(s.bio?t('sns.set.bio.saved'):t('sns.set.bio.cleared'))}snsRefresh()},e=>e&&e.message==='bad_bio'?say(t('common.tooLong',{max:LIMITS.snsBio})):snsFail(e))}
 /* 設定の一覧から、フォロー・ミュート・ブロックを外す */
 function snsOff(k,who){const s=snsS;if(!snsMember()||!s||!['follow','mute','block'].includes(k))return;
   snsApi[k](who,false).then(()=>snsApi.people()).then(r=>{if(snsS===s){Object.assign(s,{follows:r.follows,mutes:r.mutes,blocks:r.blocks});snsSetDraw()}if(snsV.who)snsPageLoad();else snsV.items=null;snsDraw()},snsFail)}
@@ -9372,7 +9400,7 @@ const SNSACTS={
   snspage:d=>snsOpenPage(d.who||''),snsback:()=>snsClosePage(),snsfollow:()=>snsFollow(),
   snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),
   snsmenu:d=>snsMenuSheet(d.who,d.id||''),snswhy:d=>snsWhy(d.k),snsreport:()=>snsReport(),snsmute:()=>snsHide('mute'),snsblock:()=>snsHide('block'),
-  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsrename:()=>snsRename(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
+  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsrename:()=>snsRename(),snsbiosave:()=>snsSaveBio(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
 /* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
@@ -9418,7 +9446,7 @@ function pubPick(v){if(!pubLive()||!SNSPUBS.some(x=>x[0]===v))return;pubMe.want=
 function pubStop(){if(pubLive()){pubMe.told=true;pubDraw(true)}pnote(pubLong())}
 
 /* --- 見本(試しの間だけ。本物の裏側につないだら、ここから下の SNSDEMO と snsMock を消す) --- */
-/* 見本の人と、その日記。元はここ1か所(名前とひとことは、言葉の表の sns.demo.name.〜 と sns.demo.say.〜)。
+/* 見本の人と、その日記。元はここ1か所(名前・自己紹介・ひとことは、言葉の表の sns.demo.name.〜・sns.demo.bio.〜・sns.demo.say.〜)。
    people : [鍵, 目的, ペース, 好み, 参加して何日か, 運営が「問題なし」とした日記の数, 今日が「記録◯日目」か(作り物)](目的・ペース・好みの値は TYPES と同じ)
    posts  : [人の鍵, 何日前, 欄(m0〜m3 / x=運動 / chat=雑談), 時刻, 食べた物の番号(FID)か運動の鍵(EXMET)の並び, 出し方, 写真の絵('' は写真なし), その日の星(朝・昼・夕の3字。dayStars と同じ形。作り物。その日が終わった時の星で、今日の分は demoPosts が、まだ来ていない食事の星を外す)]
             ひとことは sns.demo.say.<並びの番号>。人の鍵が '' の行は、前の行への継ぎ足し(時刻だけを使う)
@@ -9468,7 +9496,7 @@ const SNSDEMO={
    状態は端末の SNSMOCKKEY にだけ置く。自分の日記は S.days を読むだけ(写しを持たない)。
    持つ行の形(a=した人の番号):follow・block・mute=[a, 相手, いつ] / react=[a, 持ち主, 日記, gb, em, いつ] / report=[a, 持ち主, 日記, 理由, いつ]
      ruling=[持ち主, 日記(人への判断は null), 判断 ok|hide|stop|restore, いつ](足すだけ。後ろの行が、今の判断)
-     me={who, name, state on|left|stopped, joined, agreed, left} / out={自分の日記の番号: はじめて出した時刻}(サーバーの pub_at) / stop=[止められた見本の人] / gate={closed, why, at}
+     me={who, name, bio, state on|left|stopped, joined, agreed, left} / out={自分の日記の番号: はじめて出した時刻}(サーバーの pub_at) / stop=[止められた見本の人] / gate={closed, why, at}
    call(fn, args, as):as に人の番号を渡すと、その人として呼ぶ(テスト用。「ほかの人の流れは変わらない」を確かめる) */
 const snsMock=(()=>{
   let st=null;
@@ -9488,7 +9516,7 @@ const snsMock=(()=>{
   const hash=s=>{let h=0x811c9dc5;for(const c of String(s))h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
   const myType=()=>{const y=cleanType(S.type);return Object.fromEntries(SNSTYPEKEYS.map(k=>[k,k==='tags'?(y.tags||[]).slice():y[k]||'']))}; // タイプは設定を読む(写しを持たない。言い方 tone は出さない)
   const demoPic=(pic,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" fill="hsl(${i*47%360},30%,24%)"/><text x="160" y="158" font-size="110" text-anchor="middle">${pic}</text></svg>`);
-  const demoPeople=()=>SNSDEMO.people.map(([k,goal,pace,tags,days,,rec])=>({who:DEMO+k,name:t('sns.demo.name.'+k),state:st.stop.includes(DEMO+k)?'stopped':'on',joined:now()-days*DAY,type:{goal,pace,tags:tags.slice()},demo:true,rec}));
+  const demoPeople=()=>SNSDEMO.people.map(([k,goal,pace,tags,days,,rec])=>({who:DEMO+k,name:t('sns.demo.name.'+k),bio:t('sns.demo.bio.'+k),state:st.stop.includes(DEMO+k)?'stopped':'on',joined:now()-days*DAY,type:{goal,pace,tags:tags.slice()},demo:true,rec}));
   /* 見本の日記。日は「今日から何日前」で決めるので、いつ開いても新しい */
   function demoPosts(){const out=[],base=new Date();
     const rec=Object.fromEntries(SNSDEMO.people.map(p=>[p[0],p[6]]));
@@ -9518,7 +9546,7 @@ const snsMock=(()=>{
         photo:n.ph?'local:'+n.id:null,pub,out:st.out[n.id],nth:recNth(day),mark:dayStars(day)})})); // nth・mark: 記録から、その場で数える(recNth・dayStars。数を持たない)
     unreact(r=>r[1]===me.who&&!live.has(r[2]));return out}
   /* 1回の呼び出しで見る、全部の表。見本の人の「問題なし」と通報は、定義から行にする(持つ場所は SNSDEMO だけ) */
-  function db(){const people=demoPeople();if(st.me)people.push({who:st.me.who,name:st.me.name,state:st.me.state,joined:st.me.joined,type:myType()});
+  function db(){const people=demoPeople();if(st.me)people.push({who:st.me.who,name:st.me.name,bio:st.me.bio||'',state:st.me.state,joined:st.me.joined,type:myType()});
     const posts=demoPosts(),ruling=[],report=[];
     SNSDEMO.people.forEach(([k,,,,,oks])=>{for(let i=0;i<oks;i++)ruling.push([DEMO+k,DEMO+'ok-'+i,'ok',0])}); // 前に出した日記(今は並べていない)への「問題なし」
     SNSDEMO.reports.forEach(([i,k,why])=>{const e=posts.find(e=>e.id===DEMO+i);if(e)report.push([DEMO+k,e.who,e.id,why,e.out+36e5])});
@@ -9559,8 +9587,11 @@ const snsMock=(()=>{
     else if(v!=null){const r=D.react.find(r=>r[0]===v&&r[1]===e.who&&r[2]===e.id);j.my={gb:r?r[3]:null,em:r?r[4]:null}}
     return j}
   const meJson=D=>!st.me||st.me.state==='left'?{member:false,closed:!!st.gate.closed}
-    :{member:true,who:st.me.who,name:st.me.name,state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,st.me.who),type:myType()};
+    :{member:true,who:st.me.who,name:st.me.name,bio:st.me.bio||'',state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,st.me.who),type:myType()};
   const nameOf=p=>{const n=String(p??'').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').replace(/\s+/g,' ').trim(),len=Array.from(n).length;if(len<1||len>LIMITS.snsName)bad('bad_name');return n};
+  /* 自己紹介の形(下書きの _sn_bio と同じ決まり)。行ごとに、制御文字を落として空白をまとめる。空の行は持たない。snsBioLines 行をこえた分は、最後の行に続ける */
+  const bioOf=p=>{const L=String(p??'').replace(/\r\n?|[\u2028\u2029]/g,'\n').split('\n').map(x=>x.replace(/[\u0000-\u001f\u007f-\u009f]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean),n=LIMITS.snsBioLines;
+    const s=(L.length>n?L.slice(0,n-1).concat(L.slice(n-1).join(' ')):L).join('\n');if(Array.from(s).length>LIMITS.snsBio)bad('bad_bio');return s};
   /* 参加中の人の番号を引く(sn_ の関数は、ほぼ全部ここを通る) */
   function meOf(D,as){if(as!=null){const p=D.P.get(as);if(!p)bad('not_member');if(p.state==='stopped')bad('stopped');return as}
     if(!st.me||st.me.state==='left')bad('not_member');if(st.me.state==='stopped')bad('stopped');return st.me.who}
@@ -9583,13 +9614,14 @@ const snsMock=(()=>{
     /* 参加する。もう参加ずみなら、今の状態をそのまま返す(2回押しても1人) */
     sn_join(D,a){const m=st.me;if(m&&m.state==='on')return meJson(D);if(m&&m.state==='stopped')bad('stopped');
       if(a.p_agree!==true)bad('bad_agree');const n=nameOf(a.p_name);if(st.gate.closed)bad('closed');const at=tick();
-      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,state:'on',joined:at,agreed:at,left:null};
+      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,bio:'',state:'on',joined:at,agreed:at,left:null};
       return meJson(db())},
     sn_rename(D,a){meOf(D);st.me.name=nameOf(a.p_name);return meJson(db())},
+    sn_bio(D,a){meOf(D);st.me.bio=bioOf(a.p_bio);return meJson(db())},
     /* やめる。フォロー・ミュート・反応を消す。ブロックの行と人の番号は残す(入り直してブロックをすり抜けるのを防ぐ)。日記の印は端末が外す(snsUnpub) */
     sn_leave(){const m=st.me;if(!m||m.state==='left')return {ok:true};const w=m.who;
       st.follow=st.follow.filter(r=>r[0]!==w&&r[1]!==w);st.mute=st.mute.filter(r=>r[0]!==w);st.react=st.react.filter(r=>r[0]!==w);unreact(r=>r[1]===w);
-      if(m.state!=='stopped')m.state='left';m.left=tick();return {ok:true}},
+      if(m.state!=='stopped')m.state='left';m.bio='';m.left=tick();return {ok:true}},
     sn_flow(D,a,me){const tab=a.p_tab==null?'all':a.p_tab,c=a.p_next,goal=D.P.get(me).type.goal||'';if(tab!=='all'&&tab!=='follow')bad('bad_arg');
       if(c!=null&&!(isObj(c)&&Number.isFinite(Date.parse(c.at))&&typeof c.who==='string'&&typeof c.id==='string'))bad('bad_arg');
       const r=pageOf(D.posts.filter(e=>(tab==='all'||e.who===me||pair(D.follow,me,e.who))
@@ -9602,7 +9634,8 @@ const snsMock=(()=>{
     sn_page(D,a,me){const who=a.p_who==null?me:a.p_who,p=D.P.get(who),c=a.p_next;if(!p||p.state!=='on'||(who!==me&&blocked(D,me,who)))bad('not_found');
       if(c!=null&&!(isObj(c)&&okDate(c.day)&&Number.isFinite(Date.parse(c.at))&&typeof c.id==='string'))bad('bad_arg');
       const r=pageOf(D.posts.filter(e=>e.who===who&&canSee(D,me,e,false)),e=>[e.day,e.out,e.id],c?[c.day,Date.parse(c.at),c.id]:null,e=>item(D,me,e));
-      return {person:{who,name:p.name,type:p.type,me:who===me,following:pair(D.follow,me,who),muted:pair(D.mute,me,who)},items:r.items,
+      const told=who!==me&&D.report.some(r=>r[0]===me&&r[1]===who); // この人の日記を通報した人には、自己紹介(自由な文)を返さない
+      return {person:{who,name:p.name,bio:told?'':p.bio||'',type:p.type,me:who===me,following:pair(D.follow,me,who),muted:pair(D.mute,me,who)},items:r.items,
         next:r.next?{day:r.next[0],at:isoT(r.next[1]),id:r.next[2]}:null}},
     sn_people(D,a,me){const list=(L,all)=>L.filter(r=>r[0]===me&&D.P.has(r[1])).sort((x,y)=>y[2]-x[2]).map(r=>D.P.get(r[1])).filter(p=>all||(p.state==='on'&&!blocked(D,me,p.who))).map(p=>({who:p.who,name:p.state==='on'?p.name:''}));
       return {follows:list(D.follow,false),blocks:list(D.block,true),mutes:list(D.mute,true)}},
@@ -11300,6 +11333,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='ctx'){const n=lenOf(el.value);$('#ccnt').textContent=lenGuide(n);pnote(n>TEXTMAX?t('diary.tooLong',{n:TEXTMAX}):'');pubDraw()}
   else if(el.id==='snsname')snsV.name=el.value;
   else if(el.id==='snsnm'){if(snsS)snsS.name=el.value}
+  else if(el.id==='snsbio'){if(snsS)snsS.bio=el.value}
 });
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='mine'){joinMust=!el.checked;joinReady();return}

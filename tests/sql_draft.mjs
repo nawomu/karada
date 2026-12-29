@@ -56,7 +56,7 @@ revoke all on function public._kr_h(text), public._kr_sid(text), public._kr_ai_s
 revoke all on function public.kr_join(text), public.kr_pull(text, bigint), public.kr_put(text, text, date, text, jsonb), public.kr_del(text, text),
   public.kr_settings(text, jsonb), public.kr_ai_make(text), public.kr_ai_off(text) from public, authenticated;`;
 const ANON_OK = ['kr_join', 'kr_pull', 'kr_put', 'kr_del', 'kr_settings', 'kr_ai_make', 'kr_ai_off', 'kr_create', 'kr_delete', 'kr_rotate', 'kr_changes', 'sn_put',
-  'sn_me', 'sn_join', 'sn_rename', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
+  'sn_me', 'sn_join', 'sn_rename', 'sn_bio', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
 const AUTH_OK = ['kr_admin', 'sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'];
 
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'boolean' || typeof v === 'number' ? String(v)
@@ -249,7 +249,7 @@ section('参加・やめる');
   eq('2: 参加前の sn_me', await W.call('sn_me', { p_token: A.t }), { closed: false, member: false });
   const j1 = await W.call('sn_join', { p_token: A.t, p_name: '  あ \u0007 さん\n  ', p_agree: true });
   ok('2: sn_join → member:true・state:on・cleared:false・名前はそろえる', j1.member === true && j1.state === 'on' && j1.cleared === false && j1.name === 'あ さん', j1);
-  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['cleared', 'epoch', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
+  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['bio', 'cleared', 'epoch', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
   const j2 = await W.call('sn_join', { p_token: A.t, p_name: 'べつの名前', p_agree: true });
   ok('2: もう1回 → 同じ who・名前は変えない・人の行は1つ', j2.who === j1.who && j2.name === 'あ さん' && await W.one(`select count(*)::int from public.sn_member where space='${A.space}'`) === 1, j2);
   const B0 = await W.person('い', { join: false });
@@ -591,7 +591,7 @@ section('通報・判断');
   list = await W.admin('sn_admin_list');
   ok('18: 運営の一覧の wait に出ず、stopped に名前が出る。数も合う', !list.wait.some(x => x.who === P.who) && JSON.stringify(list.stopped) === JSON.stringify([{ who: P.who, name: 'ぴー' }]) && list.counts.stopped === 1, list.stopped);
   ok('18: 止めた人の名前が、フォローした人の一覧に出ない', !JSON.stringify(await W.call('sn_people', { p_token: D.t })).includes('ぴー'));
-  eq('18: 止められた人の sn_flow・sn_page・sn_react・sn_rename → stopped', [(await W.call('sn_flow', { p_token: P.t })).ERR, (await W.call('sn_page', { p_token: P.t })).ERR, (await W.call('sn_react', { p_token: P.t, p_who: A.who, p_id: `post-${D0}-m2`, p_gb: 1 })).ERR, (await W.call('sn_rename', { p_token: P.t, p_name: 'x' })).ERR], ['stopped', 'stopped', 'stopped', 'stopped']);
+  eq('18: 止められた人の sn_flow・sn_page・sn_react・sn_rename → stopped', [(await W.call('sn_flow', { p_token: P.t })).ERR, (await W.call('sn_page', { p_token: P.t })).ERR, (await W.call('sn_react', { p_token: P.t, p_who: A.who, p_id: `post-${D0}-m2`, p_gb: 1 })).ERR, (await W.call('sn_rename', { p_token: P.t, p_name: 'x' })).ERR, (await W.call('sn_bio', { p_token: P.t, p_bio: 'x' })).ERR], ['stopped', 'stopped', 'stopped', 'stopped', 'stopped']);
   const meP = await W.call('sn_me', { p_token: P.t });
   ok('18: sn_me → state:stopped', meP.member === true && meP.state === 'stopped', meP);
   ok('18: 止められた人の通報は数えない(I の日記が戻る)', await W.has(D, I, idp));
@@ -656,7 +656,7 @@ section('点検の select');
 let lineupFirst;
 {
   const [one, two, three] = lineupFirst = await W.lineup();
-  ok('点検: その1 の文が動き、31行(点検1つ=1行)を返す', one.length === 31 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
+  ok('点検: その1 の文が動き、32行(点検1つ=1行)を返す', one.length === 32 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
   eq('点検: ひととおり使った後、「知らせ」でない行は全部 0', one.filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
   ok('点検: 「知らせ」の行は、終わりに並ぶ', one.map(r => r.kind === '知らせ').join().replace(/^(false,)*(true,?)*$/, '') === '');
   ok('点検: 「知らせ」(消した日記へのブー・通報・判断・時刻)が、決まりどおり残っている', one.filter(r => r.kind === '知らせ' && Number(r.n) > 0).length >= 3, one.filter(r => r.kind === '知らせ'));
@@ -1024,6 +1024,41 @@ section('H1・H9 名前は、出す時に見た物だけ');
   eq('名前: やめて入り直して変える、もできない', (await X.call('sn_join', { p_token: P.t, p_name: 'また', p_agree: true })).ERR, 'busy');
   await X.db.exec(`update public.sn_member set renamed_at = now() - interval '8 days' where id = '${P.who}'`);
   ok('名前: 7日たてば変えられて、また renamed に出る', (await X.call('sn_join', { p_token: P.t, p_name: 'また', p_agree: true })).name === 'また' && (await X.admin('sn_admin_list')).renamed.length === 1);
+  await X.db.close();
+}
+
+section('自己紹介');
+{
+  const X = await world(), P = await X.person('ぬし'), V = await X.person('みる'), O = await X.person('ほか');
+  const bio = (who, t) => X.call('sn_bio', { p_token: who.t, p_bio: t }), seen = async v => (await X.page(v, P.who)).person?.bio;
+  const renamed = async () => (await X.admin('sn_admin_list')).renamed;
+  eq('自己紹介: はじめは空。運営の一覧にも出ない', [await seen(V), await renamed()], ['', []]);
+  eq('自己紹介: そろえる(空の行・制御文字を落とす、空白をまとめる)', (await bio(P, '  朝型です。  よろしく\r\n\n\u2028夜は\u0007軽く ')).bio, '朝型です。 よろしく\n夜は軽く');
+  eq('自己紹介: 行は sn_bio_lines まで', (await bio(P, '1\n2\n3\n4\n5\n6\n7')).bio, '1\n2\n3\n4\n5 6 7');
+  eq('自己紹介: 81字は bad_bio。80字(絵文字入り)は通る', [(await bio(P, 'あ'.repeat(81))).ERR, Array.from((await bio(P, 'あ'.repeat(79) + '🍙')).bio).length], ['bad_bio', 80]);
+  await bio(P, '自己紹介です');
+  eq('自己紹介: ほかの人の人のページに出る', await seen(V), '自己紹介です');
+  ok('自己紹介: 流れの返事には入らない', !JSON.stringify(await X.call('sn_flow', { p_token: V.t })).includes('自己紹介です'));
+  let L = await renamed();
+  ok('自己紹介: 変えた人は、運営の一覧の renamed に出る', L.length === 1 && L[0].who === P.who && L[0].bio === '自己紹介です' && L[0].name === 'ぬし', L);
+  await X.admin('sn_admin_seen_name', { p_who: P.who });
+  await bio(P, '自己紹介です');
+  eq('自己紹介: 見た印の後、同じ文を送り直しても出ない', await renamed(), []);
+  await sleep(5); await bio(P, '書きなおし');
+  ok('自己紹介: 書き直すと、また出る(名前とちがい、日の間かくは無い)', (await renamed())[0]?.bio === '書きなおし', await renamed());
+  ok('自己紹介: 書き直しは、名前の 7日に1回を使わない', (await X.call('sn_rename', { p_token: P.t, p_name: 'ぬし2' })).name === 'ぬし2');
+  await X.admin('sn_admin_seen_name', { p_who: P.who }); await sleep(5);
+  eq('自己紹介: 空にすると消える。消しただけでは、一覧に出ない', [(await bio(P, '')).bio, await seen(V), await renamed()], ['', '', []]);
+  await bio(P, '自己紹介です');
+  await X.diary(P, D0, 'm0', '朝', 'flow');
+  eq('自己紹介: その人の日記を通報した人には、空。ほかの人には見える', [await X.call('sn_report', { p_token: V.t, p_who: P.who, p_id: F(D0, 'm0'), p_why: 'ad' }), await seen(V), await seen(O), await seen(P)], [{ ok: true }, '', '自己紹介です', '自己紹介です']);
+  await X.call('sn_block', { p_token: O.t, p_who: P.who });
+  eq('自己紹介: ブロックした間は、ページごと not_found', (await X.page(O, P.who)).ERR, 'not_found');
+  await X.call('sn_leave', { p_token: P.t });
+  eq('自己紹介: やめると消える。やめた後は not_member', [await X.one(`select bio from public.sn_member where id='${P.who}'`), (await bio(P, 'x')).ERR], ['', 'not_member']);
+  await X.call('sn_join', { p_token: P.t, p_name: 'ぬし2', p_agree: true }); await bio(P, '消える前');
+  await X.call('kr_delete', { p_token: P.t });
+  eq('自己紹介: 保存先を消すと、名前と同じに空になる', await X.one(`select name || '|' || bio from public.sn_member where id='${P.who}'`), '|');
   await X.db.close();
 }
 

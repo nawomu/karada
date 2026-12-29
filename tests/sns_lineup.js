@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const COLLECT = `(()=>{const T=snsMock.tables();return {tables:T,
   lists:{feel:SNSFEELS.map(x=>x[0]),why:SNSWHYS.map(x=>x[0]),pub:SNSPUBS.map(x=>x[0]).filter(Boolean),mark:[0,1,2,3,4,5,6,7].map(n=>n.toString(2).padStart(3,'0')).filter(x=>starsOn(x)),
     types:Object.fromEntries(TYPES.map(x=>[x[0],x[2].map(y=>y[0])]))},
-  names:LIMITS.snsNames,
+  names:LIMITS.snsNames,bio:[LIMITS.snsBio,LIMITS.snsBioLines],
   notes:Object.keys(S.days).flatMap(day=>(S.days[day].notes||[]).filter(n=>n.post||n.chat).map(n=>({id:n.id,day,pub:pubOf(n)||''}))),
   demo:{people:SNSDEMO.people.map(p=>p[0]),posts:SNSDEMO.posts.map(p=>[p[0],p[2],p[4].length]),reports:SNSDEMO.reports}}})()`;
 
@@ -34,6 +34,7 @@ const SHEETS = [
   { key: 'people', ja: '人', sql: 'sn_member', id: ['who'], cols: [
     { k: 'who', need: 1, sql: 'sn_member.id', note: '人の番号。見本は端末が作り、下書きはサーバーが出す' },
     { k: 'name', need: 1, sql: 'sn_member.name', note: '公開用の名前' },
+    { k: 'bio', sql: 'sn_member.bio', note: '自己紹介(空でよい。やめた人は空)' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: 'on / left / stopped' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: 'はじめて参加した時' },
     { k: 'goal', sql: '', note: '持たない。設定のタイプを読む(下書きは _sn_type)' },
@@ -44,6 +45,7 @@ const SHEETS = [
   { key: 'me', ja: '自分(この端末の人の行)', sql: 'sn_member', id: ['who'], cols: [
     { k: 'who', need: 1, sql: 'sn_member.id', note: '人の表と同じ番号' },
     { k: 'name', need: 1, sql: 'sn_member.name', note: '' },
+    { k: 'bio', sql: 'sn_member.bio', note: '' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: '' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: '' },
     { k: 'agreed', need: 1, sql: 'sn_member.agreed_at', note: '決まりと年齢に印を付けた時' },
@@ -98,7 +100,8 @@ const SHEETS = [
 const DRAFTONLY = {
   'sn_out.n': '版の番号(古い端末が、外した・消した日記をまた出せないように)。見本は、まだ持たない',
   'sn_member.renamed_at': '公開用の名前を最後に変えた時。見本は、まだ持たない',
-  'sn_member.name_seen_at': '運営が、変えた名前を見た時。見本は、まだ持たない',
+  'sn_member.bio_at': '自己紹介を最後に変えた時(運営の一覧に出すため)。見本は、まだ持たない',
+  'sn_member.name_seen_at': '運営が、変えた名前・自己紹介を見た時。見本は、まだ持たない',
   'sn_member.space': '保存先につなぐ列。見本は、端末1つ=1人なので持たない',
   'sn_out.space': '保存先につなぐ列。見本は、端末1つ=1人なので持たない',
   'kr_entry.pub_edit': '出している文が最後に変わった時(「問題なし」の後に直されたかを見る)。見本は追わない',
@@ -118,12 +121,12 @@ const cell = v => (v == null ? '' : Array.isArray(v) ? v.join(' ') : String(v));
 
 /* 控え(COLLECT の返事)を、行と列の表にして、点検する。返すのは { sheets:[{key,ja,cols,rows,blanks}], issues:[{sheet,kind,msg}], notes:[{sheet,msg}] } */
 function lineup(snap) {
-  const T = snap.tables, L = snap.lists, issues = [], notes = [];
+  const T = snap.tables, L = { ...snap.lists, bioMax: snap.bio[0], bioLines: snap.bio[1] }, issues = [], notes = [];
   const bad = (sheet, kind, msg) => issues.push({ sheet, kind, msg });
   const fyi = (sheet, msg) => notes.push({ sheet, msg });
   const rows = {
-    people: T.people.map(p => ({ who: p.who, name: p.name, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
-    me: T.me ? [{ who: T.me.who, name: T.me.name, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left }] : [],
+    people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
+    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left }] : [],
     posts: T.posts.map(e => ({ who: e.who, id: e.id, day: e.day, slot: e.slot, at: e.at, text: e.text, ats: e.ats, names: e.names, photo: e.photo, pub: e.pub, out: e.out, nth: e.nth, mark: e.mark })),
     out: Object.keys(T.out || {}).map(id => ({ id, at: T.out[id] })),
     follow: T.follow.map(r => ({ a: r[0], b: r[1], at: r[2] })),
@@ -159,7 +162,10 @@ function lineup(snap) {
     (Array.isArray(p.tags) ? p.tags : []).forEach(x => listed('people', 'tags', x, L.types.tags));
     if (!blank(p.tags) && new Set(p.tags).size !== p.tags.length) bad('people', '重複', `tags に同じ鍵が2つ: ${p.who}`);
     time('people', 'joined', p.joined);
-    if (p.demo) { ['goal', 'pace', 'rec'].forEach(k => { if (blank(p[k])) bad('people', '抜け', `見本の人の ${k} が空: ${p.who}`); }); if (!String(p.who).startsWith('demo-')) bad('people', '食い違い', `見本の人の番号の形: ${p.who}`); }
+    const bio = String(p.bio || '');
+    if (Array.from(bio).length > L.bioMax || bio.split('\n').length > L.bioLines) bad('people', '食い違い', `自己紹介が長い: ${p.who}`);
+    if (p.state === 'left' && bio) bad('people', '食い違い', `やめた人の自己紹介が残っている: ${p.who}`);
+    if (p.demo) { ['bio', 'goal', 'pace', 'rec'].forEach(k => { if (blank(p[k])) bad('people', '抜け', `見本の人の ${k} が空: ${p.who}`); }); if (!String(p.who).startsWith('demo-')) bad('people', '食い違い', `見本の人の番号の形: ${p.who}`); }
     else if (!me || me.who !== p.who) bad('people', '相手なし', `見本でも自分でもない人: ${p.who}`);
   });
   if (me) {
