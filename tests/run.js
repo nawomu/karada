@@ -2266,10 +2266,10 @@ test('ホームページ: 7枚は、元(データ/ページ と ui.csv)から作
   assert(mcp.includes(`const SITE = "${base}";`) && mcp.includes('websiteUrl: `${SITE}about.html`') && mcp.includes('FOODS_URL = SITE + "foods-ai.json"'), 'server/mcp.ts の公開サイトの住所(SITE)が canonical とちがう(直したら配置もする)');
   assert(mcp.includes(`serverInfo: { name: "${a.run('APPNAME')}", title: "${a.run('APPNAME')}"`), '受け口が名乗る名前が、アプリの名前とちがう');
   for (const w of ['app.sub', 'app.desc']) assert(out['about.html'].includes(a.run(`t('${w}')`)));
-  // ロゴの下の字の決まり(仕様書 6-3):言葉は app.sub のまま、「・」だけ出さない。2行に分ける所は1か所
+  // ロゴの下の字の決まり(仕様書 6-3):言葉は app.sub のまま。はじめの「・」で、名前の上と下に分ける。分ける所は1か所
   const sub = a.json('subLines()'); assert.deepStrictEqual([sub.length, sub.join('・')], [2, a.run("t('app.sub')")]);
-  assert.deepStrictEqual(a.json("subLines('Calorie counter & diet app for food and exercise')"), ['Calorie counter & diet app', 'for food and exercise']);
-  assert(out['about.html'].includes(`<small>${sub.join('<br>')}</small>`) && out['about.html'].includes(`${sub.join('\u2002')}</figcaption>`) && a.run('nameMark()').includes(`<small>${sub.join('<br>')}</small>`));
+  assert.deepStrictEqual(a.json("subLines('Diet App · Food & Exercise Log · Calorie Counter')"), ['Diet App', 'Food & Exercise Log · Calorie Counter']);
+  assert(out['about.html'].includes(`<small class="up">${sub[0]}</small>`) && out['about.html'].includes(`<small>${sub[1]}</small>`) && out['about.html'].includes(`${sub.join('\u2002')}</figcaption>`) && a.run('nameMark()').includes(`<small class="up">${sub[0]}</small>`) && a.run('nameMark()').includes(`<small>${sub[1]}</small>`));
   a.run("tab='settings'"); for (const u of Object.values(a.json('SITE'))) assert(a.view().includes(`href="${u}"`) && files.includes(u), 'アプリの設定からのリンク: ' + u);
 });
 test('今日の一番上の体重: いまの体重・7日前との差・目標まで・折れ線。前の日には出さず、隠す設定では数字を出さない', () => {
@@ -3897,7 +3897,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course=['protein'];S.kcal=1800;S.kcal0=2000;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.recFrom='2026-03-01';S.snsPriv=true;S.snsAuto=true;S.foodReq=false;S.foodReqFrom='2026-03-01';S.reqSent={box:0,h:['000000000001']};S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
+  a.run("S.course=['protein'];S.kcal=1800;S.kcal0=2000;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.recFrom='2026-03-01';S.snsPriv=true;S.hkDone={'2026-03-14':300};S.snsAuto=true;S.foodReq=false;S.foodReqFrom='2026-03-01';S.reqSent={box:0,h:['000000000001']};S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);
@@ -8006,12 +8006,12 @@ test('見直し2 小8: 「今日は◯人が記録しました」は、自分が
   assert.strictEqual(APPSRC.split('snsV.inToday=logged(TODAY())').length - 1, 1, '自分が入っているかは、今ある数え方を1か所で読む');
 });
 
-test('見直し2 小10: 「どれに書きますか」に食べた物の名前。無い欄は「まだ記録がありません」。雑談は「ひとことだけ(食事なし)」。書く窓に「いっしょに出る物」。名前の元は1か所', async () => {
+test('見直し2 小10: 「どれに書きますか」に食べた物の名前。無い欄は「まだ記録がありません」。雑談は「雑談(食事なし)」。書く窓に「いっしょに出る物」。名前の元は1か所', async () => {
   const a = await snsOpen({}), me = a.run('SNSME.who');
   a.run("food(0,vec({kcal:300}),{m:0,n:'ごはん'});food(0,vec({kcal:100}),{m:0,n:'<納豆>'})"); a.click('snswrite'); let sh = a.sheet();
   assert(sh.includes(`data-k="m0">${a.run('MEALS[0]')}<small>ごはん、&lt;納豆&gt;</small></button>`), '名前は逃がして出す');
   assert(sh.includes(`data-k="m1">${a.run('MEALS[1]')}<small class="none">${tx(a, 'sns.write.none')}</small></button>`)); assert.strictEqual(tx(a, 'sns.write.none'), 'まだ記録がありません');
-  assert(sh.includes(`data-k="chat">${tx(a, 'sns.write.chat')}</button>`) && !sh.includes(`>${tx(a, 'common.chat')}<`)); assert.strictEqual(tx(a, 'sns.write.chat'), 'ひとことだけ(食事なし)');
+  assert(sh.includes(`data-k="chat">${tx(a, 'sns.write.chat')}</button>`) && !sh.includes(`>${tx(a, 'common.chat')}<`)); assert.strictEqual(tx(a, 'sns.write.chat'), '雑談(食事なし)');
   a.click('snspick', { k: 'm0' }); const w = `<p class="note pubwith">${tx(a, 'sns.write.with', { names: 'ごはん、&lt;納豆&gt;' })}</p>`;
   assert(a.sheet().includes(w)); assert.strictEqual(tx(a, 'sns.write.with', { names: 'x' }), 'いっしょに出る物:x');
   a.click('pubsel', { v: '' }); assert(!a.$('#pubbox').innerHTML.includes('pubwith'), '非公開の時は、出る物は無い'); a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(w));
@@ -8705,6 +8705,18 @@ test('版175 ×は2段階: 行の×だけでは消えない。直す印と「削
   const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});mutDay().ex.push({id:'x1',n:'あるく',mets:null,min:30,kcal:200});save();tab='today';render()"); const v = a.view();
   assert(v.includes('data-act="delarm"') && !/class="x" data-act="(delfood|delex|askdel)"/.test(v)); assert(/class="delb" data-act="delfood" data-id="a"/.test(v) && /class="delb" data-act="delex"/.test(v)); assert(v.includes('class="am ed"'));
   a.click('delfood', { id: 'a' }); assert.strictEqual(a.run('getDay(cur).foods.length'), 0); a.click('undo'); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
+});
+test('版176 はじめに: 性別と年齢を選んで答えずに「次へ」を押したら、目安を合わせるか聞く。どちらでも先へ進む', () => {
+  const set = (g, now) => { const a = load({}); realDlg(a); a.run(`wstep=1;S.kcal=${now};S.type=cleanType({goal:'${g}'});setRef('sex','f');kcalAsk=true;var W=0;S.ref=cleanRef({sex:'f',age:REFAGE[REFAGE.length-1][0]});kcalNext(()=>{W++})`); return a; };
+  const a = set('keep', 2144), n = a.run('REF.kcal.f[refAge(cleanRef(S.ref))][1]'); assert(n < 2144); assert.strictEqual(a.run('W'), 0); assert(a.$('#dlg').innerHTML.includes(n + 'kcal'));
+  a.run('dlgClose(true)'); assert.deepStrictEqual(a.json('[S.kcal,W,kcalAsk]'), [n, 1, false]);
+  const b = set('lose', 2144); b.run('dlgClose(false)'); assert.deepStrictEqual(b.json('[S.kcal,W,kcalAsk]'), [2144, 1, false], '「いまのまま」でも進む');
+  const c = set('lose', 1200); assert.deepStrictEqual(c.json('[S.kcal,W]'), [1200, 1], '減らしたい人に、上げるすすめはしない');
+});
+test('版176 ヘルスケア: 1台で消した運動は、別の端末で戻らない', () => {
+  const H = "S.hkAuto=true;S.hk={[TODAY()]:{steps:8000,kcal:300}};", a = load({ guide: 1 }); a.run(H + 'hkSync()'); assert.strictEqual(a.run('getDay(cur).ex.length'), 1); a.click('delex', { id: a.run('hkId(TODAY())') });
+  const out = a.run('JSON.stringify(settingsOut())'), b = load({ guide: 1 }); b.run(`useSettings(${out},null);${H}hkSync()`); assert.strictEqual(b.run('getDay(cur).ex.length'), 0);
+  assert.deepStrictEqual(b.json("SETTINGS.hkDone.join({a:1,b:5},{b:2,c:3})"), { a: 1, b: 5, c: 3 });
 });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)

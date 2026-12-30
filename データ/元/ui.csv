@@ -809,6 +809,7 @@ kcalask.act.high,高い(立ち仕事や体を使う),High (on your feet or physi
 kcalask.need,国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。,Japanese standard for “{name}”: about {n} kcal a day to keep your weight.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.now,いまの目安は {n}kcal です(差 {d}kcal)。,Your current target is {n}kcal (difference {d}kcal).,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.apply,この数字({n}kcal)にする,Use this number ({n}kcal),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.next,カロリーの目安が、まだ変わっていません。今は {now}kcal です。{name}が体重を保つ量は、およそ {n}kcal です。合わせますか。,"Your calorie target has not changed yet. It is {now}kcal now. For “{name}”, about {n}kcal a day keeps your weight. Use it?",「はじめに」で、見直しに答えずに「次へ」を押した時。英語は未確認
 kcalask.keep,いまのままにする,Keep it as it is,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.lose,体重を落としたい方には、この量はそのまま入れません。減らすときは、目標体重を入れると出る「減らすペース」で決められます。,"You chose to lose weight, so this is not applied as is. Enter a target weight to choose a pace of weight loss.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.own,カロリーの目安は自分で直してある({range})ので、そのままにします。,"You have set your own calorie range ({range}), so it is kept.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
@@ -1162,8 +1163,8 @@ cm.line.other,AIから新しいコメントが{n}件あります,{n} new comment
 cm.lineDay,{day}の日記,Diary for {day},AIの新しいコメントの印。英語は未確認
 cm.todayAria,今日(AIの新しいコメントがあります),Today (new AI comments),AIの新しいコメントの印。英語は未確認
 app.title,{app} — {sub},{app} — {sub},固定の部分(下の切り替え・小さな印・題名)。英語は未確認
-app.sub,食事と運動のカロリー管理・ダイエットアプリ,Calorie counter & diet app for food and exercise,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
-app.desc,食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。,"A health app to log food and exercise and see calories, nutrition and weight balanced over a few days. No email or password needed.",固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+app.sub,ダイエットアプリ・食事と運動の記録・カロリー計算,Diet App · Food & Exercise Log · Calorie Counter,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
+app.desc,カロリー計算、食事と運動の記録、体重と栄養の健康管理ができるダイエットアプリです。1日ごとでなく、数日のバランスで見ます。メールやパスワードの登録なしで使えます。,"A diet app for calorie counting, food and exercise logging, and health tracking of weight and nutrition. Balanced over a few days, not one. No email or password needed.",固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.changed,変更ずみ,Changed,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 mark.focus,重点,Focus,固定の部分(下の切り替え・小さな印・題名)。英語は未確認
 common.unknown,不明,unknown,書き出し(CSV・Markdown)。英語は未確認
@@ -1662,7 +1663,7 @@ sns.auto.what,「入れたら公開する」にすると、今日の食事を入
 sns.write.title,どれに書きますか,What is it about?,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
 sns.write.exMore,＋ 運動を入れて書く,＋ Log a workout and write,みんなの日記。日記を書く窓の、運動を足す行。英語は未確認
 sns.write.none,まだ記録がありません,Nothing logged yet,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。食事の記録が無い欄
-sns.write.chat,ひとことだけ(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
+sns.write.chat,雑談(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
 sns.write.with,いっしょに出る物:{names},Shown with it: {names},みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。公開する時に、ひとことと一緒に出る食べた物・運動の名前
 sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
 sns.photo.note,写真は、ほかの人には見えません。この端末の中だけに残ります。,Other people can’t see your photos. They stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)

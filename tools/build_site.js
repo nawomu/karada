@@ -7,7 +7,7 @@
      {{t:鍵}} 画面の言葉(ui.csv の日本語)  {{n:foods|ex|nut}} 食品(100品きざみで切り捨て)・運動・栄養素の数  {{tool:名前}} AIの受け口の道具の名前(server/mcp.ts)
      {{app}} 名前  {{base}} 公開先のURL  {{aiadd}} Claude のコネクターのページ  {{root}} 画面の色  {{host8}} 受け口の住所の初め  {{logo}}・{{word}} ロゴ
      {{movies:組}} 動画の一覧(データ/ページ/動画.csv。足すときは1行と、site/ に mp4 と絵 webp)  {{movie1}} はじめの動画
-     {{sub1}}・{{sub2}} ロゴの下の「何のアプリか」(1行・2行) */
+     {{sub1}}・{{sub_up}}・{{sub_low}} ロゴに添える「何のアプリか」(1行・名前の上・名前の下) */
 'use strict';
 const { fs, path, ROOT, loadApp } = require('./foods_lib.js');
 const PAGES = ['about', 'movies', 'ai', 'tips', 'health', 'terms', 'privacy'], DIR = path.join(ROOT, 'データ', 'ページ');
@@ -26,7 +26,7 @@ function generate() {
     word: `<svg class="word" viewBox="${Z.full.join(' ')}" aria-hidden="true"><path d="${Z.name}" fill="currentColor"/><g transform="translate(${x} ${y}) scale(${k})"><path d="${Z.d}" fill="${Z.c}"/></g></svg>`,
   };
   const subs = app.subLines(words.map?.get('app.sub')?.[0] ?? words.get('app.sub')[0]);
-  val.sub1 = subs.join('\u2002'); val.sub2 = subs.join('<br>'); // ロゴの下の字:大きいロゴは1行、小さいロゴは2行(「・」は出さない)
+  val.sub1 = subs.join('\u2002'); [val.sub_up, val.sub_low] = subs; // ロゴに添える字:sub1=1行、sub_up=名前の上、sub_low=名前の下
   const num = { foods: (Math.floor(app.FOODS.length / 100) * 100).toLocaleString('en-US'), ex: read('データ', '運動一覧.csv').trim().split('\n').length - 1, nut: app.N.length };
   const movies = read('データ', 'ページ', '動画.csv').replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map(l => l.split(','));
   for (const m of movies) if (m.length !== 5) throw new Error('データ/ページ/動画.csv: 列の数がちがいます ' + m[0]);

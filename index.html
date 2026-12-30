@@ -9,11 +9,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0C0E0D">
-<title>EatMoveZ — 食事と運動のカロリー管理・ダイエットアプリ</title>
-<meta name="description" content="食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。">
+<title>EatMoveZ — ダイエットアプリ・食事と運動の記録・カロリー計算</title>
+<meta name="description" content="カロリー計算、食事と運動の記録、体重と栄養の健康管理ができるダイエットアプリです。1日ごとでなく、数日のバランスで見ます。メールやパスワードの登録なしで使えます。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="EatMoveZ — 食事と運動のカロリー管理・ダイエットアプリ">
-<meta property="og:description" content="食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。">
+<meta property="og:title" content="EatMoveZ — ダイエットアプリ・食事と運動の記録・カロリー計算">
+<meta property="og:description" content="カロリー計算、食事と運動の記録、体重と栄養の健康管理ができるダイエットアプリです。1日ごとでなく、数日のバランスで見ます。メールやパスワードの登録なしで使えます。">
 <meta property="og:url" content="https://nawomu.github.io/karada/">
 <meta property="og:image" content="https://nawomu.github.io/karada/icon-512.png">
 <link rel="canonical" href="https://nawomu.github.io/karada/">
@@ -144,9 +144,9 @@ body.otherday .diary,body.otherday .diary .dpost{scroll-margin-top:calc(110px + 
 .sec-h h2 .logo{margin-right:8px}
 .wm{white-space:nowrap} .wm svg{height:0.7722em;width:auto;vertical-align:-0.0285em;overflow:visible} /* 大文字の高さが .715em になる大きさ */
 .wm .zs{opacity:0}
-.lgnm{display:inline-block;text-align:left;line-height:1} .lgnm small{display:block;margin-top:.24em;font-size:.387em;line-height:1.4;font-weight:400;color:var(--sub);white-space:nowrap} /* ロゴと、何のアプリかの字は一組。1行目(12字)の幅を、名前の幅(4.69em)に合わせる */
-html[lang=en] .lgnm small{font-size:.345em}
-.about{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 12px;font-size:28px} .about .logo{width:46px;height:46px}
+.lgnm{display:inline-block;text-align:left;line-height:1} .lgnm small{display:block;margin-top:.17em;font-size:.3125em;line-height:1.4;font-weight:400;color:var(--sub);white-space:nowrap} .lgnm small.up{margin:0 0 .28em;font-size:.36em;color:var(--ink)} /* ロゴと、何のアプリかの字は一組。下の行(15字)の幅を、名前の幅(4.69em)に合わせる */
+html[lang=en] .lgnm small:not(.up){font-size:.24em}
+.about{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 12px;font-size:44px} .about .logo{width:58px;height:58px}
 .sec-h .sum{font-size:13px;color:var(--sub)}
 .add{width:40px;height:40px;border-radius:50%;color:#14100E;font-size:21px;line-height:1;display:grid;place-items:center;margin-left:10px}
 /* 記録の見出し:名前のすぐ右に合計、右の端に大きい「＋」。カメラとは指1本分あけて、押しまちがいを防ぐ */
@@ -269,8 +269,8 @@ button.quick{display:block}
 /* はじめにの画面(初めて開いたときだけ)。下のタブや今日の中身は見せない */
 body.welcome nav{display:none}
 .wl{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
-.wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 16px;font-size:28px}
-.wl-name .logo{width:50px;height:50px}
+.wl-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 16px;font-size:44px}
+.wl-name .logo{width:60px;height:60px}
 .wl-name.run .logo{animation:runin var(--run-t) ease-out} .wl-name.run .wm{animation:namein var(--jl-t) ease-out var(--jl-late) backwards}
 .wl-name.run .zs{animation:zline .6s ease-out calc(var(--run-t) + .12s)} .wl-name.run .zs+.zs{animation-name:zshine} /* 走ってきたあと、Z のまん中が1回だけキランと光る */
 .wl-join{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 16px;padding:10px 10px 10px 16px;border:1px solid var(--line);border-radius:16px;font-size:14px} .wl-join .btn{min-height:44px;margin:0;flex:none}
@@ -1601,6 +1601,7 @@ const WORDS={
 'kcalask.need':['国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。','Japanese standard for “{name}”: about {n} kcal a day to keep your weight.'],
 'kcalask.now':['いまの目安は {n}kcal です(差 {d}kcal)。','Your current target is {n}kcal (difference {d}kcal).'],
 'kcalask.apply':['この数字({n}kcal)にする','Use this number ({n}kcal)'],
+'kcalask.next':['カロリーの目安が、まだ変わっていません。今は {now}kcal です。{name}が体重を保つ量は、およそ {n}kcal です。合わせますか。','Your calorie target has not changed yet. It is {now}kcal now. For “{name}”, about {n}kcal a day keeps your weight. Use it?'],
 'kcalask.keep':['いまのままにする','Keep it as it is'],
 'kcalask.lose':['体重を落としたい方には、この量はそのまま入れません。減らすときは、目標体重を入れると出る「減らすペース」で決められます。','You chose to lose weight, so this is not applied as is. Enter a target weight to choose a pace of weight loss.'],
 'kcalask.own':['カロリーの目安は自分で直してある({range})ので、そのままにします。','You have set your own calorie range ({range}), so it is kept.'],
@@ -1954,8 +1955,8 @@ const WORDS={
 'cm.lineDay':['{day}の日記','Diary for {day}'],
 'cm.todayAria':['今日(AIの新しいコメントがあります)','Today (new AI comments)'],
 'app.title':['{app} — {sub}','{app} — {sub}'],
-'app.sub':['食事と運動のカロリー管理・ダイエットアプリ','Calorie counter & diet app for food and exercise'],
-'app.desc':['食べたものと運動を記録して、カロリー・栄養・体重を数日のバランスで見る健康管理アプリです。メールやパスワードの登録なしで使えます。','A health app to log food and exercise and see calories, nutrition and weight balanced over a few days. No email or password needed.'],
+'app.sub':['ダイエットアプリ・食事と運動の記録・カロリー計算','Diet App · Food & Exercise Log · Calorie Counter'],
+'app.desc':['カロリー計算、食事と運動の記録、体重と栄養の健康管理ができるダイエットアプリです。1日ごとでなく、数日のバランスで見ます。メールやパスワードの登録なしで使えます。','A diet app for calorie counting, food and exercise logging, and health tracking of weight and nutrition. Balanced over a few days, not one. No email or password needed.'],
 'mark.changed':['変更ずみ','Changed'],
 'mark.focus':['重点','Focus'],
 'common.unknown':['不明','unknown'],
@@ -2454,7 +2455,7 @@ const WORDS={
 'sns.write.title':['どれに書きますか','What is it about?'],
 'sns.write.exMore':['＋ 運動を入れて書く','＋ Log a workout and write'],
 'sns.write.none':['まだ記録がありません','Nothing logged yet'],
-'sns.write.chat':['ひとことだけ(食事なし)','Just a note (no meal)'],
+'sns.write.chat':['雑談(食事なし)','Just a note (no meal)'],
 'sns.write.with':['いっしょに出る物:{names}','Shown with it: {names}'],
 'sns.write.ph':['例:おでんの大根がしみていました','e.g. The daikon in my oden was perfect'],
 'sns.photo.note':['写真は、ほかの人には見えません。この端末の中だけに残ります。','Other people can’t see your photos. They stay on this device.'],
@@ -4998,7 +4999,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.175'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.176'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -8457,7 +8458,7 @@ const SETTINGS={
   reqSent:{on:'sync',added:true,keep:true,local:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanReqSent(v),join:(a,b)=>joinReqSent(a,b)}, // 送った印 {box:裏側の番号, h:[言葉を変換した番号]}。join=端末どうしは、足し合わせる
   hkAuto:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 届いたカロリーを運動に自動で入れる
   hkSeen:{on:'device',ok:v=>v===null||isObj(v),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{if(okDate(k)&&typeof v[k]==='string'&&v[k])o[k]=v[k].slice(0,4000)});return o}}, // 重複の知らせに「重複していない」と答えた日。中身は、そのときのほかの運動の番号
-  hkDone:{on:'device',ok:v=>v===null||isObj(v),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(okDate(k)&&n>0&&n<1e6)o[k]=n});return o}},
+  hkDone:{on:'sync',added:true,join:(a,b)=>{const o={...a};Object.keys(b||{}).forEach(k=>{o[k]=Math.max(o[k]||0,b[k])});return Object.fromEntries(Object.entries(o).sort())},ok:v=>v==null||isObj(v),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const n=Math.round(+v[k]);if(okDate(k)&&n>0&&n<1e6)o[k]=n});return o}},
   type:{on:'sync',added:true,keep:true,init:()=>cleanType(),clean:v=>cleanType(v)},
   ref:{on:'sync',added:true,keep:true,init:()=>cleanRef(),clean:v=>cleanRef(v)},
   weights:{on:'data',ok:v=>v===null||isObj(v),clean:v=>{if(!v||typeof v!=='object')return undefined;const o={};Object.keys(v).forEach(k=>{const w=numOrNull(v[k]);if(okDate(k)&&okW(w))o[k]=w});return o}},
@@ -9114,6 +9115,11 @@ function kcalOffer(){const r=cleanRef(S.ref);if(!kcalAsk||!r.sex)return '';
     <p class="note">${t('kcalask.now',{n:S.kcal,d:(d>0?'+':d<0?'−':'±')+Math.abs(d)})}</p>
     ${why?`<p class="note">${why}</p>`:`<button class="btn ghost" style="width:100%;min-height:44px" data-act="kapply" data-v="${n}">${t('kcalask.apply',{n})}</button>`}
     <button class="btn ghost" style="width:100%;min-height:44px;margin-top:8px" data-act="kkeep">${t('kcalask.keep')}</button></div>`}
+/* 「はじめに」で、性別か年齢を選んだのに、目安の見直しに答えず「次へ」を押した時だけ、もう一度聞く。どちらを選んでも先へ進む。
+   減らしたい人には、今の目安が体重を保つ量より多い時だけ聞く(少ない時に、上げるすすめはしない) */
+function kcalNext(go){const r=cleanRef(S.ref);if(!kcalAsk||!r.sex||S.my[IX.kcal])return go();
+  const list=REF.kcal[r.sex][refAge(r)],n=list[actNow(list)],lose=cleanType(S.type).goal==='lose';if(n===S.kcal||lose&&n>S.kcal)return go();
+  ask(t('kcalask.next',{now:S.kcal,name:refName(r),n}),()=>{S.kcal=n;S.kcal0=null;kcalAsk=false;save();go()},{ok:t('kcalask.apply',{n}),no:t('kcalask.keep'),nay:()=>{kcalAsk=false;go()}})}
 /* 性別・年齢・鉄を選ぶ1行。「目標」「はじめに」の欄と、減らすペースの中で、同じ部品を使う */
 const REFROWS={sex:[t('ref.sex'),REFSEX],age:[t('ref.age'),REFAGE],iron:[t('ref.iron'),REFIRON]};
 function refRow(k){const r=cleanRef(S.ref),[h,list]=REFROWS[k];
@@ -9703,10 +9709,9 @@ const closeBtn=id=>`<button class="hgo" id="hgo" data-act="hgo" hidden></button>
 const COPYICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>';
 const copyBtn=act=>`<button class="btn cpy" data-act="${act}">${COPYICON}<span>${t('common.copy')}</span></button>`;
 // 名前をロゴとして出すとき。全部を図形(LOGOZ)で描くので、どの端末でも同じ形。最後の Z は、光の入った形。読み上げは、ふつうの名前
-/* ロゴの下の「何のアプリか」。言葉の元は app.sub の1つだけ。ロゴの下では「・」を出さず、そこで2行に分ける(「・」が無い言葉は、まん中に近い空白で分ける) */
-const subLines=(s=t('app.sub'))=>{const i=s.indexOf('・');if(i>=0)return [s.slice(0,i),s.slice(i+1)];
-  const m=s.length/2+.1,p=[...s].map((c,j)=>c===' '?j:-1).filter(j=>j>0).sort((a,b)=>Math.abs(a-m)-Math.abs(b-m))[0];return p?[s.slice(0,p),s.slice(p+1)]:[s]};
-const nameMark=()=>`<span class="lgnm">${wordMark()}<small>${subLines().map(esc).join('<br>')}</small></span>`;
+/* ロゴに添える「何のアプリか」。言葉の元は app.sub の1つだけ。はじめの「・」までが名前の上、残りが名前の下(版176) */
+const subLines=(s=t('app.sub'))=>{const m=/・| · /.exec(s);return m?[s.slice(0,m.index),s.slice(m.index+m[0].length)]:[s,'']};
+const nameMark=()=>{const [up,low]=subLines().map(esc);return `<span class="lgnm"><small class="up">${up}</small>${wordMark()}<small>${low}</small></span>`};
 const wordMark=()=>{const [x,y,k]=LOGOZ.at;return `<span class="wm" role="img" aria-label="${APPNAME}"><svg viewBox="${LOGOZ.full.join(' ')}" aria-hidden="true" focusable="false"><path d="${LOGOZ.name}" fill="currentColor"/><g transform="translate(${x} ${y}) scale(${k})"><path d="${LOGOZ.d}" fill="${LOGOZ.c}"/><path class="zs" d="${LOGOZ.shine}" fill="#fff"/><path class="zs" d="M1 -34L3.4 -6.9L30 -4.5L3.4 -2.1L1 25L-1.4 -2.1L-28 -4.5L-1.4 -6.9Z" fill="#fff" style="transform-origin:1px -4.5px"/></g></svg></span>`};
 const logoMark=()=>LOGO.replace('<svg ','<svg class="logo" aria-hidden="true" focusable="false" '); // 名前の横に添える印。名前は文字で出すので、読み上げからは外す
 /* ===== 1日のカードを画像にする =====
@@ -9738,7 +9743,7 @@ function cardLayout(data,measure,n=0){const ops=[],P=48,I=40,x0=P+I,x1=CW-P-I,W=
   const lines=(tx,size,color,o={})=>{cardWrap(measure,tx,size,o.w||W,o.max||3).forEach(l=>{text(l,x0,y+size,size,color,o);y+=size*1.45})};
   const card=(title,fn)=>{const bg=rect(P,y,CW-P*2,0,32,'card'),top=y;y+=I-8;if(title){text(title,x0,y+40,40,'ink',{bold:true});y+=68}fn();y+=I-12;bg.h=y-top;y+=24};
   const row=(name,right,size,color)=>{const rw=right?measure(right,size)+24:0,yy=y;lines(name,size,color,{w:W-rw,max:2});if(right)text(right,x1,yy+size,size,'sub',{right:true})};
-  ops.push({op:'logo',x:P+4,y:y,w:92,h:92});text(APPNAME,P+108,y+37,52,'ink',{bold:true});ops[ops.length-1].wm=true;{const L=subLines(),z=Math.min(20.3,20*244/Math.max(...L.map(l=>measure(l,20))));L.forEach((l,i)=>text(l,P+108,y+64+i*27,z,'sub'))}y+=108;
+  ops.push({op:'logo',x:P+4,y:y,w:112,h:112});text(APPNAME,P+128,y+77,64,'ink',{bold:true});ops[ops.length-1].wm=true;{const [up,low]=subLines(),w=300;text(up,P+128,y+20,23,'ink');text(low,P+128,y+105,Math.min(20,20*w/measure(low,20)),'sub')}y+=128;
   text(data.date,P+8,y+56,56,'ink',{bold:true});y+=92;
   const sum=data.total;
   if(data.rest||sum||data.weight!=null)card('',()=>{
@@ -10215,6 +10220,7 @@ const hkAlert=(k,day)=>!hkTwice(k,day)?'':`<div class="hktwice" role="status"><p
     <div class="chips"><button class="chip" data-act="delex" data-id="${hkId(k)}">${t('health.twiceDrop')}</button><button class="chip" data-act="hkseen">${t('health.twiceKeep')}</button></div></div>`;
 /* 「毎日そのまま運動に入れる」がオンの日の扱い。ほかの運動がある日はさわらない。
    hkDone[日] は最後に合わせた数字:消した記録は作り直さず、手で直した数字は、新しい数字が届くまで残す。
+   端末の間でもそろえる(版176。1台で消した記録が、別の端末で戻らないように)。日ごとに大きい方を残す。
    id は日付から決める(どの端末で作っても同じ1件になり、増えない) */
 const hkId=k=>'hkauto-'+k;
 const hkRec=(k,kcal)=>({id:hkId(k),n:HKN,mets:null,min:null,kcal});
@@ -12081,7 +12087,7 @@ function dlgClose(ok){const o=dlg;if(!o)return;
   if(ok&&o.input){const e=o.yes($('#dlgi').value);if(e){const m=$('#dlge');m.textContent=e;m.hidden=false;$('#dlgi').focus();return}}
   dlg=null;const box=$('#dlg'),back=dlgBack;box.hidden=true;box.innerHTML='';modal(document.body.classList.contains('open'));
   if(back&&back.focus&&document.contains&&document.contains(back))back.focus({preventScroll:true});
-  if(ok&&o.yes&&!o.input)o.yes();
+  if(ok&&o.yes&&!o.input)o.yes();else if(!ok&&o.nay)o.nay();
   if(dlgQ.length)dlgShow(dlgQ.shift())}
 function ask(m,yes,o){dlgShow({m,yes,...o})}
 function tell(m){dlgShow({m})}
@@ -13118,7 +13124,7 @@ document.addEventListener('click',ev=>{
   else if(a==='looksize'){fs.lz=+d.i;lookDraw()}
   else if(a==='lookadd'){const day=fabDay();if(cur!==day){cur=day;render()}foodSheet(nowMeal());const i=foodAt(d.id);if(i>=0)foodDetail(i)}
   else if(a==='sugg'){foodSheet(nowMeal());const i=foodAt(d.id);if(i>=0)foodDetail(i)}
-  else if(a==='wnext'){if(wstep===2)wGo(3);else if(saveNick($('#nick')))wGo(2)}
+  else if(a==='wnext'){if(wstep===2)wGo(3);else if(saveNick($('#nick')))kcalNext(()=>wGo(2))}
   else if(a==='wback')wGo(wstep-1);
   else if(a==='terms')termsSheet();
   else if(a==='update')location.reload();
