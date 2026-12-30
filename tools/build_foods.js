@@ -291,6 +291,9 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       return x;
     });
     if (v[N.findIndex(n => n[0] === 'kcal')] == null) errors.push(`${at}: カロリーがありません`);
+    // 会社の商品の糖質は公式の数字だけ。炭水化物より多いのは、読みちがい(成分表の食品は、求め方が違うので見ない)
+    const [sug, carb] = ['sug', 'c'].map(k => v[N.findIndex(n => n[0] === k)]);
+    if (r['会社'] && sug != null && carb != null && sug > carb) errors.push(`${at}: 糖質(${sug})が炭水化物(${carb})より多いです`);
     foods.push([name, r['分類'], ...v]);
     readings.push(r['読み']);
     fids.push(id);

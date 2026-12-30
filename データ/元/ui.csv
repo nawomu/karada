@@ -176,6 +176,7 @@ meal.yet,まだ入れてないよ,Not logged yet,食事のカード(まだの食
 meal.later,このあと,Coming up,食事のカード(まだの食事)。英語は未確認
 meal.earn,入れると、星を1つもらえます,Log it to get a star,食事のカード(まだの食事)。英語は未確認
 skip.label,食べなかった,Skipped,「食べなかった」の印(食事の欄)。英語は未確認
+skip.btn,食べなかった,Skip,食事の欄の「食べなかった」を押すボタン。記録したあとの印は skip.label。英語は未確認
 skip.help,朝・昼・夕がそろった日は、少なくても「少しだけ記録」の日に数えません,"When breakfast, lunch and dinner are all accounted for, a small total is not treated as partly logged",「食べなかった」の印(食事の欄)。英語は未確認
 skip.note,{meal}は食べていません,{meal}: not eaten,「食べなかった」の印(食事の欄)。英語は未確認。記録に持つ文。受け口のAIはこの文を読む
 skip.aria,{meal}を食べなかったことにする,Mark {meal} as skipped,「食べなかった」の印(食事の欄)。英語は未確認
@@ -354,7 +355,8 @@ today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は�
 today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日の画面。英語は未確認
 today.lack.lead,足りない物,Still short,今日の画面。英語は未確認。カロリーの段のすぐ下の1行(計算は「とるとよいもの」と同じ advise)
 today.lack.item,{name} あと{n},{name} {n} to go,今日の画面。英語は未確認
-meal.fold.count,{n}品,{n} items,今日の画面。英語は未確認。たたんだ食事の段の見出し
+meal.fold.count.one,{n}品,{n} item,今日の画面。英語は未確認。たたんだ食事の段の見出し
+meal.fold.count.other,{n}品,{n} items,今日の画面。英語は未確認。たたんだ食事の段の見出し
 today.sugg.title,{day}とるとよいもの,{day}: good to eat,今日の画面。英語は未確認
 today.sugg.fromDays.one,{n}日分から計算,Based on {n} day,今日の画面。英語は未確認
 today.sugg.fromDays.other,{n}日分から計算,Based on {n} days,今日の画面。英語は未確認
@@ -483,6 +485,8 @@ food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meal
 food.freq,よく食べるもの,Often eaten,食品を足す画面。英語は未確認
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
 food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を足す画面。英語は未確認
+food.search.amt,量の言葉を外してさがしました。量は、食品の名前を押すと選べます。,Searched without the amount. Tap a food name to choose how much.,「牛丼大盛り」のように、量の言葉が付いていて、そのままでは見つからなかったとき。英語は未確認
+food.search.cut,そのままの名前では見つからなかったので、言葉を分けてさがしました。,"Nothing matched the full name, so we searched its parts.",「おにぎり鮭」のように、言葉の間に空白が無くて見つからなかったとき。英語は未確認
 food.bulk.raw,「{t}」,“{t}”,読み取った元の言葉。英語は未確認
 food.bulk.title,文で書いて入れる,Add by writing,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
@@ -559,6 +563,8 @@ food.why.fromUnit,「{n}つ」は「{unit}」をもとにしています,“{n}�
 food.why.asServing,「{amount}」はグラムに直せないので、1食分にしています,"Can’t turn “{amount}” into grams, so 1 serving",話した言葉をまとめて読み取る画面。英語は未確認
 food.why.asThis,「{amount}」はグラムに直せないので、この量にしています,"Can’t turn “{amount}” into grams, so this amount",話した言葉をまとめて読み取る画面。英語は未確認
 food.why.noWeight,重さが公表されていない商品なので、数で確かめてください,The maker does not publish the weight; please check the number,話した言葉をまとめて読み取る画面。英語は未確認
+food.why.tooMuch,量が多すぎるようなので{max}gにしています。量をお確かめください,"That looks like too much, so set to {max}g; please check the amount",話した言葉をまとめて読み取る画面。英語は未確認
+food.why.spoon,「{amount}」は、大さじ1杯15g・小さじ1杯5gとして計算しています,“{amount}” is counted as 15g per tablespoon and 5g per teaspoon,話した言葉をまとめて読み取る画面。英語は未確認
 food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
@@ -612,7 +618,7 @@ nutsheet.body.netOf,{day}の差し引き,Net ({day}),栄養素の内訳の窓。
 nutsheet.body.spanAvg,直近{n}日({m}日分)の1日平均,"Daily average, last {n} days ({m} counted)",栄養素の内訳の窓。英語は未確認
 nutsheet.body.daysAvg,{n}日の1日平均,Daily average of {n} days,栄養素の内訳の窓。英語は未確認
 nutsheet.body.dayTotal,{day}の合計,Total ({day}),栄養素の内訳の窓。英語は未確認
-nutsheet.body.eatenMark,(食べた分),(eaten),栄養素の内訳の窓。英語は未確認
+nutsheet.body.eatenMark,(食べた分), (eaten),栄養素の内訳の窓。英語は未確認
 nutsheet.body.capA,上限は、レバーやうなぎなど動物性の分だけで見ます(1日 {n})。野菜や果物の分は数えません。,The upper limit counts only vitamin A from animal foods ({n} a day). Vegetables and fruit are not counted.,栄養素の窓。ビタミンAだけ。英語は未確認
 nutsheet.body.unknown,数値の無い記録が多いので、平均は出していません。下は、数値のある分の内訳です。,Too many records lack values to show an average. Below is the breakdown of those that have them.,栄養素の内訳の窓。英語は未確認
 nutsheet.body.under1,1%未満,under 1%,栄養素の内訳の窓。英語は未確認
@@ -649,8 +655,10 @@ weight.goal.w24,2〜4週間,2–4 weeks,体重のカード。英語は未確認
 weight.goal.w4,4週間,4 weeks,体重のカード。英語は未確認
 weight.goal.flat,この{n}週間は横ばいです。体重は1〜2週間止まることがよくあります,Steady over the last {n} weeks. Weight often stalls for 1–2 weeks,体重のカード。英語は未確認
 weight.goal.year,1年以上,over a year,体重のカード。英語は未確認
-weight.goal.toYear,約{n}週間〜1年以上,about {n} weeks to over a year,体重のカード。英語は未確認
-weight.goal.weeks,約{n}週間,about {n} weeks,体重のカード。英語は未確認
+weight.goal.toYear.one,約{n}週間〜1年以上,about {n} week to over a year,体重のカード。英語は未確認
+weight.goal.toYear.other,約{n}週間〜1年以上,about {n} weeks to over a year,体重のカード。英語は未確認
+weight.goal.weeks.one,約{n}週間,about {n} week,体重のカード。英語は未確認
+weight.goal.weeks.other,約{n}週間,about {n} weeks,体重のカード。英語は未確認
 weight.goal.range,約{a}〜{b}週間,about {a}–{b} weeks,体重のカード。英語は未確認
 weight.goal.pace,この{span}のペースだと、目標まで あと{range},"At the pace of the last {span}, {range} to your target",体重のカード。英語は未確認
 weight.goal.paceFast,この{span}のペースだと、目標まで あと{range}。ペースが速めです,"At the pace of the last {span}, {range} to your target. The pace is rather fast",体重のカード。英語は未確認
@@ -740,7 +748,8 @@ hist.week.title,7日間のふり返り,7-day review,履歴の画面。英語は�
 hist.week.empty,食事や運動を記録すると、7日ごとのまとめがここに出ます。,Log meals or exercise to see weekly summaries here.,履歴の画面。英語は未確認
 hist.week.perDay,1日あたりの差し引き,Net per day,履歴の画面。英語は未確認
 hist.week.prev,その前の7日間,The 7 days before,履歴の画面。英語は未確認
-hist.week.meals,食事の記録 {n}日,Meals on {n} days,履歴の画面。英語は未確認
+hist.week.meals.one,食事の記録 {n}日,Meals on {n} day,履歴の画面。英語は未確認
+hist.week.meals.other,食事の記録 {n}日,Meals on {n} days,履歴の画面。英語は未確認
 hist.week.ex,運動 {n} kcal,Exercise {n} kcal,履歴の画面。英語は未確認
 hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
 hist.week.target,目標は {lo}〜{hi} kcal。,Target: {lo}–{hi} kcal. ,履歴の画面。英語は未確認
@@ -991,7 +1000,8 @@ cloud.join.stop,この端末の記録を混ぜたくない場合は、ここで�
 cloud.who.wait,だれのIDか、確かめています…,Checking whose ID this is…,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.who.name,{name}さんのIDです,This is {name}’s ID,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.who.noName,表示名の無いIDです,This ID has no display name,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
-cloud.who.last,最後の記録 {day}・この1年で{n}日分,Last record {day} · {n} days in the past year,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.last.one,最後の記録 {day}・この1年で{n}日分,Last record {day} · {n} day in the past year,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
+cloud.who.last.other,最後の記録 {day}・この1年で{n}日分,Last record {day} · {n} days in the past year,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.who.empty,この1年ほどの記録はありません。前に使っていたIDかもしれません。,No records in about the past year. This may be an ID you used before.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.who.none,このIDは見つかりません。1字違っているか、一部が欠けているかもしれません。もう一度コピーして、入れ直してください。,This ID was not found. A character may be wrong or missing. Please copy it again and re-enter it.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
 cloud.who.fail,いまは、だれのIDか確かめられませんでした(電波の届く所で、もう一度開くと出ます)。,Couldn’t check whose ID this is right now. Try again when you’re online.,クラウド保存をやめる・つなぐ窓。だれのIDかを、つなぐ前に見せる。英語は未確認
@@ -1323,8 +1333,8 @@ food.qadd.aria,{name}を、そのままの量で入れる,Add {name} as shown,�
 head.register,登録,Save,×の横の短いボタン。英語は未確認
 head.put,記録する,Log,×の横の短いボタン。英語は未確認
 head.leave,まだ登録していません。閉じると、書いた内容は消えます。,Not saved yet. Closing will discard what you typed.,登録の画面を×で閉じるとき。英語は未確認
-meal.check.one,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
-meal.check.other,確認する({n}品),Review ({n}),食品を足す画面の下のボタン。英語は未確認
+meal.check.one,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
+meal.check.other,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.title,{meal}に入れた物,In {meal},食事の確認の画面。英語は未確認
 meal.more,‹ もっと入れる,‹ Add more,食事の確認の画面から一覧へ戻るボタン。英語は未確認
 meal.bal,{meal}の栄養素,Nutrients in {meal},食事の確認の画面。英語は未確認
@@ -1705,7 +1715,8 @@ bias.light,朝と昼が軽い日は、夜が {n}kcal 多めです。朝か昼に
 bias.lightHid,朝と昼が軽い日は、夜が多めです。朝か昼に、少し足してみませんか。,Evenings are higher on days with a light breakfast and lunch.,履歴の「食事ごとのかたより」。英語は未確認
 bias.even,朝・昼・夕に、大きなかたよりはありません。いい調子です。,No big tilt between meals. Nice work.,履歴の「食事ごとのかたより」。英語は未確認
 bias.tip,夜は、夕食と間食を足した数です。いっしょに起きている事を並べた物で、理由とは限りません。,Evening means dinner plus snacks. These happen together; one may not cause the other.,履歴の「食事ごとのかたより」。英語は未確認
-meter.egg,(卵で約{n}個ぶん), (about {n} eggs),メーターのひとこと。足りないたんぱく質を、卵の数で。英語は未確認
+meter.egg.one,(卵で約{n}個ぶん), (about {n} egg),メーターのひとこと。足りないたんぱく質を、卵の数で。英語は未確認
+meter.egg.other,(卵で約{n}個ぶん), (about {n} eggs),メーターのひとこと。足りないたんぱく質を、卵の数で。英語は未確認
 mi.first,はじめまして。さっき食べた物を、1つ入れてみよか。,Welcome! Add one thing you just ate.,右上のブロミー。記録がまだ1つも無い人に。英語は未確認
 meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。,Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.,メーターのひとこと。1食では無理な量の時。英語は未確認
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
@@ -1714,3 +1725,16 @@ sns.demoNote,これは見本です。ここで書いた日記は、この端末�
 sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
 sns.kept,ほかの端末で直した、新しい日記がありました。そちらを残しました。,A newer version from another device was kept.,みんなの日記。2台で同じ日記を直した時。英語は未確認
+day.going,記録中,So far,今日で、まだ目安の下限に届かない日の印(履歴の行とカレンダー)。少なめとは言わない。英語は未確認
+today.msg.hkGoing,今日は、まだ食べられます,You can still eat more today,今日の画面(数字をかくす人)。目安の下限に届くまで。英語は未確認
+today.past.ok,ちょうどよい範囲でした,This day was on target,過ぎた日のひとこと。英語は未確認
+today.past.under,目安より {n} kcal 少なめでした,{n} kcal under the target,過ぎた日のひとこと。英語は未確認
+today.past.over,目安より {n} kcal 多めでした,{n} kcal over the target,過ぎた日のひとこと。英語は未確認
+today.past.part,記録が少しだけの日です。平均には入れません,Only partly logged. Not counted in averages,過ぎた日のひとこと。英語は未確認
+meter.atLeast,{n}以上,{n}+,数字の分からない食べ物が混じる時の量。英語は未確認
+meter.unknown,分かりません,Unknown,数字の分かる食べ物が1つも無い時。英語は未確認
+meter.under,{n} 少なめ,{n} under,過ぎた日のメーターの右。英語は未確認
+meter.goal,目安 {n},Target {n},過ぎた日のメーターの右。英語は未確認
+meter.say.miss,栄養の数字が分からない食べ物があります。実際は、もう少し多いかもしれません。,"Some foods have no nutrition numbers, so the real amounts may be higher.",メーターのひとこと。英語は未確認
+meal.logged,{meal}に記録ずみ,Logged: {meal},食品を足す画面の下の帯。＋を押した時に、もう記録した事が分かるように。英語は未確認
+card.exPart,運動 {n}kcal(引いたのは{off}kcal),"Exercise {n}kcal ({off}kcal subtracted)",画像カード。運動を引く割合が100%でない時。英語は未確認
