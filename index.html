@@ -1210,7 +1210,7 @@ const WORDS={
 'diary.title.today':['今日の日記','Today’s diary'],
 'diary.title.day':['この日の日記','Diary for this day'],
 'diary.write':['日記を書く','Write an entry'],
-'diary.empty':['食事や運動のえんぴつのボタンから日記を書くと、{title}ができます。','Write with the pencil buttons on meals and exercise to start: {title}.'],
+'diary.empty':['食事や運動の「日記」のボタンから書くと、{title}ができます。','Write with the pencil buttons on meals and exercise to start: {title}.'],
 'diary.photo.zoom':['{name}の写真を大きく見る','Enlarge photo: {name}'],
 'diary.dayComments':['1日へのコメント','Comments on the day'],
 'diary.totalOf':['{day}の合計','Total for {day}'],
@@ -1245,6 +1245,8 @@ const WORDS={
 'common.serving':['1食','1 serving'],
 'common.name':['名前','Name'],
 'common.editRecord':['記録を修正','Edit record'],
+'edit.name':['名前','Name'],
+'edit.delete':['この記録を削除','Delete this record'],
 'edit.day':['日','Day'],
 'edit.day.bad':['{from}から{to}までの日を選んでください。','Choose a day from {from} to {to}.'],
 'edit.gone':['この記録は、ほかの端末かAIが消したため、変更は入っていません。','This record was deleted on another device or by AI, so your change was not saved.'],
@@ -1466,7 +1468,7 @@ const WORDS={
 'weight.top.goal':['目標まで あと {n}{wu}','{n}{wu} to target'],
 'weight.top.add':['体重を入れる','Add weight'],
 'weight.top.none':['体重を入れると、ここに折れ線が出ます。','Enter your weight to see your line here.'],
-'weight.top.one':['明日も入れると、折れ線が始まります。','Enter it tomorrow too and your line begins.'],
+'weight.top.one':['次の日も入れると、折れ線が始まります。','Enter it on another day and your line begins.'],
 'weight.needTwo':['体重を2日分入れると、ここに線が出ます。','Enter your weight on 2 days to see a line here.'],
 'weight.chartAria':['体重の推移','Weight over time'],
 'weight.smoothNote':['太い線は、日々の上下をならしたものです。','The thick line smooths out daily ups and downs.'],
@@ -1554,7 +1556,7 @@ const WORDS={
 'hist.week.note':['曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。','Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.'],
 'hist.week.target':['目標は {lo}〜{hi} kcal。','Target: {lo}–{hi} kcal. '],
 'hist.rightNet':['　右の数字は差し引きkcal','  Numbers on the right are net kcal'],
-'diary.flow.empty':['今日の画面で、食事や運動のえんぴつのボタンから日記を書くと、ここに新しい順で並びます。','Write with the pencil buttons on the Today screen and your entries line up here, newest first.'],
+'diary.flow.empty':['今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。','Write with the pencil buttons on the Today screen and your entries line up here, newest first.'],
 'diary.flow.more':['もっと前を見る','Show earlier'],
 'diary.flow.eaten':['食べた {n}kcal','Eaten {n}kcal'],
 'diary.flow.ex':['運動 {n}kcal','Exercise {n}kcal'],
@@ -4993,7 +4995,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.171'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.172'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   searchText:100,   // さがす欄の字数。長い文を貼ると、調べるのに何秒も止まるため
@@ -11157,7 +11159,7 @@ const pubWith=me=>{const L=me===pd&&pubWant(me)?slotNames(me.day,me.key):[];retu
 const pubInner=(me,ln)=>{const v=pubWant(me);return `<div class="chips pubsel" role="group" aria-label="${t('sns.pub.aria')}">${[[me.had||'flow',t('sns.pub.all')],['',t('sns.pub.hide')]].map(([k,l])=>`<button class="chip${!!k===!!v?' on':''}" data-act="pubsel" data-v="${k}" aria-pressed="${!!k===!!v}">${l}</button>`).join('')}</div><p class="note" id="pubnote" role="status">${pubNote(me,ln)}</p>${pubWith(me)}`};
 /* 日記を書く窓の、下のボタン(出す所は、ここ1つ)。言葉は、公開の時「みんなに出す」、非公開の時「自分だけに保存する」。参加していない人は、前と同じ「保存する」。
    参加中の人の窓では、見出しの横の写し(headSync の #hgo)を出さない(data-solo):人に見える所へ出すボタンは、言葉を読める下の1つだけにする。キーボードが出ている間も、下のボタンは sticky で見えている */
-const pubGoWord=me=>{const v=pubWant(me);return v===undefined?t('common.save'):v?t('sns.pub.go'):t('sns.pub.goPrivate')};
+const pubGoWord=me=>{const v=pubWant(me),n=me&&noteById(me.day,me.id);if(n&&v!==undefined&&(pubOf(n)||'')===(v||''))return t('common.apply');return v===undefined?t('common.save'):v?t('sns.pub.go'):t('sns.pub.goPrivate')};
 const pubGo=(me,cls,act)=>`<button class="go ${cls}" id="pubgo" data-act="${act}"${snsMember()?' data-solo':''}>${pubGoWord(me)}</button>`;
 function pubBox(me,n){pubMe=null;if(!me||!snsMember())return '';pubMe=me;return `<div class="pubbox" id="pubbox">${pubInner(me,pubLens(me,n||null))}</div>`}
 function pubLive(){return !!pubMe&&(pubMe===pd||pubMe===cd)&&snsMember()}
@@ -13026,6 +13028,7 @@ const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3>${closeBtn()
 const mealChips=m0=>`<div class="chips" style="flex-wrap:wrap;padding:0 0 10px">${MEALS.map((m,i)=>`<button class="chip s${m0===i?' on':''}" data-act="emeal" data-m="${i}" aria-pressed="${m0===i}">${m}</button>`).join('')}</div>`;
 /* 直す窓の「日」。まちがえた日に入れた記録を、消さずに移す。番号(id)はそのままなので、クラウドもほかの端末も、同じ記録の日が変わる。
    日記のある運動は、日記の番号に日が入っているので、移す欄を出さない */
+const editDel=key=>`<button class="link" style="display:block;min-height:44px;margin:10px auto 0;color:var(--warn)" data-act="editdel" data-k="${key}">${t('edit.delete')}</button>`; // 直す窓から消す。消した後は、いつもの帯で戻せる
 const dayMin=()=>[shift(TODAY(),1-CLOUDKEEP),cur].sort()[0],dayMax=()=>[TODAY(),cur].sort()[1];
 const dayBox=()=>`<div class="field"><label for="ed">${t('edit.day')}</label><input id="ed" type="date" style="width:auto;min-height:40px" value="${cur}" min="${dayMin()}" max="${dayMax()}"></div>`;
 /* 選んだ日。欄が無い・空のままなら今の日、選べない日なら知らせて null */
@@ -13039,7 +13042,7 @@ function editRough(e){fs={id:e.id,m:e.m,m0:e.m};
   $('#sheet').innerHTML=editHead+`<div class="sh-b"><div class="form">
     ${roughEdit(e)}
     ${mealChips(e.m).replace('padding:0 0 10px','padding:12px 0 10px')}${dayBox()}
-    <button class="go f" data-act="uprough">${t('common.apply')}</button></div></div>`;
+    <button class="go f" data-act="uprough">${t('common.apply')}</button>${editDel('foods')}</div></div>`;
   openSheet()}
 // 量の欄。set は fs に入れる物、box はそのあとで作る欄
 function editAmt(e){
@@ -13055,16 +13058,17 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
     <h3 style="margin:6px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${borrow(e)?`<p class="note">${t('today.ai.from',{name:esc(borrow(e).f[0])})}</p>`:''}
     ${p.box()}
     ${mealChips(e.m)}${dayBox()}
-    <button class="go f" data-act="upfood">${t('common.apply')}</button></div>`;
+    <button class="go f" data-act="upfood">${t('common.apply')}</button>${editDel('foods')}</div>`;
   prevFood();editWas();openSheet()}
 function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal,was:e.auto,auto:e.auto,from:[e.min>0?e.min:null,Math.round(e.kcal)]}; // was=開いたときの印、from=開いたときの数
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 8px;overflow-wrap:anywhere">${esc(e.n)}</h3>
+    ${e.mets||isHk(e)?'':`<div class="field"><label for="en">${t('edit.name')}</label><input id="en" style="width:62%;text-align:left" maxlength="${LIMITS.nameMax}" value="${esc(e.n)}"></div>`}
     <div class="field"><label for="em">${t('common.minLabel')}${e.mets?'':`<br><small style="color:var(--sub)">${t('common.optional')}</small>`}</label><input id="em" inputmode="decimal" value="${e.min??''}"></div>
     <div class="field"><label for="ek">${t('common.kcalBurned')}</label><input id="ek" inputmode="numeric" value="${e.kcal}"></div>
     ${e.mets?`<p class="note" style="margin:0 0 6px">${t('ex.edit.recalc')}</p>`:''}
     ${postOf(cur,'x:'+id)?'':dayBox()}
-    <button class="go m" data-act="upex">${t('common.apply')}</button></div>`;
+    <button class="go m" data-act="upex">${t('common.apply')}</button>${editDel('ex')}</div>`;
   openSheet()}
 // 時間を変えたら計算し直す。元の時間に戻したら、記録していたカロリーに戻す
 function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0){const same=m===xs.min;$('#ek').value=same?xs.kcal:exKcal(xs.mets,m);xs.auto=same?xs.was:true}}
@@ -13221,6 +13225,7 @@ document.addEventListener('click',ev=>{
   else if(a==='nbase'){fs.base=d.v;mealDraw()}
   else if(a==='sortopen'){fs.so=!fs.so;$('#fso').setAttribute('aria-expanded',fs.so);foodRows()}
   else if(a==='editfood')editFood(d.id);
+  else if(a==='editdel'){const id=d.k==='ex'?xs&&xs.id:fs&&fs.id;closeSheet();if(id)delRecs(cur,[{key:d.k==='ex'?'ex':'foods',id}])}
   else if(a==='editex')editEx(d.id);
   else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const eg=$('#exex');if(eg)eg.textContent=exExample(exRate());const rec=$('#exrec');if(rec)rec.hidden=S.exRate===EXREC}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
@@ -13228,7 +13233,7 @@ document.addEventListener('click',ev=>{
     const e=findRec('foods',fs.id),to=dayIn();if(!to)return;let mv=null;if(!e)editGone();else{const old={...e};if(g!==fs.g0)e.g=g;if(fs.m!==fs.m0)e.m=fs.m;if(fs.sp&&fs.sp.drunk!==fs.dr0){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);mv=moveRec('foods',e.id,to,old);save()}const day=$('#ed');editDone();if(mv&&day)undoBar(mv)}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
-    const e=findRec('ex',xs.id),to=dayIn(),mn=m>0?m:null;if(!to)return;let mv=null;if(!e)editGone();else{const old={...e};if(mn!==xs.from[0]||k!==xs.from[1]){e.min=mn;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto}popId=e.id;if(isAI(e))markSeen([e.id]);mv=moveRec('ex',e.id,to,old);save()}closeSheet();render();if(mv)undoBar(mv)}
+    const e=findRec('ex',xs.id),to=dayIn(),mn=m>0?m:null;if(!to)return;let mv=null;if(!e)editGone();else{const old={...e};if(mn!==xs.from[0]||k!==xs.from[1]){e.min=mn;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto}const en=$('#en'),nn=en&&!e.mets?cut(String(en.value??'').trim(),LIMITS.nameMax):'';if(!blankTx(nn)&&nn!==en.defaultValue)e.n=nn;popId=e.id;if(isAI(e))markSeen([e.id]);mv=moveRec('ex',e.id,to,old);save()}closeSheet();render();if(mv)undoBar(mv)}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
   else if(a==='coload')coLoad();
   else if(a==='editmy'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.y=sb?sb.scrollTop:0;newFoodForm(i-FOODS.length)}

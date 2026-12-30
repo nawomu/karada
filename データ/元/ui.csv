@@ -421,7 +421,7 @@ diary.chat.full,雑談は1日{n}回までです。書いた文は「{edit}」か
 diary.title.today,今日の日記,Today’s diary,日記(今日の画面と日記の流れ)。英語は未確認
 diary.title.day,この日の日記,Diary for this day,日記(今日の画面と日記の流れ)。英語は未確認
 diary.write,日記を書く,Write an entry,「みんな」の右下の丸いボタンと、ごほうびのボタン。英語は未確認
-diary.empty,食事や運動のえんぴつのボタンから日記を書くと、{title}ができます。,Write with the pencil buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
+diary.empty,食事や運動の「日記」のボタンから書くと、{title}ができます。,Write with the pencil buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
 diary.photo.zoom,{name}の写真を大きく見る,Enlarge photo: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.dayComments,1日へのコメント,Comments on the day,日記(今日の画面と日記の流れ)。英語は未確認
 diary.totalOf,{day}の合計,Total for {day},日記(今日の画面と日記の流れ)。英語は未確認
@@ -456,6 +456,8 @@ common.countOf,{name}の数,Number of {name},どの画面でも使う言葉。�
 common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
 common.name,名前,Name,どの画面でも使う言葉。英語は未確認
 common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
+edit.name,名前,Name,運動を直す窓。英語は未確認
+edit.delete,この記録を削除,Delete this record,記録を直す窓。英語は未確認
 edit.day,日,Day,記録を直す窓。英語は未確認
 edit.day.bad,{from}から{to}までの日を選んでください。,Choose a day from {from} to {to}.,記録を直す窓。英語は未確認
 edit.gone,この記録は、ほかの端末かAIが消したため、変更は入っていません。,"This record was deleted on another device or by AI, so your change was not saved.",記録を直す窓。英語は未確認
@@ -677,7 +679,7 @@ weight.top.week,7日前より {d}{wu},{d}{wu} vs. 7 days ago,今日の画面の�
 weight.top.goal,目標まで あと {n}{wu},{n}{wu} to target,今日の画面の一番上の体重。英語は未確認
 weight.top.add,体重を入れる,Add weight,今日の画面の一番上の体重。英語は未確認
 weight.top.none,体重を入れると、ここに折れ線が出ます。,Enter your weight to see your line here.,今日の画面の一番上の体重。英語は未確認
-weight.top.one,明日も入れると、折れ線が始まります。,Enter it tomorrow too and your line begins.,今日の画面の一番上の体重。英語は未確認
+weight.top.one,次の日も入れると、折れ線が始まります。,Enter it on another day and your line begins.,今日の画面の一番上の体重。英語は未確認
 weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
 weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
 weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
@@ -765,7 +767,7 @@ hist.week.ex,運動 {n} kcal,Exercise {n} kcal,履歴の画面。英語は未確
 hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
 hist.week.target,目標は {lo}〜{hi} kcal。,Target: {lo}–{hi} kcal. ,履歴の画面。英語は未確認
 hist.rightNet,　右の数字は差し引きkcal,  Numbers on the right are net kcal,履歴の画面。英語は未確認
-diary.flow.empty,今日の画面で、食事や運動のえんぴつのボタンから日記を書くと、ここに新しい順で並びます。,"Write with the pencil buttons on the Today screen and your entries line up here, newest first.",日記の流れ。英語は未確認
+diary.flow.empty,今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。,"Write with the pencil buttons on the Today screen and your entries line up here, newest first.",日記の流れ。英語は未確認
 diary.flow.more,もっと前を見る,Show earlier,日記の流れ。英語は未確認
 diary.flow.eaten,食べた {n}kcal,Eaten {n}kcal,日記の流れ。英語は未確認
 diary.flow.ex,運動 {n}kcal,Exercise {n}kcal,日記の流れ。英語は未確認

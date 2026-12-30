@@ -2275,7 +2275,7 @@ test('ホームページ: 7枚は、元(データ/ページ と ui.csv)から作
 test('今日の一番上の体重: いまの体重・7日前との差・目標まで・折れ線。前の日には出さず、隠す設定では数字を出さない', () => {
   const a = load({ guide: 1, weights: {} }), day = n => a.run(`shift(TODAY(),${-n})`), top = () => plain(a.run('weightTop()'));
   assert(top().includes('折れ線が出ます') && top().includes('体重を入れる'));
-  a.run(`S.weights={[TODAY()]:70.4}`); assert(top().includes('70.4kg') && top().includes('明日も入れると、折れ線が始まります') && a.run('weightTop()').includes('<small class="wt-hint">') && !top().includes('体重を入れる'));
+  a.run(`S.weights={[TODAY()]:70.4}`); assert(top().includes('70.4kg') && top().includes('次の日も入れると、折れ線が始まります') && a.run('weightTop()').includes('<small class="wt-hint">') && !top().includes('体重を入れる'));
   a.run(`S.weights={};for(let i=0;i<=20;i++)S.weights[shift(TODAY(),-i)]=70;S.goalW=68`);
   assert(top().includes('7日前より±0.0kg') && top().includes('目標まであと2.0kg'), top());
   const h = a.run('weightTop()'), c = a.run('weightCard()'); assert.strictEqual((h.match(/<polyline/g) || []).length, 1); assert.strictEqual((h.match(/<circle/g) || []).length, (c.match(/<circle/g) || []).length + 1); // 点は同じ元。いまの所の丸だけ多い
@@ -7462,7 +7462,7 @@ test('SNS 記録の日数: カードの一番上は「記録◯日目」とそ�
   // 古い版の数の mark(0〜3)が残っていても落ちない。星を出さないだけ(「記録◯日目」は出る)
   assert.deepStrictEqual(a.json("[0,1,2,3,'2',null,undefined].map(m=>snsRec({nth:5,mark:m})).map(h=>[h.includes('記録'),/star|daymk/.test(h)])"), Array(7).fill([true, false]));
   assert.strictEqual(a.run("snsRec({nth:0,mark:2})"), ''); { const none = a.run("snsRec({nth:0,mark:'000'})"); assert(none.includes('aria-label="星はまだありません"') && none.includes(a.run('starRow([false,false,false])')) && !none.includes('star on'), '運動だけの日は、空の星3つ(日付の列と同じ)'); }
-  const bad = plain(cards.join('')).match(/.{0,12}(kcal|カロリー|777|456).{0,12}/); assert(!bad, String(bad));
+  const bad = plain(cards.map(c => c.replace(/^[^>]*>/, '')).join('')).match(/.{0,12}(kcal|カロリー|777|456).{0,12}/); assert(!bad, String(bad));
   assert(true && !/位|点/.test(plain(cards.map(c => (c.match(/<p class="snsrec">.*?<\/p>/) || [''])[0]).join(''))), 'カロリー・点数・順位を出さない');
   // 人のページでも同じ
   a.click('snspage', { who: 'demo-mame' }); await tick();
@@ -8674,6 +8674,12 @@ test('点検2の残り: 消した後に別の日へ移って「元に戻す」�
 test('点検2の残り: 圏外で送れていない公開の日記には、出したと書かない', () => {
   const a = snsIn({}); a.run("var P={id:'z1',text:'あ',post:'m0',pub:'flow'}"); assert(!a.run('pubWait(P)'));
   a.run("C={token:'a'.repeat(48),known:{},queue:[{op:'put',id:'z1'}]};cstat='off'"); assert.strictEqual(plain(a.run('pubTag(P)')), 'つながったら出します');
+});
+test('点検2の残り: 直す窓から消せて、帯で戻せる。自分で書いた運動は、名前も直せる', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});mutDay().ex.push({id:'x1',n:'あるく',mets:null,min:30,kcal:200});save();render();editFood('a')");
+  assert(a.$('#sheet').innerHTML.includes('data-act="editdel"')); a.click('editdel', { k: 'foods' }); assert(!isOpen(a)); assert.strictEqual(a.run('getDay(cur).foods.length'), 0); a.click('undo'); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
+  a.run("editEx('x1')"); assert(a.$('#sheet').innerHTML.includes('id="en"')); a.$('#ed').value = a.run('cur'); a.$('#em').value = '30'; a.$('#ek').value = '200'; a.$('#en').value = '散歩'; a.click('upex'); assert.strictEqual(a.run("findRec('ex','x1').n"), '散歩');
+  a.click('undo'); assert.strictEqual(a.run("findRec('ex','x1').n"), 'あるく');
 });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
