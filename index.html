@@ -692,6 +692,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snstx{min-width:0} .snstx .dtx{margin:0 0 2px;font-size:16px;line-height:1.5}
 .snsnames{margin:2px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:-4px} .snsfs{flex-basis:100%} .snsfs[hidden]{display:none} .snsr .snsfo[aria-expanded="true"]{background:var(--field)} .snsr .snsfo svg{width:22px;height:22px;fill:none;stroke:var(--sub);stroke-width:1.7;stroke-linecap:round} .snsfs .rb{border-color:transparent;background:none}
+.snsr .snsfo{border-color:transparent;background:none} .snsauto:has(.snsaw){position:relative} .snsaw summary{position:absolute;top:-10px;right:0;padding:0 4px 0 16px;display:flex;align-items:center;min-height:40px;font-size:13px;color:var(--sub);text-decoration:underline;list-style:none} .snsaw summary::-webkit-details-marker{display:none} .snsc>.snsrec,.snsc>.snsrec b,.snsc>.snsrec .daymk{color:var(--sub);font-weight:400}
 .snsr .rb{width:40px;padding:0;display:grid;place-items:center;font-size:18px;color:var(--ink)} .snsr .rb i{font-style:normal;transition:scale .15s var(--spring)}
 .gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--edge);min-width:40px;min-height:40px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor}
 .gbb[aria-pressed="true"][data-v="1"]{color:#06231F} .gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok);stroke:var(--ok)} .gbb[aria-pressed="true"][data-v="-1"]{color:#1B1336} .gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo);stroke:var(--boo)}
@@ -2453,6 +2454,7 @@ const WORDS={
 'mi.first':['はじめまして。さっき食べた物を、1つ入れてみよか。','Welcome! Add one thing you just ate.'],
 'meter.say.pBig':['たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。','Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.'],
 'today.lack.food':['{food}など','e.g. {food}'],
+'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとこと・写真などが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note, photo and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4864,7 +4866,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.155'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.156'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -10591,7 +10593,7 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
     if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
     snsDraw()})}
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
-const snsAutoPick=(on,act)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p><p class="note">${t('sns.auto.what')}</p><div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
+const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}</p></details>`:`<p class="note">${t('sns.auto.what')}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
 function snsJoinView(){const m=SNSME,
     bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`,
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
@@ -10673,7 +10675,7 @@ function snsCardDraw(who,id){const k=snsKey(who,id),e=snsFind(who,id),el=tab==='
 function snsFlowView(){const L=snsV.items,seg=(v,l)=>`<button class="chip${snsV.tab===v?' on':''}" data-act="snstab" data-v="${v}" aria-pressed="${snsV.tab===v}">${l}</button>`;
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
-  ${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset')}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
+  ${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
   ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
   <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map(e=>snsCard(e)).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>`}</div>${snsMoreBtn(snsV.next,L)}`}
 /* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */

@@ -7643,6 +7643,7 @@ test('SNS 公開: ひとことも写真も無くても、参加中の人は記�
 test('SNS 公開: 「食事を入れたら公開する」。参加の画面で選ぶ。今日の食事の1品目で出る。非公開にした物は戻さない。参加していない人・非公開の人・前の日には出さない', async () => {
   const j = load({ guide: 1, snsTry: true }); j.run("tab='sns';snsV.name='なまえ'"); j.view(); await tick(); j.run('snsStep(SNSSTEPS)');
   const v = j.view(); assert(v.includes(tx(j, 'sns.auto.what')) && v.includes('data-act="snsjauto"') && /data-v="1" aria-pressed="true"/.test(v), '何が出るかを書いて、選ぶ(初めは「入れたら公開する」)');
+  { const f = snsIn({}); f.run("tab='sns';render()"); const h = f.view(); assert(h.includes(tx(f, 'sns.auto.brief')) && h.includes('class="snsaw"') && h.includes(tx(f, 'sns.auto.what')), '流れの上の箱:要点だけ見せて、全文は「くわしく」の中に残す'); assert(/量・カロリー・体重は出ません/.test(tx(f, 'sns.auto.brief')) && !v.includes('class="snsaw"'), '参加の画面は、たたまずに全文'); }
   assert(/後から足した物/.test(tx(j, 'sns.auto.what')) && /量・カロリー・体重は出ません/.test(tx(j, 'sns.auto.what')));
   j.run('snsV.agree=true;snsJoin()'); await tick(); await tick(); assert.deepStrictEqual(j.json('[S.snsAuto,S.snsPriv]'), [true, false]);
   const a = snsIn({}), me = a.run('SNSME.who'), add = m => a.run(`copyFood({n:'バナナ',g:100,v:vec({kcal:90})},${m})`), posts = () => a.json("diaryNotes(TODAY()).filter(n=>n.post).map(n=>[n.post,n.pub||''])");

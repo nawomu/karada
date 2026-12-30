@@ -1693,3 +1693,4 @@ meter.egg,(卵で約{n}個ぶん), (about {n} eggs),メーターのひとこと�
 mi.first,はじめまして。さっき食べた物を、1つ入れてみよか。,Welcome! Add one thing you just ate.,右上のブロミー。記録がまだ1つも無い人に。英語は未確認
 meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。,Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.,メーターのひとこと。1食では無理な量の時。英語は未確認
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
+sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとこと・写真などが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note, photo and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
