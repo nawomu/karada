@@ -358,6 +358,9 @@ today.lastDays.one,この{n}日間,Last {n} day,今日の画面。英語は未�
 today.lastDays.other,この{n}日間,These {n} days,今日の画面。英語は未確認
 today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は未確認
 today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日の画面。英語は未確認
+today.lack.lead,足りない物,Still short,今日の画面。英語は未確認。カロリーの段のすぐ下の1行(計算は「とるとよいもの」と同じ advise)
+today.lack.item,{name} あと{n},{name} {n} to go,今日の画面。英語は未確認
+meal.fold.count,{n}品,{n} items,今日の画面。英語は未確認。たたんだ食事の段の見出し
 today.sugg.title,{day}とるとよいもの,{day}: good to eat,今日の画面。英語は未確認
 today.sugg.fromDays.one,{n}日分から計算,Based on {n} day,今日の画面。英語は未確認
 today.sugg.fromDays.other,{n}日分から計算,Based on {n} days,今日の画面。英語は未確認

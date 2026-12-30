@@ -226,6 +226,15 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .grp{font-size:12px;color:var(--sub);font-weight:600;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)} .grp.g0{border-top:0;padding-top:0;margin-top:4px}
 .nut .st small{margin:0 3px 0 1px;font-size:11px}
 .ngrp{border-top:1px dashed var(--line);margin-top:6px}
+/* 今日の画面の、入れた食事の中身(たたむ。開くと、品物の行)。見出しは、食べた物の名前を1行と、品数 */
+.mfold summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--sub);list-style:none;cursor:pointer}
+.mfold summary::-webkit-details-marker{display:none}
+.mfold summary::after{content:"▸";color:var(--sub)} .mfold[open] summary::after{content:"▾"}
+.mfold .mnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mfold .mct{flex:none;white-space:nowrap}
+/* 足りない物の1行(カロリーの段のすぐ下。押すと、栄養素の段へ) */
+.lack{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:8px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.5;text-align:left}
+.lack>b{flex:none;color:var(--sub);font-weight:400} .lack>span{flex:1;min-width:0} .lack i{font-style:normal;color:var(--sub)} .lack .nw{display:inline-block;margin-right:10px;white-space:nowrap}
+#nutcard{scroll-margin-top:84px}
 .ngrp summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;list-style:none}
 .ngrp summary::-webkit-details-marker{display:none}
 .ngrp summary::before{content:"▸";color:var(--sub)} .ngrp[open] summary::before{content:"▾"}
@@ -1094,6 +1103,9 @@ const WORDS={
 'today.lastDays.other':['この{n}日間','These {n} days'],
 'today.legend.2':['食べた・運動','Eaten · exercise'],
 'today.legend.3':['食べた・運動・差し引き','Eaten · exercise · net'],
+'today.lack.lead':['足りない物','Still short'],
+'today.lack.item':['{name} あと{n}','{name} {n} to go'],
+'meal.fold.count':['{n}品','{n} items'],
 'today.sugg.title':['{day}とるとよいもの','{day}: good to eat'],
 'today.sugg.fromDays.one':['{n}日分から計算','Based on {n} day'],
 'today.sugg.fromDays.other':['{n}日分から計算','Based on {n} days'],
@@ -3749,7 +3761,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.135'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.136'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8088,6 +8100,9 @@ function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net
     if(miss[i])o.any=true;
     return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b> ${txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?[k>1&&st==='under'&&base&&!NOSUG.includes(i)?`<span>${t('today.nut.today',{day:dw,n:pc(tot[i],i)})}</span>`:'',from(i)].filter(Boolean).join(' '):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
   return o}
+/* 入れた食事の中身は、たたんで出す(阿部さん 2026-12-30「終わったことそんなに見ない」「タップしたら開いてみる」)。見出しは、食べた物の名前を1行(入りきらない分は…)と品数。
+   開いているかは openG(メモリだけ。保存しない。日ごとに別。ほかの日を開くと、たたんだ形から)。AIを待つ文と、日記のひとことは、たたまない(外に出す) */
+const mealFoldHead=(mi,its,og='meal'+mi+'@'+cur)=>`<details class="mfold" data-og="${og}"${openG.has(og)?' open':''}><summary><span class="mnm">${its.map(e=>esc(foodNm(e))).join(t('common.listSep'))}</span><span class="mct">${t('meal.fold.count',{n:its.length})}</span></summary>`;
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const vs=viewStats(),day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=vs,planned=planOf(cur);
   const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
@@ -8112,6 +8127,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
       '');
   const why=!lines?'':hk&&multi&&!rest?`<button class="why" data-act="why"><span class="tx">${lines}</span><span aria-hidden="true">›</span></button>`:`<div class="why"><span class="tx">${lines}</span></div>`;
   const any=hasRec();
+  // とるとよい物の計算(advise)は1回だけ。上の「足りない物」の1行と、下の「とるとよいもの」の段が、同じ答えを読む(出す数も同じ。advise が、多くても3つにしぼる)
+  const has=ks.some(d=>getDay(d).foods.length),A=has?advise(vs):null;
+  const lack=A&&!rest&&A.tips.length?`<button class="lack" data-act="tonut"><b>${t('today.lack.lead')}</b><span>${A.tips.map(x=>`<span class="nw">${t('today.lack.item',{name:N[x.i][1],n:`<b class="num">${fmt(x.need,x.i)}</b>${N[x.i][2]}`})}</span>`).join('')}</span><i aria-hidden="true">›</i></button>`:'';
   const rel=relDay(cur);
   const other=cur!==TODAY();
   let h=`<div class="datebar stick${other?' other':''}"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
@@ -8120,7 +8138,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   ${note}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
-  </div>${zLine(state)}
+  </div>${lack}${zLine(state)}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
@@ -8148,9 +8166,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
     h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+
-      (its.length?its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+askRows(mi)+
-      (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+postLine(cur,'m'+mi)+'</div>';
+      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+
+      (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
   });
   h+=undoCard(cur)+boardCard(cur)+diaryCard(cur); // 伝言板と日記は食事の欄のすぐ下。上に置くと、食べた量とブロッコZが下がる(阿部さん 2026-12-28)
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r0(r.eat),lineTop(r,hi0)))),isNow=cur===TODAY();
@@ -8159,7 +8177,6 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     h2+=`<div class="card"><div class="sec-h"><h2>${t('today.lastDays',{n:nd,count:nd})}</h2><span class="sum">${hk?t('today.legend.2'):t('today.legend.3')}</span></div>`+
     dl.map(r=>dayRow(r,lo0,hi0,mxd,{head:head(r.k),sub:sub(r)})).join('')+'</div>'}
   // おすすめ
-  const has=ks.some(d=>getDay(d).foods.length),A=has?advise(vs):null;
   const WK=A&&cur===TODAY()&&!rest&&k<7?weekTips(T,room,vs.cp,A.tips.map(x=>x.i)):[];
   const unk=N.some((_n,i)=>!NOSUG.includes(i)&&i<FINE&&T[i][0]!=null&&unknownNut(i,miss,ks));
   h2+=`<div class="card"><div class="sec-h"><h2>${t('today.sugg.title',{day:dw})}</h2><span class="sum">${multi&&k>1?t('today.sugg.fromDays',{n:k,count:k}):t('today.sugg.fromDay',{day:dw})}</span></div>`+
@@ -8175,7 +8192,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   h+=weightCard(cur)+spans+h2; // 体重は記録の欄のすぐ下(前の日を開いているときは、その日の体重を入れられる)
   // 栄養素
   if(!hasFood())return h+`<div class="card"><div class="sec-h"><h2>${t('common.nutrients')}</h2></div><div class="empty">${t('today.nut.empty')}</div></div>`;
-  h+=`<div class="card"><div class="sec-h"><h2>${t('common.nutrients')}</h2><span class="sum">${multi&&k>1?t('today.nut.avg',{day:dw,n:k}):t('today.nut.band')}</span></div>`;
+  h+=`<div class="card" id="nutcard"><div class="sec-h"><h2>${t('common.nutrients')}</h2><span class="sum">${multi&&k>1?t('today.nut.avg',{day:dw,n:k}):t('today.nut.band')}</span></div>`;
   const NR=nutRows(vs,dw),row=i=>NR.row(i);
   // いつも見る項目は上に並べ、残りは分類ごとにたたむ(たたんだ中の不足・超過は見出しに件数を出す)
   h+=`<h3 class="grp g0">${t('common.pinned')}</h3>`+(pinIds().map(i=>row(i).h).join('')||`<div class="empty">${t('today.nut.pinHint',{goals:t('common.goals')})}</div>`);
@@ -11415,6 +11432,7 @@ document.addEventListener('click',ev=>{
   else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
   else if(a==='why')whySheet();
+  else if(a==='tonut'){const el=$('#nutcard');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})}
   else if(a==='crown')crownSheet();
   else if(a==='wtop')weightGo();
   else if(a==='fab')fabSet(!fabOn);

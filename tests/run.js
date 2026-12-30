@@ -3309,7 +3309,7 @@ test('離れて戻った時: 30分をこえたら今日を開く。短い間や�
 });
 test('とるとよいもの: 読むだけの文字(押す所は無い)。名前・量・増える分が出る', () => {
   const a = load({ guide: 1 }); a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV));render()");
-  const card = a.view().split('<div class="card">').find(x => x.includes('とるとよいもの</h2>'));
+  const card = a.view().split('<div class="card').find(x => x.includes('とるとよいもの</h2>')); // 次の栄養素のカードは id 付き。どのカードの始まりでも切る
   assert(card && !card.includes('<button') && !card.includes('class="chips"') && /<p class="sgl">[^<]+ \d+g <small>\+[^<]+<\/small>/.test(card), card);
 });
 test('体重: ただ1件の体重を消したら、計算に使う体重も初めの値に戻る', () => {
@@ -7771,6 +7771,60 @@ test('知らせる: 数はサーバーの下書き・受け口と同じ。裏側
     assert.deepStrictEqual([n('req_people'), n('req_batch'), n('req_len'), n('req_rows')], [L.reqPeople, L.reqBatch, L.nameMax, L.reqRowsMax]); }
   assert.strictEqual((APPSRC.match(/reqMock\.send\(/g) || []).length, 1); assert.strictEqual((APPSRC.match(/reqBack\.send\(/g) || []).length, 1);
   assert.strictEqual((APPSRC.match(/S\.foodReq!==false/g) || []).length, 1);
+});
+
+/* ===== 今日の画面をたたむ(2026-12-30。版136。ONLY='今日をたたむ' node tests/run.js) ===== */
+test('今日をたたむ: 入れた食事の中身は、たたんで出す。見出しは食べた物の名前と品数。開いた事は、その日だけ覚える。AI待ちと日記のひとことは外', () => {
+  const a = load({ guide: 1 });
+  a.run("food(0,vec({kcal:100}),{n:'なっとう',m:0});food(0,vec({kcal:200}),{n:'ごはん',m:0});food(0,vec({kcal:300}),{n:'ラーメン',m:1});putPost(TODAY(),'m0','あさのひとこと');render()");
+  const folds = () => a.view().match(/<details class="mfold"[^]*?<\/details>/g) || [];
+  let F = folds(); assert.strictEqual(F.length, 2, '入れた食事だけ(朝と昼)');
+  assert(F.every(f => !/<details[^>]* open/.test(f)), '初めは、たたんである');
+  const sum = f => plain(f.match(/<summary>[^]*?<\/summary>/)[0]);
+  assert.strictEqual(sum(F[0]), plain('なっとう' + tx(a, 'common.listSep') + 'ごはん' + '2品')); assert.strictEqual(sum(F[1]), plain('ラーメン1品'));
+  // 中に、品物の行・食事を見る・セットにする。外に、日記のひとこと
+  assert.strictEqual((F[0].match(/class="item fd/g) || []).length, 2); assert(F[0].includes('data-act="mealview"') && F[0].includes('data-act="saveset"') && !F[1].includes('data-act="saveset"'));
+  assert(!F.some(f => f.includes('あさのひとこと')) && a.view().includes('あさのひとこと'), '日記のひとことは、たたまない');
+  assert.strictEqual((a.view().match(/class="item fd/g) || []).length, 3, '品物の行は、たたみの中だけ');
+  assert.strictEqual(a.view().split('class="item fd').length - 1, F.join('').split('class="item fd').length - 1);
+  // 合計のカロリーは、たたんでも見出しの横に出たまま
+  assert(/data-ms="0">[^]*?300/.test(a.view().split('<details class="mfold"')[0]), '朝食の合計は、たたみの外');
+  // 開くと覚える(描き直しても開いたまま)。ほかの日は、たたんだ形から
+  const og = F[0].match(/data-og="([^"]+)"/)[1]; assert.strictEqual(og, 'meal0@' + a.run('TODAY()'));
+  a.handlers.toggle.forEach(f => f({ target: { open: true, dataset: { og } } })); a.run('render()');
+  F = folds(); assert(/<details[^>]* open/.test(F[0]) && !/<details[^>]* open/.test(F[1]), '開いた段だけ、開いたまま');
+  a.run("cur=day(1);food(1,vec({kcal:100}),{n:'きのうの朝',m:0});render()");
+  assert(folds().length === 1 && !/<details[^>]* open/.test(folds()[0]), 'ほかの日は、たたんだ形から');
+  a.run('cur=TODAY();render()'); a.handlers.toggle.forEach(f => f({ target: { open: false, dataset: { og } } })); a.run('render()');
+  assert(folds().every(f => !/<details[^>]* open/.test(f)));
+  // 作る所は1か所
+  assert.strictEqual(APPSRC.split('class="mfold"').length - 1, 1); assert.strictEqual(APPSRC.split('mealFoldHead(').length - 1, 1, '使う所は、食事のカードの1か所');
+  // AI待ちの文は、たたみの外
+  assert(/'<\/details>':''\)\+askRows\(mi\)\+postLine\(cur,'m'\+mi\)/.test(APPSRC));
+});
+test('今日をたたむ: カロリーの段のすぐ下に「足りない物」の1行。とるとよいものと同じ答え。おやすみ・記録なし・足りている時は出さない。押すと栄養素の段へ', () => {
+  const a = load({ guide: 1 }), row = () => (a.view().match(/<button class="lack"[^]*?<\/button>/) || [''])[0];
+  assert.strictEqual(row(), '', '記録なしでは出さない');
+  a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV));render()");
+  const tips = a.json('advise(viewStats()).tips.map(x=>({nm:N[x.i][1],need:fmt(x.need,x.i),u:N[x.i][2]}))'), top = tips.length;
+  assert.strictEqual(top, 3, '出す数は、advise がしぼる数(3つ)と同じ');
+  const r = row(); assert(r.includes('data-act="tonut"') && plain(r).startsWith(plain(tx(a, 'today.lack.lead'))), r);
+  assert.strictEqual((r.match(/class="nw"/g) || []).length, top);
+  tips.slice(0, top).forEach(x => assert(plain(r).includes(plain(tx(a, 'today.lack.item', { name: x.nm, n: x.need + x.u }))), x.nm + ' / ' + plain(r)));
+  // 下の「とるとよいもの」と同じ順・同じ数字
+  const card = a.view().split('<div class="card').find(x => x.includes('とるとよいもの</h2>')), adv = card.split('<div class="adv">').slice(1, 1 + top).map(plain);
+  tips.slice(0, top).forEach((x, i) => assert(adv[i].startsWith(plain(x.nm)) && adv[i].includes(x.need + plain(x.u)), adv[i]));
+  // 場所:カロリーの段のすぐ下で、食事の段より上
+  const v = a.view(); assert(v.indexOf('class="hero"') < v.indexOf('class="lack"') && v.indexOf('class="lack"') < v.indexOf('data-ms="0"'));
+  // 計算は1回だけ。押すと栄養素の段へ
+  assert.strictEqual(APPSRC.split('advise(vs)').length - 1, 1, 'vToday の中で advise を呼ぶ所は1か所');
+  assert.strictEqual(v.split('id="nutcard"').length - 1, 1);
+  let went = 0; a.$('#nutcard').scrollIntoView = () => went++; a.click('tonut'); assert.strictEqual(went, 1);
+  // おやすみの日は出さない
+  a.click('rest'); assert(a.run('isRest(cur)')); assert.strictEqual(row(), '', 'おやすみの日');
+  // 足りている時は出さない
+  const b = load({ guide: 1 }); b.run("food(0,targets().map(x=>x[0]==null?0:x[0]*1.05),{n:'ぜんぶ',m:0,g:100});render()");
+  if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
 let failed = 0;
