@@ -1246,8 +1246,8 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
   assert(/class="am">[^<]*<\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
-test('声をかけるブロッコZ: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
-  const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZLINES')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
+test('声をかけるブロミー: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
+  const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
   a.run('LIMITS.nowMeal=[0,24,24];render()'); assert(is('ask1', 'call').includes('data-act="food" data-m="1"'), '押すと昼食の入力へ');
   a.run("food(0,vec({kcal:300}),{n:'パン',m:0});render()"); is('done0', 'good');
   a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); is('done1', 'good');
@@ -4075,29 +4075,29 @@ test('さがす: 食べた人の言葉で、材料より先に食べる物が出
   top('唐揚げ定食'); a.click('build', { id: 'teishoku' }); assert.deepStrictEqual(a.json("Object.keys(fs.bld.n).filter(i=>fs.bld.n[i]).map(i=>fs.bld.b[4][i][0])"), ['ご飯', '味噌汁', '唐揚げ']);
   a.click('bldsub', { i: '0' }); a.click('bldadd', { i: '2' }); a.click('bldgo'); assert.strictEqual(a.json('getDay(cur).foods[0].n'), '定食(味噌汁・唐揚げ2)');
 });
-test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同じ。押すとダッシュ、続けて5回でプンプン。さわらないと描くのをやめる。絵は上の1人だけ', () => {
+test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同じ。押すとダッシュ、続けて5回でプンプン。さわらないと描くのをやめる。絵は、右上のブロミーと左下のZの1人ずつ', () => {
   require('child_process').execFileSync('node', [path.join(__dirname, '..', 'tools', 'build_run.js'), '--check'], { stdio: 'pipe' });
   const a = load({ guide: 1 }), Z = a.json('ZRUN'), n = Z.art.split('~').length - 1;
   for (const k of ['run', 'stand', 'mad', 'call', 'good', 'joy', 'sad', ...a.json('ZJOYS')]) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
   a.run(`var RAF=[],NOW=1e12,oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
-    var UP={innerHTML:'',dataset:{k:'joy'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .coach .logo'?UP:oldQ(q);$('#sheet').inert=true;zOn=false;zc=null;zx=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
-  assert(!a.view().includes('class="zline"') && (a.view().match(/class="logo"[^>]*data-k=/g) || []).length === 1, '今日の画面のブロッコZは、上の1人だけ(絵なしのひとことの段は無い)');
-  a.run("UP.dataset.k='call';zWake();step(0);step(40)"); assert.strictEqual(a.run('zc.k'), 'call'); assert(/<mask/.test(a.run('UP.innerHTML')) && a.run('UP.innerHTML').includes('id="zcoach"') && !/~|NaN|undefined/.test(a.run('UP.innerHTML')));
+    var UP={innerHTML:'',dataset:{k:'joy'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .zline .logo'?UP:q==='#view .coach .logo'?null:oldQ(q);$('#sheet').inert=true;zOn=false;zS=[null,null];zx=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
+  assert.deepStrictEqual((a.view().match(/data-who="[^"]+"/g) || []), ['data-who="mi"', 'data-who="z"'], '1画面に、同じキャラは1人');
+  a.run("UP.dataset.k='call';zWake();step(0);step(40)"); assert.strictEqual(a.run('zS[1].k'), 'call'); assert(/<mask/.test(a.run('UP.innerHTML')) && a.run('UP.innerHTML').includes('id="zline"') && !/~|NaN|undefined/.test(a.run('UP.innerHTML')));
   a.run("UP.dataset.k='joy';step(40)");
   // 3食そろった時のおどり:印(joy:1)の付いた物を、n 回ずつ順に回す。どれも星が出て、形がくずれない
   assert(a.json('ZJOYS').length >= 6 && a.json('ZJOYS').every(k => a.run(`ZMODE['${k}'].n>0&&!!ZRUN[ZMODE['${k}'].pose]`)), 'おどりは6種より多く、形と回数がある');
-  a.run("var SEEN={};for(let i=0;i<2600;i++){step(33);SEEN[zc.k]=1;if(/NaN|undefined|~/.test(UP.innerHTML))SEEN.bad=1;if(!UP.innerHTML.includes('var(--gold)'))SEEN.nostar=1}zSeen=0");
+  a.run("var SEEN={};for(let i=0;i<2600;i++){step(33);SEEN[zS[1].k]=1;if(/NaN|undefined|~/.test(UP.innerHTML))SEEN.bad=1;if(!UP.innerHTML.includes('var(--gold)'))SEEN.nostar=1}zSeen=0");
   assert.deepStrictEqual(Object.keys(a.json('SEEN')).sort(), a.json('ZJOYS').sort(), '全部のおどりが順に出る');
   a.run("UP.dataset.k='good';zWake();step(40)");
-  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zc.k'), 'dash'); a.run('for(let i=0;i<50;i++)step(33)'); assert.strictEqual(a.run('zc.k'), 'good', 'ダッシュは短い間だけで、元の姿にもどる');
-  a.run('NOW+=4000;for(let i=0;i<5;i++){NOW+=200;zPoke()}step(40)'); assert.strictEqual(a.run('zc.k'), 'mad', '3秒に5回でプンプン'); assert(!/~|NaN|undefined/.test(a.run('UP.innerHTML')));
-  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zc.k'), 'mad', 'プンプンの途中で押しても、切らない');
-  a.run('for(let i=0;i<60;i++)step(33)'); assert.strictEqual(a.run('zc.k'), 'good', 'プンプンも、元の姿にもどる');
+  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zS[1].k'), 'dash'); a.run('for(let i=0;i<50;i++)step(33)'); assert.strictEqual(a.run('zS[1].k'), 'good', 'ダッシュは短い間だけで、元の姿にもどる');
+  a.run('NOW+=4000;for(let i=0;i<5;i++){NOW+=200;zPoke()}step(40)'); assert.strictEqual(a.run('zS[1].k'), 'mad', '3秒に5回でプンプン'); assert(!/~|NaN|undefined/.test(a.run('UP.innerHTML')));
+  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zS[1].k'), 'mad', 'プンプンの途中で押しても、切らない');
+  a.run('for(let i=0;i<60;i++)step(33)'); assert.strictEqual(a.run('zS[1].k'), 'good', 'プンプンも、元の姿にもどる');
   a.run('for(let i=0;i<3000&&RAF.length;i++)step(33)'); assert.deepStrictEqual(a.json('[zOn,RAF.length]'), [false, 0], '1分ほどで休む');
   a.run('zWake(false);step(33)'); assert.strictEqual(a.run('zOn'), false, '画面を作り直しただけでは、起きない');
   a.run('zWake();step(33)'); assert.strictEqual(a.run('zOn'), true);
   a.run("$('#sheet').inert=false;step(33)"); assert.strictEqual(a.run('zOn'), false, '窓を開いている間は描かない');
-  a.run("$('#sheet').inert=true;UP=null;zPoke();step(33)"); assert.deepStrictEqual(a.json('[zOn,RAF.length]'), [false, 0], '上のブロッコZが出ない画面で押しても、こわれない');
+  a.run("$('#sheet').inert=true;UP=null;zPoke();step(33)"); assert.deepStrictEqual(a.json('[zOn,RAF.length]'), [false, 0], '絵が出ない画面で押しても、こわれない');
   a.run("matchMedia=()=>({matches:true});zx=null;zOn=false;RAF=[];zWake();zPoke()"); assert.deepStrictEqual(a.json('[zx,zOn,RAF.length]'), [null, false, 0], '動きを減らす設定では、動かない');
 });
 test('一覧の「＋」: 量の画面を通らずに、書いてある量のまま1回で入る', () => {
@@ -5346,7 +5346,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lrd]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsFoQ(who,id", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'"]);
+  assert.deepStrictEqual(targets.filter(x => x !== "'#view .zline span','jr'"), ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsFoQ(who,id", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'"]);
 });
 test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
   const a = load({ guide: 1 });
@@ -5546,37 +5546,40 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   const root = path.join(__dirname, '..');
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
-test('ブロッコ Z のひとこと: 話す場所は上の吹き出し1つ。今日だけ。様子に合い、押すと次の話に変わり、たまに当たり。おやすみの日は、おやすみの言葉。隠せる', () => {
-  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/<button class="coach"[^>]*><span>([^<]*)<\/span>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
-  assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 40), '短い言葉(場面ごとの線は tools/neta.js)');
-  assert(!a.view().includes('class="zline"') && !APPSRC.includes('zline') && !APPSRC.includes("'znext'"), '絵なしのひとことの段は、無い');
+test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。押すと次、時々おすすめ)、左下はブロッコZ(押すと次の話、たまに当たり)。今日だけ。隠せる', () => {
+  const a = load({ guide: 1 }), get = c => { const m = a.view().match(new RegExp('<button class="' + c + '"[\\s\\S]*?<span>([^<]*)</span>')); return m && m[1]; }, mi = () => get('coach'), say = () => get('zline'), M = a.json('ZMI'), Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
+  assert(Object.values(Z).flat().concat(Object.values(M).flat()).every(x => x && !/^z\./.test(x) && x.length <= 40), '短い言葉(場面ごとの線は tools/neta.js)');
+  assert(Object.values(M).every(l => l.length >= 20), 'ブロミーの言葉は、どの場面にもある');
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
   // 食事を聞いている間(押すと入力へ行く)は、言葉を回さない
-  a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = say(); assert(Z.ask1.includes(ask)); a.run('coachTap=3;zTap=3;render()'); assert.strictEqual(say(), ask); a.run('coachTap=0;zTap=0');
-  // ほめている時:押すと、次の話。3回に1回は、足りない栄養素とおすすめ
-  a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV),{m:0});render()"); const first = say(); assert(Z.done0.includes(first), first);
-  assert.strictEqual(say(), first, '作り直しただけでは変わらない');
-  const tip = a.run('coachTip()'), got = []; for (let i = 0; i < 9; i++) { a.click('coach'); got.push(say()); }
+  a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = mi(); assert(M.ask1.includes(ask)); a.run('coachTap=3;render()'); assert.strictEqual(mi(), ask); a.run('coachTap=0');
+  // ほめている時:押すと、次の言葉。3回に1回は、足りない栄養素とおすすめ
+  a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV),{m:0});render()"); const first = mi(), z0 = say(); assert(M.done0.includes(first), first);
+  assert.strictEqual(mi(), first, '作り直しただけでは変わらない');
+  const tip = a.run('coachTip()'), got = []; for (let i = 0; i < 9; i++) { a.click('coach'); got.push(mi()); }
   assert(tip && got[0] === tip && got[3] === tip && got[6] === tip, '1・4・7回目は、おすすめ: ' + got.join(' / '));
-  assert(got.filter(x => x !== tip).every(x => Object.values(Z).flat().includes(x)) && new Set(got).size >= 4, got.join(' / '));
-  assert(got.includes(a.run("(k=>{const o=zText('under');return o})()")) || true);
+  assert(got.filter(x => x !== tip).every(x => M.done0.includes(x)) && new Set(got).size >= 6, got.join(' / ')); assert.strictEqual(say(), z0, 'ブロミーを押しても、Zの話は変わらない');
+  a.click('znext'); assert(say() !== z0 && mi() === got[8], 'Zを押すと、Zだけ次の話');
   // 全部が出るかは、画面を作り直さずに言葉だけ回す(1000個あるので)
   const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Math.max(...Object.values(Z).map(l => l.length)) * 8};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
   a.run('S.days={};coachTap=0;zTap=0'); only(all('under'), 'none', 'nudge');
   a.run('flat(0,9000)'); only(all('over'), 'over', 'nudge'); a.run('exr(0,100)'); only(all('over'), 'over', 'move'); a.run('rest(0)'); only(all('over'), 'rest');
-  // おやすみの日:上の吹き出しが、おやすみの言葉を言う。押すと、おやすみの話と栄養の話
-  a.run('coachTap=0;zTap=0;render()'); assert(Z.rest.includes(say()), say()); for (let i = 0; i < 6; i++) { a.click('coach'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare).includes(say()), say()); }
-  a.run('S.days={}'); const half = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(half > 320 && half < 480, '2回に1回は、栄養などの話: ' + half);
-  a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
-  a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
+  a.run('coachTap=0;zTap=0;render()'); assert(M.rest.includes(mi()), mi()); for (let i = 0; i < 6; i++) { a.click('znext'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare).includes(say()), say()); }
+  a.run('S.days={}'); const n = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(n > 200 && n < 330, '3回に1回は、栄養などの話: ' + n);
+  // お酒を記録した日:トックリー → 止めるZ → いつもの話
+  assert(!a.run('drank()')); a.run("food(0,FOODS[FOODS.findIndex(f=>f[0]==='ビール')].slice(FV),{m:2});zTap=0;render()"); const who = () => a.view().match(/class="zline"[\s\S]*?data-who="(\w+)"/)[1];
+  assert(who() === 'toku' && a.json('ZSAKE').includes(say())); a.click('znext'); assert(who() === 'z' && a.json('ZWAIT').includes(say())); a.click('znext'); assert(who() === 'z' && Object.values(Z).flat().includes(say()));
+  assert(!/死|一気|イッキ/.test(a.json('ZSAKE.concat(ZWAIT)').join()), 'お酒と死をつなぐ言葉・一気飲みは言わない');
+  a.run('cur=day(1)'); assert(mi() === null && say() === null, '前の日には出さない'); a.run('cur=TODAY()');
+  a.click('hide', { k: 'hideZ' }); assert(mi() === null && say() === null);
 });
 test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、命令形の言葉だけになる。AIに渡す好みにも入る', () => {
-  const a = load({ guide: 1 }), say = () => a.view().match(/<button class="coach"[^>]*><span>([^<]*)<\/span>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT.concat(ZNUDGE)');
+  const a = load({ guide: 1 }), say = () => a.view().match(/<button class="zline"[\s\S]*?<span>([^<]*)<\/span>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT.concat(ZNUDGE)');
   assert(all.every(x => x && !/^zs\./.test(x) && x.length <= 30), '短い言葉');
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');
   a.run("S.type=cleanType({tone:'hard'})");
-  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('coach'); } }
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('znext'); } }
   assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
   a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
 });
@@ -8011,7 +8014,9 @@ const all = [];
 // node tests/run.js 1/3 のように渡すと、3つに分けた1つめだけを回す(3つを同時に回せば、全部を見たことになる)
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
-for (const [name, fn] of cases.splice(0).filter((c, i) => (only ? c[0].includes(only) : i % parts === part - 1) && all.push(c))) {
+// 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする
+const heavy = c => /^(さがす|メーカーの商品|食べない所)/.test(c[0]), dealt = parts > 1 ? [...cases.filter(heavy), ...cases.filter(c => !heavy(c))] : [...cases]; cases.length = 0;
+for (const [name, fn] of dealt.filter((c, i) => (only ? c[0].includes(only) : i % parts === part - 1) && all.push(c))) {
   const t0 = Date.now();
   try { await fn(); const w = Math.round((Date.now() - t0) / 1000); console.log('ok   ' + name + (w > 5 ? ` … ${w}秒` : '')); }
   catch (e) {

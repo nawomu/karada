@@ -1232,9 +1232,8 @@ dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
-z.next,次は{n}だな。{food}なんか、どうだ。,Next up: {n}. How about {food}?,上で声をかけるブロッコZを押したとき。英語は未確認
-z.nextHard,{n}が足りん。{food}を食え。,You need {n}. Eat {food}.,同じ。言い方が「ビシッと」のとき。英語は未確認
-z.hide,ブロッコZのひとことを隠す,Hide Brocco Z’s one-liners,目標・設定。英語は未確認
+z.next,次は{n}やね。{food}なんか、どうやろ?,Next up: {n}. How about {food}?,右上のブロミーを押したとき。英語は未確認
+z.hide,ブロッコZとブロミーのひとことを隠す,Hide the characters’ one-liners,目標・設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
 common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
 hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
@@ -1365,7 +1364,7 @@ grow.broc,ブロッコリー,Broccoli,星あつめとお祝い。英語は未確
 grow.big,大きな株,Big plant,星あつめとお祝い。英語は未確認
 grow.forest,ブロッコの森,Broccoli forest,星あつめとお祝い。英語は未確認
 grow.legend,伝説のブロッコ,Legendary broccoli,星あつめとお祝い。英語は未確認
-coach.yest,昨日が、空っぽだぞ。思い出せる分だけ、どうだ。,Yesterday is empty. Add what you remember?,星あつめとお祝い。英語は未確認
+coach.yest,昨日が、空っぽやねぇ。思い出せる分だけ、どう?,Yesterday is empty. Add what you remember?,右上のブロミー。英語は未確認
 meal.view,{meal}の栄養素を見る,See {meal} nutrients,今日の画面の食事のカード。英語は未確認
 meal.base.snack,1日の目標とくらべています。,Compared with your daily target.,間食の栄養素。英語は未確認
 meal.back,‹ 確認にもどる,‹ Back to review,食事の確認の画面から量を直すときの、戻るボタン。英語は未確認
@@ -1677,3 +1676,5 @@ meter.say.pNext,たんぱく質が、あと{n}。{meal}で入れましょう。,
 meter.say.p,たんぱく質が、あと{n}。明日の分で、足せます。,Protein: {n} short. You can make it up tomorrow.,メーターのひとこと。英語は未確認
 meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n} kcal left for {meal}.,メーターのひとこと。英語は未確認
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
+mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
+toku.aria,トックリーのひとこと:{text} 押すと次へ,Tokkuri says: {text} Tap for another,今日の画面。読み上げ用。お酒を記録した日。名前は仮。英語は未確認
