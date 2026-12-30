@@ -755,12 +755,13 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .two .btn{min-height:44px;padding:10px 4px;font-size:13px}
+.brow{width:100%;height:46px;padding:0 46px 0 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font:inherit;font-size:16px} #brows .clrw{margin:0 0 8px}
 .bulk textarea{width:100%;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font-family:inherit;line-height:1.6;resize:vertical}
 .bline{margin-top:10px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;animation:fadein .3s ease}
 .bline.chk{border-color:var(--over)} .bline .bwhy{color:var(--over)}
 .bh{display:flex;align-items:center;gap:8px} .bh span{flex:1;min-width:0;overflow-wrap:anywhere} .bh small{display:block;font-size:12px;color:var(--sub)}
 .bh .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
-.bq{display:flex;align-items:center;gap:6px;margin-top:6px}
+.bq{display:flex;align-items:center;gap:6px;margin-top:6px} .bq .step{flex:none} .bq .step .amt{min-width:52px;text-align:center;font-size:15px} .bh .chip{flex:none;margin:0 0 0 auto}
 .bq input{width:76px;min-height:40px;padding:6px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--field);text-align:right;font-size:16px}
 .bq .bk{flex:1;min-width:0;font-size:12px;color:var(--sub)} .bq .chip{flex:none;min-height:40px}
 </style>
@@ -1292,7 +1293,7 @@ const WORDS={
 'food.search.amt':['量の言葉を外してさがしました。量は、食品の名前を押すと選べます。','Searched without the amount. Tap a food name to choose how much.'],
 'food.search.cut':['そのままの名前では見つからなかったので、言葉を分けてさがしました。','Nothing matched the full name, so we searched its parts.'],
 'food.bulk.raw':['「{t}」','“{t}”'],
-'food.bulk.title':['文で書いて入れる','Add by writing'],
+'food.bulk.title':['まとめて書いて入れる','Add several at once'],
 'food.bulk.fromSearch':['まとめて入れる(打った言葉を持っていきます)','Add them all at once (keeps what you typed)'],
 'food.rough.title':['カロリーだけで入れる','Enter calories only'],
 'food.cat.aria':['食品の分類','Food categories'],
@@ -1371,7 +1372,12 @@ const WORDS={
 'food.why.tooMuch':['量が多すぎるようなので{max}gにしています。量をお確かめください','That looks like too much, so set to {max}g; please check the amount'],
 'food.why.spoon':['「{amount}」は、大さじ1杯15g・小さじ1杯5gとして計算しています','“{amount}” is counted as 15g per tablespoon and 5g per teaspoon'],
 'food.why.otherFood':['ちがう食品かもしれません','This may be a different food'],
-'food.bulk.ph':['例:ごはん150グラム、納豆1パック、コーヒー','e.g. 150g rice, 1 pack natto, coffee'],
+'food.bulk.ph':['ごはん150グラム、みそ汁、目玉焼き2個、りんご半分','150g rice, miso soup, 2 fried eggs, half an apple'],
+'food.bulk.eg':['例:{t}','e.g. {t}'],
+'food.bulk.row':['{n}品目','Item {n}'],
+'food.bulk.leadRow':['1行に1品ずつ書いてください。食品の表からさがします。量は、確かめる時に直せます(AIには送りません)。','One item per line. We look each up in the food list. You can fix the amounts before adding (nothing is sent to AI).'],
+'food.bulk.toText':['話す・貼り付ける','Speak or paste'],
+'food.bulk.toRows':['1行に1品ずつ書く','One item per line'],
 'food.bulk.aria':['食べたものをまとめて書く','Write everything you ate'],
 'food.bulk.lead':['食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。','Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.'],
 'food.bulk.note':['マイクを押すと、話して入れることもできます。貼り付けもできます。','Tap the microphone to speak, or paste.'],
@@ -2553,7 +2559,7 @@ const WORDS={
 'meter.say.ok':['いいバランスです。','Nice balance.'],
 'mi.aria':['ブロミーのひとこと:{text} 押すと次へ','Brocco Mi says: {text} Tap for another'],
 'toku.aria':['トックリーのひとこと:{text} 押すと次へ','Tokkuri says: {text} Tap for another'],
-'food.bulk.short':['文で書く','Write it'],
+'food.bulk.short':['まとめて書く','Write it all'],
 'food.rough.short':['カロリーだけ','Calories only'],
 'bias.title':['食事ごとのかたより','Meal balance'],
 'bias.days':['この4週間の {n}日','{n} days in the last 4 weeks'],
@@ -5007,7 +5013,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.179'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.180'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -5083,6 +5089,8 @@ const LIMITS={
   photoFull:960,    // 写真の長辺。端末の容量のため(経緯の追記「写真の大きさ」)
   photoThumb:320,   // 一覧の写真の大きさ。理由の記録なし(375pxの画面で足りる大きさと推測)
   // まとめて入れる
+  bulkMin:.12,      // まとめて書いた行の「−」の下の端(8分の1まで。それより少ない量は、数字で打てる)
+  bulkRows:4,       // まとめて書く欄の、はじめの行の数。iPhone のキーボードが出ていても、欄と「さがす」が見える数
   bulkLines:30,     // 一度に読み取る品の数。理由の記録なし(長い貼り付けで画面が固まらないためと推測)
   bulkText:600,     // 打ち込む欄の字数。理由の記録なし(1日ぶんの食事が入る長さと推測)
   bulkCands:6,      // 「ちがうとき」に出す候補の数。理由の記録なし(375pxで2〜3行に収めるためと推測)
@@ -12814,12 +12822,20 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
 /* 文から入れる欄の書きかけ。アプリが閉じても残す(この端末だけ)。付く=打った時、消える=空にした時・入れ終わった時・自分で窓を閉じた時 */
 const BULKKEY=slotKey('karada.bulk'),bulkKeep=tx=>{try{if(tx&&tx.trim())localStorage.setItem(BULKKEY,cut(tx,LIMITS.bulkText));else localStorage.removeItem(BULKKEY)}catch(e){}},bulkKept=()=>lsGet(BULKKEY)||'';
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
-function bulkDraw(){fs.nf=null;const b=fs.bulk;
+/* 1行に1品ずつ書く形(阿部さん 2026-12-31「とりあえずわーっと食べたものを突っ込む。で、一個一個、量を入れていく」)。元は #bulk の文1つだけ。行は、その文を分けて見せているだけ(行を打つと、改行でつないで #bulk に書く)。
+   話す・貼り付ける時は、今までの1つの欄(fs.btx)に切りかえる */
+const bulkRows=tx=>String(tx||'').split(/[\n、]|,\s/).map(x=>x.trim()).filter(Boolean);
+const browOne=(v,i)=>{const ex=t('food.bulk.ph').split(t('common.listSep'))[i];return clrWrap('br'+i,`<input id="br${i}" class="brow" data-br="${i}" enterkeyhint="next" autocomplete="off" value="${esc(v)}" placeholder="${ex?t('food.bulk.eg',{t:ex}):''}" aria-label="${t('food.bulk.row',{n:i+1})}">`)};
+const browBox=tx=>{const L=bulkRows(tx),n=Math.max(LIMITS.bulkRows,Math.min(LIMITS.bulkLines,L.length+1),L.length);return `<div id="brows">${Array.from({length:n},(_,i)=>browOne(L[i]||'',i)).join('')}</div>`};
+const browFirst=()=>[...document.querySelectorAll('.brow')].find(e=>!e.value)||$('#bulk');
+function browTyped(el){const R=[...document.querySelectorAll('.brow')],v=R.map(x=>x.value.trim()).filter(Boolean).join('\n');$('#bulk').value=v;fs.bulk.text=v;if(!fs.bulk.ask)bulkKeep(v);
+  if(el===R[R.length-1]&&el.value.trim()&&R.length<LIMITS.bulkLines)$('#brows').insertAdjacentHTML('beforeend',browOne('',R.length))} // いちばん下に書いたら、次の空の行を出す
+function bulkDraw(){fs.nf=null;const b=fs.bulk,one=!fs.btx,area=`<textarea id="bulk" rows="3"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t('food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
-    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(t('food.bulk.lead'))}</p>
-    ${micWrap('bulk',`<textarea id="bulk" rows="3" data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`)}${countBox('bulk',LIMITS.bulkText,b.text)}
-    <p class="note">${phr(t('food.bulk.note'))}</p>
-    <button class="btn ghost kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
+    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):t('food.bulk.lead'))}</p>
+    ${one?area+browBox(b.text):micWrap('bulk',area)+countBox('bulk',LIMITS.bulkText,b.text)+`<p class="note">${phr(t('food.bulk.note'))}</p>`}
+    <button class="chip" data-act="bulkform">${one?t('food.bulk.toText'):t('food.bulk.toRows')}</button>
+    <button class="btn${b.lines?' ghost':''} kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
     ${C&&C.ai?`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkask">${t('aiask.btn')}</button><p class="note">${phr(t('aiask.note'))}</p>`:`<p class="note">${phr(t('aiask.connect',{settings:t('common.settings'),ai:t('ai.connect')}))}</p>`}<div id="blist"></div></div>`;
   bulkList()}
 const lineCnt=l=>l.f?cntOf(rowKey(l.f)):null;
@@ -12828,17 +12844,22 @@ const lineKcal=l=>l.rough?l.rough.v[IX.kcal]||0:l.f?(l.f[IX.kcal+FV]||0)*(pf(l.g
 const bulkRec=x=>x.rough?{n:x.rough.n,g:100,v:x.rough.v,rough:true}:{n:x.f[0],g:pf(x.g),v:x.f.slice(FV,N.length+FV),...fidProp(ROWFID.get(x.f))};
 /* これから入れる分の合計。下の帯の、「記録する」のすぐ上に出す(一覧が長くても、いつも見える) */
 const bulkSum=ready=>{const x=totals({foods:ready.map(bulkRec).filter(e=>e.g>0),ex:[]});return `<div class="bsum">${S.hideK?'':`<span>${t('food.bulk.sum',{n:`<b class="num">${r0(x.t[IX.kcal])}</b>`})}</span>`}${MTSEEN().slice(0,2).map(i=>`<span>${N[i][1]} ${nutNum(i,x.t[i],x.miss[i])}</span>`).join('')}</div>`};
+/* 1行の数(「2個」「1杯」)と、− ＋。1つより下は、半分ずつ(1→半分→4分の1)。1個全部は食べない人のため(阿部さん 2026-12-31) */
+const bulkUnit=l=>{const u=l.f&&!l.rough&&!lineCnt(l)?wholeOf(unitRec(bulkRec(l))):null;return u&&u[0]&&u[1]>0?u:null};
+const bulkN=l=>{const u=bulkUnit(l),g=pf(l.g);return u?g>0&&amtN({...bulkRec(l),g},u)||'–':''};
+function bulkStep(l,d){const u=bulkUnit(l),g=pf(l.g);if(!u||!(g>0))return;const n=g/u[1],to=d>0?(n<.99?Math.min(1,n*2):n+1):(n>1.99?n-1:n>1.01?1:n/2);
+  const x=r2(to*u[1]);if(to<LIMITS.bulkMin)return;if(x>LIMITS.gramsMax)return tell(badGrams());l.g=x;bulkList()}
 const bulkIn=l=>!!(l.rough||(l.f&&!l.unsure)); // いま「入れる」で入る行
 const bulkReady=()=>fs.bulk.lines.filter(bulkIn);
 function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return}
   if(!L.length){$('#blist').innerHTML=`<p class="empty" style="padding:14px 0">${t('food.bulk.none')}</p>`;return}
   const other=i=>`<div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" data-act="bulknfr" data-i="${i}">${t('food.nfRough')}</button><button class="chip" data-act="bulknfn" data-i="${i}">${t('food.nfNew')}</button></div>`;
   const row=(l,i)=>{const name=l.rough?l.rough.n:l.f?l.f[0]:l.raw;
-    const head=`<div class="bh"><span><small>${t('food.bulk.raw',{t:esc(l.raw)})}</small><b>${esc(name)}</b></span><button class="x" data-act="bulkdel" data-i="${i}" aria-label="${t('food.bulk.remove',{name:esc(name)})}">×</button></div>`;
+    const head=`<div class="bh"><span><small>${t('food.bulk.raw',{t:esc(l.raw)})}</small><b>${esc(name)}</b></span>${l.f&&!l.rough?`<button class="chip" data-act="bulkalt" data-i="${i}" aria-expanded="${!!l.open}">${t('food.bulk.alt')}</button>`:''}<button class="x" data-act="bulkdel" data-i="${i}" aria-label="${t('food.bulk.remove',{name:esc(name)})}">×</button></div>`;
     if(l.rough)return `<div class="bline">${head}<p class="note">${t('food.bulk.kcalOnly')}${S.hideK?'':`${dot()}<span class="num">${r0(lineKcal(l))}</span>kcal`}</p></div>`;
     if(!l.f)return `<div class="bline chk">${head}<p class="note">${t('food.bulk.noMatch')}</p>${other(i)}</div>`;
     const why=[l.unsure&&l.other?t('food.why.otherFood'):'',l.why].filter(Boolean).join(t('common.listSep'));
-    return `<div class="bline${why?' chk':''}">${head}<div class="bq"><input class="num" data-bg="${i}" inputmode="decimal" value="${esc(cntShow(lineCnt(l),l.g))}" aria-label="${amtLabel(lineCnt(l),esc(name))}"><span>${amtUnit(lineCnt(l))}</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span><button class="chip" data-act="bulkalt" data-i="${i}" aria-expanded="${!!l.open}">${t('food.bulk.alt')}</button></div>${why?`<p class="note bwhy">${t('food.bulk.check',{why:esc(why)})}</p>`:''}${l.unsure?`<button class="btn ghost" style="width:100%;min-height:44px;margin-top:6px" data-act="bulkok" data-i="${i}">${t('food.bulk.ok',{name:esc(name)})}</button>`:''}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div><p class="note">${t('food.bulk.else')}</p>${other(i)}`:''}</div>`};
+    return `<div class="bline${why?' chk':''}">${head}<div class="bq">${bulkN(l)?`<span class="step" role="group" aria-label="${esc(name)}"><button class="sm" data-act="bulksub" data-i="${i}" aria-label="${t('build.sub.aria',{name:esc(name)})}">−</button><b class="amt" id="bn-${i}">${bulkN(l)}</b><button class="sp" data-act="bulkinc" data-i="${i}" aria-label="${t('build.add.aria',{name:esc(name),n:bulkN(l)})}">＋</button></span>`:''}<input class="num" data-bg="${i}" inputmode="decimal" value="${esc(cntShow(lineCnt(l),l.g))}" aria-label="${amtLabel(lineCnt(l),esc(name))}"><span>${amtUnit(lineCnt(l))}</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span></div>${why?`<p class="note bwhy">${t('food.bulk.check',{why:esc(why)})}</p>`:''}${l.unsure?`<button class="btn ghost" style="width:100%;min-height:44px;margin-top:6px" data-act="bulkok" data-i="${i}">${t('food.bulk.ok',{name:esc(name)})}</button>`:''}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div><p class="note">${t('food.bulk.else')}</p>${other(i)}`:''}</div>`};
   const ready=bulkReady(),left=L.length-ready.length;
   $('#blist').innerHTML=L.map(row).join('')+(ready.length?`<button class="go f" data-act="bulkadd">${t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
     (left&&ready.length?`<p class="note">${phr(t('food.bulk.left',{n:left,count:left}))}</p>`:'')+
@@ -12846,10 +12867,12 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
 function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null,other:false,unsure:got.ask})} // 自分で選んだ食品は、確かめずみ。量が分からないままなら、量は確かめてもらう
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulkask')askSave();
-  else if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:bulkKept(),lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
+  else if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:bulkKept(),lines:null};bulkDraw();setTop();const el=browFirst();if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
   else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+t('common.listSep')+q:q;const L=fs.bulk&&fs.bulk.lines;fs.bulk={...fs.bulk,text,read:text,lines:L&&L.length&&fs.bulk.read===fs.bulk.text?[...L,...parseBulk(q,fs.m)]:parseBulk(text,fs.m)};bulkDraw();setTop()}
-  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
+  else if(a==='bulkform'){b.text=$('#bulk').value;fs.btx=!fs.btx;bulkDraw();browFirst().focus({preventScroll:true})}
+  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return browFirst().focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
+  else if(a==='bulksub'||a==='bulkinc'){if(l)bulkStep(l,a==='bulkinc'?1:-1)}
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}
   else if(a==='bulkok'){if(l){l.unsure=false;bulkList()}}
   else if(a==='bulkpick'){if(l&&l.cands[+d.j]){bulkSet(i,l.cands[+d.j]);bulkList()}}
@@ -13386,8 +13409,9 @@ function onInput(el){
   if(el.dataset&&el.dataset.max){const c=$('#'+el.id+'-c'),n=lenOf(el.value),max=+el.dataset.max;if(c){c.textContent=countTx(n,max);c.classList.toggle('over',n>max)}} // 表示が無い欄でも、下の受け取りを止めない
   if(el.id==='spct'&&fs&&fs.sp){const n=soupPct(el.value);if(n!=null){fs.sp.drunk=n;soupDraw()}}
   if(el.id==='q'){fs.q=el.value;foodRows()}
+  else if(el.dataset&&el.dataset.br!=null&&fs&&fs.bulk)browTyped(el);
   else if(el.id==='bulk'){if(fs&&fs.bulk){fs.bulk.text=el.value;if(!fs.bulk.ask)bulkKeep(el.value)}}
-  else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=cntRead(lineCnt(l),el.value);const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));barDraw()}
+  else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=cntRead(lineCnt(l),el.value);const m=$('#bn-'+i);if(m)m.textContent=bulkN(l);const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));barDraw()}
   else if(el.id==='sq'){fs.sq=el.value;setRows()}
   else if(el.id==='sn'){const d=(fs&&fs.set)||(xs&&xs.set);if(d)d.n=el.value}
   else if(el.dataset.si!=null&&fs&&fs.set){const e=fs.set.items[+el.dataset.si];e.g=cntRead(cntOf(recKey(e)),el.value);$('#stot').innerHTML=setKcal()}
@@ -13434,6 +13458,8 @@ const AMOUNT='#g,#min,[data-bg],[data-si]';
 document.addEventListener('focusin',ev=>{const el=ev.target;if(!el.matches||!el.matches(AMOUNT))return;
   const keep=e=>e.preventDefault();el.addEventListener('mouseup',keep,{once:true});el.select();
   setTimeout(()=>{el.removeEventListener('mouseup',keep);if(document.activeElement===el)el.select()},300)});
+/* 1行に1品の欄:Enter で次の行へ。空の行か、いちばん下なら、さがす。変換を決める Enter は通さない */
+document.addEventListener('keydown',e=>{const x=e.target;if(dlg||e.key!=='Enter'||e.isComposing||e.keyCode===229||!x||!x.dataset||x.dataset.br==null)return;e.preventDefault();const n=$('#br'+(+x.dataset.br+1));if(x.value.trim()&&n)n.focus();else bulkAct('bulkread',{})});
 document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape')dlgClose(false);else if(e.key==='Enter'&&e.target&&e.target.id==='dlgi'){e.preventDefault();dlgClose(true)}return}
   if(e.key==='Escape'&&fabOn){fabSet(false);focusKey('#fab')}else if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229)userClose(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q')&&!e.isComposing&&e.keyCode!==229)e.target.blur()});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。

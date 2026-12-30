@@ -5373,7 +5373,7 @@ test('キーボード: 出ている間は、見えている範囲を CSS に渡�
   assert(/body\.kb \.sheet\{top:calc\(var\(--vvt,0px\) \+ 6px\);bottom:auto;height:calc\(var\(--vvh,86vh\) - 6px\);padding-bottom:10px\}/.test(css));
   assert(/body\.kb \.sh-b \.go,body\.kb \.sh-b \.kbstick\{position:sticky;bottom:0/.test(css));
   assert(/body\.kb \.wl-foot\{bottom:var\(--kb,0px\);padding-bottom:22px\}/.test(css));
-  assert(/class="btn ghost kbstick"[^>]*data-act="bulkread"/.test(APPSRC), '「読み取る」も下に出す');
+  assert(/class="btn[^"]* kbstick"[^>]*data-act="bulkread"/.test(APPSRC), '「読み取る」も下に出す');
   assert.strictEqual((APPSRC.match(/visualViewport\.addEventListener\(e,kbFit\)/g) || []).length, 1);
 });
 test('元に戻すの帯: 消える前にうすくなり、その間も帯が押す所をふさぐ。量の欄は長いと字を小さくし、ニックネームに自動入力を出さない', () => {
@@ -8216,8 +8216,19 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
+test('まとめて書く: 1行に1品の欄。文は1つ(#bulk)だけで、行はそれを分けて見せる。さがした行は「−」「＋」で個・杯のまま直せて、1より下は半分ずつ', () => {
+  const a = load({ guide: 1 }), rows = () => (a.$('#fbody').innerHTML.match(/data-br="\d+"[^>]*value="[^"]*"/g) || []).map(x => x.match(/value="([^"]*)"/)[1]);
+  a.run('foodSheet(0)'); a.click('bulk'); assert.deepStrictEqual(rows(), ['', '', '', ''], '空の行が4つ'); assert(/<textarea id="bulk"[^>]* hidden/.test(a.$('#fbody').innerHTML));
+  assert.deepStrictEqual(a.json("bulkRows('ごはん、みそ汁\\n\\n りんご半分 ')"), ['ごはん', 'みそ汁', 'りんご半分']); assert.deepStrictEqual(a.json("bulkRows('ごはん1,000グラム')"), ['ごはん1,000グラム']);
+  a.$('#bulk').value = 'ごはん\n目玉焼き2個\nりんご半分'; a.click('bulkread');
+  assert.strictEqual(a.json('fs.bulk.lines.length'), 3); const n = i => a.run(`bulkN(fs.bulk.lines[${i}])`), g = i => a.run(`pf(fs.bulk.lines[${i}].g)`), one = a.run('bulkUnit(fs.bulk.lines[2])[1]');
+  assert(n(1).startsWith('2'), n(1)); assert.strictEqual(g(2), one / 2);
+  a.click('bulkinc', { i: '2' }); assert.strictEqual(g(2), one, '半分の次は1つ'); a.click('bulkinc', { i: '2' }); assert.strictEqual(g(2), one * 2);
+  for (const w of [1, .5, .25, .125, .125]) { a.click('bulksub', { i: '2' }); assert.strictEqual(g(2), Math.round(one * w * 100) / 100); }
+  assert.strictEqual(a.json('getDay(TODAY()).foods.length'), 0, '記録するを押すまで、入らない'); a.click('bulkadd'); assert.strictEqual(a.json('getDay(TODAY()).foods.length'), 3);
+});
 test('まとめて入れる: 書く欄のすぐ上に、押した後に何が起きるかを書く(食品の表からさがす・確かめてから記録・AIには送らない)。ボタンは「食べ物をさがす」', () => {
-  const a = load({ guide: 1 }); a.run('foodSheet(3)'); a.click('bulk'); const h = a.$('#fbody').innerHTML;
+  const a = load({ guide: 1 }); a.run('foodSheet(3)'); a.click('bulk'); const h0 = a.$('#fbody').innerHTML; assert(plain(h0).includes(plain(tx(a, 'food.bulk.leadRow'))) && tx(a, 'food.bulk.leadRow').includes('AIには送りません')); a.click('bulkform'); const h = a.$('#fbody').innerHTML;
   const lead = tx(a, 'food.bulk.lead'); assert(lead.includes('AIには送りません') && lead.includes('確かめてから記録'));
   assert(plain(h).includes(plain(lead)) && h.indexOf('id="bulk"') > 0 && plain(h).indexOf(plain(lead)) < plain(h).indexOf(plain(tx(a, 'food.bulk.note'))), '説明は、書く欄より上');
   assert(h.split('<textarea')[0].includes('food.bulk.lead') || plain(h.split('<textarea')[0]).includes(plain(lead)));

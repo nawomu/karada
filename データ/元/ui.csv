@@ -501,7 +501,7 @@ food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を�
 food.search.amt,量の言葉を外してさがしました。量は、食品の名前を押すと選べます。,Searched without the amount. Tap a food name to choose how much.,「牛丼大盛り」のように、量の言葉が付いていて、そのままでは見つからなかったとき。英語は未確認
 food.search.cut,そのままの名前では見つからなかったので、言葉を分けてさがしました。,"Nothing matched the full name, so we searched its parts.",「おにぎり鮭」のように、言葉の間に空白が無くて見つからなかったとき。英語は未確認
 food.bulk.raw,「{t}」,“{t}”,読み取った元の言葉。英語は未確認
-food.bulk.title,文で書いて入れる,Add by writing,食品を足す画面。英語は未確認
+food.bulk.title,まとめて書いて入れる,Add several at once,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
 food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
@@ -580,7 +580,12 @@ food.why.noWeight,重さが公表されていない商品なので、数で確�
 food.why.tooMuch,量が多すぎるようなので{max}gにしています。量をお確かめください,"That looks like too much, so set to {max}g; please check the amount",話した言葉をまとめて読み取る画面。英語は未確認
 food.why.spoon,「{amount}」は、大さじ1杯15g・小さじ1杯5gとして計算しています,“{amount}” is counted as 15g per tablespoon and 5g per teaspoon,話した言葉をまとめて読み取る画面。英語は未確認
 food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.ph,ごはん150グラム、みそ汁、目玉焼き2個、りんご半分,"150g rice, miso soup, 2 fried eggs, half an apple",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.eg,例:{t},e.g. {t},まとめて書く欄の、うすい字。英語は未確認
+food.bulk.row,{n}品目,Item {n},まとめて書く欄の1行。読み上げ用。英語は未確認
+food.bulk.leadRow,1行に1品ずつ書いてください。食品の表からさがします。量は、確かめる時に直せます(AIには送りません)。,One item per line. We look each up in the food list. You can fix the amounts before adding (nothing is sent to AI).,まとめて書く画面。英語は未確認
+food.bulk.toText,話す・貼り付ける,Speak or paste,1行ずつの形から、1つの欄へ切りかえるボタン。英語は未確認
+food.bulk.toRows,1行に1品ずつ書く,One item per line,1つの欄から、1行ずつの形へ切りかえるボタン。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.lead,食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。,"Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.",まとめて入れる画面の、書く欄のすぐ上(キーボードが開いても見える所。押した後に何が起きるかを言う。阿部さん 2026-12-30)。英語は未確認
 food.bulk.note,マイクを押すと、話して入れることもできます。貼り付けもできます。,"Tap the microphone to speak, or paste.",話した言葉をまとめて読み取る画面。英語は未確認
@@ -1762,7 +1767,7 @@ meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n}
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
 mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 toku.aria,トックリーのひとこと:{text} 押すと次へ,Tokkuri says: {text} Tap for another,今日の画面。読み上げ用。お酒を記録した日。名前は仮。英語は未確認
-food.bulk.short,文で書く,Write it,食品を足す画面の、上の四角いボタン。英語は未確認
+food.bulk.short,まとめて書く,Write it all,食品を足す画面の、上の四角いボタン。英語は未確認
 food.rough.short,カロリーだけ,Calories only,食品を足す画面の、上の四角いボタン。英語は未確認
 bias.title,食事ごとのかたより,Meal balance,履歴の「食事ごとのかたより」。英語は未確認
 bias.days,この4週間の {n}日,{n} days in the last 4 weeks,履歴の「食事ごとのかたより」。英語は未確認
