@@ -1148,7 +1148,7 @@ test('見せる栄養素: 記録の行は、食品の表に書いた順に出す
   assert.strictEqual(a.run('SHOW.length'), a.run('FOODS.length'), '食品と同じ並び');
   assert.strictEqual(row('にんじん')[0], nm('a')); assert(row('牛乳').includes(nm('ca'))); assert(row('ほうれん草(ゆで)').includes(nm('fol')));
   assert(!row('ほうれん草(ゆで)').includes(nm('f')), '野菜に脂質は出さない');
-  assert.deepStrictEqual(row('ごはん(白米)'), pins, '空欄の食品は今までどおり');
+  assert.deepStrictEqual(row('ごはん(白米)'), ['糖質', 'たんぱく質', '脂質'], '飛びぬけて多い物が無い品は、たんぱく質・脂質・糖質を多い順に3つ');
   assert.deepStrictEqual(row('表に無いなぞの料理'), pins);
   assert.deepStrictEqual(row('にんじん', "e.fid='xm-000000000001'"), pins, '自分の食品は、名前が同じでも表につながない');
   // AIが入れた物は番号が無い。名前(言いかえ・量の言葉つき)で表につなぎ、足りない値は表から借りる
@@ -2279,7 +2279,7 @@ test('今日の一番上の体重: いまの体重・7日前との差・目標�
   a.run(`S.weights={};for(let i=0;i<=20;i++)S.weights[shift(TODAY(),-i)]=70;S.goalW=68`);
   assert(top().includes('7日前より±0.0kg') && top().includes('目標まであと2.0kg'), top());
   const h = a.run('weightTop()'), c = a.run('weightCard()'); assert.strictEqual((h.match(/<polyline/g) || []).length, 1); assert.strictEqual((h.match(/<circle/g) || []).length, (c.match(/<circle/g) || []).length + 1); // 点は同じ元。いまの所の丸だけ多い
-  a.run("tab='today';cur=TODAY()"); assert(a.view().indexOf('class="wtop"') > 0 && a.view().indexOf('class="wtop"') < a.view().indexOf('class="hero"'));
+  a.run("tab='today';cur=TODAY()"); assert(a.view().indexOf('class="wtop"') > a.view().indexOf('class="hero"') && a.view().indexOf('class="wtop"') < a.view().indexOf('class="card move-card"'));
   a.run('cur=shift(TODAY(),-1)'); assert(!a.view().includes('class="wtop"')); a.run('cur=TODAY();S.hideW=true');
   assert(!/70|68|2\.0|0\.0/.test(top()), top()); assert(day(1));
 });
@@ -2942,7 +2942,7 @@ test('入れる画面: 前に食べた物は、さがした結果と同じ形の
   a.run("S.myFoods=[['空の飲みもの',...vec({})],['じぶんの飲みもの',...vec({kcal:50})]];giveIds(S);food(1,vec({}),{n:'名前だけの飲みもの',g:100,m:0});food(2,vec({}),{n:'名前だけの飲みもの',g:100,m:0});food(1,vec({kcal:80}),{n:'数字のある飲みもの',g:200,m:0});foodSheet(0)");
   const body = () => a.$('#fbody').innerHTML, rows = () => chipNames(a);
   assert(/<div class="prow"><button class="pick" data-act="copymeal">/.test(body()), '前回の食事は、いちばん上の1行');
-  assert(body().indexOf('data-act="copymeal"') < body().indexOf('data-act="refpick"') && body().indexOf('data-act="refpick"') < body().indexOf('data-act="cat"'), '前に食べた物→分類の列の順');
+  assert(body().indexOf('data-act="copymeal"') < body().indexOf('data-act="refpick"') && body().indexOf('data-act="refpick"') < body().indexOf('class="catrow"'), '前に食べた物→分類の列の順');
   assert(!/class="chip" data-act="refood"/.test(body()) && /class="qa" data-act="refood"/.test(body()));
   assert.deepStrictEqual(rows(), ['数字のある飲みもの', '名前だけの飲みもの']);
   a.click('refpick', { i: String(a.json('fs.freq.map(e=>e.n)').indexOf('数字のある飲みもの')) });
@@ -4516,7 +4516,7 @@ test('今日: 運動の分は「食べられる量」に足し、棒の帯も同
   a.run('S.exRate=50'); assert.deepStrictEqual(nums(), [2000, 2494, 494]);
   a.run('S.exRate=0'); assert.deepStrictEqual(nums(), [2000, 2344, 344]);
   a.run('S.exRate=100;S.hideK=true');
-  assert(!/\d{3}/.test(textOf(heroOf(a))) && heroOf(a).includes('class="band"'), textOf(heroOf(a)));
+  assert(!/\d{3}/.test(textOf(heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, ''))) && heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, '').includes('class="band"'), textOf(heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, '')));
 });
 test('今日: 食べた物の行に、量の横で栄養素を3つ出す。いつも見る項目(★)の順で、データが無い物は書かない', () => {
   const a = load({ guide: 1 }), row = () => plain(a.view().match(/<div class="item fd[\s\S]*?<\/button>/)[0]).replace(/\s/g, '');
@@ -8006,6 +8006,16 @@ test('メーター: 食事を入れると、今日ここまでが食事ごとに
   a.run('S.hideK=true;mealDraw()'); const c = b().slice(b().indexOf('class="mtc"'), b().indexOf('class="mtl"')); assert(!c.includes('800') && !c.includes('kcal') && !c.includes('500'), c.slice(0, 400));
   a.run("S.hideK=false;food(0,vec({kcal:9000}),{m:2,n:'夕の山'});fs.m=2;mealDraw()"); assert.strictEqual(m('IX.kcal').st, 'over'); assert(plain(b()).includes('少しずつならせます') && !/食べすぎ|ダメ/.test(b()));
   a.run("S.days[cur].foods=[];mealDraw()"); assert(!b().includes('class="mtc"'), '1品も無い時は出さない');
+});
+test('食事ごとのかたより: 3食そろった日が14日たまると、履歴に出る。お酒の日・朝昼が軽い日の夜の多さは、4日ずつ・150kcal から。責めない言い方', () => {
+  const a = load({ guide: 1 }), fill = (n, f) => a.run(`S.days={};for(let i=1;i<=${n};i++){const k=shift(TODAY(),-i);S.days[k]={foods:(${f})(i).map((v,m)=>({id:'b'+i+'-'+m,n:'x',g:100,m,v})),ex:[]}}`);
+  fill(13, 'i=>[vec({kcal:400}),vec({kcal:600}),vec({kcal:700})]'); assert.strictEqual(a.run('mealBias()'), null, '13日では出さない');
+  fill(20, 'i=>[vec({kcal:500}),vec({kcal:600}),vec({kcal:700})]'); let b = a.json('mealBias()'); assert.deepStrictEqual([b.n, b.pct[2], b.drink, b.light], [20, 39, 0, 0]); a.run("tab='history';render()"); assert(plain(a.view()).includes('大きなかたよりはありません'));
+  fill(20, 'i=>[vec({kcal:300}),vec({kcal:500}),vec(i%2?{kcal:1300,alc:10}:{kcal:800})]'); b = a.json('mealBias()'); assert.strictEqual(b.drink, 500); assert(b.pct[2] >= 45); a.run('render()'); const v = plain(a.view()); assert(/お酒の日の夜は、飲まない日より\s*500\s*kcal\s*多め/.test(v), v.slice(0, 600)); assert(!/取りすぎ|食べすぎ|ダメ/.test(v));
+  fill(20, 'i=>i%2?[vec({kcal:100}),vec({kcal:300}),vec({kcal:1200})]:[vec({kcal:500}),vec({kcal:700}),vec({kcal:700})]'); assert.strictEqual(a.json('mealBias()').light, 500);
+  fill(20, 'i=>i<4?[vec({kcal:300}),vec({kcal:500}),vec({kcal:1300,alc:10})]:[vec({kcal:300}),vec({kcal:500}),vec({kcal:800})]'); assert.strictEqual(a.json('mealBias()').drink, 0, 'お酒の日が3日では言わない');
+  fill(20, 'i=>[vec({kcal:300}),vec({kcal:500})]'); assert.strictEqual(a.run('mealBias()'), null, '夕食の無い日(付け忘れ)は数えない');
+  a.run('S.hideK=true'); fill(20, 'i=>[vec({kcal:300}),vec({kcal:500}),vec(i%2?{kcal:1300,alc:10}:{kcal:800})]'); assert(!/500|kcal/.test(plain(a.run('biasCard()'))));
 });
 
 let failed = 0;

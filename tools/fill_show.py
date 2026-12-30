@@ -40,7 +40,7 @@ def pick(cat, groups, serving, v, old=False):
     macro = sorted([k for k in ('p', 'f', 'sug') if g(k)], key=lambda k: -g(k) * (9 if k == 'f' else 4))
     if not old and side(cat, serving, v): return [k for k in rank(LOW) if k in DISH][:3]  # 小さいおかず(副菜):その品に多い物を、多い順に3つ。足りない分は、画面が★の項目で埋める
     top = rank(.2) if cat in ANIMAL else [k for k in rank(HIGH) if k in DISH]
-    if not top: return []
+    if not top: return macro[:3]  # 飛びぬけて多い物が無い時は、たんぱく質・脂質・糖質を、カロリーの多い順に3つ(阿部さん 2026-12-30「基本は上から3つでいいのでは」)
     if cat in ANIMAL: return (['p'] + top[:1 if g('f') >= 10 else 2] + ['f'] * (g('f') > 0))[:3] if g('p') else top[:3]
     return (macro[:1] + top[:2] + macro[1:])[:3] if cat == '主食' else (top[:1] + macro)[:3]
 

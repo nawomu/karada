@@ -1678,3 +1678,14 @@ meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n}
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
 mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 toku.aria,トックリーのひとこと:{text} 押すと次へ,Tokkuri says: {text} Tap for another,今日の画面。読み上げ用。お酒を記録した日。名前は仮。英語は未確認
+food.bulk.short,まとめて,Several,食品を足す画面の、上の四角いボタン。英語は未確認
+food.rough.short,カロリーだけ,Calories only,食品を足す画面の、上の四角いボタン。英語は未確認
+bias.title,食事ごとのかたより,Meal balance,履歴の「食事ごとのかたより」。英語は未確認
+bias.days,この4週間の {n}日,{n} days in the last 4 weeks,履歴の「食事ごとのかたより」。英語は未確認
+bias.night,夕食が、1日の {n}% です。朝と昼に少し回すと、夜が軽くなります。,Dinner is {n}% of your day. Moving a little to breakfast and lunch can lighten it.,履歴の「食事ごとのかたより」。英語は未確認
+bias.drink,お酒の日の夜は、飲まない日より {n}kcal 多めです。,Evenings with alcohol are about {n} kcal higher.,履歴の「食事ごとのかたより」。英語は未確認
+bias.drinkHid,お酒の日の夜は、飲まない日より多めです。,Evenings with alcohol are higher.,履歴の「食事ごとのかたより」。英語は未確認
+bias.light,朝と昼が軽い日は、夜が {n}kcal 多めです。朝か昼に、少し足してみませんか。,On days with a light breakfast and lunch evenings are about {n} kcal higher.,履歴の「食事ごとのかたより」。英語は未確認
+bias.lightHid,朝と昼が軽い日は、夜が多めです。朝か昼に、少し足してみませんか。,Evenings are higher on days with a light breakfast and lunch.,履歴の「食事ごとのかたより」。英語は未確認
+bias.even,朝・昼・夕に、大きなかたよりはありません。いい調子です。,No big tilt between meals. Nice work.,履歴の「食事ごとのかたより」。英語は未確認
+bias.tip,夜は、夕食と間食を足した数です。いっしょに起きている事を並べた物で、理由とは限りません。,Evening means dinner plus snacks. These happen together; one may not cause the other.,履歴の「食事ごとのかたより」。英語は未確認
