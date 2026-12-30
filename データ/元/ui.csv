@@ -1582,17 +1582,17 @@ sns.said.hidden,非公開にしました,Now private,みんなの日記(SNS。�
 sns.auto.h,食事を入れたら,When you log a meal,みんなの日記(SNS。試し)。英語は未確認。参加の画面と設定の見出し
 sns.auto.on,入れたら公開する,Share it right away,みんなの日記(SNS。試し)。英語は未確認。選び方
 sns.auto.off,自分で選んで公開する,I’ll choose what to share,みんなの日記(SNS。試し)。英語は未確認。選び方
-sns.auto.what,「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・写真・記録が何日目か・その日の星です。量・カロリー・体重は出ません。日記ごとに、非公開にもできます。,"With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, photo, which day of logging it is and the day’s stars. Amounts, calories and weight are never shown. You can make any entry private.",みんなの日記(SNS。試し)。英語は未確認。何が出るかの説明
+sns.auto.what,「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・記録が何日目か・その日の星です。量・カロリー・体重・写真は出ません。日記ごとに、非公開にもできます。,"With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, which day of logging it is and the day’s stars. Amounts, calories, weight and photos are not shown. You can make any entry private.",みんなの日記(SNS。試し)。英語は未確認。何が出るかの説明
 sns.write.title,どれに書きますか,What is it about?,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
 sns.write.noEx,運動は、今日の運動を記録すると書けます。,Log today’s exercise to write about it.,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
 sns.write.none,まだ記録がありません,Nothing logged yet,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。食事の記録が無い欄
 sns.write.chat,ひとことだけ(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
 sns.write.with,いっしょに出る物:{names},Shown with it: {names},みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。公開する時に、ひとことと一緒に出る食べた物・運動の名前
 sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
-sns.photo.note,写真は、みんなに出した日記の分だけ、ほかの人に見えます。自分だけに保存した日記の写真は、この端末の中だけに残ります。,Photos are visible to others only on entries you share. Photos on entries saved just for you stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
+sns.photo.note,写真は、この端末の中だけに残ります。みんなの日記には、まだ出ません。,Photos stay on this device. They are not shared to the timeline yet.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
 sns.pub.go,みんなに出す,Share with everyone,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(公開の時)
 sns.pub.goPrivate,自分だけに保存する,Save just for me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(「この日記は非公開にする」を入れた時)
-sns.pub.what,出るのは、表示名・タイプ・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重は出ません。,"Others see your display name, type, note, photo, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories and weight are never shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
+sns.pub.what,出るのは、表示名・タイプ・ひとこと・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重・写真は出ません。,"Others see your display name, type, note, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories, weight and photos are not shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
 sns.pub.over,公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Notes on public entries can be up to {max} characters. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
 sns.pub.tooLong,公開する日記のひとことは、{n}字までです。短くするか、「{hide}」を入れると保存できます。,"Notes on public entries can be up to {n} characters. Shorten it, or turn on “{hide}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
@@ -1693,4 +1693,6 @@ meter.egg,(卵で約{n}個ぶん), (about {n} eggs),メーターのひとこと�
 mi.first,はじめまして。さっき食べた物を、1つ入れてみよか。,Welcome! Add one thing you just ate.,右上のブロミー。記録がまだ1つも無い人に。英語は未確認
 meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。,Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.,メーターのひとこと。1食では無理な量の時。英語は未確認
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
-sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとこと・写真などが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note, photo and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
+sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
+sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
+sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認

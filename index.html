@@ -2343,17 +2343,17 @@ const WORDS={
 'sns.auto.h':['食事を入れたら','When you log a meal'],
 'sns.auto.on':['入れたら公開する','Share it right away'],
 'sns.auto.off':['自分で選んで公開する','I’ll choose what to share'],
-'sns.auto.what':['「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・写真・記録が何日目か・その日の星です。量・カロリー・体重は出ません。日記ごとに、非公開にもできます。','With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, photo, which day of logging it is and the day’s stars. Amounts, calories and weight are never shown. You can make any entry private.'],
+'sns.auto.what':['「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・記録が何日目か・その日の星です。量・カロリー・体重・写真は出ません。日記ごとに、非公開にもできます。','With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, which day of logging it is and the day’s stars. Amounts, calories, weight and photos are not shown. You can make any entry private.'],
 'sns.write.title':['どれに書きますか','What is it about?'],
 'sns.write.noEx':['運動は、今日の運動を記録すると書けます。','Log today’s exercise to write about it.'],
 'sns.write.none':['まだ記録がありません','Nothing logged yet'],
 'sns.write.chat':['ひとことだけ(食事なし)','Just a note (no meal)'],
 'sns.write.with':['いっしょに出る物:{names}','Shown with it: {names}'],
 'sns.write.ph':['例:おでんの大根がしみていました','e.g. The daikon in my oden was perfect'],
-'sns.photo.note':['写真は、みんなに出した日記の分だけ、ほかの人に見えます。自分だけに保存した日記の写真は、この端末の中だけに残ります。','Photos are visible to others only on entries you share. Photos on entries saved just for you stay on this device.'],
+'sns.photo.note':['写真は、この端末の中だけに残ります。みんなの日記には、まだ出ません。','Photos stay on this device. They are not shared to the timeline yet.'],
 'sns.pub.go':['みんなに出す','Share with everyone'],
 'sns.pub.goPrivate':['自分だけに保存する','Save just for me'],
-'sns.pub.what':['出るのは、表示名・タイプ・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重は出ません。','Others see your display name, type, note, photo, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories and weight are never shown.'],
+'sns.pub.what':['出るのは、表示名・タイプ・ひとこと・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重・写真は出ません。','Others see your display name, type, note, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories, weight and photos are not shown.'],
 'sns.pub.left':['あと{n}字','{n} characters left'],
 'sns.pub.over':['公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。','Notes on public entries can be up to {max} characters. Trim {n} more to share.'],
 'sns.pub.tooLong':['公開する日記のひとことは、{n}字までです。短くするか、「{hide}」を入れると保存できます。','Notes on public entries can be up to {n} characters. Shorten it, or turn on “{hide}” to save.'],
@@ -2454,7 +2454,9 @@ const WORDS={
 'mi.first':['はじめまして。さっき食べた物を、1つ入れてみよか。','Welcome! Add one thing you just ate.'],
 'meter.say.pBig':['たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。','Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.'],
 'today.lack.food':['{food}など','e.g. {food}'],
-'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとこと・写真などが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note, photo and more go to the timeline at once. Amounts, calories and weight are never shown.'],
+'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
+'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
+'sns.join.early':['IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4866,7 +4868,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.156'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.157'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -10419,7 +10421,7 @@ let SNSME=null; // サーバーの「自分」の返事(sn_me の形)の写し�
 const snsMember=()=>snsOn()&&!!SNSME&&SNSME.member===true&&SNSME.state==='on'; // 参加中か
 /* この端末の記録を片づける時・IDを切りかえる時(deviceClear)。SNSの「自分」の写しと、見本の裏側の状態も消す(保存先1つに1人。前の人の名前・フォロー・ブロックを、次の保存先へ持ちこさない) */
 function snsWipe(){try{localStorage.removeItem(SNSKEY);localStorage.removeItem(SNSMOCKKEY)}catch(e){}SNSME=null}
-const snsKeep=()=>store(SNSKEY,JSON.stringify({me:SNSME,last:SNSLAST||undefined,hint:SNSHINT||undefined})); // 端末に置くのは、この3つだけ(どれも記録 S の外)
+const snsKeep=()=>store(SNSKEY,JSON.stringify({src:SNSSRC||undefined,me:SNSME,last:SNSLAST||undefined,hint:SNSHINT||undefined})); // 端末に置くのは、この3つだけ(どれも記録 S の外)
 
 /* --- 日記1件の出し方(pub) --- */
 /* 公開の設定と「食事を入れたら公開する」。見る所は、ここ1か所 */
@@ -10473,13 +10475,26 @@ function pubToggle(day,id){const n=noteById(day,id);if(!snsMember()||!n)return s
 const pubRow=(k,n)=>snsMember()?`<div class="pubrow">${pubTag(n)}<button class="chip" data-act="snspub" data-day="${k}" data-id="${esc(n.id)}">${pubOf(n)?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button></div>`:'';
 
 /* --- データの口(ここ1か所) --- */
-/* ★裏側を本物に差しかえる所は、ここ1か所。本物にする時は send を (fn,args)=>crpc(fn,{p_token:C.token,...args}) にして、put を消す。
+/* 裏側は2つ。どちらを使うかを決めるのは snsLive の1か所:IDのある人=本物(サーバーの sn_〜)/ IDの無い人=見本(snsMock。端末の中だけ)。
    send は返事を約束(Promise)で返す。断られた時は、断る言葉(not_member など)を message に持つ Error(crpc と同じ)。
-   put は見本だけの口(本物では、日記の同期 kr_put が「はじめて出した時刻」を決める) */
-const snsBack={send:(fn,args)=>new Promise(ok=>ok(snsMock.call(fn,args))),put:id=>snsMock.put(id)};
+   put は見本だけの決まり(本物では、サーバーが数え、断った時は noteSent が端末の印を外す) */
+const snsLive=()=>!!(C&&C.token&&!C.gone),snsSrc=()=>snsLive()?C.token.slice(-8):'';
+let SNSSRC=''; // SNSME・SNSLAST が、どの裏側の返事か。IDを作った・変えた時は、前の裏側の写しを使わない
+function snsFit(){if(SNSSRC===snsSrc())return;SNSSRC=snsSrc();SNSME=SNSLAST=null;snsV=snsFresh();snsKeep()}
+const snsBack={send:(fn,args)=>snsLive()?crpc(fn,{p_token:C.token,...args}):new Promise(ok=>ok(snsMock.call(fn,args))),put:id=>snsLive()||snsMock.put(id)};
+/* 日記を本物へ送る形。C.pn=日記ごとの公開の番号(サーバーが決める。古い端末が、非公開にした物を出し直すのを防ぐ)/ C.pf=出している日記に、最後に送った名前の並び */
+const noteOut=id=>/^(post|chat)-/.test(id),putLive=()=>snsLive()&&snsMember()&&SNSSRC===snsSrc();
+const pubNames=(day,d)=>{const D=S.days[day]||{},p=String(d.post||'');return (/^m[0-3]$/.test(p)?(D.foods||[]).filter(f=>f.m===+p[1]):p.startsWith('x:')?(D.ex||[]).filter(e=>e.id===p.slice(2)):[]).filter(f=>f.n).slice(0,20).map(f=>({id:f.id,n:f.n}))};
+const pnTook=es=>es.forEach(e=>{if(noteOut(e.id)&&e.data&&Number.isInteger(e.data.pubn))(C.pn||(C.pn={}))[e.id]=e.data.pubn});
+async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),r=await crpc('sn_put',{p_token:c.token,p_id:q.id,p_day:q.day,p_data:{...q.data,pubn:(c.pn||{})[q.id]||0,pube:SNSME.epoch},p_names:ns});
+  if(C!==c||!isObj(r))return;(c.pn||(c.pn={}))[q.id]=r.pubn||0;const want=q.data.pub||null,got=r.pub||null;
+  if(got)(c.pf||(c.pf={}))[q.id]=JSON.stringify(ns);else if(c.pf)delete c.pf[q.id];
+  const n=((S.days[q.day]||{}).notes||[]).find(x=>x.id===q.id);
+  if(n&&(n.pub||null)===want&&got!==want){if(got)n.pub=got;else delete n.pub;const e=localEntries()[q.id];if(e&&c.known)c.known[q.id]=sig(e);store(KEY,JSON.stringify(S));setTimeout(()=>tell(t('sns.busy')),0)} // 出せなかった時は、端末の印も「非公開」に戻す(出たと思わせない)
+  if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}} // 送り終わってから、流れを読み直す
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
 function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
-  const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
+  snsFit();const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
   if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();
@@ -10516,9 +10531,9 @@ function snsNav(){const had=[...document.querySelectorAll('nav button[data-v="sn
   if(!had.length&&g&&g.insertAdjacentHTML)g.insertAdjacentHTML('beforebegin',snsNavBtn())}
 /* 開いた時。スイッチを入れていない人は、何も読まない・何も呼ばない */
 function snsBoot(){if(!snsOn())return;
-  try{const o=JSON.parse(localStorage.getItem(SNSKEY));SNSME=isObj(o)&&isObj(o.me)&&typeof o.me.member==='boolean'?o.me:null;
+  try{const o=JSON.parse(localStorage.getItem(SNSKEY));SNSSRC=isObj(o)&&typeof o.src==='string'?o.src:'';SNSME=isObj(o)&&isObj(o.me)&&typeof o.me.member==='boolean'?o.me:null;
     SNSLAST=isObj(o)&&isObj(o.last)&&Array.isArray(o.last.items)?o.last:null;SNSHINT=isObj(o)&&o.hint===true}catch(e){SNSME=SNSLAST=null;SNSHINT=false}
-  snsNav();snsListen();snsApi.me().then(()=>softRender(),()=>{})}
+  snsFit();snsNav();snsListen();snsApi.me().then(()=>softRender(),()=>{})}
 /* ほかのタブでスイッチが変わった時(storage で記録を入れかえた後):下のメニューと、読んだ分を合わせる。変わっていなければ、何もしない */
 function snsSync(){if(snsOn()===snsShown)return;
   if(snsOn())snsBoot();else{SNSME=null;snsV=snsFresh();snsNav()}}
@@ -10590,12 +10605,12 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
   snsV.busy=true;snsApi.me().then(m=>{if(isObj(m)&&m.member)return m;fresh=true;return snsApi.join(snsNameDraft(),true)}).then(()=>{if(fresh&&snsMember()){S.snsPriv=false;S.snsAuto=auto;save()} // 参加の画面で選んだ値。ほかの端末で参加ずみなら、同期で届いた設定のまま
     snsV=snsFresh();snsDraw();scrollTo(0,0)},e=>{snsV.busy=false;const m=e&&e.message;
     if(m==='stopped')return snsFail(e);
-    if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
+    if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='early')snsV.msg=t('sns.join.early');else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
     snsDraw()})}
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
 const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}</p></details>`:`<p class="note">${t('sns.auto.what')}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
 function snsJoinView(){const m=SNSME,
-    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`,
+    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`),
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
     nav=(go,act)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
@@ -10675,7 +10690,7 @@ function snsCardDraw(who,id){const k=snsKey(who,id),e=snsFind(who,id),el=tab==='
 function snsFlowView(){const L=snsV.items,seg=(v,l)=>`<button class="chip${snsV.tab===v?' on':''}" data-act="snstab" data-v="${v}" aria-pressed="${snsV.tab===v}">${l}</button>`;
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
-  ${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
+  ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
   ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
   <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map(e=>snsCard(e)).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>`}</div>${snsMoreBtn(snsV.next,L)}`}
 /* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */
@@ -11276,7 +11291,7 @@ function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent
 function recvWeight(ws){const lw=lastWeight(ws);if(lw!=null)S.weight=lw}
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null,kept=merge?{}:recvKeepOld();
-  recvEntries(st.entries);
+  pnTook(st.entries);recvEntries(st.entries);
   const known=recvKnown(st.entries,kept);
   if(merge)recvWelcome();
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
@@ -11292,7 +11307,7 @@ function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつない
   store(KEY,JSON.stringify(S));csave();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
 async function cloudFlush(){if(!C||C.gone||commBusy())return;const c=C;commStart('send',c); // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
   try{while(C.queue&&C.queue.length){const q=C.queue[0];
-      try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id});else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
+      try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id}),noteOut(q.id)&&C&&C.pn&&q.id in C.pn&&C.pn[q.id]++;else if(noteOut(q.id)&&putLive())await noteSend(q);else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
       catch(e){if(holdOn(e))throw e;
         if(C===c&&q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
       if(C!==c)throw 0; // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
@@ -11308,6 +11323,7 @@ async function cloudFlush(){if(!C||C.gone||commBusy())return;const c=C;commStart
   if(rejNote){rejNote=false;setTimeout(()=>tell(t('cloud.entryRejected')),0)}}
 function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
   Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
+  if(putLive())Object.keys(now).forEach(id=>{const e=now[id];if(noteOut(id)&&e.data.pub&&!q.some(x=>x.id===id)&&(C.pf||{})[id]!==JSON.stringify(pubNames(e.day,e.data)))q.push({op:'put',id,...e})}); // 出している食事に、後から足した・消した物を、出す名前に合わせる
   Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
     delete known[id];q.push({op:'del',id})}});
   if(C.gone)C.queue=[...new Map(q.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)

@@ -1,3 +1,5 @@
+-- ★★ 2026-12-30 夜に本番へ当てた(移しかえの名前 foundation_id_and_changes。阿部さんの許可「よい」)。下の「まだ当てていない」は、当てる前の話。
+--    手元の確かめ(tests/sql_draft.mjs)が、schema.sql(当てる前の形)→この紙→draft_sns.sql の順に使うので、schema.sql への移しは別の作業で行う。
 -- EatMoveZ(karada)土台の変更の文の【下書き】。2026-12-28。
 -- ★ まだ本番に当てていません。当てるのは、毎回、阿部さんの許可をもらってからです。
 -- ★ 手元の PostgreSQL(PGlite。メモリの中)には当てて、下の「確かめ」の 1〜10 を流しました(2026-12-29。node tests/sql_draft.mjs)。

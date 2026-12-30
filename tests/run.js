@@ -5765,7 +5765,7 @@ test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義
   assert.deepStrictEqual(whys.map(w => w[0]), ['harass', 'starve', 'ad', 'other']);
   for (const name of ['SNSFEELS', 'SNSWHYS', 'SNSDEMO', 'snsApi', 'snsBack', 'snsMock']) assert.strictEqual((APPSRC.match(new RegExp(`const ${name}=`, 'g')) || []).length, 1, name);
   assert.strictEqual((APPSRC.match(/snsMock\./g) || []).length, 2, '見本の裏側を呼ぶのは snsBack の1か所(send と put)');
-  assert.strictEqual((APPSRC.match(/\.pub=[^=]/g) || []).length, 2, '出し方を付けるのは setPub と、読みこみの postX だけ');
+  assert.strictEqual((APPSRC.match(/\.pub=[^=]/g) || []).length, 3, '出し方を付けるのは setPub と、読みこみの postX と、サーバーの返事に合わせる noteSend だけ');
   assert.strictEqual((APPSRC.match(/S\.snsTry/g) || []).length, 3, 'スイッチを見るのは snsOn、変えるのは snsSwitch だけ');
   // 見本の人:作り物と分かる名前、タイプはばらばら
   assert(demo.people.length >= 10 && demo.people.length <= 14);
@@ -6433,10 +6433,30 @@ test('SNS 合格の線: 出す印の無い日記・「ページだけ」の日�
   assert.deepStrictEqual(snsAudit(a), []);
 });
 
+test('SNS 本物: IDのある人は、本物の裏側へ送る。公開の番号と名前を添え、断られたら端末の印も外す。IDの無い人は見本だけで、外へ送らない', async () => {
+  const TOKEN = 'c0ffee12'.repeat(6), sent = [], wait = () => new Promise(r => setTimeout(r, 40)); let refuse = false, n = 0;
+  const a = load({ guide: 1, snsTry: true }, { 'karada.cloud': JSON.stringify({ token: TOKEN, known: {}, queue: [], rev: 1 }) });
+  a.put({ fetch: (u, o) => { const fn = String(u).split('/rpc/')[1], b = JSON.parse(o.body); sent.push([fn, b]);
+    const r = fn === 'sn_me' ? { member: true, who: 'w1', name: 'わたし', bio: '', face: '', state: 'on', epoch: 77, cleared: true, type: {} } : fn === 'sn_put' ? { pub: refuse ? null : b.p_data.pub || null, pubn: ++n, pube: 77, kept: false }
+      : fn === 'kr_pull' ? { rev: 1, same: true } : fn === 'sn_flow' ? { items: [], next: null, today: 0 } : null;
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(r), text: () => Promise.resolve(JSON.stringify(r)) }); } });
+  a.run('snsFit()'); await a.run('snsApi.me()'); assert(a.run('snsMember()&&snsLive()')); sent.length = 0;
+  a.run("food(0,vec({kcal:300}),{m:1,n:'カレー'});putPost(day(0),'m1','ひる',false,null,'flow');save()"); await wait();
+  const p = sent.filter(x => x[0] === 'sn_put'); assert(p.length >= 1, '日記は sn_put で送る: ' + sent.map(x => x[0]));
+  const b = p[p.length - 1][1]; assert.strictEqual(b.p_token, TOKEN); assert.strictEqual(b.p_data.pube, 77); assert.deepStrictEqual(b.p_names.map(x => x.n), ['カレー']); assert(!sent.some(x => x[0] === 'kr_put' && x[1].p_kind === 'note'));
+  assert.strictEqual(a.run("postOf(day(0),'m1').pub"), 'flow');
+  sent.length = 0; a.run("food(0,vec({kcal:50}),{m:1,n:'サラダ'});save()"); await wait();
+  const q = sent.filter(x => x[0] === 'sn_put'); assert(q.length === 1 && q[0][1].p_names.length === 2 && q[0][1].p_data.pubn === n - 1, '後から足した食べ物の名前も、番号を添えて送り直す: ' + JSON.stringify(q));
+  sent.length = 0; a.run('save()'); await wait(); assert(!sent.some(x => x[0] === 'sn_put'), '変わっていなければ送らない');
+  refuse = true; a.run("putPost(day(0),'m2','よる',false,null,'flow');save()"); await wait(); assert(!a.run("postOf(day(0),'m2').pub"), '断られたら、端末でも非公開に戻す');
+  a.run("tab='sns';render()"); assert(!a.view().includes(tx(a, 'sns.demoNote')));
+  const d = snsIn({}); let out = 0; d.put({ fetch: () => { out++; return Promise.reject(new Error('net')); } }); d.run("tab='sns';render()"); await wait(); assert(d.view().includes(tx(d, 'sns.demoNote')) && out === 0, 'IDの無い人は、見本だと書いて、外へ送らない');
+});
 test('SNS 合格の線: 引き継ぎ用のID・端末の人の番号・AIの鍵・呼び名・体重は、流れ・人のページ・一覧の返事のどこにも入っていない', async () => {
   const TOKEN = 'c0ffee11'.repeat(6), AIK = 'aik-HIMITSU-0123456789';
   const a = load({ guide: 1, snsTry: true, nick: 'ZZ呼び名', type: { goal: 'lose', pace: 'easy', tags: ['veg'], tone: 'hard' } }, { 'karada.cloud': JSON.stringify({ token: TOKEN, known: {}, queue: [], ai: true, aik: AIK }) });
   a.put({ fetch: () => Promise.reject(new Error('net')) });
+  a.run('snsBack.send=(fn,args)=>Promise.resolve(snsMock.call(fn,args));snsFit()'); // IDのある人は本物につながるので、ここだけ見本の返事で見る
   a.run("S.weights={[day(0)]:67.4};S.goalW=61.5;save()");
   assert.strictEqual(a.run('C.token'), TOKEN); assert.strictEqual(a.run('S.type.tone'), 'hard'); const pid = a.run('S.pid'); assert(pid && pid.length > 8);
   a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'公開の名前',p_agree:true}))"); snsClear(a);
@@ -7309,7 +7329,7 @@ test('SNS あすけんと照らした直し: 出し方の説明・参加の説�
   a.click('snsfeel', { who: e1.who, id: e1.id, v: 'sad' }); await tick(); assert(a.run('snsV.sent') === '' && !snsView(a).includes(sent(e1)), '外した時は出さない');
   // 直し1:出し方の説明に、出る物・出ない物(流れに出す・ページだけ、の両方。自分だけには出さない)
   a.run("food(0,vec({kcal:300}),{m:1});tab='today';render();postSheet('m1')"); const what = tx(a, 'sns.pub.what');
-  assert(/量・カロリー・体重は出ません/.test(what) && a.sheet().includes(what), '初めは公開。何が出るかを書く');
+  assert(/量・カロリー・体重・写真は出ません/.test(what) && a.sheet().includes(what), '初めは公開。何が出るかを書く');
   assert.strictEqual(a.run('pubWant(pd)'), 'flow', '公開の設定の初めの値は、公開');
   a.run("S.snsPriv=true;postSheet('m1')"); assert(a.run('pubWant(pd)') === '' && !a.sheet().includes(what), '設定が非公開なら、非公開で開く。その時は出さない');
   a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(what) && a.$('#pubbox').innerHTML.includes(tx(a, 'sns.pub.flow.note')));
@@ -7644,7 +7664,7 @@ test('SNS 公開: 「食事を入れたら公開する」。参加の画面で�
   const j = load({ guide: 1, snsTry: true }); j.run("tab='sns';snsV.name='なまえ'"); j.view(); await tick(); j.run('snsStep(SNSSTEPS)');
   const v = j.view(); assert(v.includes(tx(j, 'sns.auto.what')) && v.includes('data-act="snsjauto"') && /data-v="1" aria-pressed="true"/.test(v), '何が出るかを書いて、選ぶ(初めは「入れたら公開する」)');
   { const f = snsIn({}); f.run("tab='sns';render()"); const h = f.view(); assert(h.includes(tx(f, 'sns.auto.brief')) && h.includes('class="snsaw"') && h.includes(tx(f, 'sns.auto.what')), '流れの上の箱:要点だけ見せて、全文は「くわしく」の中に残す'); assert(/量・カロリー・体重は出ません/.test(tx(f, 'sns.auto.brief')) && !v.includes('class="snsaw"'), '参加の画面は、たたまずに全文'); }
-  assert(/後から足した物/.test(tx(j, 'sns.auto.what')) && /量・カロリー・体重は出ません/.test(tx(j, 'sns.auto.what')));
+  assert(/後から足した物/.test(tx(j, 'sns.auto.what')) && /量・カロリー・体重・写真は出ません/.test(tx(j, 'sns.auto.what')));
   j.run('snsV.agree=true;snsJoin()'); await tick(); await tick(); assert.deepStrictEqual(j.json('[S.snsAuto,S.snsPriv]'), [true, false]);
   const a = snsIn({}), me = a.run('SNSME.who'), add = m => a.run(`copyFood({n:'バナナ',g:100,v:vec({kcal:90})},${m})`), posts = () => a.json("diaryNotes(TODAY()).filter(n=>n.post).map(n=>[n.post,n.pub||''])");
   add(0); assert.deepStrictEqual(posts(), [], 'まだ選んでいない人には出さない');
@@ -7697,7 +7717,7 @@ test('見直し2 小1・小3・小4・小5: 日記を書く窓。出すボタン
   assert(sh.indexOf('id="ptx"') < sh.indexOf('id="pubbox"') && sh.indexOf('id="pubbox"') < sh.indexOf('id="phbox"'), '切りかえは、ひとことのすぐ下(写真より上)');
   // 小4:写真の説明は1つ。出した日記の写真は人に見える(返事の photo。カードが出す)ので、「出るのは」の並びの「写真」は残す
   assert(sh.includes(tx(a, 'sns.photo.note')) && !sh.includes(tx(a, 'diary.photo.local')), '参加中の人には「この端末の中だけ」と言い切らない');
-  assert(/みんなに出した日記の分だけ、ほかの人に見えます/.test(tx(a, 'sns.photo.note')) && /写真/.test(tx(a, 'sns.pub.what')));
+  assert(/この端末の中だけに残ります/.test(tx(a, 'sns.photo.note')) && /写真は出ません/.test(tx(a, 'sns.pub.what')), '写真を送る仕組みは、まだ無い。出るとは書かない');
   // 小5:うすい字の例(食事の日記だけ)
   assert(sh.includes(`placeholder="${tx(a, 'sns.write.ph')}"`)); assert.strictEqual(tx(a, 'sns.write.ph'), '例:おでんの大根がしみていました');
   a.run("closeSheet();exr(0,100,{id:'e1',n:'さんぽ'});postSheet('x:e1')"); assert(!a.sheet().includes('placeholder=') && a.sheet().includes(`<button class="go m" id="pubgo" data-act="psave" data-solo>`), '運動の日記には、おでんの例を出さない');
