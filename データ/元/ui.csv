@@ -138,11 +138,11 @@ ai.off.failed,切れませんでした。,Couldn't disconnect.,接続が切れ�
 ai.deleteDay.confirm.one,{date}のAIの記録 {n}件を削除します。よろしいですか?,Delete {n} AI record from {date}?,AIの記録をまとめて消す前(1件)。英語は未確認
 ai.deleteDay.confirm.other,{date}のAIの記録 {n}件を削除します。よろしいですか?,Delete {n} AI records from {date}?,AIの記録をまとめて消す前。英語は未確認
 settings.targets.resetConfirm,自分で変えた目標を、すべて初期値に戻します。よろしいですか?,Reset all the targets you changed back to the defaults?,目標を初期値に戻す前。英語は未確認
-import.confirm,いまの記録を、読み込んだファイルの内容で置きかえます。よろしいですか?,Replace your current records with the ones in this file?,ファイルを読み込む前。英語は未確認
-import.confirm.days.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い{n}日分の記録は消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} day that isn’t in the file will be deleted. This can’t be undone.,ファイルを読み込む前。クラウド保存をしていない人。英語は未確認
-import.confirm.days.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い{n}日分の記録は消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} days that aren’t in the file will be deleted. This can’t be undone.,ファイルを読み込む前。クラウド保存をしていない人。英語は未確認
-import.confirm.lost.one,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} record that isn't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき・1件)。英語は未確認
-import.confirm.lost.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} records that aren't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき)。英語は未確認
+import.confirm,いまの記録と、目標やセットを、読み込んだファイルの内容で置きかえます。,"Your current records, targets and sets will be replaced with the ones in this file.",ファイルを読み込む前。英語は未確認
+import.lost,ファイルに無い記録{n}件は消えます(元に戻せません)。,{n} records not in the file will be deleted (this can’t be undone).,ファイルを読み込む前。クラウドを使っていない時。英語は未確認
+import.lost.cloud,ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。,"{n} records not in the file will also be deleted from the cloud and your other devices (this can’t be undone).",ファイルを読み込む前。クラウドを使っている時。英語は未確認
+import.lost.lists,ファイルに無い食品とセット{n}件も消えます。,{n} foods and sets not in the file will be deleted too.,ファイルを読み込む前。英語は未確認
+import.confirm.ok,よろしいですか?,Continue?,ファイルを読み込む前の、最後の一言。英語は未確認
 import.failed,このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。,Couldn't read this file. Choose one made with Export.,読み込めないファイルのとき。英語は未確認
 common.close,閉じる,Close,どの画面でも使う言葉。英語は未確認
 common.clearField,欄の字を全部消す,Clear this field,欄の右はしの×(読み上げ用)。英語は未確認
@@ -239,6 +239,7 @@ plan.hint.many,{date}に +{up}kcal の予定があります。それまでの{n}
 plan.hint.manySome,{date}に +{up}kcal の予定があります。それまでの{n}日は 1日 約{cut}kcal 少なめにすると、少しならせます,+{up}kcal planned on {date}. About {cut}kcal less a day for the {n} days before evens out some of it,多めに食べる予定。英語は未確認
 today.undo.ai,AIの記録 {n}件を消しました,Deleted {n} AI records,今日の画面。英語は未確認
 today.undo.one,「{name}」を消しました,Deleted “{name}”,今日の画面。英語は未確認
+today.undo.edited,「{name}」を直しました,Edited “{name}”,今日の画面。直した時の帯。英語は未確認
 today.undo.moved,「{name}」を{day}へ移しました,Moved “{name}” to {day},今日の画面。日を移した時の帯。英語は未確認
 store.unsaved,保存できていません。「{settings}」の「書き出す」で控えを取ってください。,Not saved. Use Export in {settings} to keep a backup.,保存できていないときの一言。英語は未確認
 store.broken,前の記録の一部か全部が、読めませんでした。元の中身は残してあります。ファイルに書き出しますか?,Some or all of your saved records couldn't be read. The original data is kept. Export it to a file?,端末の保存がこわれていたとき、1回だけ出す窓。英語は未確認
@@ -1228,6 +1229,7 @@ import.ai.far,今日から1週間以上はなれた日付です。日付が合�
 import.ai.note,AIの見積もりなので、数字は目安です。,"These are AI estimates, so treat numbers as a guide.",AIに渡す・取り込む窓。英語は未確認
 import.ai.short,長い名前は、{n}字までに短くしました。,Long names were shortened to {n} characters.,AIの返事を取り込む前の確認。英語は未確認
 import.ai.go,記録する,Log,AIに渡す・取り込む窓。英語は未確認
+import.ai.twice,同じ内容が、その日にもう入っています。もう一度入れますか?,The same items are already logged for that day. Add them again?,AIの答えを2回貼った時。英語は未確認
 common.open,(, (,かっこの開き。英語は前に空きを入れる。
 today.ex.join,{a}{b},{a} {b},今日の画面の運動のカード。2つの文のつなぎ方。
 grp.energy,エネルギーと三大栄養素,Energy and macronutrients,栄養素の分類の見出し。記号は nutrients.csv の「分類」。英語は未確認
@@ -1435,6 +1437,7 @@ aitip.photo.say,この写真を夕食として {app} に入れて。ごはんは
 aitip.week,週に1回、ふり返る,Weekly review,AIの使い方の案内。英語は未確認
 aitip.week.say,{app} の今週と先週をくらべて、よかった事を1つと、来週ためす事を1つ教えて。,Compare this week with last week in {app}. Tell me one thing that went well and one thing to try next week.,AIの使い方の案内。英語は未確認
 board.title,AIの伝言板,AI message board,AIの伝言板。英語は未確認
+board.one,伝言,Message,AIの伝言板。消した時の帯に出す名前。英語は未確認
 board.all,ぜんぶ見る,See all,AIの伝言板。英語は未確認
 board.more.one,この日の伝言が、あと{n}件,{n} more that day,AIの伝言板。英語は未確認
 board.more.other,この日の伝言が、あと{n}件,{n} more that day,AIの伝言板。英語は未確認
@@ -1638,6 +1641,8 @@ sns.pub.toPublic.note,タイムラインと、あなたのプロフィールに�
 sns.pub.set.public,新しい日記は、公開で始まります。日記ごとに非公開にもできます。,New entries start as public. You can make any entry private.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
 sns.pub.set.private,新しい日記は、非公開で始まります。食事を入れても公開しません。,New entries start as private. Logging a meal won’t share it.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
 sns.said.flow,タイムラインに出しました,Posted to the timeline,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
+sns.said.wait,保存しました。つながったら出します。,Saved. It will be posted when you’re back online.,みんなの日記(SNS。試し)。圏外で保存した後の一言。英語は未確認
+sns.said.edit,直しました,Updated,みんなの日記(SNS。試し)。出ている日記を直した後の一言。英語は未確認
 sns.said.top,みんなの日記に出しました。いちばん上にあります。,Shared with everyone. It’s at the top.,みんなの日記(SNS。試し)。英語は未確認。「みんな」の画面で日記を出した後の一言(タイムラインのいちばん上に、自分の日記がある時)
 sns.said.page,プロフィールに出しました,Added to your profile,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
 sns.said.private,非公開で保存しました,Saved as private,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言

@@ -7935,7 +7935,7 @@ test('見直し2 小2: 「みんな」で日記を出した後は、流れのい
   assert(a.run('snsV.tab') === 'follow' && a.run('snsV.items[0].text') === 'ざつだん'); assert.strictEqual(a.json('said')[2], tx(a, 'sns.said.top'));
   // 前に出した日記を直した時は、上に上がらない(はじめて出した時刻のまま)ので、「いちばん上」とは言わない
   a.run("cur=TODAY();postSheet('m0')"); a.$('#ptx').value = 'あさ2'; a.click('psave'); await tick();
-  assert(a.run('snsV.items[0].text') === 'ざつだん'); assert.strictEqual(a.json('said')[3], tx(a, 'sns.said.flow'));
+  assert(a.run('snsV.items[0].text') === 'ざつだん'); assert.strictEqual(a.json('said')[3], tx(a, 'sns.said.edit'), '直した時は「直しました」(版168)');
   // 読めなかった時も、今までの言葉
   a.run("snsBack.send=()=>Promise.reject(new Error('net'));postSheet('m3')"); a.$('#ptx').value = 'かん'; a.click('psave'); await tick();
   assert.strictEqual(a.json('said')[4], tx(a, 'sns.said.flow')); assert.strictEqual(a.run('snsV.told'), '');
@@ -8598,6 +8598,47 @@ test('戻る側の直し: 切りかえで記録が消える時は、先に聞く
   realDlg(a); a.click('slot', { v: '3' }); assert(!a.reloads && 'karada.v1~3' in a.store && !a.$('#dlg').hidden); a.click('dlgno'); assert(!a.reloads);
   a.click('slot', { v: '3' }); a.click('dlgok'); assert(a.reloads && !('karada.v1~3' in a.store));
   const b = load({ guide: 1 }, { 'karada.slots': '1' }); realDlg(b); b.run('unsaved=true'); b.click('slot', { v: '1' }); assert(!b.reloads && plain(b.$('#dlg').innerHTML).includes('まだ保存できていない')); b.click('dlgok'); assert(b.reloads);
+});
+/* ===== 戻る側の直し その2(2026-12-31。版168。ONLY='戻る側その2' node tests/run.js) ===== */
+test('戻る側その2: 量や食事を直した後も、元に戻せる。何も変えていなければ帯は出ない', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});food(0,vec({kcal:100}),{m:0,id:'b',n:'豆',g:50});mutDay().ex.push({id:'x1',n:'歩く',mets:null,min:30,kcal:200});save();render()");
+  const was = a.json('getDay(TODAY()).foods');
+  a.run("editFood('a')"); a.$('#ed').value = a.run('cur'); a.$('#g').value = '50'; a.run('editWas()'); a.click('upfood'); assert(!a.run('!!undoIt'));
+  a.run("editFood('a')"); a.$('#ed').value = a.run('cur'); a.$('#g').value = '50'; a.run('editWas()'); a.$('#g').value = '80'; a.click('emeal', { m: '2' }); a.click('upfood');
+  assert.deepStrictEqual(a.json("[findRec('foods','a').g,findRec('foods','a').m]"), [80, 2]); assert(a.lastCreated.innerHTML.includes('を直しました'));
+  a.click('undo'); assert.deepStrictEqual(a.json('getDay(TODAY()).foods'), was);
+  a.run("editEx('x1')"); a.$('#ed').value = a.run('cur'); a.$('#em').value = '40'; a.$('#ek').value = '300'; a.click('upex'); a.click('undo'); assert.deepStrictEqual(a.json("[findRec('ex','x1').min,findRec('ex','x1').kcal]"), [30, 200]);
+});
+test('戻る側その2: 体重を空にした時・予定・AIの伝言を消した時も、元に戻せる', () => {
+  const a = load({ guide: 1, weights: {} }); const T = a.run('TODAY()');
+  a.run(`setWeight('${T}',60);save()`); a.change({ id: 'wt', value: '', dataset: { k: T } }); assert.strictEqual(a.run(`S.weights['${T}']`), undefined); a.click('undo'); assert.strictEqual(a.run(`S.weights['${T}']`), 60);
+  a.run('setPlan(500)'); a.click('delplan'); assert(!a.run('getDay(cur).notes.some(n=>n.plan)')); a.click('undo'); assert(a.run('getDay(cur).notes.some(n=>n.plan===500)'));
+  a.run("mutDay().notes.push({id:'n1',text:'よく食べました'});save();render()"); a.click('delnote', { id: 'n1', k: T }); assert(!a.run("getDay(cur).notes.some(n=>n.id==='n1')")); a.click('undo'); assert(a.run("getDay(cur).notes.some(n=>n.id==='n1')"));
+});
+test('戻る側その2: 前の日をまとめて入れた後、直した物は「元に戻す」で消えない', () => {
+  const a = load({ guide: 1 }); a.run("food(1,vec({kcal:100}),{m:0,id:'p',n:'卵',g:50});food(1,vec({kcal:50}),{m:1,id:'q',n:'豆',g:50});save();render()");
+  a.click('copyday'); assert.strictEqual(a.run('getDay(cur).foods.length'), 2); a.run('getDay(cur).foods[0].g=99;save()'); assert(plain(a.run('copyRow()')).includes('1品'));
+  a.click('uncopyday'); assert.deepStrictEqual(a.json('getDay(cur).foods.map(e=>[e.n,e.g])'), [['卵', 99]]);
+});
+test('戻る側その2: 読みこみは、消える記録とセットの数を出す。窓の間に増えたら、聞き直す', () => {
+  const a = load({ guide: 1 }); realDlg(a);
+  a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵'});save();var F=JSON.parse(JSON.stringify(S));food(0,vec({kcal:100}),{m:0,id:'b',n:'豆'});S.sets=[{id:'st-000000000001',n:'朝',items:[{n:'肉',g:10,v:vec({kcal:9})}]}];save();impAsk(F,impPlan(F))");
+  const box = () => plain(a.$('#dlg').innerHTML); assert(box().includes('記録1件は消えます') && box().includes('食品とセット1件'));
+  a.run("food(0,vec({kcal:100}),{m:0,id:'c',n:'米'})"); a.click('dlgok'); assert(box().includes('記録2件は消えます'), '聞き直す'); assert.strictEqual(a.run('getDay(cur).foods.length'), 3);
+  a.click('dlgok'); assert.deepStrictEqual(a.json('getDay(cur).foods.map(e=>e.id)'), ['a']); assert.strictEqual(a.run('S.sets.length'), 0);
+});
+test('戻る側その2: 文から入れる欄の書きかけは、開き直しても残る。自分で閉じたら消える', () => {
+  const a = load({ guide: 1 }); a.run('foodSheet(0)'); a.click('bulk'); a.input({ id: 'bulk', value: '卵 2個' }); assert.strictEqual(a.store['karada.bulk'], '卵 2個');
+  const b = load({ guide: 1 }, { 'karada.bulk': '卵 2個' }); b.run('foodSheet(0);closeSheet();foodSheet(0)'); b.click('bulk'); assert.strictEqual(b.run('fs.bulk.text'), '卵 2個'); b.run('closeSheet()'); assert(!('karada.bulk' in b.store));
+});
+test('戻る側その2: つないでいる途中で開き直しても、IDの控えを消さない', async () => {
+  const a = load({ guide: 1 }), id = 'c'.repeat(48); a.run("crpc=async()=>{pageGone=true;throw Error('net')}"); await a.run(`cloudStart('${id}')`); assert(a.store['karada.cloud'].includes(id));
+  const b = load({ guide: 1 }); b.run("crpc=async()=>{throw Error('net')}"); await b.run(`cloudStart('${id}')`); assert(!(b.store['karada.cloud'] || '').includes(id), 'ふつうにつながらなかった時は、前と同じ');
+});
+test('戻る側その2: AIの答えを2回貼ったら聞く。5000gをこえたら、理由を出す', () => {
+  const a = load({ guide: 1 }); const put = () => { a.run("ai={date:TODAY(),foods:[{n:'ごはん',g:150,m:1,v:vec({kcal:250})}],ex:[]}"); a.click('aiadd'); };
+  put(); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 1); realDlg(a); put(); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 1); a.click('dlgok'); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2);
+  a.run("food(0,vec({kcal:1}),{m:0,id:'big',n:'鍋',g:4990});foodSheet(0);stepRec('big',1)"); assert(plain(a.$('#dlg').innerHTML).includes('5000')); assert.strictEqual(a.run("findRec('foods','big').g"), 4990);
 });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
