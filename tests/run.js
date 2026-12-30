@@ -8216,6 +8216,13 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
+test('直す窓: 名前のすぐ下に、どの食事か(押すと移せる)と「削除」。食事を移すと、行き先を言って、行き先の枠が開く', () => {
+  const a = load({ guide: 1 }); a.run("mutDay().foods.push({id:'t1',n:'なっとう',g:45,m:0,v:vec({kcal:200})})"); a.run("editFood('t1')");
+  const h = a.$('#sheet').innerHTML; assert(h.indexOf('data-act="emeal"') < h.indexOf('id="g"') && h.indexOf('data-act="editdel"') < h.indexOf('id="g"'), '量の欄より上'); assert.strictEqual(h.split('data-act="editdel"').length, 2, '削除は1つ');
+  a.$('#g').value = '45'; a.click('emeal', { m: '1' }); a.click('upfood'); assert.strictEqual(a.run('getDay(TODAY()).foods[0].m'), 1);
+  assert(plain(a.lastCreated.innerHTML).includes(a.run('MEALS[1]') + 'へ移しました')); assert(a.run("openG.has('meal1@'+TODAY())"));
+  a.click('undo'); assert.strictEqual(a.run('getDay(TODAY()).foods[0].m'), 0);
+});
 test('まとめて書く: 1行に1品の欄。文は1つ(#bulk)だけで、行はそれを分けて見せる。さがした行は「−」「＋」で個・杯のまま直せて、1より下は半分ずつ', () => {
   const a = load({ guide: 1 }), rows = () => (a.$('#fbody').innerHTML.match(/data-br="\d+"[^>]*value="[^"]*"/g) || []).map(x => x.match(/value="([^"]*)"/)[1]);
   a.run('foodSheet(0)'); a.click('bulk'); assert.deepStrictEqual(rows(), ['', '', '', ''], '空の行が4つ'); assert(/<textarea id="bulk"[^>]* hidden/.test(a.$('#fbody').innerHTML));
@@ -8621,7 +8628,7 @@ test('戻る側その2: 量や食事を直した後も、元に戻せる。何�
   const was = a.json('getDay(TODAY()).foods');
   a.run("editFood('a')"); a.$('#ed').value = a.run('cur'); a.$('#g').value = '50'; a.run('editWas()'); a.click('upfood'); assert(!a.run('!!undoIt'));
   a.run("editFood('a')"); a.$('#ed').value = a.run('cur'); a.$('#g').value = '50'; a.run('editWas()'); a.$('#g').value = '80'; a.click('emeal', { m: '2' }); a.click('upfood');
-  assert.deepStrictEqual(a.json("[findRec('foods','a').g,findRec('foods','a').m]"), [80, 2]); assert(a.lastCreated.innerHTML.includes('を直しました'));
+  assert.deepStrictEqual(a.json("[findRec('foods','a').g,findRec('foods','a').m]"), [80, 2]); assert(a.lastCreated.innerHTML.includes('夕食へ移しました'));
   a.click('undo'); assert.deepStrictEqual(a.json('getDay(TODAY()).foods'), was);
   a.run("editEx('x1')"); a.$('#ed').value = a.run('cur'); a.$('#em').value = '40'; a.$('#ek').value = '300'; a.click('upex'); a.click('undo'); assert.deepStrictEqual(a.json("[findRec('ex','x1').min,findRec('ex','x1').kcal]"), [30, 200]);
 });

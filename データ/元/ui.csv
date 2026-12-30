@@ -459,6 +459,7 @@ common.name,名前,Name,どの画面でも使う言葉。英語は未確認
 common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
 edit.name,名前,Name,運動を直す窓。英語は未確認
 edit.delete,この記録を削除,Delete this record,記録を直す窓。英語は未確認
+edit.meal,どの食事か(押すと、移せます),Meal (tap to move),記録を直す窓のいちばん上。英語は未確認
 edit.day,日,Day,記録を直す窓。英語は未確認
 edit.day.bad,{from}から{to}までの日を選んでください。,Choose a day from {from} to {to}.,記録を直す窓。英語は未確認
 edit.gone,この記録は、ほかの端末かAIが消したため、変更は入っていません。,"This record was deleted on another device or by AI, so your change was not saved.",記録を直す窓。英語は未確認

@@ -530,6 +530,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 body:not(.kb) .hgo.dup{display:none} /* 帯が同じボタンを写している間は、上のボタンを出さない(同じ「保存する」を2つ見せない)。キーボードが出ている間は、帯をたたんで上だけ */
 body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none} /* キーボードが出ている間:上のボタンがあるので、下のボタンはたたむ。説明の文もたたむ */
 .catrow{display:flex;align-items:center;gap:8px} .catrow .chips{flex:1;min-width:0} .catrow>.chip{flex:none;min-height:40px;margin-top:6px}
+.mvrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;margin:8px 0 2px} .mvrow small{grid-column:1/3;font-size:12px;color:var(--sub);margin:0 0 4px} .mvrow .chips{padding:0!important;gap:4px;flex-wrap:nowrap!important} .mvrow .chip{min-height:44px;margin:0;padding:0 9px;flex:none} .delc{display:inline-flex;align-items:center;gap:4px;color:var(--warn)!important;border-color:var(--warn)!important} .delc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .step{flex:none;display:flex;align-items:center;border:1px solid var(--edge);border-radius:14px;background:var(--field)} .step button{min-height:44px;touch-action:manipulation}
 .step .sm,.step .sp{width:44px;display:grid;place-items:center;font:700 22px/1 sans-serif} .step .sp{color:var(--food)} .step .rm{color:var(--ink);font-size:13px;font-weight:700}
 .step .amt{min-width:60px;max-width:104px;padding:2px 4px;text-align:center;font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere} .step .amt small,.fadd li .step .amt small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
@@ -592,7 +593,7 @@ html[lang=en] .biasr{grid-template-columns:5.5em minmax(0,1fr) 3.4em} /* Breakfa
 .go.f{background:var(--food)} .go.m{background:var(--move)}
 .form label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 .form input,.form textarea{margin-top:6px} /* 入力中の欄のわくは外へ少しはみ出る(iPhone)。上の見出しに、かぶらないすき間 */
-.form input{width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);font-size:16px}
+.form input{width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink);font-size:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .form details{margin-top:12px} .form details summary{padding:12px 0;font-size:13px} .form details .grid2{align-items:end}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -737,7 +738,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .pubtag{flex:none;padding:1px 8px;border:1px solid var(--food-line);border-radius:99px;font-size:11px;font-weight:400;color:var(--food);white-space:nowrap} .pubtag.wait,.pubtag.hidden{border-color:var(--edge);color:var(--sub)}
 .snsdayh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:14px 2px 6px} .snsdayh .snsday,.snsdayh .snsrec{margin:0} /* 人のページ:日付の横に「記録◯日目」とその日の星を1回だけ */
 .snsday{margin:14px 2px 6px;font-size:14px}
-.facep{position:relative;display:block} .facep i{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center} .facep i svg{width:13px;height:13px} button.snswho{text-align:left} .snsp h2{grid-row:1/3;align-self:center;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere} .snsbio{margin:6px 0 4px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere} /* 人のページの上の箱:丸い顔と名前(顔はカードと同じ .snswho)、自己紹介、タイプ */ .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
+.facep{position:relative;display:block;grid-row:1/3} .facep .pen{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center} .facep .pen svg{width:13px;height:13px} button.snswho{text-align:left} .snsp h2{grid-row:1/3;align-self:center;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere} .snsbio{margin:6px 0 4px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere} /* 人のページの上の箱:丸い顔と名前(顔はカードと同じ .snswho)、自己紹介、タイプ */ .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
 .snsj h2{margin:0 0 8px;font-size:17px} .snslead{margin:0 0 6px;font-size:16px;font-weight:700} .snsl{margin:0 0 12px;padding-left:1.3em;font-size:14px} .snsl li{margin:6px 0}
 .snsfl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;padding:0;list-style:none;font-size:13px;color:var(--ink)} .snsfl li{white-space:nowrap} .snsfl i{font-style:normal;margin-right:3px}
 .snsdemo .snsfl{justify-content:center;gap:8px 14px;margin:8px 0 12px;font-size:14px} .snsdemo .snsfl i{font-size:22px;vertical-align:-3px} .snsdemo li{animation:namein var(--jl-t) ease-out both}
@@ -1251,6 +1252,7 @@ const WORDS={
 'common.editRecord':['記録を修正','Edit record'],
 'edit.name':['名前','Name'],
 'edit.delete':['この記録を削除','Delete this record'],
+'edit.meal':['どの食事か(押すと、移せます)','Meal (tap to move)'],
 'edit.day':['日','Day'],
 'edit.day.bad':['{from}から{to}までの日を選んでください。','Choose a day from {from} to {to}.'],
 'edit.gone':['この記録は、ほかの端末かAIが消したため、変更は入っていません。','This record was deleted on another device or by AI, so your change was not saved.'],
@@ -5013,7 +5015,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.180'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.181'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -8993,7 +8995,7 @@ function addedJelly(g){if(tab!=='today'||!g||!g.added)return;
 let undoIt=null,undoT=0; // u.prev=その前に消した分。続けて消しても、押すたびに1つずつ戻せる(帯が消えるか窓を開いたら、全部終わり)
 const UNDOMS=6000,UNDOFADE=700;
 function undoBar(u){undoIt=u;clearTimeout(undoT);const old=$('.undo');if(old)old.remove();if(!u)return;
-  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):(u.to?t('today.undo.moved',{name:esc(foodNm(u.list[0].e)),day:relDay(u.to)||fmtDate(u.to,'slashw')}):u.edit?t('today.undo.edited',{name:esc(foodNm(u.list[0].e))}):t('today.undo.one',{name:esc(u.name??u.list[0].e.n??t('aiask.name'))}))}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
+  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):(u.to?t('today.undo.moved',{name:esc(foodNm(u.list[0].e)),day:relDay(u.to)||fmtDate(u.to,'slashw')}):u.m!=null?t('today.undo.moved',{name:esc(foodNm(u.list[0].e)),day:MEALS[u.m]}):u.edit?t('today.undo.edited',{name:esc(foodNm(u.list[0].e))}):t('today.undo.one',{name:esc(u.name??u.list[0].e.n??t('aiask.name'))}))}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
   // 消えるときは、まずうすくする。うすい間も帯は押す所をふさぐので、消えた直後の指が、下のボタンに当たらない(「元に戻す」は、うすい間も効く)
   undoT=setTimeout(()=>{b.classList.add('out');undoT=setTimeout(()=>undoBar(null),UNDOFADE)},UNDOMS)}
 // × とAIの記録の一覧から消すときの、共通の消し方
@@ -11020,7 +11022,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   if(!P)return bar+snsWaitNote();
   if(!p)return bar+`<div class="card"><p class="empty" style="margin:0">${snsV.off?t('sns.off.none'):t('sns.page.none')}</p></div>`;
   const ty=snsTypeLine(p.type),name=esc(p.name);let day='';
-  return bar+snsPullBox()+`<div class="card snsp">${p.me?`<button class="snswho" data-act="snsset" aria-label="${t('sns.me.edit')}"><span class="facep">${snsFace(p)}<i aria-hidden="true">${PICO}</i></span><h2>${name}</h2></button>`:`<div class="snswho">${snsFace(p)}<h2>${name}</h2></div>`}${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
+  return bar+snsPullBox()+`<div class="card snsp">${p.me?`<button class="snswho" data-act="snsset" aria-label="${t('sns.me.edit')}"><span class="facep">${snsFace(p)}<i class="pen" aria-hidden="true">${PICO}</i></span><h2>${name}</h2></button>`:`<div class="snswho">${snsFace(p)}<h2>${name}</h2></div>`}${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
     <div class="snspa">${p.me?`<button class="btn ghost snsfol" data-act="snsset">${t('sns.me.edit')}</button>`
       :`<button class="btn${p.following?' ghost':''} snsfol" data-act="snsfollow" aria-pressed="${!!p.following}">${p.following?'✓ '+t('sns.following'):t('sns.follow.go')}</button><button class="snsmore" data-act="snsmenu" data-who="${esc(p.who)}" aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div></div>
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
@@ -12940,10 +12942,11 @@ const soupBox=()=>{const sp=fs.sp;return sp?`<div class="soup" id="soup"><span>$
 const soupDraw=()=>{const el=$('#soup');if(el&&fs.sp){el.querySelectorAll('.chip').forEach(b=>{const on=+b.dataset.p===fs.sp.drunk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}prevFood()};
 /* 「何分の1」のボタン。x=まるごと1つの量、k=丸める細かさ。2つ以上で1食の物(唐揚げ5個)は、半分だけ */
 const partChips=(x,k)=>(REGION==='us'||k===1&&x!==1?[2]:LIMITS.parts).map(n=>[Math.round(x/n*(k===1?100:k))/(k===1?100:k),n===2?t('food.half'):'1/'+n]);
-function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b><span class="gkn" id="gkn"></span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
-    ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(wholeOf(u)[0]),g:wholeOf(u)[1]})}</p>`:''}
+function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b><span class="gkn" id="gkn"></span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>
     <div class="chips fr">${(c?partChips(c.n,1):u?[...partChips(wholeOf(u)[1],10),[wholeOf(u)[1],esc(wholeOf(u)[0])],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
       .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
+    ${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
+    ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(wholeOf(u)[0]),g:wholeOf(u)[1]})}</p>`:''}
     ${soupBox()}</div><div class="prev" id="prev"></div><p class="note pnone" id="pnone"></p><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
 // row は、食品の一覧に無い物(前の記録だけにある名前)を開くとき。1つ分は、前に食べた量
 function foodDetail(i,row,prev){
@@ -13106,21 +13109,25 @@ const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3>${closeBtn()
 const mealChips=m0=>`<div class="chips" style="flex-wrap:wrap;padding:0 0 10px">${MEALS.map((m,i)=>`<button class="chip s${m0===i?' on':''}" data-act="emeal" data-m="${i}" aria-pressed="${m0===i}">${m}</button>`).join('')}</div>`;
 /* 直す窓の「日」。まちがえた日に入れた記録を、消さずに移す。番号(id)はそのままなので、クラウドもほかの端末も、同じ記録の日が変わる。
    日記のある運動は、日記の番号に日が入っているので、移す欄を出さない */
+/* 直す窓のいちばん上:どの食事か(押すと移る)と、削除。前は栄養の表の下にあって、送らないと見えなかった(阿部さん 2026-12-31「削除ここだよ、移動ここだよ」) */
+const DICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/></svg>';
+const editTop=e=>`<div class="mvrow"><small>${t('edit.meal')}</small>${mealChips(e.m)}<button class="chip delc" data-act="editdel" data-k="foods" aria-label="${t('edit.delete')}">${DICO}${t('common.delete')}</button></div>`;
 const editDel=key=>`<button class="link" style="display:block;min-height:44px;margin:10px auto 0;color:var(--warn)" data-act="editdel" data-k="${key}">${t('edit.delete')}</button>`; // 直す窓から消す。消した後は、いつもの帯で戻せる
 const dayMin=()=>[shift(TODAY(),1-CLOUDKEEP),cur].sort()[0],dayMax=()=>[TODAY(),cur].sort()[1];
 const dayBox=()=>`<div class="field"><label for="ed">${t('edit.day')}</label><input id="ed" type="date" style="width:auto;min-height:40px" value="${cur}" min="${dayMin()}" max="${dayMax()}"></div>`;
 /* 選んだ日。欄が無い・空のままなら今の日、選べない日なら知らせて null */
 function dayIn(){const el=$('#ed'),v=el&&el.value||cur;if(DATEKEY.test(v)&&v>=dayMin()&&v<=dayMax())return v;refuse(el,t('edit.day.bad',{from:fmtDate(dayMin(),'slash'),to:fmtDate(dayMax(),'slash')}));return null}
 /* 直した記録を to の日へ移し(同じ日なら置いたまま)、「元に戻す」の中身を返す。old=直す前の写し。何も変わっていなければ null */
-function moveRec(key,id,to,old){const D=S.days[cur],at=D[key].findIndex(e=>e.id===id);if(at<0)return null;if(to===cur)return JSON.stringify(D[key][at])===JSON.stringify(old)?null:{list:[{day:cur,key,at,e:old,notes:dropBlankPub(cur)}],edit:true};const e=D[key].splice(at,1)[0],T=S.days[to]||(S.days[to]={foods:[],ex:[]});(T[key]||(T[key]=[])).push(e);return {list:[{day:cur,key,at,e:old,notes:dropBlankPub(cur)}],to}}
+function moveRec(key,id,to,old){const D=S.days[cur],at=D[key].findIndex(e=>e.id===id);if(at<0)return null;const mv=key==='foods'&&D[key][at].m!==old.m?{m:D[key][at].m}:{};if(mv.m!=null)openG.add('meal'+mv.m+'@'+to); // ほかの食事へ移したら、行き先の枠を開いて見せる
+  if(to===cur)return JSON.stringify(D[key][at])===JSON.stringify(old)?null:{list:[{day:cur,key,at,e:old,notes:dropBlankPub(cur)}],edit:true,...mv};const e=D[key].splice(at,1)[0],T=S.days[to]||(S.days[to]={foods:[],ex:[]});(T[key]||(T[key]=[])).push(e);return {list:[{day:cur,key,at,e:old,notes:dropBlankPub(cur)}],to}}
 /* 直している間に、ほかの端末かAIが消した */
 const editGone=()=>tell(t('edit.gone'));
 const roughEdit=e=>roughFields(e.n,e.v.map(x=>x==null?null:r1(x*e.g/100)));
 function editRough(e){fs={id:e.id,m:e.m,m0:e.m};
   $('#sheet').innerHTML=editHead+`<div class="sh-b"><div class="form">
-    ${roughEdit(e)}
-    ${mealChips(e.m).replace('padding:0 0 10px','padding:12px 0 10px')}${dayBox()}
-    <button class="go f" data-act="uprough">${t('common.apply')}</button>${editDel('foods')}</div></div>`;
+    ${editTop(e)}${roughEdit(e)}
+    ${dayBox()}
+    <button class="go f" data-act="uprough">${t('common.apply')}</button></div></div>`;
   openSheet()}
 // 量の欄。set は fs に入れる物、box はそのあとで作る欄
 function editAmt(e){
@@ -13134,9 +13141,9 @@ function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return
   const p=editAmt(e);fs={id,m:e.m,m0:e.m,...p.set};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${borrow(e)?`<p class="note">${t('today.ai.from',{name:esc(borrow(e).f[0])})}</p>`:''}
-    ${p.box()}
-    ${mealChips(e.m)}${dayBox()}
-    <button class="go f" data-act="upfood">${t('common.apply')}</button>${editDel('foods')}</div>`;
+    ${editTop(e)}${p.box()}
+    ${dayBox()}
+    <button class="go f" data-act="upfood">${t('common.apply')}</button></div>`;
   prevFood();editWas();openSheet()}
 function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal,was:e.auto,auto:e.auto,from:[e.min>0?e.min:null,Math.round(e.kcal)]}; // was=開いたときの印、from=開いたときの数
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
