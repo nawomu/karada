@@ -6135,7 +6135,8 @@ test('SNS 画面: 日記の入力の「非公開にする」。参加中の人�
   a.run("postSheet('m0')"); let sh = a.sheet();
   assert.strictEqual((sh.match(/data-act="pubsel"/g) || []).length, 1, 'スイッチは1つだけ');
   assert(/data-act="pubsel" data-v="" aria-pressed="false"/.test(sh) && sh.includes(tx(a, 'sns.pub.hide')) && a.run('pd.want') === 'flow', 'はじめは公開(設定の初めの値)');
-  assert(sh.indexOf('id="ptx"') < sh.indexOf('id="phbox"') && sh.indexOf('id="phbox"') < sh.indexOf('id="pubbox"'), 'ひとこと → 写真 → 非公開のスイッチ');
+  // 決まりが変わった(見直し2周目の小3、2026-12-30):非公開のスイッチと説明は、ひとことのすぐ下(写真より上)。キーボードが出ている間も見えるように
+  assert(sh.indexOf('id="ptx"') < sh.indexOf('id="pubbox"') && sh.indexOf('id="pubbox"') < sh.indexOf('id="phbox"'), 'ひとこと → 非公開のスイッチ → 写真');
   a.click('pubsel', { v: 'evil' }); assert.strictEqual(a.run('pd.want'), 'flow');
   a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(tx(a, 'sns.pub.left', { n: 80 })));
   a.$('#ptx').value = 'あ'.repeat(30); a.input({ id: 'ptx', value: 'あ'.repeat(30) });
@@ -7538,6 +7539,123 @@ test('SNS 公開の設定: 非公開・「入れたら公開」は同期する�
   a.click('snsvis', { v: '1' }); assert.strictEqual(a.run('S.snsPriv'), true); assert.strictEqual(a.json('settingsOut()').snsPriv, true);
   a.click('snsvis', { v: '0' }); assert.strictEqual(a.json('settingsOut()').snsPriv, false, 'false も書き残して、ほかの端末に届ける');
   assert.strictEqual(tx(a, 'card.share'), '保存する・送る'); assert(/写真に保存/.test(tx(a, 'card.shareHint')) && !/どこにも送りません/.test(tx(a, 'card.note', { day: 'x' })));
+});
+
+/* ===== 見直し2周目(みんなの日記)の小さい直し。紙は 調査/見直し2周目_みんなの日記_1230.md の 4-1 ===== */
+test('見直し2 小1・小3・小4・小5: 日記を書く窓。出すボタンは下の1つで「みんなに出す/自分だけに保存する」。切りかえは、ひとことのすぐ下(写真より上)。写真の説明は1つ。うすい字の例', () => {
+  const a = snsIn({}); a.run("food(0,vec({kcal:300}),{m:1,n:'おにぎり'});postSheet('m1')"); let sh = a.sheet();
+  assert(sh.includes(`<button class="go f" id="pubgo" data-act="psave" data-solo>${tx(a, 'sns.pub.go')}</button>`), '公開の時は「みんなに出す」');
+  assert.strictEqual((sh.match(/data-act="psave"/g) || []).length, 1); assert(!sh.includes(`>${tx(a, 'common.save')}<`), '「保存する」とは書かない');
+  a.click('pubsel', { v: '' }); assert.strictEqual(a.$('#pubgo').textContent, tx(a, 'sns.pub.goPrivate'), '非公開を入れたら「自分だけに保存する」');
+  a.click('pubsel', { v: 'flow' }); assert.strictEqual(a.$('#pubgo').textContent, tx(a, 'sns.pub.go'));
+  assert.strictEqual(tx(a, 'sns.pub.go'), 'みんなに出す'); assert.strictEqual(tx(a, 'sns.pub.goPrivate'), '自分だけに保存する');
+  // 上の写し(見出しの横の #hgo)は、参加中の人の日記の窓では出さない(data-solo のボタンを写さない)
+  assert(APPSRC.includes('HGO[b.dataset.act]&&b.dataset.solo===undefined'));
+  // 小3:ひとことの欄 → 切りかえと説明 → 写真
+  assert(sh.indexOf('id="ptx"') < sh.indexOf('id="pubbox"') && sh.indexOf('id="pubbox"') < sh.indexOf('id="phbox"'), '切りかえは、ひとことのすぐ下(写真より上)');
+  // 小4:写真の説明は1つ。出した日記の写真は人に見える(返事の photo。カードが出す)ので、「出るのは」の並びの「写真」は残す
+  assert(sh.includes(tx(a, 'sns.photo.note')) && !sh.includes(tx(a, 'diary.photo.local')), '参加中の人には「この端末の中だけ」と言い切らない');
+  assert(/みんなに出した日記の分だけ、ほかの人に見えます/.test(tx(a, 'sns.photo.note')) && /写真/.test(tx(a, 'sns.pub.what')));
+  // 小5:うすい字の例(食事の日記だけ)
+  assert(sh.includes(`placeholder="${tx(a, 'sns.write.ph')}"`)); assert.strictEqual(tx(a, 'sns.write.ph'), '例:おでんの大根がしみていました');
+  a.run("closeSheet();exr(0,100,{id:'e1',n:'さんぽ'});postSheet('x:e1')"); assert(!a.sheet().includes('placeholder=') && a.sheet().includes(`<button class="go m" id="pubgo" data-act="psave" data-solo>`), '運動の日記には、おでんの例を出さない');
+  a.run('closeSheet();chatSheet()'); sh = a.sheet(); assert(sh.includes(`<button class="go f" id="pubgo" data-act="csave" data-solo>${tx(a, 'sns.pub.go')}</button>`) && !sh.includes('placeholder='), '雑談も同じボタン');
+  a.run("S.snsPriv=true;closeSheet();postSheet('m1')"); assert(a.sheet().includes(`data-solo>${tx(a, 'sns.pub.goPrivate')}</button>`), '設定が非公開なら、はじめから「自分だけに保存する」');
+  // 参加していない人の窓は、前のまま(言葉・写真の説明・上の写し)
+  const off = load({ guide: 1 }); off.run("food(0,vec({kcal:300}),{m:1});postSheet('m1')"); const o = off.sheet();
+  assert(o.includes(`<button class="go f" id="pubgo" data-act="psave">${tx(off, 'common.save')}</button>`) && o.includes(tx(off, 'diary.photo.local')) && !o.includes('placeholder=') && !o.includes('pubbox') && !o.includes('data-solo'));
+});
+
+test('見直し2 小2: 「みんな」で日記を出した後は、流れのいちばん上へもどして、自分の日記を見せる。知らせは読み直した後に。名前の横に「あなた」', async () => {
+  const a = await snsOpen({}); a.run("globalThis.said=[];snsSay=x=>said.push(x)");
+  assert(!snsView(a).includes('class="snsyou"'), '人の日記には付けない');
+  a.click('snspage', { who: 'demo-kome' }); await tick(); assert.strictEqual(a.run('snsV.who'), 'demo-kome');
+  a.click('snswrite'); a.click('snspick', { k: 'm0' }); a.$('#ptx').value = 'あさ'; a.click('psave'); await tick();
+  assert.strictEqual(a.run('snsV.who'), '', '人のページを閉じて、流れへ'); assert.strictEqual(a.run('backWant'), null, '窓を開く前の位置へは、戻さない');
+  assert(a.run('snsV.items[0].mine') === true && a.run('snsV.items[0].text') === 'あさ', 'いちばん上が自分の日記');
+  assert.deepStrictEqual(a.json('said'), [tx(a, 'sns.said.top')]); assert.strictEqual(tx(a, 'sns.said.top'), 'みんなの日記に出しました。いちばん上にあります。');
+  assert.strictEqual((snsView(a).match(new RegExp(`<span class="snsyou">${tx(a, 'sns.you')}</span>`, 'g')) || []).length, 1, '自分の日記の名前の横に「あなた」');
+  // 非公開で保存した時は、今の動きと言葉のまま
+  a.click('snspage', { who: 'demo-kome' }); await tick(); a.click('snswrite'); a.click('snspick', { k: 'm2' }); a.$('#ptx').value = 'よる'; a.click('pubsel', { v: '' }); a.click('psave'); await tick();
+  assert.strictEqual(a.run('snsV.who'), 'demo-kome'); assert.strictEqual(a.json('said')[1], tx(a, 'sns.said.private'));
+  // 雑談も同じ。「フォロー中」を見ていた人は、そのまま(自分の日記は、どちらにも出る)
+  a.click('snsback'); a.click('snstab', { v: 'follow' }); await tick(); a.click('snswrite'); a.click('snspick', { k: 'chat' }); a.$('#ctx').value = 'ざつだん'; a.click('csave'); await tick();
+  assert(a.run('snsV.tab') === 'follow' && a.run('snsV.items[0].text') === 'ざつだん'); assert.strictEqual(a.json('said')[2], tx(a, 'sns.said.top'));
+  // 前に出した日記を直した時は、上に上がらない(はじめて出した時刻のまま)ので、「いちばん上」とは言わない
+  a.run("cur=TODAY();postSheet('m0')"); a.$('#ptx').value = 'あさ2'; a.click('psave'); await tick();
+  assert(a.run('snsV.items[0].text') === 'ざつだん'); assert.strictEqual(a.json('said')[3], tx(a, 'sns.said.flow'));
+  // 読めなかった時も、今までの言葉
+  a.run("snsBack.send=()=>Promise.reject(new Error('net'));postSheet('m3')"); a.$('#ptx').value = 'かん'; a.click('psave'); await tick();
+  assert.strictEqual(a.json('said')[4], tx(a, 'sns.said.flow')); assert.strictEqual(a.run('snsV.told'), '');
+  // 今日の画面から出した時は、今日の画面のまま(今までどおり)
+  const b = snsIn({}); b.run("globalThis.said=[];snsSay=x=>said.push(x);tab='today';render();postSheet('m1')"); b.$('#ptx').value = 'ひる'; b.click('psave'); await tick();
+  assert.strictEqual(b.run('tab'), 'today'); assert.deepStrictEqual(b.json('said'), [tx(b, 'sns.said.flow')]);
+});
+
+test('見直し2 小6: 自分の公開中の日記の下に、届いた気持ちの絵の行。まだの時は「絵が届くと、ここに出ます」。数は返事の got(形は足さない)', async () => {
+  const a = await snsOpen({}), me = a.run('SNSME.who'), id = a.run("postId(TODAY(),'m0')"), none = `<span class="snsgot none">${tx(a, 'sns.got.none')}</span>`;
+  a.run("food(0,vec({kcal:300}),{m:0,n:'バナナ'});putPost(TODAY(),'m0','あさ',false,null,'flow')"); a.click('snsnew'); await tick();
+  assert(snsView(a).includes(none)); assert.strictEqual(tx(a, 'sns.got.none'), '絵が届くと、ここに出ます');
+  snsCall(a, 'sn_react', { p_who: me, p_id: id, p_gb: null, p_em: 'love' }, 'demo-mame'); snsCall(a, 'sn_react', { p_who: me, p_id: id, p_gb: 1, p_em: null }, 'demo-kome'); a.click('snsnew'); await tick();
+  const v = snsView(a); assert(!v.includes(none) && /<span class="snsgot" role="group"[^>]*>.*?<b class="num">1<\/b>/.test(v), '届いたら、絵と数');
+  assert.deepStrictEqual(a.json('snsV.items[0].got'), { love: 1 }, 'グーは、数にも入らない');
+  a.run(`pubToggle(TODAY(),'${id}')`); a.click('snspage', {}); await tick();
+  assert(snsView(a).includes('あさ') && !snsView(a).includes('snsgot'), '非公開の日記には、出さない(絵は届かない)');
+});
+
+test('見直し2 小7・小9: グー・ブーは気持ちの絵のすぐ右(右はしを空ける)。押す前の線は明るい灰色。グーを押した直後だけ「グーしました(相手には見えません)」。いちばん下に余白', async () => {
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert(/\.snsgs\{margin-left:8px\}/.test(css) && !/\.snsgs\{margin-left:auto\}/.test(css), '右はしへ寄せない(丸いボタンの下に入りにくくする)');
+  assert(/body\.sns main:has\(\.snsfab\)\{padding-bottom:var\(--fab-room\)\}/.test(css), '「日記を書く」の分の余白を、いちばん下に取る');
+  assert(/\.snsgs \.gbb\{color:var\(--sub\)\}/.test(css) && /\.snsgs \.gbf\{stroke:var\(--sub\)\}/.test(css), '押す前の線と字');
+  const a = await snsOpen({}), L = a.json('snsV.items').filter(e => !e.mine), e1 = L[0], e2 = L[1], said = `<p class="note snssent" role="status">${tx(a, 'sns.gb.said')}</p>`;
+  assert.strictEqual(tx(a, 'sns.gb.said'), 'グーしました(相手には見えません)');
+  const asOwner = () => snsCall(a, 'sn_page', { p_who: null }, e1.who).items.find(e => e.id === e1.id), before = asOwner();
+  a.click('snsgb', { who: e1.who, id: e1.id, v: '1' }); await tick(); assert.strictEqual((snsView(a).match(new RegExp(said.replace(/[()]/g, '\\$&'), 'g')) || []).length, 1);
+  // 「相手には見えません」は本当か:持ち主として読んでも、グーの前と後で返事が同じ(数にも名前にも出ない)
+  assert(before.mine && a.json(`snsMock.tables().react`).some(r => r[1] === e1.who && r[2] === e1.id && r[3] === 1), '(確かめ方の確かめ)グーの行はある'); assert.deepStrictEqual(asOwner(), before);
+  a.click('snsgb', { who: e2.who, id: e2.id, v: '1' }); await tick(); assert.strictEqual(a.run('snsV.liked'), e2.who + '|' + e2.id);
+  a.run('render()'); assert.strictEqual((snsView(a).match(new RegExp(said.replace(/[()]/g, '\\$&'), 'g')) || []).length, 1, '前のカードの行は、しまう');
+  a.click('snsgb', { who: e2.who, id: e2.id, v: '1' }); await tick(); assert(a.run('snsV.liked') === '' && !snsView(a).includes(said), '外した時は出さない');
+  a.click('snsgb', { who: e1.who, id: e1.id, v: '-1' }); await tick(); assert(!snsView(a).includes(said), 'ブーには出さない');
+  a.click('snsgb', { who: e2.who, id: e2.id, v: '1' }); await tick(); a.click('snsnew'); await tick(); assert(!snsView(a).includes(said) && a.run(`snsFind('${e2.who}','${e2.id}').my.gb`) === 1, '読み直した後は、色だけ');
+  // はねる動きは、今ある jelly(動きを減らす設定の人には出さない)
+  assert(/if\(r\.gb\)jelly\(snsBtnQ\(who,id,'snsgb',r\.gb\)/.test(APPSRC) && /function jelly\(q,c='jl',late=0\)\{if\(calm\(\)\)return;/.test(APPSRC));
+});
+
+test('見直し2 小8: 「今日は◯人が記録しました」は、自分が入っている/自分だけ/自分がまだ、で言葉を分ける。自分が入っているかは logged を読むだけ', async () => {
+  const a = await snsOpen({}), n = a.run('snsV.today'), line = () => plain((snsView(a).match(/<p class="snstoday">.*?<\/p>/) || [''])[0]);
+  assert.strictEqual(line(), `今日は${n}人が記録しました。あなたもどうぞ`);
+  a.run("food(0,vec({kcal:300}),{m:0})"); a.run('render()'); assert.strictEqual(line(), `今日は${n}人が記録しました。あなたもどうぞ`, '数は返事の物。読み直すまでは、言葉も変えない(数と食いちがわせない)');
+  a.click('snsnew'); await tick(); assert.strictEqual(line(), `今日は、あなたをふくめて${n + 1}人が記録しました`);
+  a.run('SNSDEMO.people.length=0;SNSDEMO.posts.length=0;SNSDEMO.reports.length=0'); a.click('snsnew'); await tick(); assert.strictEqual(line(), '今日の1人目は、あなたです');
+  assert.strictEqual(APPSRC.split('snsV.inToday=logged(TODAY())').length - 1, 1, '自分が入っているかは、今ある数え方を1か所で読む');
+});
+
+test('見直し2 小10: 「どれに書きますか」に食べた物の名前。無い欄は「まだ記録がありません」。雑談は「ひとことだけ(食事なし)」。書く窓に「いっしょに出る物」。名前の元は1か所', async () => {
+  const a = await snsOpen({}), me = a.run('SNSME.who');
+  a.run("food(0,vec({kcal:300}),{m:0,n:'ごはん'});food(0,vec({kcal:100}),{m:0,n:'<納豆>'})"); a.click('snswrite'); let sh = a.sheet();
+  assert(sh.includes(`data-k="m0">${a.run('MEALS[0]')}<small>ごはん、&lt;納豆&gt;</small></button>`), '名前は逃がして出す');
+  assert(sh.includes(`data-k="m1">${a.run('MEALS[1]')}<small class="none">${tx(a, 'sns.write.none')}</small></button>`)); assert.strictEqual(tx(a, 'sns.write.none'), 'まだ記録がありません');
+  assert(sh.includes(`data-k="chat">${tx(a, 'sns.write.chat')}</button>`) && !sh.includes(`>${tx(a, 'common.chat')}<`)); assert.strictEqual(tx(a, 'sns.write.chat'), 'ひとことだけ(食事なし)');
+  a.click('snspick', { k: 'm0' }); const w = `<p class="note pubwith">${tx(a, 'sns.write.with', { names: 'ごはん、&lt;納豆&gt;' })}</p>`;
+  assert(a.sheet().includes(w)); assert.strictEqual(tx(a, 'sns.write.with', { names: 'x' }), 'いっしょに出る物:x');
+  a.click('pubsel', { v: '' }); assert(!a.$('#pubbox').innerHTML.includes('pubwith'), '非公開の時は、出る物は無い'); a.click('pubsel', { v: 'flow' }); assert(a.$('#pubbox').innerHTML.includes(w));
+  a.click('psave'); await tick(); assert.deepStrictEqual(a.json('snsV.items[0].names'), a.json("slotNames(TODAY(),'m0')"), 'カードに出る名前と同じ');
+  a.run("closeSheet();postSheet('m1')"); assert(!a.sheet().includes('pubwith'), '記録の無い欄には出さない');
+  a.run("closeSheet();exr(0,100,{id:'e1',n:'さんぽ'})"); assert.deepStrictEqual(a.json("[slotNames(TODAY(),'x:e1'),slotNames(TODAY(),''),slotNames(TODAY(),'m3')]"), [['さんぽ'], [], []]);
+  assert.strictEqual(APPSRC.split('.slice(0,LIMITS.snsNames)').length - 1, 1, '名前の並びを作る所は slotNames の1か所(見本の裏側も読む)');
+  assert(APPSRC.includes('const names=slotNames(day,key);'));
+});
+
+test('見直し2 小12: タイプをまだ選んでいない時は「近い物があれば、選んでください」。食事を足した時の知らせは窓の上に。閉じた窓をキーボードの後ろに透かさない。設定のいちばん下に余白', async () => {
+  const j = load({ guide: 1, snsTry: true }); j.run("tab='sns';snsV.name='なまえ'"); j.view(); await tick(); j.run('snsStep(2)');
+  assert(j.view().includes(tx(j, 'sns.join.type.none')) && !j.view().includes(tx(j, 'sns.join.type.note')) && !/合っていますか/.test(tx(j, 'sns.join.type.none')) && /近い物があれば、選んでください/.test(tx(j, 'sns.join.type.none')));
+  j.run("S.type=cleanType({goal:'lose'})"); assert(j.view().includes(tx(j, 'sns.join.type.note')) && !j.view().includes(tx(j, 'sns.join.type.none')), '選んである人には、今までの「合っていますか」');
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert(/\nbody\.open \.snsnote\{bottom:auto;top:calc\(env\(safe-area-inset-top\) \+ 10px\);right:16px\}/.test(css), '窓が開いている間の知らせは、上(個数を変える所に重ねない)');
+  assert(/\nbody\.kb:not\(\.open\) \.sheet\{visibility:hidden\}/.test(css), '閉じた窓は、キーボードが出ている間、見せない');
+  assert(/ main\{padding-bottom:var\(--fab-room\)\}/.test(css) && parseFloat(css.match(/--fab-room:([^;]+);/)[1]) >= 68 + 10 + 18, '設定のいちばん下は、右下の「＋」(68px)より上まで送れる');
 });
 
 test('見た目の直し: 流れる画面の説明の帯は短い文と、同じ行の右の「わかった」(40px 以上)。大事な中身は落とさない。AIのコメントの説明は変えない', async () => {

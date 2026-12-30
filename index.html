@@ -441,6 +441,8 @@ body.open .fab,body.welcome .fab,body.kb .fab,body.sns .fab{display:none} body:n
 .snsfab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .snsfab small{font-size:10px;font-weight:700;line-height:1.1;text-align:center;max-width:60px}
 body.open .snsfab,body.kb .snsfab{display:none} body.sns main:has(.snsfab){padding-bottom:var(--fab-room)}
 .snsnote{position:fixed;left:16px;right:96px;bottom:calc(var(--nav-top) + 18px);z-index:30;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px #0008;pointer-events:none;animation:upin var(--up-t) var(--spring)}
+body.open .snsnote{bottom:auto;top:calc(env(safe-area-inset-top) + 10px);right:16px} /* 窓が開いている間(食事を足した時の「出しました」)は、上に出す。下の、個数を変える所に重ねない */
+body.kb:not(.open) .sheet{visibility:hidden} /* 窓を閉じた後に、画面の欄でキーボードを出した時:前に開いた窓の中身を、キーボードの後ろに透かさない(body.kb の .sheet の置き方が、閉じた窓にも効くため) */
 .pubrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0} .pubrow .chip{min-height:40px}
 .pubtag.private{border-color:var(--edge);color:var(--sub)} .snsrow:disabled{opacity:.4} textarea.grow{overflow-y:auto;max-height:40vh}
 .fabm{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.72);display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:16px max(16px,calc(50% - 264px)) calc(var(--nav-top) + 90px);overflow:auto}
@@ -665,12 +667,16 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsph{display:block;width:100%;min-height:44px;aspect-ratio:3/1;max-height:120px;margin:0 0 6px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
 .snstx{flex:1;min-width:0} .snstx .dtx{margin:0 0 4px;font-size:16px;line-height:1.45}
 .snsnames{margin:2px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:auto} .snsfs .rb{border-color:transparent;background:none}
+.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:8px} .snsfs .rb{border-color:transparent;background:none}
 .snsr .rb{width:40px;padding:0;display:grid;place-items:center;font-size:18px;color:var(--ink)} .snsr .rb i{font-style:normal;transition:scale .15s var(--spring)}
 .gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--edge);min-width:40px;min-height:40px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor}
 .gbb[aria-pressed="true"][data-v="1"]{color:#06231F} .gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok);stroke:var(--ok)} .gbb[aria-pressed="true"][data-v="-1"]{color:#1B1336} .gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo);stroke:var(--boo)}
 .snsfs .rb[aria-pressed="true"]{border-color:var(--food);background:var(--food-deep)} .snsr .rb[aria-pressed="true"] i{scale:1.25}
-.snssent{margin:4px 0 0} .snsgot{margin-left:auto;display:flex;gap:10px;font-size:15px}
+.snssent{margin:4px 0 0} .snsgot{margin-left:auto;display:flex;gap:10px;font-size:15px} .snsgot.none{font-size:12px;color:var(--sub)}
+.snsgs .gbb{color:var(--sub)} .snsgs .gbf{stroke:var(--sub)} /* みんなの日記のグー・ブー:押す前の線と字を、気持ちの絵とならんで見える明るさに(AIのコメントのグー・ブーは .gbb のまま) */
+.snswho b.snsme{display:flex;align-items:center} .snswho b.snsme .nm{min-width:0;overflow:hidden;text-overflow:ellipsis} /* 自分の日記:名前が長くても、「あなた」の印は切らない */
+.snsyou{flex:none;margin-left:6px;padding:1px 7px;border-radius:99px;border:1px solid var(--edge);font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}
+.snsrow small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .snsrow small.none{color:var(--sub)} .pubwith{margin:6px 0 0;overflow-wrap:anywhere}
 .snsc.snsx{display:flex;align-items:center;gap:8px;padding:6px 12px} .snsc.snsx .note{flex:1;min-width:0;margin:0} .snsc.snsx .chip{flex:none;min-height:40px}
 .snsc.in,.snslist.in{animation:fadein .3s ease}
 .pubtag{flex:none;padding:1px 8px;border:1px solid var(--food-line);border-radius:99px;font-size:11px;font-weight:400;color:var(--food);white-space:nowrap} .pubtag.wait,.pubtag.hidden{border-color:var(--edge);color:var(--sub)}
@@ -2186,6 +2192,7 @@ const WORDS={
 'sns.join.name.need':['名前を入れると、次へ進めます。','Enter a name to continue.'],
 'sns.join.type.h':['あなたのタイプ','Your type'],
 'sns.join.type.note':['目的が同じ人の日記を、先に出します。合っていますか。ここで直せます。選ばなくても参加できます。','We show diaries from people with the same goal first. Does this look right? You can change it here, or join without choosing.'],
+'sns.join.type.none':['目的が同じ人の日記を、先に出します。近い物があれば、選んでください。選ばなくても参加できます。','We show diaries from people with the same goal first. Pick whatever is close, or join without choosing.'],
 'sns.join.rule.h':['みんなの決まり','House rules'],
 'sns.join.rule.1':['ひとことは、やさしく。人をけなさない。','Keep it kind. No putting people down.'],
 'sns.join.rule.2':['食べなさすぎを、すすめない。','Don’t encourage eating too little.'],
@@ -2202,8 +2209,10 @@ const WORDS={
 'sns.flow.aria':['見る範囲','Whose diaries to show'],
 'sns.following':['フォロー中','Following'],
 'sns.flow.same':['同じタイプだけ','Same type only'],
-'sns.flow.today.one':['今日は{n}人が記録しました','{n} person has logged today'],
-'sns.flow.today.other':['今日は{n}人が記録しました','{n} people have logged today'],
+'sns.flow.today.one':['今日は{n}人が記録しました。あなたもどうぞ','{n} person has logged today. Join in!'],
+'sns.flow.today.other':['今日は{n}人が記録しました。あなたもどうぞ','{n} people have logged today. Join in!'],
+'sns.flow.todayMe':['今日は、あなたをふくめて{n}人が記録しました','{n} people have logged today, including you'],
+'sns.flow.todayFirst':['今日の1人目は、あなたです','You’re the first to log today'],
 'sns.hint':['絵は相手に届き、{good}と{bad}は見せません。{bad}を押した日記は非表示になります。','Feelings reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.'],
 'sns.off':['電波が戻ったら新しくなります。今は、前に読んだ分を出しています。','This will refresh when you’re back online. Showing what you read earlier.'],
 'sns.off.none':['電波が戻ったら、ここに日記が出ます。','Diaries will appear here once you’re back online.'],
@@ -2216,6 +2225,7 @@ const WORDS={
 'sns.card.zoom':['{name}さんの写真を大きく見る','View {name}’s photo larger'],
 'sns.menu.aria':['{name}さんについてのメニュー','More options for {name}'],
 'sns.menu.mine':['この日記のメニュー','Options for this entry'],
+'sns.you':['あなた','You'],
 'sns.feel.aria':['{name}さんへ届ける気持ち','Feelings to send to {name}'],
 'sns.feel.sent':['{name}さんに「{feel}」を届けました','Sent “{feel}” to {name}'],
 'sns.gb.aria':['自分の好みの印(相手には見えません)','Your preference marks (not shown to others)'],
@@ -2229,6 +2239,8 @@ const WORDS={
 'sns.state.wait.note':['はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。','Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.'],
 'sns.state.hidden.note':['この日記は、今ほかの人に見えていません。','This entry isn’t visible to others right now.'],
 'sns.got.aria':['届いた気持ち','Feelings received'],
+'sns.got.none':['絵が届くと、ここに出ます','Feelings you receive will show here'],
+'sns.gb.said':['グーしました(相手には見えません)','Liked (the writer can’t see this)'],
 'sns.page.none':['このプロフィールは、今は見られません。','This profile isn’t available right now.'],
 'sns.page.empty':['まだ、日記がありません。','No diary entries yet.'],
 'sns.page.emptyMine':['まだ、日記がありません。「{write}」から書くと、ここに並びます。','No entries yet. Use “{write}” and they will appear here.'],
@@ -2295,6 +2307,7 @@ const WORDS={
 'sns.pub.set.public':['新しい日記は、公開で始まります。日記ごとに非公開にもできます。','New entries start as public. You can make any entry private.'],
 'sns.pub.set.private':['新しい日記は、非公開で始まります。食事を入れても公開しません。','New entries start as private. Logging a meal won’t share it.'],
 'sns.said.flow':['タイムラインに出しました','Posted to the timeline'],
+'sns.said.top':['みんなの日記に出しました。いちばん上にあります。','Shared with everyone. It’s at the top.'],
 'sns.said.page':['プロフィールに出しました','Added to your profile'],
 'sns.said.private':['非公開で保存しました','Saved as private'],
 'sns.said.hidden':['非公開にしました','Now private'],
@@ -2304,6 +2317,13 @@ const WORDS={
 'sns.auto.what':['「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・写真・記録が何日目か・その日の星です。量・カロリー・体重は出ません。日記ごとに、非公開にもできます。','With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, photo, which day of logging it is and the day’s stars. Amounts, calories and weight are never shown. You can make any entry private.'],
 'sns.write.title':['どれに書きますか','What is it about?'],
 'sns.write.noEx':['運動は、今日の運動を記録すると書けます。','Log today’s exercise to write about it.'],
+'sns.write.none':['まだ記録がありません','Nothing logged yet'],
+'sns.write.chat':['ひとことだけ(食事なし)','Just a note (no meal)'],
+'sns.write.with':['いっしょに出る物:{names}','Shown with it: {names}'],
+'sns.write.ph':['例:おでんの大根がしみていました','e.g. The daikon in my oden was perfect'],
+'sns.photo.note':['写真は、みんなに出した日記の分だけ、ほかの人に見えます。自分だけに保存した日記の写真は、この端末の中だけに残ります。','Photos are visible to others only on entries you share. Photos on entries saved just for you stay on this device.'],
+'sns.pub.go':['みんなに出す','Share with everyone'],
+'sns.pub.goPrivate':['自分だけに保存する','Save just for me'],
 'sns.pub.what':['出るのは、表示名・タイプ・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重は出ません。','Others see your display name, type, note, photo, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories and weight are never shown.'],
 'sns.pub.left':['あと{n}字','{n} characters left'],
 'sns.pub.over':['公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。','Notes on public entries can be up to {max} characters. Trim {n} more to share.'],
@@ -3729,7 +3749,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.134'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.135'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8527,7 +8547,7 @@ function postSheet(key){const n=postOf(cur,key);
   if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
   const had=n?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
   pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add,rem,want:n?pubOf(n):snsHid()?'':'flow',had:pubOf(n)}; // want: 窓で選んでいる出し方(新しい日記は、設定の「公開の設定」から)/ had: 開いた時の出し方
-  const full=`<textarea id="ptx" class="grow" rows="2"${had.length?` aria-label="${t('diary.old')}"`:''}>${esc(n?n.text:'')}</textarea>
+  const full=`<textarea id="ptx" class="grow" rows="2"${had.length?` aria-label="${t('diary.old')}"`:''}${snsMember()&&key[0]==='m'?` placeholder="${t('sns.write.ph')}"`:''}>${esc(n?n.text:'')}</textarea>
     <p class="note pcount" id="pcntp"${pubHide(pd)}><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`${dot()}${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}</p>
@@ -8536,12 +8556,13 @@ function postSheet(key){const n=postOf(cur,key);
     <p class="note pcount" id="acnt"${pubHide(pd)}>${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?t('diary.full.text',{n:TEXTMAX}):t('diary.full.times',{n:LINEMAX})}${t('diary.full.how',{edit:t('diary.editOld')})}</p>`}
     <details class="pedit"><summary>${t('diary.editOld')}</summary>${full}</details>`:`<label for="ptx" style="font-size:13px">${t('diary.note')}</label>
     ${full}`}
+    ${pubBox(pd,n)}
     <div class="phbox" id="phbox"></div>
     <input type="file" id="phin" accept="image/*" hidden>
-    <p class="note" style="margin:6px 0 10px">${t('diary.photo.local')}</p>
+    <p class="note" style="margin:6px 0 10px">${snsMember()?t('sns.photo.note'):t('diary.photo.local')}</p>
     <p class="msg err" id="pmsg" role="status" style="margin:0 0 10px" hidden></p>
-    ${pubBox(pd,n)}<p class="note" id="pnote" role="status" hidden></p>
-    <button class="go ${key[0]==='x'?'m':'f'}" data-act="psave">${t('common.save')}</button>
+    <p class="note" id="pnote" role="status" hidden></p>
+    ${pubGo(pd,key[0]==='x'?'m':'f','psave')}
     ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">${t('diary.delete')}</button>`:''}</div>`;
   phBox();openSheet();growAll()}
 /* 雑談:食事や運動に結びつかない、1日2回までの短い文 */
@@ -8555,7 +8576,7 @@ function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
     <textarea id="ctx" class="grow" rows="2">${esc(v)}</textarea>
     <p class="note pcount" id="ccnt"${pubHide(cd)}>${lenGuide(v.length)}</p>
     ${pubBox(cd,n)}<p class="note" id="pnote" role="status" hidden></p>
-    <button class="go f" data-act="csave">${t('common.save')}</button>
+    ${pubGo(cd,'f','csave')}
     ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="cdel">${t('diary.chat.delete')}</button>`:''}</div>`;
   openSheet();growAll()}
 /* ひとことの欄は、はじめは低く、書くと広がる(class="grow") */
@@ -9223,6 +9244,10 @@ const snsKeep=()=>store(SNSKEY,JSON.stringify({me:SNSME,last:SNSLAST||undefined,
 const snsHid=()=>S.snsPriv===true;
 const snsAutoOn=()=>snsMember()&&S.snsAuto===true&&!snsHid();
 const pubOf=n=>n&&(n.pub==='flow'||n.pub==='page')?n.pub:''; // '' は「自分だけ」
+/* 日記と一緒に出る名前(食事=食べた物を snsNames 個まで / 運動=その運動 / 雑談=無し)。作る所は、ここ1か所:
+   見本の裏側の返事の names・「どれに書きますか」の窓・日記を書く窓の「いっしょに出る物」が、これを読む */
+const slotNames=(day,key)=>{key=String(key||'');const ex=key[0]==='x'?exOf(day,key):null;
+  return (key[0]==='m'?getDay(day).foods.filter(e=>e.m===+key[1]).slice(0,LIMITS.snsNames).map(e=>foodNm(e)):ex?[ex.n]:[]).filter(Boolean).map(x=>cut(x,LIMITS.nameMax))};
 /* 出せる長さか:1回ぶんのひとこと(改行もふくめて)が snsSay 字まで。回数は lineMax 回まで。サーバーの下書き(_sn_fits)と同じ線。
    1回ぶんの切れ目は、継ぎ足しの時刻 ats(piecesOf と同じ読み方)。ats が無ければ、全部で1回ぶん(改行で分けても、1回は1回) */
 const snsLens=(tx,ats)=>piecesOf({text:String(tx??''),ats:Array.isArray(ats)?ats:undefined,at:''}).map(p=>Array.from(p.t).length);
@@ -9249,7 +9274,7 @@ function snsStale(id){if(!snsMember())return;snsV.items=null;snsV.next=null;if(s
 let snsSayT=0;
 function snsSay(tx){clearTimeout(snsSayT);const old=$('.snsnote');if(old)old.remove();const b=document.createElement('div');b.className='snsnote';b.setAttribute('role','status');b.textContent=tx;document.body.appendChild(b);snsSayT=setTimeout(()=>{const e=$('.snsnote');if(e)e.remove()},cssMs('--cheer-long'))}
 /* 保存した日記が、どこに出たか。pub は保存の時に渡した値(参加していない人は undefined=何も言わない) */
-function pubSaid(n,pub){if(pub===undefined||!n||!snsMember())return;const v=pubOf(n);snsSay(v==='flow'?t('sns.said.flow'):v==='page'?t('sns.said.page'):t('sns.said.private'))}
+function pubSaid(n,pub){if(pub===undefined||!n||!snsMember())return;const v=pubOf(n);if(v==='flow'&&tab==='sns')return snsToTop(n.id);snsSay(v==='flow'?t('sns.said.flow'):v==='page'?t('sns.said.page'):t('sns.said.private'))}
 /* 食事を入れたら、そのまま公開する(設定の snsAuto)。今日の、その食事の1品目の時だけ、ひとことの無い日記を1件作る。
    もう日記がある食事には、何もしない(非公開にした物を、勝手に公開に戻さない)。2品目からは作らない(日記を消した後に、足しただけで出し直さない) */
 function snsAutoPub(m){const key='m'+m;if(cur!==TODAY()||!snsAutoOn()||postOf(cur,key)||getDay(cur).foods.filter(f=>f.m===m).length!==1)return;
@@ -9321,10 +9346,10 @@ function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=
 /* --- 画面(設計 4章):参加の流れ・流れる画面・日記のカード・人のページ・「…」のメニュー・設定 ---
    画面は、データの口(snsApi)の返事を出すだけ。日記の中身・人の一覧・反応を、画面の側で作らない(変えた時は、返事で受けた値に置きかえる)。
    snsV    : 今どの画面を見ているかと、読んだ返事の置き場(作り直しても消えないように持つ。端末には置かない)
-           step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた1件(「届けました」の行は、押した直後だけ出す)/ today=今日、記録した人の数(流れの返事)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
+           step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた1件(「届けました」の行は、押した直後だけ出す)/ liked=今、グーを押した1件(「グーしました」の行も、押した直後だけ)/ told=今「みんな」で出した日記の番号(読み直した後に、どこに出たかを一言。snsToTop)/ today=今日、記録した人の数(流れの返事)/ inToday=その返事を読んだ時に、自分も今日の食事を記録していたか(logged を読むだけ。数え方は足さない)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
    SNSLAST: 流れの最初の1回ぶんの返事の写し。圏外の時に、前に読んだ分を出すためだけに持つ(設計 4-3 の割り込み)。元はサーバー
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
-const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',today:0,mine:{}});
+const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{}});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
 let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
 const SNSTYPEKEYS=['goal','pace','tags']; // 人に見えるタイプの分類(sn_me の type と同じ。言い方 tone は出さない)。参加の流れ・カード・見本の返事 type が、これを読む
@@ -9346,11 +9371,11 @@ function snsFail(e){const m=e&&e.message;
 function snsLoad(more){if(snsV.busy||!snsMember())return;snsV.busy=true;const tb=snsV.tab,same=snsSame();
   snsApi.flow(tb,tb==='all'&&same,more?snsV.next:null).then(r=>{snsV.busy=false;if(snsV.tab!==tb||snsSame()!==same)return snsLoad();
     snsSeen(r.items);snsV.items=more?(snsV.items||[]).concat(r.items):r.items;snsV.next=r.next;snsV.off=false;snsV.today=r.today>0?Math.floor(r.today):0;
-    if(!more){snsV.gone={};snsV.sent='';snsV.fresh=true;SNSLAST={tab:tb,same,items:r.items};snsKeep()}
-    snsDraw()},
+    if(!more){snsV.gone={};snsV.sent=snsV.liked='';snsV.fresh=true;snsV.inToday=logged(TODAY());SNSLAST={tab:tb,same,items:r.items};snsKeep()}
+    snsDraw();if(!more)snsTold(r.items)},
   e=>{snsV.busy=false;const m=e&&e.message;if(m==='not_member'||m==='stopped')return snsFail(e);
     if(!snsV.items)snsV.items=SNSLAST&&SNSLAST.tab===tb&&SNSLAST.same===same&&Array.isArray(SNSLAST.items)?SNSLAST.items:[]; // 前に読んだ分
-    snsV.off=true;snsV.next=null;snsDraw()})}
+    snsV.off=true;snsV.next=null;snsDraw();snsTold(null)})}
 /* 読む:人のページ */
 function snsPageLoad(more){if(snsV.pbusy||!snsMember()||!snsV.who)return;snsV.pbusy=true;const who=snsV.who,P=snsV.page;
   snsApi.page(who===SNSME.who?null:who,more&&P?P.next:null).then(r=>{snsV.pbusy=false;if(snsV.who!==who)return;
@@ -9363,8 +9388,12 @@ function snsMore(){if(snsV.who)snsPageLoad(true);else snsLoad(true)}
 function snsEnter(same){if(!snsOn())return;
   if(SNSME&&!snsMember()&&(SNSME.closed||SNSME.member))snsApi.me().then(snsDraw,()=>{}); // 新しい参加を待ってもらっている・止められた:運営が戻したかを、開くたびに確かめる(端末の写しを信じたままにしない)
   if(same&&snsV.who){snsV.who='';snsV.page=null}if(snsV.who?snsV.page:snsV.items)snsRefresh()}
-function snsOpenPage(who){if(!snsMember())return;if(!snsV.who)snsV.y=scrollY;snsV.who=who||SNSME.who;snsV.page=null;snsV.sent='';snsV.off=false;render();scrollTo(0,0)}
-function snsClosePage(){const y=snsV.y;snsV.sent='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
+/* 「みんな」の画面で日記を出した後:人のページを閉じ、「みんな」の流れのいちばん上へもどして、自分の日記を見せる(さがさせない)。
+   知らせは、読み直した返事を見てから(snsLoad):いちばん上が今出した日記なら「いちばん上にあります」、ちがえば(前に出した日記を直した時・読めなかった時)今までの言葉 */
+function snsToTop(id){if(!snsMember())return;snsV.who='';snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;snsV.items=null;snsV.next=null;snsV.told=id;backWant=null;render();scrollTo(0,0)} // backWant: 窓を閉じた後の「開く前の位置へ戻す」を止める(上へもどしたままにする)
+const snsTold=L=>{const id=snsV.told;if(!id)return;snsV.told='';const e=L&&L[0];snsSay(e&&e.mine&&e.id===id?t('sns.said.top'):t('sns.said.flow'))};
+function snsOpenPage(who){if(!snsMember())return;if(!snsV.who)snsV.y=scrollY;snsV.who=who||SNSME.who;snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;render();scrollTo(0,0)}
+function snsClosePage(){const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
 
 /* 参加の流れ(設計 4-1。招待は無い)。段階:0=説明 → 1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印 → 参加。途中で閉じたら、次は0から */
 const snsNameDraft=()=>String(snsV.name??S.nick??''); // はじめは呼び名を入れておく(本人が見て、変えられる)
@@ -9393,7 +9422,7 @@ function snsJoinView(){const m=SNSME,
   if(m.closed)return bar+box('',`<p style="margin:0">${t('sns.closed')}</p>`);
   if(snsV.step===1)return bar+box(`<label for="snsname">${t('sns.join.name.h')}</label>`,`<div class="form"><input id="snsname" data-max="${LIMITS.snsName}" autocomplete="off" placeholder="${t('sns.join.name.ph')}" value="${esc(snsNameDraft())}"></div>${countBox('snsname',LIMITS.snsName,snsNameDraft())}
     <p class="note">${t('sns.join.name.note',{n:LIMITS.snsName})}</p>${msg}${nav(t('welcome.next'))}`);
-  if(snsV.step===2)return bar+box(t('sns.join.type.h'),`<p class="note" style="margin-top:0">${t('sns.join.type.note')}</p>${typeBody(SNSTYPEKEYS)}${nav(t('welcome.next'))}`);
+  if(snsV.step===2)return bar+box(t('sns.join.type.h'),`<p class="note" style="margin-top:0">${snsTypeLine(cleanType(S.type))?t('sns.join.type.note'):t('sns.join.type.none')}</p>${typeBody(SNSTYPEKEYS)}${nav(t('welcome.next'))}`);
   if(snsV.step===SNSSTEPS)return bar+box(t('sns.join.rule.h'),`<ol class="snsl">${[t('sns.join.rule.1'),t('sns.join.rule.2'),t('sns.join.rule.3')].map(x=>`<li>${x}</li>`).join('')}</ol>
     ${snsAutoPick(snsV.auto,'snsjauto')}
     ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg}${nav(t('sns.join.go'),'snsjoin')}`);
@@ -9424,10 +9453,11 @@ const pubTag=p=>snsMember()&&p?snsStateTag({state:snsMyState(p),pub:pubOf(p)}):'
 function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,sent=SNSFEELS.find(f=>f[0]===my.em);
   return `<div class="snsr"><div class="snsfs" role="group" aria-label="${t('sns.feel.aria',{name:esc(e.name)})}">${SNSFEELS.map(f=>`<button class="rb" data-act="snsfeel" ${at} data-v="${f[0]}" aria-pressed="${my.em===f[0]}" aria-label="${f[2]}" title="${f[2]}"><i aria-hidden="true">${f[1]}</i></button>`).join('')}</div>
     <div class="snsgs" role="group" aria-label="${t('sns.gb.aria')}" style="gap:${GBSHAPE.gap}px">${GBS.map(([v,,l,w])=>`<button class="gbb" data-act="snsgb" ${at} data-v="${v}" aria-pressed="${my.gb===v}" aria-label="${l}" title="${l}">${gbSvg(v,w)}</button>`).join('')}</div></div>`+
-    (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')}
+    (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')+
+    (my.gb===1&&snsV.liked===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.gb.said')}</p>`:'')}
 /* 自分の日記の下:今の状態と、届いた気持ちの数 */
 function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0).map(f=>`<span class="nw" title="${f[2]}"><span aria-hidden="true">${f[1]}</span><span class="sr">${f[2]}</span> <b class="num">${+e.got[f[0]]}</b></span>`).join('');
-  return `<div class="snsr">${snsStateTag(e)}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:''}</div>`+
+  return `<div class="snsr">${snsStateTag(e)}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:e.pub&&e.state==='out'?`<span class="snsgot none">${t('sns.got.none')}</span>`:''}</div>`+ // 届いた絵の数は、返事の got。まだの時は、どこに出るかを灰色の小さい字で(公開中の日記だけ)
     (e.state==='wait'?`<p class="note snssent">${t('sns.state.wait.note',{n:LIMITS.snsFirst})}</p>`:e.state==='hidden'?`<p class="note snssent">${t('sns.state.hidden.note')}</p>`:'')}
 /* 「記録◯日目」とその日の星(続けた事が先。カロリー・点数・順位は出さない)。同じ人の同じ日では同じ物なので、続けて2回は出さない:
    人のページでは、日付の見出しの横に1回だけ(カードの中には出さない)。流れでは、すぐ上が同じ人の同じ日のカードなら、出さない(上が細い行になっている時は出す) */
@@ -9447,7 +9477,7 @@ function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-wh
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
   const ph=snsPhoto(e,'t','');
   const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
-  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}">${snsFace(e)}<b>${name}</b><small>${whenTx}${goal?dot()+goal:''}</small></button>`}<button class="snsmore" data-act="snsmenu" ${at} aria-label="${e.mine?t('sns.menu.mine'):t('sns.menu.aria',{name})}">…</button></div>
+  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}">${snsFace(e)}${e.mine?`<b class="snsme"><span class="nm">${name}</span><span class="snsyou">${t('sns.you')}</span></b>`:`<b>${name}</b>`}<small>${whenTx}${goal?dot()+goal:''}</small></button>`}<button class="snsmore" data-act="snsmenu" ${at} aria-label="${e.mine?t('sns.menu.mine'):t('sns.menu.aria',{name})}">…</button></div>
     <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
 /* 1件だけを、その場で作り直す(写真をちらつかせない)。見つからなければ、画面ごと */
@@ -9461,8 +9491,10 @@ function snsFlowView(){const L=snsV.items,seg=(v,l)=>`<button class="chip${snsV.
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
   ${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset')}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
-  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${t('sns.flow.today',{n:`<b class="num">${snsV.today}</b>`,count:snsV.today})}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
+  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
   <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map(e=>snsCard(e)).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>`}</div>${snsMoreBtn(snsV.next,L)}`}
+/* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */
+const snsTodayTx=()=>{const n=snsV.today,b=`<b class="num">${n}</b>`;return !snsV.inToday?t('sns.flow.today',{n:b,count:n}):n>1?t('sns.flow.todayMe',{n:b}):t('sns.flow.todayFirst')};
 const snsPullBox=()=>`<div class="snspull" id="snspull" aria-hidden="true"><span class="a">${t('sns.pull')}</span><span class="b">${t('sns.pull.go')}</span></div>`;
 const snsOffNote=L=>snsV.off&&L&&L.length?`<p class="msg rest" role="status" style="margin:0 0 10px">${t('sns.off')}</p>`:''; // 前に読んだ分がある時だけ(無い時は、下のカードが「電波が戻ったら」と言う)
 const snsWaitNote=()=>`<p class="note" role="status">${t('sns.loading')}</p>`;
@@ -9486,10 +9518,11 @@ function vSns(){
   return snsFlowView()+snsFab()}
 /* 「みんな」の右下の「日記を書く」(参加中の人だけ)。今日の、どれに書くかを選んで、同じ窓を開く */
 const snsFab=()=>`<button class="snsfab" data-act="snswrite">${PICO}<small>${t('diary.write')}</small></button>`;
-function snsWriteSheet(){if(!snsMember())return;const k=TODAY(),ex=getDay(k).ex.filter(e=>SLOTRE.test('x:'+e.id)),full=chatsOf(k).length>=CHATMAX,row=(key,l,off)=>`<button class="btn ghost snsrow" data-act="snspick" data-k="${esc(key)}"${off?' disabled':''}>${l}</button>`;
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.write.title')}</h3>${closeBtn()}</div><div class="sh-b snsmenu">${MEALS.map((m,i)=>row('m'+i,m)).join('')}
+function snsWriteSheet(){if(!snsMember())return;const k=TODAY(),ex=getDay(k).ex.filter(e=>SLOTRE.test('x:'+e.id)),full=chatsOf(k).length>=CHATMAX,row=(key,l,off,sub)=>`<button class="btn ghost snsrow" data-act="snspick" data-k="${esc(key)}"${off?' disabled':''}>${l}${sub||''}</button>`,
+    has=key=>{const L=slotNames(k,key);return L.length?`<small>${esc(L.join(t('common.listSep')))}</small>`:`<small class="none">${t('sns.write.none')}</small>`}; // 入っている物の名前(日記のカードに出る物と同じ)。無い欄は、うすい字
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.write.title')}</h3>${closeBtn()}</div><div class="sh-b snsmenu">${MEALS.map((m,i)=>row('m'+i,m,false,has('m'+i))).join('')}
     ${ex.length?ex.map(e=>row('x:'+e.id,t('diary.slot.ex',{name:esc(e.n)}))).join(''):row('x',t('common.move'),true)+`<p class="note">${t('sns.write.noEx')}</p>`}
-    ${row('chat',t('common.chat'),full)}${full?`<p class="note">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`:''}</div>`;openSheet()}
+    ${row('chat',t('sns.write.chat'),full)}${full?`<p class="note">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`:''}</div>`;openSheet()}
 /* 雑談は、まだ書けるなら新しく書く */
 function snsPick(key){if(!snsMember())return;cur=TODAY();if(key==='chat')chatSheet();else postSheet(key)}
 
@@ -9502,7 +9535,9 @@ function snsFeel(who,id,v){const e=snsFind(who,id);if(!snsMember()||!e||e.mine||
     if(old&&old!==k){const o=old.split('|');if(snsFind(o[0],o.slice(1).join('|')))snsCardDraw(o[0],o.slice(1).join('|'))} // 前に届けたカードの「届けました」の行は、しまう
     snsCardDraw(who,id);if(r.em)jelly(snsBtnQ(who,id,'snsfeel',r.em))},snsFail)}
 function snsGb(who,id,v){const e=snsFind(who,id);if(!snsMember()||!e||e.mine||(v!==1&&v!==-1))return;
-  snsApi.react(who,id,e.my&&e.my.gb===v?0:v,null).then(r=>{snsReacted(who,id,r);snsCardDraw(who,id);if(r.gb)jelly(snsBtnQ(who,id,'snsgb',r.gb),r.gb>0?'jl':'jd')},snsFail)}
+  snsApi.react(who,id,e.my&&e.my.gb===v?0:v,null).then(r=>{snsReacted(who,id,r);const k=snsKey(who,id),old=snsV.liked;snsV.liked=r.gb===1?k:'';
+    if(old&&old!==k){const o=old.split('|');if(snsFind(o[0],o.slice(1).join('|')))snsCardDraw(o[0],o.slice(1).join('|'))} // 前のカードの「グーしました」の行は、しまう
+    snsCardDraw(who,id);if(r.gb)jelly(snsBtnQ(who,id,'snsgb',r.gb),r.gb>0?'jl':'jd')},snsFail)}
 /* 細い行の「元に戻す」。ブーは外す。ミュートとブロックは外して、読み直す。通報は戻せない */
 function snsUndo(who,id){const k=snsKey(who,id),g=snsV.gone[k];if(!snsMember()||!g||g==='report')return;
   if(g==='boo')return snsApi.react(who,id,0,null).then(r=>{snsReacted(who,id,r);snsCardDraw(who,id)},snsFail);
@@ -9617,7 +9652,13 @@ function pubNote(me,ln){const v=pubWant(me)||'';if(!v)return t('sns.pub.none.not
   const over=Math.max(0,...ln.L)-LIMITS.snsSay;
   const auto=v==='flow'&&!me.had&&me===pd&&me.key[0]==='x'&&snsExFull(me.day,postOf(me.day,me.key));
   return `${say}<br><b class="num">${over>0?t('sns.pub.over',{max:LIMITS.snsSay,n:over}):t('sns.pub.left',{n:LIMITS.snsSay-ln.cur})}</b>`+(auto?`<br>${t('sns.pub.exAuto',{n:LIMITS.snsExFlow})}`:'')}
-const pubInner=(me,ln)=>{const v=pubWant(me);return `<button class="ckb" data-act="pubsel" data-v="${v?'':me.had||'flow'}" aria-pressed="${!v}"><i aria-hidden="true"></i><span>${t('sns.pub.hide')}</span></button><p class="note" id="pubnote" role="status">${pubNote(me,ln)}</p>`};
+/* いっしょに出る物(食べた物・運動の名前)。公開の時だけ、説明の下に見せる。名前の元は slotNames(見本の裏側が返事に入れる物と同じ) */
+const pubWith=me=>{const L=me===pd&&pubWant(me)?slotNames(me.day,me.key):[];return L.length?`<p class="note pubwith">${t('sns.write.with',{names:esc(L.join(t('common.listSep')))})}</p>`:''};
+const pubInner=(me,ln)=>{const v=pubWant(me);return `<button class="ckb" data-act="pubsel" data-v="${v?'':me.had||'flow'}" aria-pressed="${!v}"><i aria-hidden="true"></i><span>${t('sns.pub.hide')}</span></button><p class="note" id="pubnote" role="status">${pubNote(me,ln)}</p>${pubWith(me)}`};
+/* 日記を書く窓の、下のボタン(出す所は、ここ1つ)。言葉は、公開の時「みんなに出す」、非公開の時「自分だけに保存する」。参加していない人は、前と同じ「保存する」。
+   参加中の人の窓では、見出しの横の写し(headSync の #hgo)を出さない(data-solo):人に見える所へ出すボタンは、言葉を読める下の1つだけにする。キーボードが出ている間も、下のボタンは sticky で見えている */
+const pubGoWord=me=>{const v=pubWant(me);return v===undefined?t('common.save'):v?t('sns.pub.go'):t('sns.pub.goPrivate')};
+const pubGo=(me,cls,act)=>`<button class="go ${cls}" id="pubgo" data-act="${act}"${snsMember()?' data-solo':''}>${pubGoWord(me)}</button>`;
 function pubBox(me,n){pubMe=null;if(!me||!snsMember())return '';pubMe=me;return `<div class="pubbox" id="pubbox">${pubInner(me,pubLens(me,n||null))}</div>`}
 function pubLive(){return !!pubMe&&(pubMe===pd||pubMe===cd)&&snsMember()}
 /* 出す日記を書いている間は、字数の案内を「あと◯字」(snsSay 字)の1つにする。出さない日記の案内(textMax 字・めやす)は、しまう */
@@ -9625,7 +9666,7 @@ const PUBCOUNTS=['#pcntp','#acnt','#ccnt'];
 const pubHide=me=>pubWant(me)?' hidden':'';
 function pubCount(){const on=pubLive()&&!!pubWant(pubMe);PUBCOUNTS.forEach(q=>{const el=$(q);if(el)el.hidden=on})}
 function pubDraw(keep){if(!pubLive())return;if(!keep)pubMe.told=false;const el=$('#pubnote');if(el)el.innerHTML=pubNote(pubMe,pubLens(pubMe))}
-function pubPick(v){if(!pubLive()||!SNSPUBS.some(x=>x[0]===v))return;pubMe.want=v;pubMe.told=false;const el=$('#pubbox');if(el)el.innerHTML=pubInner(pubMe,pubLens(pubMe));pubCount();pnote('')}
+function pubPick(v){if(!pubLive()||!SNSPUBS.some(x=>x[0]===v))return;pubMe.want=v;pubMe.told=false;const el=$('#pubbox');if(el)el.innerHTML=pubInner(pubMe,pubLens(pubMe));const go=$('#pubgo');if(go)go.textContent=pubGoWord(pubMe);pubCount();pnote('')}
 /* 長いまま保存を押した時:下のお知らせで断る。出し方の欄の「あと◯字へらすと」は、その間だけ引っこめる */
 function pubStop(){if(pubLive()){pubMe.told=true;pubDraw(true)}pnote(pubLong())}
 
@@ -9722,8 +9763,8 @@ const snsMock=(()=>{
   /* 自分の日記(非公開の物もふくむ。非公開は、canSee が本人のページにだけ通す)。S.days を読むだけ。印を外した日記・消した日記に付いていた反応は、ここで片づける。
      「はじめて出した時刻」(st.out)は、日記の番号(日と欄)に付けたまま残す。消して同じ欄に書き直しても、上に上げ直さない(通報・運営の判断と同じ。サーバーの下書きの sn_out) */
   function myPosts(){const me=st.me,out=[],live=new Set();if(!me)return out;
-    Object.keys(S.days).forEach(day=>(S.days[day].notes||[]).forEach(n=>{if(!n.post&&!n.chat)return;const pub=pubOf(n),key=n.post||'',ex=key[0]==='x'?exOf(day,key):null;
-      const names=(key[0]==='m'?getDay(day).foods.filter(e=>e.m===+key[1]).slice(0,LIMITS.snsNames).map(e=>foodNm(e)):ex?[ex.n]:[]).filter(Boolean).map(x=>cut(x,LIMITS.nameMax));
+    Object.keys(S.days).forEach(day=>(S.days[day].notes||[]).forEach(n=>{if(!n.post&&!n.chat)return;const pub=pubOf(n),key=n.post||'';
+      const names=slotNames(day,key);
       if(pub){live.add(n.id);if(!st.out[n.id])st.out[n.id]=tick()}
       if(!n.text&&!n.ph&&!names.length)return; // 中身が何も無い日記(食べ物を消した後など)は、並べない
       out.push({who:me.who,id:n.id,day,slot:key[0]==='m'?key:key[0]==='x'?'x':'chat',at:n.at||null,text:n.text||'',ats:atsOf(n),names,
@@ -11080,7 +11121,7 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
    どの画面でも、下の主なボタン(.go)を見つけて写すだけなので、画面ごとには書かない。言葉は短くする(HGO:下のボタンの data-act → 言葉) */
 const HGO={savefood:'add',addfood:'put',lookadd:'put',addrough:'put',askok:'put',bulkadd:'put',bldgo:'put',adddirect:'put',addex:'put',aiadd:'put',setsave:'save',exssave:'save',savesetgo:'save',psave:'save',csave:'save',saveplan:'save',uprough:'fix',upfood:'fix',upex:'fix'};
 const hgoWord=k=>k==='add'?t('head.register'):k==='put'?t('head.put'):k==='fix'?t('common.apply'):t('common.save');
-const mainGo=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].find(b=>HGO[b.dataset.act]);
+const mainGo=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].find(b=>HGO[b.dataset.act]&&b.dataset.solo===undefined); // data-solo: 上に写さないボタン(みんなの日記に出す日記。pubGo)
 function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),set=(k,v)=>{if(h[k]!==v)h[k]=v};set('hidden',!b||!!(fs&&fs.id&&fs.added));if(b){set('textContent',hgoWord(HGO[b.dataset.act]));set('disabled',!!b.disabled);set('className','hgo'+(b.classList.contains('m')?' m':''))}}
 if(typeof MutationObserver==='function')new MutationObserver(headSync).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 /* 打ちかけの登録の画面を、×で閉じて消さないようにたずねる */

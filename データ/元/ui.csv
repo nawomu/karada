@@ -1456,6 +1456,7 @@ sns.join.name.note,本名でなくて大丈夫です。あとで変えられま�
 sns.join.name.need,名前を入れると、次へ進めます。,Enter a name to continue.,みんなの日記(SNS。試し)。英語は未確認。公開用の名前が空の時
 sns.join.type.h,あなたのタイプ,Your type,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:タイプの確かめ
 sns.join.type.note,目的が同じ人の日記を、先に出します。合っていますか。ここで直せます。選ばなくても参加できます。,"We show diaries from people with the same goal first. Does this look right? You can change it here, or join without choosing.",みんなの日記(SNS。試し)。英語は未確認。参加の流れ:タイプの確かめ
+sns.join.type.none,目的が同じ人の日記を、先に出します。近い物があれば、選んでください。選ばなくても参加できます。,"We show diaries from people with the same goal first. Pick whatever is close, or join without choosing.",みんなの日記(SNS。試し)。英語は未確認。参加の流れ:タイプの確かめ(まだ何も選んでいない時)
 sns.join.rule.h,みんなの決まり,House rules,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
 sns.join.rule.1,ひとことは、やさしく。人をけなさない。,Keep it kind. No putting people down.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
 sns.join.rule.2,食べなさすぎを、すすめない。,Don’t encourage eating too little.,みんなの日記(SNS。試し)。英語は未確認。参加の流れ:決まり
@@ -1472,8 +1473,10 @@ sns.pull.go,はなすと更新,Release to refresh,みんなの日記(SNS。試�
 sns.flow.aria,見る範囲,Whose diaries to show,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえの読み上げ
 sns.following,フォロー中,Following,みんなの日記(SNS。試し)。英語は未確認。流れの切りかえと、人のページのボタン
 sns.flow.same,同じタイプだけ,Same type only,みんなの日記(SNS。試し)。英語は未確認。流れのしぼりこみ(目的が同じ人)
-sns.flow.today.one,今日は{n}人が記録しました,{n} person has logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
-sns.flow.today.other,今日は{n}人が記録しました,{n} people have logged today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)
+sns.flow.today.one,今日は{n}人が記録しました。あなたもどうぞ,{n} person has logged today. Join in!,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)。自分が、まだ今日の食事を記録していない時
+sns.flow.today.other,今日は{n}人が記録しました。あなたもどうぞ,{n} people have logged today. Join in!,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)。自分が、まだ今日の食事を記録していない時
+sns.flow.todayMe,今日は、あなたをふくめて{n}人が記録しました,"{n} people have logged today, including you",みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。自分も今日の食事を記録している時(2人以上)
+sns.flow.todayFirst,今日の1人目は、あなたです,You’re the first to log today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。今日、記録したのが自分だけの時
 sns.hint,絵は相手に届き、{good}と{bad}は見せません。{bad}を押した日記は非表示になります。,Feelings reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
@@ -1486,6 +1489,7 @@ sns.card.photo,{name}さんの写真,Photo by {name},みんなの日記(SNS。�
 sns.card.zoom,{name}さんの写真を大きく見る,View {name}’s photo larger,みんなの日記(SNS。試し)。英語は未確認。日記のカードの写真のボタン
 sns.menu.aria,{name}さんについてのメニュー,More options for {name},みんなの日記(SNS。試し)。英語は未確認。日記のカードの「…」
 sns.menu.mine,この日記のメニュー,Options for this entry,みんなの日記(SNS。試し)。英語は未確認。自分のカードの「…」
+sns.you,あなた,You,みんなの日記(SNS。試し)。英語は未確認。自分の日記のカードの、名前の横の小さい印
 sns.feel.aria,{name}さんへ届ける気持ち,Feelings to send to {name},みんなの日記(SNS。試し)。英語は未確認。気持ちの絵の並びの読み上げ
 sns.feel.sent,{name}さんに「{feel}」を届けました,Sent “{feel}” to {name},みんなの日記(SNS。試し)。英語は未確認。気持ちの絵を押した後
 sns.gb.aria,自分の好みの印(相手には見えません),Your preference marks (not shown to others),みんなの日記(SNS。試し)。英語は未確認。グー・ブーの並びの読み上げ
@@ -1499,6 +1503,8 @@ sns.state.hidden,今は見えていません,Hidden for now,みんなの日記(S
 sns.state.wait.note,はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。,Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.,みんなの日記(SNS。試し)。英語は未確認。確かめ待ちの説明。数は LIMITS.snsFirst
 sns.state.hidden.note,この日記は、今ほかの人に見えていません。,This entry isn’t visible to others right now.,みんなの日記(SNS。試し)。英語は未確認。隠された本人に出す(設計 4-5)
 sns.got.aria,届いた気持ち,Feelings received,みんなの日記(SNS。試し)。英語は未確認。自分の日記に届いた気持ちの絵
+sns.got.none,絵が届くと、ここに出ます,Feelings you receive will show here,みんなの日記(SNS。試し)。英語は未確認。自分の公開中の日記に、まだ気持ちの絵が届いていない時
+sns.gb.said,グーしました(相手には見えません),Liked (the writer can’t see this),みんなの日記(SNS。試し)。英語は未確認。グーを押した直後に、カードの下に出す1行
 sns.page.none,このプロフィールは、今は見られません。,This profile isn’t available right now.,みんなの日記(SNS。試し)。英語は未確認。人のページが見えない時
 sns.page.empty,まだ、日記がありません。,No diary entries yet.,みんなの日記(SNS。試し)。英語は未確認。人のページが0件
 sns.page.emptyMine,まだ、日記がありません。「{write}」から書くと、ここに並びます。,No entries yet. Use “{write}” and they will appear here.,みんなの日記(SNS。試し)。英語は未確認。自分のページが0件
@@ -1565,6 +1571,7 @@ sns.pub.toPublic.note,タイムラインと、あなたのプロフィールに�
 sns.pub.set.public,新しい日記は、公開で始まります。日記ごとに非公開にもできます。,New entries start as public. You can make any entry private.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
 sns.pub.set.private,新しい日記は、非公開で始まります。食事を入れても公開しません。,New entries start as private. Logging a meal won’t share it.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
 sns.said.flow,タイムラインに出しました,Posted to the timeline,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
+sns.said.top,みんなの日記に出しました。いちばん上にあります。,Shared with everyone. It’s at the top.,みんなの日記(SNS。試し)。英語は未確認。「みんな」の画面で日記を出した後の一言(タイムラインのいちばん上に、自分の日記がある時)
 sns.said.page,プロフィールに出しました,Added to your profile,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
 sns.said.private,非公開で保存しました,Saved as private,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
 sns.said.hidden,非公開にしました,Now private,みんなの日記(SNS。試し)。英語は未確認。切りかえた後の一言
@@ -1574,6 +1581,13 @@ sns.auto.off,自分で選んで公開する,I’ll choose what to share,みん�
 sns.auto.what,「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・写真・記録が何日目か・その日の星です。量・カロリー・体重は出ません。日記ごとに、非公開にもできます。,"With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, photo, which day of logging it is and the day’s stars. Amounts, calories and weight are never shown. You can make any entry private.",みんなの日記(SNS。試し)。英語は未確認。何が出るかの説明
 sns.write.title,どれに書きますか,What is it about?,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
 sns.write.noEx,運動は、今日の運動を記録すると書けます。,Log today’s exercise to write about it.,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
+sns.write.none,まだ記録がありません,Nothing logged yet,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。食事の記録が無い欄
+sns.write.chat,ひとことだけ(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
+sns.write.with,いっしょに出る物:{names},Shown with it: {names},みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。公開する時に、ひとことと一緒に出る食べた物・運動の名前
+sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
+sns.photo.note,写真は、みんなに出した日記の分だけ、ほかの人に見えます。自分だけに保存した日記の写真は、この端末の中だけに残ります。,Photos are visible to others only on entries you share. Photos on entries saved just for you stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
+sns.pub.go,みんなに出す,Share with everyone,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(公開の時)
+sns.pub.goPrivate,自分だけに保存する,Save just for me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(「この日記は非公開にする」を入れた時)
 sns.pub.what,出るのは、表示名・タイプ・ひとこと・写真・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重は出ません。,"Others see your display name, type, note, photo, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories and weight are never shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
 sns.pub.over,公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Notes on public entries can be up to {max} characters. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
