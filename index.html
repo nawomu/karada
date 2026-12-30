@@ -213,12 +213,12 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
 /* 栄養素 */
-.nut{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;padding:7px 0;font-size:13px;width:100%;min-height:44px;text-align:left;cursor:pointer}
+.nut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 8px;align-items:baseline;padding:7px 0;font-size:13px;width:100%;min-height:44px;text-align:left;cursor:pointer}
 .nut .st::after{content:"›";color:var(--sub);font-weight:400;font-size:15px;margin-left:6px}
 .nut.csub,.nrow.csub>span:first-child{padding-left:16px} .ctot{font-size:11px;color:var(--sub);margin-left:4px} .nrow .ctot{display:inline}
 .pnone{margin:6px 0 0} .pnone:empty{display:none}
-.nut .bar{grid-column:1/-1;grid-row:2} .nut .eat{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.55;color:var(--sub)} .nut .eat span{white-space:nowrap} .nut .pc{font-size:15px;margin-left:4px}
-.nut .st{text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}
+.nut .bar{grid-column:1/-1;grid-row:2} .nut .eat{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.55;color:var(--sub)} .nut .eat span{display:inline-block;max-width:100%;overflow-wrap:anywhere} .nut .pc{font-size:15px;margin-left:4px}
+.nut .st{text-align:right;font-size:12px;color:var(--sub)}
 .nut .st.ok{color:var(--ok)} .nut .st.over{color:var(--over)} .nut .st.under{color:var(--low)}
 .nut .bar i{background:var(--food)} .nut.ok .bar i{background:var(--ok)} .nut.over .bar i{background:var(--over)} .nut.under .bar i{background:var(--low)}
 .grp{font-size:12px;color:var(--sub);font-weight:600;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)} .grp.g0{border-top:0;padding-top:0;margin-top:4px}
@@ -2460,6 +2460,8 @@ const WORDS={
 'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
 'sns.join.early':['IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.'],
+'sns.moved':['ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。','Sharing was changed on another device. This entry stays private.'],
+'sns.kept':['ほかの端末で直した、新しい日記がありました。そちらを残しました。','A newer version from another device was kept.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4871,7 +4873,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.159'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.160'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -10488,12 +10490,16 @@ const snsBack={send:(fn,args)=>snsLive()?crpc(fn,{p_token:C.token,...args}):new 
 /* 日記を本物へ送る形。C.pn=日記ごとの公開の番号(サーバーが決める。古い端末が、非公開にした物を出し直すのを防ぐ)/ C.pf=出している日記に、最後に送った名前の並び */
 const noteOut=id=>/^(post|chat)-/.test(id),putLive=()=>snsLive()&&snsMember()&&SNSSRC===snsSrc();
 const pubNames=(day,d)=>{const D=S.days[day]||{},p=String(d.post||'');return (/^m[0-3]$/.test(p)?(D.foods||[]).filter(f=>f.m===+p[1]):p.startsWith('x:')?(D.ex||[]).filter(e=>e.id===p.slice(2)):[]).filter(f=>f.n).slice(0,20).map(f=>({id:f.id,n:f.n}))};
-const pnTook=es=>es.forEach(e=>{if(noteOut(e.id)&&e.data&&Number.isInteger(e.data.pubn))(C.pn||(C.pn={}))[e.id]=e.data.pubn});
-async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),r=await crpc('sn_put',{p_token:c.token,p_id:q.id,p_day:q.day,p_data:{...q.data,pubn:(c.pn||{})[q.id]||0,pube:SNSME.epoch},p_names:ns});
+const pnTook=es=>es.forEach(e=>{if(noteOut(e.id)&&e.data&&Number.isInteger(e.data.pubn))(C.pn||(C.pn={}))[e.id]=e.data.pubn;
+  if(noteOut(e.id)&&e.data&&e.data.pub){const f=e.data.pubf;(C.pf||(C.pf={}))[e.id]=JSON.stringify(pubNames(e.day,e.data).filter(x=>!isObj(f)||x.id in f))}}); // 受け取っただけの日記は、送り直さない(出ている名前の控えも、ここで合わせる)
+async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=>((S.days[q.day]||{}).notes||[]).find(x=>x.id===q.id),now=my(),pn=(c.pn||{})[q.id]||0;
+  if(q.data.pub&&!(now&&now.pub)){const {pub,...d}=q.data;q={...q,data:d}} // 待っている間に非公開にした・消した日記は、古い「公開」を1回も送らない
+  const r=await crpc('sn_put',{p_token:c.token,p_id:q.id,p_day:q.day,p_data:{...q.data,pubn:pn,pube:me.epoch},p_names:ns});
   if(C!==c||!isObj(r))return;(c.pn||(c.pn={}))[q.id]=r.pubn||0;const want=q.data.pub||null,got=r.pub||null;
   if(got)(c.pf||(c.pf={}))[q.id]=JSON.stringify(ns);else if(c.pf)delete c.pf[q.id];
-  const n=((S.days[q.day]||{}).notes||[]).find(x=>x.id===q.id);
-  if(n&&(n.pub||null)===want&&got!==want){if(got)n.pub=got;else delete n.pub;const e=localEntries()[q.id];if(e&&c.known)c.known[q.id]=sig(e);store(KEY,JSON.stringify(S));setTimeout(()=>tell(t('sns.busy')),0)} // 出せなかった時は、端末の印も「非公開」に戻す(出たと思わせない)
+  const n=my(),moved=(r.pubn||0)!==pn&&!got||r.pube!=null&&r.pube!==me.epoch; // moved=ほかの端末で、出し方か参加が変わっていた(回数の上限ではない)
+  if(r.kept){setTimeout(()=>{tell(t('sns.kept'));cloudPull()},0)}
+  else if(n&&(n.pub||null)===want&&got!==want){if(got)n.pub=got;else delete n.pub;const e=localEntries()[q.id];if(e&&c.known)c.known[q.id]=sig(e);store(KEY,JSON.stringify(S));setTimeout(()=>{tell(moved?t('sns.moved'):t('sns.busy'));if(moved)snsApi.me().catch(()=>{})},0)} // 出せなかった時は、端末の印も「非公開」に戻す(出たと思わせない)
   if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}} // 送り終わってから、流れを読み直す
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
 function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
@@ -11294,7 +11300,8 @@ function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent
 function recvWeight(ws){const lw=lastWeight(ws);if(lw!=null)S.weight=lw}
 function applyServer(st,merge,key=C&&C.aik){ // merge=true は初めてつないだとき:端末の記録も残す
   const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null,kept=merge?{}:recvKeepOld();
-  pnTook(st.entries);recvEntries(st.entries);
+  if(merge)dropPub(S.days); // 見本や前のIDで付けた「公開」は、つないだ先へ持ちこまない。本当に出ている日記の印は、すぐ下でサーバーから入る
+  recvEntries(st.entries);pnTook(st.entries);
   const known=recvKnown(st.entries,kept);
   if(merge)recvWelcome();
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
@@ -11329,7 +11336,8 @@ function cloudPush(){if(!C)return;const now=localEntries(),known=C.known||(C.kno
   if(putLive())Object.keys(now).forEach(id=>{const e=now[id];if(noteOut(id)&&e.data.pub&&!q.some(x=>x.id===id)&&(C.pf||{})[id]!==JSON.stringify(pubNames(e.day,e.data)))q.push({op:'put',id,...e})}); // 出している食事に、後から足した・消した物を、出す名前に合わせる
   Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
     delete known[id];q.push({op:'del',id})}});
-  if(C.gone)C.queue=[...new Map(q.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)
+  const head=commBusy()?q[0]:null;C.queue=q.filter((x,i)=>x===head||!noteOut(x.id)||!q.slice(i+1).some(y=>y.id===x.id)); // 日記は、最後の形だけを送る(圏外で公開してから非公開にした物が、一度出てしまわないように)。送っている最中の1件は残す
+  if(C.gone)C.queue=[...new Map(C.queue.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
   csave();cloudFlush()}
 /* 受けた内容を端末に入れたときだけ true を返す */
