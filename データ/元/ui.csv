@@ -547,6 +547,7 @@ food.wasteOff,{part}をのぞいた、食べる所の重さです。,"Weight of 
 food.pad,数字のボタン,Number pad,食品の量を決める画面のテンキー。読み上げ用。英語は未確認
 food.pad.del,1文字消す,Delete one,同上。⌫の下にも出す。英語は未確認
 food.pad.clear,クリア,Clear,同上。打った数を全部消す。英語は未確認
+food.pad.ok,決定,Done,テンキーの右下。いちばんの緑のボタンと同じ事をする。英語は未確認
 food.measure,目安:{unit}={g}g,Guide: {unit} = {g} g,食品の量を決める画面。数の欄の1つ分が何かを示す。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認

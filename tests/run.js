@@ -4111,6 +4111,8 @@ test('量: 個数の欄とグラムの欄は、どちらを打っても合う。
   a.run(`editFood('${e.id}')`); assert(/id="gn"[^>]*value="0.3"/.test(a.$('#sheet').innerHTML), '直す画面でも 0.3個 から始まる');
   a.run("foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='ビール'))"); a.click('szadd', { i: '1' }); assert.deepStrictEqual([v('#gn'), v('#g')], ['1', '500'], '500ml缶を押したら、500ml缶で数える');
   key('0', '.', '5'); assert.strictEqual(v('#g'), '250');
+  // 並び(版179):下の段は 0(2ます)→ 点。右下は縦長の決定で、画面のいちばんのボタンと同じ道
+  assert.deepStrictEqual(a.json('PADK').slice(-6), ['1', '2', '3', 'ok', '0', '.']); assert(/<button data-act="hgo" class="pkok">決定</.test(a.run('padBox()')));
   // 1食が半分の食品は、1つぶんに直して数える。個数だけの食品と、数え方の無い食品は、欄が1つ
   assert.strictEqual(a.json("numOne(['1/2缶',95],null)").one, 190); assert.strictEqual(a.run("numOne(['1個',100],{u:'個'})"), null);
   assert(!/inputmode="decimal"/.test(a.run("amountBox(['1個',50],false,50,null)")), 'iPhone のキーボードは出さない');
