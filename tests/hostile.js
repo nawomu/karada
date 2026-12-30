@@ -368,9 +368,10 @@ test('みんなの日記: 公開用の名前・ひとこと・裏側の返事が
 });
 
 let pass = 0, failed = 0;
-const only = process.argv[2];
-for (const [name, fn] of cases) {
-  if (only && !name.includes(only)) continue;
+// node tests/hostile.js 1/4 で、4つに分けた1つめだけ(4つを同時に回せば、全部を見たことになる)。数字/数字 でなければ、名前の一部で選ぶ
+const only = process.argv[2], cutBy = /^(\d+)\/(\d+)$/.exec(only || '');
+for (const [i, [name, fn]] of cases.entries()) {
+  if (cutBy ? i % +cutBy[2] !== +cutBy[1] - 1 : only && !name.includes(only)) continue;
   try { fn(); console.log('ok   ' + name); pass++; }
   catch (e) { console.log('NG   ' + name + '\n     ' + String(e.message).split('\n')[0].slice(0, 300)); failed++; }
 }

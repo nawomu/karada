@@ -522,6 +522,12 @@ body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none} /* キーボ�
 .qa[data-n]::before{content:attr(data-n);background:var(--food);color:#14100E;font:700 15px/27px sans-serif} /* この食事にもう入っている数 */
 /* 「＋」を押すと、その場でぷるんとして、輪が1回広がる(入った合図)。いつ動かすかは listAdded */
 .qa{position:relative;--jl-w:1.4} .qa.jl::after{content:"";position:absolute;inset:6px;border:2px solid var(--food);border-radius:50%;pointer-events:none;animation:qring var(--jl-t) ease-out both} @keyframes qring{0%{scale:1;opacity:.9}100%{scale:1.9;opacity:0}}
+.mtc{margin:0 0 14px;padding:12px 14px 14px;border-radius:16px;background:var(--field);border:1px solid var(--line)} .mth{display:flex;flex-wrap:wrap;gap:2px 6px;margin:0 0 6px;font-size:13px;color:var(--sub)} .mth i{font-style:normal} .mth .hl{color:var(--food);font-weight:700}
+.mtk{display:flex;align-items:baseline;gap:8px;margin:0 0 6px} .mtk small{font-size:13px;color:var(--ink)} .mtk b{font-size:44px;line-height:1;letter-spacing:-.02em} .mtk span{color:var(--sub);font-size:14px}
+.mtb{position:relative;display:flex;gap:2px;height:10px;border-radius:99px;background:var(--line);overflow:hidden} .mtb .band{position:absolute;top:0;bottom:0;background:var(--band)} .mtb i{position:relative;flex:none;background:var(--food);opacity:.5;transition:width .8s var(--spring)} .mtb i.hl{opacity:1} .mtk+.mtb{height:20px;margin-bottom:12px}
+.mtr{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 8px;margin-top:10px} .mtr .lb{font-size:14px} .mtr .v{font-size:19px} .mtr .v small{font-size:12px;font-weight:400;color:var(--sub);margin-left:1px} .mtr .tx{grid-column:3;grid-row:1;font-size:13px} .mtr .mtb{grid-column:1/-1;grid-row:2} .mtr .tx{color:var(--sub)} .mtr.under.sug .tx{color:var(--low)} .mtr.over .tx{color:var(--over)} .mtr.ok.sug .tx{color:var(--ok)}
+.mts{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.5} .mtl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px} .mtl h3{margin:0;min-width:0} .mtl .chip{flex:none;min-height:40px}
+.fbar:has(.mtm){flex-wrap:wrap;row-gap:8px} .mtm{flex:0 0 100%;display:flex;gap:12px} .mtm>span{flex:1;min-width:0} .mtm small{display:block;margin:0 0 3px;font-size:11px;color:var(--sub);white-space:nowrap} .mtm .mtb{height:7px}
 .mbal{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)} div.nut{cursor:auto} div.nut .st::after{content:none} /* 押せない行には「›」を出さない */
 .mbal .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px} .mbal .seg2 .chip{min-height:44px}
 .pick.bldp{border:2px solid var(--food);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:color-mix(in srgb,var(--food) 12%,var(--field))} .pick.bldp span{min-width:0} .pick.bldp b{display:block;font-size:17px} .pick.bldp i{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--sub)} .pick.bldp small{padding:10px 14px;border-radius:99px;background:var(--food);color:#14100E;font-size:14px;font-weight:700}
@@ -2415,6 +2421,17 @@ const WORDS={
 'food.est':['目安','Estimate'],
 'food.est.note':['公式の数字がまだ確かめられていないので、目安の数字です。','These numbers are estimates; the official values are not confirmed yet.'],
 'sns.feel.open':['{name}さんへの、気持ちの絵を選ぶ','Pick a feeling for {name}'],
+'meter.title':['{day}ここまで','{day} so far'],
+'meter.left':['あと{n}','{n} to go'],
+'meter.room':['あと{n}まで','up to {n} more'],
+'meter.over':['{n} 多め','{n} over'],
+'meter.ok':['ちょうどいい','On target'],
+'meter.say.over':['目安より {n}kcal 多めです。あとの日で、少しずつならせます。','{n} kcal over. You can even it out over the next days.'],
+'meter.say.overHid':['目安より多めです。あとの日で、少しずつならせます。','A bit over. You can even it out over the next days.'],
+'meter.say.pNext':['たんぱく質が、あと{n}。{meal}で入れましょう。','Protein: {n} to go. Get it at {meal}.'],
+'meter.say.p':['たんぱく質が、あと{n}。明日の分で、足せます。','Protein: {n} short. You can make it up tomorrow.'],
+'meter.say.kNext':['{meal}で、あと {n}kcal は食べられます。','You have {n} kcal left for {meal}.'],
+'meter.say.ok':['いいバランスです。','Nice balance.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -3779,7 +3796,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.149'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.150'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -10424,6 +10441,33 @@ function drawAdded(fresh,at){const box=$('#fadd'),x=$('#fclose'),A=fs.added,live
    帯(#fbar)は、どの画面でもいちばん下にある。その画面に主なボタン(mainGo)があればそれを写し、無ければ「確認する」、確認の画面では「完了」。
    確認の画面(fs.view='meal')は、その食事に入っている物の全部と、栄養のバランス。記録そのもの(S.days)を読むだけで、写しは持たない */
 const mealIts=()=>getDay(cur).foods.filter(e=>e.m===fs.m);
+/* ===== 今日ここまでのメーター(版150) =====
+   食事を入れた瞬間に「朝とこれで、こんなに食べた。たんぱく質が足りない」と分かるための物。入れる窓の帯(小さい形)・確認の画面・今日の画面が、同じ meterOf を読む。
+   棒は、朝・昼・夕・間食の区切りを積む。今入れている食事(hl)だけ明るい。記録を読むだけで、写しは持たない。
+   mtWas は、前に描いた長さ(同じ所から伸ばすため。保存しない) */
+const MTSEEN=()=>{const T=viewStats().T;return [[IX.sug,IX.c].find(i=>T[i]&&(T[i][0]!=null||T[i][1]!=null))??IX.c,IX.p,IX.f]};
+let mtWas={};
+function meterOf(vs=viewStats()){const D=getDay(cur).foods,by=MEALS.map((_,m)=>totals({foods:D.filter(e=>e.m===m),ex:[]}).t),off=exCut(vs.ex);
+  return [IX.kcal,...MTSEEN()].map(i=>{const kc=i===IX.kcal,[l,u]=kc?[vs.lo+off,vs.hi+off]:vs.T[i],v=by.reduce((a,x)=>a+x[i],0),none=l==null&&u==null||kc&&vs.rest;
+    return {i,v,l,u,none,parts:by.map(x=>x[i]),st:none?'':u!=null&&v>u?'over':l!=null&&v<l?'under':'ok'}})}
+/* 1本。place=置く所の名前(前の長さをおぼえる鍵) */
+function meterBar(x,hl,place){const goal=x.l??x.u??0,scale=Math.max((x.u??goal*1.3)*1.08,x.v,1);let at=0;
+  return `<span class="mtb" aria-hidden="true">${x.none?'':`<span class="band" style="left:${goal/scale*100}%;width:${Math.max(0,(x.u??scale)-goal)/scale*100}%"></span>`}${x.parts.map((v,m)=>{if(!(v>0))return '';const k=place+x.i+'-'+m,w=v/scale*100,was=mtWas[k]??0;mtWas[k]=w;at++;return `<i class="${hl===m?'hl':''}" style="width:${was}%" data-w="${w}"></i>`}).join('')}</span>`}
+const meterTx=x=>{const n=N[x.i],kc=x.i===IX.kcal,f=v=>`<b class="num">${kc?r0(v):fmt(v,x.i)}</b>${n[2]}`;return x.none?'':x.st==='over'?t('meter.over',{n:f(x.v-x.u)}):NOSUG.includes(x.i)?x.u==null?'':t('meter.room',{n:f(x.u-x.v)}):x.st==='under'?t('meter.left',{n:f(x.l-x.v)}):t('meter.ok')}; // 増やすことをすすめない物(糖質・脂質)は「あと◯まで」と、上までの余りを言う
+/* いちばん言いたい1つだけを、言葉で。足りないたんぱく質 → 多めのカロリー → ちょうどいい の順。次の食事が残っていれば、その名前を出す */
+function meterSay(L,m){const [kc,,p]=L,D=getDay(cur).foods,next=SKIPMEALS.find(x=>x>m&&!D.some(e=>e.m===x)),g=x=>`<b class="num">${fmt(x.l-x.v,x.i)}</b>${N[x.i][2]}`;
+  if(!kc.none&&kc.st==='over')return S.hideK?t('meter.say.overHid'):t('meter.say.over',{n:`<b class="num">${r0(kc.v-kc.u)}</b>`});
+  if(p.st==='under')return next!=null?t('meter.say.pNext',{n:g(p),meal:MEALS[next]}):t('meter.say.p',{n:g(p)});
+  if(!kc.none&&kc.st==='under'&&next!=null&&!S.hideK)return t('meter.say.kNext',{n:`<b class="num">${r0(kc.l-kc.v)}</b>`,meal:MEALS[next]});
+  return t('meter.say.ok')}
+const meterRows=(L,hl,place)=>L.slice(1).map(x=>`<div class="mtr ${x.st}${NOSUG.includes(x.i)?'':' sug'}"><span class="lb">${N[x.i][1]}</span><b class="num v">${fmt(x.v,x.i)}<small>${N[x.i][2]}</small></b>${meterBar(x,hl,place)}<span class="tx">${meterTx(x)}</span></div>`).join('');
+/* 確認の画面の、いちばん上の大きい形 */
+function mealMeter(m){const L=meterOf(),ttl=t('meter.title',{day:cur===TODAY()?t('common.today'):t('common.thisDay')}),k=L[0],on=k.parts.map((v,i)=>v>0||getDay(cur).foods.some(e=>e.m===i)?i:-1).filter(i=>i>=0),kc=v=>`<b class="num">${r0(v)}</b>`;
+  return `<section class="mtc" aria-label="${ttl}"><p class="mth">${on.map(i=>`<span class="${i===m?'hl':''}">${MEALS[i]}${S.hideK?'':' '+kc(k.parts[i])}</span>`).join('<i aria-hidden="true">＋</i>')}</p>
+    ${S.hideK?'':`<p class="mtk"><small>${ttl}</small><b class="num">${r0(k.v)}</b><span>${k.none?'kcal':`/ ${r0(k.u)} kcal`}</span></p>${meterBar(k,m,'c')}`}
+    ${meterRows(L,m,'c')}<p class="mts">${meterSay(L,m)}</p></section>`}
+/* 入れる窓の帯の上の、小さい形。1品入れるたびに伸びる */
+const meterMini=m=>{const L=meterOf().filter(x=>x.i!==IX.f&&!(S.hideK&&x.i===IX.kcal));return `<div class="mtm">${L.map(x=>`<span class="${x.st}"><small>${N[x.i][1]}</small>${meterBar(x,m,'m')}</span>`).join('')}</div>`};
 /* 主なボタンに data-kbtop がある画面(セットを作る・直す):「保存する」は、いつも1つだけ見せる。
    ふだんは下(帯か、下のボタン)、キーボードが出ている間は上の見出しのボタンだけ(帯と貼りつくボタンをたたんで、品物の一覧を見せる)。見る式は、ここ1か所 */
 const kbTop=b=>!!b&&b.dataset.kbtop!==undefined;
@@ -10431,8 +10475,8 @@ function barDraw(){const el=$('#fbar');if(!el||!fs||!fs.added)return;const its=m
   if(g)g.classList.add('inbar');
   const btn=g?`<button id="fgo" data-act="hgo"${g.disabled?' disabled':''}>${g.innerHTML}</button>`:fs.view==='meal'?`<button id="fgo" data-act="close">${t('common.done')}</button>`:
     n?`<button id="fgo" data-act="mealview">${t('meal.check',{n,count:n})}</button>`:`<button id="fgo" class="ghost" data-act="close">${t('common.close')}</button>`;
-  const h=`<p>${MEALS[fs.m]}<b class="num">${S.hideK?t('common.dishes',{n,count:n}):`${kcalOf(its)}<small>kcal</small>`}</b></p>${btn}`;
-  const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'');if(el.was!==h){el.was=h;el.innerHTML=h}if(el.className!==c)el.className=c
+  const h=(n&&!g&&fs.view!=='meal'?meterMini(fs.m):'')+`<p>${MEALS[fs.m]}<b class="num">${S.hideK?t('common.dishes',{n,count:n}):`${kcalOf(its)}<small>kcal</small>`}</b></p>${btn}`;
+  const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'');if(el.was!==h){el.was=h;el.innerHTML=h;setTimeout(()=>barsOn('#fbar'),30)}if(el.className!==c)el.className=c
   mkDraw()}
 /* 一覧の上の「入れた◯品でセットを作る」。入れた数が変わるたびに合わせる。「セット」の札の中では、下に同じボタンがあるので出さない */
 function mkDraw(){const mk=$('#fmk');if(!mk||!fs||!fs.added)return;const b=fs.look||fs.cat===CAT.set?'':setMakeBtn(mealIts().length);if(mk.was!==b){mk.was=b;mk.innerHTML=b}}
@@ -10444,11 +10488,11 @@ function mealDraw(){fs.view='meal';const its=mealIts(),n=its.length,snack=fs.m==
     rows=pinIds().map(i=>{const kc=i===IX.kcal,[lo,hi]=vs.T[i],l=part(kc&&lo!=null?vs.lo:lo),u=part(kc&&hi!=null?vs.hi:hi),v=x.t[i],none=its.every(e=>valOf(e,i)==null);if(x.miss[i])any=true; // どの品にも数字が無いときは、0 と言わず「—」
       // 1食だけを見ている時は、「少なめ・多め」の札も色も付けない(朝食だけで「少なめ」が4枚並ぶと、記録したごほうびが「足りません」になる)。数字と棒と、1食分の帯だけ。札は「今日の全部」で出す
       return nutRow(i,{l,u,v,st:'',txt:none||snack||kc&&vs.rest||l!=null||u!=null?'':t('common.noTarget'),miss:x.miss[i],plain:true,word:none||kc&&S.hideK?'—':''})}).join('')}
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('meal.more')}</button><h3 style="margin:14px 0 4px">${t('meal.title',{meal:MEALS[fs.m]})}</h3>
+  $('#fbody').innerHTML=`${n?mealMeter(fs.m):''}<div class="mtl"><h3>${t('meal.title',{meal:MEALS[fs.m]})}</h3><button class="chip" data-act="back">${t('meal.more')}</button></div>
     ${n?its.map(e=>`<div class="item mitem"><span class="nm">${esc(foodNm(e))}${S.hideK?'':`<small><span class="num">${kcalOf([e])}</span>kcal</small>`}</span>${stepBox(e)}</div>`).join('')+setMakeBtn(n):`<div class="empty">${t('common.noRecords')}</div>`}
     ${n?`<div class="mbal"><h3 style="margin:12px 0 8px">${day?t('meal.bal',{meal:dw}):t('meal.bal',{meal})}</h3><div class="seg2" role="group" aria-label="${t('common.nutrients')}">${[['meal',t('meal.base.meal',{meal})],['day',t('meal.base.day',{day:dw})]].map(([k,l])=>`<button class="chip${day===(k==='day')?' on':''}" data-act="nbase" data-v="${k}" aria-pressed="${day===(k==='day')}">${l}</button>`).join('')}</div>
       ${rows}<p class="note">${day?'':snack?t('meal.base.snack'):t('meal.base.note',{n:LIMITS.mealShare})}${any?(day?'':'<br>')+t('today.nut.missing'):''}</p></div>`:''}`;
-  barsOn('#fbody');drawAdded()}
+  setTimeout(()=>barsOn('#fbody'),30);drawAdded()}
 /* 確認の画面から、1品の量を直す。欄は「記録を直す」(editFood)と同じ物 */
 function mealEdit(id){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret=fs.view==='meal'?'meal':'list'; // 直したあとの戻り先
   if(fs.ret==='list'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0}const p=e.rough?null:editAmt(e);Object.assign(fs,{id,view:null,typed:false,szt:false,nf:null},p&&p.set);

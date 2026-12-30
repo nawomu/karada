@@ -644,7 +644,7 @@ if (require.main === module) {
     argv.splice(at, 2);
     if (!L.regions().includes(only)) { console.error(`知らない地域です: ${only}(あるもの: ${L.regions().join(' ')})`); process.exit(1); }
   }
-  const unknown = argv.filter(a => a !== '--check' && a !== '--write' && a !== '--print');
+  const unknown = argv.filter(a => a !== '--check' && a !== '--write' && a !== '--print' && a !== '--no-table');
   if (unknown.length) { console.error('知らない指定です: ' + unknown.join(' ')); process.exit(1); }
   const write = argv.includes('--write'), print = argv.includes('--print');
   if (only && only !== L.APP_REGION) {
@@ -671,7 +671,8 @@ if (require.main === module) {
     if (readLock(COFILE) !== r.co.text) { fs.writeFileSync(COFILE, r.co.text); console.log(`foods-jp-co.js を書きました(${Buffer.byteLength(r.co.text)} バイト)`); }
     if (readLock(AIFILE) !== r.ai.text) { fs.writeFileSync(AIFILE, r.ai.text); console.log(`foods-ai.json を書きました(食品 ${r.ai.count}、${Buffer.byteLength(r.ai.text)} バイト)`); }
     if (!fs.existsSync(r.lockFile) || fs.readFileSync(r.lockFile, 'utf8') !== r.lockText) { fs.writeFileSync(r.lockFile, r.lockText); console.log('出した番号の控え(ids.lock)を書きました'); }
-    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'table.js')], { stdio: 'inherit' });
+    // 一覧表(データ/)は2分ほどかかる。--no-table なら作らない(言葉だけ直した時など。食品を直した時は、後で node tools/table.js)
+    if (!argv.includes('--no-table')) require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'table.js')], { stdio: 'inherit' });
   }
   if (argv.includes('--check')) {
     const html = fs.readFileSync(INDEX, 'utf8');

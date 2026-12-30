@@ -7992,6 +7992,18 @@ test('欄を空にする×: セットの名前の欄の右はしに出る。押�
   const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); assert(/\.clrb\{[^}]*width:44px;height:44px/.test(HTML) && HTML.includes('.clrw>input:placeholder-shown+.clrb{display:none}'), '押す所は40px以上。字が無い時は出さない');
   assert.strictEqual(APPSRC.split('class="clrb"').length - 1, 1); a.run('exSheet();exsOpen(null)'); assert(a.$('#xbody').innerHTML.includes('data-act="clr" data-for="sn"'), '運動のセットの名前にも、同じ部品');
 });
+test('メーター: 食事を入れると、今日ここまでが食事ごとに積まれて出る。糖質・脂質は「あと◯まで」だけで、増やすことをすすめない。数字をかくす人にカロリーを出さない', () => {
+  const a = load({ guide: 1 }), m = i => a.json('meterOf()').find(x => x.i === a.run(i)), b = () => a.$('#fbody').innerHTML;
+  a.run("food(0,vec({kcal:500,p:20,f:10,c:80}),{m:0,n:'朝のごはん'});food(0,vec({kcal:300,p:10,f:5,c:40}),{m:1,n:'昼のめん'});foodSheet(1)");
+  assert.strictEqual(m('IX.kcal').v, 800); assert.deepStrictEqual(m('IX.kcal').parts.slice(0, 3), [500, 300, 0]); assert.strictEqual(m('IX.p').v, 30); assert.strictEqual(m('IX.p').st, 'under');
+  assert(a.$('#fbar').innerHTML.includes('class="mtm"'), '入れる窓の帯に、小さいメーター');
+  a.click('mealview', { m: '1' }); assert(b().indexOf('class="mtc"') === 0 || b().indexOf('class="mtc"') < b().indexOf('class="mtl"'), '入れた物の一覧より上');
+  assert(!a.$('#fbar').innerHTML.includes('class="mtm"'), '確認の画面では、2つ出さない'); assert(plain(b()).includes('たんぱく質が、あと'));
+  assert(plain(a.run("meterTx(meterOf().find(x=>x.i===IX.f))")).includes('まで'));
+  a.run('S.hideK=true;mealDraw()'); const c = b().slice(b().indexOf('class="mtc"'), b().indexOf('class="mtl"')); assert(!c.includes('800') && !c.includes('kcal') && !c.includes('500'), c.slice(0, 400));
+  a.run("S.hideK=false;food(0,vec({kcal:9000}),{m:2,n:'夕の山'});fs.m=2;mealDraw()"); assert.strictEqual(m('IX.kcal').st, 'over'); assert(plain(b()).includes('少しずつならせます') && !/食べすぎ|ダメ/.test(b()));
+  a.run("S.days[cur].foods=[];mealDraw()"); assert(!b().includes('class="mtc"'), '1品も無い時は出さない');
+});
 
 let failed = 0;
 const all = [];
