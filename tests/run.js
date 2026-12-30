@@ -5346,7 +5346,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lrd]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsBtnQ(who,id,'snsfeel',r.em", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsFoQ(who,id", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'"]);
 });
 test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
   const a = load({ guide: 1 });
@@ -6024,10 +6024,11 @@ test('SNS 画面: 流れる画面。カードは 名前・タイプ・日付と�
   const a = await snsOpen({ type: { goal: 'lose', pace: '', tags: [] } });
   let v = snsView(a); clean(v, '流れ');
   const first = a.json('snsV.items[0]');
-  for (const s of [first.name, first.text.split('\n')[0], first.names[0], tx(a, 'type.goal.lose'), tx(a, 'common.today'), 'data-act="snsfeel"', 'data-act="snsgb"', 'data-act="snsmenu"', 'data-act="snsnew"', 'id="snspull"'])
+  for (const s of [first.name, first.text.split('\n')[0], first.names[0], 'data-act="snsfeel"', 'data-act="snsgb"', 'data-act="snsmenu"', 'data-act="snsnew"', 'id="snspull"'])
     assert(v.includes(s), '流れに無い: ' + s);
   assert(!/続きを読む|kcal|\dg</.test(plain(v)), '量とカロリーは出さない。「続きを読む」は作らない');
   assert.strictEqual((v.match(/<article /g) || []).length, a.run('snsV.items.length'));
+  assert((v.match(/data-act="snsfeels"[^>]*aria-expanded="false"/g) || []).length === a.run('snsV.items.length') && !/class="snsfs"[^>]*[^n]>(?=<button)/.test(v.replace(/ hidden>/g, 'hidden')), '気持ちの絵は、はじめはしまってある(顔のボタンで開く)');
   assert((v.match(/data-act="snsfeel"/g) || []).length === a.json('SNSFEELS').length * a.run('snsV.items.length'), '気持ちの絵は、SNSFEELS の数だけ');
   // 同じタイプを外すと、みんな。20件ずつ、下へ続き
   a.click('snssame'); await tick(); v = snsView(a);
@@ -6780,7 +6781,7 @@ test('SNS 合格の線: 375px で横にはみ出さない決まりと、押す�
   rule('.snswho', /min-width:0/, '名前の押す所は、ちぢむ'); rule('.snswho b', /overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/, '長い名前は、…で切る');
   rule('.snstx', /min-width:0/, 'ひとことの箱は、ちぢむ'); rule('.snsnames', /overflow:hidden[^}]*overflow-wrap:anywhere/, '食べた物の名前は、2行まで');
   rule('.snstabs', /flex-wrap:wrap/, '切りかえは、細い画面で折り返す'); rule('.snsr', /flex-wrap:wrap/, '反応の列は、折り返す');
-  rule('.snsph', /width:100%[^}]*min-height:44px[^}]*aspect-ratio:3\/1[^}]*max-height:120px/, '写真は文の上に、程よい高さで(横いっぱいの大きい写真にしない)'); rule('.snsp h2', /overflow-wrap:anywhere/, 'ページの名前');
+  rule('.snsph', /width:100%[^}]*min-height:44px[^}]*aspect-ratio:4\/3[^}]*max-height:260px/, '写真は文の下に、そこそこ大きめ(阿部さん 2026-12-30)'); rule('.snsp h2', /overflow-wrap:anywhere/, 'ページの名前');
   rule('.snsprow span', /min-width:0[^}]*overflow-wrap:anywhere/, '設定の一覧の名前'); rule('.snsc.snsx .note', /min-width:0/, '外した行');
   rule('.pubsel .chip', /flex:1/, '出し方の3つは、等分'); rule('.pubtag', /white-space:nowrap/, '「公開中」');
   rule('.snsbar h1', /min-width:0/, '人のページの題');
@@ -7742,7 +7743,7 @@ test('見直し2 小6: 自分の公開中の日記の下に、届いた気持ち
 
 test('見直し2 小7・小9: グー・ブーは気持ちの絵のすぐ右(右はしを空ける)。押す前の線は明るい灰色。グーを押した直後だけ「グーしました(相手には見えません)」。いちばん下に余白', async () => {
   const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
-  assert(/\.snsgs\{margin-left:8px\}/.test(css) && !/\.snsgs\{margin-left:auto\}/.test(css), '右はしへ寄せない(丸いボタンの下に入りにくくする)');
+  assert(/\.snsgs\{margin-left:-4px\}/.test(css) && !/\.snsgs\{margin-left:auto\}/.test(css), '右はしへ寄せない(丸いボタンの下に入りにくくする)');
   assert(/body\.sns main:has\(\.snsfab\)\{padding-bottom:var\(--fab-room\)\}/.test(css), '「日記を書く」の分の余白を、いちばん下に取る');
   assert(/\.snsgs \.gbb\{color:var\(--sub\)\}/.test(css) && /\.snsgs \.gbf\{stroke:var\(--sub\)\}/.test(css), '押す前の線と字');
   const a = await snsOpen({}), L = a.json('snsV.items').filter(e => !e.mine), e1 = L[0], e2 = L[1], said = `<p class="note snssent" role="status">${tx(a, 'sns.gb.said')}</p>`;

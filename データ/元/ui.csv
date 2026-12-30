@@ -1665,3 +1665,4 @@ settings.snsName.note,みんなの日記で、ほかの人に見える名前で�
 food.qadd.size,{name}を、{unit}で入れる,Add {name}: {unit},食品の一覧の行の下。ほかの大きさで1回で入れるボタン。英語は未確認
 food.est,目安,Estimate,食品の一覧と量の画面の札。会社の商品で、公式の数字と照らせていない物。英語は未確認
 food.est.note,公式の数字がまだ確かめられていないので、目安の数字です。,These numbers are estimates; the official values are not confirmed yet.,量を入れる画面。英語は未確認
+sns.feel.open,{name}さんへの、気持ちの絵を選ぶ,Pick a feeling for {name},みんなの日記の行の、顔のボタン(読み上げ)。英語は未確認

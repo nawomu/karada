@@ -664,10 +664,11 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsbar{justify-content:flex-start;gap:10px} .snsbar h1{flex:1;min-width:0}
 .snsb{flex:none;min-height:40px;padding:10px 9px} .snstop h1{min-width:0;overflow-wrap:anywhere} .snstop .dc{flex:none;gap:6px;margin-left:6px}
 .snspull{height:0;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--sub)} .snspull .b,.snspull.snsgo .a{display:none} .snspull.snsgo .b{display:inline;color:var(--ink)}
-.snstabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px} .snstabs .chip{min-height:40px} .snsseg{display:flex;gap:6px} .snssame{margin-left:auto}
-.snsc{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 0 6px;margin:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0} .snsc>*{grid-column:1} /* 流れは、わくの無い行。線で区切る(昔の Twitter の形) */
-.snsc>.snsh{grid-row:1} .snsc>.snsrec{grid-row:1;justify-self:end;align-self:start;margin:3px 44px 0 0;font-size:12px;pointer-events:none} .snsc>.snsrec b{font-size:12px} .snsc>.snsrec .daymk>[aria-hidden]{display:none} /* 「記録◯日目」と星は、名前と同じ行の右 */
-.snsc:has(>.snsrec) .snswho b{max-width:calc(100% - 122px)}
+.snstabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px} .snstabs .chip{min-height:40px} .snsseg{display:flex;gap:18px} .snsseg .chip,.snsseg .chip.on{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 2px;color:var(--sub)} .snsseg .chip.on{border-bottom-color:var(--food);color:var(--ink);font-weight:700} .snssame{margin-left:auto}
+.snsc{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:10px 0 6px;margin:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0} .snsc>*{grid-column:1} /* 流れは、わくの無い行。線で区切る(昔の Twitter の形。版149:左に四角い顔、名前と時刻が1行、すぐ下に文、写真は文の下) */
+.snsc>.snsh{grid-row:1} .snsc>.snsbody{grid-row:2} .snsc>.snsrec{grid-row:3;margin:4px 0 0;font-size:12px;color:var(--sub);pointer-events:none} .snsc>.snsrec b{font-size:12px;font-weight:400} .snsc>.snsrec .daymk>[aria-hidden]{display:none} .snsc>.snsr{grid-row:4} .snsc>.snssent{grid-row:5} .snsc>.snssent~.snssent{grid-row:6} /* 「記録◯日目」と星は、文の下の小さい行 */
+.snsc:has(.snswho){padding-left:58px;min-height:70px} .snsc .snsface{position:absolute;left:0;top:12px;width:48px;height:48px;border-radius:10px} .snsc .snsface img{width:38px;height:38px}
+.snsc .snswho{display:flex;align-items:baseline;gap:8px;min-height:40px;padding-top:2px;align-content:start} .snsc .snswho b{flex:0 1 auto;min-width:0;font-size:15px} .snsc .snswho small{flex:none;margin-left:auto} .snsc .snsh:has(.snswho){align-items:flex-start;margin-bottom:-15px} .snsc .snsh:has(.snswho) .snsmore{margin-top:-8px}
 .snsh{display:flex;align-items:center;gap:8px;min-height:40px}
 .snswho{flex:1;min-width:0;min-height:44px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-content:center;text-align:left;line-height:1.3}
 .snsface{grid-row:1/3;width:40px;height:40px;border-radius:50%;background:var(--av,var(--field));display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:#fff} .snsface[style]{font-size:17px} .snsface img{width:32px;height:32px} /* 丸い顔(snsFace):表示名の1字と人ごとの色(style がある方)・色ちがいのブロッコリー・食べ物の絵文字 */
@@ -675,11 +676,11 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snswho b,.snswho small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .snswho b{font-size:15px} .snswho small{font-size:12px;color:var(--sub)}
 .snswhen.wide{flex:1;min-width:0;font-size:13px;color:var(--ink)} .snswhen .num,.snswho .num{margin-left:4px;color:var(--sub)}
 .snsmore{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--sub)}
-.snsbody{margin:4px 0 0 50px} .snsc>.snsh:has(.snswhen)+.snsbody{margin-left:0}
-.snsph{display:block;width:100%;min-height:44px;aspect-ratio:3/1;max-height:120px;margin:0 0 6px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
-.snstx{flex:1;min-width:0} .snstx .dtx{margin:0 0 4px;font-size:16px;line-height:1.45}
+.snsbody{position:relative;display:flex;flex-direction:column;margin:0;pointer-events:none} .snsbody .snsph{pointer-events:auto} /* 名前の押す所(40px)の下に少し重なるので、文は押す所をふさがない */
+.snsph{display:block;width:100%;min-height:44px;aspect-ratio:4/3;max-height:260px;margin:8px 0 2px;order:1;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
+.snstx{min-width:0} .snstx .dtx{margin:0 0 2px;font-size:16px;line-height:1.5}
 .snsnames{margin:2px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:8px} .snsfs .rb{border-color:transparent;background:none}
+.snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:-4px} .snsfs{flex-basis:100%} .snsfs[hidden]{display:none} .snsr .snsfo[aria-expanded="true"]{background:var(--field)} .snsr .snsfo svg{width:22px;height:22px;fill:none;stroke:var(--sub);stroke-width:1.7;stroke-linecap:round} .snsfs .rb{border-color:transparent;background:none}
 .snsr .rb{width:40px;padding:0;display:grid;place-items:center;font-size:18px;color:var(--ink)} .snsr .rb i{font-style:normal;transition:scale .15s var(--spring)}
 .gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--edge);min-width:40px;min-height:40px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor}
 .gbb[aria-pressed="true"][data-v="1"]{color:#06231F} .gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok);stroke:var(--ok)} .gbb[aria-pressed="true"][data-v="-1"]{color:#1B1336} .gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo);stroke:var(--boo)}
@@ -2413,6 +2414,7 @@ const WORDS={
 'food.qadd.size':['{name}を、{unit}で入れる','Add {name}: {unit}'],
 'food.est':['目安','Estimate'],
 'food.est.note':['公式の数字がまだ確かめられていないので、目安の数字です。','These numbers are estimates; the official values are not confirmed yet.'],
+'sns.feel.open':['{name}さんへの、気持ちの絵を選ぶ','Pick a feeling for {name}'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -3777,7 +3779,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.148'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.149'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -9487,7 +9489,6 @@ function snsJoinView(){const m=SNSME,
 const snsAt=x=>typeof x==='string'&&ATRE.test(x)?x:''; // 時刻は、決まった形の物だけを出す(裏側の返事を、そのまま HTML に入れない)
 const snsSlot=e=>e.slot==='x'?t('common.move'):e.slot==='chat'?t('common.chat'):MEALS[+String(e.slot)[1]]||'';
 const snsDay=k=>`${k.slice(0,4)===TODAY().slice(0,4)?label(k):withYear(k)}${relDay(k)?`(${relDay(k)})`:''}`;
-const snsGoal=y=>{const g=isObj(y)&&TYPES[0][2].find(c=>c[0]===y.goal);return g?g[1]:''};
 const snsTypeLine=y=>isObj(y)?TYPES.filter(x=>SNSTYPEKEYS.includes(x[0])).flatMap(([k,,list])=>list.filter(c=>k==='tags'?Array.isArray(y.tags)&&y.tags.includes(c[0]):y[k]===c[0]).map(c=>c[1])).join(dot()):'';
 /* 写真。自分の日記は端末の写真('local:'+日記の番号)。ほかは、裏側が返した置き場所(絵のデータか https だけを通す) */
 function snsPhoto(e,z,cls){const u=String(e.photo||''),alt=t('sns.card.photo',{name:e.name});
@@ -9502,10 +9503,14 @@ function snsSeen(L){(L||[]).forEach(e=>{if(!e.mine||!e.pub)return;snsV.mine[e.id
   if(SNSME&&e.pub==='flow'&&(e.state==='wait'||e.state==='out'))SNSME.cleared=e.state==='out'})} // 「最初の3件」が済んだかも、読んだ返事に合わせる
 /* 参加中の人の日記に付ける、小さい印(今日の画面・履歴の流れ)。公開中/非公開/確かめ待ち/今は見えていません */
 const pubTag=p=>snsMember()&&p?snsStateTag({state:snsMyState(p),pub:pubOf(p)}):'';
-/* 人の日記の下:気持ちの絵(SNSFEELS から1つ。相手に届く)と、グー・ブー(自分の好みの印。相手に見せない) */
+/* 人の日記の下:グー・ブー(自分の好みの印。相手に見せない)と、顔のボタン。顔を押すと、気持ちの絵(SNSFEELS から1つ。相手に届く)が下に出る。開いているのは1件だけ(snsV.feel) */
+const FEELICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3.4 7 0M9 9.6v.4M15 9.6v.4"/></svg>';
+function snsFeels(who,id){const k=snsKey(who,id),old=snsV.feel;snsV.feel=old===k?'':k;if(old&&old!==k){const o=old.split('|'),i=o.slice(1).join('|');if(snsFind(o[0],i))snsCardDraw(o[0],i)}snsCardDraw(who,id)}
 function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,sent=SNSFEELS.find(f=>f[0]===my.em);
-  return `<div class="snsr"><div class="snsfs" role="group" aria-label="${t('sns.feel.aria',{name:esc(e.name)})}">${SNSFEELS.map(f=>`<button class="rb" data-act="snsfeel" ${at} data-v="${f[0]}" aria-pressed="${my.em===f[0]}" aria-label="${f[2]}" title="${f[2]}"><i aria-hidden="true">${f[1]}</i></button>`).join('')}</div>
-    <div class="snsgs" role="group" aria-label="${t('sns.gb.aria')}" style="gap:${GBSHAPE.gap}px">${GBS.map(([v,,l,w])=>`<button class="gbb" data-act="snsgb" ${at} data-v="${v}" aria-pressed="${my.gb===v}" aria-label="${l}" title="${l}">${gbSvg(v,w)}</button>`).join('')}</div></div>`+
+  const open=snsV.feel===snsKey(e.who,e.id);
+  return `<div class="snsr"><div class="snsgs" role="group" aria-label="${t('sns.gb.aria')}" style="gap:${GBSHAPE.gap}px">${GBS.map(([v,,l,w])=>`<button class="gbb" data-act="snsgb" ${at} data-v="${v}" aria-pressed="${my.gb===v}" aria-label="${l}" title="${l}">${gbSvg(v,w)}</button>`).join('')}</div>
+    <button class="rb snsfo" data-act="snsfeels" ${at} aria-expanded="${open}" aria-label="${t('sns.feel.open',{name:esc(e.name)})}">${sent?`<i aria-hidden="true">${sent[1]}</i>`:FEELICO}</button>
+    <div class="snsfs" role="group" aria-label="${t('sns.feel.aria',{name:esc(e.name)})}"${open?'':' hidden'}>${SNSFEELS.map(f=>`<button class="rb" data-act="snsfeel" ${at} data-v="${f[0]}" aria-pressed="${my.em===f[0]}" aria-label="${f[2]}" title="${f[2]}"><i aria-hidden="true">${f[1]}</i></button>`).join('')}</div></div>`+
     (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')+
     (my.gb===1&&snsV.liked===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.gb.said')}</p>`:'')}
 /* 自分の日記の下:今の状態と、届いた気持ちの数 */
@@ -9524,13 +9529,13 @@ function snsFace(p){const f=SNSFACES.find(x=>x[0]===p.face),kind=f?f[0].charAt(0
   if(kind==='e')return `<i class="snsface" aria-hidden="true">${f[1]}</i>`;
   return `<i class="snsface" aria-hidden="true" style="--av:${snsHue(p.who)}">${esc([...String(p.name||'')][0]||'')}</i>`}
 const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
-function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name),goal=snsGoal(e.type);
+function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name);
   if(g&&!(inPage&&g!=='report'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}"><p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
-  const whenTx=`${inPage?'':(relDay(e.day)||label(e.day))+dot()}${snsSlot(e)}${snsAt(e.at)?`<span class="num">${snsAt(e.at)}</span>`:''}`; // 日付・欄・時刻。流れでは名前の下の行(タイプの前)に置く。名前の幅を取らない
+  const whenTx=`${inPage||e.day===TODAY()?'':(relDay(e.day)||label(e.day))+dot()}${snsSlot(e)}${snsAt(e.at)?`<span class="num">${snsAt(e.at)}</span>`:''}`; // 日付・欄・時刻。流れでは名前と同じ行の右。今日の分は「今日」を省く。タイプは、人のページに出す
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
   const ph=snsPhoto(e,'t','');
   const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
-  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}">${snsFace(e)}${e.mine?`<b class="snsme"><span class="nm">${name}</span><span class="snsyou">${t('sns.you')}</span></b>`:`<b>${name}</b>`}<small>${whenTx}${goal?dot()+goal:''}</small></button>`}<button class="snsmore" data-act="snsmenu" ${at} aria-label="${e.mine?t('sns.menu.mine'):t('sns.menu.aria',{name})}">…</button></div>
+  return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}">${snsFace(e)}${e.mine?`<b class="snsme"><span class="nm">${name}</span><span class="snsyou">${t('sns.you')}</span></b>`:`<b>${name}</b>`}<small>${whenTx}</small></button>`}<button class="snsmore" data-act="snsmenu" ${at} aria-label="${e.mine?t('sns.menu.mine'):t('sns.menu.aria',{name})}">…</button></div>
     <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
 /* 1件だけを、その場で作り直す(写真をちらつかせない)。見つからなければ、画面ごと */
@@ -9581,12 +9586,13 @@ function snsPick(key){if(!snsMember())return;cur=TODAY();if(key==='chat')chatShe
 
 /* 反応(設計 4-3)。押したら、返事で受けた今の状態に置きかえて、その1件だけを作り直す。押した絵は、その場でプルルン */
 const snsBtnQ=(who,id,act,v)=>`[data-sc="${snsKey(who,id).replace(/["\\]/g,'')}"] [data-act="${act}"][data-v="${v}"] :is(i,.gbi)`;
+const snsFoQ=(who,id)=>`[data-sc="${snsKey(who,id).replace(/["\\]/g,'')}"] .snsfo i`; // 顔のボタンの絵
 function snsReacted(who,id,r){snsFindAll(who,id).forEach(e=>{e.my={gb:r.gb,em:r.em}});const k=snsKey(who,id);
   if(r.gb===-1){snsV.gone[k]='boo';snsV.pop=k;snsForget(e=>e.who===who&&e.id===id)}else if(snsV.gone[k]==='boo'){delete snsV.gone[k];snsV.pop=k}} // ブーした日記は、自分の流れから、その場で外れる
 function snsFeel(who,id,v){const e=snsFind(who,id);if(!snsMember()||!e||e.mine||!SNSFEELS.some(f=>f[0]===v))return;
-  snsApi.react(who,id,null,e.my&&e.my.em===v?'':v).then(r=>{snsReacted(who,id,r);const k=snsKey(who,id),old=snsV.sent;snsV.sent=r.em?k:'';
+  snsApi.react(who,id,null,e.my&&e.my.em===v?'':v).then(r=>{snsReacted(who,id,r);snsV.feel='';const k=snsKey(who,id),old=snsV.sent;snsV.sent=r.em?k:'';
     if(old&&old!==k){const o=old.split('|');if(snsFind(o[0],o.slice(1).join('|')))snsCardDraw(o[0],o.slice(1).join('|'))} // 前に届けたカードの「届けました」の行は、しまう
-    snsCardDraw(who,id);if(r.em)jelly(snsBtnQ(who,id,'snsfeel',r.em))},snsFail)}
+    snsCardDraw(who,id);if(r.em)jelly(snsFoQ(who,id))},snsFail)}
 function snsGb(who,id,v){const e=snsFind(who,id);if(!snsMember()||!e||e.mine||(v!==1&&v!==-1))return;
   snsApi.react(who,id,e.my&&e.my.gb===v?0:v,null).then(r=>{snsReacted(who,id,r);const k=snsKey(who,id),old=snsV.liked;snsV.liked=r.gb===1?k:'';
     if(old&&old!==k){const o=old.split('|');if(snsFind(o[0],o.slice(1).join('|')))snsCardDraw(o[0],o.slice(1).join('|'))} // 前のカードの「グーしました」の行は、しまう
@@ -9677,7 +9683,7 @@ const SNSACTS={
   snspub:d=>pubToggle(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
-  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsrename:()=>snsRename(),snsrenameset:()=>snsRenameSet(),snsbiosave:()=>snsSaveBio(),snsface:d=>snsPickFace(d.v||''),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
+  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrename:()=>snsRename(),snsrenameset:()=>snsRenameSet(),snsbiosave:()=>snsSaveBio(),snsface:d=>snsPickFace(d.v||''),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
 /* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
