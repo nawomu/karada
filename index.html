@@ -493,7 +493,8 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .micb.on{background:var(--food);color:#14100E;animation:micon 1.2s ease-in-out infinite} @keyframes micon{50%{opacity:.6}}
 .michint{margin:6px 2px 0}
 .prow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)} .prow .pick{flex:1;min-width:0;border-bottom:0} .prow .pick>span{min-width:0;overflow-wrap:anywhere} .prow .pick>span small{display:block;text-align:left;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0} .flinks button{min-height:46px;padding:4px 6px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink);font-size:13px;font-weight:700;line-height:1.3} .flinks small{margin-left:5px;color:var(--food);font-size:13px}
+.flinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0} .flinks button{min-height:46px;padding:4px 6px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink);font-size:13px;font-weight:700;line-height:1.3} #sheet:has(.fbar) .sh-h{min-height:70px} /* 右上が「×」から「完了」に替わっても、下がずれない */ #fmk{display:contents} .flinks .mkset{margin:0;width:auto;min-height:46px;border:1px solid var(--food);color:var(--food);font-size:12px} .flinks:has(.mkset)>button[data-c="set"]{display:none} /* 2品より多く入れたら、「セット」の場所が「◯品でセットを作る」に替わる(行をふやすと、下の一覧がずれて、続けて押しにくい)。作ったセットは、下の札「セット」から */
+.flinks small{margin-left:5px;color:var(--food);font-size:13px}
 .qa{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--food);touch-action:manipulation} .qa::before{content:"+";width:34px;height:34px;border-radius:50%;background:var(--food);color:#14100E;font:500 25px/32px sans-serif;text-align:center}
 /* 具のある料理:3列のます。押すと1つ増える。選んだますの左下に「−」 */
 .bldg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -2450,6 +2451,7 @@ const WORDS={
 'bias.tip':['夜は、夕食と間食を足した数です。いっしょに起きている事を並べた物で、理由とは限りません。','Evening means dinner plus snacks. These happen together; one may not cause the other.'],
 'meter.egg':['(卵で約{n}個ぶん)',' (about {n} eggs)'],
 'mi.first':['はじめまして。さっき食べた物を、1つ入れてみよか。','Welcome! Add one thing you just ate.'],
+'meter.say.pBig':['たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。','Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4861,7 +4863,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.153'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.154'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -4940,6 +4942,7 @@ const LIMITS={
   trendDays:28,     // 運動の矢印で「ふだん」にする日数(確認事項「運動の見せ方」)。28の理由の記録なし(4週間で曜日のかたよりを消すためと推測)
   awayMin:30,       // この分数より長く離れて戻ったら、今日の画面の日を今日に戻す。仮の数
   weekMin:3,        // 「1週間で見ると、そろそろ」を出すまでに要る、7日の中の記録の日数。仮の数
+  mealP:40, // 1食でとる、たんぱく質の「無理のない量」(g)。これより多く足りない時は、量を言わず「しっかりめに。残りは明日」と言う(自分で引いた線)
   biasDays:28, biasMin:4, biasGap:150, biasNight:45, // 食事ごとのかたより:見る日数、比べる組の少なくとも何日、言う差(kcal)、夕食が1日の何%から言うか(自分で引いた線。確認事項)
   trendMin:14,      // 「ふだん」が出るまでに要る日数(確認事項「運動の見せ方」)。理由の記録なし
   trendBand:15,     // ±この%までは「いつも通り」(確認事項「運動の見せ方」)。理由の記録なし
@@ -11564,7 +11567,7 @@ const meterTx=x=>{const n=N[x.i],kc=x.i===IX.kcal,f=v=>`<b class="num">${kc?r0(v
 function meterSay(L,m){const [kc,,p]=L,D=getDay(cur).foods,rest=SKIPMEALS.filter(x=>x>m&&!D.some(e=>e.m===x)),next=rest[0],b=v=>`<b class="num">${v}</b>`;
   if(!kc.none&&kc.st==='over')return S.hideK?t('meter.say.overHid'):t('meter.say.over',{n:`<b class="num">${r0(kc.v-kc.u)}</b>`});
   // 足りない分は、卵の数でも言う。次の食事でとる量は、残りの食事で割った分(1食で70gとは言わない)
-  if(p.st==='under'&&!p.miss){const d=p.l-p.v,E=eggP(),o={n:b(mfmt(d))+N[p.i][2],egg:E&&d>=E?t('meter.egg',{n:b(r0(d/E))}):''};return next!=null?t('meter.say.pNext',{...o,meal:MEALS[next],q:b(mfmt(d/rest.length))+N[p.i][2]}):t('meter.say.p',o)}
+  if(p.st==='under'&&!p.miss){const d=p.l-p.v,E=eggP(),o={n:b(mfmt(d))+N[p.i][2],egg:E&&d>=E?t('meter.egg',{n:b(r0(d/E))}):''};if(next!=null&&d/rest.length>LIMITS.mealP)return t('meter.say.pBig',{...o,meal:MEALS[next]});return next!=null?t('meter.say.pNext',{...o,meal:MEALS[next],q:b(mfmt(d/rest.length))+N[p.i][2]}):t('meter.say.p',o)}
   if(!kc.none&&kc.st==='under'&&next!=null&&!S.hideK)return t('meter.say.kNext',{n:`<b class="num">${r0(kc.l-kc.v)}</b>`,meal:MEALS[next]});
   return t('meter.say.ok')}
 const meterRows=(L,hl,place)=>L.slice(1).map(x=>`<div class="mtr ${x.st}${NOSUG.includes(x.i)?'':' sug'}"><span class="lb">${N[x.i][1]}</span><b class="num v">${mfmt(x.v)}<small>${N[x.i][2]}${x.miss?'※':''}</small></b>${meterBar(x,hl,place)}<span class="tx">${meterTx(x)}</span></div>`).join('');
@@ -11597,8 +11600,8 @@ function mealDraw(){fs.view='meal';const its=mealIts(),n=its.length,snack=fs.m==
       return nutRow(i,{l,u,v,st:'',txt:none||snack||kc&&vs.rest||l!=null||u!=null?'':t('common.noTarget'),miss:x.miss[i],plain:true,word:none||kc&&S.hideK?'—':''})}).join('')}
   $('#fbody').innerHTML=`${n?mealMeter(fs.m):''}<div class="mtl"><h3>${t('meal.title',{meal:MEALS[fs.m]})}</h3><button class="chip" data-act="back">${t('meal.more')}</button></div>
     ${n?its.map(e=>`<div class="item mitem"><span class="nm">${esc(foodNm(e))}${S.hideK?'':`<small><span class="num">${kcalOf([e])}</span>kcal</small>`}</span>${stepBox(e)}</div>`).join('')+setMakeBtn(n):`<div class="empty">${t('common.noRecords')}</div>`}
-    ${n?`<div class="mbal"><h3 style="margin:12px 0 8px">${day?t('meal.bal',{meal:dw}):t('meal.bal',{meal})}</h3><div class="seg2" role="group" aria-label="${t('common.nutrients')}">${[['meal',t('meal.base.meal',{meal})],['day',t('meal.base.day',{day:dw})]].map(([k,l])=>`<button class="chip${day===(k==='day')?' on':''}" data-act="nbase" data-v="${k}" aria-pressed="${day===(k==='day')}">${l}</button>`).join('')}</div>
-      ${rows}<p class="note">${day?'':snack?t('meal.base.snack'):t('meal.base.note',{n:LIMITS.mealShare})}${any?(day?'':'<br>')+t('today.nut.missing'):''}</p></div>`:''}`;
+    ${n?`<details class="mbal ngrp" data-og="mbal"${openG.has('mbal')?' open':''}><summary><span>${day?t('meal.bal',{meal:dw}):t('meal.bal',{meal})}</span></summary><div class="seg2" role="group" aria-label="${t('common.nutrients')}">${[['meal',t('meal.base.meal',{meal})],['day',t('meal.base.day',{day:dw})]].map(([k,l])=>`<button class="chip${day===(k==='day')?' on':''}" data-act="nbase" data-v="${k}" aria-pressed="${day===(k==='day')}">${l}</button>`).join('')}</div>
+      ${rows}<p class="note">${day?'':snack?t('meal.base.snack'):t('meal.base.note',{n:LIMITS.mealShare})}${any?(day?'':'<br>')+t('today.nut.missing'):''}</p></details>`:''}`;
   setTimeout(()=>barsOn('#fbody'),30);drawAdded()}
 /* 確認の画面から、1品の量を直す。欄は「記録を直す」(editFood)と同じ物 */
 function mealEdit(id){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret=fs.view==='meal'?'meal':'list'; // 直したあとの戻り先
@@ -11814,8 +11817,8 @@ function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
     head(has.filter(x=>x[1]<n),t('food.freqMeal',{meal:MEALS[fs.m]}))+
     head(has.filter(x=>x[1]>=n),n?t('food.freqOther'):t('food.freq'))+rows(rec.filter(x=>blankRec(x[0]))); // セットを作る所は、「セット」の札の中と、下の #fmk(2品より多く入れた時)
   $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
-    <div class="flinks" id="ftwo"${fs.look?' style="display:none"':''}><button data-act="cat" data-c="${CAT.set}">${catName(CAT.set)}${sets.length?`<small class="num">${sets.length}</small>`:''}</button><button data-act="bulk" aria-label="${t('food.bulk.title')}">${t('food.bulk.short')}</button><button data-act="rough" aria-label="${t('food.rough.title')}">${t('food.rough.short')}</button></div>
-    <div id="fmk"></div><div id="fquick">${quick}</div>
+    <div class="flinks" id="ftwo"${fs.look?' style="display:none"':''}><div id="fmk"></div><button data-act="cat" data-c="${CAT.set}">${catName(CAT.set)}${sets.length?`<small class="num">${sets.length}</small>`:''}</button><button data-act="bulk" aria-label="${t('food.bulk.title')}">${t('food.bulk.short')}</button><button data-act="rough" aria-label="${t('food.rough.title')}">${t('food.rough.short')}</button></div>
+    <div id="fquick">${quick}</div>
     <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.set||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
     <div class="chips" id="fsort" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
     <div id="flist"></div>`;

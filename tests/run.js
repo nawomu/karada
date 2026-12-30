@@ -8000,10 +8000,10 @@ test('メーター: 食事を入れると、今日ここまでが食事ごとに
   a.run("food(0,vec({kcal:500,p:20,f:10,c:80}),{m:0,n:'朝のごはん'});food(0,vec({kcal:300,p:10,f:5,c:40}),{m:1,n:'昼のめん'});foodSheet(1)");
   assert.strictEqual(m('IX.kcal').v, 800); assert.deepStrictEqual(m('IX.kcal').parts.slice(0, 3), [500, 300, 0]); assert.strictEqual(m('IX.p').v, 30); assert.strictEqual(m('IX.p').st, 'under');
   assert(a.$('#fbar').innerHTML.includes('class="mtm"'), '入れる窓の帯に、小さいメーター');
-  a.click('mealview', { m: '1' }); assert(b().indexOf('class="mtc"') === 0 || b().indexOf('class="mtc"') < b().indexOf('class="mtl"'), '入れた物の一覧より上');
+  a.click('mealview', { m: '1' }); assert(plain(b()).includes('しっかりめに') && a.run('LIMITS.mealP') === 40, '1食で40gより多くは、すすめない'); assert(b().indexOf('class="mtc"') === 0 || b().indexOf('class="mtc"') < b().indexOf('class="mtl"'), '入れた物の一覧より上');
   assert(!a.$('#fbar').innerHTML.includes('class="mtm"'), '確認の画面では、2つ出さない'); assert(plain(b()).includes('たんぱく質が、あと'));
   assert(plain(a.run("meterTx(meterOf().find(x=>x.i===IX.f))")).includes('まで'));
-  assert(a.run('eggP()') > 5 && a.run('eggP()') < 8, '卵1個のたんぱく質'); assert(/卵で約\s*\d+\s*個ぶん/.test(plain(b())) && plain(b()).includes('夕食で'), '足りない分を、食べ物の数でも言う');
+  assert(a.run('eggP()') > 5 && a.run('eggP()') < 8, '卵1個のたんぱく質'); assert(/卵で約\s*\d+\s*個ぶん/.test(plain(b())) && plain(b()).includes('夕食は'), '足りない分を、食べ物の数でも言う');
   a.run('S.hideK=true;mealDraw()'); const c = b().slice(b().indexOf('class="mtc"'), b().indexOf('class="mtl"')); assert(!c.includes('800') && !c.includes('kcal') && !c.includes('500'), c.slice(0, 400));
   a.run("S.hideK=false;food(0,vec({kcal:9000}),{m:2,n:'夕の山'});fs.m=2;mealDraw()"); assert.strictEqual(m('IX.kcal').st, 'over'); assert(plain(b()).includes('少しずつならせます') && !/食べすぎ|ダメ/.test(b()));
   a.run("S.days[cur].foods=[];mealDraw()"); assert(!b().includes('class="mtc"'), '1品も無い時は出さない');
