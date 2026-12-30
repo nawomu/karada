@@ -6226,6 +6226,13 @@ test('SNS 画面: 自分のページと設定。名前を変える。やめる�
   a.input({ id: 'snsnm', value: 'あたらしい名前' }); a.click('snsrename'); await tick();
   assert.strictEqual(a.run('SNSME.name'), 'あたらしい名前'); assert(snsView(a).includes('あたらしい名前'), 'ページの名前も、返事で新しくなる');
   assert(!a.store['karada.v1'].includes('あたらしい名前'), '公開用の名前は、記録に入れない(呼び名とは別)');
+  // 設定の「名前とID」からも、同じ表示名を見て、変えられる(入口は2つ、確かめて送る所は snsNameSend の1つ)
+  assert(a.run('snsNameSet()').includes('id="setsnsnm"') && a.run('snsNameSet()').includes('value="あたらしい名前"') && a.run('snsNameSet()').includes(tx(a, 'settings.snsName')));
+  a.input({ id: 'setsnsnm', value: '' }); a.click('snsrenameset'); await tick(); assert.strictEqual(a.run('SNSME.name'), 'あたらしい名前', '空の名前は断る');
+  a.input({ id: 'setsnsnm', value: 'せっていから' }); a.click('snsrenameset'); await tick();
+  assert.strictEqual(a.run('SNSME.name'), 'せっていから'); assert.strictEqual(a.run('snsNmDraft'), null); assert(a.run('snsNameSet()').includes('value="せっていから"'));
+  assert.strictEqual(load({ guide: 1 }).run('snsNameSet()'), '', '参加していない人には、出さない');
+  assert.strictEqual((APPSRC.match(/snsApi\.rename\(/g) || []).length, 1, '名前を送る所は1つ');
   // やめる:確かめの窓で「やめない」なら、何も消えない
   a.run('confirm=()=>false'); a.click('snsleave'); await tick(); assert(a.run('snsMember()') && a.run("pubOf(postOf(TODAY(),'m0'))") === 'flow');
   a.run('confirm=m=>{__asked=m;return true}'); a.click('snsleave'); await tick();

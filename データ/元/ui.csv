@@ -1660,3 +1660,5 @@ food.soup.left,残した,Left it,食品の量を決める画面。麺の汁を�
 food.soup.aria,汁を飲んだ割合(%),Share of the soup you drank (%),食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
 food.soup.note,汁を残した分だけ、塩分を引きます(目安の数字です)。,We take off the salt in the soup you left (an estimate).,食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
 food.soup.row,汁{n}%,soup {n}%,今日の画面の食事の行。汁を残した記録。英語は未確認
+settings.snsName,みんなの日記の表示名,Display name in Everyone’s diary,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
+settings.snsName.note,みんなの日記で、ほかの人に見える名前です。ニックネームとは別に決められます。,This is the name others see in Everyone’s diary. It can differ from your nickname.,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
