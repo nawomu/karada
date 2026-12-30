@@ -3771,7 +3771,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.142'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.143'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8124,7 +8124,7 @@ function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net
   const baseOf=i=>goalOf(T,i),pc=(a,i)=>r0(a/baseOf(i)*100)+'%',from=i=>nutSources(i,ks).all.slice(0,NUTFROM).map(([n,a])=>[n,baseOf(i)?pc(a/k,i):fmt(a/k,i)+N[i][2]]).filter(x=>parseFloat(x[1])>0).map(([n,x])=>`<span>${t('today.nut.from',{food:esc(n.replace(/\(.*?\)/g,'')),n:x})}</span>`).join(dot());
   o.row=(i,plain)=>{const n=N[i],kc=i===IX.kcal,[l,u]=kc?[T[i][0]==null?null:lo,T[i][1]==null?null:hi]:T[i],v=kc?net:avg[i],c=kc?net:cavg[i],none=l==null&&u==null;
     const cap=!kc&&k>1&&u!=null&&dayCap(i)&&cp[i]>u,st=kc?(rest?'':stateOf(net,lo,hi)):cap?'over':nutState(v,l,u,c); // カロリーは上のまとめと同じ見方(差し引きと、動かした後の目安)
-    const base=kc?null:baseOf(i),eat=!plain&&!kc;const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):cap&&c<=u?t('today.nut.cap',{day:dw,n:r0(cp[i]/u*100)+'%'}):st==='over'?`${fmt(c-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-c,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(Math.min(l*k-sum[i],l*LIMITS.needMax-tot[i],u!=null?u-tot[i]:Infinity));
+    const base=kc?null:baseOf(i),eat=!plain&&!kc;const hid=kc&&S.hideK,txt=kc?(rest||hid?'':net>hi?`${net-hi}kcal${WORD.over}`:net<lo?t('today.nut.left',{day:dw,n:(lo-net)+'kcal'}):WORD.ok):none?t('common.noTarget'):cap&&c<=u?t('today.nut.cap',{day:dw,n:r0(cp[i]/u*100)+'%'}):st==='over'?`${fmt(c-u,i)}${n[2]}${WORD.over}`:st==='ok'?(l==null?t('today.nut.remain',{n:fmt(u-c,i)+n[2]}):WORD.ok):(a=>a>0?t('today.nut.left',{day:dw,n:fmt(a,i)+n[2]}):WORD.under)(needOf(i,T,sum,k,tot));
     if(miss[i])o.any=true;
     return {st,short:st==='under',h:nutRow(i,{l,u,v,st,txt:base?`<b class="pc num">${pc(v,i)}</b> ${txt}`:txt,miss:miss[i],plain,of:base?'/'+fmt(base,i):'',eat:eat?[k>1&&st==='under'&&base&&!NOSUG.includes(i)?`<span>${t('today.nut.today',{day:dw,n:pc(tot[i],i)})}</span>`:'',from(i)].filter(Boolean).join(' '):'',word:hid?(rest?'—':kword(v,lo,hi)):'',sub:kc?`<small style="color:var(--sub)">${t('today.nut.netOf',{day:dw})}</small>`:''})}};
   return o}
