@@ -601,6 +601,7 @@ common.orLess,{v}以下,{v} or less,どの画面でも使う言葉。英語は�
 common.other,ほか({n}品),Others ({n}),どの画面でも使う言葉。英語は未確認
 common.goodToEat,とるとよいもの,Good to eat,どの画面でも使う言葉。英語は未確認
 common.weight,体重,Weight,どの画面でも使う言葉。英語は未確認
+wt.said,体重を記録しました,Weight logged,体重を入れた後の一言。英語は未確認
 common.plan,予定,Plan,どの画面でも使う言葉。英語は未確認
 common.unset,未設定,Not set,どの画面でも使う言葉。英語は未確認
 common.diary,日記,Diary,どの画面でも使う言葉。英語は未確認
@@ -1088,6 +1089,8 @@ ex.detail.kcal,消費 kcal,kcal burned,運動の画面。英語は未確認
 ex.detail.mets,メッツ(運動の強さ),METs (intensity),運動の画面。英語は未確認
 ex.detail.go,記録する,Log,運動の画面。英語は未確認
 ex.edit.recalc,時間を変えると、カロリーを計算し直します。,Changing the time recalculates calories.,運動の画面。英語は未確認
+ex.said,いいですね。{n}kcal 動きました。,Nice. You burned {n} kcal.,運動を入れた後の一言。英語は未確認
+ex.said.plain,いいですね。運動を記録しました。,Nice. Exercise logged.,運動を入れた後の一言(カロリーをかくす人)。英語は未確認
 food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
 food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認
 diary.len.long,{n}字・少し長めです。このままでも保存できます,"{n} characters. A bit long, but you can still save it",日記を書く窓。英語は未確認
@@ -1350,6 +1353,8 @@ food.qadd.aria,{name}を、そのままの量で入れる,Add {name} as shown,�
 head.register,登録,Save,×の横の短いボタン。英語は未確認
 head.put,記録する,Log,×の横の短いボタン。英語は未確認
 head.leave,まだ登録していません。閉じると、書いた内容は消えます。,Not saved yet. Closing will discard what you typed.,登録の画面を×で閉じるとき。英語は未確認
+leave.no,書きつづける,Keep editing,書きかけの窓を×で閉じる時。残す方。英語は未確認
+leave.ok,消して閉じる,Discard,書きかけの窓を×で閉じる時。消す方。英語は未確認
 meal.check.one,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.check.other,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.title,{meal}に入れた物,In {meal},食事の確認の画面。英語は未確認

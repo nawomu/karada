@@ -207,7 +207,7 @@ html[lang=en] .rec-h .sum[data-ms]{min-width:max-content}
 .cheer.s3 .cheerz::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--gold) 55%,transparent) 0 7deg,transparent 7deg 30deg);-webkit-mask:radial-gradient(circle,transparent 40%,#000 42%,transparent 70%);mask:radial-gradient(circle,transparent 40%,#000 42%,transparent 70%);opacity:.3;animation:cheerrays 1.4s ease-out both}
 .cheerstars{display:flex;justify-content:center;gap:6px;margin:10px 0 6px} .cheerstars .star{width:34px;height:34px;animation:crownin var(--crown-t) var(--spring) both} .cheerstars .star:nth-child(2){animation-delay:.12s} .cheerstars .star:nth-child(3){animation-delay:.24s}
 .cheer>b{display:block;font-size:22px;line-height:1.3;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} .cheer p{margin:6px 0 8px;font-size:15px;font-weight:700;line-height:1.5;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} .cheer small{display:block;color:var(--gold);font-size:14px;font-weight:700} .cheer small .nw{margin-right:8px}
-.cheer.s1>b{font-size:18px} .cheer.s1 p{margin:2px 0 4px;font-size:14px} .cheer.s1 small{font-size:13px}
+.cheer.s1{top:auto;bottom:calc(var(--nav-top) + 84px);margin-block:0} .cheer.s1>b{font-size:18px} .cheer.s1 p{margin:2px 0 4px;font-size:14px} .cheer.s1 small{font-size:13px}
 .cheer .cheerpub{pointer-events:auto;width:100%;min-height:44px;margin-top:12px;font-weight:700} .cheer.s1 .cheerpub{background:none;border:1px solid var(--edge);color:var(--ink)}
 .cheer.txt{display:block;text-align:center;box-shadow:0 12px 40px #000;animation:none} .cheer.txt>p{margin-bottom:0}
 @keyframes zhop{0%{transform:none}22%{transform:translateY(3%) scale(1.07,.88)}55%{transform:translateY(-20%) scale(.96,1.06)}82%{transform:scale(1.04,.95)}100%{transform:none}}
@@ -1390,6 +1390,7 @@ const WORDS={
 'common.other':['ほか({n}品)','Others ({n})'],
 'common.goodToEat':['とるとよいもの','Good to eat'],
 'common.weight':['体重','Weight'],
+'wt.said':['体重を記録しました','Weight logged'],
 'common.plan':['予定','Plan'],
 'common.unset':['未設定','Not set'],
 'common.diary':['日記','Diary'],
@@ -1877,6 +1878,8 @@ const WORDS={
 'ex.detail.mets':['メッツ(運動の強さ)','METs (intensity)'],
 'ex.detail.go':['記録する','Log'],
 'ex.edit.recalc':['時間を変えると、カロリーを計算し直します。','Changing the time recalculates calories.'],
+'ex.said':['いいですね。{n}kcal 動きました。','Nice. You burned {n} kcal.'],
+'ex.said.plain':['いいですね。運動を記録しました。','Nice. Exercise logged.'],
 'food.from.last':['前回の{meal}','Last {meal}'],
 'food.from.set':['セット「{name}」','Set “{name}”'],
 'diary.len.long':['{n}字・少し長めです。このままでも保存できます','{n} characters. A bit long, but you can still save it'],
@@ -2139,6 +2142,8 @@ const WORDS={
 'head.register':['登録','Save'],
 'head.put':['記録する','Log'],
 'head.leave':['まだ登録していません。閉じると、書いた内容は消えます。','Not saved yet. Closing will discard what you typed.'],
+'leave.no':['書きつづける','Keep editing'],
+'leave.ok':['消して閉じる','Discard'],
 'meal.check.one':['中身を見る({n}品)','See what’s in ({n})'],
 'meal.check.other':['中身を見る({n}品)','See what’s in ({n})'],
 'meal.title':['{meal}に入れた物','In {meal}'],
@@ -4987,7 +4992,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.169'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.170'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8606,10 +8611,14 @@ const undosOf=k=>(getDay(k).notes||[]).filter(n=>n.undo);
 function undoOld(){const lim=shift(TODAY(),-LIMITS.undoDays);let ch=false;Object.values(S.days).forEach(D=>{if(!D.notes)return;const n=D.notes.filter(x=>!x.undo||x.undo.on>lim);if(n.length!==D.notes.length){D.notes=n;ch=true}});return ch}
 /* 控えの中身に戻す。直した物は、いまの中身と置きかえる */
 function undoBack(k,id){const D=S.days[k],n=D&&(D.notes||[]).find(x=>x.id===id&&x.undo);if(!n)return;const u=n.undo,key=u.kind==='food'?'foods':'ex',at=D[key].findIndex(e=>e.id===u.id),e={id:u.id,...u.data};
-  D.notes=D.notes.filter(x=>x!==n&&!(u.kind==='food'&&x.skip===u.data.m));if(at<0)D[key].push(e);else D[key][at]=e;popId=u.id;save();keepRender()}
+  D.notes=D.notes.filter(x=>x!==n&&!(u.kind==='food'&&x.skip===u.data.m));const was=at<0?null:D[key][at];if(at<0)D[key].push(e);else D[key][at]=e;popId=u.id;save();keepRender();if(was)undoBar({list:[{day:k,key,at,e:was,notes:[n]}],edit:true})} // AIの後に自分で直していた時は、帯で今の内容へ戻せる
 /* 今日の画面:AI が直した・消した物があるときだけ、食事の欄の下に出す */
 function undoCard(k){const L=undosOf(k);if(!L.length)return '';const n=u=>kcRow(u.kind==='food'?r0((u.data.v[IX.kcal]||0)*u.data.g/100):u.data.kcal);
   return `<div class="card"><details data-og="aiundo"${openG.has('aiundo')?' open':''}><summary>${t('aiedit.card',{n:L.length,count:L.length})}</summary>${L.map(x=>`<div class="item"><span class="nm">${esc(x.undo.kind==='food'?foodNm(x.undo.data):x.undo.data.n)}<small>${x.undo.act==='del'?t('aiedit.deleted'):t('aiedit.before')}</small></span><b class="num">${n(x.undo)}</b><button class="btn ghost ubk" data-act="aiundo" data-id="${esc(x.id)}" aria-label="${t('common.restoreNamed',{name:esc(x.undo.data.n)})}">${t('common.undo')}</button></div>`).join('')}<p class="note">${t('aiedit.days',{n:LIMITS.undoDays})}</p></details></div>`}
+/* 運動・体重を今日の分に入れた時の、短い一言。星や王冠のごほうびが出る時は、重ねない */
+let saidT=0,saidK=0;let cheerOn=()=>!!$('.cheer');
+function saidEx(k){saidK+=k;clearTimeout(saidT);saidT=setTimeout(()=>{const n=saidK;saidK=0;if(!cheerOn()&&!document.body.classList.contains('open'))snsSay(S.hideK?t('ex.said.plain'):t('ex.said',{n:r0(n)}))},400)}
+function saidW(){clearTimeout(saidT);saidT=setTimeout(()=>snsSay(t('wt.said')),400)}
 const noteX=x=>({...(x.rest===true?{rest:true}:{}),...planX(x),...skipX(x),...askX(x),...undoX(x),...postX(x)});
 const {setItems:SETITEMS,setLoad:SETLOAD,setName:SETNAMEMAX,myFoodLoad:MYFOODLOAD}=LIMITS;
 const {textMax:TEXTMAX,textGuide:GUIDELEN,lineMax:LINEMAX,chatMax:CHATMAX}=LIMITS; // 1件の字数・1回ぶんのめやす・1件に書ける回数・雑談の1日の回数
@@ -8902,6 +8911,8 @@ addEventListener('pointerdown',()=>{held=true},true);['pointerup','pointercancel
 function softRender(){const a=document.activeElement;if(held||document.body.classList.contains('open')||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))pend=true;
   else{pend=false;keepRender()}}
 // 開いている欄とスクロール位置を残して、作り直す
+/* fn の間に画面の高さが変わっても、食事 m の欄を同じ場所に見せる */
+function keepMeal(m,fn){const q=`#view [data-ms="${m}"]`,top=()=>{const e=$(q);return e&&e.getBoundingClientRect?e.getBoundingClientRect().top:null},was=top();fn();const now=top();if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy(0,now-was)}
 function keepRender(){const y=scrollY,had=viewKey(),q='#view details:not([data-og])',op=[...document.querySelectorAll(q)].map(d=>d.open);render();document.querySelectorAll(q).forEach((d,i)=>{if(op[i]!=null)d.open=op[i]});if(had)focusKey('#view '+had);scrollTo(0,y)} // 閉じて描いた欄の中は、開き直してからフォーカスを戻す
 ['focusout','pointerup','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(pend)softRender()},80)));
 /* ===== 押したときの動き(プルルン) =====
@@ -8946,7 +8957,7 @@ function delRecs(day,refs){const D=S.days[day],list=[];if(!D)return;
   refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at<0)return;const r={day,key,at,e:D[key].splice(at,1)[0]};
     if(key==='ex')Object.assign(r,dropDiary(day,'x:'+id)); // 運動を消すと、その投稿・コメント・写真も消す(食事は、品を全部消しても投稿は残す)
     list.push(r)});
-  if(list.length){list[0].notes=[...(list[0].notes||[]),...dropBlankPub(day)];save();keepRender();undoBar({list,prev:undoIt})}}
+  if(list.length){list[0].notes=[...(list[0].notes||[]),...dropBlankPub(day)];save();const f=list.find(r=>r.key==='foods');if(f)keepMeal(f.e.m,keepRender);else keepRender();undoBar({list,prev:undoIt})}}
 /* 食べ物が1つも無くなった食事の、文も写真も無い公開の日記(「食事を入れたら公開する」で出した物など)を外す。残すと、人には中身の無いカードが残り、次に入れた食べ物が、聞かずに公開される。
    外した分を返す(元に戻す時に、notesBack で戻す)。この端末で食べ物を減らす・移す所は、どれもここを通る */
 const blankPub=n=>!!pubOf(n)&&!n.text&&!n.ph;
@@ -12038,9 +12049,9 @@ let dlg=null,dlgBack=null;const dlgQ=[];
 function dlgShow(o){if(dlg){dlgQ.push(o);return}
   dlg=o;dlgBack=document.activeElement;const box=$('#dlg');
   box.innerHTML=`<div class="dlgbox" role="${o.input?'dialog':'alertdialog'}" aria-modal="true" aria-labelledby="dlgm"><p id="dlgm">${esc(o.m)}</p>${o.input?'<input id="dlgi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="dlgm"><p class="err" id="dlge" role="alert" hidden></p>':''}${o.paste?pasteBtn('dlgi'):''}
-    <div class="dlgb">${o.yes?`<button class="btn ghost" id="dlgn" data-act="dlgno">${o.no||t('common.cancel')}</button>`:''}<button class="btn${o.del?' del':o.paste?' ghost':''}" id="dlgy" data-act="dlgok">${o.ok||(o.yes?t('dlg.yes'):t('dlg.ok'))}</button></div></div>`;
+    <div class="dlgb">${o.yes?`<button class="btn${o.keep?'':' ghost'}" id="dlgn" data-act="dlgno">${o.no||t('common.cancel')}</button>`:''}<button class="btn${o.del?' del':o.paste||o.keep?' ghost':''}" id="dlgy" data-act="dlgok">${o.ok||(o.yes?t('dlg.yes'):t('dlg.ok'))}</button></div></div>`;
   box.hidden=false;['main','nav','#sheet'].forEach(q=>{$(q).inert=true});
-  $(o.paste?'#dlgp':o.input?'#dlgi':o.del?'#dlgn':'#dlgy').focus({preventScroll:true})}
+  $(o.paste?'#dlgp':o.input?'#dlgi':o.del||o.keep?'#dlgn':'#dlgy').focus({preventScroll:true})}
 function dlgClose(ok){const o=dlg;if(!o)return;
   if(ok&&o.input){const e=o.yes($('#dlgi').value);if(e){const m=$('#dlge');m.textContent=e;m.hidden=false;$('#dlgi').focus();return}}
   dlg=null;const box=$('#dlg'),back=dlgBack;box.hidden=true;box.innerHTML='';modal(document.body.classList.contains('open'));
@@ -12058,6 +12069,7 @@ async function pasteInto(to){let x='';try{x=(await navigator.clipboard.readText(
   if(to==='dlgi'){const m=$('#dlge');m.textContent=t('common.paste.fail');m.hidden=false}else $('#aires').innerHTML=`<p class="msg err" style="margin-top:12px">${t('common.paste.fail')}</p>`;
   el.focus()}
 function askText(m,yes,o){dlgShow({m,yes,input:true,...o})}
+const askLeave=(m,yes)=>ask(m,yes,{ok:t('leave.ok'),no:t('leave.no'),keep:true}); // 書きかけを消して進むか。目立たせるのは、残す方
 const askDel=(m,yes)=>ask(m,yes,{ok:t('common.delete'),del:true});
 const viewKey=()=>{const v=$('#view'),a=document.activeElement;return v.contains&&v.contains(a)?keyOf(a):''};
 const focusKey=q=>{const el=$(q);if(el&&el.focus)el.focus({preventScroll:true})};
@@ -12774,7 +12786,7 @@ function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowK
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulkask')askSave();
   else if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:bulkKept(),lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
-  else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+t('common.listSep')+q:q;fs.bulk={...fs.bulk,text,read:text,lines:parseBulk(text,fs.m)};bulkDraw();setTop()}
+  else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+t('common.listSep')+q:q;const L=fs.bulk&&fs.bulk.lines;fs.bulk={...fs.bulk,text,read:text,lines:L&&L.length&&fs.bulk.read===fs.bulk.text?[...L,...parseBulk(q,fs.m)]:parseBulk(text,fs.m)};bulkDraw();setTop()}
   else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}
@@ -12807,8 +12819,9 @@ function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),se
 if(typeof MutationObserver==='function')new MutationObserver(headSync).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 /* 打ちかけの登録の画面を、×で閉じて消さないようにたずねる。日記は、選んだ写真と、前からある日記の出し方の変更も、書きかけに入れる(「自分だけ」を選んで閉じ、変わったと思わせない) */
 const halfDiary=()=>{const me=pd||cd;return !!me&&(me.nw!==undefined||me.was&&me.want!==me.had)};
-const halfTyped=()=>{const b=goBtns()[0];return halfDiary()||!!b&&['add','save'].includes(HGO[b.dataset.act])&&[...document.querySelectorAll('#sheet .sh-b input,#sheet .sh-b textarea')].some(e=>e.type!=='file'&&e.value!==e.defaultValue)};
-function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim()))return ask(t('bulk.close.confirm'),closeSheet,{ok:t('common.close')});if(document.querySelectorAll&&halfTyped())return ask(t('head.leave'),closeSheet,{ok:t('common.close')});closeSheet()}
+const fixMeal=()=>!!(fs&&fs.id&&fs.m0!=null&&fs.m!==fs.m0); // 直す窓で、食事だけを変えた
+const halfTyped=()=>{const b=goBtns()[0];return halfDiary()||fixMeal()||!!b&&['add','save','fix'].includes(HGO[b.dataset.act])&&[...document.querySelectorAll('#sheet .sh-b input,#sheet .sh-b textarea')].some(e=>e.type!=='file'&&e.value!==e.defaultValue)};
+function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim()))return askLeave(t('bulk.close.confirm'),closeSheet);if(document.querySelectorAll&&halfTyped())return askLeave(t('head.leave'),closeSheet);closeSheet()}
 /* 量の欄。c があれば個数で入れる(重さが公表されていない食品)。読むのは amountIn */
 const amountIn=()=>{const x=pf(cntRead(fs.cnt,$('#g').value));return fs.wo?Math.round(x*(100-fs.w[1]))/100:x};
 /* 栄養の値は食べる所だけ。さや・殻・皮・骨ごと量ったときは w=[食べない所,割合%] を引く。wo=ごと量ったか(記録には食べる所の g だけを残す) */
@@ -12937,6 +12950,7 @@ function buildDraw(){const {b,n}=fs.bld,any=Object.values(n).some(x=>x>0),always
 function buildTap(i,d){const n=fs.bld.n;n[i]=Math.min(30,Math.max(0,(n[i]||0)+d));buildDraw();bldJelly(i)}
 function buildGo(){const {b,n}=fs.bld;if(!Object.values(n).some(x=>x>0))return;const e=buildFood(b,n);if(!(e.g>0&&e.g<=LIMITS.gramsMax))return tell(badGrams());fs.bld=null;fs.q='';fs.y=0;addCopies([e],fs.m);backToList()}
 function backToList(){foodList();if(fs.added)drawAdded();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
+let savedAt=0; // 食品を登録した時刻。同じ場所に「入れる」が来るので、2回押しで記録まで進まないようにする
 function saveFood(){
   const ed=fs.edit,at=ed?myAt(ed):-1,typed=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),n=at>=0&&typed===ed.n?S.myFoods[at][0]:typed,k=pf($('#nf-'+IX.kcal).value);
   if(!n)return refuse($('#nf-n'),t('range.name'));if(tooLong($('#nf-n'),$('#nf-n').value,LIMITS.nameMax))return;if(!(k>=0&&k<=LIMITS.kcalMax))return refuse($('#nf-'+IX.kcal),badKcal(0,LIMITS.kcalMax));
@@ -12972,7 +12986,7 @@ const isAuto=e=>!!(e.mets&&e.min)&&(typeof e.auto==='boolean'?e.auto:
 // 自動で計算した記録は、今の体重で計算し直してから出す。人が入れた数字は、そのまま。記録ずみの分は変えない
 const fresh=e=>isAuto(e)?{...e,kcal:exKcal(e.mets,e.min),auto:true}:e;
 /* 人が足す運動1件を、見ている日に書く(一覧・そのまま・最近・セットの4つの入れ方が、ここを通る) */
-function addEx(e){popId=uid();cheerArmed('x:'+popId);mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal,...autoOf(e)})}
+function addEx(e){popId=uid();cheerArmed('x:'+popId);mutDay().ex.push({id:popId,n:e.n,mets:e.mets??null,min:e.min??null,kcal:e.kcal,...autoOf(e)});if(cur===TODAY())saidEx(e.kcal)}
 function recentEx(){const seen={},out=[];
   Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].ex.slice().reverse().forEach(r=>{if(isHk(r))return; // ヘルスケアの分はその日だけの数字なので、よく使うには出さない
     const e=fresh(r),key=e.n+'|'+(e.min||'')+'|'+e.kcal;
@@ -13173,7 +13187,7 @@ document.addEventListener('click',ev=>{
   else if(a==='szadd'||a==='szsub')szTap(+d.i,a==='szadd'?1:-1);
   else if(a==='waste'){const [u,dish,c]=fs.box,x=$('#g').value,g=!fs.typed&&fs.szn.some(n=>n)?szSum(szList(u,c,!fs.wo&&fs.w),fs.szn):x; // 重さを打っていなければ、数はそのまま、ごとの重さに直す
     $('#amt').outerHTML=amountBox(u,dish,g,c,fs.w,!fs.wo).replace(/<div class="prev"[^]*$/,'');prevFood()}
-  else if(a==='addfood'){const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
+  else if(a==='addfood'){if(Date.now()-savedAt<600)return;const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
     const f=fs.food;addCopies([{n:f[0],g,...soupRec(f,fs.sp?fs.sp.drunk:100),...fidProp(ROWFID.get(f))}],fs.m);detailAdded()}
   else if(a==='rough'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;roughForm()}
   else if(a==='missclear'){S.miss=[];save();keepRender()}
@@ -13196,7 +13210,7 @@ document.addEventListener('click',ev=>{
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id),to=dayIn();if(!to)return;let mv=null;
     if(!e)editGone();else{const old={...e},v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,v},fs.m!==fs.m0?{m:fs.m}:{});popId=e.id;mv=moveRec('foods',e.id,to,old);save()}const day=$('#ed');editDone();if(mv&&day)undoBar(mv)}
   else if(a==='mealview'){if(!(fs&&fs.added))foodSheet(+d.m);mealOpen()}
-  else if(a==='mealedit'){const go=()=>mealEdit(d.id);if(fs&&fs.set&&fs.set.items.length||halfTyped())ask(t('head.leave'),go,{ok:t('common.close')});else go()} // セットや食品を作りかけの時は、消える前に聞く
+  else if(a==='mealedit'){const go=()=>mealEdit(d.id);if(fs&&fs.set&&fs.set.items.length||halfTyped())askLeave(t('head.leave'),go);else go()} // セットや食品を作りかけの時は、消える前に聞く
   else if(a==='nbase'){fs.base=d.v;mealDraw()}
   else if(a==='sortopen'){fs.so=!fs.so;$('#fso').setAttribute('aria-expanded',fs.so);foodRows()}
   else if(a==='editfood')editFood(d.id);
@@ -13211,7 +13225,7 @@ document.addEventListener('click',ev=>{
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
   else if(a==='coload')coLoad();
   else if(a==='editmy'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.y=sb?sb.scrollTop:0;newFoodForm(i-FOODS.length)}
-  else if(a==='savefood')saveFood();
+  else if(a==='savefood'){saveFood();savedAt=Date.now()}
   else if(a==='delmy')delMyFood();
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex'){exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0}
@@ -13276,7 +13290,7 @@ document.addEventListener('click',ev=>{
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
   else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]}),T=u.to&&S.days[u.to];if(T)T[r.key]=T[r.key].filter(x=>x.id!==r.e.id);if(r.e){if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)}
     notesBack(D,r.notes);
-    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});if(u.back)u.back();save();keepRender();mealAgain();if(u.board){boardKeep();boardDraw()}if(u.prev)undoBar(u.prev)}}
+    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});if(u.back)u.back();save();const f=u.list.find(r=>r.key==='foods'&&r.e);if(f)keepMeal(f.e.m,keepRender);else keepRender();mealAgain();if(u.board){boardKeep();boardDraw()}if(u.prev)undoBar(u.prev)}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
   else if(a==='lvopen'){lvAt=lvAt===+d.i?-1:+d.i;keepRender()}
@@ -13329,11 +13343,11 @@ document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
   if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){if(k!==S.kcal){const was=S.kcal0??S.kcal;S.kcal0=k===was?null:was}S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else{el.value=S.kcal;refuse(el,t('range.kcalGoal',{lo:LIMITS.kcalGoal[0],hi:LIMITS.kcalGoal[1]}),true)}return}
   if(el.id==='wt'||el.id==='gdw'){const w=wRead(pf(el.value)),W=S.weights||(S.weights={}),T=TODAY(),k=/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.k||'')&&el.dataset.k<=T?el.dataset.k:T;
-    if(okW(w)){setWeight(k,w);save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}
+    if(okW(w)){const nw=k===T&&W[k]!==w;setWeight(k,w);save();if(nw)saidW();pend=true;setTimeout(()=>{if(pend)softRender()},0)}
     else if(el.id==='wt'&&!el.value.trim()&&W[k]!=null&&!S.hideW){const old=W[k];setWeight(k,null);save();pend=true;setTimeout(()=>{if(pend)softRender()},0);undoBar({list:[],name:t('common.weight'),back:()=>setWeight(k,old)})} // 空にすると、その日の体重を消す
-    else{const typed=el.value.trim();el.value=S.hideW?'':W[k]??'';if(typed)refuse(el,badWeight(),true)}return}
+    else if(el.value.trim())refuse(el,badWeight(),true); /* 打った字は残す(消すと、何をまちがえたか分からない)。保存はしない */ else el.value=S.hideW?'':wShow(W[k])??'';return}
   if(el.id==='gw'){const raw=el.value.trim(),w=wRead(pf(raw));if(!raw){S.goalW=null;save()}else if(okW(w)){S.goalW=w;el.value=wShow(w);save()}else{el.value=S.hideW&&welcomeOn()?'':wShow(S.goalW)??'';refuse(el,badWeight(),true);return}pend=true;setTimeout(()=>{if(pend)softRender()},0);return} // グラフの線と、減らすペースの欄をすぐ作り直す
-  if(el.id==='w'){const w=wRead(pf(el.value));if(okW(w)){setWeight(TODAY(),w);save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else{const typed=el.value.trim();el.value=S.hideW?'':wShow(nowKg());if(typed)refuse(el,badWeight(),true)}}
+  if(el.id==='w'){const w=wRead(pf(el.value));if(okW(w)){setWeight(TODAY(),w);save();pend=true;setTimeout(()=>{if(pend)softRender()},0)}else if(el.value.trim())refuse(el,badWeight(),true);else el.value=S.hideW?'':wShow(nowKg())}
   else if(el.dataset.t){const i=+el.dataset.t,j=+el.dataset.j,r=targets()[i].slice(),raw=el.value.trim(),v=pf(raw),B=baseT()[i];
     if((raw&&!okTarget(v))||(i===IX.kcal&&!(v>=1))){el.value=r[j]??'';refuse(el,i===IX.kcal?badKcal(1,LIMITS.targetMax):t('range.macro',{max:LIMITS.targetMax}),true);return} // 読めない字、幅の外の数、カロリーの空欄は受け付けない
     r[j]=isNaN(v)||(j===0&&v===0)?null:v;el.value=r[j]??'';

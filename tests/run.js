@@ -8644,6 +8644,25 @@ test('言葉: BuyMemoZ の名前は、いつも「買い物メモアプリ」と
   const hit = fs.readFileSync(path.join(__dirname, '../データ/元/neta.csv'), 'utf8').split('\n').filter(x => x.includes('BuyMemoZ')); assert(hit.length >= 12);
   hit.forEach(x => assert(/買い物メモアプリの、?BuyMemoZ/.test(x), x));
 });
+/* ===== 点検2回目の残り(2026-12-31。版170。ONLY='点検2の残り' node tests/run.js) ===== */
+test('点検2の残り: 体重に入らない数字を打つと、打った字を残して、わけを出す。保存はしない', () => {
+  const a = load({ guide: 1 }); const el = { id: 'wt', value: '582', dataset: { k: a.run('TODAY()') } }; a.change(el);
+  assert.strictEqual(el.value, '582'); assert.strictEqual(a.run('(S.weights||{})[TODAY()]'), undefined);
+});
+test('点検2の残り: 運動と体重を今日の分に入れると、短い一言が出る。続けて入れたら、まとめて1回', () => {
+  const a = load({ guide: 1 }); a.run("var said=[],Q=[];cheerOn=()=>false;snsSay=x=>said.push(x);setTimeout=f=>(Q.push(f),Q.length);clearTimeout=i=>{if(i)Q[i-1]=()=>{}};addEx({n:'歩く',kcal:100});addEx({n:'走る',kcal:50});Q.forEach(f=>f())");
+  assert.deepStrictEqual(a.json('said'), ['いいですね。150kcal 動きました。']);
+  a.run("said=[];Q=[];cur=shift(TODAY(),-1);addEx({n:'歩く',kcal:100});Q.forEach(f=>f())"); assert.deepStrictEqual(a.json('said'), [], '過去の日は言わない');
+});
+test('点検2の残り: 書きかけを閉じる時は「書きつづける」が目立つ。直す窓で食事だけ変えた時も聞く', () => {
+  const a = load({ guide: 1 }); realDlg(a); a.run("askLeave('x',()=>{})"); const h = a.$('#dlg').innerHTML;
+  assert(/class="btn" id="dlgn"[^>]*>書きつづける/.test(h) && /class="btn ghost" id="dlgy"[^>]*>消して閉じる/.test(h)); a.click('dlgno');
+  a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});render();editFood('a')"); assert(!a.run('fixMeal()')); a.click('emeal', { m: '1' }); assert(a.run('fixMeal()'));
+});
+test('点検2の残り: 「AIの前に戻す」の後も、帯で今の内容へ戻せる', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:300});mutDay().notes=[{id:'undo-1',text:'',undo:{act:'edit',id:'a',kind:'food',on:TODAY(),data:{n:'卵',g:100,m:0,v:vec({kcal:100})}}}];undoBack(cur,'undo-1')");
+  assert.strictEqual(a.run("findRec('foods','a').g"), 100); a.click('undo'); assert.strictEqual(a.run("findRec('foods','a').g"), 300); assert(a.run("getDay(cur).notes.some(n=>n.id==='undo-1')"));
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする
