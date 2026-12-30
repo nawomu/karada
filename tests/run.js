@@ -7952,6 +7952,7 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   const r = row(); assert(r.includes('data-act="tonut"') && plain(r).startsWith(plain(tx(a, 'today.lack.lead'))), r);
   assert.strictEqual((r.match(/class="nw"/g) || []).length, top);
   tips.slice(0, top).forEach(x => assert(plain(r).includes(plain(tx(a, 'today.lack.item', { name: x.nm, n: x.need + x.u }))), x.nm + ' / ' + plain(r)));
+  a.json('advise(viewStats()).tips.map(x=>x.c[0]&&x.c[0].n)').forEach(f => assert(!f || plain(r).includes(plain(tx(a, 'today.lack.food', { food: f }))), '何を食べるとよいかも、1つ言う: ' + f));
   // 下の「とるとよいもの」と同じ順・同じ数字
   const card = a.view().split('<div class="card').find(x => x.includes('とるとよいもの</h2>')), adv = card.split('<div class="adv">').slice(1, 1 + top).map(plain);
   tips.slice(0, top).forEach((x, i) => assert(adv[i].startsWith(plain(x.nm)) && adv[i].includes(x.need + plain(x.u)), adv[i]));

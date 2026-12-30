@@ -231,7 +231,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .mfold .mnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mfold .mct{flex:none;white-space:nowrap}
 /* 足りない物の1行(カロリーの段のすぐ下。押すと、栄養素の段へ) */
 .lack{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:8px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.5;text-align:left}
-.lack>b{flex:none;color:var(--sub);font-weight:400} .lack>span{flex:1;min-width:0} .lack i{font-style:normal;color:var(--sub)} .lack .nw{display:inline-block;margin-right:10px;white-space:nowrap}
+.lack{flex-wrap:wrap;row-gap:2px} .lack>b{flex:0 0 100%;color:var(--sub);font-weight:400} .lack>span{flex:1;min-width:0} .lack i{font-style:normal;color:var(--sub)} .lack .nw{display:flex;justify-content:space-between;gap:10px;white-space:nowrap} .lack em{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-weight:700;color:var(--food)}
 #nutcard{scroll-margin-top:84px}
 .ngrp summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;list-style:none}
 .ngrp summary::-webkit-details-marker{display:none}
@@ -2452,6 +2452,7 @@ const WORDS={
 'meter.egg':['(卵で約{n}個ぶん)',' (about {n} eggs)'],
 'mi.first':['はじめまして。さっき食べた物を、1つ入れてみよか。','Welcome! Add one thing you just ate.'],
 'meter.say.pBig':['たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をしっかりめに。残りは、明日で足せます。','Protein: {n} to go{egg}. Have a good portion of meat or fish at {meal}; the rest can wait until tomorrow.'],
+'today.lack.food':['{food}など','e.g. {food}'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4863,7 +4864,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.154'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.155'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -9260,7 +9261,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   const any=hasRec();
   // とるとよい物の計算(advise)は1回だけ。上の「足りない物」の1行と、下の「とるとよいもの」の段が、同じ答えを読む(出す数も同じ。advise が、多くても3つにしぼる)
   const has=ks.some(d=>getDay(d).foods.length),A=has?advise(vs):null;
-  const lack=A&&!rest&&A.tips.length?`<button class="lack" data-act="tonut"><b>${t('today.lack.lead')}</b><span>${A.tips.map(x=>`<span class="nw">${t('today.lack.item',{name:N[x.i][1],n:`<b class="num">${fmt(x.need,x.i)}</b>${N[x.i][2]}`})}</span>`).join('')}</span><i aria-hidden="true">›</i></button>`:'';
+  const lack=A&&!rest&&A.tips.length?`<button class="lack" data-act="tonut"><b>${t('today.lack.lead')}</b><span>${A.tips.map(x=>`<span class="nw"><span>${t('today.lack.item',{name:N[x.i][1],n:`<b class="num">${fmt(x.need,x.i)}</b>${N[x.i][2]}`})}</span>${x.c.length?`<em>${t('today.lack.food',{food:esc(x.c[0].n)})}</em>`:''}</span>`).join('')}</span><i aria-hidden="true">›</i></button>`:'';
   const rel=relDay(cur);
   const other=cur!==TODAY();
   let h=`<div class="datebar stick${other?' other':''}"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
