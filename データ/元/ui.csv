@@ -1654,3 +1654,9 @@ sns.demo.say.28,帰りにひと駅歩きました。,Walked one extra station on
 sns.demo.say.29,このサプリを飲むだけでやせます。くわしくはプロフィールへ。,Just take this supplement to slim down. See my profile.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認。通報されて隠れる見本
 sns.demo.say.30,かけうどん。あたたまりました。,Plain udon. Warmed me right up.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.say.31,食後にりんごを少し。,A little apple after dinner.,みんなの日記の見本の日記(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
+food.soup.label,汁,Soup,食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
+food.soup.all,全部,All,食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
+food.soup.left,残した,Left it,食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
+food.soup.aria,汁を飲んだ割合(%),Share of the soup you drank (%),食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
+food.soup.note,汁を残した分だけ、塩分を引きます(目安の数字です)。,We take off the salt in the soup you left (an estimate).,食品の量を決める画面。麺の汁を飲んだ割合。英語は未確認
+food.soup.row,汁{n}%,soup {n}%,今日の画面の食事の行。汁を残した記録。英語は未確認

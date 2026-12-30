@@ -28,7 +28,7 @@ create table public.kr_master (           -- 運営の人(リポジトリの ser
   created_at timestamptz not null default now()
 );
 -- 無い物:kr_entry の「変わった時刻」「通し番号」「消した印」。トリガーは1つも無い。
--- data の中の鍵(形だけ見た):food= ai,fid,g,m,n,rough,v / ex= hk,kcal,mets,min,n,steps / weight= kg
+-- data の中の鍵(形だけ見た):food= ai,fid,g,m,n,rough,soup,v / ex= hk,kcal,mets,min,n,steps / weight= kg
 --   note= ai,ask,at,by,chat,done,post,re,text,undo(日記1件は kind='note' で data.post=欄。1件ずつの行)
 -- settings の鍵:aiBox,aiEdit,course,courseName,exGoal,exRate,exSets,goalW,kcal,miss,my,myFoods,myIds,nick,pid,pins,ref,sets,span,targets,type,typeText,weight
 

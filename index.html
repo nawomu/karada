@@ -506,6 +506,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .fbar p{flex:0 1 auto;min-width:76px;margin:0;font-size:12px;line-height:1.25;color:var(--sub)} .fbar p b{display:block;font-size:20px;color:var(--ink);white-space:nowrap} .fbar p small{font-size:12px;font-weight:400;color:var(--sub);margin-left:2px}
 .fbar button{flex:1;min-width:0;min-height:52px;padding:8px 10px;border-radius:16px;background:var(--food);color:#14100E;font-size:16px;font-weight:700} .fbar button:disabled{background:var(--field);color:var(--sub)}
 .fbar button.ghost{background:none;border:1px solid var(--edge);color:var(--ink)}
+.soup{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 4px;font-size:13px;color:var(--sub)} .soup .chip{min-height:40px} .soup input.n{width:64px;min-height:40px;text-align:right}
 .go.inbar{display:none}
 body:not(.kb) .hgo.dup{display:none} /* 帯が同じボタンを写している間は、上のボタンを出さない(同じ「保存する」を2つ見せない)。キーボードが出ている間は、帯をたたんで上だけ */
 body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none} /* キーボードが出ている間:上のボタンがあるので、下のボタンはたたむ。説明の文もたたむ */
@@ -734,7 +735,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
 <div class="dlg" id="dlg" hidden></div>
 
-<script src="foods-jp-co.js?v=b4373afcb7"></script>
+<script src="foods-jp-co.js?v=0fd9cca047"></script>
 <script>
 /* ===== エラーの控え =====
    どこかで止まったら、文・場所・時刻を、この端末に20件まで残す(記録の中身は入れない)。kanri.html の「点検」で見られる */
@@ -2400,6 +2401,12 @@ const WORDS={
 'sns.demo.say.29':['このサプリを飲むだけでやせます。くわしくはプロフィールへ。','Just take this supplement to slim down. See my profile.'],
 'sns.demo.say.30':['かけうどん。あたたまりました。','Plain udon. Warmed me right up.'],
 'sns.demo.say.31':['食後にりんごを少し。','A little apple after dinner.'],
+'food.soup.label':['汁','Soup'],
+'food.soup.all':['全部','All'],
+'food.soup.left':['残した','Left it'],
+'food.soup.aria':['汁を飲んだ割合(%)','Share of the soup you drank (%)'],
+'food.soup.note':['汁を残した分だけ、塩分を引きます(目安の数字です)。','We take off the salt in the soup you left (an estimate).'],
+'food.soup.row':['汁{n}%','soup {n}%'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -3764,7 +3771,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.141'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.142'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -6983,6 +6990,7 @@ const UNIT={'jp-0001':['1切れ',80],'jp-0002':['1切れ',80],'jp-0003':['1切�
 const UNIT2={"jp-0533":[["マグカップ1杯",250]],"jp-0534":[["500mlペットボトル",500]],"jp-0536":[["500mlペットボトル",500]],"jp-0538":[["350ml缶",350],["500mlペットボトル",500]],"jp-0539":[["コップ1杯",200]],"jp-0540":[["500ml缶",500],["中ジョッキ1杯",400],["中びん1本",500],["大びん1本",633]],"jp-0542":[["500ml缶",500]],"jp-0543":[["おちょこ1杯",45],["四合びん1本",720]],"jp-0544":[["ボトル1本",750]],"jp-0546":[["ダブル",60]],"jp-0569":[["500ml缶",500]],"jp-0570":[["ボトル1本",750]],"jp-0574":[["500ml缶",500]],"jp-0583":[["350ml缶",350],["500mlペットボトル",500]],"jp-0675":[["500ml缶",500]],"jp-0760":[["350ml缶",350],["500ml缶",500]],"jp-0761":[["350ml缶",350],["500ml缶",500]],"jp-0927":[["350ml缶",350],["500mlペットボトル",500]],"jp-0934":[["1缶(355ml)",355]],"jp-0938":[["ボトル1本",750]],"jp-1983":[["500ml缶",500]],"jp-1984":[["ボトル1本",750]],"jp-7541":[["みそ汁1杯分",2]],"jp-7544":[["1g",1]],"jp-7547":[["小さじ1",4]],"jp-7548":[["1g",1]],"jp-7557":[["ひと口",20]],"jp-7558":[["1粒",0.4875]],"jp-7583":[["小さじ1",4]]}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)
 const NOWT=['jp-7546','jp-7569']; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分
 const WASTE={'jp-0006':['頭とわた',55],'jp-0008':['骨',35],'jp-0016':['頭とわた',60],'jp-0018':['殻',70],'jp-0019':['殻',75],'jp-0021':['殻',20],'jp-0027':['頭と骨',35],'jp-0028':['骨',30],'jp-0030':['頭と骨',55],'jp-0031':['頭と骨',35],'jp-0032':['頭と骨',15],'jp-0044':['頭と骨',40],'jp-0046':['骨',15],'jp-0063':['頭と骨',35],'jp-0076':['骨',25],'jp-0082':['殻',85],'jp-0083':['殻',75],'jp-0084':['殻',60],'jp-0085':['殻',60],'jp-0086':['頭と殻',65],'jp-0088':['殻',15],'jp-0089':['殻',55],'jp-0099':['殻',14],'jp-0104':['骨',40],'jp-0122':['骨',30],'jp-0131':['骨',40],'jp-0153':['殻',11],'jp-0158':['殻',15],'jp-0185':['芯',30],'jp-0196':['皮と種',30],'jp-0211':['皮',25],'jp-0280':['さや',50],'jp-0333':['皮',9],'jp-0334':['皮',10],'jp-0365':['皮',10],'jp-0371':['殻',30],'jp-0374':['皮',15],'jp-0376':['皮',35],'jp-0377':['皮',20],'jp-0378':['皮と芯',15],'jp-0379':['皮と種',15],'jp-0380':['皮',30],'jp-0382':['皮',40],'jp-0384':['殻',20],'jp-0386':['殻',45],'jp-0391':['皮と種',9],'jp-0393':['皮',40],'jp-0394':['皮',45],'jp-0395':['皮と種',15],'jp-0396':['皮と芯',15],'jp-0397':['皮',45],'jp-0398':['皮と種',35],'jp-0399':['種',10],'jp-0401':['皮',30],'jp-0402':['皮',40],'jp-0405':['種',25],'jp-0659':['種',25],'jp-0782':['皮と種',30],'jp-0783':['皮と種',30],'jp-1261':['皮',20],'jp-1262':['皮',30],'jp-1284':['さや',45],'jp-1285':['さや',50],'jp-1332':['さやと皮',25],'jp-1361':['芯',50],'jp-1362':['芯',30],'jp-1438':['殻',40],'jp-1472':['種',5],'jp-1480':['種',20],'jp-1481':['種',25],'jp-1486':['皮',20],'jp-1492':['皮',45],'jp-1493':['皮',55],'jp-1494':['皮',40],'jp-1495':['皮',30],'jp-1501':['皮',20],'jp-1502':['皮',45],'jp-1503':['皮',35],'jp-1504':['皮',30],'jp-1505':['皮',55],'jp-1506':['皮',50],'jp-1507':['皮',35],'jp-1511':['皮',20],'jp-1515':['種',9],'jp-1517':['皮',40],'jp-1520':['皮と種',7],'jp-1521':['種',5],'jp-1522':['皮',35],'jp-1524':['皮と芯',15],'jp-1525':['皮と芯',15],'jp-1527':['種',15],'jp-1528':['種',5],'jp-1541':['皮',70],'jp-1542':['皮',50],'jp-1543':['皮',45],'jp-1544':['皮と種',15],'jp-1547':['種',15],'jp-1550':['芯',8],'jp-1583':['骨',35],'jp-1596':['頭と骨',15],'jp-1599':['頭と骨',15],'jp-1651':['骨',30],'jp-1707':['殻',55],'jp-1708':['殻',60],'jp-1712':['殻',85],'jp-1719':['殻',75],'jp-1720':['殻',70],'jp-1722':['殻',50],'jp-1727':['頭と殻',60],'jp-1728':['頭と殻',70],'jp-1729':['頭と殻',55],'jp-1730':['頭と殻',55],'jp-1731':['頭と殻',55],'jp-1734':['頭と殻',50],'jp-1738':['殻',60],'jp-1739':['殻',70],'jp-1740':['殻',70],'jp-1741':['殻',60],'jp-1851':['骨',35],'jp-1862':['殻',45]}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ
+const SOUP={"jp-0325":60,"jp-0349":60,"jp-0712":50,"jp-0713":50,"jp-0714":50,"jp-0718":60,"jp-0719":60,"jp-0825":50,"jp-0826":50,"jp-0828":50,"jp-0830":50,"jp-0831":50,"jp-0833":60,"jp-0834":60,"jp-0836":60,"jp-0945":60,"jp-0946":60,"jp-0947":60,"jp-1139":60,"jp-1140":60,"jp-1155":50,"jp-1157":60,"jp-5043":50,"jp-5070":50,"jp-5076":60,"jp-5087":50,"jp-5094":60,"jp-5114":50,"jp-5133":50,"jp-5134":50,"jp-6855":60,"jp-6883":60}; // 汁の塩分:その品の塩分のうち、汁に入っている割合%(元は foods.csv の「汁の塩分」)。読むのは soupOf だけ
 // ▲表から作る:UNIT
 // ▼表から作る:START (ここは自動で作る。手で直さない。直すのは データ/元/jp/starters.csv。直したら node tools/build_foods.js --write)
 const START=[['jp-0316','jp-0329','jp-0099','jp-0154','jp-0273','jp-0285','jp-0283','jp-0533','jp-0382','jp-0753'],['jp-0316','jp-0318','jp-0721','jp-0712','jp-0718','jp-0720','jp-0693','jp-0726','jp-0891','jp-0733'],['jp-0316','jp-0753','jp-0050','jp-0414','jp-0415','jp-0740','jp-0743','jp-0749','jp-0274','jp-0540'],['jp-0533','jp-0534','jp-0285','jp-0283','jp-0382','jp-0378','jp-0383','jp-0429','jp-0431','jp-0433']]; // 朝食・昼食・夕食・間食の順
@@ -7010,13 +7018,13 @@ const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010
 const VEGA=new Set(['jp-0159','jp-0160','jp-0161','jp-0162','jp-0163','jp-0164','jp-0165','jp-0166','jp-0167','jp-0168','jp-0169','jp-0170','jp-0171','jp-0172','jp-0173','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0179','jp-0180','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0186','jp-0187','jp-0188','jp-0189','jp-0190','jp-0191','jp-0192','jp-0193','jp-0194','jp-0195','jp-0196','jp-0197','jp-0198','jp-0199','jp-0200','jp-0201','jp-0202','jp-0203','jp-0204','jp-0205','jp-0206','jp-0207','jp-0208','jp-0209','jp-0210','jp-0211','jp-0212','jp-0213','jp-0214','jp-0215','jp-0216','jp-0217','jp-0218','jp-0219','jp-0220','jp-0221','jp-0222','jp-0223','jp-0224','jp-0225','jp-0226','jp-0227','jp-0228','jp-0229','jp-0230','jp-0231','jp-0232','jp-0233','jp-0234','jp-0235','jp-0236','jp-0237','jp-0238','jp-0239','jp-0240','jp-0241','jp-0242','jp-0243','jp-0244','jp-0245','jp-0246','jp-0247','jp-0248','jp-0249','jp-0250','jp-0251','jp-0252','jp-0253','jp-0254','jp-0255','jp-0256','jp-0257','jp-0258','jp-0259','jp-0260','jp-0261','jp-0262','jp-0263','jp-0264','jp-0265','jp-0266','jp-0267','jp-0268','jp-0269','jp-0270','jp-0271','jp-0272','jp-0273','jp-0274','jp-0275','jp-0276','jp-0277','jp-0278','jp-0279','jp-0280','jp-0281','jp-0282','jp-0291','jp-0292','jp-0293','jp-0294','jp-0295','jp-0296','jp-0297','jp-0298','jp-0299','jp-0300','jp-0301','jp-0302','jp-0303','jp-0304','jp-0305','jp-0333','jp-0334','jp-0335','jp-0365','jp-0366','jp-0367','jp-0368','jp-0369','jp-0370','jp-0371','jp-0372','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0378','jp-0379','jp-0380','jp-0381','jp-0382','jp-0383','jp-0384','jp-0385','jp-0386','jp-0387','jp-0388','jp-0389','jp-0390','jp-0391','jp-0392','jp-0393','jp-0394','jp-0395','jp-0396','jp-0397','jp-0398','jp-0399','jp-0400','jp-0401','jp-0402','jp-0403','jp-0404','jp-0405','jp-0406','jp-0407','jp-0408','jp-0409','jp-0410','jp-0411','jp-0441','jp-0442','jp-0443','jp-0444','jp-0445','jp-0446','jp-0447','jp-0448','jp-0471','jp-0533','jp-0534','jp-0535','jp-0536','jp-0537','jp-0538','jp-0539','jp-0540','jp-0542','jp-0543','jp-0544','jp-0545','jp-0546','jp-0547','jp-0548','jp-0559','jp-0560','jp-0561','jp-0562','jp-0563','jp-0564','jp-0565','jp-0566','jp-0567','jp-0568','jp-0569','jp-0570','jp-0571','jp-0572','jp-0573','jp-0574','jp-0575','jp-0576','jp-0577','jp-0578','jp-0579','jp-0580','jp-0581','jp-0582','jp-0583','jp-0584','jp-0585','jp-0633','jp-0634','jp-0635','jp-0636','jp-0637','jp-0638','jp-0639','jp-0640','jp-0641','jp-0642','jp-0643','jp-0644','jp-0645','jp-0646','jp-0647','jp-0648','jp-0649','jp-0650','jp-0654','jp-0655','jp-0659','jp-0672','jp-0673','jp-0674','jp-0675','jp-0782','jp-0783','jp-0784','jp-0785','jp-0786','jp-0788','jp-0789','jp-0790','jp-0791','jp-0792','jp-1198','jp-1199','jp-1200','jp-1201','jp-1202','jp-1203','jp-1204','jp-1205','jp-1206','jp-1207','jp-1208','jp-1209','jp-1210','jp-1211','jp-1212','jp-1213','jp-1214','jp-1215','jp-1216','jp-1217','jp-1218','jp-1219','jp-1220','jp-1221','jp-1222','jp-1223','jp-1224','jp-1225','jp-1226','jp-1227','jp-1228','jp-1229','jp-1230','jp-1231','jp-1232','jp-1233','jp-1234','jp-1235','jp-1236','jp-1237','jp-1238','jp-1239','jp-1240','jp-1241','jp-1242','jp-1243','jp-1244','jp-1245','jp-1246','jp-1247','jp-1248','jp-1249','jp-1250','jp-1251','jp-1252','jp-1253','jp-1254','jp-1255','jp-1256','jp-1257','jp-1258','jp-1259','jp-1260','jp-1261','jp-1262','jp-1263','jp-1264','jp-1265','jp-1266','jp-1267','jp-1268','jp-1269','jp-1270','jp-1271','jp-1272','jp-1273','jp-1274','jp-1275','jp-1276','jp-1277','jp-1278','jp-1279','jp-1280','jp-1281','jp-1282','jp-1283','jp-1284','jp-1285','jp-1286','jp-1287','jp-1288','jp-1289','jp-1290','jp-1291','jp-1292','jp-1293','jp-1294','jp-1295','jp-1296','jp-1297','jp-1298','jp-1299','jp-1300','jp-1301','jp-1302','jp-1303','jp-1304','jp-1305','jp-1306','jp-1307','jp-1308','jp-1309','jp-1310','jp-1311','jp-1312','jp-1313','jp-1314','jp-1315','jp-1316','jp-1317','jp-1318','jp-1319','jp-1320','jp-1321','jp-1322','jp-1323','jp-1324','jp-1325','jp-1326','jp-1327','jp-1328','jp-1329','jp-1330','jp-1331','jp-1332','jp-1333','jp-1334','jp-1335','jp-1336','jp-1337','jp-1338','jp-1339','jp-1340','jp-1341','jp-1342','jp-1343','jp-1344','jp-1345','jp-1346','jp-1347','jp-1348','jp-1349','jp-1350','jp-1351','jp-1352','jp-1353','jp-1354','jp-1355','jp-1356','jp-1357','jp-1358','jp-1359','jp-1360','jp-1361','jp-1362','jp-1363','jp-1364','jp-1365','jp-1366','jp-1367','jp-1368','jp-1369','jp-1370','jp-1371','jp-1372','jp-1373','jp-1374','jp-1375','jp-1376','jp-1377','jp-1378','jp-1379','jp-1380','jp-1381','jp-1382','jp-1383','jp-1384','jp-1385','jp-1386','jp-1387','jp-1388','jp-1389','jp-1390','jp-1391','jp-1392','jp-1393','jp-1394','jp-1395','jp-1396','jp-1397','jp-1398','jp-1399','jp-1400','jp-1401','jp-1402','jp-1403','jp-1404','jp-1405','jp-1406','jp-1407','jp-1408','jp-1409','jp-1410','jp-1411','jp-1412','jp-1413','jp-1414','jp-1415','jp-1416','jp-1417','jp-1418','jp-1419','jp-1420','jp-1421','jp-1422','jp-1423','jp-1424','jp-1425','jp-1426','jp-1427','jp-1428','jp-1429','jp-1430','jp-1431','jp-1432','jp-1433','jp-1434','jp-1435','jp-1436','jp-1437','jp-1438','jp-1439','jp-1440','jp-1441','jp-1442','jp-1443','jp-1444','jp-1445','jp-1446','jp-1447','jp-1448','jp-1449','jp-1450','jp-1451','jp-1452','jp-1453','jp-1454','jp-1455','jp-1456','jp-1457','jp-1458','jp-1459','jp-1460','jp-1461','jp-1462','jp-1463','jp-1464','jp-1465','jp-1466','jp-1467','jp-1468','jp-1469','jp-1470','jp-1471','jp-1472','jp-1473','jp-1474','jp-1475','jp-1476','jp-1477','jp-1478','jp-1479','jp-1480','jp-1481','jp-1482','jp-1483','jp-1484','jp-1485','jp-1486','jp-1487','jp-1488','jp-1489','jp-1490','jp-1491','jp-1492','jp-1493','jp-1494','jp-1495','jp-1496','jp-1497','jp-1498','jp-1499','jp-1500','jp-1501','jp-1502','jp-1503','jp-1504','jp-1505','jp-1506','jp-1507','jp-1508','jp-1509','jp-1510','jp-1511','jp-1512','jp-1513','jp-1514','jp-1515','jp-1516','jp-1517','jp-1518','jp-1519','jp-1520','jp-1521','jp-1522','jp-1523','jp-1524','jp-1525','jp-1526','jp-1527','jp-1528','jp-1529','jp-1530','jp-1531','jp-1532','jp-1533','jp-1534','jp-1535','jp-1536','jp-1537','jp-1538','jp-1539','jp-1540','jp-1541','jp-1542','jp-1543','jp-1544','jp-1545','jp-1546','jp-1547','jp-1548','jp-1549','jp-1550','jp-1551','jp-1552','jp-1553','jp-1554','jp-1555','jp-1556','jp-1557','jp-1558','jp-1559','jp-1560','jp-1561','jp-1562','jp-1563','jp-1564','jp-1565','jp-1566','jp-1567','jp-1568','jp-1569','jp-1570','jp-1571','jp-1572','jp-1573','jp-1574','jp-1575','jp-1576','jp-1577','jp-1578','jp-1579','jp-1580','jp-1979','jp-1980','jp-1981','jp-1982','jp-1983','jp-1984','jp-1985','jp-1986','jp-1987','jp-1988','jp-1989','jp-1990','jp-1991','jp-1992','jp-1993']); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)
 // ▲表から作る:BUILDS
 // ▼表から作る:CO (ここは自動で作る。手で直さない。会社の商品のファイル foods-jp-co.js の番号)
-const COV='b4373afcb7';
+const COV='0fd9cca047';
 // ▲表から作る:CO
 /* 会社の商品は別のファイル(foods-jp-co.js)。すぐ上の <script> が先に読む。番号が合うときだけ、ふつうの食品の後ろにつなぐ(古い物・新しい物を混ぜない)。
    読めなかったときは、ふつうの食品だけで動く。記録は栄養の数字と食品の番号を自分で持っているので、変わらない。coBar が知らせて、読み直せる */
 const CO=typeof FOODSCO!=='undefined'&&COV&&FOODSCO.v===COV?FOODSCO:null;
 const coJoin=(to,k)=>{if(!CO)return;if(Array.isArray(to))for(const x of CO[k])to.push(x);else Object.assign(to,CO[k])};
-coJoin(FOODS,'FOODS');coJoin(FID,'FID');coJoin(UNIT,'UNIT');coJoin(UNIT2,'UNIT2');coJoin(NOWT,'NOWT');coJoin(WASTE,'WASTE');
+coJoin(FOODS,'FOODS');coJoin(FID,'FID');coJoin(UNIT,'UNIT');coJoin(UNIT2,'UNIT2');coJoin(NOWT,'NOWT');coJoin(WASTE,'WASTE');coJoin(SOUP,'SOUP');
 const coBar=()=>COV&&!CO?`<div class="cobar"><p>${t('co.miss')}</p><button class="btn ghost" data-act="coload">${t('co.load')}</button></div>`:'';
 let coBusy=false;
 async function coLoad(){if(coBusy)return;coBusy=true;let ok=false;
@@ -7132,7 +7140,17 @@ function giveIds(o,known=()=>[]){IDKEYS.forEach(k=>{const f=SETTINGS[k],list=o[k
     const n=f.byName(x),free=id=>!used.has(id),hit=known(k).find(([m,id])=>m===n&&id&&free(id));let id=hit?hit[1]:nameId(f.head,n);while(!free(id))id=rndId(f.head);
     used.add(id);seen.add(id);list[i]=f.withId(x,id)})})}
 const fidProp=id=>id&&typeof id==='string'&&FIDRE.test(id)?{fid:id}:{};
-const cleanFood=e=>({n:cut(e.n,LIMITS.nameMax),g:numOrNull(e.g)||0,m:Math.min(3,Math.max(0,Math.round(numOrNull(e.m)||0))),v:cleanV(e.v),...roughOf(e),...aiOf(e),...fidProp(e.fid)});
+/* ===== 汁を飲んだ割合(麺の汁。2026-12-30) =====
+   食品の表の「汁の塩分」(SOUP[番号]=その品の塩分のうち、汁に入っている割合%)がある品だけ、量の画面で「汁:全部・半分・残した・%」を選べる。
+   記録の印 soup=[汁の塩分%, 飲んだ%]。付くのは、飲んだ割合が100より少ない時だけ(全部飲んだ記録には付けない)。
+   記録の v の塩分は、引いた後の数を持つ(合計・書き出し・AI は、今までどおり v を読むだけ)。元の塩分は soupBase で戻す。見る式・変える式は、ここ1か所 */
+const SOUPSTEPS=[[100,t('food.soup.all')],[50,t('food.half')],[0,t('food.soup.left')]]; // 押す所。細かい数は、横の欄に打つ
+const soupCut=(share,drunk)=>1-share/100*(1-drunk/100); // 塩分に掛ける数
+const soupClean=e=>{const s=e&&e.soup;return Array.isArray(s)&&s.length===2&&s.every(Number.isInteger)&&s[0]>=1&&s[0]<=99&&s[1]>=0&&s[1]<=99?{soup:[s[0],s[1]]}:{}};
+const soupBase=e=>{const x=e.v[IX.salt],s=soupClean(e).soup;return x==null||!s?x:Math.round(x/soupCut(s[0],s[1])*100)/100}; // 全部飲んだ時の塩分(100g あたり)
+const soupV=(v,share,drunk,base)=>{const o=v.slice(),x=base===undefined?o[IX.salt]:base;if(x!=null)o[IX.salt]=Math.round(x*soupCut(share,drunk)*100)/100;return o};
+const soupPct=x=>{const n=Math.round(pf(x));return n>=0&&n<=100?n:null}; // 欄に打った数。読めなければ null
+const cleanFood=e=>({n:cut(e.n,LIMITS.nameMax),g:numOrNull(e.g)||0,m:Math.min(3,Math.max(0,Math.round(numOrNull(e.m)||0))),v:cleanV(e.v),...roughOf(e),...aiOf(e),...fidProp(e.fid),...soupClean(e)});
 /* 運動の印 auto: true=計算した数 / false=人が入れた数。メッツのある運動だけが持つ(台帳は 流れの図.md の 1) */
 const autoOf=e=>numOrNull(e.mets)&&typeof e.auto==='boolean'?{auto:e.auto}:{};
 const cleanEx=e=>({n:cut(e.n,LIMITS.nameMax),mets:numOrNull(e.mets),min:numOrNull(e.min),kcal:Math.round(numOrNull(e.kcal)||0),...autoOf(e),...aiOf(e)});
@@ -7178,7 +7196,7 @@ const SETTINGS={
     if(Array.isArray(D.notes))days[k].notes=list(D.notes).map(e=>{const x=cleanNote(e);return {id:x.post?postId(k,x.post):id(e.id),...x}})});return days}},
   myFoods:{on:'sync',ok:v=>listOf(f=>Array.isArray(f)&&typeof f[0]==='string')(v),byName:f=>f[0],...MYID,init:()=>[],clean:v=>(Array.isArray(v)?v:[]).filter(f=>Array.isArray(f)&&typeof f[0]==='string'&&f[0]).slice(0,MYFOODLOAD).map(f=>{const id=okMyId(f[f.length-1])?f[f.length-1]:null,a=f.slice(1,id?-1:undefined);let sv=null;if(a.length===33||a.length===N.length+1)sv=a.pop(); // 値が32個だった頃の行は、33個目が1食の重さ
     const x=cleanV(a);while(x.length<N.length)x.push(null);const row=[cut(f[0],LIMITS.nameMax),...x,...(typeof sv==='number'&&sv>0&&sv<=LIMITS.gramsMax?[sv]:[])];return id?MYID.withId(row,id):row})},
-  sets:{on:'sync',ok:v=>okSets(v),byName:st=>st.n,...SETID,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,LIMITS.nameMax),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e),...fidProp(e&&e.fid)}))},
+  sets:{on:'sync',ok:v=>okSets(v),byName:st=>st.n,...SETID,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>({n:cut(e&&e.n,LIMITS.nameMax),g:numOrNull(e&&e.g)||0,v:cleanV(e&&e.v),...roughOf(e),...fidProp(e&&e.fid),...soupClean(e)}))},
   exSets:{on:'sync',ok:v=>!Array.isArray(v)||okSets(v),byName:st=>st.n,...SETID,skipAbsent:true,keep:true,init:()=>[],out:v=>v||[],clean:v=>cleanSets(v,e=>{const m=numOrNull(e&&e.mets),min=numOrNull(e&&e.min),k=Math.round(numOrNull(e&&e.kcal)||0);
     return {n:cut(e&&e.n,LIMITS.nameMax),mets:m>0&&m<=30?m:null,min:min>0&&min<=LIMITS.minutesMax?min:null,kcal:k>0&&k<LIMITS.kcalMax?k:0}})},
   span:{on:'sync',init:()=>2,clean:cleanIn(n=>SPANS.some(s=>s[0]===n))},
@@ -7495,7 +7513,7 @@ const stampSets=f=>{const id=MYID.id(f);if(id)S.sets.forEach(st=>st.items.forEac
 function keepLinks(was){const now=new Map(S.myFoods.map(f=>[MYID.id(f),f[0]]));was.forEach(f=>{if(now.get(MYID.id(f))!==f[0])stampMy(f)})}
 /* 消した食品の記録で、同じ名前の新しい食品があるもの。ボタンには新しいほうだけを出す(前の値のボタンが並ぶと、まぎらわしい) */
 function goneTwin(){const rows=allFoods(),ids=new Set(rows.map(rowKey)),names=new Set(rows.map(f=>f[0]));return e=>okMyId(e.fid)&&!ids.has(e.fid)&&names.has(e.n)}
-const linkOf=e=>e.rough?{}:fidProp(e.fid||fidOf(e)); // 新しく作る記録・セットの中身に付ける番号
+const linkOf=e=>e.rough?{}:{...fidProp(e.fid||fidOf(e)),...soupClean(e)}; // 新しく作る記録・セットの中身に付ける番号と、汁の印(v の塩分は引いた後なので、印もいっしょに写す)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r0=x=>Math.round(x), r1=x=>Math.round(x*10)/10;
 const cut=(x,n)=>Array.from(String(x??'').replace(/\p{Surrogate}/gu,'')).slice(0,n).join(''); // 絵文字の途中で切らない
@@ -8176,7 +8194,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
     h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+
-      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span> ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
         <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+
       (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
   });
@@ -10332,6 +10350,8 @@ function habitFoods(m){const h={},gone=goneTwin(),lim=shift(TODAY(),-LIMITS.habi
 function freqFoods(){const m={},gone=goneTwin(),lim=shift(TODAY(),-LIMITS.habitDays);Object.keys(S.days).forEach(k=>{if(k<lim)return;(S.days[k].foods||[]).forEach(e=>{if(e.rough||gone(e))return;const key=recKey(e)+'|'+e.g,o=m[key]||(m[key]={e,c:0,last:k});o.c++;if(k>=o.last){o.last=k;o.e=e}})});
   return Object.values(m).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c||(a.last<b.last?1:-1)).map(o=>o.e)}
 /* その食品を最後に入れたときの量(g)。この食事の記録があればそれ、無ければほかの食事の分。無ければ null */
+function lastSoup(key){let d=100;Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(!e.rough&&recKey(e)===key)d=soupClean(e).soup?e.soup[1]:100}));return d} // その食品で、前に選んだ「汁を飲んだ割合」。無ければ全部
+const soupRec=(f,drunk)=>{const key=rowKey(f),s=SOUP[key],d=drunk??lastSoup(key);return s&&d<100?{v:soupV(rowV(f),s,d),soup:[s,d]}:{v:rowV(f)}}; // 新しく入れる記録の、v と印
 function lastGrams(key,m){let same=null,any=null;Object.keys(S.days).sort().forEach(k=>(S.days[k].foods||[]).forEach(e=>{if(e.rough||!(e.g>0)||recKey(e)!==key)return;any=e.g;if(e.m===m)same=e.g}));return same??any}
 /* 表にも自分の食品にも無い名前の記録(AIが入れたものなど)。さがしたときは、前と同じ量で入れられるようにする */
 function logOnly(m){const rows=allFoods(),names=new Set(rows.map(f=>f[0])),keys=new Set(rows.map(rowKey)),out=new Map();
@@ -11185,14 +11205,16 @@ function padKey(k){const id=fs.pad&&$('#'+fs.pad)?fs.pad:fs.one?'gn':'g',e=$('#'
   if(k==='clr')v='';else if(k==='del')v=fs.padNew?'':v.slice(0,-1);else if(k==='.')v=v.includes('.')?v:(v||'0')+'.';else v=v==='0'?k:v+k;
   if(v.length>GLONG)return;if(fs.pad!==id)padOn(id);fs.padNew=false;e.value=v;amtTyped(id)}
 function amtTyped(id){if(id==='aq')return;fs.typed=true;if(id==='gn')$('#g').value=gnRead($('#gn').value);szSync();const g=$('#g');if(g.classList)g.classList.toggle('long',String(g.value).length>GLONG);prevFood(id)}
+const soupBox=()=>{const sp=fs.sp;return sp?`<div class="soup" id="soup"><span>${t('food.soup.label')}</span>${SOUPSTEPS.map(([n,w])=>`<button class="chip${sp.drunk===n?' on':''}" data-act="soup" data-p="${n}" aria-pressed="${sp.drunk===n}">${w}</button>`).join('')}<input id="spct" class="n" inputmode="numeric" value="${sp.drunk}" aria-label="${t('food.soup.aria')}"><span>%</span></div><p class="note" style="margin:0 0 6px">${t('food.soup.note')}</p>`:''};
+const soupDraw=()=>{const el=$('#soup');if(el&&fs.sp){el.querySelectorAll('.chip').forEach(b=>{const on=+b.dataset.p===fs.sp.drunk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}prevFood()};
 function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
     ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(u[0]),g:u[1]})}</p>`:''}
     <div class="chips">${(c?[[c.n/2,t('food.half')]]:u?[...REGION==='us'?[]:[[4,'1/4'],[3,'1/3']].map(([k,l])=>[Math.round(u[1]/k*10)/10,l]),[Math.round(u[1]/2*10)/10,t('food.half')],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
       .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
-    </div><div class="prev" id="prev"></div><p class="note pnone" id="pnone"></p><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
+    ${soupBox()}</div><div class="prev" id="prev"></div><p class="note pnone" id="pnone"></p><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
 // row は、食品の一覧に無い物(前の記録だけにある名前)を開くとき。1つ分は、前に食べた量
 function foodDetail(i,row,prev){
-  const f=row||allFoods()[i],u=row?[t('food.prevAmt'),prev]:unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;fs.typed=fs.szt=false;fs.more=UNIT2[rowKey(f)];const was=lastGrams(rowKey(f),fs.m);
+  const f=row||allFoods()[i],u=row?[t('food.prevAmt'),prev]:unitOf(f),dish=f[1]===CAT.dish&&u;fs.food=f;fs.nf=null;fs.typed=fs.szt=false;fs.more=UNIT2[rowKey(f)];fs.sp=SOUP[rowKey(f)]&&f[IX.salt+FV]!=null?{share:SOUP[rowKey(f)],drunk:lastSoup(rowKey(f)),base:f[IX.salt+FV]}:null;const was=lastGrams(rowKey(f),fs.m);
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <h3 style="margin:14px 0 0">${esc(f[0])}</h3>
     ${amountBox(u,dish,was??(u?u[1]:100),cntOf(rowKey(f)),WASTE[rowKey(f)])}
@@ -11204,7 +11226,7 @@ function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=f
     if(fs.sz.length>1&&on.length===1){fs.one=numOne(fs.sz[on[0]],null);$('#gu').textContent=fs.one.u} // 大きさがいくつもある食品は、押した大きさで数える(500ml缶を押したら 1缶=500g)
     gn.value=gnShow()}
   const f=fs.food,g=Math.max(0,amountIn()||0); // マイナスを打っている間は 0 として出す(足すボタンでは理由を言って止める)
-  const c=(i)=>f[i+FV]==null?'—':fmt(f[i+FV]*g/100,i);
+  const c=(i)=>f[i+FV]==null?'—':fmt(f[i+FV]*g/100*(i===IX.salt&&fs.sp?soupCut(fs.sp.share,fs.sp.drunk):1),i);
   const gk=$('#gk');if(gk)gk.innerHTML=S.hideK?'':kcRow(kc(c(IX.kcal)));
   const sz=$('#szs');if(sz&&fs.sz)sz.innerHTML=szTiles();
   if(fs.w)$('#wnote').textContent=fs.wo?t('food.wasteOn',{part:fs.w[0],g}):t('food.wasteOff',{part:fs.w[0]});
@@ -11252,7 +11274,7 @@ function newFoodForm(at,name='',line=null){fs.nf=line;
 // 直している食品の今の場所(開いている間に、ほかの端末との同期で並びが変わることがある)。無ければ -1
 const myAt=ed=>JSON.stringify(S.myFoods[ed.at])===ed.row?ed.at:S.myFoods.findIndex(x=>ed.id?MYID.id(x)===ed.id:x[0]===ed.n);
 /* 一覧の「＋」:量の画面を通らずに、書いてある量(1食の量。無ければ100g)のまま1回で入れる。量を変えるときは、名前を押して開く */
-function quickAdd(id){const f=allFoods()[foodAt(id)];if(!f)return foodRows();const u=listUnit(f);micStop();addCopies([{n:f[0],g:u?u[1]:100,v:rowV(f),...fidProp(ROWFID.get(f))}],fs.m);listAdded(id)}
+function quickAdd(id){const f=allFoods()[foodAt(id)];if(!f)return foodRows();const u=listUnit(f);micStop();addCopies([{n:f[0],g:u?u[1]:100,...soupRec(f),...fidProp(ROWFID.get(f))}],fs.m);listAdded(id)}
 /* ===== 具のある料理(おでん・鍋・みそ汁など)。食べた具を、食べた数だけ押して入れる =====
    決まり:キーボードを出さない、1回押すと1つ増える、出た数字のまま入れられる。具と1つの量は BUILDS([記号,名前,打つ言葉,丸ごとの食品,[[呼び名,1つの言い方,[[食品の番号,g]…],いつも]…]])。
    入れるのは、合わせて1品の記録1件(おでん(大根2・卵))。次にさがすと、その名前のまま同じ量で入れられる */
@@ -11358,7 +11380,8 @@ function editRough(e){fs={id:e.id,m:e.m};
 function editAmt(e){
   const key=recKey(e),all=allFoods(),same=[...all.filter(f=>rowKey(f)===key),...(okMyId(e.fid)?[]:all.filter(f=>f[0]===e.n&&rowKey(f)!==key))],now=same.find(f=>e.v.every((x,i)=>x===(f[i+FV]??null)))||same[0],u=now?unitOf(now):null; // 同じ名前が2つあるときは、記録と数値が合うほう
   // 栄養の見込みは、食品データではなく記録したときの数字で出す
-  return {set:{food:[e.n,now?now[1]:'',...e.v],more:UNIT2[key]},box:()=>amountBox(u,now&&now[1]===CAT.dish&&u,e.g,cntOf(key),WASTE[key])}}
+  const had=soupClean(e).soup,share=had?had[0]:SOUP[key],base=soupBase(e),sp=share&&base!=null?{share,drunk:had?had[1]:100,base}:null; // 汁:印があれば その割合、無くても表にあれば選べる
+  return {set:{food:[e.n,now?now[1]:'',...(sp?soupV(e.v,0,100,base):e.v)],more:UNIT2[key],sp},box:()=>amountBox(u,now&&now[1]===CAT.dish&&u,e.g,cntOf(key),WASTE[key])}}
 function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return editRough(e);
   const p=editAmt(e);fs={id,m:e.m,...p.set};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
@@ -11495,13 +11518,14 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('bulk'))bulkAct(a,d);
   else if(a==='askdel')delRecs(cur,[{key:'notes',id:d.id}]);
   else if(a==='askedit'){const n=(getDay(cur).notes||[]).find(n=>n.id===d.id);if(n&&!n.done){foodSheet(n.ask);if(askOne(n.text))return askForm(n.text,n.id);fs.bulk={text:n.text,lines:null,ask:n.id};bulkDraw();setTop()}}
+  else if(a==='soup'){if(fs.sp){fs.sp.drunk=+d.p;$('#spct').value=d.p;soupDraw()}}
   else if(a==='g'){$('#g').value=d.g;fs.padNew=true;szSync();prevFood()}
   else if(a==='pad')padKey(d.k);
   else if(a==='szadd'||a==='szsub')szTap(+d.i,a==='szadd'?1:-1);
   else if(a==='waste'){const [u,dish,c]=fs.box,x=$('#g').value,g=!fs.typed&&fs.szn.some(n=>n)?szSum(szList(u,c,!fs.wo&&fs.w),fs.szn):x; // 重さを打っていなければ、数はそのまま、ごとの重さに直す
     $('#amt').outerHTML=amountBox(u,dish,g,c,fs.w,!fs.wo).replace(/<div class="prev"[^]*$/,'');prevFood()}
   else if(a==='addfood'){const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
-    const f=fs.food;addCopies([{n:f[0],g,v:rowV(f),...fidProp(ROWFID.get(f))}],fs.m);detailAdded()}
+    const f=fs.food;addCopies([{n:f[0],g,...soupRec(f,fs.sp?fs.sp.drunk:100),...fidProp(ROWFID.get(f))}],fs.m);detailAdded()}
   else if(a==='rough'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;roughForm()}
   else if(a==='missclear'){S.miss=[];save();keepRender()}
   else if(a==='nfrough'){missAdd(fs.q);fs.y=0;roughForm(fs.q.trim())}
@@ -11531,7 +11555,7 @@ document.addEventListener('click',ev=>{
   else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const eg=$('#exex');if(eg)eg.textContent=exExample(exRate());const rec=$('#exrec');if(rec)rec.hidden=S.exRate===EXREC}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   else if(a==='upfood'){const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
-    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;popId=e.id;if(isAI(e))markSeen([e.id]);save()}editDone()}
+    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;if(fs.sp){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);save()}editDone()}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
@@ -11621,6 +11645,7 @@ function onInput(el){
   if(el.id==='nick')nickDraft=el.value;
   if(el.classList&&el.classList.contains('grow'))growOne(el);
   if(el.dataset&&el.dataset.max){const c=$('#'+el.id+'-c'),n=lenOf(el.value),max=+el.dataset.max;if(c){c.textContent=countTx(n,max);c.classList.toggle('over',n>max)}} // 表示が無い欄でも、下の受け取りを止めない
+  if(el.id==='spct'&&fs&&fs.sp){const n=soupPct(el.value);if(n!=null){fs.sp.drunk=n;soupDraw()}}
   if(el.id==='q'){fs.q=el.value;foodRows()}
   else if(el.id==='bulk'){if(fs&&fs.bulk)fs.bulk.text=el.value}
   else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=cntRead(lineCnt(l),el.value);const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));$('#btot').innerHTML=bulkSum(bulkReady())}

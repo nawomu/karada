@@ -1090,6 +1090,31 @@ test('目安の内訳: いつもは出さず、目安の行を押すと「目安
   assert(v.indexOf('class="card move-card') < v.indexOf('data-act="span"') && /data-act="span"[^>]*>[^<]*<\/button><\/div><div class="card"><div class="sec-h"><h2>この3日間/.test(v), '日数のボタンは、直近の日の段のすぐ上');
   a.run('S.hideK=true;render()'); assert(!a.view().includes('go-why') && a.view().includes('<button class="why" data-act="why">'), '数字をかくす人は、言葉の行から開く');
 });
+test('汁を飲んだ割合: 表に「汁の塩分」がある麺だけ選べる。残した分だけ塩分を引き、記録に印 soup を残す。直す画面で元にもどせる。次は、前の割合で入る', () => {
+  const a = load({ guide: 1 }), body = () => a.$('#fbody').innerHTML;
+  const id = a.run("FID[FOODS.findIndex(f=>f[0]==='しょうゆラーメン')]"), share = a.run(`SOUP['${id}']`), salt = a.run(`FOODS[FID.indexOf('${id}')][IX.salt+FV]`);
+  assert.strictEqual(share, 50); assert(salt > 0);
+  assert.strictEqual(a.run("soupCut(50,100)"), 1); assert.strictEqual(a.run("soupCut(50,0)"), 0.5); assert.strictEqual(a.run("soupCut(60,50)"), 0.7);
+  a.run(`foodSheet(1);foodDetail(foodAt('${id}'))`);
+  assert(body().includes('id="soup"') && body().includes('data-act="soup" data-p="50"') && body().includes('id="spct"'), '汁の段が出る');
+  assert.deepStrictEqual(a.json('fs.sp'), { share: 50, drunk: 100, base: salt });
+  a.run("fs.sp.drunk=50"); a.$('#g').value = '500'; a.click('addfood');
+  const rec = () => a.json(`getDay(cur).foods.filter(e=>e.fid==='${id}')`);
+  assert.deepStrictEqual(rec()[0].soup, [50, 50]); assert.strictEqual(rec()[0].v[a.run('IX.salt')], Math.round(salt * 0.75 * 100) / 100, '塩分は、汁の半分の分だけ引く');
+  assert.strictEqual(rec()[0].v[a.run('IX.kcal')], a.run(`FOODS[FID.indexOf('${id}')][IX.kcal+FV]`), 'ほかの栄養素は変えない');
+  assert.strictEqual(a.run(`soupBase(getDay(cur).foods.find(e=>e.fid==='${id}'))`), salt, '元の塩分にもどせる');
+  assert(a.view().includes(tx(a, 'food.soup.row', { n: 50 })), '今日の行に「汁50%」');
+  assert.strictEqual(a.run(`lastSoup('${id}')`), 50); assert.deepStrictEqual(a.json(`soupRec(FOODS[FID.indexOf('${id}')]).soup`), [50, 50], '1回で入れる時は、前の割合');
+  // 直す画面:全部にもどすと、印が消えて塩分が元にもどる
+  const rid = rec()[0].id; a.run(`editFood('${rid}')`); assert.deepStrictEqual(a.json('fs.sp'), { share: 50, drunk: 50, base: salt });
+  a.run('fs.sp.drunk=100'); a.$('#g').value = '500'; a.click('upfood'); assert.strictEqual(rec()[0].soup, undefined); assert.strictEqual(rec()[0].v[a.run('IX.salt')], salt);
+  a.run(`editFood('${rid}')`); a.run('fs.sp.drunk=0'); a.$('#g').value = '500'; a.click('upfood'); assert.deepStrictEqual(rec()[0].soup, [50, 0]); assert.strictEqual(rec()[0].v[a.run('IX.salt')], Math.round(salt * 0.5 * 100) / 100);
+  // 形の点検:変な印は捨てる。全部(100)は印にしない。汁の無い食品には、段を出さない
+  assert.deepStrictEqual(a.json("[[50,50],[50,100],[0,50],[50,-1],[50.5,10],'x',[50]].map(s=>cleanFood({n:'a',g:1,m:0,v:[],soup:s}).soup||null)"), [[50, 50], null, null, null, null, null, null]);
+  assert.deepStrictEqual(a.json("['100','50','0','','abc','101','-1','33.4'].map(soupPct)"), [100, 50, 0, null, null, null, null, 33]);
+  a.run("foodSheet(1);foodDetail(FOODS.findIndex(f=>f[0]==='きんぴらごぼう'))"); assert(!body().includes('id="soup"') && a.run('fs.sp') === null);
+  assert.strictEqual(a.run("Object.keys(SOUP).filter(k=>!FID.includes(k)||!(FOODS[FID.indexOf(k)][IX.salt+FV]>0)||!(SOUP[k]>=1&&SOUP[k]<=99)).length"), 0, '表の「汁の塩分」は、塩分のある食品にだけ');
+});
 test('見せる栄養素: 小さいおかず(きんぴらごぼう)は、その品に多い栄養素を多い順に3つ。たんぱく質・脂質・糖質を決まりで並べない', () => {
   const a = load({ guide: 1 }), id = a.run("FID[FOODS.findIndex(f=>f[0]==='きんぴらごぼう')]");
   assert.strictEqual(a.run(`SHOW[FID.indexOf('${id}')]`), 'fib/fol/a');

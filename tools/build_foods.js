@@ -267,7 +267,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   // 会社の商品は、アプリでは別のファイル(foods-jp-co.js)。後ろに集めておき、cutAt で切り分ける
   const place = r => r['会社'] ? 2 : r['種別'] === '郷土料理' ? 1 : 0; // 並び: ふつうの食品 → 郷土料理 → 会社の商品
   const coAlias = [], coNames = new Set(table.rows.filter(r => r['会社'] && r['状態'] !== '廃止').map(r => r['名前'])), order = [...table.rows].sort((a, b) => place(a) - place(b));
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], shows = [], noWeight = [], waste = {}, sizes = {};
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], shows = [], noWeight = [], soup = {}, waste = {}, sizes = {};
   for (const r of order) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
     if (!new RegExp(`^${region}-\\d{4,}$`).test(id)) errors.push(`${at}: 番号の形が ${region}-0001 ではありません`);
@@ -313,6 +313,11 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
       const m = r['食べない所'].match(/^([^=|]{1,6})=([1-9]\d?)$/);
       if (!m || r['重さ']) errors.push(`${at}: 食べない所は「さや=50」の形(1〜99%)で書きます。重さが「不明」の食品には書けません「${r['食べない所']}」`);
       else waste[id] = [m[1], Number(m[2])];
+    }
+    // 汁の塩分 = その品の塩分のうち、汁(スープ)に入っている割合(%)。汁を残した時に、塩分をその分だけ引く。公式の数字が無い品は目安(ラーメン50・うどんそば60)
+    if (r['汁の塩分']) {
+      if (!/^[1-9]\d?$/.test(r['汁の塩分']) || !((r[nutCol[N.findIndex(n => n[0] === 'salt')]] ?? '').trim() > 0)) errors.push(`${at}: 汁の塩分は 1〜99 の数(%)で、塩分の値がある行にだけ書きます「${r['汁の塩分']}」`);
+      else soup[id] = Number(r['汁の塩分']);
     }
     for (const a of list(r['言いかえ'])) (r['会社'] ? coAlias : alias).push([a, name, 1]);
     // グループ = 仲間の言葉(味噌汁・ラーメンなど。| で区切って、いくつでも)。代表 = その言葉だけを言われたときに出す食品。
@@ -376,14 +381,14 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   }
   const live = order.filter(r => r['状態'] !== '廃止').map(place), from = [live.filter(x => x < 1).length, live.filter(x => x < 2).length]; // 郷土料理・会社の商品が始まる位置
   const cutAt = { foods: foods.length - coNames.size, alias: coAlias.length };
-  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, shows, tops, noWeight, waste, sizes, cutAt, from };
+  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, shows, tops, noWeight, waste, soup, sizes, cutAt, from };
 }
 /* ふつうの食品(co=false)か、会社の商品(co=true)だけを取り出す。形は readFoods のまま */
 function half(d, co) {
   const part = (a, n) => co ? a.slice(n) : a.slice(0, n), fids = part(d.fids, d.cutAt.foods), has = new Set(fids), pick = o => Object.fromEntries(Object.entries(o).filter(([id]) => has.has(id)));
   return { ...d, fids, foods: part(d.foods, d.cutAt.foods), readings: part(d.readings, d.cutAt.foods), groups: part(d.groups, d.cutAt.foods), shows: part(d.shows, d.cutAt.foods), alias: co ? d.alias.slice(0, d.cutAt.alias) : d.alias.slice(d.cutAt.alias), // 言いかえは先の物が勝つので、会社の商品が前
    
-    unit: pick(d.unit), waste: pick(d.waste), sizes: pick(d.sizes), noWeight: d.noWeight.filter(id => has.has(id)), tops: co ? {} : d.tops };
+    unit: pick(d.unit), waste: pick(d.waste), soup: pick(d.soup), sizes: pick(d.sizes), noWeight: d.noWeight.filter(id => has.has(id)), tops: co ? {} : d.tops };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -409,10 +414,10 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings, groups, shows, tops, noWeight, waste, sizes }, kana, cat = x => x) {
+function foodBlocks({ foods, unit, alias, readings, groups, shows, tops, noWeight, waste, soup, sizes }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
-    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst UNIT2=${JSON.stringify(sizes)}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ`,
+    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst UNIT2=${JSON.stringify(sizes)}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ\nconst SOUP=${JSON.stringify(soup)}; // 汁の塩分:その品の塩分のうち、汁に入っている割合%(元は foods.csv の「汁の塩分」)。読むのは soupOf だけ`,
     ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',' + one : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
@@ -433,7 +438,7 @@ const idBlocks = ({ fids, oldName, starters, builds, motos, supps, examples, veg
 });
 /* 会社の商品のファイル(foods-jp-co.js)。index.html の「CO」の所が、番号と合えば、ふつうの食品の後ろにつなぐ。番号は中身から作る短い字なので、中身が変われば変わる */
 const COFILE = path.join(ROOT, `foods-${L.APP_REGION}-co.js`), COTAG = /<script src="foods-jp-co\.js\?v=\w*"><\/script>/;
-const COKEYS = ['FOODS', 'FID', 'UNIT', 'UNIT2', 'NOWT', 'WASTE', 'ALIAS', 'YOMI', 'GRP', 'SHOW'];
+const COKEYS = ['FOODS', 'FID', 'UNIT', 'UNIT2', 'NOWT', 'WASTE', 'SOUP', 'ALIAS', 'YOMI', 'GRP', 'SHOW'];
 function coFile(d, kana, cat) {
   const body = Object.values(foodBlocks(d, kana, cat)).join('\n') + `\nconst FID=[${d.fids.map(str).join(',')}];`;
   const v = require('crypto').createHash('sha256').update(body + COKEYS).digest('hex').slice(0, 10);
