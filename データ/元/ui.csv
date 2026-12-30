@@ -484,7 +484,7 @@ food.freq,よく食べるもの,Often eaten,食品を足す画面。英語は未
 food.search,食品名でさがす,Search foods by name,食品を足す画面。英語は未確認
 food.search.ph,さがす(例:鮭、たまご),Search foods (e.g. egg),食品を足す画面。英語は未確認
 food.bulk.raw,「{t}」,“{t}”,読み取った元の言葉。英語は未確認
-food.bulk.title,まとめて入れる,Add several at once,食品を足す画面。英語は未確認
+food.bulk.title,文で書いて入れる,Add by writing,食品を足す画面。英語は未確認
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
 food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
@@ -656,7 +656,7 @@ weight.goal.pace,この{span}のペースだと、目標まで あと{range},"At
 weight.goal.paceFast,この{span}のペースだと、目標まで あと{range}。ペースが速めです,"At the pace of the last {span}, {range} to your target. The pace is rather fast",体重のカード。英語は未確認
 weight.top.week,7日前より {d}{wu},{d}{wu} vs. 7 days ago,今日の画面の一番上の体重。英語は未確認
 weight.top.goal,目標まで あと {n}{wu},{n}{wu} to target,今日の画面の一番上の体重。英語は未確認
-weight.top.add,今日の体重,Today’s weight,今日の画面の一番上の体重。英語は未確認
+weight.top.add,体重を入れる,Add weight,今日の画面の一番上の体重。英語は未確認
 weight.top.none,体重を入れると、ここに折れ線が出ます。,Enter your weight to see your line here.,今日の画面の一番上の体重。英語は未確認
 weight.top.one,明日も入れると、折れ線が始まります。,Enter it tomorrow too and your line begins.,今日の画面の一番上の体重。英語は未確認
 weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
@@ -754,6 +754,7 @@ hist.view.aria,履歴の見方,History view,履歴の画面。英語は未確認
 hist.view.sum,まとめ,Summary,履歴の画面。英語は未確認
 hist.view.flow,日記の流れ,Diary timeline,履歴の画面。英語は未確認
 common.cancel,やめる,Cancel,どの画面でも使う言葉。英語は未確認
+step.del,消す,Del,量のつまみの、最後の1つを消す所(幅44px)。英語は未確認
 common.delete,削除,Delete,どの画面でも使う言葉。英語は未確認
 common.notSelected,選んでいません,Not selected,どの画面でも使う言葉。英語は未確認
 common.copied,コピーしました,Copied,どの画面でも使う言葉。英語は未確認
@@ -833,18 +834,28 @@ settings.allDefault,すべて初期値,All default,目標・設定の画面。�
 settings.kcal,1日のカロリーの目安(kcal),Daily calorie target (kcal),目標・設定の画面。英語は未確認
 settings.kcalOwn,カロリーの目安は、下で自分で決めた {range} を使っています,Using the calorie range {range} you set below,目標・設定の画面。英語は未確認
 settings.kcalBand,目安の幅はこの数字の±{n},The range is this number ±{n},目標・設定の画面。英語は未確認
-settings.ranges,下限と上限は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
+settings.ranges,「少なくとも」と「ここまで」の数字は、どの栄養素も自由に書き換えられます。空欄は「制限なし」です。★を付けた項目は、今日の画面の上に出ます(いま{n}個・{max}個まで)。,"You can edit the lower and upper limit of any nutrient. Blank means no limit. Starred items appear at the top of the Today screen (now {n}, up to {max}).",目標・設定の画面。英語は未確認
 settings.lv.less,ひかえめ,Less,目標の画面。栄養素の名前を押すと出る段。英語は未確認
 settings.lv.base,ふつう,Normal,同上。英語は未確認
 settings.lv.more,多め,More,同上。英語は未確認
 settings.lv.most,もっと多め,Much more,同上。英語は未確認
 settings.lv.hint,名前を押すと「ひかえめ・多め」を選べます。,Tap a name to choose less or more.,目標の画面。英語は未確認
-settings.lower,下限,Min,目標・設定の画面。英語は未確認
-settings.upper,上限,Max,目標・設定の画面。英語は未確認
+setid.hint,スマホを替える時も,For a new phone too,設定の「名前とID」の右の小さい字(IDを作る前だけ)。英語は未確認
+setdata.hint,書き出す・読みこむ,Export or import,設定の「データ」の右の小さい字。英語は未確認
+fab.label,記録,Log,右下の丸い「＋」の下の字。英語は未確認
+settings.lower,少なくとも,At least,目標・設定の画面。英語は未確認
+settings.upper,ここまで,Up to,目標・設定の画面。英語は未確認
 settings.pinAria,{name}をいつも見る項目にする,Pin {name},目標・設定の画面。英語は未確認
-settings.initial,初期値 {range},Default {range},目標・設定の画面。英語は未確認
-settings.lowerAria,{name}の下限,Lower limit of {name},目標・設定の画面。英語は未確認
-settings.upperAria,{name}の上限,Upper limit of {name},目標・設定の画面。英語は未確認
+settings.initial,初期値 {range} に戻す,Back to default {range},目標・設定の画面。英語は未確認
+settings.lowerAria,{name}は、少なくとも,At least this much {name},目標・設定の画面。英語は未確認
+settings.upperAria,{name}は、ここまで,Up to this much {name},目標・設定の画面。英語は未確認
+settings.kcal.back,前の {n}kcal に戻す,Back to {n} kcal,1日の目安を手で変えた時、欄のすぐ下のボタン。英語は未確認
+slot.0,メイン,Main,アカウントの切りかえ(持ち主の端末だけに出る)。英語は未確認
+slot.1,テスト1,Test 1,アカウントの切りかえ(持ち主の端末だけに出る)。英語は未確認
+slot.2,テスト2,Test 2,アカウントの切りかえ(持ち主の端末だけに出る)。英語は未確認
+slot.3,新しい人,New user,アカウントの切りかえ(持ち主の端末だけに出る)。英語は未確認
+slot.aria,アカウントの切りかえ,Switch account,アカウントの切りかえの帯の読み上げ。英語は未確認
+slot.ng,切りかえられませんでした。もう一度お試しください。,Couldn't switch. Please try again.,アカウントの切りかえ。英語は未確認
 settings.reset.one,変更した{n}項目を初期値に戻す,Reset {n} changed item to default,目標・設定の画面。英語は未確認
 settings.reset.other,変更した{n}項目を初期値に戻す,Reset {n} changed items to default,目標・設定の画面。英語は未確認
 settings.defaultNote,初期値は、たんぱく質・脂質・炭水化物が上の「コース」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。,"Defaults for protein, fat and carbs come from the eating styles above; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.",目標・設定の画面。英語は未確認
@@ -1043,7 +1054,7 @@ ex.direct.head,数字をそのまま入れる,Enter a number directly,運動の�
 ex.direct.note,エアロバイクやゲーム、スマートウォッチ(Apple Watch など)に出た消費カロリーを入れます,"Enter the calories shown by an exercise bike, game or smartwatch (such as Apple Watch)",運動の画面。英語は未確認
 ex.direct.nameEg,例:Zwift,e.g. Zwift,運動の画面。英語は未確認
 ex.direct.go,記録する,Log,運動の画面。英語は未確認
-ex.calc.head,時間から計算する,Calculate from time,運動の画面。英語は未確認
+ex.calc.head,した運動を選ぶ,Choose your workout,運動の画面。英語は未確認
 ex.calc.noteHidden,記録した体重で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.calc.note,体重 {kg}{wu} で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}{wu} (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.per30,30分で {n}kcal,{n}kcal per 30 min,運動の画面。英語は未確認
@@ -1534,6 +1545,10 @@ sns.set.bio.ph,好きな食べ物や、がんばっていること,"Favourite fo
 sns.set.bio.note,あなたのプロフィールを開いた人が読めます。空にして保存すると消えます。,Anyone who opens your profile can read this. Save it empty to remove it.,みんなの日記(SNS。試し)。英語は未確認。自己紹介の欄の下
 sns.set.save,保存して戻る,Save and go back,みんなの日記。英語は未確認。設定の窓の、表示名と自己紹介をまとめて保存するボタン
 sns.set.saved,保存しました。,Saved.,みんなの日記。英語は未確認。設定の窓を保存して閉じた後の知らせ
+sns.feel.go,気持ちを送る,Send a reaction,みんなの日記の、相手に届く反応のボタン。英語は未確認
+sns.feel.did,送りました,Sent,みんなの日記の、反応を送った後のボタン。英語は未確認
+sns.gb.own,自分用,For you,グーとブーの左の小さい字(相手には見えない)。英語は未確認
+sns.me.edit,名前・アイコンを変える,Change name or icon,自分のプロフィールの箱。英語は未確認
 sns.face.h,アイコン,Icon,みんなの日記(SNS。試し)。英語は未確認。設定の窓の、顔を選ぶ所の見出し
 sns.face.note,プロフィールと日記に出ます。写真は、まだ使えません。,Shown on your profile and diary. Photos are not available yet.,みんなの日記(SNS。試し)。英語は未確認。顔を選ぶ所の下
 sns.face.letter,表示名の1字,First letter of your name,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前(読み上げ)
@@ -1568,7 +1583,9 @@ sns.pub.none,非公開,Private,みんなの日記(SNS。試し)。英語は未�
 sns.pub.flow.note,タイムラインと、あなたのプロフィールに出ます。,Appears on the timeline and your profile.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
 sns.pub.page.note,あなたのプロフィールにだけ出ます。タイムラインには出ません。,"Appears only on your profile, not on the timeline.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明
 sns.pub.none.note,ほかの人には見えません。自分のプロフィールには出ます。,Nobody else can see it. It stays on your own profile.,みんなの日記(SNS。試し)。英語は未確認。出し方の説明
-sns.pub.hide,自分だけに見えるようにする,Make this entry private,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓のスイッチ
+sns.pub.all,みんなに公開,Everyone,日記を書く窓の、公開の選び方。英語は未確認
+sns.pub.aria,だれに見せますか,Who can see this,日記を書く窓の、公開の選び方の読み上げ。英語は未確認
+sns.pub.hide,自分だけ,Only me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓のスイッチ
 sns.pub.toPrivate,自分だけに見えるようにする,Make private,みんなの日記(SNS。試し)。英語は未確認。出した後の切りかえ
 sns.pub.toPublic,タイムラインでみんなに公開する,Make public,みんなの日記(SNS。試し)。英語は未確認。出した後の切りかえ
 sns.pub.toPrivate.note,ほかの人に見えなくなります。自分のプロフィールには残ります。,Others will no longer see it. It stays on your profile.,みんなの日記(SNS。試し)。英語は未確認。自分のカードの「…」の説明
@@ -1585,19 +1602,18 @@ sns.auto.on,入れたら公開する,Share it right away,みんなの日記(SNS�
 sns.auto.off,自分で選んで公開する,I’ll choose what to share,みんなの日記(SNS。試し)。英語は未確認。選び方
 sns.auto.what,「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・記録が何日目か・その日の星です。量・カロリー・体重・写真は出ません。日記ごとに、非公開にもできます。,"With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, which day of logging it is and the day’s stars. Amounts, calories, weight and photos are not shown. You can make any entry private.",みんなの日記(SNS。試し)。英語は未確認。何が出るかの説明
 sns.write.title,どれに書きますか,What is it about?,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓
-sns.write.noEx,運動を入れてから書きます,Log a workout first,みんなの日記。日記を書く窓の、運動の行の小さい字(今日の運動がまだ無い時)。英語は未確認
 sns.write.exMore,＋ 運動を入れて書く,＋ Log a workout and write,みんなの日記。日記を書く窓の、運動を足す行。英語は未確認
 sns.write.none,まだ記録がありません,Nothing logged yet,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。食事の記録が無い欄
 sns.write.chat,ひとことだけ(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
 sns.write.with,いっしょに出る物:{names},Shown with it: {names},みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。公開する時に、ひとことと一緒に出る食べた物・運動の名前
 sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
-sns.photo.note,写真は、この端末の中だけに残ります。みんなの日記には、まだ出ません。,Photos stay on this device. They are not shared to the timeline yet.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
+sns.photo.note,写真は、ほかの人には見えません。この端末の中だけに残ります。,Other people can’t see your photos. They stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
 sns.pub.go,タイムラインでみんなに公開する,Share with everyone on the timeline,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(公開の時)
 sns.pub.goPrivate,自分だけに見えるように保存する,Save just for me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(「自分だけに見えるようにする」を入れた時)
 sns.pub.what,出るのは、表示名・タイプ・ひとこと・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重・写真は出ません。,"Others see your display name, type, note, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories, weight and photos are not shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
 sns.pub.over,公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Notes on public entries can be up to {max} characters. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
-sns.pub.tooLong,公開する日記のひとことは、{n}字までです。短くするか、「{hide}」を入れると保存できます。,"Notes on public entries can be up to {n} characters. Shorten it, or turn on “{hide}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
+sns.pub.tooLong,公開する日記のひとことは、{n}字までです。短くするか、「{hide}」を選ぶと保存できます。,"Notes on public entries can be up to {n} characters. Shorten it, or turn on “{hide}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
 sns.pub.exAuto,運動をタイムラインに出せるのは、1日{n}件までです。この日記は、プロフィールにだけ出ます。,You can put up to {n} workouts a day on the timeline. This one will appear on your profile only.,みんなの日記(SNS。試し)。英語は未確認。運動の4件目から。数は LIMITS.snsExFlow
 sns.demo.name.mame,まめ太(見本),Mameta (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
 sns.demo.name.kome,こめ子(見本),Komeko (sample),みんなの日記の見本の人(試しの間だけ。本物の裏側につないだら消す)。英語は未確認
@@ -1678,7 +1694,7 @@ meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n}
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
 mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 toku.aria,トックリーのひとこと:{text} 押すと次へ,Tokkuri says: {text} Tap for another,今日の画面。読み上げ用。お酒を記録した日。名前は仮。英語は未確認
-food.bulk.short,まとめて,Several,食品を足す画面の、上の四角いボタン。英語は未確認
+food.bulk.short,文で書く,Write it,食品を足す画面の、上の四角いボタン。英語は未確認
 food.rough.short,カロリーだけ,Calories only,食品を足す画面の、上の四角いボタン。英語は未確認
 bias.title,食事ごとのかたより,Meal balance,履歴の「食事ごとのかたより」。英語は未確認
 bias.days,この4週間の {n}日,{n} days in the last 4 weeks,履歴の「食事ごとのかたより」。英語は未確認
