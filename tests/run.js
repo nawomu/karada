@@ -1244,7 +1244,7 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   assert.strictEqual(who(e('キウイ', 400)), null, 'カロリーが離れていれば借りない'); assert.strictEqual(who(e('キウイの何か', 53)), null);
   assert.strictEqual(who(e('キウイ', 53, 100, { ai: undefined, id: 'x' })), null, '自分で入れた記録には使わない');
   a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
-  assert(/class="am">[^<]*<\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
+  assert(/class="am ed">[^<]*<svg.*?<\/svg><\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
 test('声をかけるブロミー: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
   const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach( gasp)?"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
@@ -8164,7 +8164,7 @@ test('今日をたたむ: 入れた食事の中身は、たたんで出す。見
   let F = folds(); assert.strictEqual(F.length, 2, '入れた食事だけ(朝と昼)');
   assert(F.every(f => !/<details[^>]* open/.test(f)), '初めは、たたんである');
   const sum = f => plain(f.match(/<summary>[^]*?<\/summary>/)[0]);
-  assert.strictEqual(sum(F[0]), plain('なっとう' + tx(a, 'common.listSep') + 'ごはん' + '2品修正')); assert.strictEqual(sum(F[1]), plain('ラーメン1品修正'));
+  assert.strictEqual(sum(F[0]), plain('なっとう' + tx(a, 'common.listSep') + 'ごはん' + '2品修正閉じる')); assert.strictEqual(sum(F[1]), plain('ラーメン1品修正閉じる'));
   // 中に、品物の行・食事を見る・セットにする。外に、日記のひとこと
   assert.strictEqual((F[0].match(/class="item fd/g) || []).length, 2); assert(F[0].includes('data-act="mealview"') && F[0].includes('data-act="saveset"') && !F[1].includes('data-act="saveset"'));
   assert(!F.some(f => f.includes('あさのひとこと')) && a.view().includes('あさのひとこと'), '日記のひとことは、たたまない');
@@ -8419,7 +8419,7 @@ test('英語: 1つのときは単数形。文どうしのあいだは空ける�
     assert(one !== two.replace('2', '1'), k + ' ' + one);
   }
   a.run('S.days={};food(0,vec({kcal:100}),{m:0})');
-  assert(/>1 item [A-Z]/.test(a.view()), '今日の画面の1品');
+  assert(/>1 item <span class="mo">[A-Z]/.test(a.view()), '今日の画面の1品');
   a.run("tab='goals'"); assert(!/\)\.\S/.test(textOf(a.view())), '目標の画面');
   assert(a.run("joinSentences('A.','B.')") === 'A. B.' && a.run("t('nutsheet.body.eatenMark')").startsWith(' '));
   a.run("tab='settings';C={token:'K',gone:1,known:{},queue:[]}"); assert(!/[a-z]\.[A-Z]/.test(textOf(a.view())), '使えないIDの知らせ'); a.run('C=null');
@@ -8692,6 +8692,19 @@ test('点検2の残り: 切りかえは、送り待ちを送ってから。こ�
 });
 test('点検2の残り: 別のタブで切りかえても、書いている窓を閉じるまで開き直さない', () => {
   const a = load({ guide: 1 }, { 'karada.slots': '1' }); a.run("var Q=[];setTimeout=f=>(Q.push(f),Q.length);foodSheet(0);slotMoved()"); assert(!a.reloads); a.run('closeSheet();Q.forEach(f=>f())'); assert(a.reloads);
+});
+test('版175 量: 1/2本が1つ分の物は、まるごと1本を元に数える。何分の1のボタンも1本が元', () => {
+  const a = load({ guide: 1 }); assert.deepStrictEqual(a.json("wholeOf(['1/2本',100])"), ['1本', 200]); assert.deepStrictEqual(a.json("wholeOf(['カップ1/2杯',100])"), ['カップ1杯', 200]); assert.deepStrictEqual(a.json("wholeOf(['2枚',100])"), ['2枚', 100]);
+  assert.strictEqual(a.run("partSay('1/2本')"), '1本の半分'); assert.strictEqual(a.run("partSay('1/4束')"), '1束の4分の1'); assert.strictEqual(a.run("partSay('1枚')"), '1枚');
+  assert.strictEqual(a.run("amtN({g:160},['1/2本',100])"), '0.8本'); assert.strictEqual(a.run("amtN({g:100},['1/2本',100])"), '0.5本'); assert.strictEqual(a.run("amtN({g:150},['1/2本',100])"), '0.75本'); assert.strictEqual(a.run("amtN({g:200},['1/2本',100])"), '1本');
+  assert(!a.json('Object.values(UNIT).filter(u=>/\\d\\/\\d/.test(u[0])).map(u=>amtN({g:u[1]},u))').some(x => !x || x.includes('/')), '分数の1つ分は、どれも数で出る');
+  a.run("foodSheet(0);foodDetail(foodAt('jp-1200'))"); const h = a.$('#fbody').innerHTML;
+  assert(h.includes('1本=200g') && !h.includes('1/2本')); for (const [g, l] of [[20, '1/10'], [40, '1/5'], [50, '1/4'], [66.7, '1/3'], [100, '半分'], [200, '1本']]) assert(h.includes(`data-g="${g}">${l}<`), l);
+});
+test('版175 ×は2段階: 行の×だけでは消えない。直す印と「削除」がある', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});mutDay().ex.push({id:'x1',n:'あるく',mets:null,min:30,kcal:200});save();tab='today';render()"); const v = a.view();
+  assert(v.includes('data-act="delarm"') && !/class="x" data-act="(delfood|delex|askdel)"/.test(v)); assert(/class="delb" data-act="delfood" data-id="a"/.test(v) && /class="delb" data-act="delex"/.test(v)); assert(v.includes('class="am ed"'));
+  a.click('delfood', { id: 'a' }); assert.strictEqual(a.run('getDay(cur).foods.length'), 0); a.click('undo'); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
 });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)

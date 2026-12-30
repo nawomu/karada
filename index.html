@@ -167,7 +167,10 @@ html[lang=en] .lgnm small{font-size:.345em}
 .item .nm small.inl{display:inline}
 .item .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px}
 .item button.nm{text-align:left;min-height:40px}
-.item button.nm small::after{content:" ›"}
+.item button.nm small::after{content:" ›"} .item button.nm small.inl2::after{content:none}
+.am.ed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;color:var(--ink)} .am.ed svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round} .item.fd .nm small .am.ed::after{content:none}
+.item{position:relative} .delb{display:none;position:absolute;right:48px;top:50%;margin-top:-22px;height:44px;min-width:76px;padding:0 14px;border-radius:999px;background:var(--warn);color:var(--bg);font-weight:700;font-size:14px} .item.arm .delb{display:block;animation:delin .18s ease-out} .item.arm>.num,.item.arm>.pbtn{visibility:hidden} .item.arm .x{color:var(--ink);border:1px solid var(--edge)} @keyframes delin{from{transform:translateX(24px);opacity:0}}
+.mfold[open] summary::after{content:"▴"} .mfold .mc,.mfold[open] .mo{display:none} .mfold[open] .mc{display:inline} .chips.fr{flex-wrap:wrap;overflow:visible} .chips.fr .chip{padding-left:10px;padding-right:10px}
 .item.fd>.num{flex:none;width:72px;text-align:right;align-self:flex-start;margin-top:1px} .item.fd .nm small{margin-right:-82px;line-height:1.6} .item.fd .nm small span{white-space:nowrap} .item.fd .nm small .am{margin-right:4px} .item.fd .nm small .am::after{content:" ›"} .item.fd button.nm small:not(.inl)::after{content:none} .item.fd .nm small b{margin-left:1px;color:var(--ink);font-weight:600} /* 栄養素の行は、カロリーの下まで使う(72+すき間10) */
 .askl .rtag{margin:0 0 4px} .askl .askt{display:block} .askl button.nm small::after{content:none}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
@@ -4995,9 +4998,10 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.174'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.175'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
+  parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
   searchText:100,   // さがす欄の字数。長い文を貼ると、調べるのに何秒も止まるため
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
   // さがす一覧
@@ -8701,8 +8705,13 @@ const amtE=e=>amtOf(recKey(e),e.g);
 const unitRec=e=>{if(e.rough)return ['',100];const k=recKey(e),f=UNIT[k]?null:(S.myFoods||[]).length?allFoods().slice(FOODS.length).find(f=>rowKey(f)===k):null;return UNIT[k]||(f&&unitOf(f))||null};
 /* 「1枚」の3つ分を「3枚」にする。数が1つだけの呼び名(1枚・茶碗1杯・1本(350ml))は数を入れかえ、ほか(1/2本・2枚)は「×3」を付ける */
 const unitN=(l,n)=>n===1?l:LANG==='ja'&&/^\D*1(?![\d\/])\D*(\(.*\))?$/.test(l)?l.replace('1',n):`${l}×${n}`;
+/* 1つ分が「1/2本=100g」のような分数の物は、まるごと1つ(1本=200g)を元に数える。分数でなければ、そのまま。元は表の1つ分だけで、ここで計算する */
+const FRACL=/(\d+)\/(\d+)/;
+const wholeOf=u=>{const m=u&&u[0]&&FRACL.exec(u[0]);return m?[u[0].replace(FRACL,'1'),Math.round(u[1]*m[2]/m[1]*10)/10]:u};
+/* 「1/2本」を「1本の半分」と書く。分数でない物・英語は、そのまま */
+const partSay=l=>{const m=LANG==='ja'&&FRACL.exec(l||'');return m&&m[1]==='1'?l.replace(FRACL,'1')+(m[2]==='2'?t('amt.half'):t('amt.frac',{n:m[2]})):l};
 /* 食べた数で書いた量。0.1きざみ(と 1/4・1/3)まで「0.3個」と書く。それより細かい数は空(g だけで出す) */
-const amtN=(e,u=unitRec(e))=>{if(!u||!(u[1]>0))return '';const n=Math.round(e.g/u[1]*100)/100;return n>0&&(n%.5===0||u[0]&&(n===.25||n===.33||Math.abs(n*10-Math.round(n*10))<1e-9))?(u[0]?unitN(u[0],n):'×'+n):''};
+const amtN=(e,u0=unitRec(e))=>{const u=wholeOf(u0);if(!u||!(u[1]>0))return '';const n=Math.round(e.g/u[1]*100)/100;return n>0&&(n%.5===0||u[0]&&([.25,.33,.67,.75].includes(n)||Math.abs(n*10-Math.round(n*10))<1e-9))?(u[0]?unitN(u[0],n):'×'+n):''};
 /* 食べた物の行で、量の横に出す栄養素。「いつも見る項目」(設定の★)の上から3つ(カロリーは右に出ているので除く)。はじめは、たんぱく質・脂質・炭水化物。データが無い物は書かない。1行に収めるため、1以上は小数を出さない(くわしい数は、行を押した先) */
 const showOf=e=>{const f=e.rough||okMyId(e.fid)?null:FID.includes(e.fid)?e.fid:(x=>x&&FID[FOODS.indexOf(x)])(tabOf(e.n)),s=f&&SHOW[FID.indexOf(f)];return s?s.split('/').map(k=>IX[k]):[]}; // その食品で見せる栄養素(元は foods.csv の「見せる栄養素」。AIが入れた物は名前で表につなぐ)
 const rowNut=e=>[...new Set([...showOf(e),...S.pins])].filter(i=>i!==IX.kcal&&valOf(e,i)!=null).slice(0,LIMITS.rowNut).map(i=>{const x=valOf(e,i)*e.g/100;return `<span>${N[i][1]}<b class="num">${x>=1?r0(x):r1(x)}</b>${N[i][2]}</span>`}).join(' ');
@@ -9322,7 +9331,10 @@ const ckBtn=(act,on,label,k)=>`<button class="ckb" data-act="${act}"${k?` data-k
 function keepStorage(){const s=navigator.storage;if(!s||!s.persist||!hasRec()||/Firefox/.test(navigator.userAgent||''))return;
   s.persisted().then(on=>on||s.persist()).catch(()=>{})}
 /* 食事の欄に出す「AI待ち」の文と、済んだあとの「もとの文」。押すと直せるのは、待ちの間だけ */
-function askRows(mi){return asksOf(cur,mi).map(n=>{const del=`<button class="x" data-act="askdel" data-id="${esc(n.id)}" aria-label="${t('common.deleteNamed',{name:t('aiask.name')})}">×</button>`;
+/* 行の×。押しても消えず、横に「削除」が出る。もう1回×で、やめる。出ている印は画面だけ(.arm)で、ほかを押すか、描き直すと消える */
+const delTwo=(act,id,name)=>`<button class="delb" data-act="${act}" data-id="${esc(id)}" aria-label="${t('common.deleteNamed',{name})}">${t('common.delete')}</button><button class="x" data-act="delarm" aria-expanded="false" aria-label="${t('common.deleteNamed',{name})}">×</button>`;
+function delArm(b){const row=b&&b.closest('.item'),on=!!row&&!row.classList.contains('arm');document.querySelectorAll('.item.arm').forEach(x=>{x.classList.remove('arm');x.querySelector('.x').setAttribute('aria-expanded','false')});if(on){row.classList.add('arm');b.setAttribute('aria-expanded','true')}}
+function askRows(mi){return asksOf(cur,mi).map(n=>{const del=delTwo('askdel',n.id,t('aiask.name'));
   return n.done?`<div class="item askl"><span class="nm"><small>${t('aiask.done',{t:esc(n.text)})}</small></span>${del}</div>`:
     `<div class="item askl"><button class="nm" data-act="askedit" data-id="${esc(n.id)}"><span class="rtag">${t('aiask.wait')}</span><span class="askt">${esc(n.text)}</span><small>${phr(C&&C.ai?t('aiask.how',{app:APPNAME,wait:t('aiask.wait')}):t('aiask.howOff'))}</small></button>${del}</div>`}).join('')}
 /* まとめて入れる欄の文を、そのままAIに任せる(読み取らない)。b.ask は、直している頼みごとの id */
@@ -9428,7 +9440,7 @@ function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net
   return o}
 /* 入れた食事の中身は、たたんで出す(阿部さん 2026-12-30「終わったことそんなに見ない」「タップしたら開いてみる」)。見出しは、食べた物の名前を1行(入りきらない分は…)と品数。
    開いているかは openG(メモリだけ。保存しない。日ごとに別。ほかの日を開くと、たたんだ形から)。AIを待つ文と、日記のひとことは、たたまない(外に出す) */
-const mealFoldHead=(mi,its,og='meal'+mi+'@'+cur)=>`<details class="mfold" data-og="${og}"${openG.has(og)?' open':''}><summary><span class="mnm">${its.map(e=>esc(foodNm(e))).join(t('common.listSep'))}</span><span class="mct">${t('meal.fold.count',{n:its.length,count:its.length})} ${t('common.edit')}</span></summary>`;
+const mealFoldHead=(mi,its,og='meal'+mi+'@'+cur)=>`<details class="mfold" data-og="${og}"${openG.has(og)?' open':''}><summary><span class="mnm">${its.map(e=>esc(foodNm(e))).join(t('common.listSep'))}</span><span class="mct">${t('meal.fold.count',{n:its.length,count:its.length})} <span class="mo">${t('common.edit')}</span><span class="mc">${t('common.close')}</span></span></summary>`;
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const vs=viewStats(),day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=vs,planned=planOf(cur);
   const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
@@ -9482,8 +9494,8 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
         b:gd>1?`<span class="nw">${t('today.ex.sumDays',{n:gd,count:gd,sum:`<span class="num">${exSum}</span> kcal`})}</span>`:''}))+'</p>'})():nd>1&&exSum&&(!hk||spanMin)?`<p class="note" style="margin:0 0 6px">${t('today.ex.inDays',{n:nd,count:nd,sum:hk?t('common.minutes',{n:spanMin}):`<b class="num">${exSum}</b> kcal${spanMin?`${t('common.open')}${t('common.minutes',{n:spanMin})})`:''}`})}</p>`:'')+
     (tr?`<p class="note" style="margin:0 0 8px"><b style="display:block;font-size:14px;color:var(--ink)">${tr.word}</b>${(span=>hk?t('today.trend.hidden',{span}):t('today.trend.shown',{span,now:`<span class="num">${tr.now}</span>`,usual:`<span class="num">${tr.usual}</span>`}))(cur===TODAY()?t('common.last7'):t('today.trend.to'))}</p>`:'')+
     hkLine(cur,day)+hkAlert(cur,day)+
-    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small>${e.min?t('common.minutes',{n:e.min}):t('today.ex.byNumber')}</small></button><b class="num" style="color:var(--move)">${kcRow(e.kcal)}</b>
-      ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}<button class="x" data-act="delex" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(e.n)})}">×</button></div>${postLine(cur,'x:'+e.id)}`).join(''):`<div class="empty">${t('common.noRecords')}</div>`)+'</div>';
+    (day.ex.length?day.ex.map(e=>`<div class="item${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small class="inl2"><span class="am ed">${e.min?t('common.minutes',{n:e.min}):t('today.ex.byNumber')}${PICO}</span></small></button><b class="num" style="color:var(--move)">${kcRow(e.kcal)}</b>
+      ${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}${delTwo('delex',e.id,esc(e.n))}</div>${postLine(cur,'x:'+e.id)}`).join(''):`<div class="empty">${t('common.noRecords')}</div>`)+'</div>';
   // 食事
   h+=copyRow();
   const earn=earnAt();
@@ -9493,8 +9505,8 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
     h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+
-      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am">${amtFull(e)}</span>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        <button class="x" data-act="delfood" data-id="${esc(e.id)}" aria-label="${t('common.deleteNamed',{name:esc(foodNm(e))})}">×</button></div>`).join(''):mealEmpty(mi,m))+
+      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am ed">${amtFull(e)}${PICO}</span>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+        ${delTwo('delfood',e.id,esc(foodNm(e)))}</div>`).join(''):mealEmpty(mi,m))+
       (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
   });
   h+=undoCard(cur)+boardCard(cur)+diaryCard(cur); // 伝言板と日記は食事の欄のすぐ下。上に置くと、食べた量とブロッコZが下がる(阿部さん 2026-12-28)
@@ -12271,7 +12283,7 @@ function seekFoods(list,word){
 // 一覧の数字は1食の量で見せる(100gあたりでは、食べる量のカロリーが分からないため)。料理のほかは、並べ替えたときだけ、くらべやすい100gあたりに戻す
 const listUnit=f=>f[1]===CAT.dish||cntOf(rowKey(f))||SUPPL.includes(rowKey(f))?UNIT[rowKey(f)]||null:fs.sort===''?unitOf(f):null;
 const pu=(f,i)=>{const u=listUnit(f);return f[i]==null?null:u?(i===IX.kcal+FV?Math.round(f[i]*u[1]/100):Math.round(f[i]*u[1])/100):f[i]};
-const perText=f=>{const u=listUnit(f);return !u?t('food.per.g100'):cntOf(rowKey(f))?t('food.per.official',{unit:u[0]}):f[1]===CAT.dish?t('food.per.unit',{unit:u[0]}):t('food.per.serving',{unit:u[0],g:u[1]})};
+const perText=f=>{const u=listUnit(f);return !u?t('food.per.g100'):cntOf(rowKey(f))?t('food.per.official',{unit:u[0]}):f[1]===CAT.dish?t('food.per.unit',{unit:partSay(u[0])}):t('food.per.serving',{unit:partSay(u[0]),g:u[1]})};
 function foodRows(){const fq=$('#fquick');if(fq)fq.hidden=!!(fs.q.trim()||fs.cat!==CAT.all||fs.sort!==''); // さがしている間は、前回の食事・セット・よく食べるものを隠す
   // 字を打っている間は、上のボタン2つと並べ替えの列もたたむ(キーボードの上に、結果が1件半しか見えなかったため)。並べ替えを選んでいるときは、外せるように残す
   const typing=!!fs.q.trim(),fold=(q,on)=>{const el=$(q);if(el)el.hidden=on};fold('#ftwo',typing);const fb=$('#fbody');if(fb&&fb.classList)fb.classList.toggle('typing',typing&&fs.cat===CAT.all&&fs.sort==='');fold('#fsort',fs.sort===''&&(typing||!fs.so));fold('#fmk',typing);mkDraw();
@@ -12419,7 +12431,7 @@ const setKcal=()=>{const its=fs.set.items.map(e=>({...e,g:e.rough?e.g:pf(e.g)||0
 function setForm(){const st=fs.set;
   $('#fbody').innerHTML=setHead(st,'back')+`<p class="note kbhide">${st.from?t('food.set.fromNote',{meal:MEALS[fs.m]}):t('food.set.note')}</p>${st.over?`<p class="note">${t('set.name.over',{n:SETITEMS})}</p>`:''}`+setName(st,t('food.set.egFood'))+
     `<div style="margin-top:12px">${st.items.map((e,i)=>{const f=rowOf(e),u=f&&unitOf(f),c=cntOf(recKey(e));
-      return `<div class="srow"><span class="nm">${esc(foodNm(e))}<small>${e.rough?t('food.roughRecord'):u?(c?t('food.per.official',{unit:esc(u[0])}):`${esc(u[0])}=${u[1]}g`):''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${isNaN(pf(e.g))?'':esc(cntShow(c,e.g))}" aria-label="${amtLabel(c,esc(foodNm(e)))}"><span>${amtUnit(c)}</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(foodNm(e))})}">×</button></div>`}).join('')}</div>`+
+      return `<div class="srow"><span class="nm">${esc(foodNm(e))}<small>${e.rough?t('food.roughRecord'):u?(c?t('food.per.official',{unit:esc(u[0])}):`${esc(wholeOf(u)[0])}=${wholeOf(u)[1]}g`):''}</small></span>${e.rough?'':`<input class="n" data-si="${i}" inputmode="decimal" value="${isNaN(pf(e.g))?'':esc(cntShow(c,e.g))}" aria-label="${amtLabel(c,esc(foodNm(e)))}"><span>${amtUnit(c)}</span>`}<button class="x" data-act="setrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(foodNm(e))})}">×</button></div>`}).join('')}</div>`+
     (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="setadd">＋ ${t('food.set.add')}</button>`:`<p class="note">${t('food.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+
     `<p class="note" id="stot">${setKcal()}</p>`+setFoot(st,'f','setsave','setdel')}
 /* セットを作る・直す窓。its=その食事に入れた記録(あれば、名前と中身を入れた形で開く。上限まで)。記録は変えない */
@@ -12867,9 +12879,11 @@ function padKey(k){const id=fs.pad&&$('#'+fs.pad)?fs.pad:fs.one?'gn':'g',e=$('#'
 function amtTyped(id){if(id==='aq')return;fs.typed=true;if(id==='gn')$('#g').value=gnRead($('#gn').value);szSync();const g=$('#g');if(g.classList)g.classList.toggle('long',String(g.value).length>GLONG);prevFood(id)}
 const soupBox=()=>{const sp=fs.sp;return sp?`<div class="soup" id="soup"><span>${t('food.soup.label')}</span>${SOUPSTEPS.map(([n,w])=>`<button class="chip${sp.drunk===n?' on':''}" data-act="soup" data-p="${n}" aria-pressed="${sp.drunk===n}">${w}</button>`).join('')}<input id="spct" class="n" inputmode="numeric" value="${sp.drunk}" aria-label="${t('food.soup.aria')}"><span>%</span></div><p class="note" style="margin:0 0 6px">${t('food.soup.note')}</p>`:''};
 const soupDraw=()=>{const el=$('#soup');if(el&&fs.sp){el.querySelectorAll('.chip').forEach(b=>{const on=+b.dataset.p===fs.sp.drunk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}prevFood()};
+/* 「何分の1」のボタン。x=まるごと1つの量、k=丸める細かさ。2つ以上で1食の物(唐揚げ5個)は、半分だけ */
+const partChips=(x,k)=>(REGION==='us'||k===1&&x!==1?[2]:LIMITS.parts).map(n=>[Math.round(x/n*(k===1?100:k))/(k===1?100:k),n===2?t('food.half'):'1/'+n]);
 function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b><span class="gkn" id="gkn"></span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
-    ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(u[0]),g:u[1]})}</p>`:''}
-    <div class="chips">${(c?[[c.n/2,t('food.half')]]:u?[...REGION==='us'?[]:[[4,'1/4'],[3,'1/3']].map(([k,l])=>[Math.round(u[1]/k*10)/10,l]),[Math.round(u[1]/2*10)/10,t('food.half')],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
+    ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(wholeOf(u)[0]),g:wholeOf(u)[1]})}</p>`:''}
+    <div class="chips fr">${(c?partChips(c.n,1):u?[...partChips(wholeOf(u)[1],10),[wholeOf(u)[1],esc(wholeOf(u)[0])],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
       .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
     ${soupBox()}</div><div class="prev" id="prev"></div><p class="note pnone" id="pnone"></p><details class="how" data-og="fnut"${openG.has('fnut')?' open':''}><summary>${t('look.fold')}</summary><div id="fnut"></div></details>`}
 // row は、食品の一覧に無い物(前の記録だけにある名前)を開くとき。1つ分は、前に食べた量
@@ -13081,7 +13095,7 @@ function editMin(){if(!xs.mets)return;const m=pf($('#em').value);if(m>0){const s
 /* ===== 操作 ===== */
 document.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('.cheerpub');if(!b)cheerOff()}); // ごほうびは、どこを押しても消える(「日記を書く」だけは、押せるように残す)
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
+  const b=ev.target.closest('[data-act]');if(document.querySelector('.item.arm')&&!(b&&['delarm','delfood','delex','askdel'].includes(b.dataset.act)))delArm(null);if(!b)return;const a=b.dataset.act,d=b.dataset;
   if(a==='dlgok'||a==='dlgno')return dlgClose(a==='dlgok');
   if(a==='paste')return pasteInto(b.dataset.to);
   lastBtn=b;
@@ -13302,6 +13316,7 @@ document.addEventListener('click',ev=>{
     addEx({n:cut($('#dn').value.trim(),LIMITS.nameMax)||t('common.move'),mets:null,min:m>0?m:null,kcal:k});save();closeSheet();render()}
   else if(a==='addex'){const min=pf($('#min').value);if(!(min>0&&min<=LIMITS.minutesMax))return refuse($('#min'),badMin());
     const e=EX[xs.sel];addEx({n:e[0],mets:e[1],min,kcal:exKcal(e[1],min),auto:true});save();closeSheet();render()}
+  else if(a==='delarm')delArm(b);
   else if(a==='delfood'||a==='delex'){delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);mealAgain()}
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
