@@ -239,6 +239,7 @@ plan.hint.many,{date}に +{up}kcal の予定があります。それまでの{n}
 plan.hint.manySome,{date}に +{up}kcal の予定があります。それまでの{n}日は 1日 約{cut}kcal 少なめにすると、少しならせます,+{up}kcal planned on {date}. About {cut}kcal less a day for the {n} days before evens out some of it,多めに食べる予定。英語は未確認
 today.undo.ai,AIの記録 {n}件を消しました,Deleted {n} AI records,今日の画面。英語は未確認
 today.undo.one,「{name}」を消しました,Deleted “{name}”,今日の画面。英語は未確認
+today.undo.moved,「{name}」を{day}へ移しました,Moved “{name}” to {day},今日の画面。日を移した時の帯。英語は未確認
 store.unsaved,保存できていません。「{settings}」の「書き出す」で控えを取ってください。,Not saved. Use Export in {settings} to keep a backup.,保存できていないときの一言。英語は未確認
 store.broken,前の記録の一部か全部が、読めませんでした。元の中身は残してあります。ファイルに書き出しますか?,Some or all of your saved records couldn't be read. The original data is kept. Export it to a file?,端末の保存がこわれていたとき、1回だけ出す窓。英語は未確認
 store.brokenCloud,この端末の記録が読めませんでした。クラウドから読みなおします。元の中身を、ファイルに書き出しますか?,This device's records couldn't be read. They will be loaded again from the cloud. Export the original data to a file?,同じ。クラウドを使っているとき。英語は未確認
@@ -454,6 +455,9 @@ common.countOf,{name}の数,Number of {name},どの画面でも使う言葉。�
 common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
 common.name,名前,Name,どの画面でも使う言葉。英語は未確認
 common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
+edit.day,日,Day,記録を直す窓。英語は未確認
+edit.day.bad,{from}から{to}までの日を選んでください。,Choose a day from {from} to {to}.,記録を直す窓。英語は未確認
+edit.gone,この記録は、ほかの端末かAIが消したため、変更は入っていません。,"This record was deleted on another device or by AI, so your change was not saved.",記録を直す窓。英語は未確認
 common.apply,この内容に変更する,Save changes,どの画面でも使う言葉。英語は未確認
 common.dishes.one,{n}品,{n} item,どの画面でも使う言葉。英語は未確認
 common.dishes.other,{n}品,{n} items,どの画面でも使う言葉。英語は未確認
@@ -466,6 +470,7 @@ food.added.msg.one,{meal}に {n}品 入れました,Added {n} item to {meal},食
 food.added.msg.other,{meal}に {n}品 入れました,Added {n} items to {meal},食品を足す画面。英語は未確認
 food.added.allUndone,入れた分は、すべて戻しました,Everything added was undone,食品を足す画面。英語は未確認
 food.added.again,もう一度入れる,Add again,食品を足す画面。戻した行。英語は未確認
+food.twice,{name}は、もう入っています。もう一度入れると、2回分になります。,{name} is already added. Adding it again will double it.,食品を足す画面。まとめて入れる物を2回押した時。英語は未確認
 food.added.againNamed,{name}をもう一度入れる,Add {name} again,食品を足す画面。戻した行の読み上げ。英語は未確認
 food.added.undone,戻しました,Undone,食品を足す画面。英語は未確認
 food.added.onDay,{day}の{meal}に入れました,"Added to {meal}, {day}",食品を足す画面。今日でない日に入れた時の知らせ。英語は未確認
@@ -869,6 +874,12 @@ slot.2,テスト2,Test 2,アカウントの切りかえ(持ち主の端末だけ
 slot.3,新しい人,New user,アカウントの切りかえ(持ち主の端末だけに出る)。英語は未確認
 slot.aria,アカウントの切りかえ,Switch account,アカウントの切りかえの帯の読み上げ。英語は未確認
 slot.ng,切りかえられませんでした。もう一度お試しください。,Couldn't switch. Please try again.,アカウントの切りかえ。英語は未確認
+slot.go,切りかえる,Switch,アカウントの切りかえ。英語は未確認
+slot.unsaved,まだ保存できていない記録があります。切りかえると、その記録は消えます。,Some records are not saved yet. Switching will lose them.,アカウントの切りかえ。英語は未確認
+slot.wipe,「新しい人」に入ると、前の「新しい人」の記録は、この端末から消えます。,Entering New user erases the previous New user’s records from this device.,アカウントの切りかえ。英語は未確認
+slot.del,「新しい人」で作ったID {n}件を消す,Delete {n} IDs made by New user,アカウントの切りかえ。英語は未確認
+slot.del.ask,クラウドから、このIDと記録を消します。ほかの端末で使っていると、そちらの記録も消えます。元に戻せません。{ids},These IDs and their records will be deleted from the cloud. Records on other devices using them will be lost too. This can’t be undone. {ids},アカウントの切りかえ。英語は未確認
+slot.del.ng,消せなかったIDがあります。つながる所で、もう一度お試しください。,Some IDs could not be deleted. Please try again when online.,アカウントの切りかえ。英語は未確認
 settings.reset.one,変更した{n}項目を初期値に戻す,Reset {n} changed item to default,目標・設定の画面。英語は未確認
 settings.reset.other,変更した{n}項目を初期値に戻す,Reset {n} changed items to default,目標・設定の画面。英語は未確認
 settings.defaultNote,初期値は、たんぱく質・脂質・炭水化物が上の「コース」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。,"Defaults for protein, fat and carbs come from the eating styles above; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.",目標・設定の画面。英語は未確認

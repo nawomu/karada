@@ -8541,6 +8541,64 @@ let failed = 0;
 const all = [];
 (async () => {
 // node tests/run.js 1/3 のように渡すと、3つに分けた1つめだけを回す(3つを同時に回せば、全部を見たことになる)
+/* ===== 直す・消す・戻るの直し(2026-12-31。版167。ONLY='戻る側の直し' node tests/run.js) ===== */
+const bar167 = a => a.run('undoIt?undoIt.list.map(r=>r.e&&r.e.id):null');
+test('戻る側の直し: 続けて消しても、押すたびに1つずつ、消した順の逆に戻せる', () => {
+  const a = load({ guide: 1 }); a.run("['a','b','c'].forEach(x=>food(0,vec({kcal:100}),{m:0,id:x,n:x}));render()");
+  const ids = () => a.json('getDay(TODAY()).foods.map(e=>e.id)');
+  ['a', 'c', 'b'].forEach(id => a.click('delfood', { id })); assert.deepStrictEqual(ids(), []);
+  a.click('undo'); assert.deepStrictEqual(ids(), ['b']); a.click('undo'); assert.deepStrictEqual(ids(), ['b', 'c']); a.click('undo'); assert.deepStrictEqual(ids(), ['a', 'b', 'c'], '並びも元どおり');
+  assert(!a.run('!!undoIt'), '全部戻したら、帯は出ない');
+  a.click('delfood', { id: 'a' }); a.run('openSheet()'); assert(!a.run('!!undoIt'), '窓を開いたら終わり');
+});
+test('戻る側の直し: 食べた物を別の日へ移せる。番号は同じで、元に戻せる', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵'});food(0,vec({kcal:50}),{m:1,id:'b',n:'豆'});render()");
+  const at = n => a.json(`getDay(shift(TODAY(),${n})).foods.map(e=>[e.id,e.m,e.g])`);
+  a.run("editFood('a')"); assert(a.$('#sheet').innerHTML.includes('id="ed" type="date"'));
+  const y = a.run('shift(TODAY(),-1)'), g = a.run("findRec('foods','a').g"); a.$('#g').value = String(g); a.run('editWas()');
+  a.$('#ed').value = a.run('shift(TODAY(),3)'); a.click('upfood'); assert.strictEqual(at(0).length, 2, '先の日へは移せない'); assert(isOpen(a));
+  a.$('#ed').value = y; a.click('emeal', { m: '2' }); a.click('upfood');
+  assert(!isOpen(a)); assert.deepStrictEqual(at(0).map(x => x[0]), ['b']); assert.deepStrictEqual(at(-1), [['a', 2, g]]);
+  assert(a.lastCreated.innerHTML.includes('へ移しました'));
+  a.click('undo'); assert.deepStrictEqual(at(0), [['a', 0, g], ['b', 1, a.run("findRec('foods','b').g")]], '日も食事も元どおり'); assert.deepStrictEqual(at(-1), []);
+});
+test('戻る側の直し: 運動も別の日へ移せる。日記のある運動には、日の欄を出さない', () => {
+  const a = load({ guide: 1 }); a.run("mutDay().ex.push({id:'x1',n:'歩く',mets:null,min:30,kcal:200});save();render();editEx('x1')");
+  a.$('#em').value = '30'; a.$('#ek').value = '200'; a.$('#ed').value = a.run('shift(TODAY(),-2)'); a.click('upex');
+  assert.deepStrictEqual(a.json('[getDay(TODAY()).ex.length,getDay(shift(TODAY(),-2)).ex.map(e=>[e.id,e.min,e.kcal])]'), [0, [['x1', 30, 200]]]);
+  a.click('undo'); assert.strictEqual(a.run('getDay(TODAY()).ex.length'), 1);
+  a.run("putPost(cur,'x:x1','走った',false);editEx('x1')"); assert(!a.$('#sheet').innerHTML.includes('id="ed"'));
+});
+test('戻る側の直し: 直す窓を開いている間に、ほかの端末が直した数は、さわっていなければ戻さない。消えていたら知らせる', () => {
+  const a = load({ guide: 1 }); realDlg(a); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});mutDay().ex.push({id:'x1',n:'歩く',mets:null,min:30,kcal:200});save();render()");
+  a.run("editEx('x1')"); a.run("Object.assign(findRec('ex','x1'),{min:60,kcal:400})"); a.$('#em').value = '30'; a.$('#ek').value = '200'; a.click('upex');
+  assert.deepStrictEqual(a.json("[findRec('ex','x1').min,findRec('ex','x1').kcal]"), [60, 400]);
+  a.run("editEx('x1')"); a.$('#em').value = '60'; a.$('#ek').value = '300'; a.click('upex'); assert.strictEqual(a.run("findRec('ex','x1').kcal"), 300, 'さわった時は、その数');
+  a.run("editFood('a')"); a.$('#g').value = '50'; a.run("editWas();Object.assign(findRec('foods','a'),{g:80,m:2})"); a.click('upfood'); assert.deepStrictEqual(a.json("[findRec('foods','a').g,findRec('foods','a').m]"), [80, 2]);
+  a.run("editFood('a')"); a.run("S.days[cur].foods=[]"); a.$('#g').value = '70'; a.click('upfood'); assert(!a.$('#dlg').hidden && plain(a.$('#dlg').innerHTML).includes('変更は入っていません')); a.click('dlgok');
+  a.run("editEx('x1')"); a.run("S.days[cur].ex=[]"); a.$('#em').value = '10'; a.$('#ek').value = '20'; a.click('upex'); assert(!a.$('#dlg').hidden, '運動も知らせる');
+});
+test('戻る側の直し: 前回の食事とセットは、2回目を押すと聞く。戻した後なら聞かない', () => {
+  const a = load({ guide: 1 }); realDlg(a); a.run("food(1,vec({kcal:100}),{m:0,id:'p',n:'卵'});food(1,vec({kcal:50}),{m:0,id:'q',n:'豆'});S.sets=[{id:'st-000000000001',n:'朝',items:[{n:'肉',g:10,v:vec({kcal:9})},{n:'米',g:10,v:vec({kcal:9})}]}];save();foodSheet(0)");
+  const n = () => a.run('getDay(TODAY()).foods.length'), set = a.run('S.sets[0].id');
+  a.click('copymeal'); assert.strictEqual(n(), 2); a.click('copymeal'); assert.strictEqual(n(), 2, 'まだ入らない'); a.click('dlgno'); assert.strictEqual(n(), 2);
+  a.click('copymeal'); a.click('dlgok'); assert.strictEqual(n(), 4, '入れると答えたら、入る');
+  a.click('useset', { id: set }); assert.strictEqual(n(), 6); a.click('unadd', { i: a.run('String(fs.added.length-1)') }); assert.strictEqual(n(), 4); a.click('useset', { id: set }); assert.strictEqual(n(), 6, '戻した後は、聞かずに入る');
+});
+test('戻る側の直し: 「新しい人」のIDは、自動では消さない。押した時だけ消す', async () => {
+  const id = 'a'.repeat(48), used = 'b'.repeat(48);
+  assert(!/setTimeout\(slotClean/.test(APPSRC), '4秒後に消す道が無い');
+  const a = load({ guide: 1 }, { 'karada.slots': '1', 'karada.slotdel': JSON.stringify([id, used]), 'karada.cloud~2': JSON.stringify({ token: used }) });
+  realDlg(a); a.run('var did=[];crpc=async(f,x)=>{did.push(x.p_token)}'); assert.deepStrictEqual(a.json('slotOld()'), [id]); assert(plain(a.run('slotOldBox()')).includes('1件を消す'));
+  a.click('slotdel'); assert.deepStrictEqual(a.json('did'), []); assert(a.$('#dlg').innerHTML.includes('••••aaaa')); a.click('dlgok'); await new Promise(r => setTimeout(r, 20)); assert.deepStrictEqual(a.json('did'), [id]); assert.strictEqual(a.run('slotOldBox()'), '');
+  assert.strictEqual(load({ guide: 1 }, { 'karada.slotdel': JSON.stringify([id]) }).run('slotOldBox()'), '', 'ふつうの人には出ない');
+});
+test('戻る側の直し: 切りかえで記録が消える時は、先に聞く', () => {
+  const a = load({ guide: 1 }, { 'karada.slots': '1', 'karada.v1~3': '{"guide":1,"days":{"2026-12-30":{"foods":[],"ex":[]}}}' });
+  realDlg(a); a.click('slot', { v: '3' }); assert(!a.reloads && 'karada.v1~3' in a.store && !a.$('#dlg').hidden); a.click('dlgno'); assert(!a.reloads);
+  a.click('slot', { v: '3' }); a.click('dlgok'); assert(a.reloads && !('karada.v1~3' in a.store));
+  const b = load({ guide: 1 }, { 'karada.slots': '1' }); realDlg(b); b.run('unsaved=true'); b.click('slot', { v: '1' }); assert(!b.reloads && plain(b.$('#dlg').innerHTML).includes('まだ保存できていない')); b.click('dlgok'); assert(b.reloads);
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする

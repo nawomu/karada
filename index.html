@@ -1028,6 +1028,7 @@ const WORDS={
 'plan.hint.manySome':['{date}に +{up}kcal の予定があります。それまでの{n}日は 1日 約{cut}kcal 少なめにすると、少しならせます','+{up}kcal planned on {date}. About {cut}kcal less a day for the {n} days before evens out some of it'],
 'today.undo.ai':['AIの記録 {n}件を消しました','Deleted {n} AI records'],
 'today.undo.one':['「{name}」を消しました','Deleted “{name}”'],
+'today.undo.moved':['「{name}」を{day}へ移しました','Moved “{name}” to {day}'],
 'store.unsaved':['保存できていません。「{settings}」の「書き出す」で控えを取ってください。','Not saved. Use Export in {settings} to keep a backup.'],
 'store.broken':['前の記録の一部か全部が、読めませんでした。元の中身は残してあります。ファイルに書き出しますか?','Some or all of your saved records couldn\'t be read. The original data is kept. Export it to a file?'],
 'store.brokenCloud':['この端末の記録が読めませんでした。クラウドから読みなおします。元の中身を、ファイルに書き出しますか?','This device\'s records couldn\'t be read. They will be loaded again from the cloud. Export the original data to a file?'],
@@ -1243,6 +1244,9 @@ const WORDS={
 'common.serving':['1食','1 serving'],
 'common.name':['名前','Name'],
 'common.editRecord':['記録を修正','Edit record'],
+'edit.day':['日','Day'],
+'edit.day.bad':['{from}から{to}までの日を選んでください。','Choose a day from {from} to {to}.'],
+'edit.gone':['この記録は、ほかの端末かAIが消したため、変更は入っていません。','This record was deleted on another device or by AI, so your change was not saved.'],
 'common.apply':['この内容に変更する','Save changes'],
 'common.dishes.one':['{n}品','{n} item'],
 'common.dishes.other':['{n}品','{n} items'],
@@ -1255,6 +1259,7 @@ const WORDS={
 'food.added.msg.other':['{meal}に {n}品 入れました','Added {n} items to {meal}'],
 'food.added.allUndone':['入れた分は、すべて戻しました','Everything added was undone'],
 'food.added.again':['もう一度入れる','Add again'],
+'food.twice':['{name}は、もう入っています。もう一度入れると、2回分になります。','{name} is already added. Adding it again will double it.'],
 'food.added.againNamed':['{name}をもう一度入れる','Add {name} again'],
 'food.added.undone':['戻しました','Undone'],
 'food.added.onDay':['{day}の{meal}に入れました','Added to {meal}, {day}'],
@@ -1658,6 +1663,12 @@ const WORDS={
 'slot.3':['新しい人','New user'],
 'slot.aria':['アカウントの切りかえ','Switch account'],
 'slot.ng':['切りかえられませんでした。もう一度お試しください。','Couldn\'t switch. Please try again.'],
+'slot.go':['切りかえる','Switch'],
+'slot.unsaved':['まだ保存できていない記録があります。切りかえると、その記録は消えます。','Some records are not saved yet. Switching will lose them.'],
+'slot.wipe':['「新しい人」に入ると、前の「新しい人」の記録は、この端末から消えます。','Entering New user erases the previous New user’s records from this device.'],
+'slot.del':['「新しい人」で作ったID {n}件を消す','Delete {n} IDs made by New user'],
+'slot.del.ask':['クラウドから、このIDと記録を消します。ほかの端末で使っていると、そちらの記録も消えます。元に戻せません。{ids}','These IDs and their records will be deleted from the cloud. Records on other devices using them will be lost too. This can’t be undone. {ids}'],
+'slot.del.ng':['消せなかったIDがあります。つながる所で、もう一度お試しください。','Some IDs could not be deleted. Please try again when online.'],
 'settings.reset.one':['変更した{n}項目を初期値に戻す','Reset {n} changed item to default'],
 'settings.reset.other':['変更した{n}項目を初期値に戻す','Reset {n} changed items to default'],
 'settings.defaultNote':['初期値は、たんぱく質・脂質・炭水化物が上の「コース」から、そのほかは国の基準(日本人の食事摂取基準2025年版)の「{ref}」の値(推奨量・目安量と耐容上限量など)から入れています。上の「{title}」で変えられます。合わない行は書き換えてください。','Defaults for protein, fat and carbs come from the eating styles above; the others come from the national standard (Dietary Reference Intakes for Japanese, 2025), “{ref}” row. Change that with “{title}” above. Edit any line that doesn’t fit.'],
@@ -4971,7 +4982,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.166'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.167'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8919,10 +8930,10 @@ function addedJelly(g){if(tab!=='today'||!g||!g.added)return;
   ms.forEach(m=>jelly(`#view .sum[data-ms="${m}"]`,'jr',late));
   if(g.st0==='under'&&g.day0===cur&&okDay!==cur&&heroState()==='ok'){okDay=cur;jelly(S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late)}}
 /* 消した記録は、数秒のあいだ「元に戻す」で戻せる。list の1件={day,key,at,e(消した記録。日記だけを消した時は無い),notes,photos} / name=日記を消した時の、消した物の名前 */
-let undoIt=null,undoT=0;
+let undoIt=null,undoT=0; // u.prev=その前に消した分。続けて消しても、押すたびに1つずつ戻せる(帯が消えるか窓を開いたら、全部終わり)
 const UNDOMS=6000,UNDOFADE=700;
 function undoBar(u){undoIt=u;clearTimeout(undoT);const old=$('.undo');if(old)old.remove();if(!u)return;
-  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):t('today.undo.one',{name:esc(u.name??u.list[0].e.n??t('aiask.name'))})}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
+  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):(u.to?t('today.undo.moved',{name:esc(foodNm(u.list[0].e)),day:relDay(u.to)||fmtDate(u.to,'slashw')}):t('today.undo.one',{name:esc(u.name??u.list[0].e.n??t('aiask.name'))}))}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
   // 消えるときは、まずうすくする。うすい間も帯は押す所をふさぐので、消えた直後の指が、下のボタンに当たらない(「元に戻す」は、うすい間も効く)
   undoT=setTimeout(()=>{b.classList.add('out');undoT=setTimeout(()=>undoBar(null),UNDOFADE)},UNDOMS)}
 // × とAIの記録の一覧から消すときの、共通の消し方
@@ -8930,7 +8941,7 @@ function delRecs(day,refs){const D=S.days[day],list=[];if(!D)return;
   refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at<0)return;const r={day,key,at,e:D[key].splice(at,1)[0]};
     if(key==='ex')Object.assign(r,dropDiary(day,'x:'+id)); // 運動を消すと、その投稿・コメント・写真も消す(食事は、品を全部消しても投稿は残す)
     list.push(r)});
-  if(list.length){list[0].notes=[...(list[0].notes||[]),...dropBlankPub(day)];save();keepRender();undoBar({list})}}
+  if(list.length){list[0].notes=[...(list[0].notes||[]),...dropBlankPub(day)];save();keepRender();undoBar({list,prev:undoIt})}}
 /* 食べ物が1つも無くなった食事の、文も写真も無い公開の日記(「食事を入れたら公開する」で出した物など)を外す。残すと、人には中身の無いカードが残り、次に入れた食べ物が、聞かずに公開される。
    外した分を返す(元に戻す時に、notesBack で戻す)。この端末で食べ物を減らす・移す所は、どれもここを通る */
 const blankPub=n=>!!pubOf(n)&&!n.text&&!n.ph;
@@ -10540,7 +10551,7 @@ function vSettings(){
     <div><h3>${t('set.recFrom.title')}</h3><p class="note" style="margin:0 0 10px">${t('set.recFrom.note',{crown:t('crown.title')})}</p>${S.recFrom?`<p class="idp">${t('set.recFrom.now',{date:fmtDate(S.recFrom,'slash')})}</p>`:''}
     <div class="duobtn"><button class="btn ghost" data-act="recfrom">${t('set.recFrom.go')}</button>${S.recFrom?`<button class="btn ghost" data-act="recfromoff">${t('set.recFrom.off')}</button>`:''}</div></div></div>`)}
   ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):t('setid.hint'),`<div class="sects">${snsNameSet()||`<div>${nickField()}</div>`}
-    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>`)}
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}${slotOldBox()}</div></div>`)}
   ${setFold('setai',t('ai.connect'),C&&C.ai?t('ai.madeUrl'):'',`<div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
@@ -11653,15 +11664,21 @@ function deviceClear(next){const tok=C&&C.token;C=null;csave();S=fromStored({});
 /* 切りかえる(題の下の帯を押す・見出しか帯を横に引く)。今の置き場所は、そのまま残る。「新しい人」は、入るたびにまっさら */
 const slotNm=n=>[t('slot.0'),t('slot.1'),t('slot.2'),t('slot.3')][n];
 const slotBar=()=>SLOTS?`<div class="slotbar" role="group" aria-label="${t('slot.aria')}">${[0,1,2,SLOTNEW].map(n=>`<button data-act="slot" data-v="${n}" aria-pressed="${n===SLOT}">${slotNm(n)}</button>`).join('')}</div>`:'';
-function slotGo(n){if(!SLOTS||![0,1,2,SLOTNEW].includes(n)||n===SLOT)return;
+/* 「新しい人」に、消えて困る物があるか */
+const slotUsed=()=>{try{const x=JSON.parse(lsGet(slotKey('karada.v1',SLOTNEW)))||{};return !!lsGet(slotKey('karada.cloud',SLOTNEW))||[x.days,x.weights].some(o=>o&&Object.keys(o).length)}catch(e){return true}};
+function slotGo(n,ok){if(!SLOTS||![0,1,2,SLOTNEW].includes(n)||n===SLOT)return;
+  const ae=document.activeElement;if(ae&&ae.blur)ae.blur(); // 打ったままの体重などを、先に入れる
+  if(!ok){const m=joinSentences(unsaved?t('slot.unsaved'):'',n===SLOTNEW&&slotUsed()?t('slot.wipe'):'');if(m)return ask(m,()=>slotGo(n,true),{ok:t('slot.go')})}
   try{if(n===SLOTNEW){const x=phRead(SLOTNEW);Object.keys(localStorage).filter(k=>k.endsWith('~'+SLOTNEW)).forEach(k=>localStorage.removeItem(k));if(typeof indexedDB!=='undefined')new Set(['',x.now,...Object.values(x.of)]).forEach(b=>indexedDB.deleteDatabase(phName(b,SLOTNEW)))}
     localStorage.setItem(SLOTKEY,String(n))}catch(e){return tell(t('slot.ng'))}
   scrollTo(0,0);location.reload()}
 const slotDel=()=>{try{const a=JSON.parse(lsGet(SLOTDEL));return Array.isArray(a)?a.filter(x=>/^[0-9a-f]{48}$/.test(x)):[]}catch(e){return []}};
 function slotMade(tok){if(SLOT===SLOTNEW)store(SLOTDEL,JSON.stringify([...new Set([...slotDel(),tok])]))} // 「新しい人」が自分で作ったIDだけ。入れたIDは入らない
-/* 「新しい人」で作ったIDを、ほかの置き場所にいる時に、クラウドから消す。どこかで使っているIDには触らない */
+/* 「新しい人」で作ったIDを、クラウドから消す。押した時だけ(自動で消すと、ほかの端末で使い始めたIDまで消えるため)。この端末のどこかで使っているIDには触らない */
+const slotBusy=tok=>[0,1,2].some(n=>(lsGet(slotKey('karada.cloud',n))||'').includes(tok)),slotOld=()=>SLOTS&&SLOT!==SLOTNEW?slotDel().filter(x=>!slotBusy(x)):[];
+const slotOldBox=()=>{const n=slotOld().length;return n?`<div class="duobtn" style="margin-top:10px"><button class="btn ghost" data-act="slotdel">${t('slot.del',{n})}</button></div>`:''};
 async function slotClean(){if(!SLOTS||SLOT===SLOTNEW)return;for(const tok of slotDel()){
-  if(![0,1,2].some(n=>(lsGet(slotKey('karada.cloud',n))||'').includes(tok)))try{await crpc('kr_delete',{p_token:tok})}catch(e){if(!['no_space','gone'].includes(e.message))return}
+  if(!slotBusy(tok))try{await crpc('kr_delete',{p_token:tok})}catch(e){if(!['no_space','gone'].includes(e.message))return}
   store(SLOTDEL,JSON.stringify(slotDel().filter(x=>x!==tok)))}}
 /* この端末のメインのIDが、持ち主の物か。設定の「名前とID」を開いた時だけ聞く(ふつうの人の通信を増やさない) */
 async function slotAsk(){if(SLOT||!C||C.gone)return;const c=C;let on;try{on=await crpc('kr_mine',{p_token:c.token})}catch(e){return}
@@ -11670,7 +11687,7 @@ function slotListen(){if(!SLOTS||typeof addEventListener!=='function')return;let
   addEventListener('storage',e=>{if(e.key===SLOTKEY)location.reload()}); // 別のタブで切りかえた
   addEventListener('touchstart',e=>{const x=e.touches[0];p=e.touches.length===1&&!document.body.classList.contains('open')&&e.target.closest&&e.target.closest('.slotbar,.datebar.top')?{x:x.clientX,y:x.clientY}:null},o);
   addEventListener('touchend',e=>{if(!p)return;const x=e.changedTouches[0],dx=x.clientX-p.x,dy=x.clientY-p.y;p=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))slotGo(SLOT+(dx<0?1:-1))},o);
-  addEventListener('touchcancel',()=>{p=null},o);setTimeout(slotClean,4000)}
+  addEventListener('touchcancel',()=>{p=null},o)}
 slotListen();
 const NEXTID='karada.next'; // 切りかえるID。開き直したあとに1回だけ使う(このタブだけ)
 let leaving=null; // 片づけてよいか確かめている間の控え。窓を閉じたら、片づけない
@@ -11809,6 +11826,8 @@ function lastMeal(m){const ks=Object.keys(S.days).filter(k=>k<cur).sort().revers
 const kcalOf=its=>r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
 /* 食事に足す。追加の窓は閉じないで、いま入れた分を窓の下に出す(「元に戻す」はまとめて入れた単位)。label は、まとめて入れたときの呼び名 */
 const copyFood=(e,m)=>{popId=uid();cheerArmed('m'+m);mutDay().foods.push({id:popId,n:e.n,g:e.g,m,v:e.v.slice(),...roughOf(e),...linkOf(e)});const id=popId;snsAutoPub(m);popId=id;return id};
+/* 前回の食事・セットを続けて押した時は、入れる前に聞く(まとめて倍になり、次の物を入れるとまとめて戻せなくなるため) */
+function addOnce(label,go){if(fs.added.some(a=>!a.gone&&!a.one&&a.n===label&&a.m===fs.m&&a.day===cur&&a.ids.some(id=>findRec('foods',id))))ask(t('food.twice',{name:label}),()=>{if(fs&&fs.added)go()},{ok:t('food.added.again')});else go()}
 function addCopies(its,m,label){if(!its.length)return;
   const again=its.length===1&&!label&&!its[0].rough?fs.added.findIndex(a=>!a.gone&&a.one&&a.day===cur&&a.m===m&&(e=>e&&recKey(e)===recKey(its[0])&&JSON.stringify(e.v)===JSON.stringify(its[0].v)&&e.g+its[0].g<=LIMITS.gramsMax)(findRec('foods',a.ids[0]))):-1;
   if(again>=0){const e=findRec('foods',fs.added[again].ids[0]);e.g=r2(e.g+its[0].g);popId=e.id;save();fs.dirty=true;return drawAdded(true,again)} // 「＋」を4回押したら、4行でなく「4枚」
@@ -11910,7 +11929,7 @@ function mealEdit(id){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret
   if(fs.ret==='list'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0}const p=e.rough?null:editAmt(e);Object.assign(fs,{id,view:null,typed:false,szt:false,nf:null},p&&p.set);
   $('#fbody').innerHTML=(fs.ret==='meal'?`<button class="chip" data-act="mealview">${t('meal.back')}</button>`:`<button class="chip" data-act="back">${t('common.back')}</button>`)+(p?`<h3 style="margin:14px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${p.box()}<button class="go f" data-act="upfood">${t('common.apply')}</button>`:
     `<div class="form">${roughEdit(e)}<button class="go f" data-act="uprough">${t('common.apply')}</button></div>`);
-  if(p)prevFood();setTop();barDraw();$('#fadd').hidden=true} // 直している間は、下の「いま入れた1つ」をしまう(同じ品の量が2か所に出るため)
+  if(p){prevFood();fs.m0=fs.m;editWas()}setTop();barDraw();$('#fadd').hidden=true} // 直している間は、下の「いま入れた1つ」をしまう(同じ品の量が2か所に出るため)
 const mealAgain=()=>{if(fs&&fs.view==='meal')mealDraw()}; // 確認の画面で消した・戻したとき
 // 直し終わったら、確認の画面から来たときは確認へ、そうでなければ閉じる
 function editDone(){if(fs&&fs.added){fs.dirty=true;if(fs.ret==='list'){backToList();drawAdded()}else mealOpen()}else{closeSheet();render()}}
@@ -12961,11 +12980,21 @@ const prevEx=()=>{$('#xk').textContent=kc(exKcal(EX[xs.sel][1],pf($('#min').valu
 const findRec=(key,id)=>getDay(cur)[key].find(e=>e.id===id);
 const editHead=`<div class="sh-h"><h3>${t('common.editRecord')}</h3>${closeBtn()}</div>`;
 const mealChips=m0=>`<div class="chips" style="flex-wrap:wrap;padding:0 0 10px">${MEALS.map((m,i)=>`<button class="chip s${m0===i?' on':''}" data-act="emeal" data-m="${i}" aria-pressed="${m0===i}">${m}</button>`).join('')}</div>`;
+/* 直す窓の「日」。まちがえた日に入れた記録を、消さずに移す。番号(id)はそのままなので、クラウドもほかの端末も、同じ記録の日が変わる。
+   日記のある運動は、日記の番号に日が入っているので、移す欄を出さない */
+const dayMin=()=>[shift(TODAY(),1-CLOUDKEEP),cur].sort()[0],dayMax=()=>[TODAY(),cur].sort()[1];
+const dayBox=()=>`<div class="field"><label for="ed">${t('edit.day')}</label><input id="ed" type="date" style="width:auto;min-height:40px" value="${cur}" min="${dayMin()}" max="${dayMax()}"></div>`;
+/* 選んだ日。欄が無い・空のままなら今の日、選べない日なら知らせて null */
+function dayIn(){const el=$('#ed'),v=el&&el.value||cur;if(DATEKEY.test(v)&&v>=dayMin()&&v<=dayMax())return v;refuse(el,t('edit.day.bad',{from:fmtDate(dayMin(),'slash'),to:fmtDate(dayMax(),'slash')}));return null}
+/* 直した記録を to の日へ移し、「元に戻す」の中身を返す。old=直す前の写し。同じ日なら null */
+function moveRec(key,id,to,old){const D=S.days[cur],at=D[key].findIndex(e=>e.id===id);if(to===cur||at<0)return null;const e=D[key].splice(at,1)[0],T=S.days[to]||(S.days[to]={foods:[],ex:[]});(T[key]||(T[key]=[])).push(e);return {list:[{day:cur,key,at,e:old,notes:dropBlankPub(cur)}],to}}
+/* 直している間に、ほかの端末かAIが消した */
+const editGone=()=>tell(t('edit.gone'));
 const roughEdit=e=>roughFields(e.n,e.v.map(x=>x==null?null:r1(x*e.g/100)));
-function editRough(e){fs={id:e.id,m:e.m};
+function editRough(e){fs={id:e.id,m:e.m,m0:e.m};
   $('#sheet').innerHTML=editHead+`<div class="sh-b"><div class="form">
     ${roughEdit(e)}
-    ${mealChips(e.m).replace('padding:0 0 10px','padding:12px 0 10px')}
+    ${mealChips(e.m).replace('padding:0 0 10px','padding:12px 0 10px')}${dayBox()}
     <button class="go f" data-act="uprough">${t('common.apply')}</button></div></div>`;
   openSheet()}
 // 量の欄。set は fs に入れる物、box はそのあとで作る欄
@@ -12974,20 +13003,23 @@ function editAmt(e){
   // 栄養の見込みは、食品データではなく記録したときの数字で出す
   const had=soupClean(e).soup,share=had?had[0]:SOUP[key],base=soupBase(e),sp=share&&base!=null?{share,drunk:had?had[1]:100,base}:null; // 汁:印があれば その割合、無くても表にあれば選べる
   return {set:{food:[e.n,now?now[1]:'',...(sp?soupV(e.v,0,100,base):e.v)],more:UNIT2[key],sp},box:()=>amountBox(u,now&&now[1]===CAT.dish&&u,e.g,cntOf(key),WASTE[key])}}
+/* 開いた時の量と汁。さわっていない欄は書かない(開いている間に、ほかの端末が直した数を、古い数に戻さないため) */
+const editWas=()=>{fs.g0=amountIn();fs.dr0=fs.sp?fs.sp.drunk:null};
 function editFood(id){const e=findRec('foods',id);if(!e)return;if(e.rough)return editRough(e);
-  const p=editAmt(e);fs={id,m:e.m,...p.set};
+  const p=editAmt(e);fs={id,m:e.m,m0:e.m,...p.set};
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${borrow(e)?`<p class="note">${t('today.ai.from',{name:esc(borrow(e).f[0])})}</p>`:''}
     ${p.box()}
-    ${mealChips(e.m)}
+    ${mealChips(e.m)}${dayBox()}
     <button class="go f" data-act="upfood">${t('common.apply')}</button></div>`;
-  prevFood();openSheet()}
-function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal,was:e.auto,auto:e.auto}; // was=開いたときの印
+  prevFood();editWas();openSheet()}
+function editEx(id){const e=findRec('ex',id);if(!e)return;xs={id,mets:e.mets,min:e.min,kcal:e.kcal,was:e.auto,auto:e.auto,from:[e.min>0?e.min:null,Math.round(e.kcal)]}; // was=開いたときの印、from=開いたときの数
   $('#sheet').innerHTML=editHead+`<div class="sh-b">
     <h3 style="margin:6px 0 8px;overflow-wrap:anywhere">${esc(e.n)}</h3>
     <div class="field"><label for="em">${t('common.minLabel')}${e.mets?'':`<br><small style="color:var(--sub)">${t('common.optional')}</small>`}</label><input id="em" inputmode="decimal" value="${e.min??''}"></div>
     <div class="field"><label for="ek">${t('common.kcalBurned')}</label><input id="ek" inputmode="numeric" value="${e.kcal}"></div>
     ${e.mets?`<p class="note" style="margin:0 0 6px">${t('ex.edit.recalc')}</p>`:''}
+    ${postOf(cur,'x:'+id)?'':dayBox()}
     <button class="go m" data-act="upex">${t('common.apply')}</button></div>`;
   openSheet()}
 // 時間を変えたら計算し直す。元の時間に戻したら、記録していたカロリーに戻す
@@ -13078,8 +13110,8 @@ document.addEventListener('click',ev=>{
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
   else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.bld=null;fs.y=sb?sb.scrollTop:0;if(fs.look)lookOpen(d.id);else foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
   else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded(recKey(e))}}
-  else if(a==='copymeal'){if(fs.last){addCopies(fs.last.its,fs.m,t('food.from.last',{meal:MEALS[fs.m]}));listAdded()}}
-  else if(a==='useset'){const st=setBy('sets',d.id);if(st){addCopies(st.items,fs.m,t('food.from.set',{name:st.n}));listAdded()}else foodList()} // 開いている間に、ほかの端末で消えていたら、一覧を新しくするだけ(下も同じ)
+  else if(a==='copymeal'){if(fs.last){const nm=t('food.from.last',{meal:MEALS[fs.m]}),its=fs.last.its;addOnce(nm,()=>{addCopies(its,fs.m,nm);listAdded()})}}
+  else if(a==='useset'){const st=setBy('sets',d.id);if(st){const nm=t('food.from.set',{name:st.n});addOnce(nm,()=>{addCopies(st.items,fs.m,nm);listAdded()})}else foodList()} // 開いている間に、ほかの端末で消えていたら、一覧を新しくするだけ(下も同じ)
   else if(a==='unadd')unadd(+d.i);
   else if(a==='readd')readd(+d.i);
   else if(a==='refpick'||a==='logpick'){const e=(a==='refpick'?fs.freq:fs.logs)[+d.i];if(e)recPick(e)}
@@ -13138,8 +13170,8 @@ document.addEventListener('click',ev=>{
   else if(a==='nfnew'){missAdd(fs.q);fs.y=0;newFoodForm(null,fs.q.trim())}
   else if(a==='allcat'){fs.cat=CAT.all;foodList()}
   else if(a==='addrough'){const r=roughRead();if(!r)return;if(fs.nf!=null){Object.assign(fs.bulk.lines[fs.nf],{rough:r,f:null,why:'',open:false});bulkDraw();return}addCopies([{n:r.n,g:100,v:r.v,rough:true}],fs.m);detailAdded()}
-  else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
-    if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;dropBlankPub(cur);save()}editDone()}
+  else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id),to=dayIn();if(!to)return;let mv=null;
+    if(!e)editGone();else{const old={...e},v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,v},fs.m!==fs.m0?{m:fs.m}:{});popId=e.id;mv=moveRec('foods',e.id,to,old);if(!mv)dropBlankPub(cur);save()}editDone();if(mv)undoBar(mv)}
   else if(a==='mealview'){if(!(fs&&fs.added))foodSheet(+d.m);mealOpen()}
   else if(a==='mealedit'){const go=()=>mealEdit(d.id);if(fs&&fs.set&&fs.set.items.length||halfTyped())ask(t('head.leave'),go,{ok:t('common.close')});else go()} // セットや食品を作りかけの時は、消える前に聞く
   else if(a==='nbase'){fs.base=d.v;mealDraw()}
@@ -13149,10 +13181,10 @@ document.addEventListener('click',ev=>{
   else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const eg=$('#exex');if(eg)eg.textContent=exExample(exRate());const rec=$('#exrec');if(rec)rec.hidden=S.exRate===EXREC}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   else if(a==='upfood'){const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
-    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;if(fs.sp){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);dropBlankPub(cur);save()}editDone()}
+    const e=findRec('foods',fs.id),to=dayIn();if(!to)return;let mv=null;if(!e)editGone();else{const old={...e};if(g!==fs.g0)e.g=g;if(fs.m!==fs.m0)e.m=fs.m;if(fs.sp&&fs.sp.drunk!==fs.dr0){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);mv=moveRec('foods',e.id,to,old);if(!mv)dropBlankPub(cur);save()}editDone();if(mv)undoBar(mv)}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
-    const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
+    const e=findRec('ex',xs.id),to=dayIn(),mn=m>0?m:null;if(!to)return;let mv=null;if(!e)editGone();else{const old={...e};if(mn!==xs.from[0]||k!==xs.from[1]){e.min=mn;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto}popId=e.id;if(isAI(e))markSeen([e.id]);if(!postOf(cur,'x:'+e.id))mv=moveRec('ex',e.id,to,old);save()}closeSheet();render();if(mv)undoBar(mv)}
   else if(a==='newfood'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;newFoodForm(null,(fs.q||'').trim())}
   else if(a==='coload')coLoad();
   else if(a==='editmy'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.y=sb?sb.scrollTop:0;newFoodForm(i-FOODS.length)}
@@ -13218,14 +13250,15 @@ document.addEventListener('click',ev=>{
   else if(a==='delfood'||a==='delex'){delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);mealAgain()}
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
-  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});if(r.e){if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)}
+  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]}),T=u.to&&S.days[u.to];if(T)T[r.key]=T[r.key].filter(x=>x.id!==r.e.id);if(r.e){if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)}
     notesBack(D,r.notes);
-    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender();mealAgain()}}
+    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender();mealAgain();if(u.prev)undoBar(u.prev)}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
   else if(a==='lvopen'){lvAt=lvAt===+d.i?-1:+d.i;keepRender()}
   else if(a==='lv'){const i=+d.i,b=baseT()[i],x=b&&lvList(i,b).find(l=>l[0]===d.k);if(x){if(d.k==='base')delete S.my[i];else S.my[i]=x[2];save();keepRender()}}
   else if(a==='slot')slotGo(+d.v);
+  else if(a==='slotdel'){const L=slotOld();if(L.length)askDel(t('slot.del.ask',{ids:L.map(x=>IDHEAD+'••••'+idTail(x)).join(dot())}),()=>slotClean().then(()=>{keepRender();if(slotOld().length)tell(t('slot.del.ng'))}))}
   else if(a==='xdir'){const h=$('#xdir');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
   else if(a==='my1'){const m={...S.my};delete m[d.i];S.my=m;save();keepRender()}
   else if(a==='kc0'){if(okKcal(S.kcal0)){S.kcal=S.kcal0;S.kcal0=null;save();keepRender()}}
