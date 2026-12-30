@@ -532,7 +532,10 @@ body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none} /* キーボ�
 .biasr{display:grid;grid-template-columns:3em 1fr 3.4em;align-items:center;gap:10px;min-height:30px;font-size:14px} .biasr .bar i{background:var(--food)} .biasr>b{text-align:right;font-size:17px} .biasr small{font-size:12px;font-weight:400;color:var(--sub)} .biass{margin:10px 0 0;font-size:15px;line-height:1.55} .biass b{font-size:18px}
 .mtd{margin-top:4px;padding-top:2px;border-top:1px dashed var(--line)}
 .mts{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.5} .mtl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px} .mtl h3{margin:0;min-width:0} .mtl .chip{flex:none;min-height:40px}
-.fbar:has(.mtm){flex-wrap:wrap;row-gap:8px} .mtm{flex:0 0 100%;display:flex;gap:12px} .mtm>span{flex:1;min-width:0} .mtm small{display:block;margin:0 0 3px;font-size:11px;color:var(--sub);white-space:nowrap} .mtm .mtb{height:7px}
+.fbar:has(.mtm){flex-wrap:wrap;row-gap:8px} .mtm{flex:0 0 100%;display:flex;gap:12px} .mtm>span{flex:1;min-width:0} .mtm small{display:block;margin:0 0 3px;font-size:11px;color:var(--sub);white-space:nowrap} .mtm small{line-height:18px} .mtm small b{font-size:14px;line-height:1;color:var(--ink)} .mtm .mtb{height:7px}
+.gkn{flex:1 1 200px;align-self:center;display:flex;justify-content:flex-end;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--sub)} .gkn b{font-size:15px;color:var(--ink)} .gkn:empty{display:none}
+#ftwo:not([style*="none"],[hidden])~* .cset:not(.on){display:none}
+.wt-r:has(.wt-hint){max-width:none;margin-left:0;padding-right:58px}
 .mbal{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)} div.nut{cursor:auto} div.nut .st::after{content:none} /* 押せない行には「›」を出さない */
 .mbal .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px} .mbal .seg2 .chip{min-height:44px}
 .pick.bldp{border:2px solid var(--food);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:color-mix(in srgb,var(--food) 12%,var(--field))} .pick.bldp span{min-width:0} .pick.bldp b{display:block;font-size:17px} .pick.bldp i{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--sub)} .pick.bldp small{padding:10px 14px;border-radius:99px;background:var(--food);color:#14100E;font-size:14px;font-weight:700}
@@ -4868,7 +4871,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.158'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.159'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -11595,8 +11598,8 @@ function mealMeter(m){const L=meterOf(),ttl=t('meter.title',{day:cur===TODAY()?t
   return `<section class="mtc" aria-label="${ttl}"><p class="mth">${on.map(i=>`<span class="${i===m?'hl':''}">${MEALS[i]}${S.hideK?'':' '+kc(k.parts[i])}</span>`).join('<i aria-hidden="true">＋</i>')}</p>
     ${S.hideK?'':`<p class="mtk"><small>${ttl}</small><b class="num">${r0(k.v)}</b><span>${k.none?'kcal':`/ ${r0(k.u)} kcal`}</span></p>${meterBar(k,m,'c')}`}
     ${meterRows(L,m,'c')}<p class="mts">${meterSay(L,m)}</p></section>`}
-/* 入れる窓の帯の上の、小さい形。1品入れるたびに伸びる */
-const meterMini=m=>{const L=meterOf().filter(x=>x.i!==IX.f&&!(S.hideK&&x.i===IX.kcal));return `<div class="mtm">${L.map(x=>`<span class="${x.st}"><small>${N[x.i][1]}</small>${meterBar(x,m,'m')}</span>`).join('')}</div>`};
+/* 入れる窓の帯の上の、小さい形。1品入れるたびに伸びる。数は、今入れている食事の分(すぐ下の「夕食 184kcal」と同じ食事。カロリーは下に大きく出るので、書かない) */
+const meterMini=m=>{const L=meterOf().filter(x=>x.i!==IX.f&&!(S.hideK&&x.i===IX.kcal));return `<div class="mtm">${L.map(x=>`<span class="${x.st}"><small>${N[x.i][1]}${x.i===IX.kcal?'':` <b class="num">${mfmt(x.parts[m])}</b>${N[x.i][2]}${x.miss?'※':''}`}</small>${meterBar(x,m,'m')}</span>`).join('')}</div>`};
 /* 主なボタンに data-kbtop がある画面(セットを作る・直す):「保存する」は、いつも1つだけ見せる。
    ふだんは下(帯か、下のボタン)、キーボードが出ている間は上の見出しのボタンだけ(帯と貼りつくボタンをたたんで、品物の一覧を見せる)。見る式は、ここ1か所 */
 const kbTop=b=>!!b&&b.dataset.kbtop!==undefined;
@@ -11838,7 +11841,7 @@ function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
   $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
     <div class="flinks" id="ftwo"${fs.look?' style="display:none"':''}><div id="fmk"></div><button data-act="cat" data-c="${CAT.set}">${catName(CAT.set)}${sets.length?`<small class="num">${sets.length}</small>`:''}</button><button data-act="bulk" aria-label="${t('food.bulk.title')}">${t('food.bulk.short')}</button><button data-act="rough" aria-label="${t('food.rough.title')}">${t('food.rough.short')}</button></div>
     <div id="fquick">${quick}</div>
-    <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.set||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
+    <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.set||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${c===CAT.set?' cset':''}${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
     <div class="chips" id="fsort" role="group" aria-label="${t('food.sort.aria')}" style="padding-top:2px">${SORTS.map(([k,l])=>`<button class="chip s${fs.sort===k?' on':''}" data-act="sort" data-k="${k}" aria-pressed="${fs.sort===k}">${l}</button>`).join('')}</div>
     <div id="flist"></div>`;
   foodRows();barDraw();
@@ -12402,7 +12405,7 @@ function padKey(k){const id=fs.pad&&$('#'+fs.pad)?fs.pad:fs.one?'gn':'g',e=$('#'
 function amtTyped(id){if(id==='aq')return;fs.typed=true;if(id==='gn')$('#g').value=gnRead($('#gn').value);szSync();const g=$('#g');if(g.classList)g.classList.toggle('long',String(g.value).length>GLONG);prevFood(id)}
 const soupBox=()=>{const sp=fs.sp;return sp?`<div class="soup" id="soup"><span>${t('food.soup.label')}</span>${SOUPSTEPS.map(([n,w])=>`<button class="chip${sp.drunk===n?' on':''}" data-act="soup" data-p="${n}" aria-pressed="${sp.drunk===n}">${w}</button>`).join('')}<input id="spct" class="n" inputmode="numeric" value="${sp.drunk}" aria-label="${t('food.soup.aria')}"><span>%</span></div><p class="note" style="margin:0 0 6px">${t('food.soup.note')}</p>`:''};
 const soupDraw=()=>{const el=$('#soup');if(el&&fs.sp){el.querySelectorAll('.chip').forEach(b=>{const on=+b.dataset.p===fs.sp.drunk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}prevFood()};
-function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
+function amountBox(u,dish,g,c,w,wo){fs.cnt=c;fs.w=w||null;fs.wo=!!(w&&wo);if(w)fs.box=[u,dish,c];fs.sz=szList(u,c,fs.wo&&w);fs.szn=szFit(+cntShow(c,g));if(fs.wo&&u)u=[u[0],wasteUp(u[1],w)];fs.one=numOne(u,c);fs.pad=fs.one?'gn':'g';fs.padNew=true;return `<div id="amt"><div class="big">${fs.one?`<input id="gn" class="num pon" inputmode="none" value="${Math.round(pf(g)/fs.one.one*100)/100}" aria-label="${t('food.count')}"><span id="gu">${esc(fs.one.u)}</span><i>=</i>`:''}<input id="g" class="num${fs.one?' sm':' pon'}" inputmode="none" value="${cntShow(c,g)}" aria-label="${c?t('food.count'):t('food.grams')}"><span>${amtUnit(c)}</span><b class="gk num" id="gk"></b><span class="gkn" id="gkn"></span>${w?`<button class="chip${fs.wo?' on':''}" style="min-height:44px;margin-left:auto;align-self:center" data-act="waste" aria-pressed="${fs.wo}">${fs.wo?'✓ ':''}${t('food.withWaste',{part:w[0]})}</button>`:''}</div>${padBox()}${w?'<p class="note" id="wnote" style="margin:0" aria-live="polite"></p>':''}
     ${fs.sz.length>1?`<div class="bldg szs" id="szs">${szTiles()}</div>`:fs.one?`<p class="note" style="margin:0 0 8px">${t('food.measure',{unit:esc(u[0]),g:u[1]})}</p>`:''}
     <div class="chips">${(c?[[c.n/2,t('food.half')]]:u?[...REGION==='us'?[]:[[4,'1/4'],[3,'1/3']].map(([k,l])=>[Math.round(u[1]/k*10)/10,l]),[Math.round(u[1]/2*10)/10,t('food.half')],...dish?[[Math.round(u[1]*LIMITS.bigServing),t('food.big',{n:LIMITS.bigServing})]]:[]]:[])
       .concat(dish||c?[]:REGION==='us'?[1,2,4,8].map(o=>[r0(o*OZ),`${o} oz${t('common.open')}${r0(o*OZ)}g)`]):u?[]:[50,100,150,200].map(g=>[g,g+'g'])).map(([g,l])=>`<button class="chip" data-act="g" data-g="${g}">${l}</button>`).join('')}</div>
@@ -12423,6 +12426,7 @@ function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=f
   const f=fs.food,g=Math.max(0,amountIn()||0); // マイナスを打っている間は 0 として出す(足すボタンでは理由を言って止める)
   const c=(i)=>f[i+FV]==null?'—':fmt(f[i+FV]*g/100*(i===IX.salt&&fs.sp?soupCut(fs.sp.share,fs.sp.drunk):1),i);
   const gk=$('#gk');if(gk)gk.innerHTML=S.hideK?'':kcRow(kc(c(IX.kcal)));
+  const gn2=$('#gkn');if(gn2)gn2.innerHTML=[f[IX.sug+FV]!=null?IX.sug:IX.c,IX.p].filter(i=>f[i+FV]!=null).map(i=>`<span>${N[i][1]} <b class="num">${c(i)}</b>${N[i][2]}</span>`).join(''); // 糖質とたんぱく質も、量を変えるたびに数のすぐ下で動く(下まで流さなくてよい)
   const sz=$('#szs');if(sz&&fs.sz)sz.innerHTML=szTiles();
   if(fs.w)$('#wnote').textContent=fs.wo?t('food.wasteOn',{part:fs.w[0],g}):t('food.wasteOff',{part:fs.w[0]});
   $('#prev').innerHTML=[IX.kcal,IX.p,IX.f,IX.salt,...CARB.filter(i=>i===IX.c||f[i+FV]!=null),IX.a,IX.d].map(i=>`<div class="${carbCls(i)}"><b class="num">${i!==IX.kcal?c(i):kc(c(i))}</b>${i!==IX.kcal?`${N[i][1]}${carbTag(i)} ${N[i][2]}`:N[i][2]}</div>`).join('');

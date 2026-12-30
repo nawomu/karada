@@ -4047,7 +4047,7 @@ test('量: 個数の欄とグラムの欄は、どちらを打っても合う。
   a.run(`foodSheet(1);foodDetail(${i})`); a.$('#gn').value = '1'; a.$('#g').value = '50';
   assert.deepStrictEqual(a.json('[fs.one,fs.pad]'), [{ u: '個', one: 50 }, 'gn']);
   key('0', '.', '3'); assert.deepStrictEqual([v('#gn'), v('#g')], ['0.3', '15'], '最初の1字は、見本の1と入れかわる');
-  assert(a.$('#prev').innerHTML.includes('21') && a.$('#gk').innerHTML.includes('21'), 'カロリーは、数のすぐ横にも出る');
+  assert(a.$('#prev').innerHTML.includes('21') && a.$('#gk').innerHTML.includes('21'), 'カロリーは、数のすぐ横にも出る'); assert(/たんぱく質/.test(a.$('#gkn').innerHTML), '糖質とたんぱく質も、すぐ下に出る'); assert(APPSRC.includes("fold('#ftwo',typing)") && HTML.includes('#ftwo:not([style*="none"],[hidden])~* .cset:not(.on){display:none}'), '「セット」は2つ並べない。上のボタンがかくれている時だけ、札を出す');
   key('del', 'del', 'del', '2'); assert.deepStrictEqual([v('#gn'), v('#g')], ['2', '100']);
   key('8', 'clr'); assert.deepStrictEqual([v('#gn'), v('#g')], ['', ''], '「クリア」で、両方の欄が空になる'); assert(/data-k="clr"[^>]*>クリア</.test(a.run('padBox()')) && /1文字消す/.test(a.run('padBox()')), '消すボタンは、言葉でも分かる'); key('2'); assert.deepStrictEqual([v('#gn'), v('#g')], ['2', '100']);
   a.run("padOn('g')"); key('7', '5'); assert.deepStrictEqual([v('#gn'), v('#g')], ['1.5', '75'], 'グラムを打てば、個数が合う');
@@ -8034,7 +8034,7 @@ test('メーター: 食事を入れると、今日ここまでが食事ごとに
   const a = load({ guide: 1 }), m = i => a.json('meterOf()').find(x => x.i === a.run(i)), b = () => a.$('#fbody').innerHTML;
   a.run("food(0,vec({kcal:500,p:20,f:10,c:80}),{m:0,n:'朝のごはん'});food(0,vec({kcal:300,p:10,f:5,c:40}),{m:1,n:'昼のめん'});foodSheet(1)");
   assert.strictEqual(m('IX.kcal').v, 800); assert.deepStrictEqual(m('IX.kcal').parts.slice(0, 3), [500, 300, 0]); assert.strictEqual(m('IX.p').v, 30); assert.strictEqual(m('IX.p').st, 'under');
-  assert(a.$('#fbar').innerHTML.includes('class="mtm"'), '入れる窓の帯に、小さいメーター');
+  assert(a.$('#fbar').innerHTML.includes('class="mtm"'), '入れる窓の帯に、小さいメーター'); assert(/たんぱく質\s*10\s*g/.test(plain(a.$('#fbar').innerHTML)), '棒だけでなく、この食事の分の数も出す: ' + plain(a.$('#fbar').innerHTML));
   a.click('mealview', { m: '1' }); assert(plain(b()).includes('しっかりめに') && a.run('LIMITS.mealP') === 40, '1食で40gより多くは、すすめない'); assert(b().indexOf('class="mtc"') === 0 || b().indexOf('class="mtc"') < b().indexOf('class="mtl"'), '入れた物の一覧より上');
   assert(!a.$('#fbar').innerHTML.includes('class="mtm"'), '確認の画面では、2つ出さない'); assert(plain(b()).includes('たんぱく質が、あと'));
   assert(plain(a.run("meterTx(meterOf().find(x=>x.i===IX.f))")).includes('まで'));
