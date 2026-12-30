@@ -69,6 +69,7 @@ button:active{transform:scale(var(--press-s))}
 @keyframes runin{0%{translate:-42vw 0}18%{translate:-30vw -14px}36%{translate:-18vw 0;scale:1.08 .92}52%{translate:-7vw -9px;scale:1}68%{translate:9px 0;scale:.84 1.14}84%{translate:-2px 0;scale:1.12 .9}100%{translate:0 0;scale:1}}
 @keyframes namein{0%{scale:.6;opacity:0}45%{scale:1.1 .92;opacity:1}70%{scale:.97 1.04}100%{scale:1}}
 @keyframes zshine{0%{opacity:0;transform:scale(.2) rotate(-20deg)}35%{opacity:1;transform:scale(1.15) rotate(4deg)}60%{opacity:1;transform:scale(1) rotate(10deg)}100%{opacity:0;transform:scale(.3) rotate(24deg)}}
+@keyframes zgasp{0%,100%{rotate:0deg;translate:0 0}8%{translate:0 -14%;scale:1.12}14%,34%,54%{rotate:-9deg;translate:-7% 0}24%,44%,64%{rotate:9deg;translate:7% 0}80%{rotate:0deg;translate:0 4%;scale:1.04 .94}} .coach.gasp .logo{animation:zgasp 1.5s ease-out 2;transform-origin:50% 90%} @media (prefers-reduced-motion:reduce){.coach.gasp .logo{animation:none}}
 @keyframes zline{0%,100%{opacity:0}25%,65%{opacity:1}}
 @keyframes upin{from{translate:0 12px;opacity:0}}
 input,select{font:inherit;color:inherit}
@@ -288,7 +289,7 @@ body.welcome nav{display:none}
 .wtop{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;padding:10px 0 0;margin:14px 0 0;border-top:1px dashed var(--line)}
 .wt-l,.wt-m{flex:none;display:flex;flex-direction:column} .wtop small{font-size:12px;color:var(--sub);line-height:1.4} .wtop .wt-hint{color:var(--ink)} .wt-l>b{font-size:26px;line-height:1.1} .wt-l i{font-style:normal;font-size:13px;font-weight:400;margin-left:2px;font-family:inherit}
 .wt-m span{font-size:12px;color:var(--sub);line-height:1.5} .wt-m b{color:var(--ink)} .wt-m em{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px dashed var(--food-line);border-radius:20px;font-style:normal;font-size:13px;font-weight:700;color:var(--food);line-height:1.3;white-space:nowrap} .wt-r{flex:1;min-width:0;max-width:150px;margin-left:auto}
-.coach{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;text-align:left} .coach .logo{flex:none;width:66px;height:66px;margin:-2px 6px -2px 0;overflow:visible;pointer-events:none;transform:scaleX(-1)}
+.coach{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;text-align:left} .coach .logo{flex:none;width:84px;height:84px;margin:-2px 6px -2px 0;overflow:visible;pointer-events:none;transform:scaleX(-1)}
 .zline{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 10px;text-align:left} .zline .logo{flex:none;width:58px;height:58px;overflow:visible;pointer-events:none} .zline span{position:relative;min-width:0;padding:9px 13px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere} .zline span::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border:solid var(--line);border-width:0 0 1px 1px;transform:rotate(45deg)}
 .coach span{flex:1;min-width:0;position:relative;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge);font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere} .coach span::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border:solid var(--edge);border-width:1px 1px 0 0;transform:rotate(45deg)}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
@@ -708,6 +709,8 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsh{display:flex;align-items:center;gap:8px;min-height:40px}
 .snswho{flex:1;min-width:0;min-height:44px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-content:center;text-align:left;line-height:1.3}
 .snsface{grid-row:1/3;width:40px;height:40px;border-radius:50%;background:var(--av,var(--field));display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;font-weight:700;color:#fff} .snsface[style]{font-size:17px} .snsface img{width:32px;height:32px} /* 丸い顔(snsFace):表示名の1字と人ごとの色(style がある方)・色ちがいのブロッコリー・食べ物の絵文字 */
+.fph img,.snsc .fph img{width:100%;height:100%;border-radius:50%;object-fit:cover} .snsc .fph{border-radius:50%} .fch{--cut:var(--field);overflow:hidden} .fch svg{width:82%;height:82%} #fcv{display:block;width:min(72vw,280px);height:auto;aspect-ratio:1;margin:4px auto 10px;border-radius:50%;touch-action:none;cursor:grab;background:var(--field)} .fcz{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:20px} .fcz input{flex:1;height:44px;accent-color:var(--food)}
+.fmine{display:flex;align-items:center;gap:12px;margin-top:10px} .fmine .btn{flex:1}
 .snsfaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;justify-items:center} .snsfaces button{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid transparent} .snsfaces button[aria-pressed="true"]{border-color:var(--ink)} /* 設定の、顔を選ぶ所 */
 .snswho b,.snswho small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .snswho b{font-size:15px} .snswho small{font-size:12px;color:var(--sub)}
 .snswhen.wide{flex:1;min-width:0;font-size:13px;color:var(--ink)} .snswhen .num,.snswho .num{margin-left:4px;color:var(--sub)}
@@ -2346,9 +2349,28 @@ const WORDS={
 'sns.gb.own':['自分用','For you'],
 'sns.me.edit':['名前・アイコンを変える','Change name or icon'],
 'sns.face.h':['アイコン','Icon'],
-'sns.face.note':['プロフィールと日記に出ます。写真は、まだ使えません。','Shown on your profile and diary. Photos are not available yet.'],
+'sns.face.note':['プロフィールと日記に出ます。写真は、丸く切りぬいた小さい絵だけを送ります。','Shown on your profile and diary. For photos, only the small cropped picture is sent.'],
 'sns.face.letter':['表示名の1字','First letter of your name'],
 'sns.face.green':['緑のブロッコリー','Green broccoli'],
+'sns.face.mi':['ブロッコ・ミー','Brocco Mi'],
+'sns.face.mash':['ムッシュ・マッシュ','Monsieur Mash'],
+'sns.face.kari':['カリフラ仮面','Masked Cauli'],
+'sns.face.mf':['ミスター F','Mister F'],
+'sns.face.shuga':['レディー・シュガ','Lady Shuga'],
+'sns.face.baby':['ベビー・シュガ','Baby Shuga'],
+'sns.face.candy':['ミス・キャンディー','Miss Candy'],
+'sns.face.fgun':['F 軍団','F Squad'],
+'sns.face.robo':['Z のロボット','Z’s Robot'],
+'sns.face.pick':['自分の写真を使う','Use your own photo'],
+'sns.face.cut':['写真を合わせる','Adjust photo'],
+'sns.face.cut.note':['指で動かして、丸の中に合わせます','Drag to fit the circle'],
+'sns.face.zoom':['大きさ','Size'],
+'sns.face.go':['このアイコンにする','Use this icon'],
+'sns.face.ng':['この写真は使えませんでした。別の写真で、ためしてください。','Couldn’t use this photo. Please try another one.'],
+'sns.face.report':['アイコンの写真を知らせる','Report the icon photo'],
+'sns.face.report.note':['見たくない写真の時に。あなたには、すぐ見えなくなります。','For photos you don’t want to see. It disappears for you right away.'],
+'sns.face.report.ask':['この人のアイコンの写真を知らせますか。相手には伝わりません。','Report this person’s icon photo? They won’t be told.'],
+'sns.face.report.ok':['知らせました。あなたには、もう見えません。','Reported. You won’t see it anymore.'],
 'sns.face.pink':['ピンクのブロッコリー','Pink broccoli'],
 'sns.face.purple':['紫のブロッコリー','Purple broccoli'],
 'sns.face.orange':['だいだいのブロッコリー','Orange broccoli'],
@@ -2582,6 +2604,15 @@ function t(key,p,lang=LANG){
   return s.includes('{')?s.replace(/\{(\w+)\}/g,(m,k)=>k==='wu'?WU.u:p&&Object.prototype.hasOwnProperty.call(p,k)?p[k]:m):s}
 // ▼表から作る:ZN (ここは自動で作る。手で直さない。直すのは データ/元/neta.csv。直したら node tools/build_foods.js --write)
 const ZN={
+'mi.gasp':[
+'うそやん!…こほん。取り乱しました。書いてくれて、おおきに。',
+'どないしよ!…あ、うちが落ち着かなアカンな。お茶いれるわ。',
+'あわわ、目安こえてもうた!…おいしかったんやったら、ええんよ。',
+'ひゃあ!数字、二度見してしもたわ。…明日のうちらに、まかせよか。',
+'えっ、ちょ、ちょっと待って!?…ふぅ。大丈夫え、ならしていこな。',
+'今日の数字、まぶしいわ!…ごちそうさんやったんやね。',
+'えらいこっちゃ!…って言うてみたかっただけや。大丈夫やで。',
+'きゃー!リボン飛んでったわ!…ひろてきた。ほな、何日かでならそ。'],
 'any':[
 '雪が積もった。だれも俺だと分からない。',
 'この話の続きは、次にゆでられた時だ。',
@@ -4935,7 +4966,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.163'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.164'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -5052,6 +5083,7 @@ const LIMITS={
   snsFirst:3,       // snsReview が 1 の時:新しい人が流れに出るまでに要る、運営が「問題なし」とした日記の数(設計 0章の門①)
   snsRepDays:7,     // 通報が「先に隠す」に数えられるまでの、参加からの日数(設計 0章の門②)
   snsRepN:2,        // 先に隠すのに要る、ちがう人の数(設計 0章の門②)
+  snsFaceMax:40000, // 写真のアイコンの字の数の上限(base64。およそ30KB)。server/draft_face.sql の sn_face_put と同じ
   snsFollowMax:2000, // 1人がフォローできる数。下書きの sn_follow_max と同じ。理由の記録なし
   snsReportDay:30,  // 1人が1日に通報できる数。下書きの sn_report_day と同じ。まとめて通報する悪用を防ぐ
   snsAdmin:100,     // 運営の一覧を、1回で返す件数。下書きの sn_admin と同じ。理由の記録なし
@@ -9183,17 +9215,18 @@ const ZLINES=zSet(''),ZHARD=zSet('hard.'),ZFACT=zPick('fact'),ZNUDGE=zPick('nudg
 const toneKey=()=>cleanType(S.type).tone==='hard'?'hard':'soft'; // 言い方。選んでいない人は soft(やさしい方が初めの値)
 /* 1画面に、同じキャラは1人(阿部さん 2026-12-30)。右上=ブロミー(やさしく声をかける。mi.* の言葉)、左下=ブロッコZ(とぼけた一言。押すと次)。お酒の記録がある日は、左下にトックリーが割りこみ、Zが止める。
    ブロミーの言葉に英語は無いので、英語の画面では、前からのZの言葉(ZLINES)を読む */
-const ZMI=Object.fromEntries(['any','rest',...ZASK].map(k=>[k,zPick('mi.'+k)])),ZSAKE=zPick('sake'),ZWAIT=zPick('wait');
-const miSay=k=>ZMI[k].length?ZMI[k]:ZLINES[k];
+const ZMI=Object.fromEntries(['any','rest','gasp',...ZASK].map(k=>[k,zPick('mi.'+k)])),ZSAKE=zPick('sake'),ZWAIT=zPick('wait');
+const miSay=k=>ZMI[k].length?ZMI[k]:ZLINES[k==='gasp'?'much':k]; // gasp=目安をこえた、その瞬間だけの言葉(とり乱してから、すぐ味方になる)
 const zTone=()=>toneKey()==='hard'?ZHARD:ZLINES;
 /* 上で声をかけるブロッコZ(右はし。左を向く)。今やることを1つだけ言う:多めの日はしおれる → 3食そろったら喜ぶ → 今入れた食事をほめる → まだの食事を聞く → ほめる。
    印は持たず、記録と時間から毎回決める。姿(ZMODE の名前)もここで決める。体つきのこと・食べないことは言わない(言葉の点検は tools/neta.js) */
-let coachOn=null,coachJust=null,coachTap=0,coachK=null; // coachK=前に出した吹き出しの種類。種類が変わったら、話の続きをやめて、様子に合う言葉から
+let coachOn=null,coachJust=null,coachTap=0,coachK=null,coachGasp=false; // coachK=前に出した吹き出しの種類。種類が変わったら、話の続きをやめて、様子に合う言葉から
 function coachNow(state){if(S.hideZ||cur!==TODAY())return null;if(isRest(cur))return {k:'rest',pose:'stand'}; // おやすみの日は、おやすみの言葉(前は、下のひとことの段が言っていた)
   const has=SKIPMEALS.map(m=>getDay(cur).foods.some(f=>f.m===m)),on=mealsIn(cur),m=Math.min(nowMeal(),2);
   if(coachOn&&coachOn.k===cur){const i=has.findIndex((x,j)=>x&&!coachOn.has[j]);if(i>=0){coachJust=i;coachTap=0}}else coachJust=null;
-  coachOn={k:cur,has};if(coachJust!=null&&!has[coachJust])coachJust=null;
-  if(state==='over')return {k:'much',pose:'sad'};
+  const over=state==='over';if(!over||!coachOn||coachOn.k!==cur)coachGasp=false;else if(!coachOn.over){coachGasp=true;coachTap=0} // 目安をこえた瞬間。開き直した時・ほかの日から戻った時は、もうおどろかない
+  coachOn={k:cur,has,over};if(coachJust!=null&&!has[coachJust])coachJust=null;
+  if(over)return coachGasp&&!coachTap?{k:'gasp',pose:'sad'}:{k:'much',pose:'sad'};
   if(on.every(Boolean))return {k:'full',pose:'joy',tip:true};
   if(coachJust!=null)return {k:'done'+coachJust,pose:'good',tip:true};
   const y=shift(cur,-1);if(m===0&&!on.some(Boolean)&&!logged(y)&&!isRest(y)&&[2,3,4,5,6,7].some(i=>logged(shift(cur,-i))))return {k:'ask0',pose:'call',day:y,text:t('coach.yest')};
@@ -9203,8 +9236,8 @@ function coachNow(state){if(S.hideZ||cur!==TODAY())return null;if(isRest(cur))re
 function coachTip(){const a=advise(viewStats()).tips.find(x=>x.c.length);if(!a)return '';const o={n:N[a.i][1],food:a.c[0].n};return t('z.next',o)}
 /* 右上のブロミー。はじめは、様子に合う言葉。押すたびに、次の言葉。ほめている時は、3回に1回、足りない栄養素とおすすめ(coachTip)。
    押すと別の所へ行く吹き出し(食事を聞く・昨日を聞く)は、言葉を回さない */
-function coachLine(state){const c=coachNow(state);if(!c)return '';if(coachK!==c.k){coachK=c.k;coachTap=0}const l=miSay(c.k),day=Math.round(Date.parse(cur)/864e5),go=!!c.day||c.m!=null,text=c.text||(!go&&c.tip&&coachTap%3===1&&coachTip())||l[(day+(go?0:coachTap))%l.length];
-  return `<button class="coach" data-act="${c.day?'goto':c.m!=null?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${c.m!=null?` data-m="${c.m}"`:''} aria-label="${c.m!=null?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:t('mi.aria',{text})}"><span>${text}</span>${zStill(c.pose,'zcoach',true,'mi')}</button>`}
+function coachLine(state){const c=coachNow(state);if(!c)return '';if(coachK!==c.k){if(!(coachK==='gasp'&&c.k==='much'))coachTap=0;coachK=c.k}const l=miSay(c.k),day=Math.round(Date.parse(cur)/864e5),go=!!c.day||c.m!=null,text=c.text||(!go&&c.tip&&coachTap%3===1&&coachTip())||l[(day+(go?0:coachTap))%l.length];
+  return `<button class="coach${c.k==='gasp'?' gasp':''}" data-act="${c.day?'goto':c.m!=null?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${c.m!=null?` data-m="${c.m}"`:''} aria-label="${c.m!=null?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:t('mi.aria',{text})}"><span>${text}</span>${zStill(c.pose,'zcoach',true,'mi')}</button>`}
 /* 左下のブロッコZ。押すと次の話(zText)。お酒を記録した日は、3回のうち、1回目がトックリー(飲め飲め)、2回目がZ(待て)、3回目がいつもの話 */
 const drank=()=>IX.alc!=null&&getDay(cur).foods.some(e=>valOf(e,IX.alc)>0);
 function zLine(state){if(S.hideZ||cur!==TODAY())return '';const day=Math.round(Date.parse(cur)/864e5),n=zTap%3,s=drank()&&ZSAKE.length&&n<2,l=n?ZWAIT:ZSAKE,who=s&&!n?'toku':'z',text=s?l[(day+Math.floor(zTap/3))%l.length]:zText(state);
@@ -10522,12 +10555,15 @@ const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love
 const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👍)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
 /* 気持ちの絵の「絵+名前」の一覧(参加の説明と、反応の説明の帯で同じ物) */
 const snsFeelList=()=>`<ul class="snsfl">${SNSFEELS.map(f=>`<li><i aria-hidden="true">${f[1]}</i>${f[2]}</li>`).join('')}</ul>`;
-/* 顔の絵(プロフィールの設定で1つ選ぶ。写真は、置き場が本番に無いので、まだ使わない)。[鍵, 中身, 名前]。鍵は server/draft_sns.sql の _sn_faces と同じ(テストで比べる)。
+/* 顔の絵(プロフィールの設定で1つ選ぶ)。[鍵, 中身, 名前]。鍵は server/draft_face.sql の _sn_faces と同じ(テストで比べる)。自分の写真は、この一覧に無い 'p:'+8字(サーバーが付ける番号。写真そのものは FACEIMG)。c:=キャラクター(絵は CHARA。ミーだけは今日の画面と同じ絵)
    '' =表示名の1字(中身は無い)/ z:=ブロッコZの絵(中身は :root の色の名前。'' はロゴの緑のまま。絵は LOGO の1つで、緑の所を色に入れかえる)/ e:=食べ物の絵文字。番号は持ち主の記録に残るので、並べかえても番号を付け直さない */
 const SNSFACES=[['','',t('sns.face.letter')],
-  ['z:green','',t('sns.face.green')],['z:pink','face-pink',t('sns.face.pink')],['z:purple','face-purple',t('sns.face.purple')],['z:orange','face-orange',t('sns.face.orange')],['z:blue','face-blue',t('sns.face.blue')],
+  ['z:green','',t('sns.face.green')],['c:mi','mi',t('sns.face.mi')],['c:mash','mash',t('sns.face.mash')],['c:kari','kari',t('sns.face.kari')],['c:mf','mf',t('sns.face.mf')],['c:shuga','shuga',t('sns.face.shuga')],['c:baby','baby',t('sns.face.baby')],['c:candy','candy',t('sns.face.candy')],['c:fgun','fgun',t('sns.face.fgun')],['c:robo','robo',t('sns.face.robo')],
+  ['z:pink','face-pink',t('sns.face.pink')],['z:purple','face-purple',t('sns.face.purple')],['z:orange','face-orange',t('sns.face.orange')],['z:blue','face-blue',t('sns.face.blue')],
   ['e:1','🍙',t('sns.face.e1')],['e:2','🍎',t('sns.face.e2')],['e:3','🍖',t('sns.face.e3')],['e:4','🐟',t('sns.face.e4')],['e:5','🍞',t('sns.face.e5')],
   ['e:6','🥚',t('sns.face.e6')],['e:7','🥗',t('sns.face.e7')],['e:8','🍜',t('sns.face.e8')],['e:9','🍌',t('sns.face.e9')],['e:10','☕',t('sns.face.e10')]];
+/* キャラクターの止まった絵。[色, 絵(viewBox 6 0 398 430。切りぬきの色は --cut)]。形の元は 調査/キャラクターの見本_1230.html。ミーは ZWHO.mi */
+const CHARA={mash:["#b9814a",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/></g><g transform="translate(298 246)"><g><path fill="var(--cut)" transform="rotate(14) scale(1.1) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/></g></g><circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/></g></g>'],kari:["#f1f1ea",'<g transform="translate(-21 -6) scale(.82)"><g><polygon points="248,296 120,257 136,286 106,311 250,316" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"></polygon><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.2 1.2) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46"/><circle cx="152" cy="104" r="48"/><circle cx="208" cy="68" r="50"/><circle cx="278" cy="60" r="52"/><circle cx="342" cy="92" r="50"/><circle cx="386" cy="150" r="46"/><circle cx="184" cy="166" r="40"/><circle cx="254" cy="176" r="42"/><circle cx="326" cy="166" r="40"/></g></g><g transform="rotate(19 302.3 207.2)"><rect x="206" y="175" width="192" height="64" fill="var(--cut)"/><circle cx="275.5" cy="207.2" r="16" fill="currentColor"/><circle cx="329" cy="207.2" r="16" fill="currentColor"/></g><text x="322" y="172" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(19 322 150.7)">K</text><g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g></g></g>'],mf:["#566076",'<polygon points="136,226 112,394 288,394 264,226" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="130,222 84,170 150,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><polygon points="270,222 316,170 250,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><ellipse cx="200" cy="304" rx="126" ry="96" fill="currentColor"/><circle cx="200" cy="152" r="80" fill="currentColor"/><rect x="140" y="24" width="120" height="76" rx="14" fill="currentColor"/><ellipse cx="200" cy="96" rx="132" ry="19" fill="currentColor"/><g><polyline points="176,396 174,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="174,412 158,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="224,396 226,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="226,412 242,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><polyline points="306,286 344,300" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/></g><path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/><path d="M164 186Q200 214 236 186" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><line x1="234" y1="192" x2="236" y2="214" stroke="var(--cut)" stroke-width="7" stroke-linecap="round"></line><circle cx="236" cy="219" r="7" fill="var(--cut)"></circle><text x="200" y="338" text-anchor="middle" font-size="96" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(0 200 306)">F</text>'],shuga:["#b99cf2",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs><path d="M239.9 380L200.3 432.6L144.5 401.7M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="url(#net)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><g><path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text></g></g>'],baby:["#d3c2fa",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M268 322L255 362" fill="none" stroke="currentColor" stroke-width="118" stroke-linecap="round"/><path d="M214 328L184 352M320 340L350 356" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M228 404L218 432M274 412L278 438" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/><g transform="translate(276 300) scale(.84) translate(-276 -300)"><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text><g transform="translate(294 280) rotate(22)"><g><rect x="-21" y="-31" width="42" height="62" rx="21" fill="var(--cut)"/><rect x="-13" y="-23" width="26" height="46" rx="13" fill="currentColor"/><circle cx="42" cy="0" r="24" fill="none" stroke="currentColor" stroke-width="12"/></g></g></g></g></g>'],candy:["#e8434f",'<g><polyline points="184,350 184,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="184,390 168,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="216,350 216,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="216,390 232,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M187 246L213 246L258 344Q200 356 142 344Z"/><polyline points="176,262 150,284" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="224,262 252,244 258,222" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g><g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g><ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/><path d="M104 108Q122 70 162 62" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="160" r="27" fill="var(--cut)"/><circle cx="169" cy="151" r="9" fill="currentColor"></circle><polyline points="138,138 126,124" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="152,130 145,114" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 170q22 -18 44 4" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><polyline points="260,172 274,164" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="252,160 262,148" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 206q18 14 36 4" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/></g>'],fgun:["#f08a3c",'<g transform="translate(6 -50)"><circle cx="84" cy="376" r="60" fill="currentColor"/><circle cx="84" cy="392" r="21" fill="var(--cut)"></circle><circle cx="64" cy="346" r="8" fill="var(--cut)"/><circle cx="104" cy="346" r="8" fill="var(--cut)"/><line x1="66" y1="432" x2="64" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="102" y1="432" x2="104" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M158 346Q205 322 252 346L240 432L170 432Z"/><g><polyline points="168,338 160,292" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="182,332 178,276" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="197,330 196,266" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="212,330 214,272" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="227,332 232,282" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="241,338 250,296" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="190" cy="376" r="7" fill="var(--cut)"/><circle cx="220" cy="376" r="7" fill="var(--cut)"/><path d="M192 398Q205 408 218 398" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="186" y1="432" x2="184" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="224" y1="432" x2="226" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><g><polyline points="324,340 324,292 344,280" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><polygon points="284,352 352,352 344,432 292,432" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><rect x="276" y="336" width="84" height="18" rx="6" fill="currentColor"/><circle cx="306" cy="380" r="7" fill="var(--cut)"/><circle cx="330" cy="380" r="7" fill="var(--cut)"/><path d="M308 402Q318 410 328 402" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="304" y1="432" x2="302" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="332" y1="432" x2="334" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line></g>'],robo:["#aab4bd",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="square"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><g transform="rotate(6 276 180)" fill="currentColor"><rect x="244" y="262" width="64" height="52"/><rect x="150" y="76" width="252" height="196" rx="6"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/></g><g transform="rotate(19 302.3 207.2)"><rect x="214" y="178" width="176" height="58" rx="4" fill="var(--cut)"/><rect x="257.5" y="196" width="36" height="22" fill="currentColor"/><rect x="311" y="196" width="36" height="22" fill="currentColor"/></g><text x="258" y="368" text-anchor="middle" font-size="62" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(17 258 347.3)">Z</text></g></g>']};
 /* 通報の理由(4つ)。[鍵, 名前]。鍵は server/draft_sns.sql の sn_report の p_why と同じ */
 const SNSWHYS=[['harass',t('sns.why.harass')],['starve',t('sns.why.starve')],['ad',t('sns.why.ad')],['other',t('sns.why.other')]];
 const SNSKEY=slotKey('karada.sns'),SNSMOCKKEY=slotKey('karada.sns.mock');
@@ -10617,7 +10653,7 @@ function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); /
 function nameOne(){if(!snsMember())return;const n=cleanNick(SNSME.name);if(n&&S.nick!==n){S.nick=n;nickDraft=null;save()}}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
-  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
+  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'||fn==='sn_face_put'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
       if(fn==='sn_join'&&!was&&snsMember())snsUnpub()}} // 参加した(入り直した)時:日記に残っていた古い印を外す。参加しただけでは、1件も出ない(設計 4-1)
   else if(fn==='sn_leave'){SNSME={member:false,closed:false};snsMeQ=q||snsQ+1;SNSLAST=null;snsKeep();snsUnpub()}}
 const snsNo=()=>Promise.reject(new Error('bad_arg')); // 一覧に無い気持ち・理由は、送らない
@@ -10628,6 +10664,9 @@ const snsApi={
   join:(name,agree)=>snsCall('sn_join',{p_name:name,p_agree:agree}),
   rename:name=>snsCall('sn_rename',{p_name:name}),
   bio:text=>snsCall('sn_bio',{p_bio:text}),                                                        // 自己紹介。空を送ると消える
+  facePut:img=>FACERE.test(img)&&img.length<=LIMITS.snsFaceMax?snsCall('sn_face_put',{p_img:img}):snsNo(),  // 自分の写真(端末で丸の中を切りぬいて、小さくした物)
+  faces:whos=>snsCall('sn_face_imgs',{p_whos:whos}),                                              // 写真のアイコンを、まとめて読む(40人まで)
+  faceReport:(who,face)=>isFacePh(face)?snsCall('sn_face_report',{p_who:who,p_face:face}):snsNo(), // 写真だけの通報。2人で自動で外れる
   face:face=>SNSFACES.some(f=>f[0]===face)?snsCall('sn_face',{p_face:face}):snsNo(),             // 顔の絵。face は SNSFACES の鍵('' は表示名の1字)
   leave:()=>snsCall('sn_leave'),
   flow:(tab,same,next)=>snsCall('sn_flow',{p_tab:tab||'all',p_same:same===true,p_next:next||null}), // tab 'all'=みんな / 'follow'=フォロー中。same=同じタイプだけ
@@ -10787,10 +10826,21 @@ const snsRec=e=>{const r=nthTag(e.nth)+markTag(e.mark);return r?`<p class="snsre
 const snsHue=w=>{let h=0;for(const c of String(w))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 42% 36%)`}; // 丸い顔の色。人の番号から決める(データは足さない)
 /* ブロッコZの絵の色ちがい。絵(data URI)の中では :root の変数が使えないので、色の値を読んで、ロゴの緑と入れかえる。読めない時は、緑のまま */
 const snsBrocco=name=>{let c='';if(name)try{c=getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim()}catch(e){}return 'data:image/svg+xml,'+encodeURIComponent(c?LOGO.split(LOGOZ.c).join(c):LOGO)};
+/* 自分の写真のアイコン。元はサーバーの sn_face_img。端末には、開いている間だけ覚える(鍵は face の番号なので、写真が変われば番号も変わる)。null=見せない(通報した・外れた) */
+const FACEIMG=new Map(),FACERE=/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/,isFacePh=f=>typeof f==='string'&&/^p:[0-9a-f]{8}$/.test(f);
+let faceQ=null;
+function faceWant(who){if(!snsMember()||!who)return;if(faceQ)return void faceQ.add(who);faceQ=new Set([who]);
+  Promise.resolve().then(async()=>{const all=[...faceQ];faceQ=null;let got=0;
+    for(let i=0;i<all.length;i+=40){const ask=all.slice(i,i+40),L=await snsApi.faces(ask).catch(()=>null);if(!Array.isArray(L))return;
+      L.forEach(x=>{if(isObj(x)&&isFacePh(x.face)&&FACERE.test(x.img)){FACEIMG.set(x.face,x.img);got++}});
+      const have=new Set(L.map(x=>x.who));[...(snsV.items||[]),...((snsV.page&&snsV.page.items)||[]),(snsV.page&&snsV.page.person)||{}].forEach(e=>{if(isFacePh(e.face)&&ask.includes(e.who)&&!have.has(e.who)&&!FACEIMG.has(e.face))FACEIMG.set(e.face,null)})}
+    if(got){snsDraw();if(snsS&&$('#sheet .snsfaces'))snsSetKeep()}})}
 /* 丸い顔を出す所は、ここ1か所(カード・プロフィールの上の箱・設定の選ぶ所)。p={who,name,face}。一覧に無い face(前の版の写しなど)は、表示名の1字 */
 function snsFace(p){const f=SNSFACES.find(x=>x[0]===p.face),kind=f?f[0].charAt(0):'';
   if(kind==='z')return `<i class="snsface" aria-hidden="true"><img alt="" src="${snsBrocco(f[1])}"></i>`;
   if(kind==='e')return `<i class="snsface" aria-hidden="true">${f[1]}</i>`;
+  if(kind==='c')return `<i class="snsface fch" aria-hidden="true">${f[1]==='mi'?zStill('call','facemi',false,'mi'):`<svg viewBox="6 0 398 430" style="color:${CHARA[f[1]][0]}">${CHARA[f[1]][1]}</svg>`}</i>`;
+  if(isFacePh(p.face)){const g=FACEIMG.get(p.face);if(g)return `<i class="snsface fph" aria-hidden="true"><img alt="" src="${g}"></i>`;if(g===undefined)faceWant(p.who)}
   return `<i class="snsface" aria-hidden="true" style="--av:${snsHue(p.who)}">${esc([...String(p.name||'')][0]||'')}</i>`}
 const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
 function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name);
@@ -10809,12 +10859,16 @@ function snsCardDraw(who,id){const k=snsKey(who,id),e=snsFind(who,id),el=tab==='
   photoShow();snsV.pop=''}
 
 /* 流れる画面(設計 4-3)。新しい順だけ。自動では更新しない(引っぱるか、「更新」を押す) */
-function snsFlowView(){const L=snsV.items,seg=(v,l)=>`<button class="chip${snsV.tab===v?' on':''}" data-act="snstab" data-v="${v}" aria-pressed="${snsV.tab===v}">${l}</button>`;
+/* 決めてもらう事と説明は、人の日記の後ろに置く。開いてすぐ見えるのは、いつも人の日記(2026-12-31。あすけんとくらべて、うちだけ説明の箱が3つ先に並んでいた)
+   反応の説明=はじめての「ほかの人の日記」のすぐ下(押すボタンの隣) / 食事を入れたら公開するか=2件めの下 */
+const snsAskHint=()=>SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{e:feelEg(),good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`;
+const snsAskAuto=()=>typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`;
+function snsFlowView(){const L=snsV.items,at=(L||[]).findIndex(e=>!e.mine),seg=(v,l)=>`<button class="chip${snsV.tab===v?' on':''}" data-act="snstab" data-v="${v}" aria-pressed="${snsV.tab===v}">${l}</button>`;
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
-  ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
-  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{e:feelEg(),good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
-  <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map(e=>snsCard(e)).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>`}</div>${snsMoreBtn(snsV.next,L)}`}
+  ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
+  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${snsOffNote(L)}
+  <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map((e,i)=>snsCard(e)+(i===at?snsAskHint():'')+(i===Math.max(at,Math.min(1,L.length-1))?snsAskAuto():'')).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>${snsAskAuto()}`}</div>${snsMoreBtn(snsV.next,L)}`}
 /* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */
 const snsTodayTx=()=>{const n=snsV.today,b=`<b class="num">${n}</b>`;return !snsV.inToday?t('sns.flow.today',{n:b,count:n}):n>1?t('sns.flow.todayMe',{n:b}):t('sns.flow.todayFirst')};
 const snsPullBox=()=>`<div class="snspull" id="snspull" aria-hidden="true"><span class="a">${t('sns.pull')}</span><span class="b">${t('sns.pull.go')}</span></div>`;
@@ -10874,11 +10928,12 @@ function snsZoom(who,id){const e=snsFind(who,id),img=e?snsPhoto(e,'f','zoomimg')
 function snsMenuSheet(who,id){if(!snsMember())return;const e=id?snsFind(who,id):null,p=snsV.page&&snsV.page.person&&snsV.page.person.who===who?snsV.page.person:null;
   if(e&&e.mine)return snsOwnSheet(e);
   if((!e&&!p)||(!e&&p.me))return;
-  snsM={who,id:e?e.id:'',name:e?e.name:p.name,why:'',rep:false,muted:!!(p&&p.muted)};snsMenuDraw();openSheet()}
+  snsM={who,id:e?e.id:'',name:e?e.name:p.name,face:e?e.face:p.face,why:'',rep:false,muted:!!(p&&p.muted)};snsMenuDraw();openSheet()}
 function snsMenuDraw(){const m=snsM;if(!m)return;const row=(act,l,note)=>`<button class="btn ghost snsrow" data-act="${act}">${l}</button><p class="note">${note}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(m.name)}</h3>${closeBtn()}</div><div class="sh-b snsmenu">
     ${row('snsmute',m.muted?t('sns.mute.off'):t('sns.mute.on'),m.muted?t('sns.mute.off.note'):t('sns.mute.note'))}
     ${row('snsblock',t('sns.block.on'),t('sns.block.note',{settings:t('sns.set.title')}))}
+    ${isFacePh(m.face)&&FACEIMG.get(m.face)?row('snsfrep',t('sns.face.report'),t('sns.face.report.note')):''}
     ${m.id?`<details class="pedit"${m.rep?' open':''}><summary>${t('sns.report.title')}</summary><p class="note" style="margin-top:0">${t('sns.report.note')}</p>
       <div role="group" aria-label="${t('sns.report.title')}">${SNSWHYS.map(([k,l])=>ckBtn('snswhy',m.why===k,l,k)).join('')}</div>
       <p class="note" id="pnote" role="status" hidden></p><button class="btn snsrow" data-act="snsreport">${t('sns.report.send')}</button></details>`:''}</div>`}
@@ -10906,7 +10961,8 @@ function snsSetSheet(){if(!snsMember())return;snsApi.people().then(r=>{if(!snsMe
 function snsSetDraw(){const s=snsS;if(!s)return;
   const rows=(k,h,L,off)=>Array.isArray(L)&&L.length?`<h4 class="xh">${h}</h4>${L.map(p=>`<div class="snsprow"><span>${p.name?esc(p.name):t('sns.set.left')}</span><button class="chip" data-act="snsoff" data-k="${k}" data-who="${esc(p.who)}">${off}</button></div>`).join('')}`:'';
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.set.title')}</h3><button class="done" data-act="snsprosave">${t('sns.set.save')}</button>${closeBtn()}</div><div class="sh-b">
-    <p class="pubh">${t('sns.face.h')}</p><div class="snsfaces" role="group" aria-label="${t('sns.face.h')}">${SNSFACES.map(([v,,l])=>`<button data-act="snsface" data-v="${v}" aria-pressed="${(SNSME.face||'')===v}" aria-label="${l}" title="${l}">${snsFace({who:SNSME.who,name:SNSME.name,face:v})}</button>`).join('')}</div><p class="note">${t('sns.face.note')}</p>
+    <p class="pubh">${t('sns.face.h')}</p><div class="snsfaces" role="group" aria-label="${t('sns.face.h')}">${SNSFACES.map(([v,,l])=>`<button data-act="snsface" data-v="${v}" aria-pressed="${(SNSME.face||'')===v}" aria-label="${l}" title="${l}">${snsFace({who:SNSME.who,name:SNSME.name,face:v})}</button>`).join('')}</div>
+    <div class="fmine">${isFacePh(SNSME.face)?snsFace(SNSME):''}<button class="btn ghost" data-act="snsfpick">${isFacePh(SNSME.face)?t('diary.ph.change'):t('sns.face.pick')}</button></div><input type="file" id="fcin" accept="image/*" hidden><p class="note">${t('sns.face.note')}</p>
     <div class="form"><label for="snsnm">${t('sns.join.name.h')}</label>${clrWrap('snsnm',`<input id="snsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(s.name)}" placeholder="${t('sns.join.name.ph')}">`)}</div>${countBox('snsnm',LIMITS.snsName,String(s.name??''))}
     <div class="form"><label for="snsbio">${t('sns.set.bio')}</label><textarea id="snsbio" rows="3" data-max="${LIMITS.snsBio}" placeholder="${t('sns.set.bio.ph')}">${esc(s.bio)}</textarea></div>${countBox('snsbio',LIMITS.snsBio,s.bio)}<p class="note">${t('sns.set.bio.note')}</p>
     <p class="msg err" id="pnote" role="alert" hidden></p><button class="go f" data-act="snsprosave">${t('sns.set.save')}</button>
@@ -10931,8 +10987,35 @@ function snsSavePro(){const s=snsS;if(!snsMember()||!s||s.busy)return;const nm=S
   if(nm===SNSME.name){busy(true);return next()}
   snsNameSend(nm,x=>{busy(false);pnote(x)},next,bad,()=>busy(true))}
 /* 顔の絵を選ぶ。押したら、そのまま保存する。窓は、今見ている高さのまま作り直す */
+function snsSetKeep(){const at=()=>$('#sheet .sh-b'),y=at()?at().scrollTop:0;snsSetDraw();if(at())at().scrollTop=y}
 function snsPickFace(v){const s=snsS;if(!snsMember()||!s)return;
-  snsApi.face(v).then(()=>{if(snsS===s&&snsMember()){const at=()=>$('#sheet .sh-b'),y=at()?at().scrollTop:0;snsSetDraw();if(at())at().scrollTop=y}snsRefresh()},snsFail)}
+  snsApi.face(v).then(()=>{if(snsS===s&&snsMember())snsSetKeep();snsRefresh()},snsFail)}
+/* 自分の写真をアイコンにする:選ぶ → 丸の中で動かす・大きくする → 送る。送るのは、切りぬいた FACEPX の正方形だけ(元の写真も、場所などの情報も送らない)。
+   fcS={src:小さくした元の絵, z:大きさ(1〜4), x,y:中心(0〜1), busy}。途中で閉じたら捨てる */
+let fcS=null;const FACEPX=160,FCV=480;
+async function fcPick(file){if(!file||!snsMember())return;const u=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=u}),k=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    fcS={src:c,z:1,x:.5,y:.5,busy:false};fcSheet()}
+  catch(e){tell(t('diary.ph.loadFail'))}finally{URL.revokeObjectURL(u)}}
+/* 丸の中に見える所(元の絵の点で)。はみ出して白い所が出ないように、中心を内側に止める */
+function fcBox(f){const w=f.src.width,h=f.src.height,d=Math.min(w,h)/f.z,c=(v,n)=>Math.min(n-d/2,Math.max(d/2,v*n));const X=c(f.x,w),Y=c(f.y,h);f.x=X/w;f.y=Y/h;return [X-d/2,Y-d/2,d]}
+function fcPaint(cv,n){const g=cv.getContext('2d'),[x,y,d]=fcBox(fcS);g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(fcS.src,x,y,d,d,0,0,n,n)}
+function fcSheet(){$('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.face.cut')}</h3>${closeBtn()}</div><div class="sh-b"><canvas id="fcv" width="${FCV}" height="${FCV}" role="img" aria-label="${t('sns.face.cut')}"></canvas>
+    <p class="note" style="text-align:center">${t('sns.face.cut.note')}</p><label class="fcz"><span aria-hidden="true">−</span><input type="range" id="fcz" min="1" max="4" step="0.01" value="${fcS.z}" aria-label="${t('sns.face.zoom')}"><span aria-hidden="true">＋</span></label>
+    <p class="msg err" id="fcmsg" role="status" hidden></p><button class="btn snsrow" data-act="snsfgo">${t('sns.face.go')}</button><button class="btn ghost snsrow" style="margin-top:10px" data-act="snsset">${t('common.cancel')}</button></div>`;openSheet();fcPaint($('#fcv'),FCV);fcDrag($('#fcv'))}
+function fcDrag(cv){if(!cv.addEventListener)return;const P=new Map();let gap=0;const far=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});gap=P.size===2?far():0});
+  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o||!fcS)return;const n={x:e.clientX,y:e.clientY},d=fcBox(fcS)[2],w=cv.getBoundingClientRect().width||FCV;P.set(e.pointerId,n);
+    fcS.x-=(n.x-o.x)/P.size*d/w/fcS.src.width;fcS.y-=(n.y-o.y)/P.size*d/w/fcS.src.height;
+    if(P.size===2&&gap){const f=far();fcZoom(fcS.z*f/gap);gap=f}else fcPaint(cv,FCV)});
+  ['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,e=>{P.delete(e.pointerId);gap=0}))}
+function fcZoom(z){if(!fcS||!(z>0))return;fcS.z=Math.min(4,Math.max(1,z));const i=$('#fcz');if(i)i.value=String(fcS.z);fcPaint($('#fcv'),FCV)}
+function fcGo(){const f=fcS;if(!f||f.busy||!snsMember())return;f.busy=true;const c=document.createElement('canvas');c.width=c.height=FACEPX;fcPaint(c,FACEPX);
+  let d='';for(const q of [.85,.7,.5,.3]){d=c.toDataURL('image/jpeg',q);if(d.length<=LIMITS.snsFaceMax)break}
+  snsApi.facePut(d).then(m=>{if(m&&isFacePh(m.face))FACEIMG.set(m.face,d);fcS=null;if(snsS)snsSetSheet();snsRefresh()},e=>{f.busy=false;const m=$('#fcmsg');if(m){m.hidden=false;m.textContent=e&&e.message==='busy'?t('sns.busy'):t('sns.face.ng')}})}
+/* 写真のアイコンだけを知らせる。知らせた人には、すぐ見えなくなる */
+function snsFaceReport(){const m=snsM;if(!m||!isFacePh(m.face))return;ask(t('sns.face.report.ask'),()=>snsApi.faceReport(m.who,m.face).then(()=>{FACEIMG.set(m.face,null);closeSheet();snsDraw();tell(t('sns.face.report.ok'))},snsFail),{ok:t('sns.report.send')})}
 /* 設定の一覧から、フォロー・ミュート・ブロックを外す */
 function snsOff(k,who){const s=snsS;if(!snsMember()||!s||!['follow','mute','block'].includes(k))return;
   snsApi[k](who,false).then(()=>snsApi.people()).then(r=>{if(snsS===s){Object.assign(s,{follows:r.follows,mutes:r.mutes,blocks:r.blocks});snsSetDraw()}if(snsV.who)snsPageLoad();else snsV.items=null;snsDraw()},snsFail)}
@@ -10951,7 +11034,7 @@ const SNSACTS={
   snspub:d=>pubToggle(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
-  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
+  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
 /* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
@@ -11178,7 +11261,11 @@ const snsMock=(()=>{
     sn_rename(D,a){meOf(D);st.me.name=nameOf(a.p_name);return meJson(db())},
     sn_bio(D,a){meOf(D);st.me.bio=bioOf(a.p_bio);return meJson(db())},
     /* 顔の絵。一覧(SNSFACES)に無い値は断る(下書きの _sn_face) */
-    sn_face(D,a){meOf(D);if(!SNSFACES.some(f=>f[0]===a.p_face))bad('bad_face');st.me.face=a.p_face;return meJson(db())},
+    sn_face(D,a){meOf(D);if(!SNSFACES.some(f=>f[0]===a.p_face))bad('bad_face');st.me.face=a.p_face;delete st.me.img;return meJson(db())},
+    /* 自分の写真(下書きの sn_face_put)。番号は中身から決める。見本の人は写真を持たないので、返るのは自分の分だけ */
+    sn_face_put(D,a){meOf(D);const g=a.p_img;if(typeof g!=='string'||g.length>LIMITS.snsFaceMax||!FACERE.test(g))bad('bad_face');let h=5381;for(const c of g)h=(h*33^c.charCodeAt(0))>>>0;st.me.face='p:'+h.toString(16).padStart(8,'0');st.me.img=g;return meJson(db())},
+    sn_face_imgs(D,a,me){meOf(D);const m=st.me;return Array.isArray(a.p_whos)&&a.p_whos.includes(m.who)&&isFacePh(m.face)?[{who:m.who,face:m.face,img:m.img}]:[]},
+    sn_face_report(D,a,me){meOf(D);if(a.p_who===st.me.who)bad('cannot');bad('not_found')},
     /* やめる。フォロー・ミュート・反応を消す。ブロックの行と人の番号は残す(入り直してブロックをすり抜けるのを防ぐ)。日記の印は端末が外す(snsUnpub) */
     sn_leave(){const m=st.me;if(!m||m.state==='left')return {ok:true};const w=m.who;
       st.follow=st.follow.filter(r=>r[0]!==w&&r[1]!==w);st.mute=st.mute.filter(r=>r[0]!==w);st.react=st.react.filter(r=>r[0]!==w);unreact(r=>r[1]===w);
@@ -11940,7 +12027,7 @@ function fabGo(v){const day=fabDay();fabSet(false);lastBtn=$('#fab');if(v==='loo
   if(cur!==day){cur=day;render()}
   if(v==='ex')exSheet();else foodSheet(+v)}
 const weightGo=()=>{const w=$('#wt');if(w&&w.scrollIntoView){w.scrollIntoView({block:'center'});w.focus({preventScroll:true})}};
-function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();if(boardN)boardKeep();boardN=0;fs=xs=cd=snsM=snsS=null;paceOn=false;pdClear();cardClear();
+function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();if(boardN)boardKeep();boardN=0;fs=xs=cd=snsM=snsS=fcS=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
   dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was){zWake();starPop()}
@@ -13089,7 +13176,7 @@ document.addEventListener('click',ev=>{
 });
 // シートの中身が入れ替わって押したボタンが消えたときは、シートにフォーカスを戻す
 document.addEventListener('click',()=>{if(document.body.classList.contains('open'))intoSheet()});
-document.addEventListener('input',ev=>onInput(ev.target));
+document.addEventListener('input',ev=>ev.target.id==='fcz'?fcZoom(+ev.target.value):onInput(ev.target));
 function onInput(el){
   unrefuse(el);
   if(el.id==='nick')nickDraft=el.value;
@@ -13119,6 +13206,7 @@ function onInput(el){
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='mine'){joinMust=!el.checked;joinReady();return}
   if(el.id==='nick'){nickDraft=el.value;saveNick(el);return}
+  if(el.id==='fcin'){const f=el.files&&el.files[0];el.value='';if(f)fcPick(f);return}
   if(el.id==='phin'){const f=el.files&&el.files[0];el.value='';if(f&&pd)pickPhoto(f);return}
   if(el.id==='xg'){const g=Math.round(pf(el.value));if(g>=0&&g<=LIMITS.exGoalMax){S.exGoal=g;save()}else{el.value=S.exGoal;refuse(el,t('range.exGoal',{max:LIMITS.exGoalMax}),true)}return}
   if(el.id==='kc'){const k=Math.round(pf(el.value));if(okKcal(k)){if(k!==S.kcal){const was=S.kcal0??S.kcal;S.kcal0=k===was?null:was}S.kcal=k;el.value=k;save();pend=true;setTimeout(softRender,0)}else{el.value=S.kcal;refuse(el,t('range.kcalGoal',{lo:LIMITS.kcalGoal[0],hi:LIMITS.kcalGoal[1]}),true)}return}

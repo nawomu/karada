@@ -1247,13 +1247,13 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   assert(/class="am">[^<]*<\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
 test('声をかけるブロミー: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
-  const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
+  const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach( gasp)?"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
   a.run('LIMITS.nowMeal=[0,24,24];render()'); assert(c().includes('data-act="food" data-m="1"') && plain(c()).includes(plain(tx(a, 'mi.first'))), '初めての人:押すと昼食の入力へ'); a.run("S.days[shift(TODAY(),-1)]={foods:[{id:'y1',n:'x',g:100,m:0,v:vec({kcal:100})}],ex:[]};render()"); is('ask1', 'call');
   a.run("food(0,vec({kcal:300}),{n:'パン',m:0});render()"); is('done0', 'good');
   a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); is('done1', 'good');
   a.run("food(0,vec({kcal:300}),{n:'米',m:2});render()"); is('full', 'joy');
   for (let i = 0; i < 6; i++) { a.click('coach'); assert(!/undefined|\{|z\.next/.test(plain(c())), plain(c())); }
-  a.run("food(0,vec({kcal:9000}),{n:'大盛り',m:2});render()"); is('much', 'sad');
+  a.run("food(0,vec({kcal:9000}),{n:'大盛り',m:2});render()"); is('gasp', 'sad'); a.run('coachTap=1;render()'); is('much', 'sad');
   a.run('S.hideZ=1;render()'); assert.strictEqual(c(), ''); a.run('S.hideZ=0;cur=day(1);render()'); assert.strictEqual(c(), '');
 });
 test('星と王冠: 食事のボタンと日付の下に同じ星。3食で銅、カロリーか運動で銀、ぜんぶで金。決まりは crownOf の1か所', () => {
@@ -2310,7 +2310,7 @@ test('管理画面: みんなの日記の見回り。名前・文は逃がして
   const k = new Function('document', 'localStorage', 'innerWidth', 'innerHeight', 'imp', 'confirm', 'alert', 'fetch', src + ';ses={a:"A",r:"R",t:Date.now()+1e6};for(const t of TABLES)DATA[t.id]={head:[],rows:[]};DATA.ui.rows=[{key:"sns.why.ad",ja:"せんでん"}];S.tab="sns";return {drawSns,snsDo}')(doc, { getItem: () => null, setItem() {}, removeItem() {} }, 375, 800, null, () => { asked++; return yes; }, () => {}, (u, o) => { sent.push([String(u).split('/rpc/')[1], JSON.parse(o.body), o.headers.authorization]); return Promise.resolve({ ok: true, json: () => Promise.resolve(L) }); });
   await k.drawSns(); const h = el('main').innerHTML; assert(!/<img|<i>|<b>あ/.test(h) && h.includes('&lt;img') && h.includes('せんでん 1件') && h.includes('隠れています'), h); assert.deepStrictEqual(sent[0], ['sn_admin_list', {}, 'Bearer A']);
   sent.length = 0; await k.snsDo('hide', 'w1', 'post-1'); assert(asked === 1 && !sent.length, 'いいえなら、送らない');
-  yes = true; await k.snsDo('hide', 'w1', 'post-1'); await k.snsDo('stop', 'w1', 'post-1'); await k.snsDo('close'); const s = sent.filter(x => x[0] !== 'sn_admin_list').map(x => x.slice(0, 2));
+  yes = true; await k.snsDo('hide', 'w1', 'post-1'); await k.snsDo('stop', 'w1', 'post-1'); await k.snsDo('close'); const s = sent.filter(x => x[0] !== 'sn_admin_list' && x[0] !== 'sn_admin_faces').map(x => x.slice(0, 2));
   assert.deepStrictEqual(s, [['sn_admin_rule', { p_who: 'w1', p_id: 'post-1', p_verdict: 'hide' }], ['sn_admin_rule', { p_who: 'w1', p_id: null, p_verdict: 'stop' }], ['sn_admin_gate', { p_closed: true }]]);
   const sql = fs.readFileSync(path.join(root, 'server/draft_sns.sql'), 'utf8'); ['sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'].forEach(f => assert(sql.includes('function public.' + f)));
   const pv = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8'); assert(/みんなの日記に参加すると/.test(pv) && /出ないもの:量、カロリー、体重、写真、ID/.test(pv));
@@ -4385,7 +4385,7 @@ test('ロゴ: アプリの中のロゴと logo.svg は、元(build_icons.py)と�
   assert(/class="about"><svg class="logo"/.test(a.view()), '設定にロゴ');
   a.run(cardSeed);
   assert.strictEqual(a.json(`cardLayout(cardData(TODAY(),cardDefault()),${measure},0).ops.filter(o=>o.op==='logo').length`), 1);
-  assert(!/<polygon/.test(APPSRC), 'ロゴの図形を手で書かない');
+  assert(!/<polygon/.test(APPSRC.split('\n').filter(l => !l.startsWith('const CHARA=')).join('\n')), 'ロゴの図形を手で書かない(CHARA=ほかのキャラクターの絵は別)');
   // 名前の Z は、いつも光の入った図形。元は build_icons.py の1か所
   const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_icons.py'), 'utf8'), z = ['Z_PATH', 'Z_GLINT'].map(n => py.match(new RegExp('^' + n + ' = "(.*)"', 'm'))[1]).join('');
   assert.strictEqual(a.json('LOGOZ').d, z);
@@ -5653,7 +5653,7 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
 test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。押すと次、時々おすすめ)、左下はブロッコZ(押すと次の話、たまに当たり)。今日だけ。隠せる', () => {
   const a = load({ guide: 1 }), get = c => { const m = a.view().match(new RegExp('<button class="' + c + '"[\\s\\S]*?<span>([^<]*)</span>')); return m && m[1]; }, mi = () => get('coach'), say = () => get('zline'), M = a.json('ZMI'), Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
   assert(Object.values(Z).flat().concat(Object.values(M).flat()).every(x => x && !/^z\./.test(x) && x.length <= 40), '短い言葉(場面ごとの線は tools/neta.js)');
-  assert(Object.values(M).every(l => l.length >= 20), 'ブロミーの言葉は、どの場面にもある');
+  assert(Object.entries(M).every(([k, l]) => l.length >= (k === 'gasp' ? 8 : 20)), 'ブロミーの言葉は、どの場面にもある(gasp=目安をこえた瞬間だけの言葉)');
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
   // 食事を聞いている間(押すと入力へ行く)は、言葉を回さない
   a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = mi(); assert.strictEqual(ask, tx(a, 'mi.first'), '記録がまだ無い人には、何をするかを言う'); a.run('coachTap=3;render()'); assert.strictEqual(mi(), ask); a.run('coachTap=0');
@@ -5898,10 +5898,10 @@ test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義
     for (const [s, k] of Object.entries(same)) assert.strictEqual(L[k], lim(s), `${k} と ${s}`);
     assert.deepStrictEqual([...sql.matchAll(/when '(sn_\w+)'/g)].map(m => m[1]).filter(k => !(k in same)), [], '下書きに足した数は、ここにも足す');
     const api = APPSRC.match(/\nconst snsApi=\{[\s\S]*?\n\};/)[0], fns = [...api.matchAll(/snsCall\('(sn_\w+)'(?:,\{([^}]*)\})?/g)];
-    assert.strictEqual(fns.length, 14);
-    assert.deepStrictEqual([...sql.match(/function public\._sn_faces\(\)[\s\S]*?select array\[([^\]]*)\]/)[1].matchAll(/'([^']*)'/g)].map(m => m[1]), a.json('SNSFACES.map(f=>f[0])'), '顔の絵の番号は、下書きと同じ');
+    assert.strictEqual(fns.length, 17); const fsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_face.sql'), 'utf8');
+    assert.deepStrictEqual([...fsql.match(/function public\._sn_faces\(\)[\s\S]*?select array\[([^\]]*)\]/)[1].matchAll(/'([^']*)'/g)].map(m => m[1]), a.json('SNSFACES.map(f=>f[0])'), '顔の絵の番号は、下書きと同じ');
     for (const [, f, args] of fns) {   // 呼ぶ関数と、渡す名前は、下書きの関数の頭と同じ
-      const head = (sql.match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
+      const head = ((/^sn_face_/.test(f) ? fsql : sql).match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
       assert(head !== undefined, '下書きに無い関数: ' + f);
       assert.deepStrictEqual(['p_token', ...(args || '').split(',').filter(Boolean).map(x => x.split(':')[0].trim())], head.split(',').map(x => x.trim().split(' ')[0]), f);
     }
@@ -6299,8 +6299,8 @@ test('SNS 自己紹介: ブロックした相手は、ページごと見えな�
 
 test('SNS 顔の絵: 3とおりを snsFace で出す。一覧に無い値は、表示名の1字。ブロッコリーは、ロゴの緑を色に入れかえた物', async () => {
   const a = await snsOpen({}), L = a.json('SNSFACES'), face = v => a.run(`snsFace({who:'demo-mame',name:'まめ',face:${JSON.stringify(v)}})`);
-  assert.strictEqual(L.length, 16); assert.strictEqual(new Set(L.map(f => f[0])).size, 16);
-  assert(L.every(f => /^(|z:[a-z]+|e:\d+)$/.test(f[0]) && f[2]), '番号は短い文字。名前がある');
+  assert.strictEqual(L.length, 25); assert.strictEqual(new Set(L.map(f => f[0])).size, 25);
+  assert(L.every(f => /^(|[zc]:[a-z]+|e:\d+)$/.test(f[0]) && f[2]), '番号は短い文字。名前がある');
   for (const v of ['', 'z:red', undefined, '"><b>']) assert(face(v).includes('style="--av:') && face(v).endsWith('>ま</i>'), '一覧に無い値: ' + v);
   assert(face('e:1').endsWith('>🍙</i>') && !face('e:1').includes('--av'));
   const vars = Object.fromEntries(L.filter(f => f[0].startsWith('z:') && f[1]).map(f => ['--' + f[1], CSSVAR('--' + f[1])]));
@@ -6320,7 +6320,7 @@ test('SNS 顔の絵: 設定の窓で選ぶと保存され、プロフィール�
   const a = await snsOpen({});
   a.run("putPost(TODAY(),'m0','あさ',false,null,'flow')");
   a.click('snsset'); await tick();
-  assert.strictEqual((a.sheet().match(/data-act="snsface"/g) || []).length, 16);
+  assert.strictEqual((a.sheet().match(/data-act="snsface"/g) || []).length, 25);
   assert(a.sheet().includes('data-v="" aria-pressed="true"'), 'はじめは、表示名の1字');
   a.click('snsface', { v: 'e:2' }); await tick();
   assert.strictEqual(a.run('SNSME.face'), 'e:2'); assert(a.sheet().includes('data-v="e:2" aria-pressed="true"'));
@@ -7385,7 +7385,7 @@ test('SNS 記録の日数: カードの一番上は「記録◯日目」とそ�
   // 数を持たない:記録を足すと、同じ日記の数が変わる
   a.run("food(4,vec({kcal:300}),{m:0})"); assert.strictEqual(snsAll(a, 'all').find(e => e.mine && e.slot === 'm1').nth, 3);
   // 画面:カードの一番上。kcal・点数・順位は無い
-  a.run("tab='sns'"); a.view(); await tick(); const v = snsView(a), cards = v.split('<article').slice(1);
+  a.run("tab='sns'"); a.view(); await tick(); const v = snsView(a), cards = v.split('<article').slice(1).map(c => c.split('</article>')[0]);
   const L0 = a.json('snsV.items'), again = i => i > 0 && L0[i - 1].who === L0[i].who && L0[i - 1].day === L0[i].day; // すぐ上が同じ人の同じ日なら、くり返さない
   assert(cards.length > 10 && cards.length === L0.length && cards.every((c, i) => /^[^>]*><p class="snsrec"><b class="nw">/.test(c) === !again(i)), 'カードの一番上が「記録◯日目」(同じ人の同じ日が続く時は、1枚目だけ)');
   const my = cards.find(c => c.includes('ひる'));
@@ -7788,7 +7788,7 @@ test('SNS 公開: ひとことも写真も無くても、参加中の人は記�
 test('SNS 公開: 「食事を入れたら公開する」。参加の画面で選ぶ。今日の食事の1品目で出る。非公開にした物は戻さない。参加していない人・非公開の人・前の日には出さない', async () => {
   const j = load({ guide: 1, snsTry: true }); j.run("tab='sns';snsV.name='なまえ'"); j.view(); await tick(); j.run('snsStep(SNSSTEPS)');
   const v = j.view(); assert(v.includes(tx(j, 'sns.auto.what')) && v.includes('data-act="snsjauto"') && /data-v="1" aria-pressed="true"/.test(v), '何が出るかを書いて、選ぶ(初めは「入れたら公開する」)');
-  { const f = snsIn({}); f.run("tab='sns';render()"); const h = f.view(); assert(h.includes(tx(f, 'sns.auto.brief')) && h.includes('class="snsaw"') && h.includes(tx(f, 'sns.auto.what')), '流れの上の箱:要点だけ見せて、全文は「くわしく」の中に残す'); assert(/量・カロリー・体重は出ません/.test(tx(f, 'sns.auto.brief')) && !v.includes('class="snsaw"'), '参加の画面は、たたまずに全文'); }
+  { const f = snsIn({}); f.run("tab='sns';render()"); await tick(); f.run('render()'); const h = f.view(); assert(h.includes(tx(f, 'sns.auto.brief')) && h.includes('class="snsaw"') && h.includes(tx(f, 'sns.auto.what')), '流れの上の箱:要点だけ見せて、全文は「くわしく」の中に残す'); assert(/量・カロリー・体重は出ません/.test(tx(f, 'sns.auto.brief')) && !v.includes('class="snsaw"'), '参加の画面は、たたまずに全文'); }
   assert(/後から足した物/.test(tx(j, 'sns.auto.what')) && /量・カロリー・体重・写真は出ません/.test(tx(j, 'sns.auto.what')));
   j.run('snsV.agree=true;snsJoin()'); await tick(); await tick(); assert.deepStrictEqual(j.json('[S.snsAuto,S.snsPriv]'), [true, false]);
   const a = snsIn({}), me = a.run('SNSME.who'), add = m => a.run(`copyFood({n:'バナナ',g:100,v:vec({kcal:90})},${m})`), posts = () => a.json("diaryNotes(TODAY()).filter(n=>n.post).map(n=>[n.post,n.pub||''])");
@@ -8360,6 +8360,38 @@ test('英語: 1つのときは単数形。文どうしのあいだは空ける�
   a.run("tab='settings';C={token:'K',gone:1,known:{},queue:[]}"); assert(!/[a-z]\.[A-Z]/.test(textOf(a.view())), '使えないIDの知らせ'); a.run('C=null');
   assert.notStrictEqual(a.run("t('skip.btn')"), a.run("t('skip.label')"));
   assert.strictEqual(load().run("joinSentences('あ。','い。')"), 'あ。い。');
+});
+
+test('SNS 顔の絵: キャラクター9人。ミーは今日の画面と同じ絵(写しを持たない)。ほかの8人は CHARA', async () => {
+  const a = await snsOpen({}), L = a.json('SNSFACES').filter(f => f[0].startsWith('c:')), face = v => a.run(`snsFace({who:'x',name:'あ',face:'${v}'})`);
+  assert.deepStrictEqual(L.map(f => f[1]).filter(k => k !== 'mi').sort(), a.json('Object.keys(CHARA)').sort());
+  L.forEach(f => assert(face(f[0]).includes('<svg') && !/undefined|NaN/.test(face(f[0])), f[0])); assert(!('mi' in a.json('CHARA')) && face('c:mi').includes('data-who="mi"'));
+});
+test('SNS 自分の写真のアイコン: 送ると番号だけが顔に付き、絵は別にまとめて読む。形のちがう物・大きすぎる物は送らない。読めない時は表示名の1字', async () => {
+  const a = await snsOpen({}), jpg = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(300);
+  for (const bad of ['', 'data:image/png;base64,AAAA', 'data:image/jpeg;base64,/9j/"><b>', 'data:image/jpeg;base64,/9j/' + 'A'.repeat(40000)]) assert.strictEqual(await a.run(`snsApi.facePut(${JSON.stringify(bad)}).then(()=>'ok',e=>e.message)`), 'bad_arg');
+  await a.run(`snsApi.facePut('${jpg}')`); const f = a.run('SNSME.face'); assert(/^p:[0-9a-f]{8}$/.test(f)); assert(!a.store['karada.v1'].includes(jpg), '記録には入れない');
+  assert(a.run('snsFace(SNSME)').includes('--av:'), '届くまでは1字'); await tick(); await tick();
+  assert(a.run('snsFace(SNSME)').includes(`<img alt="" src="${jpg}">`)); a.run(`FACEIMG.set('${f}',null)`); assert(a.run('snsFace(SNSME)').includes('--av:'), '知らせた写真は、もう出さない');
+  await a.run("snsApi.face('c:mf')"); assert.deepStrictEqual(snsCall(a, 'sn_face_imgs', { p_whos: [a.run('SNSME.who')] }), [], 'ほかを選ぶと、写真は消える');
+});
+test('写真を合わせる: 大きさは1〜4。どこへ動かしても、丸の中に絵の外(白い所)が出ない', () => {
+  const a = load({ guide: 1 }), box = o => a.json(`(f=>[fcBox(f),f])(${JSON.stringify(o)})`);
+  for (const [w, h] of [[1200, 800], [300, 1200], [50, 50]]) for (const z of [1, 2.5, 4]) for (const x of [-3, 0, .5, 1, 9]) for (const y of [-3, .5, 9]) {
+    const [[X, Y, d]] = box({ src: { width: w, height: h }, z, x, y }); assert(X >= -1e-6 && Y >= -1e-6 && X + d <= w + 1e-6 && Y + d <= h + 1e-6 && Math.abs(d - Math.min(w, h) / z) < 1e-6, [w, h, z, x, y].join());
+  }
+});
+
+test('ブロミー: 目安をこえた瞬間だけとり乱し、押すと落ち着く。開き直した時・下がった時は、おどろかない', () => {
+  const a = load({ guide: 1 }), line = st => a.run(`coachLine('${st}')`);
+  a.run('coachOn=null'); assert(!line('over').includes('gasp'), '開いた時にもう多めなら、いつもの言葉');
+  a.run('coachOn=null'); line('ok'); assert(line('over').includes('coach gasp')); assert(line('over').includes('coach gasp'), '描き直しても同じ');
+  a.run('coachTap=1'); assert(!line('over').includes('gasp')); line('ok'); a.run('coachTap=0'); assert(line('over').includes('gasp'), '一度もどって、またこえた');
+  assert(a.json('ZMI.gasp').length >= 8);
+});
+test('みんなの日記: 開いてすぐ、人の日記。決めてもらう事と説明は、その後ろ', async () => {
+  const a = await snsOpen({}), h = snsView(a), card = h.indexOf('class="card snsc'), auto = h.indexOf('snsauto'), hint = h.indexOf('snshint');
+  assert(card > 0 && auto > card && hint > card, [card, auto, hint].join());
 });
 
 let failed = 0;

@@ -1560,9 +1560,28 @@ sns.feel.did,送りました,Sent,みんなの日記の、反応を送った後�
 sns.gb.own,自分用,For you,グーとブーの左の小さい字(相手には見えない)。英語は未確認
 sns.me.edit,名前・アイコンを変える,Change name or icon,自分のプロフィールの箱。英語は未確認
 sns.face.h,アイコン,Icon,みんなの日記(SNS。試し)。英語は未確認。設定の窓の、顔を選ぶ所の見出し
-sns.face.note,プロフィールと日記に出ます。写真は、まだ使えません。,Shown on your profile and diary. Photos are not available yet.,みんなの日記(SNS。試し)。英語は未確認。顔を選ぶ所の下
+sns.face.note,プロフィールと日記に出ます。写真は、丸く切りぬいた小さい絵だけを送ります。,"Shown on your profile and diary. For photos, only the small cropped picture is sent.",みんなの日記。英語は未確認。設定の窓の、顔を選ぶ所の下
 sns.face.letter,表示名の1字,First letter of your name,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前(読み上げ)
 sns.face.green,緑のブロッコリー,Green broccoli,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前(読み上げ)
+sns.face.mi,ブロッコ・ミー,Brocco Mi,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.mash,ムッシュ・マッシュ,Monsieur Mash,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.kari,カリフラ仮面,Masked Cauli,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.mf,ミスター F,Mister F,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.shuga,レディー・シュガ,Lady Shuga,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.baby,ベビー・シュガ,Baby Shuga,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.candy,ミス・キャンディー,Miss Candy,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.fgun,F 軍団,F Squad,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.robo,Z のロボット,Z’s Robot,みんなの日記。英語は未確認。顔の絵の名前(キャラクター)
+sns.face.pick,自分の写真を使う,Use your own photo,みんなの日記。英語は未確認。設定の窓の、顔を選ぶ所
+sns.face.cut,写真を合わせる,Adjust photo,みんなの日記。英語は未確認。写真を丸く切る窓の見出し
+sns.face.cut.note,指で動かして、丸の中に合わせます,Drag to fit the circle,みんなの日記。英語は未確認。写真を丸く切る窓
+sns.face.zoom,大きさ,Size,みんなの日記。英語は未確認。写真を丸く切る窓の、つまみの読み上げ
+sns.face.go,このアイコンにする,Use this icon,みんなの日記。英語は未確認。写真を丸く切る窓のボタン
+sns.face.ng,この写真は使えませんでした。別の写真で、ためしてください。,Couldn’t use this photo. Please try another one.,みんなの日記。英語は未確認。写真のアイコンが送れなかった時
+sns.face.report,アイコンの写真を知らせる,Report the icon photo,みんなの日記。英語は未確認。「…」の窓。写真のアイコンの人だけ
+sns.face.report.note,見たくない写真の時に。あなたには、すぐ見えなくなります。,For photos you don’t want to see. It disappears for you right away.,みんなの日記。英語は未確認。「…」の窓
+sns.face.report.ask,この人のアイコンの写真を知らせますか。相手には伝わりません。,Report this person’s icon photo? They won’t be told.,みんなの日記。英語は未確認。知らせる前の確認
+sns.face.report.ok,知らせました。あなたには、もう見えません。,Reported. You won’t see it anymore.,みんなの日記。英語は未確認。知らせた後
 sns.face.pink,ピンクのブロッコリー,Pink broccoli,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前
 sns.face.purple,紫のブロッコリー,Purple broccoli,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前
 sns.face.orange,だいだいのブロッコリー,Orange broccoli,みんなの日記(SNS。試し)。英語は未確認。顔の絵の名前

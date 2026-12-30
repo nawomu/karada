@@ -342,7 +342,7 @@ let snsBusy=false;
 const snsAsk=async(fn,b={})=>{if(ses&&Date.now()>ses.t)await token('refresh_token',{refresh_token:ses.r});const r=await api('/rest/v1/rpc/'+fn,b,ses&&ses.a);if(!r||!r.ok)throw Error('見る許可がありません');return r};
 const snsWhy=w=>{const r=((DATA.ui||{}).rows||[]).find(x=>x.key==='sns.why.'+w);return r?r.ja:w};
 const snsBtn=(v,who='',id='')=>`<button data-sns="${v}" data-who="${esc(who)}" data-id="${esc(id)}">${SNSDO[v][0]}</button>`;
-const snsHtml=L=>{const c=L.counts,g=L.gate;
+const snsHtml=(L,F=[])=>{const c=L.counts,g=L.gate;
   const card=e=>`<div class="c"><p><b>${esc(e.name)}</b> <span class="s">${esc(e.day)} ${esc(e.at||'')}</span></p><p>${esc(e.text)||'<span class="s">(ひとことなし)</span>'}</p>${e.names.length?`<p class="s">${esc(e.names.join('、'))}</p>`:''}
     ${e.reports.length?`<p class="w">通報:${e.reports.map(r=>esc(snsWhy(r.why))+' '+(+r.n)+'件').join('、')}</p><p class="s">通報した人:${e.reporters.map(p=>esc(p.name||'やめた人')+(p.counted?'':'(数えない)')).join('、')}</p>`:''}
     <p class="s">${e.hidden?'今は、ほかの人から隠れています':'今は、見えています'}${e.first&&!e.ruled?' ・ はじめのうちの日記(まだ見ていません)':''}${e.edited?' ・ 前に「問題なし」にした後で、文が直されました':''}</p><div class="b">${snsBtn('ok',e.who,e.id)}${snsBtn('hide',e.who,e.id)}${snsBtn('stop',e.who)}</div></div>`;
@@ -351,13 +351,15 @@ const snsHtml=L=>{const c=L.counts,g=L.gate;
   <h2>新しい名前・自己紹介(${L.renamed.length})</h2>${L.renamed.map(p=>`<div class="c"><p><b>${esc(p.name)}</b></p>${p.bio?`<p>${esc(p.bio)}</p>`:''}<div class="b">${snsBtn('seen',p.who)}${snsBtn('stop',p.who)}</div></div>`).join('')||'<p class="s">今は、ありません。</p>'}
   <h2>止めている人(${L.stopped.length})</h2>${L.stopped.map(p=>`<div class="c"><p><b>${esc(p.name||'やめた人')}</b></p><div class="b">${snsBtn('restore',p.who)}</div></div>`).join('')||'<p class="s">今は、いません。</p>'}
   <h2>新しい参加</h2><div class="c"><p>${g.closed?'止めています':'受け付けています'}</p><div class="b">${snsBtn(g.closed?'open':'close')}</div></div>
+  <h2>写真のアイコン(${F.length})</h2>${F.map(f=>`<div class="c"><p>${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.img)?`<img alt="" src="${f.img}" width="64" height="64" style="border-radius:50%">`:''} <b>${esc(f.name)}</b></p><div class="b"><button data-face="${esc(f.who)}">写真を外す</button></div></div>`).join('')||'<p class="s">今は、ありません。2人から知らせがあると、自動で外れます。</p>'}
   <h2>アカウントの切りかえを出す端末</h2><div class="c"><p class="s">自分のメインのID(48文字)を入れて「付ける」を押します。その後、その端末のアプリで 設定 →「名前とID」を開くと、題の下に切りかえが出ます。IDは、この画面に残しません。</p><input id="mkid" type="password" autocomplete="off" aria-label="メインのID" style="width:100%;min-height:44px"><div class="b"><button data-mk="1">付ける</button><button data-mk="">外す</button></div></div>`};
 /* 持ち主のIDの印(kr_space.master)。付け外しは kr_admin_master だけ。入れたIDは、送ったらすぐ欄から消す */
 async function mkDo(on){const x=$('#mkid'),id=(x.value.toLowerCase().match(/[0-9a-f]{48}/)||[''])[0];x.value='';if(!id)return alert('IDは、48文字の英数字です。');
   try{const o=await snsAsk('kr_admin_master',{p_token:id,p_on:on});alert(o.ok?(on?'付けました。':'外しました。')+'印の付いたIDは、いま'+(+o.n)+'こです。':'見る許可がありません')}catch(e){alert('できませんでした。IDが合っているか見てください。')}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-face]');if(!b||!confirm('この写真を外しますか? その人のアイコンは、名前の1字に戻ります。'))return;try{await snsAsk('sn_admin_face_off',{p_who:b.dataset.face})}catch(x){alert('できませんでした。('+x.message+')')}drawSns()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(b)mkDo(!!b.dataset.mk)});
 async function drawSns(){$('main').innerHTML='<div id="sns"><p class="info">読みこんでいます…</p></div>';
-  try{const L=await snsAsk('sn_admin_list');if(S.tab==='sns')$('main').innerHTML=`<div id="sns">${snsHtml(L)}</div>`}
+  try{const [L,P]=await Promise.all([snsAsk('sn_admin_list'),snsAsk('sn_admin_faces').catch(()=>null)]);if(S.tab==='sns')$('main').innerHTML=`<div id="sns">${snsHtml(L,(P&&P.faces)||[])}</div>`}
   catch(e){if(S.tab==='sns')$('main').innerHTML=`<p class="err">読めませんでした(${esc(e.message)})</p>`}}
 async function snsDo(v,who,id){if(snsBusy||!SNSDO[v]||(SNSDO[v][1]&&!confirm(SNSDO[v][1])))return;snsBusy=true;
   try{await (v==='seen'?snsAsk('sn_admin_seen_name',{p_who:who}):v==='close'||v==='open'?snsAsk('sn_admin_gate',{p_closed:v==='close'}):snsAsk('sn_admin_rule',{p_who:who,p_id:v==='ok'||v==='hide'?id:null,p_verdict:v}))}

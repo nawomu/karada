@@ -14,7 +14,7 @@ const HEAD = ['番号', 'ジャンル', '場面', '日本語', '英語', '栄養
 const GENRES = ['栄養の豆知識', '運動', '健康', '量くらべ', 'ダメな例', '買い方・見分け方', '怖い話', '本当?ウソ?', 'Zネタ', '昔話・妖怪', '映画・アニメ', '生活の知恵', '関係ない話', 'ジョーク', 'キザ', '愛・男女', '格言', '偉人の話', 'うんちく', '様子', '宣伝', '動画の台本'];
 const FACTS = GENRES.slice(0, 8).filter(g => g !== '健康').concat('偉人の話', 'うんちく'); // 事実を言うジャンル。出どころが要る(健康と生活の知恵の、ただのすすめ(手を洗え、など)には要らない。場面が fact なら要る)
 const SCENES = ['any', 'none', 'ok', 'over', 'move', 'rest', 'rare', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much']; // 様子ごとの言葉。頭に hard. を付けると「ビシッと」
-const BUCKETS = [...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 'nudge',
+const BUCKETS = ['mi.gasp', ...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 'nudge',
   ...['any', 'rest', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much'].map(s => 'mi.' + s), // 右上のブロミー(やさしい京都・関西のことば)
   'sake', 'wait']; // お酒を記録した日の、トックリー(飲め飲め)と、止めるブロッコZ
 const USE = ['アプリ', '両方', '動画'];
