@@ -8640,6 +8640,10 @@ test('戻る側その2: AIの答えを2回貼ったら聞く。5000gをこえた
   put(); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 1); realDlg(a); put(); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 1); a.click('dlgok'); assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 2);
   a.run("food(0,vec({kcal:1}),{m:0,id:'big',n:'鍋',g:4990});foodSheet(0);stepRec('big',1)"); assert(plain(a.$('#dlg').innerHTML).includes('5000')); assert.strictEqual(a.run("findRec('foods','big').g"), 4990);
 });
+test('言葉: BuyMemoZ の名前は、いつも「買い物メモアプリ」とセットで出す(阿部さん 2026-12-31。名前だけでは、何のアプリか分からない)', () => {
+  const hit = fs.readFileSync(path.join(__dirname, '../データ/元/neta.csv'), 'utf8').split('\n').filter(x => x.includes('BuyMemoZ')); assert(hit.length >= 12);
+  hit.forEach(x => assert(/買い物メモアプリの、?BuyMemoZ/.test(x), x));
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする
