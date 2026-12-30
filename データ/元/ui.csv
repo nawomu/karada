@@ -1456,6 +1456,7 @@ sns.try.title,試している機能,Features in testing,みんなの日記(SNS�
 sns.try.on,「みんなの日記」を試す,Try “Everyone’s diary”,みんなの日記(SNS。試し)。英語は未確認。設定の切りかえ
 sns.try.now,試しています,Testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出しの右
 sns.try.note,作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。,"This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.",みんなの日記(SNS。試し)。英語は未確認。設定の切りかえの下
+sns.try.note.live,作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。,"This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.",みんなの日記(SNS。試し)。英語は未確認。設定の説明(IDのある人。無い人は sns.try.note)
 sns.feel.joy,うれしい,Happy,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.love,すてき,Lovely,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.sad,たいへんだったね,That sounds hard,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんと選んだ5つ(仮)

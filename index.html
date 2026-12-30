@@ -2245,6 +2245,7 @@ const WORDS={
 'sns.try.on':['「みんなの日記」を試す','Try “Everyone’s diary”'],
 'sns.try.now':['試しています','Testing'],
 'sns.try.note':['作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。','This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.'],
+'sns.try.note.live':['作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。','This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.'],
 'sns.feel.joy':['うれしい','Happy'],
 'sns.feel.love':['すてき','Lovely'],
 'sns.feel.sad':['たいへんだったね','That sounds hard'],
@@ -4966,7 +4967,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.164'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.165'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8913,11 +8914,11 @@ function addedJelly(g){if(tab!=='today'||!g||!g.added)return;
   const late=cssMs('--jl-late');
   ms.forEach(m=>jelly(`#view .sum[data-ms="${m}"]`,'jr',late));
   if(g.st0==='under'&&g.day0===cur&&okDay!==cur&&heroState()==='ok'){okDay=cur;jelly(S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late)}}
-/* 消した記録は、数秒のあいだ「元に戻す」で戻せる */
+/* 消した記録は、数秒のあいだ「元に戻す」で戻せる。list の1件={day,key,at,e(消した記録。日記だけを消した時は無い),notes,photos} / name=日記を消した時の、消した物の名前 */
 let undoIt=null,undoT=0;
 const UNDOMS=6000,UNDOFADE=700;
 function undoBar(u){undoIt=u;clearTimeout(undoT);const old=$('.undo');if(old)old.remove();if(!u)return;
-  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):t('today.undo.one',{name:esc(u.list[0].e.n??t('aiask.name'))})}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
+  const b=document.createElement('div');b.className='undo';b.setAttribute('role','status');b.innerHTML=`<span>${u.list.length>1?t('today.undo.ai',{n:u.list.length}):t('today.undo.one',{name:esc(u.name??u.list[0].e.n??t('aiask.name'))})}</span><button data-act="undo">${t('common.undo')}</button>`;document.body.appendChild(b);
   // 消えるときは、まずうすくする。うすい間も帯は押す所をふさぐので、消えた直後の指が、下のボタンに当たらない(「元に戻す」は、うすい間も効く)
   undoT=setTimeout(()=>{b.classList.add('out');undoT=setTimeout(()=>undoBar(null),UNDOFADE)},UNDOMS)}
 // × とAIの記録の一覧から消すときの、共通の消し方
@@ -8925,7 +8926,14 @@ function delRecs(day,refs){const D=S.days[day],list=[];if(!D)return;
   refs.forEach(({key,id})=>{const at=D[key].findIndex(e=>e.id===id);if(at<0)return;const r={day,key,at,e:D[key].splice(at,1)[0]};
     if(key==='ex')Object.assign(r,dropDiary(day,'x:'+id)); // 運動を消すと、その投稿・コメント・写真も消す(食事は、品を全部消しても投稿は残す)
     list.push(r)});
-  if(list.length){save();keepRender();undoBar({list})}}
+  if(list.length){list[0].notes=[...(list[0].notes||[]),...dropBlankPub(day)];save();keepRender();undoBar({list})}}
+/* 食べ物が1つも無くなった食事の、文も写真も無い公開の日記(「食事を入れたら公開する」で出した物など)を外す。残すと、人には中身の無いカードが残り、次に入れた食べ物が、聞かずに公開される。
+   外した分を返す(元に戻す時に、notesBack で戻す)。この端末で食べ物を減らす・移す所は、どれもここを通る */
+const blankPub=n=>!!pubOf(n)&&!n.text&&!n.ph;
+function dropBlankPub(day){const D=S.days[day],gone=((D&&D.notes)||[]).filter(n=>n.post&&n.post[0]==='m'&&blankPub(n)&&!slotHas(day,n.post));if(!gone.length)return [];
+  D.notes=D.notes.filter(n=>!gone.includes(n));gone.forEach(n=>snsStale(n.id));return gone}
+/* 外した日記・コメントを戻す。その間に同じ番号や同じ欄の日記ができていたら、そちらを残す */
+function notesBack(D,L){(L||[]).forEach(n=>{const ns=D.notes||(D.notes=[]);if(ns.some(x=>x.id===n.id||n.post&&x.post===n.post))return;ns.push(n);if(n.post||n.chat)snsStale(n.id)})}
 /* ある場所の投稿とコメントを消す。写真は端末から消し、「元に戻す」の間だけ手元に持つ */
 function dropDiary(day,slot){const D=S.days[day],gone=((D&&D.notes)||[]).filter(n=>n.post===slot||n.re===slot);if(!gone.length)return {};
   D.notes=D.notes.filter(n=>!gone.includes(n));
@@ -9313,7 +9321,7 @@ let dayCopy=null; // 直前にまるごと入れた分 {day,ids}
 const prevFoods=()=>getDay(shift(cur,-1)).foods.filter(e=>!skipped(cur,e.m));
 function copyDay(){if(cur>TODAY()||getDay(cur).foods.length)return;const its=prevFoods();if(!its.length)return;
   dayCopy={day:cur,ids:its.map(e=>copyFood(e,e.m))};save();render()}
-function uncopyDay(){const c=dayCopy,D=c&&S.days[c.day];dayCopy=null;if(D)D.foods=D.foods.filter(e=>!c.ids.includes(e.id));save();render()}
+function uncopyDay(){const c=dayCopy,D=c&&S.days[c.day];dayCopy=null;if(D)D.foods=D.foods.filter(e=>!c.ids.includes(e.id));if(c)dropBlankPub(c.day);save();render()}
 function copyRow(){const c=dayCopy;
   if(c&&c.day===cur){const n=getDay(cur).foods.filter(e=>c.ids.includes(e.id)).length;
     if(n)return `<div class="copyday" role="status"><span>${t('copy.done',{n,count:n})}</span><button class="chip" data-act="uncopyday">${t('common.undo')}</button></div>`}
@@ -9843,10 +9851,11 @@ async function shrinkPhoto(file){const u=URL.createObjectURL(file);
 
 /* ===== 投稿を書くシート ===== */
 let pd=null; // 書いている投稿。nw: undefined=写真はそのまま / null=外す / {full,thumb}=新しい写真
-function postSheet(key){const n=postOf(cur,key);
+/* fix=「修正」から開いた時。前の文を、はじめから欄に出す(足す欄は出さない) */
+function postSheet(key,fix){const n=postOf(cur,key);
   if(!n&&(cur>TODAY()||(key[0]==='x'&&!exOf(cur,key))))return;
-  const had=n?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
-  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add,rem,want:n?pubOf(n):snsHid()?'':'flow',had:pubOf(n)}; // want: 窓で選んでいる出し方(新しい日記は、設定の「公開の設定」から)/ had: 開いた時の出し方
+  const had=n&&!fix?piecesOf(n):[],rem=n&&n.text?TEXTMAX-n.text.length-1:0,add=had.length>0&&had.length<LINEMAX&&rem>0;
+  pdClear();pd={day:cur,key,id:n?n.id:postId(cur,key),ph:!!(n&&n.ph),nw:undefined,url:'',busy:false,orig:n?n.text:'',add,rem,fix:!!fix,was:!!n,picked:false,want:n?pubOf(n):snsHid()?'':'flow',had:pubOf(n)}; // want: 窓で選んでいる出し方(新しい日記は、設定の「公開の設定」から)/ had: 開いた時の出し方 / was: 開いた時に、もう日記があったか / picked: この窓で、出し方を押したか(pubSave が見る)
   const full=`<textarea id="ptx" class="grow" rows="2"${had.length?` aria-label="${t('diary.old')}"`:''}${snsMember()&&key[0]==='m'?` placeholder="${t('sns.write.ph')}"`:''}>${esc(n?n.text:'')}</textarea>
     <p class="note pcount" id="pcntp"${pubHide(pd)}><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`${dot()}${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3>${closeBtn()}</div><div class="sh-b">
@@ -9867,21 +9876,21 @@ function postSheet(key){const n=postOf(cur,key);
   phBox();openSheet();growAll()}
 /* 日記の窓から、食事・運動を入れて、また日記に戻る。書きかけ(文・写真・出し方)は dlink に置き、入れる窓を閉じた時(closeSheet の終わり)に dlinkBack が日記を開き直して戻す。
    端末には残さない(画面を開き直した時は、日記の窓の書きかけと同じで消える)。運動の日記は運動1件に付くので、先に入れて、その1件の日記を開く */
-let dlink=null; // {day,key,tx,add,want,nw} 運動を入れてから書く時は {day,ex:先にあった運動の番号}
+let dlink=null; // {day,key,tx,add,want,was,picked,fix,nw} 運動を入れてから書く時は {day,ex:先にあった運動の番号}
 function postFoods(key){if(key[0]!=='m')return '';const L=slotNames(cur,key);
   return `<div class="pfoods"><p>${L.length?esc(L.join(t('common.listSep'))):t('diary.foods.none')}</p><button class="btn ghost" data-act="pfood">＋ ${L.length?t('diary.foods.more'):t('diary.foods.add')}</button></div>`}
 function postToFood(){const me=pd;if(!me||me.key[0]!=='m')return;if(me.busy)return pmsg(t('diary.ph.preparing'));
-  const more=me.add?$('#padd'):null;dlink={day:me.day,key:me.key,tx:$('#ptx').value,add:more?more.value:'',want:me.want,nw:me.nw};pdClear();foodSheet(+me.key[1])}
+  const more=me.add?$('#padd'):null;dlink={day:me.day,key:me.key,tx:$('#ptx').value,add:more?more.value:'',want:me.want,was:me.was,picked:me.picked,fix:me.fix,nw:me.nw};pdClear();foodSheet(+me.key[1])}
 function exThenPost(){dlink={day:cur,ex:getDay(cur).ex.map(e=>e.id)};exSheet()}
 function dlinkBack(d){cur=d.day;
   if(d.ex){const e=getDay(cur).ex.find(e=>!d.ex.includes(e.id));if(e)postSheet('x:'+e.id);else if(tab==='sns')snsWriteSheet();return}
-  postSheet(d.key);if(!pd)return;pd.want=d.want;pd.nw=d.nw;if(d.nw)pd.url=URL.createObjectURL(d.nw.full);
+  postSheet(d.key,d.fix);if(!pd)return;pd.want=pubSave(d,postOf(d.day,d.key))||'';pd.was=pd.was||d.was;pd.picked=d.picked;pd.nw=d.nw;if(d.nw)pd.url=URL.createObjectURL(d.nw.full);
   const put=(q,v)=>{const el=$(q);if(el&&v!==el.value){el.value=v;onInput(el)}};put('#ptx',d.tx);if(pd.add)put('#padd',d.add);phBox();pubDraw();growAll()}
 /* 雑談:食事や運動に結びつかない、1日2回までの短い文 */
 let cd=null; // 書いている雑談 {day,id}(id が無ければ新しく書く)
 function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
   if(!n&&(cur>TODAY()||chatsOf(cur).length>=CHATMAX))return;
-  cd={day:cur,id:n?n.id:'',want:n?pubOf(n):snsHid()?'':'flow',had:pubOf(n)};const v=n?n.text:'';
+  cd={day:cur,id:n?n.id:'',orig:n?n.text:'',was:!!n,picked:false,want:n?pubOf(n):snsHid()?'':'flow',had:pubOf(n)};const v=n?n.text:'';
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('common.chat')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="note" style="margin:0 0 8px">${label(cur)}${dot()}${t('diary.chat.limit',{n:CHATMAX})}</p>
     <label for="ctx" style="font-size:13px">${t('diary.note')}</label>
@@ -9897,15 +9906,15 @@ const growAll=()=>document.querySelectorAll('#sheet textarea.grow').forEach(grow
 function saveChat(){const me=cd;if(!me)return;const raw=$('#ctx').value.trim(),text=cut(raw,raw.length);
   if(!text)return pnote(t('diary.chat.needText'));
   if(lenOf(text)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
-  const pub=pubWant(me);if(pub&&!snsFits(text))return pubStop();
   const D=S.days[me.day]||(S.days[me.day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
-  let n=me.id&&ns.find(n=>n.id===me.id);
+  let n=me.id&&ns.find(n=>n.id===me.id);const tx=n&&raw===me.orig.trim()?n.text:text,pub=pubSave(me,n); // 直していなければ、いまの文(ほかの端末で直した分)を残す
+  if(pub&&!snsFits(tx))return pubStop();
   if(!n){const id=Array.from({length:CHATMAX},(_,i)=>`chat-${me.day}-${i}`).find(id=>!ns.some(n=>n.id===id));
     if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(t('diary.chat.over',{n:CHATMAX}));
     n={id,text:'',chat:true,at:nowHM()};ns.push(n)}
-  n.text=text;if(pub!==undefined||n.pub)setPub(me.day,n,pub===undefined?n.pub:pub);popId=n.id;cd=null;save();snsStale(n.id);closeSheet();render();pubSaid(n,pub)}
+  n.text=tx;if(pub!==undefined||n.pub)setPub(me.day,n,pub===undefined?n.pub:pub);popId=n.id;cd=null;save();snsStale(n.id);closeSheet();render();pubSaid(n,pub)}
 function delChat(){const me=cd;if(!me||!me.id)return;askDel(t('diary.chat.confirmDelete'),()=>{
-  const D=S.days[me.day];if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);cd=null;save();snsStale(me.id);closeSheet();render()})}
+  const D=S.days[me.day],notes=((D&&D.notes)||[]).filter(n=>n.id===me.id);if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);cd=null;save();snsStale(me.id);closeSheet();render();if(notes.length)undoBar({list:[{day:me.day,notes}],name:t('common.chat')})})}
 function phBox(){const has=pd.nw?true:pd.nw===null?false:pd.ph;
   $('#phbox').innerHTML=(pd.url?`<img class="prevph" src="${pd.url}" alt="${t('diary.ph.chosen')}">`:has?photoImg(pd.id,'f','prevph',t('diary.ph.current')):'')+
     `<div class="phbtns"><button class="btn ghost" data-act="phpick">${has?t('diary.ph.change'):t('diary.ph.pick')}</button>${has?`<button class="btn ghost" data-act="phdel">${t('diary.ph.remove')}</button>`:''}</div>`;
@@ -9933,7 +9942,7 @@ function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph
       if(had.filter(Boolean).length>=LINEMAX)return pnote(t('diary.full.times',{n:LINEMAX}));
       if(Array.from(joined).length>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
       ats=had.concat(more.split('\n').map((_,i)=>i?'':nowHM()));text=joined}}
-  const keep=me.nw===null?false:me.ph,pub=pubWant(me); // pub: 出し方。参加していない人は undefined(=今のまま)
+  const keep=me.nw===null?false:me.ph,pub=pubSave(me,now); // pub: 出し方。参加していない人は undefined(=今のまま)
   if(!text&&!me.nw&&!keep&&!(snsMember()&&slotHas(me.day,me.key)))return pmsg(t('diary.need')); // 参加中の人は、記録があれば、ひとことも写真も無くて保存できる(食べた物の名前と星のカードになる)
   if(pub&&!snsFits(text,ats))return pubStop();
   if(me.key[0]==='x'&&!exOf(me.day,me.key)&&!postOf(me.day,me.key)){closeSheet();return render()} // 開いている間に、運動の記録が消えた
@@ -9944,7 +9953,7 @@ function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph
         pmsg(why+t('diary.ph.textSaved'))}}else if(pd===me)pmsg(why+t('diary.ph.textOnly'))})}
   else{if(me.nw===null){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep)}}
 function delPost(){const me=pd;if(!me)return;askDel(t('diary.post.confirmDelete'),()=>{
-  const r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();snsStale(me.id);closeSheet();render()})}
+  const name=t('diary.sheet.title',{name:slotName(me.day,me.key)}),r=dropDiary(me.day,me.key);if(r.photos)r.photos.catch(()=>{});save();snsStale(me.id);closeSheet();render();if(r.notes)undoBar({list:[{day:me.day,...r}],name})})}
 function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)return;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.zoom.title',{name:esc(slotName(k,n.post))})}</h3>${closeBtn()}</div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||t('common.photo'))}</div>`;
   openSheet();photoShow()}
@@ -10526,7 +10535,7 @@ function vSettings(){
   ${hkCard()}
   ${missCard()}
   <div class="card">${ckBtn('foodreq',reqOn(),t('foodreq.title'))}<p class="note">${t('foodreq.note')}</p><p class="note">${t('foodreq.soon')}</p></div>
-  ${setFold('settry',t('sns.try.title'),snsOn()?t('sns.try.now'):'',`<div class="sects"><div>${ckBtn('snstry',snsOn(),t('sns.try.on'))}<p class="note">${t('sns.try.note')}</p></div>${snsMember()?`<div><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}</div>`)}
+  ${setFold('settry',t('sns.try.title'),snsOn()?t('sns.try.now'):'',`<div class="sects"><div>${ckBtn('snstry',snsOn(),t('sns.try.on'))}<p class="note">${snsLive()?t('sns.try.note.live',{all:t('sns.pub.all')}):t('sns.try.note')}</p></div>${snsMember()?`<div><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}</div>`)}
   ${setFold('setdata',t('settings.data'),t('setdata.hint'),`
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
     <div class="duobtn"><button class="btn" data-act="export">${t('settings.export')}</button><button class="btn ghost" data-act="import">${t('settings.import')}</button></div>
@@ -10611,18 +10620,24 @@ function snsSay(tx){clearTimeout(snsSayT);const old=$('.snsnote');if(old)old.rem
 function pubSaid(n,pub){if(pub===undefined||!n||!snsMember())return;const v=pubOf(n);if(v==='flow'&&tab==='sns')return snsToTop(n.id);snsSay(v==='flow'?t('sns.said.flow'):v==='page'?t('sns.said.page'):t('sns.said.private'))}
 /* 食事を入れたら、そのまま公開する(設定の snsAuto)。今日の、その食事の1品目の時だけ、ひとことの無い日記を1件作る。
    もう日記がある食事には、何もしない(非公開にした物を、勝手に公開に戻さない)。2品目からは作らない(日記を消した後に、足しただけで出し直さない) */
-function snsAutoPub(m){const key='m'+m;if(cur!==TODAY()||!snsAutoOn()||postOf(cur,key)||getDay(cur).foods.filter(f=>f.m===m).length!==1)return;
+/* 日記の窓から入れた時(dlink)は、何も出さない。出すかどうかは、その窓で選んで、保存した時に決まる。
+   前の食べ物が(ほかの端末やAIで)消えて、中身の無い公開の日記だけが残っていた時は、今も「入れたら公開する」なら知らせ、そうでなければ非公開に戻す */
+function snsAutoPub(m){const key='m'+m,old=postOf(cur,key),on=!dlink&&cur===TODAY()&&snsAutoOn();if(getDay(cur).foods.filter(f=>f.m===m).length!==1)return;
+  if(old&&blankPub(old)){if(on)snsSay(t('sns.said.flow'));else{setPub(cur,old,'');snsStale(old.id)}}
+  if(!on||old)return;
   const D=S.days[cur],n={id:postId(cur,key),text:'',post:key,at:nowHM()};(D.notes||(D.notes=[])).push(n);setPub(cur,n,'flow');
   if(!pubOf(n)){D.notes=D.notes.filter(x=>x!==n);return} // 1日に新しく出せる数をこえた時は、日記を作らない
   snsStale(n.id);snsSay(t('sns.said.flow'))}
 /* 出した後に「非公開にする/公開する」(食事の箱と、自分のカードの「…」)。元は、その日の日記1件 */
 const noteById=(day,id)=>((S.days[day]||{}).notes||[]).find(n=>n.id===id&&(n.post||n.chat));
-function pubToggle(day,id){const n=noteById(day,id);if(!snsMember()||!n)return snsMember()?tell(t('sns.cannot')):undefined;
-  const to=pubOf(n)?'':'flow';if(to&&!snsFits(n.text,n.ats))return tell(pubLong());
-  setPub(day,n,to);if(to&&!pubOf(n))return tell(t('sns.busy'));
-  save();snsStale(id);closeSheet();render();snsSay(pubOf(n)?pubOf(n)==='page'?t('sns.said.page'):t('sns.said.flow'):t('sns.said.hidden'))}
+/* to=ボタンに書いてある「したい状態」('flow' か '')。いまの反対にはしない。画面が古いまま(ほかの端末で変わった後)押しても、書いてある言葉のとおりになる */
+const pubAct=(day,id,on)=>`data-act="snspub" data-day="${day}" data-id="${esc(id)}" data-to="${on?'':'flow'}"`;
+function pubToggle(day,id,to){const n=noteById(day,id);if(!snsMember()||!n)return snsMember()?tell(t('sns.cannot')):undefined;
+  if(!!pubOf(n)!==!!to){if(to&&!snsFits(n.text,n.ats))return tell(pubLong());
+    setPub(day,n,to);if(to&&!pubOf(n))return tell(t('sns.busy'));save()}
+  snsStale(id);closeSheet();render();snsSay(pubOf(n)?pubOf(n)==='page'?t('sns.said.page'):t('sns.said.flow'):t('sns.said.hidden'))}
 /* 食事の箱・運動の行の、公開・非公開の印と、切りかえ */
-const pubRow=(k,n)=>snsMember()?`<div class="pubrow">${pubTag(n)}<button class="chip" data-act="snspub" data-day="${k}" data-id="${esc(n.id)}">${pubOf(n)?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button></div>`:'';
+const pubRow=(k,n)=>snsMember()?`<div class="pubrow">${pubTag(n)}<button class="chip" ${pubAct(k,n.id,pubOf(n))}>${pubOf(n)?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button></div>`:'';
 
 /* --- データの口(ここ1か所) --- */
 /* 裏側は2つ。どちらを使うかを決めるのは snsLive の1か所:IDのある人=本物(サーバーの sn_〜)/ IDの無い人=見本(snsMock。端末の中だけ)。
@@ -10815,7 +10830,7 @@ function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="
     (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')+
     (my.gb===1&&snsV.liked===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.gb.said')}</p>`:'')}
 /* 自分の日記の「修正」:書いた時と同じ窓を、その日記の日で開く。この端末に記録がまだ届いていない日記には、ボタンを出さない */
-function snsEdit(day,id){const n=noteById(day,id);if(!snsMember()||!n)return;cur=day;if(n.chat)chatSheet(id);else postSheet(n.post)}
+function snsEdit(day,id){const n=noteById(day,id);if(!snsMember()||!n)return;cur=day;if(n.chat)chatSheet(id);else postSheet(n.post,true)}
 /* 自分の日記の下:今の状態・直すボタン・届いた反応の数 */
 function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0).map(f=>`<span class="nw" title="${f[2]}"><span aria-hidden="true">${f[1]}</span><span class="sr">${f[2]}</span> <b class="num">${+e.got[f[0]]}</b></span>`).join('');
   return `<div class="snsr">${noteById(e.day,e.id)?`<button class="tagb" data-act="snsmenu" data-who="${esc(e.who)}" data-id="${esc(e.id)}" aria-label="${snsStateTx(e)} ${t('sns.menu.mine')}">${snsStateTag(e)}</button>`:snsStateTag(e)}${noteById(e.day,e.id)?`<button class="chip dedit snsed" data-act="snsedit" data-day="${e.day}" data-id="${esc(e.id)}">${PICO}${t('common.edit')}</button>`:''}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:e.pub&&e.state==='out'?`<span class="snsgot none">${t('sns.got.none',{e:feelEg()})}</span>`:''}</div>`+ // 届いた絵の数は、返事の got。まだの時は、どこに出るかを灰色の小さい字で(公開中の日記だけ)
@@ -10939,7 +10954,7 @@ function snsMenuDraw(){const m=snsM;if(!m)return;const row=(act,l,note)=>`<butto
       <p class="note" id="pnote" role="status" hidden></p><button class="btn snsrow" data-act="snsreport">${t('sns.report.send')}</button></details>`:''}</div>`}
 /* 自分の日記の「…」:非公開にする/公開する */
 function snsOwnSheet(e){const n=noteById(e.day,e.id);if(!n)return tell(t('sns.cannot'));const on=!!pubOf(n);
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.menu.mine')}</h3>${closeBtn()}</div><div class="sh-b snsmenu"><button class="btn ghost snsrow" data-act="snspub" data-day="${e.day}" data-id="${esc(e.id)}">${on?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button><p class="note">${on?t('sns.pub.toPrivate.note'):t('sns.pub.toPublic.note')}</p><button class="btn ghost snsrow" data-act="snsdel" data-day="${e.day}" data-id="${esc(e.id)}">${t('diary.delete')}</button></div>`;openSheet()}
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.menu.mine')}</h3>${closeBtn()}</div><div class="sh-b snsmenu"><button class="btn ghost snsrow" ${pubAct(e.day,e.id,on)}>${on?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button><p class="note">${on?t('sns.pub.toPrivate.note'):t('sns.pub.toPublic.note')}</p><button class="btn ghost snsrow" data-act="snsdel" data-day="${e.day}" data-id="${esc(e.id)}">${t('diary.delete')}</button></div>`;openSheet()}
 /* 「…」から消す:日記の窓の「消す」と同じ道(delPost)を通る */
 function snsDelMine(day,id){const n=noteById(day,id);if(!n)return tell(t('sns.cannot'));cur=day;if(n.chat)chatSheet(id);else postSheet(n.post);delPost()}
 function snsWhy(k){if(!snsM||!snsM.id||!SNSWHYS.some(w=>w[0]===k))return;snsM.why=k;snsM.rep=true;snsMenuDraw()}
@@ -11031,7 +11046,7 @@ const SNSACTS={
   snspage:d=>snsOpenPage(d.who||''),snsback:()=>snsClosePage(),snsfollow:()=>snsFollow(),
   snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),
   snsmenu:d=>snsMenuSheet(d.who,d.id||''),snswhy:d=>snsWhy(d.k),snsreport:()=>snsReport(),snsmute:()=>snsHide('mute'),snsblock:()=>snsHide('block'),
-  snspub:d=>pubToggle(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
+  snspub:d=>pubToggle(d.day,d.id,d.to),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
   snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
@@ -11056,6 +11071,9 @@ function snsListen(){if(snsEars||typeof addEventListener!=='function')return;sns
 const SNSPUBS=[['flow'],['page'],['']];
 let pubMe=null;
 const pubWant=me=>snsMember()?(me.want==='flow'||me.want==='page'?me.want:''):undefined; // 保存の時に渡す出し方。参加していない人は undefined(=今のまま)
+/* 保存の時に、本当に渡す出し方。now=いまの日記。窓を開いている間に、ほかの端末で出し方が変わる・消える事がある。
+   この窓で出し方を押した(picked)なら、その値。押していない時は、窓も、いまの日記も公開の時だけ公開(窓を開いた時の「公開」で、出し直さない) */
+const pubSave=(me,now)=>{const v=pubWant(me);return !v||me.picked||!(me.was||now)?v:now?pubOf(now):''};
 const pubLong=()=>t('sns.pub.tooLong',{n:LIMITS.snsSay,hide:t('sns.pub.hide')});
 /* 今書いている文を、1回ぶんずつの字数にする。L=1回ぶんずつの字数(前に書いた分もふくむ)/ cur=今打っている1回ぶんの字数。
    n は、窓を開く時だけ渡す(まだ欄が無いので、日記から数える。日記が無ければ null)。渡さなければ、欄の今の字を読む */
@@ -11082,7 +11100,7 @@ const PUBCOUNTS=['#pcntp','#acnt','#ccnt'];
 const pubHide=me=>pubWant(me)?' hidden':'';
 function pubCount(){const on=pubLive()&&!!pubWant(pubMe);PUBCOUNTS.forEach(q=>{const el=$(q);if(el)el.hidden=on})}
 function pubDraw(keep){if(!pubLive())return;if(!keep)pubMe.told=false;const el=$('#pubnote');if(el)el.innerHTML=pubNote(pubMe,pubLens(pubMe))}
-function pubPick(v){if(!pubLive()||!SNSPUBS.some(x=>x[0]===v))return;pubMe.want=v;pubMe.told=false;const el=$('#pubbox');if(el)el.innerHTML=pubInner(pubMe,pubLens(pubMe));const go=$('#pubgo');if(go)go.textContent=pubGoWord(pubMe);pubCount();pnote('')}
+function pubPick(v){if(!pubLive()||!SNSPUBS.some(x=>x[0]===v))return;pubMe.want=v;pubMe.picked=true;pubMe.told=false;const el=$('#pubbox');if(el)el.innerHTML=pubInner(pubMe,pubLens(pubMe));const go=$('#pubgo');if(go)go.textContent=pubGoWord(pubMe);pubCount();pnote('')}
 /* 長いまま保存を押した時:下のお知らせで断る。出し方の欄の「あと◯字へらすと」は、その間だけ引っこめる */
 function pubStop(){if(pubLive()){pubMe.told=true;pubDraw(true)}pnote(pubLong())}
 
@@ -11874,10 +11892,10 @@ const mealAgain=()=>{if(fs&&fs.view==='meal')mealDraw()}; // 確認の画面で�
 // 直し終わったら、確認の画面から来たときは確認へ、そうでなければ閉じる
 function editDone(){if(fs&&fs.added){fs.dirty=true;if(fs.ret==='list'){backToList();drawAdded()}else mealOpen()}else{closeSheet();render()}}
 // 戻した行は消さずに残す(詰めると、続けて押したときに次の品まで戻してしまう)
-function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];a.old=D?D.foods.filter(e=>a.ids.includes(e.id)):[];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.gone=true;fs.at=i;save();fs.dirty=true;drawAdded()}
+function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];a.old=D?D.foods.filter(e=>a.ids.includes(e.id)):[];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.notes=dropBlankPub(a.day);a.gone=true;fs.at=i;save();fs.dirty=true;drawAdded()}
 // 「元に戻す」の押しまちがいを直す。同じ記録(同じ id)を、そのまま入れ直す
 function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)return;const D=S.days[a.day]||(S.days[a.day]={foods:[],ex:[]});D.foods=D.foods.filter(e=>!a.ids.includes(e.id)).concat(a.old);
-  if(D.notes)D.notes=D.notes.filter(n=>n.skip!==a.m);a.gone=false;fs.at=i;save();fs.dirty=true;drawAdded()}
+  if(D.notes)D.notes=D.notes.filter(n=>n.skip!==a.m);notesBack(D,a.notes);a.gone=false;fs.at=i;save();fs.dirty=true;drawAdded()}
 /* 入力欄のマイク。ブラウザの音声認識で聞き取り、欄に文字を入れる(入れるだけで、記録はしない)。作りは BuyMemoZ の＋の画面にそろえた。
    どこで開いていても、まず始めてみる(ホーム画面の iPhone では使えないと決めつけて試さずにいたら、BuyMemoZ では使えていた)。始められなかったときだけ、キーボードのマイクを案内する。
    黙ると止まるブラウザがあるので、もう一度押すまで聞き続ける。1分だれも話さなければ止める */
@@ -12700,11 +12718,13 @@ function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
    どの画面でも、下の主なボタン(.go)を見つけて写すだけなので、画面ごとには書かない。言葉は短くする(HGO:下のボタンの data-act → 言葉) */
 const HGO={savefood:'add',addfood:'put',lookadd:'put',addrough:'put',askok:'put',bulkadd:'put',bldgo:'put',adddirect:'put',addex:'put',aiadd:'put',setsave:'save',exssave:'save',psave:'save',csave:'save',saveplan:'save',uprough:'fix',upfood:'fix',upex:'fix'};
 const hgoWord=k=>k==='add'?t('head.register'):k==='put'?t('head.put'):k==='fix'?t('common.apply'):t('common.save');
-const mainGo=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].find(b=>HGO[b.dataset.act]&&b.dataset.solo===undefined); // data-solo: 上に写さないボタン(みんなの日記に出す日記。pubGo)
+const goBtns=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].filter(b=>HGO[b.dataset.act]);
+const mainGo=()=>goBtns().find(b=>b.dataset.solo===undefined); // data-solo: 上に写さないボタン(みんなの日記に出す日記=pubGo / 運動の一覧のいちばん下の「そのまま入れる」)
 function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),set=(k,v)=>{if(h[k]!==v)h[k]=v};set('hidden',!b||!!(fs&&fs.id&&fs.added));if(b){set('textContent',hgoWord(HGO[b.dataset.act]));set('disabled',!!b.disabled);set('className','hgo'+(b.classList.contains('m')?' m':'')+(kbTop(b)&&b.classList.contains('inbar')?' dup':''))}}
 if(typeof MutationObserver==='function')new MutationObserver(headSync).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
-/* 打ちかけの登録の画面を、×で閉じて消さないようにたずねる */
-const halfTyped=()=>{const b=mainGo();return !!b&&['add','save'].includes(HGO[b.dataset.act])&&[...document.querySelectorAll('#sheet .sh-b input,#sheet .sh-b textarea')].some(e=>e.type!=='file'&&e.value!==e.defaultValue)};
+/* 打ちかけの登録の画面を、×で閉じて消さないようにたずねる。日記は、選んだ写真と、前からある日記の出し方の変更も、書きかけに入れる(「自分だけ」を選んで閉じ、変わったと思わせない) */
+const halfDiary=()=>{const me=pd||cd;return !!me&&(me.nw!==undefined||me.was&&me.want!==me.had)};
+const halfTyped=()=>{const b=goBtns()[0];return halfDiary()||!!b&&['add','save'].includes(HGO[b.dataset.act])&&[...document.querySelectorAll('#sheet .sh-b input,#sheet .sh-b textarea')].some(e=>e.type!=='file'&&e.value!==e.defaultValue)};
 function userClose(){const b=fs&&fs.bulk;if(b&&(b.lines?b.lines.length:b.text.trim()))return ask(t('bulk.close.confirm'),closeSheet,{ok:t('common.close')});if(document.querySelectorAll&&halfTyped())return ask(t('head.leave'),closeSheet,{ok:t('common.close')});closeSheet()}
 /* 量の欄。c があれば個数で入れる(重さが公表されていない食品)。読むのは amountIn */
 const amountIn=()=>{const x=pf(cntRead(fs.cnt,$('#g').value));return fs.wo?Math.round(x*(100-fs.w[1]))/100:x};
@@ -12884,7 +12904,7 @@ function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
   <div class="field"><label for="dn">${t('common.name')}</label>${clrWrap('dn',`<input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" data-max="${LIMITS.nameMax}">`)}</div>${countBox('dn',LIMITS.nameMax,'')}
   <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
   <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
-  <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>`+
+  <button class="go m" data-act="adddirect" data-solo>${t('ex.direct.go')}</button>`+
   `<button class="btn ghost sq" style="margin-top:8px" data-act="newexs">${t('ex.sets.make')}</button>`}
 function exDetail(i){xs.sel=i;const e=EX[i];
   $('#xbody').innerHTML=`<button class="chip" data-act="backex">${t('common.back')}</button><h3 style="margin:14px 0 0">${e[0]}</h3>
@@ -13078,7 +13098,7 @@ document.addEventListener('click',ev=>{
   else if(a==='allcat'){fs.cat=CAT.all;foodList()}
   else if(a==='addrough'){const r=roughRead();if(!r)return;if(fs.nf!=null){Object.assign(fs.bulk.lines[fs.nf],{rough:r,f:null,why:'',open:false});bulkDraw();return}addCopies([{n:r.n,g:100,v:r.v,rough:true}],fs.m);detailAdded()}
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
-    if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;save()}editDone()}
+    if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;dropBlankPub(cur);save()}editDone()}
   else if(a==='mealview'){if(!(fs&&fs.added))foodSheet(+d.m);mealOpen()}
   else if(a==='mealedit')mealEdit(d.id);
   else if(a==='nbase'){fs.base=d.v;mealDraw()}
@@ -13088,7 +13108,7 @@ document.addEventListener('click',ev=>{
   else if(a==='exrate'){S.exRate=+d.v;save();document.querySelectorAll('[data-act="exrate"]').forEach(x=>{const on=+x.dataset.v===S.exRate;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const eg=$('#exex');if(eg)eg.textContent=exExample(exRate());const rec=$('#exrec');if(rec)rec.hidden=S.exRate===EXREC}
   else if(a==='emeal'){fs.m=+d.m;document.querySelectorAll('[data-act="emeal"]').forEach(b=>{const on=+b.dataset.m===fs.m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
   else if(a==='upfood'){const g=amountIn();if(!(g>0&&g<=LIMITS.gramsMax))return refuse($('#g'),badGrams(fs.cnt));
-    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;if(fs.sp){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);save()}editDone()}
+    const e=findRec('foods',fs.id);if(e){e.g=g;e.m=fs.m;if(fs.sp){e.v=soupV(e.v,fs.sp.share,fs.sp.drunk,fs.sp.base);if(fs.sp.drunk<100)e.soup=[fs.sp.share,fs.sp.drunk];else delete e.soup}popId=e.id;if(isAI(e))markSeen([e.id]);dropBlankPub(cur);save()}editDone()}
   else if(a==='upex'){const m=pf($('#em').value),k=Math.round(pf($('#ek').value));
     if((xs.mets&&!(m>0))||m>LIMITS.minutesMax)return refuse($('#em'),badMin());if(!(k>0&&k<LIMITS.kcalMax))return refuse($('#ek'),badKcal(1,LIMITS.kcalMax-1));
     const e=findRec('ex',xs.id);if(e){e.min=m>0?m:null;e.kcal=k;if(e.mets&&typeof xs.auto==='boolean')e.auto=xs.auto;popId=e.id;if(isAI(e))markSeen([e.id]);save()}closeSheet();render()}
@@ -13157,8 +13177,8 @@ document.addEventListener('click',ev=>{
   else if(a==='delfood'||a==='delex'){delRecs(cur,[{key:a==='delfood'?'foods':'ex',id:d.id}]);mealAgain()}
   else if(a==='aidel')delRecs(d.k,[{key:d.key,id:d.id}]);
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
-  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e);
-    if(r.notes)(D.notes||(D.notes=[])).push(...r.notes);
+  else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]});if(r.e){if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)}
+    notesBack(D,r.notes);
     if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});save();keepRender();mealAgain()}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
