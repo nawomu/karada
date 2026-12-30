@@ -1090,6 +1090,13 @@ test('目安の内訳: いつもは出さず、目安の行を押すと「目安
   assert(v.indexOf('class="card move-card') < v.indexOf('data-act="span"') && /data-act="span"[^>]*>[^<]*<\/button><\/div><div class="card"><div class="sec-h"><h2>この3日間/.test(v), '日数のボタンは、直近の日の段のすぐ上');
   a.run('S.hideK=true;render()'); assert(!a.view().includes('go-why') && a.view().includes('<button class="why" data-act="why">'), '数字をかくす人は、言葉の行から開く');
 });
+test('見せる栄養素: 小さいおかず(きんぴらごぼう)は、その品に多い栄養素を多い順に3つ。たんぱく質・脂質・糖質を決まりで並べない', () => {
+  const a = load({ guide: 1 }), id = a.run("FID[FOODS.findIndex(f=>f[0]==='きんぴらごぼう')]");
+  assert.strictEqual(a.run(`SHOW[FID.indexOf('${id}')]`), 'fib/fol/a');
+  a.run(`const f=FOODS[FID.indexOf('${id}')];mutDay().foods.push({id:'f-kp1',m:1,n:f[0],g:80,v:rowV(f),fid:'${id}'});save();render()`);
+  const row = a.run("rowNut(getDay(cur).foods.find(e=>e.id==='f-kp1'))").replace(/<[^>]+>/g, '');
+  assert(/^食物繊維[\d.]+g 葉酸[\d.]+µg ビタミンA[\d.]+µg$/.test(row), row);
+});
 test('見せる栄養素: 記録の行は、食品の表に書いた順に出す。表に無い物と自分の食品は、いつも見る栄養素', () => {
   const a = load({ guide: 1 });
   const row = (n, x = '') => a.json(`(()=>{const f=FOODS.find(x=>x[0]===${JSON.stringify(n)}),e={id:'z',n:f?f[0]:${JSON.stringify(n)},g:100,m:0,...(f?{fid:FID[FOODS.indexOf(f)]}:{}),v:f?f.slice(FV,FV+N.length):vec({kcal:100,p:5,f:5,c:20,fib:1})};${x};return (rowNut(e).match(/<span>[^<]+/g)||[]).map(s=>s.slice(6))})()`);

@@ -7,6 +7,7 @@
 
   python3 -I tools/fill_show.py            … 何が入るかを見るだけ
   python3 -I tools/fill_show.py --write    … 書きこむ
+  python3 -I tools/fill_show.py --redo-side [--write] … 小さいおかずの決まりを変えた時だけ。前の下書きのままの行を、作り直す
 """
 import csv, io, sys, re, os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -21,7 +22,10 @@ PLANT, ANIMAL = {'野菜', '果物・種', 'きのこ'}, {'肉・卵', '魚', '�
 DISH = {'ca', 'fe', 'zn', 'a', 'd', 'b1', 'b12', 'vc', 'fib', 'fol'}  # 料理・菓子・主食で出す物。揚げ油から来るビタミンEなどは、体によさそうに見せない
 LOW, HIGH = .04, .3  # 1食で1日の目安の何割あれば出すか(野菜・果物・きのこ/そのほか)
 
-def pick(cat, groups, serving, v):
+SIDE = 200  # 料理のうち、1食がこの kcal までで、たんぱく質が多くない物は「小さいおかず」とみる(きんぴらごぼう・おひたし・煮物・汁。阿部さん 2026-12-30)
+side = lambda cat, serving, v: cat == '料理' and 0 < (v.get('kcal') or 0) * serving / 100 <= SIDE
+
+def pick(cat, groups, serving, v, old=False):
     supp = 'サプリメント' in groups
     share = lambda k: v[k] * serving / 100 / NEED[k] if v.get(k) else 0
     rank = lambda low: [k for k in sorted(MICRO, key=lambda k: -share(k) * WEIGHT.get(k, 1)) if share(k) >= low and (k != 'n3' or cat in ('魚', '果物・種') or supp)]
@@ -34,12 +38,13 @@ def pick(cat, groups, serving, v):
         return out[:3]
     if g('p') >= 15 and not g('sug') > g('p'): cat = '肉・卵'  # ローストビーフ・焼き鳥など、おかずの分類でも肉や魚と同じに見る
     macro = sorted([k for k in ('p', 'f', 'sug') if g(k)], key=lambda k: -g(k) * (9 if k == 'f' else 4))
+    if not old and side(cat, serving, v): return [k for k in rank(LOW) if k in DISH][:3]  # 小さいおかず(副菜):その品に多い物を、多い順に3つ。足りない分は、画面が★の項目で埋める
     top = rank(.2) if cat in ANIMAL else [k for k in rank(HIGH) if k in DISH]
     if not top: return []
     if cat in ANIMAL: return (['p'] + top[:1 if g('f') >= 10 else 2] + ['f'] * (g('f') > 0))[:3] if g('p') else top[:3]
     return (macro[:1] + top[:2] + macro[1:])[:3] if cat == '主食' else (top[:1] + macro)[:3]
 
-def run(path, write):
+def run(path, write, redo=False):
     raw = open(path, encoding='utf-8-sig', newline='').read(); T = rd(path); h = T[0]
     if COL not in h:
         at = h.index(AFTER) + 1
@@ -48,11 +53,14 @@ def run(path, write):
     cats = {r[1]: base.get(r[0], '') for r in rd(os.path.join(os.path.dirname(path), 'categories.csv'))[1:]}  # アメリカの分類も、同じ見方にそろえる
     ix = {re.sub(':.*', '', c): i for i, c in enumerate(h)}; made = []
     for r in T[1:]:
-        if r[ix[COL]] or r[ix['状態']] == '廃止': continue
-        v = {k: float(r[ix[k]]) for k in [*MICRO, 'p', 'f', 'c', 'sug'] if k in ix and r[ix[k]] not in ('', None)}
+        if r[ix['状態']] == '廃止' or (r[ix[COL]] and not redo): continue
+        v = {k: float(r[ix[k]]) for k in [*MICRO, 'kcal', 'p', 'f', 'c', 'sug'] if k in ix and r[ix[k]] not in ('', None)}
         if 'c' in v and 'fib' in v: v['sug'] = max(0, round(v['c'] - v['fib'], 2))  # アプリの carbOf と同じ
         m = re.match(r'[^=|]+=([\d.]+)', r[ix['1食の量']]); s = float(m[1]) if m else 100
-        out = pick(cats.get(r[ix['分類']], r[ix['分類']]), r[ix['グループ']].split('|'), s, v)
+        cat, grp = cats.get(r[ix['分類']], r[ix['分類']]), r[ix['グループ']].split('|')
+        if r[ix[COL]] and (r[ix[COL]] != '|'.join(pick(cat, grp, s, v, True)) or not side(cat, s, v)): continue  # --redo-side:前の決まりの下書きのままの、小さいおかずだけ作り直す(手で直した行は変えない)
+        out = pick(cat, grp, s, v)
+        if r[ix[COL]] == '|'.join(out): continue
         if out: r[ix[COL]] = '|'.join(out); made.append((r[ix['名前']], r[ix['分類']], r[ix[COL]]))
     print(f'{path}: 新しく {len(made)} 品 / {len(T) - 1} 品')
     if write:
@@ -61,6 +69,6 @@ def run(path, write):
     return made
 
 if __name__ == '__main__':
-    MADE = [x for p in ('jp', 'us') for x in run(f'データ/元/{p}/foods.csv', '--write' in sys.argv)]
+    MADE = [x for p in ('jp', 'us') for x in run(f'データ/元/{p}/foods.csv', '--write' in sys.argv, '--redo-side' in sys.argv)]
     for q in [a for a in sys.argv[1:] if not a.startswith('--')]:
         for x in [x for x in MADE if q in x[0]][:4]: print('  ', *x)
