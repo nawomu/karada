@@ -4633,6 +4633,26 @@ test('セットに保存: 今日の食事の段から。その食事の物が入
   // 作る窓は1つ(古い「選ぶ窓」は無い)
   for (const w of ['saveSetSheet', 'savesetgo', 'sspick']) assert(!APPSRC.includes(w), w);
 });
+test('AI の印: 「AI推定」は、AI が書いた記録のうち、食品の番号(fid)の無い物だけ。AI が書いた記録の一覧と、まだ見ていない数は変えない', () => {
+  const a = load({ guide: 1 });
+  a.run("const d=mutDay();d.foods.push({id:'ai-t1',m:0,n:'表の卵',g:50,v:vec({kcal:150}),fid:FID[0]},{id:'ai-t2',m:0,n:'見積もりの丼',g:100,v:vec({kcal:600})},{id:'f-t3',m:0,n:'自分で入れた',g:100,v:vec({kcal:100})});save()");
+  assert.deepStrictEqual(a.json("getDay(cur).foods.filter(e=>/t[123]$/.test(e.id)).map(e=>[isAI(e),aiGuess(e),aiTag(e)!==''])"), [[true, false, false], [true, true, true], [false, false, false]]);
+  assert.strictEqual(a.run("aiDay(cur).filter(x=>/^ai-t/.test(x.e.id)).length"), 2, '設定の「AIが書いた記録」には、どちらも出る');
+  assert.strictEqual(a.run("aiNew(cur).filter(i=>/^ai-t/.test(i)).length"), 2, 'まだ見ていない数にも、どちらも入る');
+  const csv = a.run('csvText(30)').split('\n'), md = a.run('mdText(30)').split('\n'), word = tx(a, 'common.aiGuess');
+  assert(!csv.find(l => l.includes('表の卵')).includes(word) && csv.find(l => l.includes('見積もりの丼')).includes(word), '書き出し(CSV)も同じ式');
+  assert(!md.find(l => l.includes('表の卵')).includes(word) && md.find(l => l.includes('見積もりの丼')).includes(word), '書き出し(Markdown)も同じ式');
+  assert.strictEqual((APPSRC.match(/common\.aiGuess'\)|export\.aiMark'\)/g) || []).length, 4, '札を出す所が増えたら、aiGuess(e) を通す');
+  assert.strictEqual((APPSRC.match(/aiGuess\(e\)\?/g) || []).length, 4);
+});
+test('セットを作る窓: 「保存する」は1つだけ見せる。ふだんは下、キーボードの間は上。説明の文は、キーボードの間たたむ', () => {
+  const a = load({ guide: 1 }), body = () => a.$('#fbody').innerHTML;
+  a.run('foodSheet(0)'); a.click('newset');
+  assert(/<button class="go f"[^>]*data-act="setsave" data-kbtop>/.test(body()), body().slice(-400)); assert(body().includes('<p class="note kbhide">'));
+  assert(APPSRC.includes("const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'')"), '帯は、写したボタンに data-kbtop があれば kbtop(テストの画面は、ボタンをさがせないので、式を見る)');
+  assert(HTML.includes('body:not(.kb) .hgo.dup{display:none}') && HTML.includes('body.kb .fbar.kbtop{display:none}') && HTML.includes('body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none}'));
+  assert(APPSRC.includes("(kbTop(b)&&b.classList.contains('inbar')?' dup':'')"), '上のボタンは、帯が同じボタンを写している時だけ dup');
+});
 test('セットの入口: 札「セット」を押すと、作ったセットだけが並ぶ。押すと入る。直す・消す・作るもここ。0個の時は案内。行の部品は1つ', () => {
   const a = load({ guide: 1 }), list = () => a.$('#flist').innerHTML, body = () => a.$('#fbody').innerHTML;
   a.run("S.sets=[];foodSheet(1)");
