@@ -2136,7 +2136,14 @@ const WORDS={
 'board.wait':['次にAIが見に来たとき、返事が届きます。','Your AI will reply the next time it checks in.'],
 'board.delMine':['自分の伝言を削除','Delete your message'],
 'rec.nth':['記録{n}日目','Day {n} of logging'],
-'rec.since':['使い始めて{n}日目','Day {n} since you started'],
+'rec.of':['{n}/{m}日 記録','Logged {n} of {m} days'],
+'rec.run':['{n}日つづけて記録','{n} days in a row'],
+'set.recFrom.title':['記録した日の数え方','How logged days are counted'],
+'set.recFrom.note':['「{crown}」の窓の「◯/◯日 記録」は、数え始めた日から今日までのうち、食事を記録した日の数です。おやすみの日は、数に入れません。','“Logged ◯ of ◯ days” in “{crown}” counts the days with meals logged since the starting day. Rest days are left out.'],
+'set.recFrom.go':['今日から数え直す','Start counting from today'],
+'set.recFrom.confirm':['今日から数え直しますか?記録・星・「記録◯日目」は、そのまま残ります。あとで、元にもどせます。','Start counting from today? Your records, stars and “Day ◯ of logging” stay as they are. You can undo this later.'],
+'set.recFrom.now':['{date} から数えています。','Counting from {date}.'],
+'set.recFrom.off':['元にもどす','Undo'],
 'rec.times.one':['記録{n}回','Logged {n} time'],
 'rec.times.other':['記録{n}回','Logged {n} times'],
 'rec.mark.all':['3食そろった','All 3 meals'],
@@ -3722,7 +3729,7 @@ const CAT={all:'all',dish:'dish',meat:'meat',drink:'drink',mine:'mine',log:'log'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.133'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.134'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -7147,6 +7154,7 @@ const SETTINGS={
   terms:{on:'device',keep:true,init:()=>undefined,clean:v=>v===TERMS?v:undefined}, // 読んだ注意書きの版。中身を大きく変えたら TERMS を上げると、もう一度出る
   reactHint:{on:'device',keep:true,init:()=>false,clean:v=>v===true}, // 反応の説明を閉じたか
   hk:{on:'data',ok:v=>v===null||(isObj(v)&&Object.values(v).every(isObj)),keep:true,init:()=>({}),clean:v=>{const o={};if(isObj(v))Object.keys(v).forEach(k=>{const h=hkOf(v[k]);if(okDate(k)&&h)o[k]=h});return o}}, // ヘルスケアから届いた歩数と消費(見るだけ。運動には数えない)
+  recFrom:{on:'sync',added:true,keep:true,init:()=>null,out:v=>v??null,ok:v=>v==null||typeof v==='string',clean:v=>v===null?null:okDate(v)?v:undefined}, // 「◯/◯日 記録」を数え始める日(設定の「今日から数え直す」)。null なら、最初の記録の日から。見る所は recStart だけ。記録は消さない
   aiEdit:{on:'sync',added:true,keep:true,init:()=>false,clean:v=>v===undefined?undefined:v===true}, // AIに、食事と運動を1件ずつ直す・消すのを許すか。受け口が見る
   miss:{on:'sync',added:true,keep:true,ok:v=>v==null||listOf(isObj)(v),init:()=>[],clean:v=>v===undefined?undefined:cleanMiss(v)}, // さがして見つからなかった食べ物 {w 言葉, n 回数, d 最後の日}。食品を増やす手がかり。足すのは missAdd だけ
   // 無かった食べ物を、知らせる。どれも local(書き出しの読みこみで変えない。切ったのが、古いファイルで入に戻らないように)
@@ -8854,15 +8862,26 @@ const starsIn=k=>mealsIn(k).filter(Boolean).length;
    その日の段 dayStep: 0=記録なし / 1=記録した(logged と同じ日) / 2=3食そろった(mealsIn が全部) / 3=3食+運動。ごほうび(下)が出す段を決めるためだけの数で、画面にも、みんなの日記にも出さない
    運動に数えるのは exOwn だけ:ヘルスケアの1日の合計(isHk。hkauto-日付)は「その日の動き」で、運動をした印ではないので、段・回数・使い始めの日に入れない
    recNth(k)  : その日までに、食事を記録した日の数(「記録◯日目」)
-   recStats() : 今日までの数。days=記録◯日目 / since=使い始めて◯日目(最初の記録の日を1日目とする)/ times=記録した回数(食べ物を入れた食事の欄の数+運動の件数)/ mark=今日の星(dayStars) */
+   recStats() : 今日までの数。days=記録◯日目 / since=使い始めて◯日目(最初の記録の日を1日目とする)/ got・of=「◯/◯日 記録」(下)/ run=つづけて記録した日数 / times=記録した回数(食べ物を入れた食事の欄の数+運動の件数)/ mark=今日の星(dayStars) */
 const DAYSTEPS=[1,2,3];
 const dayStars=k=>mealsIn(k).map(x=>x?1:0).join('');
 const starsOn=s=>typeof s==='string'&&/^[01]{3}$/.test(s)?[...s].map(x=>x==='1'):null;
 const exOwn=D=>D.ex.filter(e=>!isHk(e));
 const dayStep=k=>!logged(k)?0:!mealsIn(k).every(Boolean)?1:exOwn(getDay(k)).length?3:2;
+/* 「◯/◯日 記録」: 数え始めた日(recStart)から今日までの日数(of)のうち、食事を記録した日の数(got)。王冠の窓だけに出す(人には見せない。休んだ日の数が伝わるため)。
+     ・数え始めた日は、最初の記録の日。設定の「今日から数え直す」(S.recFrom)があれば、その日(先の日付と、最初の記録より前の日付は見ない)。「記録◯日目」(recNth)は、数え直しても変わらない
+     ・今日は、食事を記録するまで、分母に入れない(朝のうちに、穴に見えないように)
+     ・おやすみの日は、分母から引く(その日に記録があれば、分子にも分母にも入れる)
+     ・run: 今日(まだなら、きのう)からさかのぼって、記録した日が続いた数。おやすみの日は飛ばす。出すのは RUNMIN 日から(途切れた事は言わない) */
+const RUNMIN=3;
+const recStart=first=>first&&okDate(S.recFrom)&&S.recFrom>first&&S.recFrom<=TODAY()?S.recFrom:first;
+function recSpan(first){const today=TODAY(),from=recStart(first),end=logged(today)?today:shift(today,-1);let got=0,of=0,run=0;if(!from)return {got,of,run};
+  for(let k=from;k<=end;k=shift(k,1)){if(logged(k)){got++;of++}else if(!isRest(k))of++}
+  for(let k=end;k>=from;k=shift(k,-1)){if(logged(k))run++;else if(!isRest(k))break}
+  return {got,of,run}}
 const recNth=k=>Object.keys(S.days).filter(d=>d<=k&&logged(d)).length;
 function recStats(){const today=TODAY(),ks=Object.keys(S.days).filter(k=>k<=today),first=ks.filter(k=>S.days[k].foods.length||exOwn(S.days[k]).length||logged(k)).sort()[0];
-  return {days:recNth(today),since:first?Math.round((Date.parse(today)-Date.parse(first))/864e5)+1:0,
+  return {days:recNth(today),since:first?Math.round((Date.parse(today)-Date.parse(first))/864e5)+1:0,...recSpan(first),
     times:ks.reduce((n,k)=>n+new Set(S.days[k].foods.map(f=>f.m)).size+exOwn(S.days[k]).length,0),mark:dayStars(today)}}
 /* その日の星の小さい絵(星3つ。左から朝・昼・夕)。今日の画面と、みんなの日記のカードで同じ物。星の絵は、日付の列と同じ starRow。
    言葉は、3つそろった日にだけ「3食そろった」を出す。星が無い日は、日付の列と同じで、空の星を3つ出す。形がちがう物(古い版の数)は、何も出さない */
@@ -8870,10 +8889,10 @@ const markTag=(s,bare)=>{const on=starsOn(s);if(!on)return '';const got=SKIPMEAL
   return `<span class="daymk"><span role="img" aria-label="${got.length?t('rec.mark.aria',{meals:got.join(dot())}):t('rec.mark.none')}">${starRow(on)}</span>${on.every(Boolean)&&!bare?`<span aria-hidden="true">${t('rec.mark.all')}</span>`:''}</span>`};
 const nthTag=n=>n>0?`<b class="nw">${t('rec.nth',{n:`<span class="num">${+n}</span>`})}</b>`:'';
 /* 今日の画面の小さい1行。「今日の星」と、3つそろうまであと何食か。記録が1日でもある人に、今日だけ出す(「連続」「切れた」は出さない)。休みの日は、日付の列と同じで星を出さないので、行ごと出さない。
-   記録◯日目・使い始めて◯日目・記録◯回は、王冠の窓(recSum)へ移した(2026-12-30。似た言葉が3つ並んで、何の数か伝わらなかった) */
+   記録の日数は、王冠の窓(recSum)に出す:「◯/◯日 記録」・「◯日つづけて記録」(RUNMIN 日から)・「記録◯回」。「記録◯日目」は、ごほうびと、みんなの日記のカードに出す(2026-12-30) */
 function recLine(){if(cur!==TODAY()||isRest(cur)||!recStats().since)return '';const m=dayStars(cur),left=m.split('0').length-1;
   return `<p class="recline"><b class="nw">${t('rec.today')}</b>${markTag(m,true)}<span class="nw">${left?t('rec.left',{n:`<span class="num">${left}</span>`,count:left}):t('rec.all')}</span></p>`}
-const recSum=()=>{const r=recStats(),b=x=>`<span class="num">${x}</span>`;return r.since?`<p class="recsum">${[nthTag(r.days),`<span class="nw">${t('rec.since',{n:b(r.since)})}</span>`,`<span class="nw">${t('rec.times',{n:b(r.times),count:r.times})}</span>`].filter(Boolean).join('')}</p>`:''};
+const recSum=()=>{const r=recStats(),b=x=>`<span class="num">${x}</span>`;return r.since?`<p class="recsum">${[r.of?`<b class="nw">${t('rec.of',{n:b(r.got),m:b(r.of)})}</b>`:'',r.run>=RUNMIN?`<span class="nw">${t('rec.run',{n:b(r.run)})}</span>`:'',`<span class="nw">${t('rec.times',{n:b(r.times),count:r.times})}</span>`].filter(Boolean).join('')}</p>`:''};
 const starSum=()=>Object.keys(S.days).reduce((n,k)=>k<=TODAY()?n+starsIn(k):n,0);
 /* 星が集まると、ブロッコが育つ。[要る星の数, 名前] */
 const GROW=[[0,t('grow.seed')],[3,t('grow.sprout')],[15,t('grow.leaf')],[45,t('grow.bud')],[90,t('grow.broc')],[180,t('grow.big')],[365,t('grow.forest')],[1000,t('grow.legend')]];
@@ -9137,7 +9156,9 @@ function vSettings(){
   ${buildCard()}${setFold('setview',t('settings.display'),S.hideW||S.hideK?t('settings.hide.now'):'',`<div class="sects">
     <div><div role="group" aria-label="${t('settings.hide.aria')}">${[['hideW',t('settings.hide.weight')],['hideK',t('settings.hide.kcal')]].map(([k,l])=>ckBtn('hide',S[k],l,k)).join('')}</div>
     <p class="note">${t('settings.hide.note',{ok:WORD.ok,over:WORD.over,under:WORD.under})}</p></div>
-    <div>${ckBtn('hide',S.hideZ,t('z.hide'),'hideZ')}</div></div>`)}
+    <div>${ckBtn('hide',S.hideZ,t('z.hide'),'hideZ')}</div>
+    <div><h3>${t('set.recFrom.title')}</h3><p class="note" style="margin:0 0 10px">${t('set.recFrom.note',{crown:t('crown.title')})}</p>${S.recFrom?`<p class="idp">${t('set.recFrom.now',{date:fmtDate(S.recFrom,'slash')})}</p>`:''}
+    <div class="duobtn"><button class="btn ghost" data-act="recfrom">${t('set.recFrom.go')}</button>${S.recFrom?`<button class="btn ghost" data-act="recfromoff">${t('set.recFrom.off')}</button>`:''}</div></div></div>`)}
   ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):'',`<div class="sects"><div>${nickField()}</div>
     <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${t('cloud.gone')}${t('cloud.gone.kept')}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>`)}
   ${setFold('setai',t('ai.connect'),C&&C.ai?t('ai.madeUrl'):'',`<div class="sects">`+
@@ -11492,6 +11513,8 @@ document.addEventListener('click',ev=>{
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
   else if(a==='hkseen'){(S.hkSeen||(S.hkSeen={}))[cur]=hkOthers(getDay(cur));save();keepRender()}
   else if(a==='aiedit'){S.aiEdit=!S.aiEdit;save();keepRender()}
+  else if(a==='recfrom')ask(t('set.recFrom.confirm'),()=>{S.recFrom=TODAY();save();keepRender()},{ok:t('set.recFrom.go')});
+  else if(a==='recfromoff'){S.recFrom=null;save();keepRender()}
   else if(a==='aiundo')undoBack(cur,d.id);
   else if(a==='hkauto'){S.hkAuto=!S.hkAuto;hkSync();save();keepRender()}
   else if(a==='hkcopy')copyFrom(b,hkLink(),$('#hkurl'));

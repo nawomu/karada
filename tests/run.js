@@ -975,7 +975,7 @@ test('星あつめ: 1食につき1つ。記録から毎回数える。先の日�
   assert.strictEqual(a.run('starSum()'), 2);
   a.run("S.days[shift(T,-2)]={foods:[],ex:[],notes:[{id:'r',rest:true}]};fd(shift(T,-3),1);fd(T,0)"); assert.strictEqual(a.run('starSum()'), 4);
   assert.strictEqual(a.run('typeof runDays'), 'undefined', '何日つづいたかは、数えない(阿部さん 2026-12-28)'); a.run('crownSheet()');
-  assert(!/つづ|連続/.test(plain(a.sheet())) && !Object.keys(a.json('WORDS')).some(k => /^(cheer|grow)\.run/.test(k)), '育ちの窓にも、言葉の表にも「連続」が無い');
+  assert(!/連続|切れ|とぎれ/.test(plain(a.sheet())) && !Object.keys(a.json('WORDS')).some(k => /^(cheer|grow)\.run/.test(k)), '育ちの窓にも、言葉の表にも「連続」「途切れた」が無い(版134 から、王冠の窓に「◯日つづけて記録」だけは出す。3日から)');
   assert.deepStrictEqual(a.json('[0,2,3,14,15,999,1000,5000].map(growAt)'), [0, 0, 1, 1, 2, 6, 7, 7]);
 });
 /* ごほうび(G18)。fd=この端末の手入力(copyFood)、xd=運動(addEx)、raw=印を立てない入れ方(AI・同期・読みこみと同じ形) */
@@ -3780,7 +3780,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
 test('一本化: 同期する項目は、全部が別の端末に届く', () => {
   const a = load();
   a.run(mixed(3));
-  a.run("S.course=['protein'];S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.snsPriv=true;S.snsAuto=true;S.foodReq=false;S.foodReqFrom='2026-03-01';S.reqSent={box:0,h:['000000000001']};S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
+  a.run("S.course=['protein'];S.kcal=1800;S.exGoal=111;S.exRate=0;S.weight=55;S.goalW=50;S.my={1:[1,2]};S.span=7;S.pins=[3,4];S.type=cleanType({goal:'keep'});S.ref=cleanRef({sex:'f'});S.nick='はな';S.pid='aaaaaaaa-test';S.exSets=[{n:'a',items:[{n:'b',mets:null,min:1,kcal:5}]}];S.pace={kg:.5,act:1,kcal:1800,from:2000};S.aiBox='A'.repeat(100);S.aiEdit=true;S.recFrom='2026-03-01';S.snsPriv=true;S.snsAuto=true;S.foodReq=false;S.foodReqFrom='2026-03-01';S.reqSent={box:0,h:['000000000001']};S.miss=[{w:'やつはし',n:2,d:'2026-03-09'}];giveIds(S)");
   const out = a.json('settingsOut()'), b = load();
   assert.deepStrictEqual(a.json('SYNCKEYS.filter(k=>JSON.stringify(S[k])===JSON.stringify(def()[k]))'), [], '全部の項目を初期値と違う値にして試す');
   b.run(`useSettings(${JSON.stringify(out)},null)`);
@@ -7030,13 +7030,13 @@ test('SNS 直し: 設定の窓の返事を待つ間にスイッチを切って�
 /* ===== 記録の日数と、その日の星(G19・G20) ===== */
 test('記録の日数: 記録◯日目・使い始めて◯日目・記録した回数・その日の星は、記録から数える(数を保存しない)。休んでも減らない', () => {
   const a = load({ guide: 1 });
-  a.run("S.days={}"); assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: '000' });
+  a.run("S.days={}"); assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, got: 0, of: 0, run: 0, times: 0, mark: '000' });
   assert(!a.view().includes('recline'), '記録が無い人には出さない');
   // 20日前に1食、10日前に3食、3日前に3食+運動、今日は間食だけ。間の日は何も無い
   a.run("food(20,vec({kcal:300}),{m:0});for(const m of [0,1,2])food(10,vec({kcal:300}),{m});for(const m of [0,1,2])food(3,vec({kcal:300}),{m});exr(3,100,{});food(0,vec({kcal:100}),{m:3});food(0,vec({kcal:50}),{m:3})");
   assert.deepStrictEqual(a.json('[20,19,10,3,0].map(k=>dayStars(day(k)))'), ['100', '000', '111', '111', '000'], '星は朝・昼・夕の3字。運動と間食は星にしない');
   assert.deepStrictEqual(a.json('[20,19,10,3,0].map(k=>dayStep(day(k)))'), [1, 0, 2, 3, 1], 'ごほうびの段(画面には出さない)');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 4, since: 21, times: 1 + 3 + 3 + 1 + 1, mark: '000' }, '日の数は、間があいても減らない。回数は、食べ物を入れた欄の数+運動の件数');
+  assert.deepStrictEqual(a.json('recStats()'), { days: 4, since: 21, got: 4, of: 21, run: 1, times: 1 + 3 + 3 + 1 + 1, mark: '000' }, '日の数は、間があいても減らない。回数は、食べ物を入れた欄の数+運動の件数');
   assert.deepStrictEqual(a.json('[25,20,11,10,3,0].map(k=>recNth(day(k)))'), [0, 1, 1, 2, 3, 4]);
   // 運動だけの日・雑談だけの日は「食事を記録した日」に数えない。使い始めの日には数える
   a.run("exr(30,100,{});note(5,{id:'chat-'+day(5)+'-0',text:'a',chat:true})");
@@ -7057,9 +7057,9 @@ test('記録の日数: 記録◯日目・使い始めて◯日目・記録した
   // 今日の画面の小さい1行。今日だけ。「連続」「切れた」は出さない
   const line = plain((v.match(/<p class="recline">.*?<\/p>/) || [''])[0]);
   assert(line.startsWith('今日の星') && line.endsWith('あと3食で、3つそろいます') && !/記録|使い始めて|3食そろった/.test(line), line);
-  // 記録◯日目・使い始めて◯日目・記録◯回は、王冠の窓に1か所(2026-12-30)
-  a.click('crown'); { const sum = plain((a.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert.strictEqual(sum, '記録5日目使い始めて31日目記録11回'); } a.run('closeSheet()');
-  assert.strictEqual(APPSRC.split("t('rec.since'").length - 1, 1);
+  // ◯/◯日 記録・記録◯回は、王冠の窓に1か所(2026-12-30)
+  a.click('crown'); { const sum = plain((a.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert.strictEqual(sum, '5/31日記録記録11回'); } a.run('closeSheet()');
+  assert.strictEqual(APPSRC.split("t('rec.of'").length - 1, 1); assert(!APPSRC.includes("t('rec.since'"), '「使い始めて◯日目」は、◯/◯ の分母と同じ事を言うので出さない');
   assert(!/連続|切れ|つづ/.test(line));
   { // 今日は間食だけ:星は空が3つ(日付の列と同じ絵)。言葉は出さない
     const rl = v.match(/<p class="recline">.*?<\/p>/)[0], strip = v.match(/<button class="here tdy"[^>]*>.*?<\/button>/)[0], row = h => (h.match(/<span class="mpip" aria-hidden="true">.*?<\/span>/) || [''])[0];
@@ -7083,7 +7083,7 @@ test('記録の日数: 記録◯日目・使い始めて◯日目・記録した
   const en = load({ guide: 1 }, null, null, 'en'); en.run("S.days={};food(0,vec({kcal:300}),{m:0})");
   const el = plain((en.view().match(/<p class="recline">.*?<\/p>/) || [''])[0]);
   assert(el.includes('Today’sstars') && el.includes('2moremealsforall3') && !/[぀-ヿ一-鿿]/.test(el), el);
-  en.click('crown'); { const es = plain((en.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert(es.includes('Day1oflogging') && es.includes('Logged1time') && !es.includes('times') && !/[぀-ヿ一-鿿]/.test(es), es); }
+  en.click('crown'); { const es = plain((en.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); assert(es.includes('Logged1of1days') && es.includes('Logged1time') && !es.includes('times') && !/[぀-ヿ一-鿿]/.test(es), es); }
 });
 
 test('SNS 記録の日数: カードの一番上は「記録◯日目」とその日の星。カロリーは出さない。見本の人は定義の作り物、自分の日記は記録から数える', async () => {
@@ -7297,14 +7297,49 @@ test('SNS 並べる: 見本の列と、サーバーの下書きの列の対応�
   assert.throws(() => LINEUP.writeCsv(LINEUP.lineup(snsIn().json(LINEUP.COLLECT)), path.join(__dirname, 'fixtures'), 'x'), /リポジトリの外/);
 });
 
+test('記録の日数: 「◯/◯日 記録」は、数え始めた日から今日までのうち、食事を記録した日。今日は入れるまで分母に入れない。おやすみは引く。設定の「今日から数え直す」', () => {
+  const a = load({ guide: 1 }), sp = () => a.json('(r=>[r.got,r.of,r.run])(recStats())'), sum = () => { a.run("tab='today';render()"); a.click('crown'); const x = plain((a.sheet().match(/<p class="recsum">.*?<\/p>/) || [''])[0]); a.run('closeSheet()'); return x; };
+  // 9日前から、きのうまでの9日のうち、7日に記録(5日前と2日前は無し)。今日は、まだ
+  a.run("S.days={};for(const k of [9,8,7,6,4,3,1])food(k,vec({kcal:300}),{m:0})");
+  assert.deepStrictEqual(sp(), [7, 9, 1], '今日は、記録を入れるまで分母に入れない'); assert.strictEqual(sum(), '7/9日記録記録7回', '連続は 3日から');
+  // おやすみの日は、分母から引く。おやすみの日に記録があれば、分子にも分母にも入れる
+  a.run("note(5,{id:'rest-'+day(5),rest:true})"); assert.deepStrictEqual(sp(), [7, 8, 1]);
+  a.run("note(4,{id:'rest-'+day(4),rest:true})"); assert.deepStrictEqual(sp(), [7, 8, 1]);
+  // 今日1品入れる → 分子・分母が1ずつ増える。連続は、きのう・今日の2日(2日前は穴)
+  a.run("food(0,vec({kcal:100}),{m:3})"); assert.deepStrictEqual(sp(), [8, 9, 2]);
+  // 2日前を、おやすみにする → 連続は、穴を飛ばしてつながる(4・3・1・0 と、その前の 9〜6 も、5日前のおやすみを飛ばして)
+  a.run("note(2,{id:'rest-'+day(2),rest:true})"); assert.deepStrictEqual(sp(), [8, 8, 8]); assert.strictEqual(sum(), '8/8日記録8日つづけて記録記録8回');
+  // 数え直す:確かめの窓で「はい」を押すまで、変わらない。記録・星・記録◯日目は、そのまま
+  const stars = a.run('starSum()'), nth = a.run('recNth(TODAY())'), days = a.run('JSON.stringify(S.days)');
+  realDlg(a); a.run("tab='settings';openG.add('setview');render()"); assert(a.view().includes('data-act="recfrom"') && !a.view().includes('data-act="recfromoff"'));
+  a.click('recfrom'); assert.strictEqual(a.run('S.recFrom'), null, '窓を閉じただけでは変わらない'); a.click('dlgno');
+  a.click('recfrom'); a.click('dlgok');
+  assert.strictEqual(a.run('S.recFrom===TODAY()'), true); assert.deepStrictEqual(sp(), [1, 1, 1]);
+  assert.deepStrictEqual([a.run('starSum()'), a.run('recNth(TODAY())'), a.run('JSON.stringify(S.days)')], [stars, nth, days], '記録・星・記録◯日目は変わらない');
+  assert.strictEqual(a.json('settingsOut()').recFrom, a.run('TODAY()'), '2台で同じ数になるように、クラウドに送る');
+  assert(a.view().includes('data-act="recfromoff"') && plain(a.view()).includes('から数えています'));
+  // 元にもどす → 前の数
+  a.click('recfromoff'); assert.strictEqual(a.run('S.recFrom'), null); assert.deepStrictEqual(sp(), [8, 8, 8]); assert.strictEqual(a.json('settingsOut()').recFrom, null);
+  // 先の日付・最初の記録より前の日付・形のちがう物は、見ない(今までどおり、最初の記録の日から)
+  for (const v of ['day(-3)', 'day(30)', "'2026-13-40'", "'<b>'", '5']) { a.run(`S.recFrom=${v}`); assert.deepStrictEqual(sp(), [8, 8, 8], v); }
+  assert.deepStrictEqual(a.json("['2026-13-40','<b>',5,{},undefined].map(v=>SETTINGS.recFrom.clean(v)??'x')"), ['x', 'x', 'x', 'x', 'x'], '壊れた値は持ちこまない'); assert.strictEqual(a.run("SETTINGS.recFrom.clean('2026-12-01')"), '2026-12-01'); assert.strictEqual(a.run('SETTINGS.recFrom.clean(null)'), null);
+  // 途中の日から数える
+  a.run('S.recFrom=day(3)'); assert.deepStrictEqual(sp(), [3, 3, 3]); a.run('S.recFrom=null');
+  // 分子は、分母をこえない。連続も、分子をこえない(でたらめな200日ぶん)
+  a.run("S.days={};let z=7;const rnd=n=>(z=z*1103515245+12345&0x7fffffff)%n;for(let k=200;k>=0;k--){const w=rnd(4);if(w<2)food(k,vec({kcal:300}),{m:rnd(4)});if(rnd(5)===0)note(k,{id:'rest-'+day(k),rest:true});if(rnd(6)===0)exr(k,50,{})}");
+  for (const f of ['null', 'day(150)', 'day(40)', 'day(0)']) { a.run(`S.recFrom=${f}`); const [g, o, r] = sp(); assert(g <= o && r <= g && g >= 0, `${f}: ${g}/${o} ${r}`); }
+  // 保存の記録に、数を持たない
+  assert(!/"(got|of|run|nth)"/.test(a.run('JSON.stringify(S)')));
+});
+
 /* ===== 点検の指摘の直し(2026-12-29。ONLY='点検の直し' node tests/run.js) ===== */
 test('点検の直し: ヘルスケアの1日の合計(hkauto)は、運動に数えない(その日の印・記録した回数・使い始めの日・ごほうびの段)', () => {
   const a = cheerApp(); a.run("S.hkAuto=true;S.hk={[T]:{kcal:210,steps:5000},[shift(T,-30)]:{kcal:50,steps:900}};hkSync();render()");
   assert(a.run('getDay(T).ex.length===1&&isHk(getDay(T).ex[0])&&S.days[shift(T,-30)].ex.length===1'), 'ヘルスケアの分が、運動の所に入っている');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, times: 0, mark: '000' }, 'ヘルスケアの記録だけの人は、まだ使い始めていない');
+  assert.deepStrictEqual(a.json('recStats()'), { days: 0, since: 0, got: 0, of: 0, run: 0, times: 0, mark: '000' }, 'ヘルスケアの記録だけの人は、まだ使い始めていない');
   a.run('fd(0);fd(1);fd(2)');
   assert.strictEqual(a.run('dayStep(T)'), 2, '3食だけなら「3食そろった」');
-  assert.deepStrictEqual(a.json('recStats()'), { days: 1, since: 1, times: 3, mark: '111' });
+  assert.deepStrictEqual(a.json('recStats()'), { days: 1, since: 1, got: 1, of: 1, run: 1, times: 3, mark: '111' });
   assert.deepStrictEqual(a.json('gots.map(x=>x.slice(0,3))'), ['1:0', '1:1', '2:2'], 'ごほうびは 2段目(3段目へ飛ばない)');
   // 押して入れた分(hkadd)も同じ記録(hkauto-日付)。運動には数えない
   const b = cheerApp(); b.run("S.hk={[T]:{kcal:210,steps:5000}};fd(0);fd(1);fd(2)"); b.click('hkadd');
