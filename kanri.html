@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>EatMoveZ 管理画面</title>
-<!-- データを表で見るための画面(管理用)。データは持たない。データ/元/ の表を、開くたびに読んで並べるだけ。
+<!-- データを表で見るための画面(管理用)。データは持たない。「みんなの日記」の札だけは、サーバーの sn_admin_〜 を読み書きする(見回り)。データ/元/ の表を、開くたびに読んで並べるだけ。
      見てよい人かどうか(LOGIN が true のとき)は、クラウドの kr_admin() が決める(server/admin.sql)。ログインが通るまで、表は読まない。
      表を足すときは、下の TABLES に1行足す。点検を足すときは CHECKS に1つ足す。 -->
 <style>
@@ -68,6 +68,7 @@ td a{color:#8ab8f0}
 #facets b{align-self:center;color:var(--sub);font-weight:400;font-size:12px;white-space:nowrap;margin-left:8px}#facets button{white-space:nowrap}
 td[data-j]{cursor:pointer}
 td .jp{min-height:0;padding:2px 0;border:0;background:none;color:#8ab8f0;font:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-underline-offset:2px}
+#sns{padding:10px 12px 60px;max-width:640px}#sns h2{font-size:15px;margin:18px 0 6px}#sns .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;overflow-wrap:anywhere}#sns .c p{margin:4px 0}#sns .s{color:var(--sub);font-size:12px}#sns .w{color:var(--over)}#sns .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #login{max-width:380px;margin:8vh auto 0;padding:0 18px 60px;display:grid;gap:10px}
 #login h2{font-size:20px;margin:0}#login p{margin:0;color:var(--sub);font-size:13px}
 #login input{width:100%;min-height:48px;font-size:16px}#login label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
@@ -77,7 +78,7 @@ td .jp{min-height:0;padding:2px 0;border:0;background:none;color:#8ab8f0;font:in
 [hidden]{display:none!important}
 </style></head><body>
 <header hidden>
-<h1>管理画面 <small>元の表(データ/元/)を、そのまま読んで並べています。ここでは直せません</small><button id="out">ログアウト</button></h1>
+<h1>管理画面 <small>元の表は、読むだけです。「みんなの日記」だけ、ここで判断できます</small><button id="out">ログアウト</button></h1>
 <div class="tabs" id="tabs"></div>
 <div id="tools">
 <input type="search" autocomplete="off" id="q" placeholder="さがす(どの列でも)" aria-label="さがす">
@@ -241,11 +242,12 @@ const $=id=>document.getElementById(id);
 const cell=v=>/^https?:/.test(v)?v.split(';').map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(' '):esc(v);
 const isNum=v=>v!==''&&!isNaN(v);
 function tabs(){
-  $('tabs').innerHTML=[['check','点検',''],['flow','流れの図',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=[['sns','みんなの日記',''],['check','点検',''],['flow','流れの図',''],...TABLES.map(t=>[t.id,t.name,DATA[t.id].rows.length])].map(([id,n,c])=>`<button data-tab="${id}" aria-pressed="${S.tab===id}">${esc(n)}${c!==''?`<span class="n">${c}</span>`:''}</button>`).join('');
 }
 function go(tab,only=null,onlyName=''){shut();Object.assign(S,{tab,q:'',only,onlyName,limit:300,open:new Set()});if(only)delete F[tab];$('q').value='';draw()}
 function draw(){
-  tabs();$('tools').hidden=S.tab==='check'||S.tab==='flow';
+  tabs();$('tools').hidden=S.tab==='check'||S.tab==='flow'||S.tab==='sns';
+  if(S.tab==='sns')return drawSns();
   if(S.tab==='check')return drawChecks();
   if(S.tab==='flow')return drawFlow();
   const t=TABLES.find(t=>t.id===S.tab),{rows}=DATA[t.id],all=heads(),v=view(),fs=flt(),head=all.filter(h=>h===t.key||!v.hide.includes(h)),list=pick();
@@ -333,6 +335,30 @@ async function drawFlow(){
     m.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict',flowchart:{useMaxWidth:false}});await m.run({querySelectorAll:undefined,nodes:document.querySelectorAll('#flow .mermaid')});
   }catch(e){if(!document.querySelector('#flow table'))$('main').innerHTML=`<p class="err">流れの図を読めませんでした(${esc(e.message)})</p>`}
 }
+/* みんなの日記の見回り。元はサーバーの sn_admin_list(見てよい人かも、サーバーが決める)。この画面は、写しを端末に置かない。
+   押せる事は sn_admin_rule(ok=問題なし / hide=隠す / stop=その人を止める / restore=戻す)・sn_admin_seen_name(名前を見た)・sn_admin_gate(新しい参加を止める)だけ */
+const SNSDO={ok:['問題なしにする','問題なしにしますか? 通報で隠れていた日記は、また見えます。'],hide:['隠す','この日記を、ほかの人から隠しますか? 後で「問題なし」にすると戻ります。'],stop:['この人を止める','この人の日記を全部見えなくして、書けなくしますか? 後で戻せます。'],restore:['戻す','この人を戻しますか?'],seen:['見ました',''],close:['新しい参加を止める','新しい参加を止めますか? 今いる人は、そのまま使えます。'],open:['参加をまた受け付ける','参加をまた受け付けますか?']};
+let snsBusy=false;
+const snsAsk=async(fn,b={})=>{if(ses&&Date.now()>ses.t)await token('refresh_token',{refresh_token:ses.r});const r=await api('/rest/v1/rpc/'+fn,b,ses&&ses.a);if(!r||!r.ok)throw Error('見る許可がありません');return r};
+const snsWhy=w=>{const r=((DATA.ui||{}).rows||[]).find(x=>x.key==='sns.why.'+w);return r?r.ja:w};
+const snsBtn=(v,who='',id='')=>`<button data-sns="${v}" data-who="${esc(who)}" data-id="${esc(id)}">${SNSDO[v][0]}</button>`;
+const snsHtml=L=>{const c=L.counts,g=L.gate;
+  const card=e=>`<div class="c"><p><b>${esc(e.name)}</b> <span class="s">${esc(e.day)} ${esc(e.at||'')}</span></p><p>${esc(e.text)||'<span class="s">(ひとことなし)</span>'}</p>${e.names.length?`<p class="s">${esc(e.names.join('、'))}</p>`:''}
+    ${e.reports.length?`<p class="w">通報:${e.reports.map(r=>esc(snsWhy(r.why))+' '+(+r.n)+'件').join('、')}</p><p class="s">通報した人:${e.reporters.map(p=>esc(p.name||'やめた人')+(p.counted?'':'(数えない)')).join('、')}</p>`:''}
+    <p class="s">${e.hidden?'今は、ほかの人から隠れています':'今は、見えています'}${e.first&&!e.ruled?' ・ はじめのうちの日記(まだ見ていません)':''}${e.edited?' ・ 前に「問題なし」にした後で、文が直されました':''}</p><div class="b">${snsBtn('ok',e.who,e.id)}${snsBtn('hide',e.who,e.id)}${snsBtn('stop',e.who)}</div></div>`;
+  return `<p class="info">参加中 <b>${+c.on}</b>人 ・ 公開中の日記 <b>${+c.out}</b>件 ・ 止めた人 <b>${+c.stopped}</b>人</p>
+  <h2>見てほしい日記(${L.wait.length})</h2>${L.wait.map(card).join('')||'<p class="s">今は、ありません。</p>'}
+  <h2>新しい名前・自己紹介(${L.renamed.length})</h2>${L.renamed.map(p=>`<div class="c"><p><b>${esc(p.name)}</b></p>${p.bio?`<p>${esc(p.bio)}</p>`:''}<div class="b">${snsBtn('seen',p.who)}${snsBtn('stop',p.who)}</div></div>`).join('')||'<p class="s">今は、ありません。</p>'}
+  <h2>止めている人(${L.stopped.length})</h2>${L.stopped.map(p=>`<div class="c"><p><b>${esc(p.name||'やめた人')}</b></p><div class="b">${snsBtn('restore',p.who)}</div></div>`).join('')||'<p class="s">今は、いません。</p>'}
+  <h2>新しい参加</h2><div class="c"><p>${g.closed?'止めています':'受け付けています'}</p><div class="b">${snsBtn(g.closed?'open':'close')}</div></div>`};
+async function drawSns(){$('main').innerHTML='<div id="sns"><p class="info">読みこんでいます…</p></div>';
+  try{const L=await snsAsk('sn_admin_list');if(S.tab==='sns')$('main').innerHTML=`<div id="sns">${snsHtml(L)}</div>`}
+  catch(e){if(S.tab==='sns')$('main').innerHTML=`<p class="err">読めませんでした(${esc(e.message)})</p>`}}
+async function snsDo(v,who,id){if(snsBusy||!SNSDO[v]||(SNSDO[v][1]&&!confirm(SNSDO[v][1])))return;snsBusy=true;
+  try{await (v==='seen'?snsAsk('sn_admin_seen_name',{p_who:who}):v==='close'||v==='open'?snsAsk('sn_admin_gate',{p_closed:v==='close'}):snsAsk('sn_admin_rule',{p_who:who,p_id:v==='ok'||v==='hide'?id:null,p_verdict:v}))}
+  catch(e){alert('できませんでした。もう一度お試しください。('+e.message+')')}
+  snsBusy=false;if(S.tab==='sns')drawSns()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sns]');if(b)snsDo(b.dataset.sns,b.dataset.who,b.dataset.id)});
 function drawChecks(){
   const all=CHECKS();
   $('main').innerHTML=`<div id="checks">${CLOUD?`<h2>クラウドの数(だれの記録かは出しません)</h2><p class="info">使っている人 <b>${CLOUD.spaces}</b>(7日以内 <b>${CLOUD.active7}</b>・AI につないだ人 <b>${CLOUD.spaces_ai}</b>) ・ 記録 <b>${CLOUD.entries}</b> 件(${esc(Object.entries(CLOUD.kinds).map(([k,n])=>k+' '+n).join('、'))})</p>`:''}<p class="info">0 は問題なし。数字がある行は、押すとその行だけを表で見られます。数字があっても、わざとそうしている物があります(説明を読んでください)。</p>`+

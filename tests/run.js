@@ -2302,6 +2302,19 @@ test('データの一覧(kanri.html): 元の表を全部ならべていて、写
   assert.deepStrictEqual(src.filter(f => !files.includes(f.normalize('NFC')) && !files.includes(f)), [], '元の表を足したら、kanri.html の TABLES にも足す');
   assert(page.length < 48000, 'データを中に書きこんでいないこと(表は開くたびに読む)'); // 40000 → 48000: つながった表へ移る仕組みと、内訳のボタンを足した分(中身のデータは増えていない)
 });
+test('管理画面: みんなの日記の見回り。名前・文は逃がして出す。押す前に確かめ、サーバーの関数だけを呼ぶ。個人情報のページに、見える物と見えない物を書く', async () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const src = fs.readFileSync(path.join(root, 'kanri.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1].replace(/\nif\(\/access_token=[\s\S]*$/, '').replace(/await import\(/g, 'await imp(');
+  const els = {}, el = id => els[id] || (els[id] = { id, innerHTML: '', style: {}, dataset: {}, addEventListener() {} }), doc = { getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: el }, sent = []; let yes = false, asked = 0;
+  const L = { ok: true, gate: { closed: false }, counts: { on: 2, out: 1, stopped: 0 }, stopped: [], renamed: [{ who: 'w2', name: '<i>に', bio: '' }], wait: [{ who: 'w1', id: 'post-1', name: '<b>あ', day: '2026-12-30', at: '12:00', text: '<img src=x>', names: ['カレー'], hidden: true, edited: false, reports: [{ why: 'ad', n: 1 }], reporters: [{ name: 'つ', counted: true }] }] };
+  const k = new Function('document', 'localStorage', 'innerWidth', 'innerHeight', 'imp', 'confirm', 'alert', 'fetch', src + ';ses={a:"A",r:"R",t:Date.now()+1e6};for(const t of TABLES)DATA[t.id]={head:[],rows:[]};DATA.ui.rows=[{key:"sns.why.ad",ja:"せんでん"}];S.tab="sns";return {drawSns,snsDo}')(doc, { getItem: () => null, setItem() {}, removeItem() {} }, 375, 800, null, () => { asked++; return yes; }, () => {}, (u, o) => { sent.push([String(u).split('/rpc/')[1], JSON.parse(o.body), o.headers.authorization]); return Promise.resolve({ ok: true, json: () => Promise.resolve(L) }); });
+  await k.drawSns(); const h = el('main').innerHTML; assert(!/<img|<i>|<b>あ/.test(h) && h.includes('&lt;img') && h.includes('せんでん 1件') && h.includes('隠れています'), h); assert.deepStrictEqual(sent[0], ['sn_admin_list', {}, 'Bearer A']);
+  sent.length = 0; await k.snsDo('hide', 'w1', 'post-1'); assert(asked === 1 && !sent.length, 'いいえなら、送らない');
+  yes = true; await k.snsDo('hide', 'w1', 'post-1'); await k.snsDo('stop', 'w1', 'post-1'); await k.snsDo('close'); const s = sent.filter(x => x[0] !== 'sn_admin_list').map(x => x.slice(0, 2));
+  assert.deepStrictEqual(s, [['sn_admin_rule', { p_who: 'w1', p_id: 'post-1', p_verdict: 'hide' }], ['sn_admin_rule', { p_who: 'w1', p_id: null, p_verdict: 'stop' }], ['sn_admin_gate', { p_closed: true }]]);
+  const sql = fs.readFileSync(path.join(root, 'server/draft_sns.sql'), 'utf8'); ['sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'].forEach(f => assert(sql.includes('function public.' + f)));
+  const pv = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8'); assert(/みんなの日記に参加すると/.test(pv) && /出ないもの:量、カロリー、体重、写真、ID/.test(pv));
+});
 test('管理画面: 列ごとのしぼり込み・数の範囲・並べ替え・隠す列。端末に覚えるのは、列の名前と並べ替えだけ', () => {
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'kanri.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1].replace(/\nif\(\/access_token=[\s\S]*$/, '').replace(/await import\(/g, 'await imp(');
   const els = {}, el = id => els[id] || (els[id] = { id, innerHTML: '', style: {}, dataset: {}, setAttribute() {}, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, bottom: 0 }) }), store = {};
