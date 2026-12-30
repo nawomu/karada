@@ -170,7 +170,7 @@ html[lang=en] .lgnm small:not(.up){font-size:.24em}
 .item button.nm small::after{content:" ›"} .item button.nm small.inl2::after{content:none}
 .am.ed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;color:var(--ink)} .am.ed svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round} .item.fd .nm small .am.ed::after{content:none}
 .item{position:relative} .delb{display:none;position:absolute;right:48px;top:50%;margin-top:-22px;height:44px;min-width:76px;padding:0 14px;border-radius:999px;background:var(--warn);color:var(--bg);font-weight:700;font-size:14px} .item.arm .delb{display:block;animation:delin .18s ease-out} .item.arm>.num,.item.arm>.pbtn{visibility:hidden} .item.arm .x{color:var(--ink);border:1px solid var(--edge)} @keyframes delin{from{transform:translateX(24px);opacity:0}}
-.mfold[open] summary::after{content:"▴"} .mfold .mc,.mfold[open] .mo{display:none} .mfold[open] .mc{display:inline} .chips.fr{flex-wrap:wrap;overflow:visible} .chips.fr .chip{padding-left:10px;padding-right:10px}
+.mbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 11px;border:1px solid var(--food);border-radius:999px;color:var(--food);font-size:14px;font-weight:700;white-space:nowrap} .mbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .mbtn.mc{padding:0 14px;border-color:var(--edge);color:var(--ink);font-weight:400} .mfold .mc,.mfold[open] .mo{display:none} .mfold[open] .mc{display:inline-flex} .chips.fr{flex-wrap:wrap;overflow:visible} .chips.fr .chip{padding-left:10px;padding-right:10px}
 .item.fd>.num{flex:none;width:72px;text-align:right;align-self:flex-start;margin-top:1px} .item.fd .nm small{margin-right:-82px;line-height:1.6} .item.fd .nm small span{white-space:nowrap} .item.fd .nm small .am{margin-right:4px} .item.fd .nm small .am::after{content:" ›"} .item.fd button.nm small:not(.inl)::after{content:none} .item.fd .nm small b{margin-left:1px;color:var(--ink);font-weight:600} /* 栄養素の行は、カロリーの下まで使う(72+すき間10) */
 .askl .rtag{margin:0 0 4px} .askl .askt{display:block} .askl button.nm small::after{content:none}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
@@ -234,7 +234,6 @@ html[lang=en] .rec-h .sum[data-ms]{min-width:max-content}
 /* 今日の画面の、入れた食事の中身(たたむ。開くと、品物の行)。見出しは、食べた物の名前を1行と、品数 */
 .mfold summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--sub);list-style:none;cursor:pointer}
 .mfold summary::-webkit-details-marker{display:none}
-.mfold summary::after{content:"▸";color:var(--sub)} .mfold[open] summary::after{content:"▾"}
 .mfold .mnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mfold .mct{flex:none;white-space:nowrap}
 /* 足りない物の1行(カロリーの段のすぐ下。押すと、栄養素の段へ) */
 .lack{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:8px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.5;text-align:left}
@@ -1214,7 +1213,7 @@ const WORDS={
 'diary.title.today':['今日の日記','Today’s diary'],
 'diary.title.day':['この日の日記','Diary for this day'],
 'diary.write':['日記を書く','Write an entry'],
-'diary.empty':['食事や運動の「日記」のボタンから書くと、{title}ができます。','Write with the pencil buttons on meals and exercise to start: {title}.'],
+'diary.empty':['食事や運動の「日記」のボタンから書くと、{title}ができます。','Write with the Diary buttons on meals and exercise to start: {title}.'],
 'diary.photo.zoom':['{name}の写真を大きく見る','Enlarge photo: {name}'],
 'diary.dayComments':['1日へのコメント','Comments on the day'],
 'diary.totalOf':['{day}の合計','Total for {day}'],
@@ -1560,7 +1559,7 @@ const WORDS={
 'hist.week.note':['曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。','Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.'],
 'hist.week.target':['目標は {lo}〜{hi} kcal。','Target: {lo}–{hi} kcal. '],
 'hist.rightNet':['　右の数字は差し引きkcal','  Numbers on the right are net kcal'],
-'diary.flow.empty':['今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。','Write with the pencil buttons on the Today screen and your entries line up here, newest first.'],
+'diary.flow.empty':['今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。','Write with the Diary buttons on the Today screen and your entries line up here, newest first.'],
 'diary.flow.more':['もっと前を見る','Show earlier'],
 'diary.flow.eaten':['食べた {n}kcal','Eaten {n}kcal'],
 'diary.flow.ex':['運動 {n}kcal','Exercise {n}kcal'],
@@ -5007,7 +5006,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.177'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.178'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -9473,7 +9472,7 @@ function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net
   return o}
 /* 入れた食事の中身は、たたんで出す(阿部さん 2026-12-30「終わったことそんなに見ない」「タップしたら開いてみる」)。見出しは、食べた物の名前を1行(入りきらない分は…)と品数。
    開いているかは openG(メモリだけ。保存しない。日ごとに別。ほかの日を開くと、たたんだ形から)。AIを待つ文と、日記のひとことは、たたまない(外に出す) */
-const mealFoldHead=(mi,its,og='meal'+mi+'@'+cur)=>`<details class="mfold" data-og="${og}"${openG.has(og)?' open':''}><summary><span class="mnm">${its.map(e=>esc(foodNm(e))).join(t('common.listSep'))}</span><span class="mct">${t('meal.fold.count',{n:its.length,count:its.length})} <span class="mo">${t('common.edit')}</span><span class="mc">${t('common.close')}</span></span></summary>`;
+const mealFoldHead=(mi,its,og='meal'+mi+'@'+cur)=>`<details class="mfold" data-og="${og}"${openG.has(og)?' open':''}><summary><span class="mnm">${its.map(e=>esc(foodNm(e))).join(t('common.listSep'))}</span><span class="mct">${t('meal.fold.count',{n:its.length,count:its.length})}</span><span class="mo mbtn">${PICO}${t('common.edit')}</span><span class="mc mbtn">${t('common.close')}</span></summary>`;
 function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const vs=viewStats(),day=getDay(cur),{t:tot,miss,ex,T,lo0,hi0,ks,k,multi,sum,avg,adj,plan,lo,hi,rest}=vs,planned=planOf(cur);
   const eat=r0(tot[IX.kcal]),off=exCut(ex),part=exRate()<100,net=netOf({t:tot,ex});
@@ -9577,7 +9576,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
 }
 /* ===== 日記の画面 ===== */
 const PICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.4L15.8 5a2.1 2.1 0 0 1 3 0l.2.2a2.1 2.1 0 0 1 0 3L8.4 18.8zM13.8 7l3.2 3.2"/></svg>';
-const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="post" data-k="${key}" aria-label="${has?t('diary.btn.edit',{name:esc(name)}):t('diary.btn.write',{name:esc(name)})}">${PICO}<span>${t('common.diary')}</span></button>`;
+/* 印の決まり(阿部さん 2026-12-31「鉛筆マークとかあれば、ここから修正できるんだなと思う安心感」):鉛筆(PICO)=直す・書く。日記の入口は、本の印(NICO)。同じ印を2つの意味に使わない */
+const NICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h11.5v17H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM5 18a2 2 0 0 1 2-2h11.5M9 7.5h6M9 11h4"/></svg>';
+const postBtn=(key,name,has)=>`<button class="pbtn${has?' on':''}" data-act="post" data-k="${key}" aria-label="${has?t('diary.btn.edit',{name:esc(name)}):t('diary.btn.write',{name:esc(name)})}">${NICO}<span>${t('common.diary')}</span></button>`;
 /* 食事の欄・運動の行の下に出す1行 */
 /* その欄に、記録があるか(食事は品、運動はその1件)。ひとことも写真も無い日記は、記録がある間だけ出す */
 const slotHas=(k,key)=>key[0]==='x'?!!exOf(k,key):getDay(k).foods.some(f=>'m'+f.m===key);

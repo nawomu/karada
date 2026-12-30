@@ -422,7 +422,7 @@ diary.chat.full,雑談は1日{n}回までです。書いた文は「{edit}」か
 diary.title.today,今日の日記,Today’s diary,日記(今日の画面と日記の流れ)。英語は未確認
 diary.title.day,この日の日記,Diary for this day,日記(今日の画面と日記の流れ)。英語は未確認
 diary.write,日記を書く,Write an entry,「みんな」の右下の丸いボタンと、ごほうびのボタン。英語は未確認
-diary.empty,食事や運動の「日記」のボタンから書くと、{title}ができます。,Write with the pencil buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
+diary.empty,食事や運動の「日記」のボタンから書くと、{title}ができます。,Write with the Diary buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
 diary.photo.zoom,{name}の写真を大きく見る,Enlarge photo: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.dayComments,1日へのコメント,Comments on the day,日記(今日の画面と日記の流れ)。英語は未確認
 diary.totalOf,{day}の合計,Total for {day},日記(今日の画面と日記の流れ)。英語は未確認
@@ -768,7 +768,7 @@ hist.week.ex,運動 {n} kcal,Exercise {n} kcal,履歴の画面。英語は未確
 hist.week.note,曜日で区切らず、いつも今日から数えた7日間です。{target}今日の分は、目標の下限に届いてから平均に入れます。食事の記録が下限の半分に届かない日(朝・昼・夕が「食べなかった」も含めてそろった日は別)は、「少しだけ記録」の日とみて平均に入れません。おやすみの日も入れません。予定のある日は、その分だけ目標を上げて比べます。,"Weeks are counted back from today, not by weekday. {target}Today is averaged once it reaches the lower target. Days under half the lower target (unless breakfast, lunch and dinner are all logged or marked as skipped) are treated as partly logged and left out, as are rest days. Planned days raise the target by the planned amount.",履歴の画面。英語は未確認
 hist.week.target,目標は {lo}〜{hi} kcal。,Target: {lo}–{hi} kcal. ,履歴の画面。英語は未確認
 hist.rightNet,　右の数字は差し引きkcal,  Numbers on the right are net kcal,履歴の画面。英語は未確認
-diary.flow.empty,今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。,"Write with the pencil buttons on the Today screen and your entries line up here, newest first.",日記の流れ。英語は未確認
+diary.flow.empty,今日の画面で、食事や運動の「日記」のボタンから書くと、ここに新しい順で並びます。,"Write with the Diary buttons on the Today screen and your entries line up here, newest first.",日記の流れ。英語は未確認
 diary.flow.more,もっと前を見る,Show earlier,日記の流れ。英語は未確認
 diary.flow.eaten,食べた {n}kcal,Eaten {n}kcal,日記の流れ。英語は未確認
 diary.flow.ex,運動 {n}kcal,Exercise {n}kcal,日記の流れ。英語は未確認

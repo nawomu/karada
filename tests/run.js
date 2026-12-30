@@ -8179,6 +8179,10 @@ test('今日をたたむ: 入れた食事の中身は、たたんで出す。見
   assert(folds().length === 1 && !/<details[^>]* open/.test(folds()[0]), 'ほかの日は、たたんだ形から');
   a.run('cur=TODAY();render()'); a.handlers.toggle.forEach(f => f({ target: { open: false, dataset: { og } } })); a.run('render()');
   assert(folds().every(f => !/<details[^>]* open/.test(f)));
+  // 直す入口は、鉛筆つきのボタンの形(版178)。日記の入口は、鉛筆でなく本の印
+  const pico = a.run('PICO'), nico = a.run('NICO');
+  assert(F.every(f => /<span class="mo mbtn"><svg/.test(f) && f.match(/<span class="mo mbtn">[^]*?<\/span>/)[0].includes(pico)), '修正は鉛筆つき'); assert(/\.mbtn\{[^}]*height:40px/.test(HTML));
+  const pb = a.run("postBtn('m0','x',null)"); assert(pb.includes(nico) && !pb.includes(pico), '日記の入口に鉛筆を付けない');
   // 作る所は1か所
   assert.strictEqual(APPSRC.split('class="mfold"').length - 1, 1); assert.strictEqual(APPSRC.split('mealFoldHead(').length - 1, 1, '使う所は、食事のカードの1か所');
   // AI待ちの文は、たたみの外
@@ -8418,7 +8422,7 @@ test('英語: 1つのときは単数形。文どうしのあいだは空ける�
     assert(one !== two.replace('2', '1'), k + ' ' + one);
   }
   a.run('S.days={};food(0,vec({kcal:100}),{m:0})');
-  assert(/>1 item <span class="mo">[A-Z]/.test(a.view()), '今日の画面の1品');
+  assert(/>1 item<\/span><span class="mo mbtn"><svg[^]*?<\/svg>[A-Z]/.test(a.view()), '今日の画面の1品');
   a.run("tab='goals'"); assert(!/\)\.\S/.test(textOf(a.view())), '目標の画面');
   assert(a.run("joinSentences('A.','B.')") === 'A. B.' && a.run("t('nutsheet.body.eatenMark')").startsWith(' '));
   a.run("tab='settings';C={token:'K',gone:1,known:{},queue:[]}"); assert(!/[a-z]\.[A-Z]/.test(textOf(a.view())), '使えないIDの知らせ'); a.run('C=null');
