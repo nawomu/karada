@@ -1663,3 +1663,5 @@ food.soup.row,汁{n}%,soup {n}%,今日の画面の食事の行。汁を残した
 settings.snsName,みんなの日記の表示名,Display name in Everyone’s diary,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
 settings.snsName.note,みんなの日記で、ほかの人に見える名前です。ニックネームとは別に決められます。,This is the name others see in Everyone’s diary. It can differ from your nickname.,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
 food.qadd.size,{name}を、{unit}で入れる,Add {name}: {unit},食品の一覧の行の下。ほかの大きさで1回で入れるボタン。英語は未確認
+food.est,目安,Estimate,食品の一覧と量の画面の札。会社の商品で、公式の数字と照らせていない物。英語は未確認
+food.est.note,公式の数字がまだ確かめられていないので、目安の数字です。,These numbers are estimates; the official values are not confirmed yet.,量を入れる画面。英語は未確認

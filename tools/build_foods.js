@@ -267,7 +267,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   // 会社の商品は、アプリでは別のファイル(foods-jp-co.js)。後ろに集めておき、cutAt で切り分ける
   const place = r => r['会社'] ? 2 : r['種別'] === '郷土料理' ? 1 : 0; // 並び: ふつうの食品 → 郷土料理 → 会社の商品
   const coAlias = [], coNames = new Set(table.rows.filter(r => r['会社'] && r['状態'] !== '廃止').map(r => r['名前'])), order = [...table.rows].sort((a, b) => place(a) - place(b));
-  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], shows = [], noWeight = [], soup = {}, waste = {}, sizes = {};
+  const ids = new Map(), seen = new Map(), foods = [], unit = {}, alias = [], readings = [], fids = [], oldNames = [], reps = new Map(), tops = {}, groups = [], shows = [], noWeight = [], guess = [], soup = {}, waste = {}, sizes = {};
   for (const r of order) {
     const id = r['番号'], name = r['名前'], at = `${file} ${r.line}行目(${id} ${name})`;
     if (!new RegExp(`^${region}-\\d{4,}$`).test(id)) errors.push(`${at}: 番号の形が ${region}-0001 ではありません`);
@@ -302,6 +302,7 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
     }).filter(Boolean);
     if (ps.length) unit[id] = ps[0]; // ふだんの1食の量は、最初のもの。2つめからは、ほかの大きさ(UNIT2)
     if (ps.length > 1) sizes[id] = ps.slice(1);
+    if (r['会社'] && r['確認'] === '未確認') guess.push(id); // 会社の商品で、公式の数字と照らせていない品 = 目安。アプリで「目安」の札を出す
     // 重さ = ふつうは空欄。「不明」は、会社が重さを公表していない品。1食分の値をそのまま 100 として持ち、アプリは g を出さずに個数で数える
     if (r['重さ'] === '不明') {
       if (ps.length !== 1 || !/^[1-9]\d*(個|本|枚|袋|缶|食|杯|皿|人前|パック)$/.test(ps[0][0]) || ps[0][1] !== 100) errors.push(`${at}: 重さが「不明」の食品は、1食の量を「1個=100」の形(個数=100 を1つだけ)で書きます`);
@@ -381,14 +382,14 @@ function readFoods(region, N, errors, warns, foodsFile = L.regionFiles(region).f
   }
   const live = order.filter(r => r['状態'] !== '廃止').map(place), from = [live.filter(x => x < 1).length, live.filter(x => x < 2).length]; // 郷土料理・会社の商品が始まる位置
   const cutAt = { foods: foods.length - coNames.size, alias: coAlias.length };
-  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, shows, tops, noWeight, waste, soup, sizes, cutAt, from };
+  return { table, foods, unit, alias: coAlias.concat(alias), readings, fids, oldName, groups, shows, tops, noWeight, guess, waste, soup, sizes, cutAt, from };
 }
 /* ふつうの食品(co=false)か、会社の商品(co=true)だけを取り出す。形は readFoods のまま */
 function half(d, co) {
   const part = (a, n) => co ? a.slice(n) : a.slice(0, n), fids = part(d.fids, d.cutAt.foods), has = new Set(fids), pick = o => Object.fromEntries(Object.entries(o).filter(([id]) => has.has(id)));
   return { ...d, fids, foods: part(d.foods, d.cutAt.foods), readings: part(d.readings, d.cutAt.foods), groups: part(d.groups, d.cutAt.foods), shows: part(d.shows, d.cutAt.foods), alias: co ? d.alias.slice(0, d.cutAt.alias) : d.alias.slice(d.cutAt.alias), // 言いかえは先の物が勝つので、会社の商品が前
    
-    unit: pick(d.unit), waste: pick(d.waste), soup: pick(d.soup), sizes: pick(d.sizes), noWeight: d.noWeight.filter(id => has.has(id)), tops: co ? {} : d.tops };
+    unit: pick(d.unit), waste: pick(d.waste), soup: pick(d.soup), sizes: pick(d.sizes), noWeight: d.noWeight.filter(id => has.has(id)), guess: d.guess.filter(id => has.has(id)), tops: co ? {} : d.tops };
 }
 
 /* ===== 数値の目安の点検(知らせるだけで、エラーにはしない) =====
@@ -414,10 +415,10 @@ function sanity(N, foods) {
 /* ===== アプリに入れる形の JS(どの地域も同じ形) ===== */
 const str = x => `'${String(x).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = x => x == null ? '_' : String(x);
-function foodBlocks({ foods, unit, alias, readings, groups, shows, tops, noWeight, waste, soup, sizes }, kana, cat = x => x) {
+function foodBlocks({ foods, unit, alias, readings, groups, shows, tops, noWeight, guess, waste, soup, sizes }, kana, cat = x => x) {
   return {
     FOODS: `const FOODS=[\n${foods.map(f => `[${str(f[0])},${str(cat(f[1]))},${f.slice(2).map(num).join(',')}]`).join(',\n')}\n];`,
-    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst UNIT2=${JSON.stringify(sizes)}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ\nconst SOUP=${JSON.stringify(soup)}; // 汁の塩分:その品の塩分のうち、汁に入っている割合%(元は foods.csv の「汁の塩分」)。読むのは soupOf だけ`,
+    UNIT: `const UNIT={${Object.entries(unit).map(([k, u]) => `${str(k)}:[${str(u[0])},${u[1]}]`).join(',')}};\nconst UNIT2=${JSON.stringify(sizes)}; // ほかの大きさ(500ml缶など。元は foods.csv の「1食の量」の2つめから)\nconst NOWT=[${noWeight.map(str).join(',')}]; // 重さが公表されていない食品の番号(元は foods.csv の「重さ」が「不明」)。100 が1食分\nconst GUESS=[${guess.map(str).join(',')}]; // 数字が目安の商品の番号(元は foods.csv の「会社」があって「確認」が「未確認」)。「目安」の札を出す\nconst WASTE={${Object.entries(waste).map(([k, w]) => `${str(k)}:[${str(w[0])},${w[1]}]`).join(',')}}; // 食べない所と、その割合%(元は foods.csv の「食べない所」)。読むのは amountBox だけ\nconst SOUP=${JSON.stringify(soup)}; // 汁の塩分:その品の塩分のうち、汁に入っている割合%(元は foods.csv の「汁の塩分」)。読むのは soupOf だけ`,
     ALIAS: `const ALIAS=[${alias.map(([a, b, one]) => `[${str(a)},${str(b)}${one ? ',' + one : ''}]`).join(',')}];`,
     // FOODS と同じ並び。食品の区切りは |、1つの食品の読みの区切りは /(表では |)。
     // 名前をかなにそろえたものと同じ読みは、検索の役に立たないので入れない(大きさを減らす)
@@ -438,7 +439,7 @@ const idBlocks = ({ fids, oldName, starters, builds, motos, supps, examples, veg
 });
 /* 会社の商品のファイル(foods-jp-co.js)。index.html の「CO」の所が、番号と合えば、ふつうの食品の後ろにつなぐ。番号は中身から作る短い字なので、中身が変われば変わる */
 const COFILE = path.join(ROOT, `foods-${L.APP_REGION}-co.js`), COTAG = /<script src="foods-jp-co\.js\?v=\w*"><\/script>/;
-const COKEYS = ['FOODS', 'FID', 'UNIT', 'UNIT2', 'NOWT', 'WASTE', 'SOUP', 'ALIAS', 'YOMI', 'GRP', 'SHOW'];
+const COKEYS = ['FOODS', 'FID', 'UNIT', 'UNIT2', 'NOWT', 'GUESS', 'WASTE', 'SOUP', 'ALIAS', 'YOMI', 'GRP', 'SHOW'];
 function coFile(d, kana, cat) {
   const body = Object.values(foodBlocks(d, kana, cat)).join('\n') + `\nconst FID=[${d.fids.map(str).join(',')}];`;
   const v = require('crypto').createHash('sha256').update(body + COKEYS).digest('hex').slice(0, 10);

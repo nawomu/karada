@@ -1090,6 +1090,14 @@ test('目安の内訳: いつもは出さず、目安の行を押すと「目安
   assert(v.indexOf('class="card move-card') < v.indexOf('data-act="span"') && /data-act="span"[^>]*>[^<]*<\/button><\/div><div class="card"><div class="sec-h"><h2>この3日間/.test(v), '日数のボタンは、直近の日の段のすぐ上');
   a.run('S.hideK=true;render()'); assert(!a.view().includes('go-why') && a.view().includes('<button class="why" data-act="why">'), '数字をかくす人は、言葉の行から開く');
 });
+test('目安の札: 公式の数字と照らせていない会社の商品(GUESS)だけに、一覧と量の画面で「目安」を出す', () => {
+  const a = load({ guide: 1 }), at = n => a.run(`FOODS.findIndex(f=>f[0].startsWith('${n}'))`), key = n => a.run(`FID[${at(n)}]`), w = tx(a, 'food.est');
+  const rows = require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ/元/jp/foods.csv')).rows.filter(r => r['会社'] && r['確認'] === '未確認' && r['状態'] !== '廃止').map(r => r['番号']);
+  assert.deepStrictEqual(a.json('GUESS').slice().sort(), rows.sort(), '元は、表の「会社」と「確認」');
+  assert(a.run(`estTag('${key('パンクIPA')}')`).includes(w) && a.run(`estTag('${key('よなよなエール')}')`) === '' && a.run(`estTag('${key('きんぴらごぼう')}')`) === '');
+  a.run('foodSheet(2)'); a.click('pick', { id: key('パンクIPA') }); assert(a.$('#fbody').innerHTML.includes(tx(a, 'food.est.note')));
+  a.click('pick', { id: key('よなよなエール') }); assert(!a.$('#fbody').innerHTML.includes(tx(a, 'food.est.note')));
+});
 test('一覧の行: ほかの大きさ(500ml缶・びん)を、行のすぐ下のボタンで1回で入れる。「＋」は1つめの大きさのまま', () => {
   const a = load({ guide: 1 }), id = a.run("FID[FOODS.findIndex(f=>f[0]==='ビール')]"), rec = () => a.json(`getDay(cur).foods.filter(e=>e.fid==='${id}').map(e=>e.g)`);
   a.run('foodSheet(2)'); const chips = a.run(`sizeChips(FOODS[FID.indexOf('${id}')])`);
