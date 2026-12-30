@@ -650,10 +650,10 @@ const IRON = "N.findIndex(n=>n[0]==='fe')", FIB_ = "N.findIndex(n=>n[0]==='fib')
 test('性別と年齢: 選ばないあいだは今までと同じ。年齢だけでも変わらない', () => {
   const a = load(), before = a.json('targets()');
   assert.deepStrictEqual(a.json('S.ref'), { sex: '', age: '', iron: '' });
-  a.click('myref', { k: 'age', v: '75' });
+  a.change({ id: 'by', value: '1950' });
   assert.deepStrictEqual(a.json('targets()'), before);
   assert(!a.run('aiText()').includes('目標値:') && !a.run('mdText(30)').includes('目標値:'));
-  a.click('myref', { k: 'age', v: '' }); a.click('myref', { k: 'sex', v: 'm' });
+  a.change({ id: 'by', value: '' }); a.click('myref', { k: 'sex', v: 'm' });
   assert.deepStrictEqual(a.json('targets()'), before, '男性で年齢を選ばない = 30〜49歳 = 今の値');
 });
 test('性別と年齢: 選ぶと表の値になり、糖質の目安は食物繊維の目安を使う。鉄は月経の有無で変わる', () => {
@@ -706,9 +706,9 @@ test('性別と年齢: 保存・読み込み・同期の形。おかしい値は
   a.run("var old=settingsOut(); delete old.ref; C={token:'t',sent:JSON.stringify(old)}; mergeSettings(Object.assign({},old,{ref:{sex:'f',age:'65',iron:''}}))");
   assert.deepStrictEqual(a.json('S.ref'), { sex: 'f', age: '65', iron: '' });
   const g = load();
-  assert(g.view().includes('data-og="gref"') && g.view().includes('目標値のもとにする性別と年齢'));
+  g.view(); assert(g.view().includes('data-act="myref" data-k="sex"') && plain(g.view()).includes('国の基準は男女で分かれています'));
   g.click('myref', { k: 'sex', v: 'f' });
-  assert.strictEqual(g.run('S.guide'), 2, '選んでも画面は進まず、飛ばせる');
+  assert.deepStrictEqual(g.json('[S.guide,wstep]'), [2, 1], '選んでも画面は進まず、飛ばせる');
   clean(g.view(), '案内');
 });
 
@@ -727,7 +727,7 @@ test('ログアウト: 先にIDとと注意を見せ、もう一度押すまで�
   assert(a.run('C===null') && !a.store['karada.cloud']);
 });
 test('ID: 「はじめに」の3歩目で作ると、そのまま見せて、メールの文ができる。作らずに始めることもできる', () => {
-  const start = () => { const a = load(); a.run("cloudStart=async()=>{C={token:'" + CODE + "',known:{},queue:[]};cstat='ok'}"); a.view(); a.click('wnext'); a.click('wnext'); return a; };
+  const start = () => { const a = load(); a.run("cloudStart=async()=>{C={token:'" + CODE + "',known:{},queue:[]};cstat='ok'}"); a.view(); a.run("setRef('y',1985);setRef('sex','m')"); a.click('wnext'); a.click('wnext'); return a; };
   const a = start(); let v = a.view();
   assert(isWelcome(v) && v.includes('data-act="wid"') && v.includes('data-act="wstart"') && plain(v).includes('クラウドの両方に残'), '作る前に、クラウドにも残ることを言う');
   a.run('C===null') || assert.fail('押すまで作らない');
@@ -1447,7 +1447,7 @@ test('隠す(体重): 今日・履歴・目標設定の外に体重の数字が�
   screens(a, check);
   a.run('S.weights={[TODAY()]:73.7}; S.guide=2; S.days={}');
   a.run("tab='today'");
-  check('はじめに', a.view()); a.click('wnext'); check('はじめに2', a.view());
+  check('はじめに', a.view()); a.run("setRef('y',1985);setRef('sex','m')"); a.click('wnext'); check('はじめに2', a.view());
   check('設定', (a.run("tab='settings'"), a.view())); a.run("tab='goals'");
   const h = a.view();
   assert(!h.includes('73.7'), '設定の体重欄');
@@ -1460,11 +1460,12 @@ test('はじめに: 初めての人にだけ出る独立した画面。下のタ
   const a = load();
   let v = a.view();
   assert(isWelcome(v) && a.run("document.body.classList.contains('welcome')") && !v.includes('class="datebar') && !v.includes('data-act="food"'));
-  assert(v.includes('data-act="mytype"') && v.includes('data-og="gref"') && v.includes('data-act="cjoin"') && v.includes('data-act="wskip"'));
-  a.click('mytype', { k: 'goal', v: 'lose' });
+  assert(v.includes('id="nick"') && v.includes('id="by"') && v.includes('id="gdw"') && v.includes('id="gw"') && v.includes('data-act="cjoin"') && !v.includes('data-act="wskip"') && !v.includes('data-act="mytype"'));
+  a.click('wnext'); assert.strictEqual(a.run('wstep'), 1, '生まれた年は必須');
+  a.change({ id: 'by', value: '１９８５' }); a.click('wnext'); assert.strictEqual(a.run('wstep'), 1, '性別も必須(2026-12-31)'); a.click('myref', { k: 'sex', v: 'm' }); a.change({ id: 'gdw', value: '65.5' });
   a.click('wnext'); v = a.view();
-  assert(isWelcome(v) && v.includes('id="gdw"') && v.includes('data-act="course"'));
-  a.change({ id: 'gdw', value: '65.5' }); a.click('course', { k: 'protein' });
+  assert(isWelcome(v) && v.includes('data-act="mytype"') && !v.includes('data-k="sex"') && v.includes('data-act="wskip"') && v.includes('data-act="course"'));
+  a.click('mytype', { k: 'goal', v: 'lose' }); a.click('course', { k: 'protein' });
   assert.deepStrictEqual(a.json('[S.weights[TODAY()],S.course,S.type.goal,S.guide]'), [65.5, ['protein'], 'lose', 2]);
   a.click('wstart'); v = a.view();
   assert(!isWelcome(v) && v.includes('class="datebar') && !v.includes('data-act="wtype"'));
@@ -1527,7 +1528,7 @@ test('IDのメール: ログインのリンク、ID、下の方にトップペ�
 test('はじめに: ログインの入口は1歩目の一番上に1つだけ。2歩目からと、ログインしたあとは出ない', () => {
   const a = load(), v = a.view();
   assert.strictEqual(v.split('data-act="cjoin"').length, 2); assert(v.includes('前にも使っていた方') && v.indexOf('data-act="cjoin"') < v.indexOf('id="nick"'));
-  a.click('wnext'); assert(!a.view().includes('data-act="cjoin"'));
+  a.run("setRef('y',1985);setRef('sex','m')"); a.click('wnext'); assert(!a.view().includes('data-act="cjoin"'));
   a.run("wstep=1;C={token:'a'.repeat(48),known:{},queue:[]};wid=true"); assert(!a.run('vWelcome()').includes('data-act="cjoin"'));
 });
 test('お使いになる前に: 初めての人は、読んで押すまで進めない。使っている人には1行だけ。あとからも読める', () => {
@@ -1545,7 +1546,7 @@ test('お使いになる前に: 初めての人は、読んで押すまで進め
   assert(!('terms' in b.json('settingsOut()')), '端末ごとの印で、クラウドには送らない');
 });
 test('はじめに: 飛ばすと次からは出ず、今日の画面には1行だけ残る。タイプを選ぶか×で消え、設定から直せる', () => {
-  const a = load(); a.view(); a.click('wskip');
+  const a = load(); a.view(); a.run("setRef('y',1985);setRef('sex','m')"); a.click('wnext'); a.click('wskip');
   // 「まずは1品」の行は無くした(2026-12-30。ブロッコZのせりふが同じ役)。すぐに、タイプの1行が出る
   assert(!a.view().includes('data-act="wfirst"'));
   assert(!isWelcome(a.view()) && a.view().includes('data-act="wtype"'));
@@ -4898,7 +4899,7 @@ test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変
 test('ニックネーム: はじめにの画面と設定で同じ欄。空でも進め、長すぎると切らずに理由を出す。AIに渡す文に入る', () => {
   const a = load();
   assert(a.view().includes('id="nick"'));
-  a.input({ id: 'nick', value: 'あ'.repeat(21), dataset: { max: '20' } }); a.click('wnext');
+  a.run("setRef('y',1985);setRef('sex','m')"); a.input({ id: 'nick', value: 'あ'.repeat(21), dataset: { max: '20' } }); a.click('wnext');
   assert.strictEqual(a.run('wstep'), 1, '長すぎるときは進まずに知らせる');
   assert.strictEqual(a.run('S.nick'), '');
   a.input({ id: 'nick', value: ' たろ\n' }); a.click('wnext');
@@ -4947,7 +4948,7 @@ test('人の番号: 2台をつないでも1つになる(クラウドに先にあ
 test('カロリーの見直し: 選んだだけでは変わらない。受けると変わり、三大栄養素も動く。断ると変わらない。手で直した目標は残る', () => {
   const a = load({ guide: 1 }); a.run("tab='goals'; S.my={3:[10,20]}");
   const p = () => a.json('[S.kcal,targets()[IX.kcal],targets()[IX.p]]'), before = p();
-  a.click('myref', { k: 'age', v: '50' });
+  a.change({ id: 'by', value: '1970' });
   assert(!a.view().includes('class="kask"'), '年齢だけでは聞かない(数字の行は性別を選ぶまで変わらない)');
   a.click('myref', { k: 'sex', v: 'm' });
   assert.deepStrictEqual(p(), before);
@@ -4965,7 +4966,7 @@ test('カロリーの見直し: 性別だけなら30〜49歳。75歳以上は「
   const a = load({ guide: 1 }); a.run("tab='goals'");
   a.click('myref', { k: 'sex', v: 'f' });
   assert(a.view().includes('data-v="2050"'));
-  a.click('myref', { k: 'age', v: '75' });
+  a.change({ id: 'by', value: '1950' });
   assert.strictEqual((a.view().match(/data-act="kact"/g) || []).length, 2);
   a.run("S.type=cleanType({goal:'lose'})");
   assert(a.view().includes('class="kask"') && !a.view().includes('data-act="kapply"'));
@@ -4974,7 +4975,7 @@ test('カロリーの見直し: 性別だけなら30〜49歳。75歳以上は「
 });
 test('カロリーの見直し: はじめにの画面でも同じ部品が出る。表は energy.csv から作る', () => {
   const a = load(); a.view();
-  a.click('myref', { k: 'sex', v: 'm' });
+  a.click('myref', { k: 'sex', v: 'm' }); a.run('wstep=2');
   assert(a.view().includes('class="kask"'));
   assert.deepStrictEqual(a.json('[REF.kcal.m[1],REF.kcal.f[4]]'), [[2350, 2750, 3150], [1450, 1750, null]]);
   assert.strictEqual((APPSRC.match(/function kcalOffer\(/g) || []).length, 1);
@@ -5252,37 +5253,35 @@ test('ペース: カロリーを自分で直した行があれば変えない。
     assert(!bad.test(seen()), hide + seen()); k.click('papply'); assert.strictEqual(k.run('S.pace.kg'), 0.25); assert(!bad.test(row(k)), hide + row(k));
     k.click('paceopen'); k.click('pace', { v: '0' }); assert(!bad.test(seen()), hide + seen());
   }
-  const n = load(); n.view(); n.click('wnext'); n.run('S.hideW=true; S.goalW=70');
+  const n = load(); n.view(); n.run("setRef('y',1985);setRef('sex','m')"); n.click('wnext'); n.run('S.hideW=true; S.goalW=70');
   assert(!/id="gw"[^>]*value="70"/.test(n.view()), '体重を隠すと、「はじめに」の目標体重の数字も出さない');
 });
 
 test('はじめに: 目標体重の欄とペースは「目標」と同じ部品。聞く理由が1文ずつ出る', () => {
-  const a = load(); a.view(); a.click('wnext');
-  let v = a.view();
-  assert(v.includes('id="gw"') && !v.includes('data-act="paceopen"'));
-  assert(plain(v).includes('運動の計算と') && plain(v).includes('目標の数字を決めるのに'));
+  const a = load(); let v = a.view();
+  assert(v.includes('id="gw"') && plain(v).includes('運動の計算と'));
+  a.run("setRef('y',1985);setRef('sex','m')"); a.click('wnext'); v = a.view();
+  assert(!v.includes('data-act="paceopen"') && plain(v).includes('目標の数字を決めるのに'));
   a.change({ id: 'gdw', value: '80' }); a.change({ id: 'gw', value: '70' }); a.run('keepRender()');
   assert.strictEqual((a.view().match(/data-act="paceopen"/g) || []).length, 1);
   assert.strictEqual((APPSRC.match(/goalWField\(/g) || []).length, 2, '「はじめに」と「目標」で同じ部品');
   assert.strictEqual((APPSRC.match(/\$\{paceRow\(\)\}/g) || []).length, 2);
-  a.click('wback'); v = plain(a.view());
-  assert(v.includes('「男性30〜49歳」の基準を使います'));
 });
 
 test('はじめに: 2歩目のペースの窓で、性別と年齢も選べる。「目標」では、性別をまだ選んでいないときだけ', () => {
-  const a = load(); a.view(); a.click('wnext');
+  const a = load(); a.view(); a.run("setRef('y',1985)"); a.run('wstep=2');
   a.change({ id: 'gdw', value: '70.5' }); a.change({ id: 'gw', value: '65' }); a.run('keepRender()');
   a.click('paceopen'); assert(!a.sheet().includes('data-act="myref"'), 'ペースを選ぶまでは出さない');
   a.click('pace', { v: '0.5' });
   let v = a.sheet();
-  assert.strictEqual((v.match(/data-act="myref" data-k="sex"/g) || []).length, 3, '男性・女性・選ばない');
-  assert.strictEqual((v.match(/data-act="myref" data-k="age"/g) || []).length, 6);
+  assert.strictEqual((v.match(/data-act="myref" data-k="sex"/g) || []).length, 2, '男性・女性。「選ばない」は無い');
+  assert(v.includes('id="byp"'));
   assert(plain(v).includes('性別を選ぶと、計算できます') && !v.includes('data-act="papply"') && !v.includes('data-act="pact"'));
   a.click('myref', { k: 'sex', v: 'f' }); v = a.sheet();
   assert(/data-k="sex" data-v="f" aria-pressed="true"/.test(v) && v.includes('data-act="pact"') && v.includes('data-act="papply"'));
-  a.click('myref', { k: 'age', v: '50' });
-  assert.deepStrictEqual(a.json('cleanRef(S.ref)'), { sex: 'f', age: '50', iron: '' });
-  assert(/data-k="age" data-v="50" aria-pressed="true"/.test(a.sheet()), '年齢もその場で選べる');
+  a.change({ id: 'by', value: '1970' });
+  assert.deepStrictEqual(a.json('cleanRef(S.ref)'), { sex: 'f', age: '50', iron: '', y: 1970 });
+  assert(/id="byp"[^>]*value="1970"/.test(a.sheet()), '生まれた年もその場で入る');
   assert.strictEqual((APPSRC.match(/data-act="myref"/g) || []).length, 1, '選ぶボタンを作る所は1つ');
   a.click('papply'); assert(isWelcome(a.view()) && a.run('S.pace.kg') === 0.5, '決めても「はじめに」のまま');
   a.click('wstart'); assert(!isWelcome(a.view()) && a.run('paceNow().kg') === 0.5);
@@ -5291,7 +5290,7 @@ test('はじめに: 2歩目のペースの窓で、性別と年齢も選べる�
 test('性別と年齢: 性別だけ選んだときは、どの年齢で計算しているかを添える。生活の動きの印は、上の箱と下のペースで同じ', () => {
   const a = paceApp("S.ref={sex:'m',age:''}; tab='goals'");
   let v = plain(a.view());
-  assert(v.includes('男性(年齢は30〜49歳として計算)') && v.includes('年齢を選んでいないので、30〜49歳として計算しています'));
+  assert(v.includes('男性(年齢は30〜49歳として計算)') && v.includes('生まれた年が入っていないので、30〜49歳として計算しています'));
   a.run("S.ref={sex:'m',age:'30'}");
   v = plain(a.view());
   assert(!v.includes('として計算') && v.includes('男性30〜49歳'));
@@ -8707,11 +8706,24 @@ test('版175 ×は2段階: 行の×だけでは消えない。直す印と「削
   a.click('delfood', { id: 'a' }); assert.strictEqual(a.run('getDay(cur).foods.length'), 0); a.click('undo'); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
 });
 test('版176 はじめに: 性別と年齢を選んで答えずに「次へ」を押したら、目安を合わせるか聞く。どちらでも先へ進む', () => {
-  const set = (g, now) => { const a = load({}); realDlg(a); a.run(`wstep=1;S.kcal=${now};S.type=cleanType({goal:'${g}'});setRef('sex','f');kcalAsk=true;var W=0;S.ref=cleanRef({sex:'f',age:REFAGE[REFAGE.length-1][0]});kcalNext(()=>{W++})`); return a; };
+  const set = (g, now) => { const a = load({}); realDlg(a); a.run(`wstep=1;S.kcal=${now};S.type=cleanType({goal:'${g}'});var W=0;S.ref=cleanRef({sex:'f',y:1945});kcalAsk=true;kcalNext(()=>{W++})`); return a; };
   const a = set('keep', 2144), n = a.run('REF.kcal.f[refAge(cleanRef(S.ref))][1]'); assert(n < 2144); assert.strictEqual(a.run('W'), 0); assert(a.$('#dlg').innerHTML.includes(n + 'kcal'));
   a.run('dlgClose(true)'); assert.deepStrictEqual(a.json('[S.kcal,W,kcalAsk]'), [n, 1, false]);
   const b = set('lose', 2144); b.run('dlgClose(false)'); assert.deepStrictEqual(b.json('[S.kcal,W,kcalAsk]'), [2144, 1, false], '「いまのまま」でも進む');
   const c = set('lose', 1200); assert.deepStrictEqual(c.json('[S.kcal,W]'), [1200, 1], '減らしたい人に、上げるすすめはしない');
+});
+test('版177 生まれた年: 一度入れれば、毎年の区分は自動。年が変わって区分が動いたら、開いた時に1回だけ聞く', () => {
+  const a = load({ guide: 1, ref: { sex: 'f', age: '30', iron: '', y: 1976 }, kcal: 2050 }); // 今は2026年
+  assert.strictEqual(a.run('S.ref.age'), '50'); const n = a.run('REF.kcal.f[2][1]'); assert(n !== 2050);
+  const b = load(JSON.parse(a.store['karada.v1'])); assert.strictEqual(b.run('yearUp'), false, '2回目は聞かない');
+  assert.strictEqual(a.run('S.kcal'), 2050, '押すまで変えない');
+  realDlg(a); a.run('yearUp=true;yearSaid()'); assert(a.$('#dlg').innerHTML.includes('50〜64歳')); a.run('dlgClose(true)'); assert.strictEqual(a.run('S.kcal'), n);
+  assert.deepStrictEqual(a.json("[1977,1976,1961,1951,2026].map(y=>cleanRef({y}).age)"), ['30', '50', '65', '75', '18']);
+  for (const v of ['85', '2027', '1899', 'abc', '1985.5']) { a.change({ id: 'by', value: v }); assert.strictEqual(a.run('S.ref.y'), 1976, v); }
+  a.change({ id: 'by', value: '' }); assert.deepStrictEqual(a.json('S.ref'), { sex: 'f', age: '', iron: '' });
+  const c = load({ guide: 1, ref: { sex: 'm', age: '65', iron: '' } }); assert.strictEqual(c.run('S.ref.age'), '65', '前に区分を選んだ人は、そのまま'); c.run("tab='goals'"); assert(plain(c.view()).includes('前に選んだ「65〜74歳」'));
+  const d = load({ guide: 1, ref: { sex: 'f', age: '', iron: '', y: 2010 }, goalW: 40, weights: { '2026-03-15': 50 }, weight: 50 }); assert.strictEqual(d.run('paceShown()'), false, '18歳未満には、減らすペースを出さない');
+  const out = a.run("setRef('y',1980);JSON.stringify(settingsOut())"), e = load({ guide: 1 }); e.run(`useSettings(${out},null)`); assert.strictEqual(e.run('S.ref.y'), 1980, '別の端末に届く');
 });
 test('版176 ヘルスケア: 1台で消した運動は、別の端末で戻らない', () => {
   const H = "S.hkAuto=true;S.hk={[TODAY()]:{steps:8000,kcal:300}};", a = load({ guide: 1 }); a.run(H + 'hkSync()'); assert.strictEqual(a.run('getDay(cur).ex.length'), 1); a.click('delex', { id: a.run('hkId(TODAY())') });

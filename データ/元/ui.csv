@@ -282,7 +282,8 @@ guide.targetHidden,1日の目安は「{goals}」で変えられます,You can ch
 guide.target,1日の目安は {range} です,Your daily target is {range},はじめての案内(今日の画面)。英語は未確認
 guide.optional, (任意), (optional),はじめての案内(今日の画面)。英語は未確認
 welcome.lead,食べたものと運動を、いっしょに記録するアプリです。1日だけでなく、数日のバランスで見ます。,"Log what you eat and how you move, together. See your balance over a few days, not just one.",はじめにの画面(初めて開いたとき)。英語は未確認
-welcome.body,体重とコース,Weight and eating style,はじめにの画面(初めて開いたとき)。英語は未確認
+welcome.later, (あとでもかまいません), (can wait),はじめにの1歩目。体重の見出しに添える。英語は未確認
+welcome.body,コースとペース,Eating style and pace,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.next,次へ,Next,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.back,前の画面に戻る,Back to the previous step,はじめにの画面(初めて開いたとき)。英語は未確認
 welcome.start,はじめる,Get started,はじめにの画面(初めて開いたとき)。英語は未確認
@@ -796,9 +797,16 @@ ref.iron.yes,月経あり,Menstruating,目標・設定:性別と年齢。英語�
 ref.iron.no,月経なし,Not menstruating,目標・設定:性別と年齢。英語は未確認
 ref.label,{name}の基準,{name} standard,目標・設定:性別と年齢。英語は未確認
 ref.dontChoose,選ばない,Prefer not to say,目標・設定:性別と年齢。英語は未確認
-ref.note,国の基準の表の、どの行の数字を使うかを選ぶだけです。選ばなくても、そのまま使えます。,This only picks which row of the national standard table to use. You can also leave it unselected.,目標・設定:性別と年齢。英語は未確認
+ref.note,国の基準の表の、どの行の数字を使うかを決めます。,This decides which row of the national standard table is used.,目標・設定:性別と年齢。英語は未確認
 ref.sex,性別,Sex,目標・設定:性別と年齢。英語は未確認
-ref.age,年齢,Age,目標・設定:性別と年齢。英語は未確認
+ref.year,生まれた年,Year of birth,生まれた年の欄。英語は未確認
+ref.year.help,西暦で4けた。一度入れれば、毎年の年齢は自動で変わります。,"4 digits. Enter it once, and your age updates every year.",生まれた年の欄。英語は未確認
+ref.year.ph,例:1985,e.g. 1985,生まれた年の欄。英語は未確認
+ref.year.now,今年{n}歳になる年です。「{age}」の目安を使います。,You turn {n} this year. Targets for {age} are used.,生まれた年の欄。英語は未確認
+ref.year.old,前に選んだ「{age}」を使っています。生まれた年を入れると、毎年、自動で変わります。,Using “{age}” chosen earlier. Enter your year of birth and it updates every year.,生まれた年の欄。前の版で年齢の区分を選んだ人に出す。英語は未確認
+ref.year.bad,生まれた年を、西暦の4けたで入れてください(例:1985)。,Enter your year of birth in 4 digits (e.g. 1985).,生まれた年の欄。英語は未確認
+ref.year.need,生まれた年を入れてください。1日のカロリーと栄養の目安を決めるのに使います。,Please enter your year of birth. It sets your daily calorie and nutrient targets.,はじめにの1歩目で、空のまま「次へ」を押した時。英語は未確認
+ref.year.up,年が変わり、目安が「{name}」のものになりました。,"With the new year, your targets now follow “{name}”.",年が変わって年齢の区分が動いた時、開いた時に1回だけ。英語は未確認
 ref.iron,鉄の目安,Iron target,目標・設定:性別と年齢。英語は未確認
 ref.ironNote,国の基準の鉄の値は、月経の有無で分かれています。選ばないときは、18〜49歳は「月経あり」、50〜64歳は「月経なし」の値を使います。,"The national iron values differ by menstruation. If unselected, ages 18–49 use “menstruating” and 50–64 use “not menstruating”.",目標・設定:性別と年齢。英語は未確認
 kcalask.title,カロリーの目安も、この性別と年齢に合わせて見直しますか,Review your calorie target for this sex and age too?,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
@@ -901,7 +909,7 @@ settings.body,からだ,Body,目標・設定の画面。英語は未確認
 settings.weight,体重({wu}),Weight ({wu}),目標・設定の画面。英語は未確認
 settings.weightHelp,運動の消費カロリー計算に使います,Used to calculate exercise calories,目標・設定の画面。英語は未確認
 settings.goalWHelp,グラフの線と、減らすペースの計算に使います。空欄で消せます,Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove,目標・設定の画面。英語は未確認
-welcome.goalWHelp,グラフの線と、減らすペースの計算に使います。,Used for the line on the weight chart and for the weight-loss pace.,はじめにの画面の目標体重(まだ何も入れていないので「空欄で消せます」は付けない)。英語は未確認
+welcome.goalWHelp,理想の体重でかまいません。あとから変えられます。,Your ideal weight is fine. You can change it later.,はじめにの画面の目標体重(まだ何も入れていないので「空欄で消せます」は付けない)。英語は未確認
 settings.exGoal,運動の目安(1日あたり kcal),Exercise goal (kcal per day),目標・設定の画面。英語は未確認
 settings.exGoalHelp,動けなかった日の分は、次の日に回して数えます(見る範囲が「{today}」のときは回しません)。0で表示しません,Missed amounts carry over to the next day (not when viewing “{today}”). 0 hides it,目標・設定の画面。英語は未確認
 settings.exRate,運動を差し引く割合,Share of exercise to subtract,目標・設定の画面。英語は未確認
@@ -1051,7 +1059,7 @@ ai.list.empty,この{n}日に、AIが書いた記録はありません。,No rec
 cloud.copyFail,コピーできませんでした。上の欄を長押ししてください,Couldn’t copy. Press and hold the field above,コメントの反応と、AIが書いた記録(目標・設定)。英語は未確認
 ref.using,いまは「{name}」を使っています。,Now using “{name}”. ,目標・設定:性別と年齢。英語は未確認
 ref.basedOn,いまのビタミン・ミネラルなどの目安は「{name}」をもとにしています。,Targets such as vitamins and minerals are based on “{name}”. ,目標・設定:性別と年齢。英語は未確認
-ref.needSex,性別を選ぶまで、年齢を選んでも数字は変わりません。,Choosing an age changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
+ref.needSex,性別を選ぶまで、生まれた年を入れても数字は変わりません。,Your year of birth changes nothing until you choose a sex. ,目標・設定:性別と年齢。英語は未確認
 ref.changes,ビタミン・ミネラル・食物繊維などの目安と糖質の目安は、選ぶとすぐ変わります。カロリーの目安は「この数字にする」を押したときだけ変わり、{p}・{f}・{c}の目安はカロリーに合わせて動きます。自分で直した数字は、そのままです。,"Vitamin, mineral, fiber and sugar targets change as soon as you choose. The calorie target changes only if you accept it, and {p}, {f} and {c} follow the calories. Numbers you edited yourself are kept.",目標・設定:性別と年齢。英語は未確認
 ref.notCovered,18歳未満の方と、妊娠中・授乳中の方向けの目安は、このアプリにはありません。医師や管理栄養士にご相談ください。,"This app has no targets for people under 18, or for those who are pregnant or breastfeeding. Please ask a doctor or dietitian.",目標・設定:性別と年齢。英語は未確認
 common.kcalBurned,消費カロリー(kcal),Calories burned (kcal),どの画面でも使う言葉。英語は未確認
@@ -1243,8 +1251,8 @@ grp.lipid,脂質の中身とお酒,Fats breakdown and alcohol,栄養素の分類
 grp.vitamin,ビタミン,Vitamins,栄養素の分類の見出し。英語は未確認
 grp.mineral,ミネラル,Minerals,栄養素の分類の見出し。英語は未確認
 ref.basedOnKcal,カロリーの目安は別で、いまは {n}kcal です。,The calorie target is separate: currently {n}kcal. ,目標・設定:性別と年齢。英語は未確認
-welcome.why.ref,国の基準から、目安を出すのに使います。,We ask so targets can follow the national standard closest to your sex and age.,はじめにの画面と「目標・設定」。英語は未確認
-welcome.refDefault,選ばないときは「{name}」の基準を使います。," If you skip this, the “{name}” standard is used.",はじめにの画面と「目標・設定」。英語は未確認
+ref.why.sex,カロリーと栄養の目安の基準を決めるのに必要です。体の大きさなどが違うため、国の基準は男女で分かれています。ほかの人には見えません。,"Needed to set your calorie and nutrient targets. The national standard differs by sex because bodies differ. Others can’t see it.",性別を選ぶ欄の下(「はじめに」と「目標」で同じ文)。英語は未確認
+ref.sex.need,性別を選んでください。カロリーの目安の基準を決めるのに必要です。,Please choose your sex. It is needed to set your calorie target.,はじめにの1歩目で、選ばずに「次へ」を押した時。英語は未確認
 welcome.why.weight,運動の計算と、体重の変化を見るのに使います。,Used to estimate exercise calories and to follow your weight.,はじめにの画面と「目標・設定」。英語は未確認
 welcome.why.course,目標の数字を決めるのに使います。いくつでも選べます。,This sets your targets. Choose any number.,はじめにの画面と「目標・設定」。英語は未確認
 pace.title,減らすペース,Pace of weight loss,減らすペースの欄。英語は未確認
@@ -1265,7 +1273,7 @@ pace.ownHidden,カロリーの目安は自分で直してあるので、その�
 pace.elder,75歳以上の方は、体重を減らす前に、医師などにご相談ください。,"If you are 75 or older, please talk to a doctor or other professional before trying to lose weight.",減らすペースの欄。英語は未確認
 food.bulk.ok,「{name}」で合っています,"Yes, “{name}” is right",話した言葉をまとめて読み取る画面。名前の一部だけ当たった行を、入れる数に入れる前に確かめるボタン。英語は未確認
 ref.ageAssumed,{sex}(年齢は {age} として計算),{sex} (calculated as age {age}),目標・設定:性別と年齢。性別だけ選んだときの、見出しの下の1行。英語は未確認
-ref.ageDefault,年齢を選んでいないので、{age}として計算しています。,"No age is chosen, so {age} is used. ",目標・設定:性別と年齢。性別だけ選んだとき。英語は未確認
+ref.ageDefault,生まれた年が入っていないので、{age}として計算しています。,"No year of birth is set, so {age} is used. ",目標・設定:性別と年齢。性別だけ選んだとき。英語は未確認
 pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなければ {age}として計算します。,"Choose your sex to calculate. If you don’t choose an age, {age} is used.",減らすペースの欄(はじめにの画面)。その場で性別と年齢を選ぶ。英語は未確認
 hist.care.wait,まだ出せません(食事の記録がたまると出ます。今日の分は、目標の下限に届いてから数えます),Not yet (it appears as meal records build up; today counts once it reaches the lower target),履歴の画面「7日間のふり返り」と書き出しの、気をつける点。平均に入れられる日がまだ無いとき。英語は未確認
 hist.care.few,まだ出せません(食事の記録が、目安の下限の半分に届く日があると出ます),Not yet (it appears once a day’s meals reach half the lower target),履歴の「7日間のふり返り」。記録はあるが、平均に入れられる日が無いとき。英語は未確認
