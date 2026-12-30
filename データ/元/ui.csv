@@ -1672,8 +1672,8 @@ meter.over,{n} 多め,{n} over,メーターの棒の右。英語は未確認
 meter.ok,ちょうどいい,On target,メーターの棒の右。英語は未確認
 meter.say.over,目安より {n}kcal 多めです。あとの日で、少しずつならせます。,{n} kcal over. You can even it out over the next days.,メーターのひとこと。英語は未確認
 meter.say.overHid,目安より多めです。あとの日で、少しずつならせます。,A bit over. You can even it out over the next days.,メーターのひとこと(数字をかくす人)。英語は未確認
-meter.say.pNext,たんぱく質が、あと{n}。{meal}で入れましょう。,Protein: {n} to go. Get it at {meal}.,メーターのひとこと。英語は未確認
-meter.say.p,たんぱく質が、あと{n}。明日の分で、足せます。,Protein: {n} short. You can make it up tomorrow.,メーターのひとこと。英語は未確認
+meter.say.pNext,たんぱく質が、あと{n}{egg}。{meal}で {q}ほどとれると、楽です。,Protein: {n} to go{egg}. About {q} at {meal} would help.,メーターのひとこと。英語は未確認
+meter.say.p,たんぱく質が、あと{n}{egg}。明日の分で、足せます。,Protein: {n} short{egg}. You can make it up tomorrow.,メーターのひとこと。英語は未確認
 meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n} kcal left for {meal}.,メーターのひとこと。英語は未確認
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
 mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
@@ -1689,3 +1689,5 @@ bias.light,朝と昼が軽い日は、夜が {n}kcal 多めです。朝か昼に
 bias.lightHid,朝と昼が軽い日は、夜が多めです。朝か昼に、少し足してみませんか。,Evenings are higher on days with a light breakfast and lunch.,履歴の「食事ごとのかたより」。英語は未確認
 bias.even,朝・昼・夕に、大きなかたよりはありません。いい調子です。,No big tilt between meals. Nice work.,履歴の「食事ごとのかたより」。英語は未確認
 bias.tip,夜は、夕食と間食を足した数です。いっしょに起きている事を並べた物で、理由とは限りません。,Evening means dinner plus snacks. These happen together; one may not cause the other.,履歴の「食事ごとのかたより」。英語は未確認
+meter.egg,(卵で約{n}個ぶん), (about {n} eggs),メーターのひとこと。足りないたんぱく質を、卵の数で。英語は未確認
+mi.first,はじめまして。さっき食べた物を、1つ入れてみよか。,Welcome! Add one thing you just ate.,右上のブロミー。記録がまだ1つも無い人に。英語は未確認

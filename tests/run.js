@@ -1248,7 +1248,7 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
 });
 test('声をかけるブロミー: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
   const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
-  a.run('LIMITS.nowMeal=[0,24,24];render()'); assert(is('ask1', 'call').includes('data-act="food" data-m="1"'), '押すと昼食の入力へ');
+  a.run('LIMITS.nowMeal=[0,24,24];render()'); assert(c().includes('data-act="food" data-m="1"') && plain(c()).includes(plain(tx(a, 'mi.first'))), '初めての人:押すと昼食の入力へ'); a.run("S.days[shift(TODAY(),-1)]={foods:[{id:'y1',n:'x',g:100,m:0,v:vec({kcal:100})}],ex:[]};render()"); is('ask1', 'call');
   a.run("food(0,vec({kcal:300}),{n:'パン',m:0});render()"); is('done0', 'good');
   a.run("food(0,vec({kcal:300}),{n:'麺',m:1});render()"); is('done1', 'good');
   a.run("food(0,vec({kcal:300}),{n:'米',m:2});render()"); is('full', 'joy');
@@ -5552,7 +5552,7 @@ test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。�
   assert(Object.values(M).every(l => l.length >= 20), 'ブロミーの言葉は、どの場面にもある');
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
   // 食事を聞いている間(押すと入力へ行く)は、言葉を回さない
-  a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = mi(); assert(M.ask1.includes(ask)); a.run('coachTap=3;render()'); assert.strictEqual(mi(), ask); a.run('coachTap=0');
+  a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = mi(); assert.strictEqual(ask, tx(a, 'mi.first'), '記録がまだ無い人には、何をするかを言う'); a.run('coachTap=3;render()'); assert.strictEqual(mi(), ask); a.run('coachTap=0');
   // ほめている時:押すと、次の言葉。3回に1回は、足りない栄養素とおすすめ
   a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV),{m:0});render()"); const first = mi(), z0 = say(); assert(M.done0.includes(first), first);
   assert.strictEqual(mi(), first, '作り直しただけでは変わらない');
@@ -8003,6 +8003,7 @@ test('メーター: 食事を入れると、今日ここまでが食事ごとに
   a.click('mealview', { m: '1' }); assert(b().indexOf('class="mtc"') === 0 || b().indexOf('class="mtc"') < b().indexOf('class="mtl"'), '入れた物の一覧より上');
   assert(!a.$('#fbar').innerHTML.includes('class="mtm"'), '確認の画面では、2つ出さない'); assert(plain(b()).includes('たんぱく質が、あと'));
   assert(plain(a.run("meterTx(meterOf().find(x=>x.i===IX.f))")).includes('まで'));
+  assert(a.run('eggP()') > 5 && a.run('eggP()') < 8, '卵1個のたんぱく質'); assert(/卵で約\s*\d+\s*個ぶん/.test(plain(b())) && plain(b()).includes('夕食で'), '足りない分を、食べ物の数でも言う');
   a.run('S.hideK=true;mealDraw()'); const c = b().slice(b().indexOf('class="mtc"'), b().indexOf('class="mtl"')); assert(!c.includes('800') && !c.includes('kcal') && !c.includes('500'), c.slice(0, 400));
   a.run("S.hideK=false;food(0,vec({kcal:9000}),{m:2,n:'夕の山'});fs.m=2;mealDraw()"); assert.strictEqual(m('IX.kcal').st, 'over'); assert(plain(b()).includes('少しずつならせます') && !/食べすぎ|ダメ/.test(b()));
   a.run("S.days[cur].foods=[];mealDraw()"); assert(!b().includes('class="mtc"'), '1品も無い時は出さない');

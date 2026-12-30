@@ -2431,8 +2431,8 @@ const WORDS={
 'meter.ok':['ちょうどいい','On target'],
 'meter.say.over':['目安より {n}kcal 多めです。あとの日で、少しずつならせます。','{n} kcal over. You can even it out over the next days.'],
 'meter.say.overHid':['目安より多めです。あとの日で、少しずつならせます。','A bit over. You can even it out over the next days.'],
-'meter.say.pNext':['たんぱく質が、あと{n}。{meal}で入れましょう。','Protein: {n} to go. Get it at {meal}.'],
-'meter.say.p':['たんぱく質が、あと{n}。明日の分で、足せます。','Protein: {n} short. You can make it up tomorrow.'],
+'meter.say.pNext':['たんぱく質が、あと{n}{egg}。{meal}で {q}ほどとれると、楽です。','Protein: {n} to go{egg}. About {q} at {meal} would help.'],
+'meter.say.p':['たんぱく質が、あと{n}{egg}。明日の分で、足せます。','Protein: {n} short{egg}. You can make it up tomorrow.'],
 'meter.say.kNext':['{meal}で、あと {n}kcal は食べられます。','You have {n} kcal left for {meal}.'],
 'meter.say.ok':['いいバランスです。','Nice balance.'],
 'mi.aria':['ブロミーのひとこと:{text} 押すと次へ','Brocco Mi says: {text} Tap for another'],
@@ -2448,6 +2448,8 @@ const WORDS={
 'bias.lightHid':['朝と昼が軽い日は、夜が多めです。朝か昼に、少し足してみませんか。','Evenings are higher on days with a light breakfast and lunch.'],
 'bias.even':['朝・昼・夕に、大きなかたよりはありません。いい調子です。','No big tilt between meals. Nice work.'],
 'bias.tip':['夜は、夕食と間食を足した数です。いっしょに起きている事を並べた物で、理由とは限りません。','Evening means dinner plus snacks. These happen together; one may not cause the other.'],
+'meter.egg':['(卵で約{n}個ぶん)',' (about {n} eggs)'],
+'mi.first':['はじめまして。さっき食べた物を、1つ入れてみよか。','Welcome! Add one thing you just ate.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -4859,7 +4861,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.152'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.153'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -9087,7 +9089,7 @@ function coachNow(state){if(S.hideZ||cur!==TODAY())return null;if(isRest(cur))re
   if(on.every(Boolean))return {k:'full',pose:'joy',tip:true};
   if(coachJust!=null)return {k:'done'+coachJust,pose:'good',tip:true};
   const y=shift(cur,-1);if(m===0&&!on.some(Boolean)&&!logged(y)&&!isRest(y)&&[2,3,4,5,6,7].some(i=>logged(shift(cur,-i))))return {k:'ask0',pose:'call',day:y,text:t('coach.yest')};
-  if(!on[m])return {k:'ask'+m,pose:'call',m};
+  if(!on[m])return {k:'ask'+m,pose:'call',m,...(hasRec()?{}:{text:t('mi.first')})}; // 記録がまだ1つも無い人には、何をするかを言う
   const last=has.lastIndexOf(true);return last>=0?{k:'done'+last,pose:'good',tip:true}:{k:'any',pose:'stand'}}
 /* 押すと、足りない栄養素とおすすめの食べ物を1つ。計算は「今日とるとよいもの」と同じ advise */
 function coachTip(){const a=advise(viewStats()).tips.find(x=>x.c.length);if(!a)return '';const o={n:N[a.i][1],food:a.c[0].n};return t('z.next',o)}
@@ -11555,14 +11557,17 @@ function meterOf(vs=viewStats()){const D=getDay(cur).foods,tt=MEALS.map((_,m)=>t
 /* 1本。place=置く所の名前(前の長さをおぼえる鍵) */
 function meterBar(x,hl,place){const goal=x.l??x.u??0,scale=Math.max((x.u??goal*1.3)*1.08,x.v,1);let at=0;
   return `<span class="mtb" aria-hidden="true">${x.none?'':`<span class="band" style="left:${goal/scale*100}%;width:${Math.max(0,(x.u??scale)-goal)/scale*100}%"></span>`}${x.parts.map((v,m)=>{if(!(v>0))return '';const k=place+x.i+'-'+m,w=v/scale*100,was=mtWas[k]??0;mtWas[k]=w;at++;return `<i class="${hl===m?'hl':''}" style="width:${was}%" data-w="${w}"></i>`}).join('')}</span>`}
-const meterTx=x=>{const n=N[x.i],kc=x.i===IX.kcal,f=v=>`<b class="num">${kc?r0(v):fmt(v,x.i)}</b>${n[2]}`;return x.none?'':x.st==='over'?t('meter.over',{n:f(x.v-x.u)}):NOSUG.includes(x.i)?x.u==null?'':t('meter.room',{n:f(x.u-x.v)}):x.st==='under'?t('meter.left',{n:f(x.l-x.v)}):t('meter.ok')}; // 増やすことをすすめない物(糖質・脂質)は「あと◯まで」と、上までの余りを言う
+const mfmt=v=>v>=10?r0(v):r1(v); // メーターの数。10より大きい時は整数(78.7 より 79 の方が、ひと目で入る)
+const eggP=()=>{const f=FOODS[FID.indexOf('jp-0099')];return f?rowV(f)[IX.p]/2:0}; // 卵1個(50g)のたんぱく質。量を、食べ物の数で言うため
+const meterTx=x=>{const n=N[x.i],kc=x.i===IX.kcal,f=v=>`<b class="num">${kc?r0(v):mfmt(v)}</b>${n[2]}`;return x.none?'':x.st==='over'?t('meter.over',{n:f(x.v-x.u)}):NOSUG.includes(x.i)?x.u==null?'':t('meter.room',{n:f(x.u-x.v)}):x.st==='under'?t('meter.left',{n:f(x.l-x.v)}):t('meter.ok')}; // 増やすことをすすめない物(糖質・脂質)は「あと◯まで」と、上までの余りを言う
 /* いちばん言いたい1つだけを、言葉で。足りないたんぱく質 → 多めのカロリー → ちょうどいい の順。次の食事が残っていれば、その名前を出す */
-function meterSay(L,m){const [kc,,p]=L,D=getDay(cur).foods,next=SKIPMEALS.find(x=>x>m&&!D.some(e=>e.m===x)),g=x=>`<b class="num">${fmt(x.l-x.v,x.i)}</b>${N[x.i][2]}`;
+function meterSay(L,m){const [kc,,p]=L,D=getDay(cur).foods,rest=SKIPMEALS.filter(x=>x>m&&!D.some(e=>e.m===x)),next=rest[0],b=v=>`<b class="num">${v}</b>`;
   if(!kc.none&&kc.st==='over')return S.hideK?t('meter.say.overHid'):t('meter.say.over',{n:`<b class="num">${r0(kc.v-kc.u)}</b>`});
-  if(p.st==='under'&&!p.miss)return next!=null?t('meter.say.pNext',{n:g(p),meal:MEALS[next]}):t('meter.say.p',{n:g(p)});
+  // 足りない分は、卵の数でも言う。次の食事でとる量は、残りの食事で割った分(1食で70gとは言わない)
+  if(p.st==='under'&&!p.miss){const d=p.l-p.v,E=eggP(),o={n:b(mfmt(d))+N[p.i][2],egg:E&&d>=E?t('meter.egg',{n:b(r0(d/E))}):''};return next!=null?t('meter.say.pNext',{...o,meal:MEALS[next],q:b(mfmt(d/rest.length))+N[p.i][2]}):t('meter.say.p',o)}
   if(!kc.none&&kc.st==='under'&&next!=null&&!S.hideK)return t('meter.say.kNext',{n:`<b class="num">${r0(kc.l-kc.v)}</b>`,meal:MEALS[next]});
   return t('meter.say.ok')}
-const meterRows=(L,hl,place)=>L.slice(1).map(x=>`<div class="mtr ${x.st}${NOSUG.includes(x.i)?'':' sug'}"><span class="lb">${N[x.i][1]}</span><b class="num v">${fmt(x.v,x.i)}<small>${N[x.i][2]}${x.miss?'※':''}</small></b>${meterBar(x,hl,place)}<span class="tx">${meterTx(x)}</span></div>`).join('');
+const meterRows=(L,hl,place)=>L.slice(1).map(x=>`<div class="mtr ${x.st}${NOSUG.includes(x.i)?'':' sug'}"><span class="lb">${N[x.i][1]}</span><b class="num v">${mfmt(x.v)}<small>${N[x.i][2]}${x.miss?'※':''}</small></b>${meterBar(x,hl,place)}<span class="tx">${meterTx(x)}</span></div>`).join('');
 /* 確認の画面の、いちばん上の大きい形 */
 function mealMeter(m){const L=meterOf(),ttl=t('meter.title',{day:cur===TODAY()?t('common.today'):t('common.thisDay')}),k=L[0],on=k.parts.map((v,i)=>v>0||getDay(cur).foods.some(e=>e.m===i)?i:-1).filter(i=>i>=0),kc=v=>`<b class="num">${r0(v)}</b>`;
   return `<section class="mtc" aria-label="${ttl}"><p class="mth">${on.map(i=>`<span class="${i===m?'hl':''}">${MEALS[i]}${S.hideK?'':' '+kc(k.parts[i])}</span>`).join('<i aria-hidden="true">＋</i>')}</p>
