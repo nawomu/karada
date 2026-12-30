@@ -120,6 +120,10 @@ set.replace.confirm,同じ名前のセット「{name}」があります。置き
 set.limit.confirm,セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?,"You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?",セットが上限のとき。英語は未確認
 set.delete.confirm,セット「{name}」を削除します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
 bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?,What you typed in bulk entry isn't added to the meal yet. Close anyway?,まとめて入れる欄を閉じるとき。英語は未確認
+amt.less,少なめ,less,読み取った量を文に戻す時の言葉。amountOf が読める字にする(英語は使わない)
+amt.half,の半分, half,同上
+amt.frac,の{n}分の1, 1/{n},同上
+bulk.reread,書き直した文を、読み直しました。下の一覧を確かめてから、もう一度押してください。,"We read your edited text again. Check the list below, then tap once more.",読み取った後に文を直して「記録する」を押した時
 myfood.delete.confirm,「{name}」を削除します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
 set.name.over,※1つのセットは{n}品までです。,A set holds up to {n} items.,同じシート(品数が多いとき)。英語は未確認
 set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認

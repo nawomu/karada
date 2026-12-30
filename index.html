@@ -909,6 +909,10 @@ const WORDS={
 'set.limit.confirm':['セットは{n}個までです。いちばん古い「{name}」が消えます。よろしいですか?','You can keep up to {n} sets. The oldest one, “{name}”, will be deleted. Continue?'],
 'set.delete.confirm':['セット「{name}」を削除します。記録は消えません。よろしいですか?','Delete the set “{name}”? Your records stay.'],
 'bulk.close.confirm':['まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?','What you typed in bulk entry isn\'t added to the meal yet. Close anyway?'],
+'amt.less':['少なめ','less'],
+'amt.half':['の半分',' half'],
+'amt.frac':['の{n}分の1',' 1/{n}'],
+'bulk.reread':['書き直した文を、読み直しました。下の一覧を確かめてから、もう一度押してください。','We read your edited text again. Check the list below, then tap once more.'],
 'myfood.delete.confirm':['「{name}」を削除します。これまでの記録は消えません。よろしいですか?','Delete “{name}”? Past records stay.'],
 'set.name.over':['※1つのセットは{n}品までです。','A set holds up to {n} items.'],
 'set.name.default':['{meal}セット','{meal} set'],
@@ -4967,7 +4971,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.165'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.166'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -9815,9 +9819,25 @@ function cmGo(k){cur=k;tab='today';render();
 /* ===== 写真(この端末の中だけ) =====
    IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
    localStorage にもクラウドにも書き出しにも入れない。IndexedDB が使えない・いっぱいのときは、文だけ保存する */
+/* 写真の箱。写真の番号は「日付+食事」なので、人がちがっても同じになる。ログアウトのたびに箱を替え、同じIDで戻った時は、前の箱を開く。
+   PHBOX={now:いまの箱(''=はじめの箱), of:{IDの印:箱}}。IDそのものは置かない(ログアウトした後に残さないため) */
+const PHBOX='karada.phbox',phName=(b,n=SLOT)=>slotKey('karada-photos'+(b?'.'+b:''),n);
+function phRead(n=SLOT){try{const x=JSON.parse(lsGet(slotKey(PHBOX,n)));if(x&&typeof x==='object')return {now:typeof x.now==='string'?x.now:'',of:x.of&&typeof x.of==='object'?x.of:{}}}catch(e){}return {now:'',of:{}}}
+const phMark=tok=>{let a=2166136261,b=5381;for(const c of tok){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b,33)^c.charCodeAt(0)}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+const phWrite=x=>{try{localStorage.setItem(slotKey(PHBOX),JSON.stringify(x));return true}catch(e){return false}};
+/* ログアウトの時:いまの箱をそのIDの物にして、次の人には空の箱を渡す */
+function phLeave(tok){const x=phRead();if(tok)x.of[phMark(tok)]=x.now;x.now=uid();phWrite(x)}
+/* IDでつながった時:前に使った箱があれば開く。ログインの前にこの端末で書いた日記の写真は、持って行く(同じ番号の写真がもうあれば、そちらを残す) */
+async function phEnter(tok){const x=phRead(),was=x.now,b=x.of[phMark(tok)];if(b===undefined||b===was)return;
+  let L=[],all=true,old=null;try{old=await photoDB();L=await photoTx('readonly',s=>s.getAllKeys());L=await Promise.all(L.map(async k=>[k,await photoGet(k)]))}catch(e){all=false}
+  x.now=b;if(!C||C.token!==tok||!phWrite(x))return;
+  pdb=null;[...purl.values()].forEach(u=>URL.revokeObjectURL(u));purl.clear();
+  for(const [k,rec] of L)try{if(rec&&!await photoGet(k))await photoPut(k,rec)}catch(e){all=false}
+  if(old)old.close();if(all&&!Object.values(x.of).includes(was))try{indexedDB.deleteDatabase(phName(was))}catch(e){} // 全部うつせた時だけ、空いた箱を片づける
+  render()}
 let pdb=null;
 function photoDB(){if(pdb)return pdb;
-  pdb=new Promise((ok,ng)=>{try{const r=indexedDB.open(slotKey('karada-photos'),1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});
+  pdb=new Promise((ok,ng)=>{try{const r=indexedDB.open(phName(phRead().now),1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});
   pdb.catch(()=>{pdb=null});return pdb}
 const photoTx=(mode,fn)=>photoDB().then(db=>new Promise((ok,ng)=>{const trx=db.transaction('photos',mode),q=fn(trx.objectStore('photos'));trx.oncomplete=()=>ok(q.result);trx.onerror=trx.onabort=()=>ng(trx.error)}));
 const photoGet=id=>photoTx('readonly',s=>s.get(id));
@@ -11373,7 +11393,10 @@ else C=gotC.o?(reread?cloudAnew(gotC.o):gotC.o):null;
 const sigs=new Map(); // 中身の文字列 → しるし。記録が多いと毎回の計算が重いので覚えておく(中身だけで決まるので、古くならない)
 const sig=r=>{const j=JSON.stringify(r),m=sigs.get(j);if(m)return m;let a=0x811c9dc5,b=0;for(let i=0;i<j.length;i++){const c=j.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,31)+c|0}const out=r.kind+':'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36);if(sigs.size>=50000)sigs.clear();sigs.set(j,out);return out};
 if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{')try{C.known[id]=sig(JSON.parse(v))}catch(e){}}); // 前の版の形を直す
-const csave=()=>C?store(CKEY,JSON.stringify(C)):localStorage.removeItem(CKEY);
+/* 記録(KEY)が書けていない時は、控えも進めない。控えだけ先に進むと、開き直した時に「控えにあるのに記録に無い=消した」と読んで、クラウドからも消してしまう。
+   控えが古いままなら、開き直した後にクラウドから取り直せる。はじめてつないだ時だけは、IDを失わないように、IDだけを書く */
+function csave(){if(!C)return localStorage.removeItem(CKEY);if(!unsaved)return store(CKEY,JSON.stringify(C));
+  let was=null;try{was=JSON.parse(lsGet(CKEY))}catch(e){}if(!was||was.token!==C.token)store(CKEY,JSON.stringify({token:C.token,known:{},queue:[],kept:C.kept}))}
 if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じても、記録が無いので、次に開いたときもう一度ここを通る
 /* 通信の印(台帳は 流れの図.md の 4-3)。
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
@@ -11570,7 +11593,7 @@ async function cloudPull(first){if(!C||C.gone||commBusy())return;
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
       if(C!==c)return;if(!st.same)applyServer(st,first,key)}finally{commEnd(c)}
     cstat='ok';setTimeout(aiShare,0);setTimeout(reqFlush,0);if(st.same){if('ai' in st&&!!st.ai!==!!C.ai){aiState(st.ai,key);csave();pend=true;softRender()}cloudFlush();return}
-    cloudPush();if(first)render();else{pend=true;softRender()}return true}catch(e){if(C===c){cstat='off';cerr=e.message}}}
+    cloudPush();if(first){render();phEnter(c.token)}else{pend=true;softRender()}return true}catch(e){if(C===c){cstat='off';cerr=e.message}}}
 /* 開いたとき。受けた内容を入れたときは、applyServer の中で hkSync が済んでいる。入れなかったとき(圏外・前と同じ)だけ、ここで合わせる */
 const cloudOpen=()=>cloudPull().then(done=>{if((!done&&hkSync())|undoOld()){save();softRender()}});
 const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -11626,12 +11649,12 @@ async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),qui
   const old=shift(TODAY(),-CLOUDKEEP);
   return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
 /* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
-function deviceClear(next){C=null;csave();S=fromStored({});store(KEY,JSON.stringify(S));snsWipe();try{localStorage.removeItem(REQKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);location.reload()}
+function deviceClear(next){const tok=C&&C.token;C=null;csave();S=fromStored({});store(KEY,JSON.stringify(S));phLeave(tok);snsWipe();try{localStorage.removeItem(REQKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);location.reload()}
 /* 切りかえる(題の下の帯を押す・見出しか帯を横に引く)。今の置き場所は、そのまま残る。「新しい人」は、入るたびにまっさら */
 const slotNm=n=>[t('slot.0'),t('slot.1'),t('slot.2'),t('slot.3')][n];
 const slotBar=()=>SLOTS?`<div class="slotbar" role="group" aria-label="${t('slot.aria')}">${[0,1,2,SLOTNEW].map(n=>`<button data-act="slot" data-v="${n}" aria-pressed="${n===SLOT}">${slotNm(n)}</button>`).join('')}</div>`:'';
 function slotGo(n){if(!SLOTS||![0,1,2,SLOTNEW].includes(n)||n===SLOT)return;
-  try{if(n===SLOTNEW){Object.keys(localStorage).filter(k=>k.endsWith('~'+SLOTNEW)).forEach(k=>localStorage.removeItem(k));if(typeof indexedDB!=='undefined')indexedDB.deleteDatabase(slotKey('karada-photos',SLOTNEW))}
+  try{if(n===SLOTNEW){const x=phRead(SLOTNEW);Object.keys(localStorage).filter(k=>k.endsWith('~'+SLOTNEW)).forEach(k=>localStorage.removeItem(k));if(typeof indexedDB!=='undefined')new Set(['',x.now,...Object.values(x.of)]).forEach(b=>indexedDB.deleteDatabase(phName(b,SLOTNEW)))}
     localStorage.setItem(SLOTKEY,String(n))}catch(e){return tell(t('slot.ng'))}
   scrollTo(0,0);location.reload()}
 const slotDel=()=>{try{const a=JSON.parse(lsGet(SLOTDEL));return Array.isArray(a)?a.filter(x=>/^[0-9a-f]{48}$/.test(x)):[]}catch(e){return []}};
@@ -11892,9 +11915,9 @@ const mealAgain=()=>{if(fs&&fs.view==='meal')mealDraw()}; // 確認の画面で�
 // 直し終わったら、確認の画面から来たときは確認へ、そうでなければ閉じる
 function editDone(){if(fs&&fs.added){fs.dirty=true;if(fs.ret==='list'){backToList();drawAdded()}else mealOpen()}else{closeSheet();render()}}
 // 戻した行は消さずに残す(詰めると、続けて押したときに次の品まで戻してしまう)
-function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];a.old=D?D.foods.filter(e=>a.ids.includes(e.id)):[];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.notes=dropBlankPub(a.day);a.gone=true;fs.at=i;save();fs.dirty=true;drawAdded()}
+function unadd(i){const a=fs.added[i];if(!a||a.gone)return;const D=S.days[a.day];a.old=D?D.foods.filter(e=>a.ids.includes(e.id)):[];if(D)D.foods=D.foods.filter(e=>!a.ids.includes(e.id));a.notes=dropBlankPub(a.day);if(a.ask)askLeft(a.day,a.ask,false);a.gone=true;fs.at=i;save();fs.dirty=true;drawAdded()}
 // 「元に戻す」の押しまちがいを直す。同じ記録(同じ id)を、そのまま入れ直す
-function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)return;const D=S.days[a.day]||(S.days[a.day]={foods:[],ex:[]});D.foods=D.foods.filter(e=>!a.ids.includes(e.id)).concat(a.old);
+function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)return;const D=S.days[a.day]||(S.days[a.day]={foods:[],ex:[]});D.foods=D.foods.filter(e=>!a.ids.includes(e.id)).concat(a.old);if(a.ask)askLeft(a.day,a.ask,true);
   if(D.notes)D.notes=D.notes.filter(n=>n.skip!==a.m);notesBack(D,a.notes);a.gone=false;fs.at=i;save();fs.dirty=true;drawAdded()}
 /* 入力欄のマイク。ブラウザの音声認識で聞き取り、欄に文字を入れる(入れるだけで、記録はしない)。作りは BuyMemoZ の＋の画面にそろえた。
    どこで開いていても、まず始めてみる(ホーム画面の iPhone では使えないと決めつけて試さずにいたら、BuyMemoZ では使えていた)。始められなかったときだけ、キーボードのマイクを案内する。
@@ -12655,14 +12678,24 @@ function asSushi(x,a,ctx){if(a)x=asNoodle(x,a);if(!a||!a.u||!unitSame(a.u,KAN)||
   for(const q of ['にぎり寿司 '+w,w+'軍艦']){const h=rankFoods(q,ctx).filter(k=>byKan(k.f));if(h.length)return {t:x.t,hits:h}}return x}
 // 長い商品名の、はじめの少しだけが合った物(「お菓子」と「お菓子屋さんのグラタンパイ」)。1品しか無くても、確かめてもらう
 const headOnly=(h,w)=>h.tier>1&&isCo(h.i)&&plainName(nameKana(h.f,h.i)).length>2*kana(w).length;
+/* 読み取った量(amountOf・joinAmt・splitEn の形)を、もう一度読める言葉に戻す。「卵2個」の「2個」 */
+const amtSay=a=>{if(!a)return '';if(a.less)return a.size?a.size[0]:t('amt.less');if(a.size)return (a.u||a.n!==1?String(r2(a.n))+a.u:'')+a.size[0]; // 大盛・特盛
+  if(/^半分$/.test(a.u))return a.u;const p=a.part&&a.part<1?Math.round(1/a.part):0;return String(r2(a.n))+(a.ml?'ml':a.u)+(p===2?t('amt.half'):p?t('amt.frac',{n:p}):'')};
+const lineSay=(raw,a)=>LANG==='en'?(a?`${r2(a.n)}${a.u?' '+a.u:''} `:'')+raw:raw+amtSay(a);
+/* 残った行を、欄の文に戻す */
+const bulkText=L=>L.map(x=>x.tx||x.raw).join(t('common.listSep'));
+/* 読み取った後に、欄の文が直されていたら、読み直す。前からある行は、選んだ食品と量をそのまま使う。読み直したら true */
+function bulkSync(){const b=fs.bulk;if(!b.lines||!b.text.trim()||b.read===undefined||b.text.trim()===b.read.trim())return false;
+  const old=b.lines.concat(b.lines.rest||[]),keep=x=>{const i=old.findIndex(o=>o.tx===x.tx);return i<0?x:old.splice(i,1)[0]},L=parseBulk(b.text,fs.m),n=L.map(keep);if(L.rest)n.rest=L.rest.map(keep);
+  b.lines=n;b.read=b.text;return true}
 /* 文を、確かめる一覧の行にする */
 function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
   (LANG==='en'?splitEn(text):splitSpoken(text)).forEach(p=>{const ms=LANG==='en'?matchEn(p.t,ctx):matchWords(p.t,ctx);
     ms.forEach((y,j)=>{const a=p.a&&p.a.each||j===(p.lead?0:ms.length-1)?p.a:null,x=asSushi(y,a,ctx),h=x.hits[0]; // 量は、分けた最後の品(量が先の言い方なら最初の品)に付ける
-      if(!h){lines.push({raw:x.t,a,f:null,cands:[],g:'',why:''});return}
+      const tx=lineSay(x.t,a);if(!h){lines.push({raw:x.t,tx,a,f:null,cands:[],g:'',why:''});return}
       const big=sizeFood(h.f,a),f=big||h.f,la=big?a.part?{n:1,u:'',mul:a.part}:null:a,got=gramsFor(la,f,lastGrams(rowKey(f),m));
       const sure=!x.loose&&(h.tier===0||h.hab!=null&&h.hab<1000||x.hits.length===1&&!headOnly(h,x.t)||!isFar(h.i)&&x.hits.filter(c=>!isFar(c.i)).length===1); // 1品だけ。郷土料理と会社の商品は数えない
-      lines.push({raw:x.t,a:la,f,cands:[...(big?[big]:[]),...x.hits.map(c=>c.f).filter(c=>c!==big)].slice(0,LIMITS.bulkCands),g:got.g,why:got.why,other:!sure,unsure:!sure||got.ask})})}); // unsure: 名前の一部だけ当たった行。押して確かめるまで、入れる数に入れない
+      lines.push({raw:x.t,tx,a:la,f,cands:[...(big?[big]:[]),...x.hits.map(c=>c.f).filter(c=>c!==big)].slice(0,LIMITS.bulkCands),g:got.g,why:got.why,other:!sure,unsure:!sure||got.ask})})}); // unsure: 名前の一部だけ当たった行。押して確かめるまで、入れる数に入れない
   const out=lines.slice(0,LIMITS.bulkLines);if(lines.length>out.length)out.rest=lines.slice(LIMITS.bulkLines); // こえた品は捨てずに持ち、入れたあとに出す
   return out}
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
@@ -12699,20 +12732,28 @@ function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowK
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulkask')askSave();
   else if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:'',lines:null};bulkDraw();setTop();const el=$('#bulk');if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
-  else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+'、'+q:q;fs.bulk={text,lines:parseBulk(text,fs.m)};bulkDraw();setTop()}
-  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
+  else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+t('common.listSep')+q:q;fs.bulk={...fs.bulk,text,read:text,lines:parseBulk(text,fs.m)};bulkDraw();setTop()}
+  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return el2.focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}
   else if(a==='bulkok'){if(l){l.unsure=false;bulkList()}}
   else if(a==='bulkpick'){if(l&&l.cands[+d.j]){bulkSet(i,l.cands[+d.j]);bulkList()}}
-  else if(a==='bulkdel'){if(l){b.lines.splice(i,1);b.text=b.lines.concat(b.lines.rest||[]).map(x=>x.raw).join('、');if(!b.lines.length&&!b.lines.rest){b.lines=null}bulkDraw()}}
+  else if(a==='bulkdel'){if(l){bulkSync();const at=b.lines.indexOf(l);if(at>=0)b.lines.splice(at,1);b.text=b.read=bulkText(b.lines.concat(b.lines.rest||[]));if(!b.lines.length&&!b.lines.rest){b.lines=null}bulkDraw()}}
   else if(a==='bulknfr'){if(l){roughForm(l.raw,i)}}
   else if(a==='bulknfn'){if(l){newFoodForm(null,l.raw,i)}}
-  else if(a==='bulkadd'){const ready=bulkReady();if(!ready.length)return;
+  else if(a==='bulkadd'){if(bulkSync()){bulkDraw();return tell(t('bulk.reread'))} // 書き足した分を見せてから、もう一度押してもらう
+    const day=cur,note=b.ask&&askNote(day,b.ask);if(note&&note.done){fs.bulk=null;closeSheet();render();return tell(t('aiask.already'))} // 開いている間に、AIが入れた
+    const ready=bulkReady();if(!ready.length)return;
     const bad=b.lines.findIndex(x=>x.f&&!x.rough&&!x.unsure&&!(pf(x.g)>0&&pf(x.g)<=LIMITS.gramsMax));if(bad>=0)return refuse($(`[data-bg="${bad}"]`),badGrams(lineCnt(b.lines[bad])));
-    addCopies(ready.map(bulkRec),fs.m,ready.length>1?t('food.bulk.label'):undefined);
+    const had=fs.added.length;addCopies(ready.map(bulkRec),fs.m,ready.length>1?t('food.bulk.label'):undefined);
     const all=b.lines.filter(x=>!bulkIn(x)).concat(b.lines.rest||[]);b.lines=all.slice(0,LIMITS.bulkLines);if(all.length>b.lines.length)b.lines.rest=all.slice(LIMITS.bulkLines);
-    if(b.lines.length){b.text=all.map(x=>x.raw).join('、');bulkDraw();setTop()}else{if(b.ask){const D=S.days[cur];if(D&&D.notes){D.notes=D.notes.filter(n=>n.id!==b.ask||n.done);save();render()}}fs.bulk=null;fs.q='';foodList();setTop()}}}
+    if(note){const x={note:{...note},text:bulkText(all)};askLeft(day,x,true);if(fs.added.length>had)fs.added[fs.added.length-1].ask=x;save();render()} // AIに頼んだ文は、残りの分だけにする(二重に入れない)
+    if(b.lines.length){b.text=b.read=bulkText(all);bulkDraw();setTop()}else{fs.bulk=null;fs.q='';foodList();setTop()}}}
+const askNote=(day,id)=>((S.days[day]||{}).notes||[]).find(n=>n.id===id);
+/* AIに頼んだ文から、手で入れた分を外す(cut=true)・元に戻す(false)。x={note:入れる前の頼みごと,text:残りの文}。AIが入れ終えた物は、さわらない */
+function askLeft(day,x,cut){const D=S.days[day],n=askNote(day,x.note.id);if(n&&n.done)return;
+  if(cut){if(!n)return;if(x.text)n.text=x.text;else D.notes=D.notes.filter(y=>y!==n);return}
+  if(n)n.text=x.note.text;else{const d=D||(S.days[day]={foods:[],ex:[]});(d.notes||(d.notes=[])).push({...x.note})}}
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 /* 見出しの「登録」「入れる」(×の横):画面の下にある主なボタンと同じ働き。下まで送らなくても、いつも見える。
    どの画面でも、下の主なボタン(.go)を見つけて写すだけなので、画面ごとには書かない。言葉は短くする(HGO:下のボタンの data-act → 言葉) */
@@ -13100,7 +13141,7 @@ document.addEventListener('click',ev=>{
   else if(a==='uprough'){const r=roughRead();if(!r)return;const e=findRec('foods',fs.id);
     if(e){const v=N.map((_x,i)=>e.v[i]==null?null:e.v[i]*e.g/100);RG.forEach(([i])=>v[i]=r.v[i]);Object.assign(e,{n:r.n,g:100,m:fs.m,v});popId=e.id;dropBlankPub(cur);save()}editDone()}
   else if(a==='mealview'){if(!(fs&&fs.added))foodSheet(+d.m);mealOpen()}
-  else if(a==='mealedit')mealEdit(d.id);
+  else if(a==='mealedit'){const go=()=>mealEdit(d.id);if(fs&&fs.set&&fs.set.items.length||halfTyped())ask(t('head.leave'),go,{ok:t('common.close')});else go()} // セットや食品を作りかけの時は、消える前に聞く
   else if(a==='nbase'){fs.base=d.v;mealDraw()}
   else if(a==='sortopen'){fs.so=!fs.so;$('#fso').setAttribute('aria-expanded',fs.so);foodRows()}
   else if(a==='editfood')editFood(d.id);

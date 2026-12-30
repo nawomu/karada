@@ -7088,6 +7088,69 @@ test('SNS 直し: ブロック・ミュート・通報・ブーで外した日�
   }
 });
 
+test('まとめて入れる: 量を言葉に戻しても、読み直すと同じ量になる', () => {
+  const a = load();
+  for (const x of ['卵2個', 'バナナ3本', 'ご飯150g', '牛乳200ml', '豆腐半分', '牛丼大盛', '牛丼少なめ', '食パン1.5枚', 'ビール350mlを2本', 'りんご1個の半分']) {
+    const [f, g] = a.json(`(()=>{const l=parseBulk(${JSON.stringify(x)},1),m=parseBulk(bulkText(l),1),v=q=>q.map(o=>[o.f&&o.f[0],o.g]);return [v(l),v(m)]})()`);
+    assert.deepStrictEqual(g, f, x);
+  }
+});
+test('まとめて入れる: 1行を×にしても量が消えない。書き足した分は、読み直してから入れる', () => {
+  const a = load({ guide: 1 }), T = () => a.run('fs.bulk.text'), foods = () => a.json("getDay(cur).foods.map(e=>[e.n,e.g])");
+  const read = x => { a.run(`foodSheet(1);bulkAct('bulk',{});$('#bulk').value=${JSON.stringify(x)};bulkAct('bulkread',{});fs.bulk.lines.forEach(l=>l.unsure=false)`); };
+  read('卵2個、バナナ3本、納豆'); a.run("bulkAct('bulkdel',{i:2})"); assert.strictEqual(T(), '卵2個、バナナ3本');
+  const g = a.run('fs.bulk.lines[1].g'); a.run("bulkAct('bulkread',{})"); assert.strictEqual(a.run('fs.bulk.lines[1].g'), g, '読み直しても同じ量');
+  read('卵2個'); a.run("fs.bulk.lines[0].g='77';fs.bulk.text+='、納豆';bulkAct('bulkadd',{})");
+  assert.strictEqual(foods().length, 0, '書き足した分を見せるまで、入れない'); assert.strictEqual(a.run('fs.bulk.lines.length'), 2); assert.strictEqual(a.run('fs.bulk.lines[0].g'), '77', '直した量は、そのまま');
+  a.run("fs.bulk.lines.forEach(l=>l.unsure=false);bulkAct('bulkadd',{})"); assert.strictEqual(foods().length, 2);
+});
+test('AI待ちの文: 一部を手で入れると、文は残りの分だけになる。取り消すと文も戻る。AIが先に入れていたら、二重に入れない', () => {
+  const a = load({ guide: 1 }), notes = () => a.json("(getDay(cur).notes||[]).filter(n=>n.ask!=null).map(n=>n.text)"), n = () => a.run('getDay(cur).foods.length');
+  const open = x => { a.run(`mutDay().foods=[];mutDay().notes=[{id:'ask-1',text:${JSON.stringify(x)},ask:1,at:'12:00'}];foodSheet(1);fs.bulk={text:${JSON.stringify(x)},lines:null,ask:'ask-1'};bulkDraw();$('#bulk').value=fs.bulk.text;bulkAct('bulkread',{});if(fs.bulk.lines[0].f)fs.bulk.lines[0].unsure=false`); };
+  open('卵2個、なぞのたべもの'); a.run("bulkAct('bulkadd',{})"); assert.strictEqual(n(), 1); assert.deepStrictEqual(notes(), ['なぞのたべもの']);
+  a.run('unadd(fs.added.length-1)'); assert.strictEqual(n(), 0); assert.deepStrictEqual(notes(), ['卵2個、なぞのたべもの'], '取り消すと、文も元に戻る');
+  a.run('readd(fs.added.length-1)'); assert.strictEqual(n(), 1); assert.deepStrictEqual(notes(), ['なぞのたべもの']);
+  open('卵2個'); a.run("bulkAct('bulkadd',{})"); assert.deepStrictEqual(notes(), []); a.run('unadd(fs.added.length-1)'); assert.deepStrictEqual(notes(), ['卵2個']);
+  open('卵2個'); a.run("getDay(cur).notes[0].done=1;bulkAct('bulkadd',{})"); assert.strictEqual(n(), 0, 'AIが入れた後は、入れない');
+});
+test('保存がいっぱい: 記録が書けない間は、クラウドの控えも進めない(開き直した後に「消した」と送らない)', () => {
+  const a = load({ guide: 1 }), T = 'c'.repeat(48);
+  a.run(`cloudFlush=()=>{};C={token:'${T}',known:{},queue:[],rev:1};food(0,vec({kcal:100}),{m:0,n:'一つめ'});save()`);
+  const before = a.store['karada.cloud'];
+  a.run("globalThis.realSet=localStorage.setItem;localStorage.setItem=function(k,v){if(k===KEY)throw new Error('full');return realSet.call(localStorage,k,v)};food(0,vec({kcal:200}),{m:0,n:'二つめ'});save()");
+  assert.strictEqual(a.run('unsaved'), true); assert.strictEqual(a.store['karada.cloud'], before, '控えは、書けた記録と同じ時の物');
+  const b = load(undefined, { ...a.store }); b.run('cloudFlush=()=>{}'); b.run('cloudPush()');
+  assert(!b.json('C.queue').some(x => x.op === 'del'), 'クラウドから消さない');
+  a.run('localStorage.setItem=realSet;save()'); assert(a.store['karada.cloud'] !== before, '空きができたら、控えも書く');
+  const c = load({ guide: 1 }); c.run(`cloudFlush=()=>{};globalThis.realSet=localStorage.setItem;localStorage.setItem=function(k,v){if(k===KEY)throw new Error('full');return realSet.call(localStorage,k,v)};food(0,vec({kcal:200}),{m:0,n:'三つめ'});save();C={token:'${T}',known:{x:1},queue:[],rev:3};csave()`);
+  assert.deepStrictEqual(JSON.parse(c.store['karada.cloud']), { token: T, known: {}, queue: [] }, 'はじめてつないだIDは失わない');
+});
+test('食べた物: セットを作りかけの時に「いま入れた1つ」を押すと、消える前に聞く', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:1,n:'そば'});foodSheet(1);globalThis.asked=0;ask=()=>{asked++};setOpen(null,mealIts())");
+  const id = a.run("getDay(cur).foods[0].id"); a.click('mealedit', { id }); assert.strictEqual(a.run('asked'), 1); assert(a.run('!!fs.set'));
+});
+/* 写真の置き場所のまね(IndexedDB)。store は、開き直しても残す入れ物 */
+const fakeIDB = (sb, boxes) => { sb.indexedDB = {
+  open(name) { const q = {}; setTimeout(() => { const isNew = !boxes[name]; boxes[name] = boxes[name] || {}; const m = boxes[name];
+    const one = (trx, v) => { const o = { result: v }; setTimeout(() => trx.oncomplete && trx.oncomplete(), 0); return o; };
+    q.result = { createObjectStore() {}, close() {}, transaction: () => { const trx = { objectStore: () => ({ get: k => one(trx, m[k]), put: (v, k) => { m[k] = v; return one(trx); }, delete: k => { delete m[k]; return one(trx); }, getAllKeys: () => one(trx, Object.keys(m)) }) }; return trx; } };
+    if (isNew && q.onupgradeneeded) q.onupgradeneeded(); q.onsuccess(); }, 0); return q; },
+  deleteDatabase(name) { delete boxes[name]; } }; };
+test('写真: ログアウトした後、次の人の日記に、前の人の写真を出さない。同じIDに戻ると、また出る', async () => {
+  const boxes = {}, A = 'a'.repeat(48), B = 'b'.repeat(48), wait = () => new Promise(ok => setTimeout(ok, 60));
+  const at = (st, tok) => { const a = load(undefined, st ? { ...st } : undefined); a.run('globalThis.__idb=x=>{globalThis.indexedDB=x}'); const h = {}; fakeIDB(h, boxes); a.run('__idb')(h.indexedDB); a.run('cloudFlush=()=>{};cloudPush=()=>{}'); if (tok) a.run(`C={token:'${tok}',known:{},queue:[]}`); return a; };
+  const id = 'post-2026-12-31-m0';
+  let a = at(null, A); await a.run(`photoPut('${id}',{full:'赤い写真'})`); a.run('deviceClear()');
+  a = at(a.store, B); await a.run(`phEnter('${B}')`); assert.strictEqual(await a.run(`photoGet('${id}')`), undefined, '次の人には出ない');
+  await a.run(`photoPut('${id}',{full:'青い写真'})`); a.run('deviceClear()');
+  assert(!JSON.stringify(a.store['karada.phbox']).includes(A.slice(0, 12)), 'IDそのものは残さない');
+  a = at(a.store); await a.run("photoPut('post-2026-12-30-m1',{full:'前に書いた'})"); a.run(`C={token:'${A}',known:{},queue:[]}`); await a.run(`phEnter('${A}')`); await wait();
+  assert.strictEqual((await a.run(`photoGet('${id}')`)).full, '赤い写真', '同じIDに戻ると出る');
+  assert.strictEqual((await a.run("photoGet('post-2026-12-30-m1')")).full, '前に書いた', 'ログインの前に書いた日記の写真は、持って行く');
+  assert.strictEqual(Object.keys(boxes).length, 2, 'うつし終えた箱は片づける');
+  a.run('deviceClear()'); a = at(a.store, B); await a.run(`phEnter('${B}')`); assert.strictEqual((await a.run(`photoGet('${id}')`)).full, '青い写真');
+});
+
 test('SNS 直し: この端末の記録を片づける時・IDを切りかえる時に、SNSの「自分」の写しと見本の状態も消す(保存先1つに1人)', () => {
   const a = snsIn({}); snsCall(a, 'sn_follow', { p_who: 'demo-mame' });
   assert(a.store['karada.sns'] && a.store['karada.sns.mock']);
