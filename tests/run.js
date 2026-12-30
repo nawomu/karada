@@ -8663,6 +8663,18 @@ test('点検2の残り: 「AIの前に戻す」の後も、帯で今の内容へ
   const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:300});mutDay().notes=[{id:'undo-1',text:'',undo:{act:'edit',id:'a',kind:'food',on:TODAY(),data:{n:'卵',g:100,m:0,v:vec({kcal:100})}}}];undoBack(cur,'undo-1')");
   assert.strictEqual(a.run("findRec('foods','a').g"), 100); a.click('undo'); assert.strictEqual(a.run("findRec('foods','a').g"), 300); assert(a.run("getDay(cur).notes.some(n=>n.id==='undo-1')"));
 });
+test('点検2の残り: 見えない字だけの日記と名前は空と同じ。空の行は1つまで', () => {
+  const a = load({ guide: 1 }); assert.strictEqual(a.run("diaryTx('\\u200b\\u3164 \\n')"), ''); assert.strictEqual(a.run("cleanNick('\\u200b\\u200d')"), '');
+  assert.strictEqual(a.run("diaryTx('あ\\n\\n \\n\\n\\nい\\nう')"), 'あ\n\nい\nう'); assert.strictEqual(a.run("diaryTx('👨\\u200d👩\\u200d👧')"), '👨\u200d👩\u200d👧', '絵文字のつなぎの字は残す');
+});
+test('点検2の残り: 消した後に別の日へ移って「元に戻す」と、戻した日を見せる', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵'});tab='today';render()"); a.click('delfood', { id: 'a' }); a.click('day', { n: '-1' }); a.click('undo');
+  assert(a.run('cur===TODAY()')); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
+});
+test('点検2の残り: 圏外で送れていない公開の日記には、出したと書かない', () => {
+  const a = snsIn({}); a.run("var P={id:'z1',text:'あ',post:'m0',pub:'flow'}"); assert(!a.run('pubWait(P)'));
+  a.run("C={token:'a'.repeat(48),known:{},queue:[{op:'put',id:'z1'}]};cstat='off'"); assert.strictEqual(plain(a.run('pubTag(P)')), 'つながったら出します');
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする

@@ -1549,6 +1549,7 @@ sns.gone.mute,{name}さんの日記を非表示にしました。,{name}’s dia
 sns.gone.block,{name}さんをブロックしました。,{name} is now blocked.,みんなの日記(SNS。試し)。英語は未確認。ブロックの後の細い行
 sns.gone.report,通報を受け取りました。この日記は、もう出ません。,Report received. You won’t see this entry again.,みんなの日記(SNS。試し)。英語は未確認。通報の後の細い行
 sns.state.out,公開中,Shared,みんなの日記(SNS。試し)。英語は未確認。出した日記の小さい印
+sns.state.send,つながったら出します,Will post when online,みんなの日記(SNS。試し)。圏外で、まだ送れていない日記の印。英語は未確認
 sns.state.wait,確かめ待ち,Awaiting review,みんなの日記(SNS。試し)。英語は未確認。最初の3件の間の印
 sns.state.hidden,今は見えていません,Hidden for now,みんなの日記(SNS。試し)。英語は未確認。隠れている日記の印
 sns.state.wait.note,はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。,Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.,みんなの日記(SNS。試し)。英語は未確認。確かめ待ちの説明。数は LIMITS.snsFirst

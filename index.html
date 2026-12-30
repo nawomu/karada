@@ -2338,6 +2338,7 @@ const WORDS={
 'sns.gone.block':['{name}さんをブロックしました。','{name} is now blocked.'],
 'sns.gone.report':['通報を受け取りました。この日記は、もう出ません。','Report received. You won’t see this entry again.'],
 'sns.state.out':['公開中','Shared'],
+'sns.state.send':['つながったら出します','Will post when online'],
 'sns.state.wait':['確かめ待ち','Awaiting review'],
 'sns.state.hidden':['今は見えていません','Hidden for now'],
 'sns.state.wait.note':['はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。','Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.'],
@@ -4992,9 +4993,10 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.170'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.171'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
+  searchText:100,   // さがす欄の字数。長い文を貼ると、調べるのに何秒も止まるため
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
   // さがす一覧
   partRows:5,     // 言葉を分けてさがした時に、1つの言葉につき並べる数
@@ -8475,7 +8477,11 @@ const cleanMiss=v=>(Array.isArray(v)?v:[]).filter(x=>isObj(x)&&typeof x.w==='str
 const cleanReqSent=v=>isObj(v)&&Array.isArray(v.h)?{box:Math.max(0,Math.round(+v.box)||0),h:v.h.filter(x=>typeof x==='string'&&/^[0-9]{12}$/.test(x)).slice(0,LIMITS.reqSentMax)}:undefined;
 /* 送った印を合わせる。a(クラウド)を先に並べる。裏側の番号がちがえば、新しい方だけ */
 const joinReqSent=(a,b)=>!a?b:!b?a:a.box!==b.box?(a.box>b.box?a:b):{box:a.box,h:[...new Set([...a.h,...b.h])].slice(0,LIMITS.reqSentMax)};
-const cleanNick=v=>cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
+/* 目に見える字が1つも無いか(幅の無い空白・つなぎの字だけ、など)。空のカードや、空に見える名前を作らない */
+const blankTx=x=>!String(x??'').replace(/[\s\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]/g,'');
+/* 日記に入れる文。見える字が無ければ空、続く空の行は1つまで(改行だけで、1枚が画面いっぱいになるため) */
+const diaryTx=x=>blankTx(x)?'':x.trim().replace(/\n[^\S\n]*(?:\n[^\S\n]*)+\n/g,'\n\n');
+const cleanNick=v=>blankTx(v)?'':cut(String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').trim(),LIMITS.nickname).trim();
 const newPid=()=>{const c=typeof crypto==='undefined'?null:crypto;if(c&&c.randomUUID)return c.randomUUID();
   return Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('')};
 const def=()=>Object.fromEntries(Object.entries(SETTINGS).filter(([_k,f])=>f.init).map(([k,f])=>[k,f.init()]));
@@ -9960,11 +9966,11 @@ function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
 /* ひとことの欄は、はじめは低く、書くと広がる(class="grow") */
 function growOne(el){if(!el||!el.style||!el.scrollHeight)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}
 const growAll=()=>document.querySelectorAll('#sheet textarea.grow').forEach(growOne);
-function saveChat(){const me=cd;if(!me)return;const raw=$('#ctx').value.trim(),text=cut(raw,raw.length);
+function saveChat(){const me=cd;if(!me)return;const raw=diaryTx($('#ctx').value),text=cut(raw,raw.length);
   if(!text)return pnote(t('diary.chat.needText'));
   if(lenOf(text)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
   const D=S.days[me.day]||(S.days[me.day]={foods:[],ex:[]}),ns=D.notes||(D.notes=[]);
-  let n=me.id&&ns.find(n=>n.id===me.id);const was=n?pubOf(n):'',tx=n&&raw===me.orig.trim()?n.text:text,pub=pubSave(me,n); // 直していなければ、いまの文(ほかの端末で直した分)を残す
+  let n=me.id&&ns.find(n=>n.id===me.id);const was=n?pubOf(n):'',tx=n&&raw===diaryTx(me.orig)?n.text:text,pub=pubSave(me,n); // 直していなければ、いまの文(ほかの端末で直した分)を残す
   if(pub&&!snsFits(tx))return pubStop();
   if(!n){const id=Array.from({length:CHATMAX},(_,i)=>`chat-${me.day}-${i}`).find(id=>!ns.some(n=>n.id===id));
     if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(t('diary.chat.over',{n:CHATMAX}));
@@ -9988,9 +9994,9 @@ function putPost(day,key,text,ph,ats,pub){const D=S.days[day]||(S.days[day]={foo
   if(pub!==undefined||n.pub)setPub(day,n,pub===undefined?n.pub:pub); // 出し方。pub を渡さなければ今のまま(文が長くなって出せなくなった時だけ外れる)
   popId=n.id;save();snsStale(n.id);return n}
 function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph.preparing'));
-  const now=postOf(me.day,me.key),typed=$('#ptx').value.trim(),raw=cut(typed,typed.length),edited=raw!==me.orig.trim();
+  const now=postOf(me.day,me.key),typed=diaryTx($('#ptx').value),raw=cut(typed,typed.length),edited=raw!==diaryTx(me.orig);
   let text=edited||!now?raw:now.text,ats=now?(edited?remapAts(now,text):atsOf(now)):null; // 直していなければ、いまの文(ほかの端末で足した分も)に足す
-  const more=me.add?$('#padd').value.trim():'';
+  const more=me.add?diaryTx($('#padd').value):'';
   if(edited&&lenOf(raw)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
   if(more){
     if(lenOf(more)>TEXTMAX)return pnote(t('diary.tooLong',{n:TEXTMAX}));
@@ -10876,7 +10882,8 @@ const snsMyState=p=>snsV.mine[p.id]==='hidden'?'hidden':pubOf(p)==='flow'&&SNSME
 function snsSeen(L){(L||[]).forEach(e=>{if(!e.mine||!e.pub)return;snsV.mine[e.id]=e.state;
   if(SNSME&&e.pub==='flow'&&(e.state==='wait'||e.state==='out'))SNSME.cleared=e.state==='out'})} // 「最初の3件」が済んだかも、読んだ返事に合わせる
 /* 参加中の人の日記に付ける、小さい印(今日の画面・履歴の流れ)。公開中/非公開/確かめ待ち/今は見えていません */
-const pubTag=p=>snsMember()&&p?snsStateTag({state:snsMyState(p),pub:pubOf(p)}):'';
+const pubWait=p=>cstat==='off'&&!!pubOf(p)&&!!C&&(C.queue||[]).some(q=>q.id===p.id); // 圏外で、まだ送れていない
+const pubTag=p=>snsMember()&&p?pubWait(p)?`<span class="pubtag wait">${t('sns.state.send')}</span>`:snsStateTag({state:snsMyState(p),pub:pubOf(p)}):'';
 /* 人の日記の下:グー・ブー(自分の好みの印。相手に見せない)と、顔のボタン。顔を押すと、気持ちの絵(SNSFEELS から1つ。相手に届く)が下に出る。開いているのは1件だけ(snsV.feel) */
 const FEELICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3.4 7 0M9 9.6v.4M15 9.6v.4"/></svg>';
 function snsFeels(who,id){const k=snsKey(who,id),old=snsV.feel;snsV.feel=old===k?'':k;if(old&&old!==k){const o=old.split('|'),i=o.slice(1).join('|');if(snsFind(o[0],i))snsCardDraw(o[0],i)}snsCardDraw(who,id)}
@@ -12171,7 +12178,7 @@ function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
     sets.slice(-LIMITS.setQuick).reverse().map(st=>setRowH(st,false)).join('')+(sets.length>LIMITS.setQuick?`<button class="link" style="display:block;min-height:40px;margin:-2px 0 6px auto" data-act="cat" data-c="${CAT.set}">${t('food.set.all',{n:sets.length})}</button>`:'')+ // 開いた時は、新しい物から少しだけ。全部と、直す・消すは「セット」の札の中
     head(has.filter(x=>x[1]<n),t('food.freqMeal',{meal:MEALS[fs.m]}))+
     head(has.filter(x=>x[1]>=n),n?t('food.freqOther'):t('food.freq'))+rows(rec.filter(x=>blankRec(x[0]))); // セットを作る所は、「セット」の札の中と、下の #fmk(2品より多く入れた時)
-  $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
+  $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" maxlength="${LIMITS.searchText}" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
     <div class="flinks" id="ftwo"${fs.look?' style="display:none"':''}><div id="fmk"></div><button data-act="cat" data-c="${CAT.set}">${catName(CAT.set)}${sets.length?`<small class="num">${sets.length}</small>`:''}</button><button data-act="bulk" aria-label="${t('food.bulk.title')}">${t('food.bulk.short')}</button><button data-act="rough" aria-label="${t('food.rough.title')}">${t('food.rough.short')}</button></div>
     <div id="fquick">${quick}</div>
     <div class="catrow"><div class="chips" role="group" aria-label="${t('food.cat.aria')}">${CATS.filter(c=>c===CAT.all||c===CAT.set||c===CAT.mine||FOODS.some(f=>f[1]===c)).map(c=>`<button class="chip${c===CAT.set?' cset':''}${fs.cat===c?' on':''}" data-act="cat" data-c="${c}" aria-pressed="${fs.cat===c}">${catName(c)}</button>`).join('')}</div><button class="chip" id="fso" data-act="sortopen" aria-controls="fsort" aria-expanded="${!!fs.so}">${t('food.sort.aria')}</button></div>
@@ -13290,7 +13297,8 @@ document.addEventListener('click',ev=>{
   else if(a==='aidelday'){const rs=aiDay(d.k);if(rs.length)askDel(t('ai.deleteDay.confirm',{date:label(d.k),n:rs.length,count:rs.length}),()=>delRecs(d.k,rs.map(r=>({key:r.key,id:r.e.id}))))}
   else if(a==='undo'){const u=undoIt;undoBar(null);if(u){u.list.slice().reverse().forEach(r=>{const D=S.days[r.day]||(S.days[r.day]={foods:[],ex:[]}),T=u.to&&S.days[u.to];if(T)T[r.key]=T[r.key].filter(x=>x.id!==r.e.id);if(r.e){if(!D[r.key])D[r.key]=[];const same=D[r.key].findIndex(x=>x.id===r.e.id);if(same>=0)D[r.key].splice(same,1);D[r.key].splice(Math.min(r.at,D[r.key].length),0,r.e)}
     notesBack(D,r.notes);
-    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});if(u.back)u.back();save();const f=u.list.find(r=>r.key==='foods'&&r.e);if(f)keepMeal(f.e.m,keepRender);else keepRender();mealAgain();if(u.board){boardKeep();boardDraw()}if(u.prev)undoBar(u.prev)}}
+    if(r.photos)r.photos.then(a=>Promise.all(a.filter(Boolean).map(p=>photoPut(p.id,p.rec)))).then(()=>softRender(),()=>{})});if(u.back)u.back();save();if(u.list.length&&u.list[0].day!==cur&&tab==='today'&&!document.body.classList.contains('open'))cur=u.list[0].day; // 別の日へ移った後に戻したら、戻した日を見せる
+    const f=u.list.find(r=>r.key==='foods'&&r.e);if(f)keepMeal(f.e.m,keepRender);else keepRender();mealAgain();if(u.board){boardKeep();boardDraw()}if(u.prev)undoBar(u.prev)}}
   else if(a==='course'){const ae=document.activeElement;if(ae&&ae.id==='gdw')ae.blur(); // 入力中の体重を先に確定する(作り直すと消えるため)
     S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
   else if(a==='lvopen'){lvAt=lvAt===+d.i?-1:+d.i;keepRender()}
@@ -13410,7 +13418,7 @@ function awayCheck(){if(document.hidden){awayAt=Date.now();return}const long=awa
   const a=document.activeElement;if(a&&a.blur)a.blur();if(fabOn)fabSet(false);cur=TODAY();pend=false;render();scrollTo(0,0)}
 document.addEventListener('visibilitychange',awayCheck);
 // 同じブラウザの別のタブで記録が変わったら、こちらも読み直す(古い内容で上書きしない)
-addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){const o=JSON.parse(e.newValue);if(!okState(o)||!o.days)return;const end=cheerHold();S=fromStored(o);migrate();end();snsSync();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){const c=JSON.parse(e.newValue||'null');if(okCloud(c))C=c}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){const o=JSON.parse(e.newValue);if(!okState(o)||!o.days)return;const end=cheerHold();S=fromStored(o);migrate();end();snsSync();pend=true;softRender()}else if(e.key===CMKEY){cmLoad();cmPaint()}else if(e.key===CKEY){const c=JSON.parse(e.newValue||'null');if(okCloud(c))C=c;else if(!c&&C){C=null;pend=true;softRender()}}}catch(x){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 // ホーム画面に置いたときにオフラインでも開けるようにする。裏から戻ったときは、新しい版が出ていれば読み直す
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 新しい版を確かめる。裏から戻ったとき(back)は、手が空いていれば読み直す。開いたままのときと、入力の途中・窓が開いているときは、
