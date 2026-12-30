@@ -8681,6 +8681,15 @@ test('点検2の残り: 直す窓から消せて、帯で戻せる。自分で�
   a.run("editEx('x1')"); assert(a.$('#sheet').innerHTML.includes('id="en"')); a.$('#ed').value = a.run('cur'); a.$('#em').value = '30'; a.$('#ek').value = '200'; a.$('#en').value = '散歩'; a.click('upex'); assert.strictEqual(a.run("findRec('ex','x1').n"), '散歩');
   a.click('undo'); assert.strictEqual(a.run("findRec('ex','x1').n"), 'あるく');
 });
+test('点検2の残り: AI待ちの文を、さわらずに保存しても「1個」を足さない。読み取った行があれば、そこへ戻る', () => {
+  const a = load({ guide: 1 }); a.run("mutDay().notes=[{id:'ask-1',text:'母の煮物 少なめ',ask:0}];save();foodSheet(0);askForm('母の煮物 少なめ','ask-1')");
+  a.$('#aq-n').value = '母の煮物 少なめ'; a.$('#aq').value = '1'; a.click('askok'); assert.strictEqual(a.run("getDay(cur).notes.find(n=>n.id==='ask-1').text"), '母の煮物 少なめ');
+  a.run("foodSheet(0);fs.bulk={text:'卵',read:'卵',lines:parseBulk('卵',0)};askForm('謎の煮物')"); a.$('#aq-n').value = '謎の煮物'; a.$('#aq').value = '2'; a.click('askok');
+  assert(isOpen(a) && a.run('fs.bulk.lines.length') === 1); assert(a.run("getDay(cur).notes.some(n=>n.ask===0&&n.text.startsWith('謎の煮物'))"));
+});
+test('点検2の残り: 切りかえは、送り待ちを送ってから。こわれた控えも「新しい人」で消える', async () => {
+  const a = load({ guide: 1 }, { 'karada.slots': '1', 'karada.v1~3.broken-x': '{' }); a.run("var F=0;cloudFlush=async()=>{F++};C={token:'a'.repeat(48),known:{},queue:[{op:'put',id:'z'}]};cstat='ok';slotGo(3)"); assert(!a.reloads); await tick(); assert(a.reloads && a.run('F') === 1); assert(!('karada.v1~3.broken-x' in a.store));
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする

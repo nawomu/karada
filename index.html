@@ -4995,7 +4995,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.172'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.173'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   searchText:100,   // さがす欄の字数。長い文を貼ると、調べるのに何秒も止まるため
@@ -9327,20 +9327,21 @@ function askRows(mi){return asksOf(cur,mi).map(n=>{const del=`<button class="x" 
     `<div class="item askl"><button class="nm" data-act="askedit" data-id="${esc(n.id)}"><span class="rtag">${t('aiask.wait')}</span><span class="askt">${esc(n.text)}</span><small>${phr(C&&C.ai?t('aiask.how',{app:APPNAME,wait:t('aiask.wait')}):t('aiask.howOff'))}</small></button>${del}</div>`}).join('')}
 /* まとめて入れる欄の文を、そのままAIに任せる(読み取らない)。b.ask は、直している頼みごとの id */
 function askSave(){const b=fs.bulk,el=$('#bulk');b.text=el.value;const text=b.text.trim();if(!text)return el.focus();if(tooLong(el,b.text,LIMITS.bulkText))return;
-  if(!b.ask)bulkKeep('');askPut(text,b.ask)}
+  if(!b.ask)bulkKeep('');fs.bulk=null;askPut(text,b.ask)}
 function askPut(text,id){const D=mutDay(),N0=D.notes||(D.notes=[]),old=id&&N0.find(n=>n.id===id);
   if(old&&old.done){fs.bulk=null;closeSheet();render();return tell(t('aiask.already'))} // 直している間に、AIが入れた
   if(old)old.text=text;else askAdd(D,text);
   askDone(D)}
 const askAdd=(D,text)=>(D.notes||(D.notes=[])).push({id:'ask-'+uid(),text,ask:fs.m,at:nowHM()});
 const askDone=D=>{D.notes=D.notes.filter(n=>n.skip!==fs.m); // 食べた文を残したので、「食べなかった」は外す
+  if(fs.bulk&&fs.bulk.lines&&fs.bulk.lines.length){fs.askId=null;fs.dirty=true;save();bulkDraw();setTop();return} // 読み取った行が残っていれば、そこへ戻る
   fs.bulk=null;save();closeSheet();render()};
 /* カロリーが分からない物を、名前だけ「AI待ち」で残す(見つからなかったとき・カロリーだけの画面) */
 /* 名前と個数の画面。残すのは「名前 2個」という1つの文だけ(AIも人も、そのまま読める)。直すときは、文の終わりの数と単位を読んで欄に戻す。id は、直している頼みごと */
 const askUnits=()=>t('aiask.units').split('|');
 function askSplit(s){const m=s.match(new RegExp('^(.*?)[\\s,]*(\\d+(?:\\.\\d+)?)\\s*('+askUnits().slice().sort((a,b)=>b.length-a.length).join('|')+')$'));return m&&m[1]?{n:m[1],q:m[2],u:m[3]}:{n:s,q:'1',u:askUnits()[0]}}
 const askOne=s=>s.length<=LIMITS.nameMax&&!/[\n、。]/.test(s); // 1品だけの短い文か(長い文は、まとめて入れる欄で直す)
-function askForm(text,id){const x=askSplit(text.trim());fs.nf=null;fs.askId=id||null;fs.askU=x.u;fs.pad='aq';fs.padNew=true;
+function askForm(text,id){const x=askSplit(text.trim());fs.nf=null;fs.askId=id||null;fs.ask0=id?{text,out:`${x.n} ${x.q}${x.u}`}:null;fs.askU=x.u;fs.pad='aq';fs.padNew=true;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <div class="form"><label for="aq-n">${t('common.name')}</label>${clrWrap('aq-n',`<input id="aq-n" value="${esc(x.n)}" placeholder="${t('common.name')}">`)}</div>
     <div class="big"><input id="aq" class="num pon" inputmode="none" value="${x.q}" aria-label="${t('food.count')}"><span id="aq-u">${esc(x.u)}</span></div>
@@ -9350,7 +9351,7 @@ function askForm(text,id){const x=askSplit(text.trim());fs.nf=null;fs.askId=id||
   const sb=$('.sh-b');if(sb)sb.scrollTop=0}
 function askUnit(u){fs.askU=u;$('#aq-u').textContent=u;fs.padNew=true;document.querySelectorAll('[data-act="asku"]').forEach(b=>{const on=b.dataset.u===u;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function askOk(){const el=$('#aq-n'),n=el.value.trim(),q=pf($('#aq').value);if(!n)return el.focus();if(tooLong(el,n,LIMITS.bulkText-20))return;
-  askPut(n+(q>0?` ${q}${fs.askU}`:''),fs.askId)}
+  const out=n+(q>0?` ${q}${fs.askU}`:'');askPut(fs.ask0&&fs.ask0.out===out?fs.ask0.text:out,fs.askId)} // さわらずに保存したら、元の文のまま(「1個」を足さない)
 function askName(text,el){text=cut(text.trim(),LIMITS.bulkText-20);if(!text)return el&&el.focus();askForm(text)}
 /* 食事のカードの姿。got=入れた(星と緑)、yet=もう時間なのに、まだ(金の点線。「まだ入れてないよ」)、later=まだ時間が来ていない(静か)、''=間食・おやすみ・先の日・AI待ち。
    印は持たず、記録と時間から毎回決める */
@@ -11708,9 +11709,10 @@ const slotUsed=()=>{try{const x=JSON.parse(lsGet(slotKey('karada.v1',SLOTNEW)))|
 function slotGo(n,ok){if(!SLOTS||![0,1,2,SLOTNEW].includes(n)||n===SLOT)return;
   const ae=document.activeElement;if(ae&&ae.blur)ae.blur(); // 打ったままの体重などを、先に入れる
   if(!ok){const m=joinSentences(unsaved?t('slot.unsaved'):'',n===SLOTNEW&&slotUsed()?t('slot.wipe'):'');if(m)return ask(m,()=>slotGo(n,true),{ok:t('slot.go')})}
-  try{if(n===SLOTNEW){const x=phRead(SLOTNEW);Object.keys(localStorage).filter(k=>k.endsWith('~'+SLOTNEW)).forEach(k=>localStorage.removeItem(k));if(typeof indexedDB!=='undefined')new Set(['',x.now,...Object.values(x.of)]).forEach(b=>indexedDB.deleteDatabase(phName(b,SLOTNEW)))}
+  try{if(n===SLOTNEW){const x=phRead(SLOTNEW);Object.keys(localStorage).filter(k=>k.endsWith('~'+SLOTNEW)||k.includes('~'+SLOTNEW+'.broken-')).forEach(k=>localStorage.removeItem(k));if(typeof indexedDB!=='undefined')new Set(['',x.now,...Object.values(x.of)]).forEach(b=>indexedDB.deleteDatabase(phName(b,SLOTNEW)))}
     localStorage.setItem(SLOTKEY,String(n))}catch(e){return tell(t('slot.ng'))}
-  pageGone=true;scrollTo(0,0);location.reload()}
+  const go=()=>{pageGone=true;scrollTo(0,0);location.reload()};
+  if(C&&!C.gone&&(C.queue||[]).length&&cstat!=='off')Promise.race([cloudFlush(),new Promise(ok=>setTimeout(ok,2000))]).then(go,go);else go()} // 送り待ちは、2秒まで待って送ってから移る(移ると、戻るまで送られないため)
 const slotDel=()=>{try{const a=JSON.parse(lsGet(SLOTDEL));return Array.isArray(a)?a.filter(x=>/^[0-9a-f]{48}$/.test(x)):[]}catch(e){return []}};
 function slotMade(tok){if(SLOT===SLOTNEW)store(SLOTDEL,JSON.stringify([...new Set([...slotDel(),tok])]))} // 「新しい人」が自分で作ったIDだけ。入れたIDは入らない
 /* 「新しい人」で作ったIDを、クラウドから消す。押した時だけ(自動で消すと、ほかの端末で使い始めたIDまで消えるため)。この端末のどこかで使っているIDには触らない */
@@ -13274,8 +13276,8 @@ document.addEventListener('click',ev=>{
   else if(a==='hkhow')openSet('sethk','#hkauto0')
   else if(a==='idset')openSet('setid','#myidcard')
   else if(a==='idx'){if(C)idKept();else{S.idHint=2;save()}keepRender()}
-  else if(a==='aimake'){const go=()=>
-    crpc('kr_ai_make',{p_token:C.token}).then(k=>{C.ai=true;C.aik=k;csave();delete S.aiTip;save();render();aiShare()}).catch(()=>tell(t('ai.make.failed')));
+  else if(a==='aimake'){const c=C,go=()=>
+    crpc('kr_ai_make',{p_token:C.token}).then(k=>{if(C!==c)return; /* 待つ間にIDが変わった */ C.ai=true;C.aik=k;csave();delete S.aiTip;save();render();aiShare()}).catch(()=>tell(t('ai.make.failed')));
     if(C.ai)ask(t('ai.remake.confirm'),go);else go()}
   else if(a==='aioff')ask(t('ai.off.confirm'),()=>crpc('kr_ai_off',{p_token:C.token}).then(()=>{C.ai=false;delete C.aik;csave();S.aiBox=null;save();render()}).catch(()=>tell(t('ai.off.failed'))));
   else if(a==='hkadd'){const h=(S.hk||{})[cur];if(!h||!h.kcal)return;const dy=mutDay(),g=dy.ex.find(isHk);if(g)g.kcal=h.kcal;else{dy.ex.push(hkRec(cur,h.kcal));popId=hkId(cur)}(S.hkDone||(S.hkDone={}))[cur]=h.kcal;save();render()}
