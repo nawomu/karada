@@ -17,6 +17,7 @@ cat.staple,主食,Staples,食品の分類の名前(食品を足す画面)。英�
 cat.fruit,果物・種,Fruit & seeds,食品の分類の名前(食品を足す画面)。英語は未確認
 cat.snack,おかず・菓子,Sides & sweets,食品の分類の名前(食品を足す画面)。英語は未確認
 cat.drink,飲み物・他,Drinks & more,食品の分類の名前(食品を足す画面)。英語は未確認
+cat.set,セット,Sets,食品を足す画面の札(作ったセットだけを並べる。食品の分類ではない)。英語は未確認
 cat.mine,マイ食品,My foods,食品の分類の名前(食品を足す画面)。英語は未確認
 cat.log,記録,History,食品の分類の名前(食品を足す画面)。英語は未確認
 exg.walk,歩く・階段,Walking & stairs,運動の一覧の見出し。英語は未確認
@@ -120,15 +121,9 @@ set.limit.confirm,セットは{n}個までです。いちばん古い「{name}�
 set.delete.confirm,セット「{name}」を削除します。記録は消えません。よろしいですか?,Delete the set “{name}”? Your records stay.,セット(食事と運動)を消す前の確認。英語は未確認
 bulk.close.confirm,まとめて入れる欄の内容は、まだ食事に入っていません。閉じてもよろしいですか?,What you typed in bulk entry isn't added to the meal yet. Close anyway?,まとめて入れる欄を閉じるとき。英語は未確認
 myfood.delete.confirm,「{name}」を削除します。これまでの記録は消えません。よろしいですか?,Delete “{name}”? Past records stay.,自分の食品を消す前の確認。英語は未確認
-set.name.prompt,セットの名前(次から、まとめて入れられます),Name this set (add it all at once next time),食事の記録をセットにするときのシート。英語は未確認
-set.name.title,セットに保存,Save as a set,食事の欄の記録をセットにするシート。英語は未確認
-set.name.pick,セットに入れる物(押すと、外したり戻したりできます),Items in this set (tap to add or remove),食事の記録をセットにするシート。英語は未確認
-set.name.save.one,{n}品をセットに保存する,Save {n} item,同じシートのボタン。英語は未確認
-set.name.save.other,{n}品をセットに保存する,Save {n} items,同じシートのボタン。英語は未確認
-set.name.none,入れる物を選んでください,Choose items,同じシートのボタン(1つも選んでいないとき)。英語は未確認
 set.name.over,※1つのセットは{n}品までです。,A set holds up to {n} items.,同じシート(品数が多いとき)。英語は未確認
 set.name.default,{meal}セット,{meal} set,はじめに入っている名前。英語は未確認
-set.name.saved,「{name}」を保存しました。食事の＋を押すと出てきます。,Saved “{name}”. Find it under the meal’s + button.,セットを保存したあと。英語は未確認
+set.name.saved,「{name}」を保存しました。食事の＋を押して、「セット」の札から、まとめて入れられます。,Saved “{name}”. Tap a meal’s + and open “Sets” to add it all at once.,セットを保存したあと。英語は未確認
 cloud.start.confirm,IDを作り、この端末の記録をクラウドにも保存します。よろしいですか?,Create an ID and also save the records on this device to the cloud?,クラウド保存を始める前。英語は未確認
 cloud.join.prompt,EMZ- で始まるIDを貼り付けてください,Paste your ID (it starts with EMZ-),IDを入れる窓。英語は未確認
 cloud.join.badCode,IDの形が違います。,That ID doesn't look right.,IDの形が違うとき。英語は未確認
@@ -478,6 +473,11 @@ food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。
 food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
 food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
+food.set.newEmpty,新しいセットを作る(空から),Create a new set (from scratch),食品を足す画面の「セット」の札。英語は未確認
+food.set.fromMeal,入れた{n}品でセットを作る,Make a set from these {n} items,食品を足す画面。その食事に入れた物から作るボタン。英語は未確認
+food.set.fromNote,{meal}に入れた物が、入っています。名前を付けて、要らない物は×で外し、足りない物は足してください。記録は、変わりません。,The items you added to {meal} are here. Name the set; remove with × or add more. Your records stay the same.,セットを作る窓(食事に入れた物から作る時)。英語は未確認
+food.set.none,まだセットがありません。よく一緒に食べる物をまとめておくと、次から1回で入れられます。,No sets yet. Group things you often eat together to add them in one go.,食品を足す画面の「セット」の札。英語は未確認
+food.set.noHit,その名前のセットは、ありません。,No set with that name.,食品を足す画面の「セット」の札。英語は未確認
 food.freqMeal,{meal}でよく食べるもの,Often eaten at {meal},食品を足す画面。英語は未確認
 food.freqOther,ほかの食事でよく食べるもの,Often eaten at other meals,食品を足す画面。英語は未確認
 food.freq,よく食べるもの,Often eaten,食品を足す画面。英語は未確認

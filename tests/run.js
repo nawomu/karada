@@ -4595,11 +4595,11 @@ test('長さの上限: 欄は打つ手を止めず、こえたまま保存する
   const a = load({ guide: 1 }), long = 'あ'.repeat(21);
   a.run("food(0,vec({kcal:100}),{m:0,id:'f1'}); S.sets=[]");
   a.click('saveset', { m: '0' });
-  assert(a.sheet().includes('data-max="20"'));
-  a.$('#ssn').value = long; a.click('savesetgo');
+  assert(a.$('#fbody').innerHTML.includes('data-max="20"'));
+  a.input({ id: 'sn', value: long }); a.click('setsave');
   assert.strictEqual(a.run('S.sets.length'), 0);
-  assert.strictEqual(a.lastCreated.textContent, '20字までです。少し短くすると保存できます。');
-  a.$('#ssn').value = 'い'.repeat(20); a.click('savesetgo');
+  assert(a.$('#smsg').textContent.startsWith('20字までです'));
+  a.input({ id: 'sn', value: 'い'.repeat(20) }); a.click('setsave');
   assert.deepStrictEqual(a.json('S.sets.map(s=>s.n)'), ['い'.repeat(20)]);
   a.run(`foodSheet(0); setOpen(null); fs.set.n='${long}'; fs.set.items=[{n:'卵',g:50,v:vec({kcal:1})}]; setSave()`);
   assert.strictEqual(a.run('S.sets.length'), 1);
@@ -4613,18 +4613,68 @@ test('長さの上限: 欄は打つ手を止めず、こえたまま保存する
   assert.strictEqual(a.$('#rg-n-c').textContent, '41/40字', '字数の所は数だけ(理由の文は、欄の下に1回だけ)');
   assert(a.$('#rg-n-c').classList.contains('over'), 'こえたことは色で知らせる');
 });
-test('セットに保存: 食事の記録から、選んだ物だけを入れる。名前の欄はそのまま。0品と上限こえは保存しない', () => {
-  const a = load({ guide: 1 }), max = a.run('LIMITS.setItems');
+test('セットに保存: 今日の食事の段から。その食事の物が入った形で、作る窓(修正と同じ窓)が開く。外して保存。記録は減らない。上限まで。終わると窓を閉じる', () => {
+  const a = load({ guide: 1 }), max = a.run('LIMITS.setItems'), body = () => a.$('#fbody').innerHTML;
   a.run("for(let i=0;i<4;i++)food(0,vec({kcal:100+i}),{m:0,id:'s'+i,n:'品'+i});S.sets=[]");
-  a.click('saveset', { m: '0' }); assert.strictEqual(a.sheet().split('data-act="sspick"').length - 1, 4); assert.strictEqual(a.run('ss.on.size'), 4);
-  a.$('#ssn').value = 'いつもの'; a.click('sspick', { id: 's1' }); a.click('sspick', { id: 's3' }); a.click('sspick', { id: 's3' }); a.click('sspick', { id: 's0' });
-  a.click('savesetgo'); assert.deepStrictEqual(a.json('S.sets.map(s=>[s.n,s.items.map(e=>e.n)])'), [['いつもの', ['品2', '品3']]]);
+  a.click('saveset', { m: '0' });
+  assert.deepStrictEqual(a.json('fs.set.items.map(e=>e.n)'), ['品0', '品1', '品2', '品3']); assert.strictEqual(a.run('fs.set.n'), '朝食セット');
+  assert.strictEqual(body().split('data-act="setrm"').length - 1, 4); assert(body().includes(tx(a, 'food.set.fromNote', { meal: '朝食' })) && body().includes('data-act="setadd"'));
+  a.input({ id: 'sn', value: 'いつもの' }); a.click('setrm', { j: '0' }); a.click('setrm', { j: '0' });
+  assert.strictEqual(a.$('#sn') && a.run('fs.set.n'), 'いつもの', '外しても、打った名前はそのまま');
+  a.click('setsave'); assert.deepStrictEqual(a.json('S.sets.map(s=>[s.n,s.items.map(e=>e.n)])'), [['いつもの', ['品2', '品3']]]);
   assert.strictEqual(a.run('getDay(cur).foods.length'), 4, '記録は減らない');
-  a.click('saveset', { m: '0' }); for (const i of [0, 1, 2, 3]) a.click('sspick', { id: 's' + i });
-  assert(a.run('ssGo()').includes('disabled')); a.click('savesetgo'); assert.strictEqual(a.run('S.sets.length'), 1);
-  a.run(`for(let i=0;i<${max};i++)food(0,vec({kcal:1}),{m:1,id:'t'+i});food(0,vec({kcal:1}),{m:1,id:'tz'})`);
-  a.click('saveset', { m: '1' }); assert.strictEqual(a.run('ss.on.size'), max); a.click('sspick', { id: 'tz' }); assert.strictEqual(a.run("ss.on.has('tz')"), false);
-  a.click('sspick', { id: 't0' }); a.click('sspick', { id: 'tz' }); assert.strictEqual(a.run("ss.on.has('tz')"), true);
+  assert(!a.run("$('#sheet').classList.contains('show')") || a.run('!fs||!fs.set'), '今日の画面から開いた時は、終わると閉じる');
+  // 全部外すと、保存しない
+  a.click('saveset', { m: '0' }); for (let i = 0; i < 4; i++) a.click('setrm', { j: '0' });
+  a.click('setsave'); assert.strictEqual(a.run('S.sets.length'), 1); assert.strictEqual(a.$('#smsg').textContent, tx(a, 'food.set.needFood'));
+  // 上限より多い食事は、上限までを入れて、そう知らせる
+  a.run(`for(let i=0;i<${max + 1};i++)food(0,vec({kcal:1}),{m:1,id:'t'+i})`);
+  a.click('saveset', { m: '1' }); assert.strictEqual(a.run('fs.set.items.length'), max); assert(body().includes(tx(a, 'set.name.over', { n: max })));
+  // 作る窓は1つ(古い「選ぶ窓」は無い)
+  for (const w of ['saveSetSheet', 'savesetgo', 'sspick']) assert(!APPSRC.includes(w), w);
+});
+test('セットの入口: 札「セット」を押すと、作ったセットだけが並ぶ。押すと入る。直す・消す・作るもここ。0個の時は案内。行の部品は1つ', () => {
+  const a = load({ guide: 1 }), list = () => a.$('#flist').innerHTML, body = () => a.$('#fbody').innerHTML;
+  a.run("S.sets=[];foodSheet(1)");
+  assert(body().includes('data-act="cat" data-c="set"'), '札がある'); assert(a.json('CATS')[1] === 'set' && tx(a, 'cat.set') === 'セット');
+  assert(!body().includes('class="link" style="display:block;min-height:40px;margin-left:auto" data-act="newset"'), '小さい文字のリンクは、やめた');
+  a.click('cat', { c: 'set' });
+  assert(list().includes(tx(a, 'food.set.none')) && list().includes('data-act="newset"') && !list().includes('data-from="meal"'), list());
+  assert(!list().includes('data-act="pick"') && !list().includes('data-act="qadd"'), '食品の行は出さない');
+  // 空から作る:記録には入らない事を言う
+  a.click('newset'); assert(body().includes(tx(a, 'food.set.note')) && a.run('fs.set.items.length') === 0);
+  a.input({ id: 'sn', value: 'あさ' }); a.run("fs.set.items=[{n:'卵',g:50,v:vec({kcal:150})},{n:'パン',g:60,v:vec({kcal:250})}]"); a.click('setsave');
+  assert.strictEqual(a.run('S.sets.length'), 1); assert.strictEqual(a.run('fs.cat'), 'set', '作った後は、同じ札にもどる');
+  a.run("S.sets.push({id:'st-x',n:'よる',items:[{n:'肉',g:100,v:vec({kcal:200})}]});foodList()");
+  assert.strictEqual(list().split('data-act="useset"').length - 1, 2); assert.strictEqual(list().split('data-act="editset"').length - 1, 2); assert.strictEqual(list().split('data-act="delset"').length - 1, 2);
+  // 字を打つと、名前でしぼる
+  a.run("fs.q='よる';foodRows()"); assert.strictEqual(list().split('data-act="useset"').length - 1, 1);
+  a.run("fs.q='zzz';foodRows()"); assert(list().includes(tx(a, 'food.set.noHit'))); a.run("fs.q='';foodRows()");
+  // 押すと入る
+  a.click('useset', { id: a.run('S.sets[0].id') }); assert.deepStrictEqual(a.json('getDay(cur).foods.map(e=>[e.n,e.m])'), [['卵', 1], ['パン', 1]]);
+  // 行を作る所は1つ
+  assert.strictEqual(APPSRC.split('data-act="useset"').length - 1, 1); assert.strictEqual(APPSRC.split('data-act="editset"').length - 1, 1);
+});
+test('セットの入口: 2品より多く入れると「入れた◯品でセットを作る」がボタンで出る(一覧の上・確認の画面・セットの札)。押すと、入れた物が入った窓。やめても作っても、入れた物は残って、元の画面にもどる', () => {
+  const a = load({ guide: 1 }), mk = () => a.$('#fmk').innerHTML, body = () => a.$('#fbody').innerHTML;
+  a.run("S.sets=[];foodSheet(1)"); assert.strictEqual(mk(), '');
+  a.run("addCopies([{n:'ラーメン',g:500,v:vec({kcal:90})}],1)"); assert.strictEqual(mk(), '', '1品では出さない');
+  a.run("addCopies([{n:'ぎょうざ',g:120,v:vec({kcal:200})}],1)");
+  assert(mk().includes('class="mkset"') && mk().includes('data-act="newset" data-from="meal"') && plain(mk()).includes(plain(tx(a, 'food.set.fromMeal', { meal: '昼食', n: 2 }))), mk());
+  a.run('mealOpen()'); assert(body().includes('data-from="meal"'), '確認の画面にも出る'); a.click('back');
+  a.click('cat', { c: 'set' }); assert(a.$('#flist').innerHTML.includes('data-from="meal"') && mk() === '', '札の中では、下の1つだけ'); a.click('cat', { c: 'all' }); assert(mk() !== '');
+  // 押す → 入れた物が入った窓。名前は初めから入っている
+  a.click('newset', { from: 'meal' });
+  assert.deepStrictEqual(a.json('fs.set.items.map(e=>[e.n,e.g])'), [['ラーメン', 500], ['ぎょうざ', 120]]); assert.strictEqual(a.run('fs.set.n'), '昼食セット');
+  assert(body().includes('ラーメン') && body().includes('ぎょうざ') && body().includes('data-act="setadd"') && body().split('data-act="setrm"').length - 1 === 2);
+  // やめる → 元の一覧。入れた物は残る
+  a.click('back'); assert.strictEqual(a.run('S.sets.length'), 0); assert.strictEqual(a.run('getDay(cur).foods.length'), 2); assert(a.run('fs.set===null&&fs.added.length===2') && mk() !== '');
+  // 作る → 元の一覧。入れた物は残る。記録は変わらない
+  a.click('newset', { from: 'meal' }); a.click('setrm', { j: '1' }); a.click('setsave');
+  assert.deepStrictEqual(a.json('S.sets.map(s=>[s.n,s.items.map(e=>e.n)])'), [['昼食セット', ['ラーメン']]]);
+  assert.deepStrictEqual(a.json('getDay(cur).foods.map(e=>e.n)'), ['ラーメン', 'ぎょうざ']); assert(a.run('fs.set===null&&fs.added.length===2'));
+  // 出す線は1か所
+  assert.strictEqual(a.run('SETFROM'), 2); assert.strictEqual(APPSRC.split('data-from="meal"').length - 1, 1);
 });
 test('長さの上限: 日記とひとことは、こえた文を切って保存せず、残したまま知らせる', () => {
   const a = load({ guide: 1 });

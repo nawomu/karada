@@ -170,7 +170,7 @@ function snapshot(load, raw) {
   for (let m = 0; m < 4; m++) sheet('食事を足す' + m, `foodSheet(${m})`, ['#sheet', '#fbody', '#flist'], LISTMAX * 3);
   sheet('食事を足す・さがす', "foodSheet(0); fs.q='卵'; foodRows()", ['#flist'], LISTMAX);
   sheet('食事を足す・見つからない', "foodSheet(0); fs.q='zzzz'; foodRows()", ['#flist']);
-  sheet('食事を足す・料理', "foodSheet(0); fs.cat=CATS[1]; foodList()", ['#flist'], LISTMAX);
+  sheet('食事を足す・料理', "foodSheet(0); fs.cat=CAT.dish; foodList()", ['#flist'], LISTMAX);
   sheet('食事を足す・マイ食品', "foodSheet(0); fs.cat=CATS[CATS.length-1]; foodList()", ['#flist']);
   sheet('食事を足す・並べ替え', "foodSheet(0); fs.sort=SORTS[1][0]; foodList()", ['#flist'], LISTMAX);
   sheet('入れた分', "foodSheet(0); addCopies(S.sets[0].items,0,'まとめ')", ['#fadd']);
@@ -228,8 +228,9 @@ function dialogs(a, out) {
   run("foodSheet(0); newFoodForm(0); delMyFood(); closeSheet()");
   a.click('delset', { id: a.run('giveIds(S);S.sets.find(x=>x.n==="朝のセット").id') });
   run("for(let i=0;i<13;i++)food(0,vec({kcal:10}),{m:3})");
-  a.click('saveset', { m: '3' }); out.push('== セットに保存\n' + plainText(a.sheet()));
-  run("$('#ssn').value='新しいセット'"); a.click('savesetgo');
+  a.click('saveset', { m: '3' }); out.push('== セットに保存\n' + plainText(a.$('#fbody').innerHTML));
+  a.input({ id: 'sn', value: '新しいセット' }); a.click('setsave');
+  run("foodSheet(3); fs.cat=CAT.set; foodList()"); out.push('== 食事を足す・セットの札\n' + plainText(a.$('#flist').innerHTML)); run('closeSheet()');
   a.click('cstart');
   run("prompt=(m,d)=>{__d.push('prompt: '+m);return ''}"); a.click('cjoin');
   run("prompt=()=>'xyz'"); a.click('cjoin');
