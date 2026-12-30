@@ -1090,6 +1090,17 @@ test('目安の内訳: いつもは出さず、目安の行を押すと「目安
   assert(v.indexOf('class="card move-card') < v.indexOf('data-act="span"') && /data-act="span"[^>]*>[^<]*<\/button><\/div><div class="card"><div class="sec-h"><h2>この3日間/.test(v), '日数のボタンは、直近の日の段のすぐ上');
   a.run('S.hideK=true;render()'); assert(!a.view().includes('go-why') && a.view().includes('<button class="why" data-act="why">'), '数字をかくす人は、言葉の行から開く');
 });
+test('一覧の行: ほかの大きさ(500ml缶・びん)を、行のすぐ下のボタンで1回で入れる。「＋」は1つめの大きさのまま', () => {
+  const a = load({ guide: 1 }), id = a.run("FID[FOODS.findIndex(f=>f[0]==='ビール')]"), rec = () => a.json(`getDay(cur).foods.filter(e=>e.fid==='${id}').map(e=>e.g)`);
+  a.run('foodSheet(2)'); const chips = a.run(`sizeChips(FOODS[FID.indexOf('${id}')])`);
+  for (const w of ['500ml缶', '中びん1本', '大びん1本']) assert(chips.includes('＋ ' + w), w);
+  assert(chips.includes(`data-act="qadd" data-id="${id}" data-g="500"`) && !chips.includes('＋ 350ml缶'), '1つめの大きさは「＋」が入れるので、出さない');
+  a.click('qadd', { id, g: '500' }); assert.deepStrictEqual(rec(), [500]);
+  a.click('qadd', { id }); assert.deepStrictEqual(rec(), [850], '同じ食品を続けて入れると、1行にまとまる(今までどおり)。「＋」は1つめの大きさ 350');
+  a.click('qadd', { id, g: '99999' }); assert.deepStrictEqual(rec(), [1200], '表に無い大きさは、1つめの大きさで入る');
+  assert.strictEqual(a.run("sizeChips(FOODS[FOODS.findIndex(f=>f[0]==='きんぴらごぼう')])"), '', 'ほかの大きさが無い食品には、出さない');
+  for (const n of ['黒ビール', 'スーパードライ(アサヒビール)']) assert(a.run(`sizeChips(FOODS[FOODS.findIndex(f=>f[0]==='${n}')])`).includes('中びん1本'), n);
+});
 test('汁を飲んだ割合: 表に「汁の塩分」がある麺だけ選べる。残した分だけ塩分を引き、記録に印 soup を残す。直す画面で元にもどせる。次は、前の割合で入る', () => {
   const a = load({ guide: 1 }), body = () => a.$('#fbody').innerHTML;
   const id = a.run("FID[FOODS.findIndex(f=>f[0]==='しょうゆラーメン')]"), share = a.run(`SOUP['${id}']`), salt = a.run(`FOODS[FID.indexOf('${id}')][IX.salt+FV]`);

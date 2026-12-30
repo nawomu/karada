@@ -1662,3 +1662,4 @@ food.soup.note,汁を残した分だけ、塩分を引きます(目安の数字�
 food.soup.row,汁{n}%,soup {n}%,今日の画面の食事の行。汁を残した記録。英語は未確認
 settings.snsName,みんなの日記の表示名,Display name in Everyone’s diary,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
 settings.snsName.note,みんなの日記で、ほかの人に見える名前です。ニックネームとは別に決められます。,This is the name others see in Everyone’s diary. It can differ from your nickname.,設定の「名前とID」。みんなの日記に参加中の人だけに出る。英語は未確認
+food.qadd.size,{name}を、{unit}で入れる,Add {name}: {unit},食品の一覧の行の下。ほかの大きさで1回で入れるボタン。英語は未確認
