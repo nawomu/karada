@@ -141,6 +141,7 @@ import.confirm.lost.one,いまの記録を、読み込んだファイルの内�
 import.confirm.lost.other,いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?,Replace your current records with the ones in this file? {n} records that aren't in the file will also be deleted from the cloud and your other devices. This can't be undone.,同じ確認(クラウドから消える記録があるとき)。英語は未確認
 import.failed,このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。,Couldn't read this file. Choose one made with Export.,読み込めないファイルのとき。英語は未確認
 common.close,閉じる,Close,どの画面でも使う言葉。英語は未確認
+common.clearField,欄の字を全部消す,Clear this field,欄の右はしの×(読み上げ用)。英語は未確認
 common.today,今日,Today,どの画面でも使う言葉。英語は未確認
 common.thisDay,この日,This day,どの画面でも使う言葉。英語は未確認
 common.yesterday,昨日,Yesterday,どの画面でも使う言葉。英語は未確認
@@ -472,6 +473,7 @@ food.set.meta.one,セット・{n}品,Set · {n} item,食品を足す画面。英
 food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。英語は未確認
 food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
 food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
+food.set.all,セットをすべて見る({n}) ›,See all sets ({n}) ›,食品を足す画面。開いた時に出すセットは少しだけなので、残りを「セット」の札で見るリンク。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
 food.set.newEmpty,新しいセットを作る(空から),Create a new set (from scratch),食品を足す画面の「セット」の札。英語は未確認
 food.set.fromMeal,入れた{n}品でセットを作る,Make a set from these {n} items,食品を足す画面。その食事に入れた物から作るボタン。英語は未確認
@@ -1229,7 +1231,6 @@ home.move,置いたアプリは、はじめは空です。先にここで「{exp
 dlg.yes,はい,Yes,確認の窓の、進めるボタン。英語は未確認
 dlg.replace,置きかえる,Replace,確認の窓の、進めるボタン(同じ名前のセット、読み込み)。英語は未確認
 dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
-z.who,ブロッコZ,Brocco Z,今日の画面。ひとことのふきだしの上に出す名前
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.next,次は{n}だな。{food}なんか、どうだ。,Next up: {n}. How about {food}?,上で声をかけるブロッコZを押したとき。英語は未確認
 z.nextHard,{n}が足りん。{food}を食え。,You need {n}. Eat {food}.,同じ。言い方が「ビシッと」のとき。英語は未確認

@@ -248,7 +248,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .quick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--edge);border-radius:14px;background:var(--field)}
 .quick .x{width:40px;height:40px;flex:none;border-radius:50%;color:var(--sub);font-size:16px}
 body.open{overflow:hidden} .sh-b{overscroll-behavior:contain}
-.quick b{display:block;font-size:14px} .quick small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick b{display:block;font-size:14px} .quick b.el1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .quick small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.quick{display:block}
 .quick>button:not(.x){min-height:40px}
 .sitelinks{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:0 6px} a.link,a.btn{display:inline-flex;align-items:center;justify-content:center} a.btn{text-decoration:none}
@@ -284,8 +284,6 @@ body.welcome nav{display:none}
 .wt-m span{font-size:12px;color:var(--sub);line-height:1.5} .wt-m b{color:var(--ink)} .wt-m em{font-style:normal;font-size:13px;font-weight:700;color:var(--food);line-height:1.5} .wt-r{flex:1;min-width:0;max-width:150px;margin-left:auto}
 .coach{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;text-align:left} .coach .logo{flex:none;width:66px;height:66px;margin:-2px 6px -2px 0;overflow:visible;pointer-events:none;transform:scaleX(-1)}
 .coach span{flex:1;min-width:0;position:relative;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge);font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere} .coach span::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border:solid var(--edge);border-width:1px 1px 0 0;transform:rotate(45deg)}
-.zline{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:44px;margin:-4px 0 10px;padding:0 4px;text-align:left;font-size:14px;max-width:100%} /* ひとことは、絵を置かずにふきだしだけ(ブロッコZは上の1人) */
-.zline small{font-size:12px;font-weight:700;color:var(--sub);line-height:1.3;padding-left:6px} .zline span{word-break:keep-all;overflow-wrap:anywhere;position:relative;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.45} .zline span::before{content:"";position:absolute;left:16px;top:-6px;width:10px;height:10px;background:var(--card);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
@@ -486,6 +484,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .fadd li button{flex:none;min-height:40px;min-width:40px;padding:6px 4px 6px 10px;text-decoration:underline;font-weight:700}
 /* .gone は別の所で「消える」に使っているので、戻した行は undone */
 .fadd li.undone span{color:var(--sub);text-decoration:line-through} .fadd li.undone em{flex:none;font-style:normal;font-size:12px;color:var(--sub)}
+.clrw{position:relative} .clrw>input{padding-right:48px} .clrb{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--sub);font-size:18px} .clrw>input:placeholder-shown+.clrb{display:none} /* 欄を空にする×(clrWrap)。字が無い時は出さない。欄には placeholder が要る */
 .micw{position:relative} .micw>input,.micw>textarea,.bulk .micw>textarea{padding-right:54px}
 .micb{position:absolute;right:3px;top:3px;width:44px;height:42px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}
 .micb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -886,6 +885,7 @@ const WORDS={
 'import.confirm.lost.other':['いまの記録を、読み込んだファイルの内容で置きかえます。ファイルに無い記録{n}件は、クラウドとほかの端末からも消えます(元に戻せません)。よろしいですか?','Replace your current records with the ones in this file? {n} records that aren\'t in the file will also be deleted from the cloud and your other devices. This can\'t be undone.'],
 'import.failed':['このファイルは読み込めませんでした。「書き出す」で作ったファイルを選んでください。','Couldn\'t read this file. Choose one made with Export.'],
 'common.close':['閉じる','Close'],
+'common.clearField':['欄の字を全部消す','Clear this field'],
 'common.today':['今日','Today'],
 'common.thisDay':['この日','This day'],
 'common.yesterday':['昨日','Yesterday'],
@@ -1217,6 +1217,7 @@ const WORDS={
 'food.set.meta.other':['セット・{n}品','Set · {n} items'],
 'food.set.editAria':['セット「{name}」を修正','Edit set “{name}”'],
 'food.set.deleteAria':['セット「{name}」を削除','Delete set “{name}”'],
+'food.set.all':['セットをすべて見る({n}) ›','See all sets ({n}) ›'],
 'food.set.new':['セットを作る','Create a set'],
 'food.set.newEmpty':['新しいセットを作る(空から)','Create a new set (from scratch)'],
 'food.set.fromMeal':['入れた{n}品でセットを作る','Make a set from these {n} items'],
@@ -1974,7 +1975,6 @@ const WORDS={
 'dlg.yes':['はい','Yes'],
 'dlg.replace':['置きかえる','Replace'],
 'dlg.ok':['OK','OK'],
-'z.who':['ブロッコZ','Brocco Z'],
 'z.aria':['ブロッコZのひとこと:{text} 押すと次へ','Brocco Z says: {text} Tap for another'],
 'z.next':['次は{n}だな。{food}なんか、どうだ。','Next up: {n}. How about {food}?'],
 'z.nextHard':['{n}が足りん。{food}を食え。','You need {n}. Eat {food}.'],
@@ -3762,7 +3762,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.138'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.139'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -3801,7 +3801,8 @@ const LIMITS={
   setItems:12,      // 1つのセットの品数。同上
   setLoad:60,       // 読み込みで受けつけるセットの数。理由の記録なし(上限より多い古いデータを捨てないためと推測)
   nickname:20,      // ニックネーム(呼び名)の字数。一覧や文の1行に収まる長さ(経緯 2026-12-25)
-  setName:20,       // セットの名前の字数。理由の記録なし(一覧の1行に収めるためと推測)
+  setName:40,       // セットの名前の字数。前は20(理由の記録なし)。中身を並べた名前(「タウリン、ビタミンC、クエン酸…」)が入らなかったので、40に(2026-12-30。阿部さん「20文字の根拠はあるのかな」)。一覧では1行で「…」
+  setQuick:2,       // 入れる画面を開いた時に、上に出すセットの数(新しい物から)。全部出すと、食べ物の行が下へ行く。残りは「セット」の札の中(2026-12-30)
   myFoodLoad:300,   // 読み込みで受けつける自分の食品の数。1つ約200バイト(確認事項「続けて入れる・まとめて入れる」)
   aiSeen:300,       // AIの記録を「確かめた」と覚える件数。理由の記録なし(端末の保存が増え続けないためと推測)
   cmSeen:500,       // 見たコメントを覚える件数(確認事項「端末ごと」)。500の理由の記録なし
@@ -7959,8 +7960,9 @@ const toneKey=()=>cleanType(S.type).tone==='hard'?'hard':'soft'; // 言い方。
 const zTone=()=>toneKey()==='hard'?ZHARD:ZLINES;
 /* 上で声をかけるブロッコZ(右はし。左を向く)。今やることを1つだけ言う:多めの日はしおれる → 3食そろったら喜ぶ → 今入れた食事をほめる → まだの食事を聞く → ほめる。
    印は持たず、記録と時間から毎回決める。姿(ZMODE の名前)もここで決める。体つきのこと・食べないことは言わない(言葉の点検は tools/neta.js) */
-let coachOn=null,coachJust=null,coachTap=0;
-function coachNow(state){if(S.hideZ||cur!==TODAY()||isRest(cur))return null;const has=SKIPMEALS.map(m=>getDay(cur).foods.some(f=>f.m===m)),on=mealsIn(cur),m=Math.min(nowMeal(),2);
+let coachOn=null,coachJust=null,coachTap=0,coachK=null; // coachK=前に出した吹き出しの種類。種類が変わったら、話の続きをやめて、様子に合う言葉から
+function coachNow(state){if(S.hideZ||cur!==TODAY())return null;if(isRest(cur))return {k:'rest',pose:'stand'}; // おやすみの日は、おやすみの言葉(前は、下のひとことの段が言っていた)
+  const has=SKIPMEALS.map(m=>getDay(cur).foods.some(f=>f.m===m)),on=mealsIn(cur),m=Math.min(nowMeal(),2);
   if(coachOn&&coachOn.k===cur){const i=has.findIndex((x,j)=>x&&!coachOn.has[j]);if(i>=0){coachJust=i;coachTap=0}}else coachJust=null;
   coachOn={k:cur,has};if(coachJust!=null&&!has[coachJust])coachJust=null;
   if(state==='over')return {k:'much',pose:'sad'};
@@ -7971,7 +7973,10 @@ function coachNow(state){if(S.hideZ||cur!==TODAY()||isRest(cur))return null;cons
   const last=has.lastIndexOf(true);return last>=0?{k:'done'+last,pose:'good',tip:true}:{k:'any',pose:'stand'}}
 /* 押すと、足りない栄養素とおすすめの食べ物を1つ。計算は「今日とるとよいもの」と同じ advise */
 function coachTip(){const a=advise(viewStats()).tips.find(x=>x.c.length);if(!a)return '';const o={n:N[a.i][1],food:a.c[0].n};return toneKey()==='hard'?t('z.nextHard',o):t('z.next',o)}
-function coachLine(state){const c=coachNow(state);if(!c)return '';const l=zTone()[c.k],day=Math.round(Date.parse(cur)/864e5),text=c.text||(c.tip&&coachTap%2===1&&coachTip())||l[(day+Math.ceil(coachTap/(c.tip?2:1)))%l.length];
+/* 話す場所は、この吹き出し1つ(阿部さん 2026-12-30「ここにコメントだけあっても、いまいち」。カロリーの段の下の、絵なしのひとことの段は外した)。
+   はじめは、様子に合う言葉。押すたびに、次の話(zText:様子・栄養の話・小さい運動・たまに当たり)。ほめている時は、3回に1回、足りない栄養素とおすすめ(coachTip)。
+   押すと別の所へ行く吹き出し(食事を聞く・昨日を聞く)は、言葉を回さない */
+function coachLine(state){const c=coachNow(state);if(!c)return '';if(coachK!==c.k){coachK=c.k;coachTap=0}const l=zTone()[c.k],day=Math.round(Date.parse(cur)/864e5),go=!!c.day||c.m!=null,text=c.text||(!go&&coachTap?(c.tip&&coachTap%3===1&&coachTip())||zText(state):l[day%l.length]);
   return `<button class="coach" data-act="${c.day?'goto':c.m!=null?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${c.m!=null?` data-m="${c.m}"`:''} aria-label="${c.m!=null?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:t('z.aria',{text})}"><span>${text}</span>${zStill(c.pose)}</button>`}
 const ZRARE=8;let zTap=0;
 function zText(state){const Z=zTone();const d=getDay(cur),day=Math.round(Date.parse(cur)/864e5);
@@ -7979,7 +7984,6 @@ function zText(state){const Z=zTone();const d=getDay(cur),day=Math.round(Date.pa
   const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],n=day+zTap-Math.floor(zTap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
   const turn=[own,ZFACT,Z.any,ZFACT,isRest(cur)||d.ex.length?[]:ZNUDGE,ZFACT].filter(l=>l.length),at=n%turn.length,l=turn[at],per=turn.filter(x=>x===l).length; // 様子 → 話 → いつでも → 話 → 小さい運動 → 話。2回に1回は、栄養などの話
   return l[(Math.floor(n/turn.length)*per+turn.slice(0,at).filter(x=>x===l).length)%l.length]}
-const zLine=state=>{if(S.hideZ||cur!==TODAY())return '';const text=zText(state);return `<button class="zline" data-act="znext" aria-label="${t('z.aria',{text})}"><small>${t('z.who')}</small><span>${text}</span></button>`};
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる
    (調べたこと:調査/人に配る前の宿題.md の2章)。iPad は Mac と名乗るので、指で押せる数で見分ける */
 const isIOS=()=>{const n=navigator;return /iP(hone|ad|od)/.test(n.userAgent||'')||(n.platform==='MacIntel'&&n.maxTouchPoints>1)};
@@ -8139,7 +8143,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   ${note}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
   <div class="card">${cur===TODAY()?weightTop():''}<div class="hero">${top}${bar}${nums}</div>
     ${why}${planHint(lo0,hi0)}
-  </div>${lack}${zLine(state)}
+  </div>${lack}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
   let h2=''; // 記録の欄を上に、ふり返りを下に並べる
   // 直近の日を並べて見る(記録のない日も出す。週の区切りはなく、いつも「今日までの○日」)
@@ -10415,6 +10419,8 @@ function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)retu
    どこで開いていても、まず始めてみる(ホーム画面の iPhone では使えないと決めつけて試さずにいたら、BuyMemoZ では使えていた)。始められなかったときだけ、キーボードのマイクを案内する。
    黙ると止まるブラウザがあるので、もう一度押すまで聞き続ける。1分だれも話さなければ止める */
 const MICICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+/* 欄の右はしに、1回で字を全部消す×を付ける(阿部さん 2026-12-30)。はじめから字が入る欄に使う。消した後も、欄にカーソルを残す */
+const clrWrap=(id,field)=>`<div class="clrw">${field}<button type="button" class="clrb" data-act="clr" data-for="${id}" aria-label="${t('common.clearField')}">×</button></div>`;
 const micWrap=(id,field)=>`<div class="micw">${field}<button class="micb" data-act="mic" data-for="${id}" aria-label="${t('mic.aria')}" aria-pressed="false">${MICICON}</button></div>`;
 /* 止めた聞き手は、「終わった」の知らせ(onend)が来るまで micOld に置く(G21。2026-12-29)。
    iPhone では、前の聞き手が終わりきる前に次を始めると、「聞いています」のまま字が入らない事がある(阿部さんの報告。実機では未確認)。そこで、
@@ -10603,7 +10609,7 @@ function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
   // 前に食べた物:この食事の分→ほかの食事の分→数字の入っていない物
   const rec=(fs.freq||[]).map((e,i)=>[e,i]),has=rec.filter(x=>!blankRec(x[0])),rows=a=>a.map(([e,i])=>recRow(e,i,'refpick','refood')).join(''),head=(a,text)=>a.length?`<p class="note" style="margin:8px 0 0">${text}</p>${rows(a)}`:'';
   const quick=fs.look?'':(L?lastRow():'')+
-    sets.map(st=>setRowH(st,true)).join('')+
+    sets.slice(-LIMITS.setQuick).reverse().map(st=>setRowH(st,false)).join('')+(sets.length>LIMITS.setQuick?`<button class="link" style="display:block;min-height:40px;margin:-2px 0 6px auto" data-act="cat" data-c="${CAT.set}">${t('food.set.all',{n:sets.length})}</button>`:'')+ // 開いた時は、新しい物から少しだけ。全部と、直す・消すは「セット」の札の中
     head(has.filter(x=>x[1]<n),t('food.freqMeal',{meal:MEALS[fs.m]}))+
     head(has.filter(x=>x[1]>=n),n?t('food.freqOther'):t('food.freq'))+rows(rec.filter(x=>blankRec(x[0]))); // セットを作る所は、「セット」の札の中と、下の #fmk(2品より多く入れた時)
   $('#fbody').innerHTML=`${micWrap('q',`<input class="search" id="q" type="search" autocomplete="off" placeholder="${t('food.search.ph')}" value="${esc(fs.q)}" aria-label="${t('food.search')}">`)}
@@ -10787,7 +10793,7 @@ function putSet(k,ed,set,done,ok){const list=S[k]||(S[k]=[]),now=ed&&setBy(k,ed.
 function setDrop(k,id,done){const st=setBy(k,id);if(!st)return done();askDel(t('set.delete.confirm',{name:st.n}),()=>{S[k]=S[k].filter(x=>x.id!==id);save();done()})}
 /* セットの行(入れる画面)。作る所は、ここ1つ。full=直す・消すのボタンも出す(開いた時の並びと「セット」の札)。さがした時の並びは、押すと入る事を言葉で足す */
 const setRowH=(st,full)=>{const meta=t('food.set.meta',{n:st.items.length,count:st.items.length})+(S.hideK?'':`${dot()}<span class="num">${kcalOf(st.items)}</span>kcal`);
-  return `<div class="quick"><button data-act="useset" data-id="${esc(st.id)}" style="flex:1;min-width:0;text-align:left"><b>${esc(st.n)}</b><small>${full?meta:t('food.set.metaTap',{meta})}</small></button>${full?`<button class="chip" data-act="editset" data-id="${esc(st.id)}" aria-label="${t('food.set.editAria',{name:esc(st.n)})}">${t('common.edit')}</button><button class="x" data-act="delset" data-id="${esc(st.id)}" aria-label="${t('food.set.deleteAria',{name:esc(st.n)})}">×</button>`:''}</div>`};
+  return `<div class="quick"><button data-act="useset" data-id="${esc(st.id)}" style="flex:1;min-width:0;text-align:left"><b class="el1">${esc(st.n)}</b><small>${full?meta:t('food.set.metaTap',{meta})}</small></button>${full?`<button class="chip" data-act="editset" data-id="${esc(st.id)}" aria-label="${t('food.set.editAria',{name:esc(st.n)})}">${t('common.edit')}</button><button class="x" data-act="delset" data-id="${esc(st.id)}" aria-label="${t('food.set.deleteAria',{name:esc(st.n)})}">×</button>`:''}</div>`};
 /* セットを作るボタン。その食事に2品より多く入っていれば、「入れた◯品で」(中身を入れた形で、作る窓が開く) */
 const SETFROM=2; // 「入れた◯品でセットを作る」を出す品数(1品では、セットにする意味がうすい。今日の画面の段と同じ線)
 const setMakeBtn=n=>n>=SETFROM?`<button class="mkset" data-act="newset" data-from="meal">＋ ${t('food.set.fromMeal',{meal:MEALS[fs.m],n})}</button>`:'';
@@ -10797,7 +10803,7 @@ function setList(){const qs=fs.q.trim()?qForms(fs.q):[],all=S.sets||[],sets=all.
     setMakeBtn(mealIts().length)+`<button class="btn ghost sq" style="margin-top:8px" data-act="newset">＋ ${t('food.set.newEmpty')}</button>`}
 const setDone=()=>{if(fs.setRet==='close'){closeSheet();render()}else backToList()}; // 作り終えた・やめた後の戻り先。今日の画面から開いた時は、窓を閉じる
 const setHead=(st,back)=>`<button class="chip" data-act="${back}">${t('common.back')}</button><h3 style="margin:14px 0 0">${st.orig==null?t('food.set.new'):t('food.set.editTitle')}</h3>`;
-const setName=(st,eg)=>`<div class="form"><label for="sn">${t('food.set.nameLabel')}</label><input id="sn" data-max="${SETNAMEMAX}" placeholder="${t('common.eg',{text:eg})}" value="${esc(st.n)}"></div>${countBox('sn',SETNAMEMAX,st.n)}`;
+const setName=(st,eg)=>`<div class="form"><label for="sn">${t('food.set.nameLabel')}</label>${clrWrap('sn',`<input id="sn" data-max="${SETNAMEMAX}" placeholder="${t('common.eg',{text:eg})}" value="${esc(st.n)}">`)}</div>${countBox('sn',SETNAMEMAX,st.n)}`;
 const setFoot=(st,cls,save,del)=>`<p class="note" id="smsg" style="color:var(--warn)" role="alert" hidden></p>
   <button class="go ${cls}" style="margin-top:12px" data-act="${save}">${t('common.save')}</button>
   ${st.orig!=null?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px;color:var(--warn)" data-act="${del}">${t('food.set.delete')}</button>`:''}`;
@@ -11398,8 +11404,8 @@ document.addEventListener('click',ev=>{
   else if(a==='wid'){if(!C){wid=true;b.disabled=true;wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
   else if(a==='wstart')wDone(1);
   else if(a==='wskip'){saveNick($('#nick'));nickDraft=null;wDone(4)}
-  else if(a==='coach'){coachTap++;keepRender();zWake();jelly('#view .coach span','jr')}
-  else if(a==='znext'){zTap++;keepRender();zPoke();jelly('#view .zline span','jr')}
+  else if(a==='clr'){const el=$('#'+d.for);if(el){el.value='';onInput(el);if(el.focus)el.focus()}} // 欄を空にする×。字を打った時と同じ所(onInput)を通す
+  else if(a==='coach'){coachTap++;zTap++;keepRender();zPoke();jelly('#view .coach span','jr')}
   else if(a==='whome')openHome();
   else if(a==='whomex'){S.homeHint=2;save();keepRender()}
   else if(a==='wtype')openType();
@@ -11601,7 +11607,8 @@ document.addEventListener('click',ev=>{
 });
 // シートの中身が入れ替わって押したボタンが消えたときは、シートにフォーカスを戻す
 document.addEventListener('click',()=>{if(document.body.classList.contains('open'))intoSheet()});
-document.addEventListener('input',ev=>{const el=ev.target;
+document.addEventListener('input',ev=>onInput(ev.target));
+function onInput(el){
   unrefuse(el);
   if(el.id==='nick')nickDraft=el.value;
   if(el.classList&&el.classList.contains('grow'))growOne(el);
@@ -11624,7 +11631,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   else if(el.id==='snsname')snsV.name=el.value;
   else if(el.id==='snsnm'){if(snsS)snsS.name=el.value}
   else if(el.id==='snsbio'){if(snsS)snsS.bio=el.value}
-});
+}
 document.addEventListener('change',ev=>{const el=ev.target;
   if(el.id==='mine'){joinMust=!el.checked;joinReady();return}
   if(el.id==='nick'){nickDraft=el.value;saveNick(el);return}

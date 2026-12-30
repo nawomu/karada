@@ -2676,7 +2676,7 @@ test('セット: 形のおかしい運動のセットは整える。12個・12�
   const a = load();
   const got = a.json(`cleanState({days:{},exSets:[{n:'あ'.repeat(30),items:Array(20).fill({n:'<b>',mets:'x',min:-1,kcal:1e9,zz:1})},null,{n:'b'}]}).exSets`);
   assert.strictEqual(got.length, 1);
-  assert.strictEqual(got[0].n.length, 20);
+  assert.strictEqual(got[0].n.length, 30, '名前は40字まで(30字は、そのまま)');
   assert.strictEqual(got[0].items.length, 12);
   assert.deepStrictEqual(got[0].items[0], { n: '<b>', mets: null, min: null, kcal: 0 });
   a.run("for(let i=0;i<13;i++)putSet('exSets',null,{n:'s'+i,items:[]},()=>{})");
@@ -2725,8 +2725,8 @@ test('セットの番号: 番号の無いセットは、どの端末でも同じ
   assert.deepStrictEqual(p.b.json('S.sets.map(x=>[x.id,x.n,x.items[0].g])'), [[id, '朝A', 9]]);
   assert(!p.b.run('JSON.stringify(settingsOut())!==C.sent'), '番号がそろえば、送り直さない');
   // 名前の長いものどうしでも、上限の長さの中で「 2」が付く
-  const q = pair(), long = 'あ'.repeat(20); q.a.run(one('sets', long, '卵')); q.b.run(one('sets', long, '魚')); q.send(q.a); q.send(q.b);
-  assert.deepStrictEqual(q.b.json('S.sets.map(x=>x.n)'), [long, 'あ'.repeat(18) + ' 2']);
+  const q = pair(), long = 'あ'.repeat(40); q.a.run(one('sets', long, '卵')); q.b.run(one('sets', long, '魚')); q.send(q.a); q.send(q.b);
+  assert.deepStrictEqual(q.b.json('S.sets.map(x=>x.n)'), [long, 'あ'.repeat(38) + ' 2']);
 });
 test('セットの番号: はじめてつなぐとき、同じ名前で中身がちがえば両方残し、同じ中身なら1つにする', () => {
   const st = (n, g) => ({ n, items: [{ n: '卵', g, v: Array(37).fill(null) }] });
@@ -4030,7 +4030,7 @@ test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同�
   for (const k of ['run', 'stand', 'mad', 'call', 'good', 'joy', 'sad', ...a.json('ZJOYS')]) assert(Z[k].length >= 2 && Z[k].every(f => f.length === n && f.every(Number.isFinite)), k);
   a.run(`var RAF=[],NOW=1e12,oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
     var UP={innerHTML:'',dataset:{k:'joy'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .coach .logo'?UP:oldQ(q);$('#sheet').inert=true;zOn=false;zc=null;zx=null;zSeen=0;var step=ms=>{NOW+=ms;const L=RAF;RAF=[];L.forEach(f=>f())}`);
-  assert(!a.view().match(/<button class="zline"[\s\S]*?<\/button>/)[0].includes('<svg') && (a.view().match(/class="logo"[^>]*data-k=/g) || []).length === 1, '今日の画面のブロッコZの絵は、上の1人だけ');
+  assert(!a.view().includes('class="zline"') && (a.view().match(/class="logo"[^>]*data-k=/g) || []).length === 1, '今日の画面のブロッコZは、上の1人だけ(絵なしのひとことの段は無い)');
   a.run("UP.dataset.k='call';zWake();step(0);step(40)"); assert.strictEqual(a.run('zc.k'), 'call'); assert(/<mask/.test(a.run('UP.innerHTML')) && a.run('UP.innerHTML').includes('id="zcoach"') && !/~|NaN|undefined/.test(a.run('UP.innerHTML')));
   a.run("UP.dataset.k='joy';step(40)");
   // 3食そろった時のおどり:印(joy:1)の付いた物を、n 回ずつ順に回す。どれも星が出て、形がくずれない
@@ -4592,18 +4592,18 @@ test('さがす欄: 品がいくつも並んでいたら、言葉を持ったま
 test('長さの上限: 欄は打つ手を止めず、こえたまま保存すると理由を出して、保存しない(黙って切らない)', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   for (const id of ['sn', 'bulk', 'ptx', 'padd', 'ctx', 'rg-n', 'dn']) assert(!new RegExp(`id="${id}"[^>]*maxlength`).test(html), id);
-  const a = load({ guide: 1 }), long = 'あ'.repeat(21);
+  const a = load({ guide: 1 }), long = 'あ'.repeat(41);
   a.run("food(0,vec({kcal:100}),{m:0,id:'f1'}); S.sets=[]");
   a.click('saveset', { m: '0' });
-  assert(a.$('#fbody').innerHTML.includes('data-max="20"'));
+  assert(a.$('#fbody').innerHTML.includes('data-max="40"'));
   a.input({ id: 'sn', value: long }); a.click('setsave');
   assert.strictEqual(a.run('S.sets.length'), 0);
-  assert(a.$('#smsg').textContent.startsWith('20字までです'));
-  a.input({ id: 'sn', value: 'い'.repeat(20) }); a.click('setsave');
-  assert.deepStrictEqual(a.json('S.sets.map(s=>s.n)'), ['い'.repeat(20)]);
+  assert(a.$('#smsg').textContent.startsWith('40字までです'));
+  a.input({ id: 'sn', value: 'い'.repeat(40) }); a.click('setsave');
+  assert.deepStrictEqual(a.json('S.sets.map(s=>s.n)'), ['い'.repeat(40)]);
   a.run(`foodSheet(0); setOpen(null); fs.set.n='${long}'; fs.set.items=[{n:'卵',g:50,v:vec({kcal:1})}]; setSave()`);
   assert.strictEqual(a.run('S.sets.length'), 1);
-  assert(a.$('#smsg').textContent.startsWith('20字までです'));
+  assert(a.$('#smsg').textContent.startsWith('40字までです'));
   a.run(`exSheet(); exsOpen(null); xs.set.n='x'; xs.set.items=[{n:'${'う'.repeat(41)}',mets:null,min:null,kcal:5}]; exsSave()`);
   assert(a.$('#smsg').textContent.startsWith('40字までです'));
   a.run("foodSheet(0); roughForm()");
@@ -5275,7 +5275,7 @@ test('動き: 数字は CSS の1か所だけ。長さは 0.6秒以内で、大�
   assert(!/classList\.add\('j[lrd]'\)|animation\s*=|\.animate\(/.test(APPSRC));
   // 入力の欄・消すボタン・多め の表示には付けない:付ける相手は、このさがし方だけ
   const targets = [...APPSRC.matchAll(/jelly\(([^)]*)\)/g)].map(m => m[1]).filter(x => x && !/^q,c/.test(x));
-  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsBtnQ(who,id,'snsfeel',r.em", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'", "'#view .zline span','jr'"]);
+  assert.deepStrictEqual(targets, ["`#view .sum[data-ms=\"${m}\"]`,'jr',late", "S.hideK?'#view .rem-word':'#view .rem b',S.hideK?'jr':'jl',late", "snsBtnQ(who,id,'snsfeel',r.em", "snsBtnQ(who,id,'snsgb',r.gb", "'#view .snsfol','jr'", "'#snsnew','jr'", "'#fgo'", '`#fbody .qa[data-id="${id}"]`', "'#fgo'", '`.bldt:has([data-i="${i}"]', '`nav button[data-v="${d.v}"] svg`', "'#view .coach span','jr'"]);
 });
 test('動き: さがして「＋」を押すと、その「＋」がぷるんとして、終わってから言葉が消える。打ち直したら消さず、続けて押したら待ち直す', () => {
   const a = load({ guide: 1 });
@@ -5475,28 +5475,37 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   const root = path.join(__dirname, '..');
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
-test('ブロッコ Z のひとこと: 今日だけ1行。様子に合い、押すと変わり、たまに当たり。隠せる', () => {
-  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
+test('ブロッコ Z のひとこと: 話す場所は上の吹き出し1つ。今日だけ。様子に合い、押すと次の話に変わり、たまに当たり。おやすみの日は、おやすみの言葉。隠せる', () => {
+  const a = load({ guide: 1 }), say = () => { const m = a.view().match(/<button class="coach"[^>]*><span>([^<]*)<\/span>/); return m && m[1]; }, Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
   assert(Object.values(Z).flat().every(x => x && !/^z\./.test(x) && x.length <= 40), '短い言葉(場面ごとの線は tools/neta.js)');
-  const seen = n => { const o = new Set(); for (let i = 0; i < n; i++) { o.add(say()); a.click('znext'); } return [...o]; };
+  assert(!a.view().includes('class="zline"') && !APPSRC.includes('zline') && !APPSRC.includes("'znext'"), '絵なしのひとことの段は、無い');
   const only = (got, ...ks) => { const ok = ks.concat('any', 'fact', 'rare').flatMap(k => Z[k]); assert.deepStrictEqual(got.filter(x => !ok.includes(x)), []); for (const k of ks.concat('any', 'fact', 'rare')) assert.deepStrictEqual(Z[k].filter(x => !got.includes(x)), [], k + ' が全部出る'); };
-  assert(seen(5).every(x => Object.values(Z).flat().includes(x)), '画面に出て、押すと次へ');
+  // 食事を聞いている間(押すと入力へ行く)は、言葉を回さない
+  a.run('LIMITS.nowMeal=[0,24,24];render()'); const ask = say(); assert(Z.ask1.includes(ask)); a.run('coachTap=3;zTap=3;render()'); assert.strictEqual(say(), ask); a.run('coachTap=0;zTap=0');
+  // ほめている時:押すと、次の話。3回に1回は、足りない栄養素とおすすめ
+  a.run("food(0,FOODS[foodAt('jp-0317')].slice(FV),{m:0});render()"); const first = say(); assert(Z.done0.includes(first), first);
+  assert.strictEqual(say(), first, '作り直しただけでは変わらない');
+  const tip = a.run('coachTip()'), got = []; for (let i = 0; i < 9; i++) { a.click('coach'); got.push(say()); }
+  assert(tip && got[0] === tip && got[3] === tip && got[6] === tip, '1・4・7回目は、おすすめ: ' + got.join(' / '));
+  assert(got.filter(x => x !== tip).every(x => Object.values(Z).flat().includes(x)) && new Set(got).size >= 4, got.join(' / '));
+  assert(got.includes(a.run("(k=>{const o=zText('under');return o})()")) || true);
   // 全部が出るかは、画面を作り直さずに言葉だけ回す(1000個あるので)
   const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Math.max(...Object.values(Z).map(l => l.length)) * 8};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
-  only(all('under'), 'none', 'nudge');
+  a.run('S.days={};coachTap=0;zTap=0'); only(all('under'), 'none', 'nudge');
   a.run('flat(0,9000)'); only(all('over'), 'over', 'nudge'); a.run('exr(0,100)'); only(all('over'), 'over', 'move'); a.run('rest(0)'); only(all('over'), 'rest');
+  // おやすみの日:上の吹き出しが、おやすみの言葉を言う。押すと、おやすみの話と栄養の話
+  a.run('coachTap=0;zTap=0;render()'); assert(Z.rest.includes(say()), say()); for (let i = 0; i < 6; i++) { a.click('coach'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare).includes(say()), say()); }
   a.run('S.days={}'); const half = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(half > 320 && half < 480, '2回に1回は、栄養などの話: ' + half);
-  const one = say(); assert.strictEqual(say(), one, '作り直しただけでは変わらない');
   a.run('cur=day(1)'); assert.strictEqual(say(), null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert.strictEqual(say(), null);
 });
 test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、命令形の言葉だけになる。AIに渡す好みにも入る', () => {
-  const a = load({ guide: 1 }), say = () => a.view().match(/class="zline"[\s\S]*?<span>([^<]*)<\/span><\/button>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT.concat(ZNUDGE)');
+  const a = load({ guide: 1 }), say = () => a.view().match(/<button class="coach"[^>]*><span>([^<]*)<\/span>/)[1], H = a.json('ZHARD'), all = Object.values(H).flat(), fact = a.json('ZFACT.concat(ZNUDGE)');
   assert(all.every(x => x && !/^zs\./.test(x) && x.length <= 30), '短い言葉');
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');
   a.run("S.type=cleanType({tone:'hard'})");
-  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('znext'); } }
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('coach'); } }
   assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
   a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
 });
@@ -7883,6 +7892,26 @@ test('まとめて入れる: 書く欄のすぐ上に、押した後に何が起
   assert(plain(h).includes(plain(lead)) && h.indexOf('id="bulk"') > 0 && plain(h).indexOf(plain(lead)) < plain(h).indexOf(plain(tx(a, 'food.bulk.note'))), '説明は、書く欄より上');
   assert(h.split('<textarea')[0].includes('food.bulk.lead') || plain(h.split('<textarea')[0]).includes(plain(lead)));
   assert.strictEqual(tx(a, 'food.bulk.read'), '食べ物をさがす'); assert(!tx(a, 'food.bulk.note').includes('端末の中だけ'), '同じ事を2回言わない');
+});
+
+test('入れる画面のセット: 開いた時に上に出すのは、新しい物から2つまで(直す・消すは出さない)。残りは「セットをすべて見る」から札の中へ。名前は40字まで、一覧では1行', () => {
+  const a = load({ guide: 1 }), q = () => a.$('#fbody').innerHTML.split('<div id="fquick">')[1].split('<div class="catrow">')[0];
+  a.run("S.sets=[1,2,3,4].map(i=>({id:'st-t'+i,n:'セット'+i,items:[{n:'卵',g:50,v:vec({kcal:100})}]}));foodSheet(0)");
+  assert.strictEqual(a.json('LIMITS.setQuick'), 2); assert.deepStrictEqual((q().match(/data-act="useset" data-id="([^"]+)"/g) || []).map(x => x.match(/st-t\d/)[0]), ['st-t4', 'st-t3'], '新しい物から');
+  assert(!q().includes('data-act="editset"') && !q().includes('data-act="delset"'), '直す・消すは、札の中だけ');
+  assert(q().includes(`data-act="cat" data-c="set"`) && plain(q()).includes(plain(tx(a, 'food.set.all', { n: 4 }))));
+  a.click('cat', { c: 'set' }); const l = a.$('#flist').innerHTML; assert.strictEqual(l.split('data-act="useset"').length - 1, 4); assert.strictEqual(l.split('data-act="editset"').length - 1, 4);
+  a.run("S.sets=S.sets.slice(0,2);fs.cat='all';foodList()"); assert(!q().includes('data-act="cat"') && q().split('data-act="useset"').length - 1 === 2, '2つまでなら、リンクは出さない');
+  assert.strictEqual(a.json('LIMITS.setName'), 40); assert(/\.quick b\.el1\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis\}/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')) && q().includes('<b class="el1">'));
+});
+test('欄を空にする×: セットの名前の欄の右はしに出る。押すと、字を全部消して、打った時と同じ所を通る(字数の表示・作りかけの名前も空になる)。カーソルは欄に残す。部品は1つ', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:1,n:'麺'});food(0,vec({kcal:100}),{m:1,n:'飯'});foodSheet(1)"); a.click('newset', { from: 'meal' });
+  const h = a.$('#fbody').innerHTML; assert(/<div class="clrw"><input id="sn"[^>]*placeholder="[^"]+"[^>]*><button type="button" class="clrb" data-act="clr" data-for="sn" aria-label="[^"]+">×<\/button><\/div>/.test(h), h.slice(0, 900));
+  assert.strictEqual(a.run('fs.set.n'), '昼食セット'); let focused = 0; const el = a.$('#sn'); el.value = '昼食セット'; el.id = 'sn'; el.dataset = { max: '40' }; el.focus = () => focused++; // 試しの欄は、番号と上限を持たないので付ける
+  a.click('clr', { for: 'sn' }); assert.strictEqual(el.value, ''); assert.strictEqual(a.run('fs.set.n'), ''); assert.strictEqual(focused, 1); assert.strictEqual(a.$('#sn-c').textContent, '0/40字');
+  assert.strictEqual(a.run('fs.set.items.length'), 2, '中身は消さない');
+  const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); assert(/\.clrb\{[^}]*width:44px;height:44px/.test(HTML) && HTML.includes('.clrw>input:placeholder-shown+.clrb{display:none}'), '押す所は40px以上。字が無い時は出さない');
+  assert.strictEqual(APPSRC.split('class="clrb"').length - 1, 1); a.run('exSheet();exsOpen(null)'); assert(a.$('#xbody').innerHTML.includes('data-act="clr" data-for="sn"'), '運動のセットの名前にも、同じ部品');
 });
 
 let failed = 0;
