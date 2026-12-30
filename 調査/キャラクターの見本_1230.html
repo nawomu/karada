@@ -96,7 +96,7 @@ const T=(ch,x,y,sz,rot)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size
 /* レディー・シュガの頭(ベビー・シュガも同じ物を小さくして使う) */
 const SHUGA_HAIR=H(`<circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/>`),SHUGA_MASK=`<g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g>`;
 /* マフラーは1つ(ブロミーとカリフラ仮面が、全く同じ物を巻く。長さ・太さは、前の2つの中間) */
-const SCARF=`<polygon points="248,296 120,262 146,296 104,318 250,316" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="248,296 120,262 146,296 104,318 250,316;248,296 116,284 148,300 100,300 250,316;248,296 120,262 146,296 104,318 250,316"/></polygon>`;
+const SCARF=`<polygon points="248,296 120,257 136,286 106,311 250,316" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><animate attributeName="points" dur=".76s" repeatCount="indefinite" values="248,296 120,257 136,286 106,311 250,316;248,296 120,275 136,304 106,329 250,316;248,296 120,257 136,286 106,311 250,316"/></polygon>`;
 const COAT=`<polygon points="264,322 184,400 320,418" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/>`;
 const CH=[
 {n:'ブロッコZ',s:'ズィー',c:'#5fa83c',r:'きびしく、とぼける。主役。今のアイコンの絵、そのまま。',q:'Z とは最強。Z とは究極。…そう信じている。',d:()=>fig(LOGO_HEAD,LOGO_Z+LOGO_EYES)},

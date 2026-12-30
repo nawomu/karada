@@ -437,6 +437,13 @@ nav button.on.past{opacity:.5} /* ほかの日を開いている間の「今日�
    押す事のじゃまをしない。下の余白が無い端末では、高さが0になって出ない */
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(max(0px,var(--nav-low))*1.5);background:linear-gradient(to bottom,transparent,var(--bg) 80%);pointer-events:none;z-index:4}
 body.welcome::after{display:none}
+/* 眺める画面(READTABS)で下へ送ると、上の見出しと下の帯がスッと引っこむ(印 readbar は barScroll が付け外しする)。右下の丸いボタンは残して、帯のあった所まで下げる。
+   見出しが無い間、iPhone の時計の後ろに字が重ならないよう、上のふちだけ黒へ薄く消える地でおおう */
+nav,.datebar.top,.fab,.snsfab{transition:transform .26s cubic-bezier(.3,0,.2,1)}
+body.readbar nav{transform:translateY(calc(var(--nav-top) + 12px))}
+body.readbar .datebar.top{transform:translateY(-101%)}
+body.readbar .fab,body.readbar .snsfab{transform:translateY(calc(var(--nav-h) + 4px))}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top)*1.2);background:linear-gradient(to top,transparent,var(--bg) 60%);pointer-events:none;z-index:3}
 
 /* シート */
 /* 右下にいつもある「＋」。どの画面からも、食事・運動・体重を選んで記録できる(fabSet)。メニューは、いちばん下のナビのすぐ上 */
@@ -486,7 +493,7 @@ body.kb .wl-foot .wl-dots,body.kb .wl-foot .btn,body.kb .wl-foot .link{display:n
 .fadd li button{flex:none;min-height:40px;min-width:40px;padding:6px 4px 6px 10px;text-decoration:underline;font-weight:700}
 /* .gone は別の所で「消える」に使っているので、戻した行は undone */
 .fadd li.undone span{color:var(--sub);text-decoration:line-through} .fadd li.undone em{flex:none;font-style:normal;font-size:12px;color:var(--sub)}
-.clrw{position:relative} .clrw>input{padding-right:48px} .clrb{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--sub);font-size:18px} .clrw>input:placeholder-shown+.clrb{display:none} /* 欄を空にする×(clrWrap)。字が無い時は出さない。欄には placeholder が要る */
+.clrw{position:relative} .clrw.clrw>input{width:100%;padding-right:48px} .clrb{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--sub);font-size:18px} .clrw>input:placeholder-shown+.clrb{display:none} /* 欄を空にする×(clrWrap)。字が無い時は出さない。欄には placeholder が要る */
 .micw{position:relative} .micw>input,.micw>textarea,.bulk .micw>textarea{padding-right:54px}
 .micb{position:absolute;right:3px;top:3px;width:44px;height:42px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}
 .micb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -623,7 +630,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .snshint{display:flex;align-items:center;gap:6px;padding:0 4px 0 12px} .snshint span{flex:1;min-width:0} .snshint .link{flex:none;padding:0 6px;white-space:nowrap} /* 流れる画面の説明:文は1〜2行、「わかった」は同じ行の右 */
 .dempty{margin:0 4px 12px}
 .dat{margin-right:4px;font-size:12px;color:var(--sub)}
-.chip.dedit{flex:none;min-width:48px;min-height:40px}
+.chip.dedit{flex:none;min-width:48px;min-height:40px} .pfoods{display:flex;align-items:center;gap:10px;margin:0 0 12px} .pfoods p{flex:1;min-width:0;margin:0;font-size:14px;overflow-wrap:anywhere} .pfoods .btn{flex:none;min-height:44px;padding:8px 14px;font-size:14px} .snsed{display:inline-flex;align-items:center;gap:6px} .snsed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .chatbtn{display:block;width:100%;min-height:44px;margin:4px 0 12px}
 .idp{margin:0 0 10px;font-size:15px;line-height:1.6} .idrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .idrow b{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .idrow .btn{flex:none;min-height:44px} .aimsg{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all} .aimsg+.duobtn{margin-bottom:20px} .cmt{margin-right:8px;color:var(--sub);font-variant-numeric:tabular-nums} .board .dcm .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding:0;margin:8px 0} .board .dcm,.bday .dcm{margin-left:0} .bre{margin-left:18px} .dcm.me{border-left-color:var(--food)} .dcm.me .tx{padding:8px 0} .bth{margin:0 0 14px} .bwait{margin:4px 0 0 13px} .bform{margin:10px 0} .bfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px} .bday h4{margin:18px 0 0;font-size:14px;color:var(--sub)} .aitip{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)} .aitip h4{margin:0 0 4px;font-size:14px} .aitip p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--sub)} .aitip .btn{min-height:44px} .chips.aiwho{padding:0;margin:0 0 16px} .aiwho .chip{flex:1;min-height:44px;font-size:15px}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
@@ -1048,9 +1055,7 @@ const WORDS={
 'welcome.step':['{n}歩目(全{max}歩)','Step {n} of {max}'],
 'welcome.typeLine':['自分のタイプを選ぶ','Choose your type'],
 'nick.title':['名前とID','Name and ID'],
-'nick.label':['ニックネーム','Nickname'],
-'nick.placeholder':['呼ばれたい名前','What should we call you?'],
-'nick.note':['本名は入れないでください。空のままでも使えます。AIに渡す文にも入ります。','Please don’t use your real name. You can leave it empty. It is included in the text for AI.'],
+'nick.note':['食べた物を見せ合う「みんなの日記」で公開する時は、この名前が出ます。見られてもよい名前にしてください(本名でなくて大丈夫です)。空のままでも始められて、あとで変えられます。AIもこの名前で呼びます。','This name is shown when you share in Everyone’s diary, where people share what they ate. Choose a name you don’t mind others seeing; it doesn’t have to be your real name. You can leave it empty and change it later. AI will also call you by this name.'],
 'id.ask.title':['記録をなくさないために','Keep your records safe'],
 'id.ask.body':['メールやパスワードの登録は要りません。代わりに、あなただけのIDを作ります。IDがあれば、スマホを替えても、アイコンを置き直しても、同じ記録を開けます。','No email or password needed. Instead, you get your own ID. With it, you can open the same records on a new phone or after adding the app again.'],
 'id.ask.cloud':['IDを作ると、記録は端末とクラウドの両方に残ります。日記の写真は、この端末だけに残ります。','With an ID, your records are saved both on this device and in the cloud. Diary photos stay on this device only.'],
@@ -1738,14 +1743,14 @@ const WORDS={
 'cloud.join.now':['(いま{n}件)',' (now {n})'],
 'cloud.join.send':['この端末にだけある記録はクラウドに送られ、同じIDを使うほかの端末にも出ます','Records only on this device are sent to the cloud and appear on other devices using the same ID'],
 'cloud.join.weight':['同じ日の体重と歩数は、クラウドの値になります','For the same day, weight and steps take the cloud values'],
-'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・ニックネーム・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, its targets, eating style, weight, target weight, nickname, type, sex, age and so on will replace the ones on this device'],
+'cloud.join.settings':['クラウドに設定があれば、目標・コース・体重・目標体重・表示名・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります','If the cloud has settings, its targets, eating style, weight, target weight, display name, type, sex, age and so on will replace the ones on this device'],
 'cloud.join.foods':['登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容)','Registered foods and sets are merged (the cloud wins for same names)'],
 'cloud.join.local':['日記の写真と「{hide}」は、この端末のままです','Diary photos and “{hide}” stay as they are on this device'],
 'cloud.join.typo':['IDが1字でも違うと、空の新しい保存先ができることがあります。IDが正しいか、ご確認ください。','If even one character is wrong, a new, empty storage may be created. Please check the ID.'],
 'cloud.join.stop':['この端末の記録を混ぜたくない場合は、ここでやめてください。','If you don’t want to mix records, stop here.'],
 'cloud.who.wait':['だれのIDか、確かめています…','Checking whose ID this is…'],
 'cloud.who.name':['{name}さんのIDです','This is {name}’s ID'],
-'cloud.who.noName':['ニックネームの無いIDです','This ID has no nickname'],
+'cloud.who.noName':['表示名の無いIDです','This ID has no display name'],
 'cloud.who.last':['最後の記録 {day}・この1年で{n}日分','Last record {day} · {n} days in the past year'],
 'cloud.who.empty':['この1年ほどの記録はありません。前に使っていたIDかもしれません。','No records in about the past year. This may be an ID you used before.'],
 'cloud.who.none':['このIDは見つかりません。1字違っているか、一部が欠けているかもしれません。もう一度コピーして、入れ直してください。','This ID was not found. A character may be wrong or missing. Please copy it again and re-enter it.'],
@@ -1845,6 +1850,10 @@ const WORDS={
 'diary.ph.loadFail':['この写真は読み込めませんでした。別の写真を選んでください。','Couldn’t read this photo. Choose another one.'],
 'diary.tooLong':['1件の文は{n}字までです。少し短くすると保存できます。','One entry holds up to {n} characters. Shorten it a little to save.'],
 'diary.need':['写真かひとことを入れてください。','Add a photo or a note.'],
+'diary.foods.none':['食べた物は、まだ入っていません','No food logged yet'],
+'diary.foods.add':['食べた物を入れる','Add food'],
+'diary.back':['日記に戻る','Back to the diary'],
+'diary.foods.more':['足す','Add more'],
 'diary.ph.saveFail':['写真は保存できませんでした(端末の空き容量などが理由かもしれません)。','Couldn’t save the photo (the device may be low on space). '],
 'diary.ph.textSaved':['ひとことは保存しました。','Your note was saved.'],
 'diary.ph.textOnly':['ひとことを入れると、文だけ保存できます。','Add a note to save text only.'],
@@ -2212,10 +2221,10 @@ const WORDS={
 'sns.busy':['回数の上限になりました。少し時間をおいてから、ためしてください。','You’ve reached the limit for now. Please wait a while and try again.'],
 'sns.back':['‹ もどる','‹ Back'],
 'sns.join.step':['{n}/{all}','{n}/{all}'],
-'sns.join.lead':['記録を続けている事を、ひとことと絵で、ほめ合う場所です。','A place to cheer each other on for sticking with logging, with a few words and an icon.'],
+'sns.join.lead':['記録を続けている事を、ひとことと反応({e}など)で、ほめ合う場所です。','A place to cheer each other on for sticking with logging, with a few words and reactions like {e}.'],
 'sns.join.p1':['公開した日記だけが、ほかの人に見えます。','Only your public entries are visible to others.'],
 'sns.join.p2':['体重は出ません。食べた量も出ません。','Your weight is never shown, and neither is how much you ate.'],
-'sns.join.p3':['返すのは、気持ちの絵だけです。文での返事はありません。','Replies are feeling icons only. There are no written replies.'],
+'sns.join.p3':['返せるのは、{e}などの反応だけです。文での返事はありません。','Replies are reactions like {e} only. There are no written replies.'],
 'sns.join.p4':['朝・昼・夕・運動は、1件ずつ別の日記です。1件ずつ、公開・非公開を選べます。','Breakfast, lunch, dinner and exercise are separate entries. Each one can be public or private.'],
 'sns.join.start':['はじめる','Get started'],
 'sns.join.name.h':['表示名','Display name'],
@@ -2245,7 +2254,7 @@ const WORDS={
 'sns.flow.today.other':['今日は{n}人が記録しました。あなたもどうぞ','{n} people have logged today. Join in!'],
 'sns.flow.todayMe':['今日は、あなたをふくめて{n}人が記録しました','{n} people have logged today, including you'],
 'sns.flow.todayFirst':['今日の1人目は、あなたです','You’re the first to log today'],
-'sns.hint':['絵は相手に届き、{good}と{bad}は見せません。{bad}を押した日記は非表示になります。','Feelings reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.'],
+'sns.hint':['{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。','{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.'],
 'sns.off':['電波が戻ったら新しくなります。今は、前に読んだ分を出しています。','This will refresh when you’re back online. Showing what you read earlier.'],
 'sns.off.none':['電波が戻ったら、ここに日記が出ます。','Diaries will appear here once you’re back online.'],
 'sns.empty.follow':['フォロー中の人の日記は、まだありません。「{all}」で、気になる人を見つけてみてください。','No diaries from people you follow yet. Find someone you like under “{all}”.'],
@@ -2271,7 +2280,7 @@ const WORDS={
 'sns.state.wait.note':['はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。','Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.'],
 'sns.state.hidden.note':['この日記は、今ほかの人に見えていません。','This entry isn’t visible to others right now.'],
 'sns.got.aria':['届いた気持ち','Feelings received'],
-'sns.got.none':['絵が届くと、ここに出ます','Feelings you receive will show here'],
+'sns.got.none':['もらった反応({e}など)が、ここに出ます','Reactions you receive ({e}) will show here'],
 'sns.gb.said':['グーしました(相手には見えません)','Liked (the writer can’t see this)'],
 'sns.page.none':['このプロフィールは、今は見られません。','This profile isn’t available right now.'],
 'sns.page.empty':['まだ、日記がありません。','No diary entries yet.'],
@@ -2294,10 +2303,9 @@ const WORDS={
 'sns.set.bio':['自己紹介','About you'],
 'sns.set.bio.ph':['好きな食べ物や、がんばっていること','Favourite food, or what you are working on'],
 'sns.set.bio.note':['あなたのプロフィールを開いた人が読めます。空にして保存すると消えます。','Anyone who opens your profile can read this. Save it empty to remove it.'],
-'sns.set.bio.save':['自己紹介を保存','Save'],
-'sns.set.bio.saved':['自己紹介を保存しました。','Saved.'],
-'sns.set.bio.cleared':['自己紹介を消しました。','Removed.'],
-'sns.face.h':['顔の絵','Picture'],
+'sns.set.save':['保存して戻る','Save and go back'],
+'sns.set.saved':['保存しました。','Saved.'],
+'sns.face.h':['アイコン','Icon'],
 'sns.face.note':['プロフィールと日記に出ます。写真は、まだ使えません。','Shown on your profile and diary. Photos are not available yet.'],
 'sns.face.letter':['表示名の1字','First letter of your name'],
 'sns.face.green':['緑のブロッコリー','Green broccoli'],
@@ -2331,9 +2339,9 @@ const WORDS={
 'sns.pub.flow.note':['タイムラインと、あなたのプロフィールに出ます。','Appears on the timeline and your profile.'],
 'sns.pub.page.note':['あなたのプロフィールにだけ出ます。タイムラインには出ません。','Appears only on your profile, not on the timeline.'],
 'sns.pub.none.note':['ほかの人には見えません。自分のプロフィールには出ます。','Nobody else can see it. It stays on your own profile.'],
-'sns.pub.hide':['この日記は非公開にする','Make this entry private'],
-'sns.pub.toPrivate':['非公開にする','Make private'],
-'sns.pub.toPublic':['公開する','Make public'],
+'sns.pub.hide':['自分だけに見えるようにする','Make this entry private'],
+'sns.pub.toPrivate':['自分だけに見えるようにする','Make private'],
+'sns.pub.toPublic':['タイムラインでみんなに公開する','Make public'],
 'sns.pub.toPrivate.note':['ほかの人に見えなくなります。自分のプロフィールには残ります。','Others will no longer see it. It stays on your profile.'],
 'sns.pub.toPublic.note':['タイムラインと、あなたのプロフィールに出ます。','It will appear on the timeline and your profile.'],
 'sns.pub.set.public':['新しい日記は、公開で始まります。日記ごとに非公開にもできます。','New entries start as public. You can make any entry private.'],
@@ -2348,14 +2356,15 @@ const WORDS={
 'sns.auto.off':['自分で選んで公開する','I’ll choose what to share'],
 'sns.auto.what':['「入れたら公開する」にすると、今日の食事を入れた時に、その食事がすぐタイムラインに出ます。出るのは、表示名・タイプ・食べた物の名前(後から足した物や、自分で付けた名前もふくみます)・ひとこと・記録が何日目か・その日の星です。量・カロリー・体重・写真は出ません。日記ごとに、非公開にもできます。','With “Share it right away”, a meal you log for today goes to the timeline at once. Others see your display name, type, the food names (including ones you add later and names you typed yourself), note, which day of logging it is and the day’s stars. Amounts, calories, weight and photos are not shown. You can make any entry private.'],
 'sns.write.title':['どれに書きますか','What is it about?'],
-'sns.write.noEx':['運動は、今日の運動を記録すると書けます。','Log today’s exercise to write about it.'],
+'sns.write.noEx':['運動を入れてから書きます','Log a workout first'],
+'sns.write.exMore':['＋ 運動を入れて書く','＋ Log a workout and write'],
 'sns.write.none':['まだ記録がありません','Nothing logged yet'],
 'sns.write.chat':['ひとことだけ(食事なし)','Just a note (no meal)'],
 'sns.write.with':['いっしょに出る物:{names}','Shown with it: {names}'],
 'sns.write.ph':['例:おでんの大根がしみていました','e.g. The daikon in my oden was perfect'],
 'sns.photo.note':['写真は、この端末の中だけに残ります。みんなの日記には、まだ出ません。','Photos stay on this device. They are not shared to the timeline yet.'],
-'sns.pub.go':['みんなに出す','Share with everyone'],
-'sns.pub.goPrivate':['自分だけに保存する','Save just for me'],
+'sns.pub.go':['タイムラインでみんなに公開する','Share with everyone on the timeline'],
+'sns.pub.goPrivate':['自分だけに見えるように保存する','Save just for me'],
 'sns.pub.what':['出るのは、表示名・タイプ・ひとこと・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重・写真は出ません。','Others see your display name, type, note, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories, weight and photos are not shown.'],
 'sns.pub.left':['あと{n}字','{n} characters left'],
 'sns.pub.over':['公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。','Notes on public entries can be up to {max} characters. Trim {n} more to share.'],
@@ -2423,12 +2432,10 @@ const WORDS={
 'food.soup.aria':['汁を飲んだ割合(%)','Share of the soup you drank (%)'],
 'food.soup.note':['汁を残した分だけ、塩分を引きます(目安の数字です)。','We take off the salt in the soup you left (an estimate).'],
 'food.soup.row':['汁{n}%','soup {n}%'],
-'settings.snsName':['みんなの日記の表示名','Display name in Everyone’s diary'],
-'settings.snsName.note':['みんなの日記で、ほかの人に見える名前です。ニックネームとは別に決められます。','This is the name others see in Everyone’s diary. It can differ from your nickname.'],
 'food.qadd.size':['{name}を、{unit}で入れる','Add {name}: {unit}'],
 'food.est':['目安','Estimate'],
 'food.est.note':['公式の数字がまだ確かめられていないので、目安の数字です。','These numbers are estimates; the official values are not confirmed yet.'],
-'sns.feel.open':['{name}さんへの、気持ちの絵を選ぶ','Pick a feeling for {name}'],
+'sns.feel.open':['{name}さんへの反応を選ぶ','Pick a reaction for {name}'],
 'meter.title':['{day}ここまで','{day} so far'],
 'meter.left':['あと{n}','{n} to go'],
 'meter.room':['あと{n}まで','up to {n} more'],
@@ -4873,7 +4880,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.160'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.161'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -8823,7 +8830,19 @@ const openG=new Set();
 const howBox=(key,body)=>`<details class="how" data-og="${key}"${openG.has(key)?' open':''}><summary>${t('common.how')}</summary>${body}</details>`;
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.og;if(!k)return;const g=e.target.dataset.nut,on=e.target.open;if(!g)return openG[on?'add':'delete'](k);
   if(S.nutShut.includes(g)===on){S.nutShut=on?S.nutShut.filter(x=>x!==g):[...S.nutShut,g];save()}},true); // 栄養素の欄は、閉じたことを端末に覚える
+/* 眺める画面で、下へ送ると上下の帯を引っこめ、少し上へ戻すと出す(X と同じ。12-31 阿部さん)。入れる画面(今日・目標・設定)では動かさない。
+   いちばん上と、いちばん下では必ず出す。短い画面・窓を開いている間・キーボードの操作で帯に来た時も出す。画面を移った時は render が出す */
+const READTABS={sns:1,history:1},BARDOWN=24,BARUP=12,BARTOP=80; // 引っこめるまでに下へ送る長さ・出すまでに上へ戻す長さ・上からここまでは必ず出す(px)
+let barY=0,barAt=0,barTab='';
+const barSet=off=>document.body.classList.toggle('readbar',off);
+function barScroll(){if(!document.documentElement)return;const C=document.body.classList,max=document.documentElement.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,max)),down=y>barY;
+  if(y===barY)return;if(down!==(barY>barAt))barAt=barY; // 向きが変わった所から数え直す
+  barY=y;
+  if(!READTABS[tab]||fabOn||C.contains('open')||C.contains('kb')||y<BARTOP||y>=max-4)return barSet(false);
+  if(down&&y-barAt>BARDOWN)barSet(true);else if(!down&&barAt-y>BARUP)barSet(false)}
+if(typeof addEventListener==='function'){addEventListener('scroll',barScroll,{passive:true});document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('nav,.datebar.top'))barSet(false)})}
 function render(){
+  if(barTab!==tab){barTab=tab;barY=barAt=0;barSet(false)}
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
   if(tab==='sns'&&!snsOn())tab='today'; // 試しのスイッチを切ったら、「みんな」の画面は無い
   document.body.classList.toggle('sns',tab==='sns'); // 「みんな」の画面では、右下の「＋」を出さない(カードの反応の所に重なるため)
@@ -8991,9 +9010,9 @@ function paceApply(){const now=paceNow();
   kcalAsk=false;save();closeSheet();keepRender()}
 /* 目標体重の欄(「はじめに」と「目標」で同じ部品)。hide は数字を伏せるとき(体重を隠す人の「はじめに」。「目標」は消せるように出す) */
 const goalWField=(hide=false,first=false)=>`<div class="field"><label for="gw">${t('common.goalWeightLabel')}<br><small style="color:var(--sub)">${phr(first?t('welcome.goalWHelp'):t('settings.goalWHelp'))}</small></label><input id="gw" inputmode="decimal" value="${hide?'':wShow(S.goalW)??''}" placeholder="${hide&&S.goalW?t('common.recorded'):t('common.unset')}"></div>`;
-/* ニックネームの欄。はじめにの画面と「設定」で同じもの。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
+/* 表示名の欄(名前は1つだけ)。はじめにの画面と「設定」で同じもの。みんなの日記に参加中の人は、設定では snsNameSet の方を出す。上限をこえたら黙って切らずに、理由を出して前の名前のままにする */
 let nickDraft=null; // 打っている途中の文(作り直しても消えないように)
-const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('nick.label')}${t('guide.optional')}</label><input id="nick" data-max="${LIMITS.nickname}" autocomplete="off" placeholder="${t('nick.placeholder')}" value="${esc(v)}"></div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
+const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><label for="nick">${t('sns.join.name.h')}${t('guide.optional')}</label>${clrWrap('nick',`<input id="nick" data-max="${LIMITS.nickname}" autocomplete="off" placeholder="${t('sns.join.name.ph')}" value="${esc(v)}">`)}</div>${countBox('nick',LIMITS.nickname,v)}<p class="note" style="margin:0">${t('nick.note')}</p>`};
 function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LIMITS.nickname))return false;S.nick=cleanNick(nickDraft);nickDraft=null;save();return true}
 /* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
    タイプと性別・年齢の選ぶ欄は「目標」と同じ部品(typeBody・refBody) */
@@ -9158,7 +9177,7 @@ function askSplit(s){const m=s.match(new RegExp('^(.*?)[\\s,]*(\\d+(?:\\.\\d+)?)
 const askOne=s=>s.length<=LIMITS.nameMax&&!/[\n、。]/.test(s); // 1品だけの短い文か(長い文は、まとめて入れる欄で直す)
 function askForm(text,id){const x=askSplit(text.trim());fs.nf=null;fs.askId=id||null;fs.askU=x.u;fs.pad='aq';fs.padNew=true;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
-    <div class="form"><label>${t('common.name')}<input id="aq-n" value="${esc(x.n)}"></label></div>
+    <div class="form"><label for="aq-n">${t('common.name')}</label>${clrWrap('aq-n',`<input id="aq-n" value="${esc(x.n)}" placeholder="${t('common.name')}">`)}</div>
     <div class="big"><input id="aq" class="num pon" inputmode="none" value="${x.q}" aria-label="${t('food.count')}"><span id="aq-u">${esc(x.u)}</span></div>
     <div class="ugrid" style="grid-template-columns:repeat(auto-fit,minmax(${askUnits().some(u=>u.length>3)?72:44}px,1fr))" role="group" aria-label="${t('aiask.unitName')}">${askUnits().map(u=>`<button class="chip${u===x.u?' on':''}" data-act="asku" data-u="${esc(u)}" aria-pressed="${u===x.u}">${esc(u)}</button>`).join('')}</div>
     ${padBox()}<button class="go f" data-act="askok">${id?t('aiask.save'):t('common.logTo',{name:MEALS[fs.m]})}</button>
@@ -9464,7 +9483,7 @@ function zFx(k,now){const f=v=>v.toFixed(1),u=(n,ms)=>((now/ms+n)%1+1)%1;
    cut=頭の、ぬく所(Zの折れ線の代わり)、head=頭(無ければブロッコリー)、body=体に足す物。頭の物は、頭の動き(v の最後の3つ:横・縦・傾き)に付いて動く */
 const ZWHO={
   mi:{c:'var(--mi)',turn:-6,cut:'<g transform="rotate(12 150 176)" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"><path d="M150 176L84 138L90 220ZM150 176L216 138L210 214Z"/><circle cx="150" cy="176" r="14"/></g>',
-    body:f=>`<path d="M248 296L${(120-4*f).toFixed(1)} ${(273+11*f).toFixed(1)}L147 298L${(102-2*f).toFixed(1)} ${(309-9*f).toFixed(1)}L250 316Z" stroke-width="8"/><path d="M264 322L184 400L320 418Z" stroke-width="14"/>`},
+    body:f=>`<path d="M248 296L120 ${(266+9*f).toFixed(1)}L136 ${(295+9*f).toFixed(1)}L106 ${(320+9*f).toFixed(1)}L250 316Z" stroke-width="8"/><path d="M264 322L184 400L320 418Z" stroke-width="14"/>`},
   toku:{c:'var(--toku)',turn:0,cut:'<path d="M130 158L424 158M150 158L104 122M150 158L96 176" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round"/>',
     head:'<path d="M238 6H314Q330 6 326 22L308 62Q308 84 350 106Q420 144 413 214Q404 288 276 288Q148 288 139 214Q132 144 202 106Q244 84 244 62L226 22Q222 6 238 6Z"/>'}};
 const zArt=(v,id,who)=>{let n=0,a=ZRUN.art.replace(/~/g,()=>v[n++].toFixed(1));const w=ZWHO[who];
@@ -9722,7 +9741,7 @@ function postSheet(key){const n=postOf(cur,key);
   const full=`<textarea id="ptx" class="grow" rows="2"${had.length?` aria-label="${t('diary.old')}"`:''}${snsMember()&&key[0]==='m'?` placeholder="${t('sns.write.ph')}"`:''}>${esc(n?n.text:'')}</textarea>
     <p class="note pcount" id="pcntp"${pubHide(pd)}><span id="pcnt">${n?n.text.length:0}</span>/${TEXTMAX}${had.length?'':`${dot()}${t('diary.len.guide',{max:GUIDELEN})}`}</p>`;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.sheet.title',{name:esc(slotName(cur,key))})}</h3>${closeBtn()}</div><div class="sh-b">
-    <p class="note" style="margin:0 0 8px">${label(cur)}</p>
+    <p class="note" style="margin:0 0 8px">${label(cur)}</p>${postFoods(key)}
     ${had.length?`<div class="plist">${had.map(x=>`<p class="dtx">${x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}</div>
     ${add?`<label for="padd" style="font-size:13px">${t('diary.add')}</label><textarea id="padd" class="grow" rows="2"></textarea>
     <p class="note pcount" id="acnt"${pubHide(pd)}>${lenGuide(0)}</p>`:`<p class="note">${had.length<LINEMAX?t('diary.full.text',{n:TEXTMAX}):t('diary.full.times',{n:LINEMAX})}${t('diary.full.how',{edit:t('diary.editOld')})}</p>`}
@@ -9737,6 +9756,18 @@ function postSheet(key){const n=postOf(cur,key);
     ${pubGo(pd,key[0]==='x'?'m':'f','psave')}
     ${n?`<button class="btn ghost" style="margin-top:12px;width:100%;min-height:44px" data-act="pdel">${t('diary.delete')}</button>`:''}</div>`;
   phBox();openSheet();growAll()}
+/* 日記の窓から、食事・運動を入れて、また日記に戻る。書きかけ(文・写真・出し方)は dlink に置き、入れる窓を閉じた時(closeSheet の終わり)に dlinkBack が日記を開き直して戻す。
+   端末には残さない(画面を開き直した時は、日記の窓の書きかけと同じで消える)。運動の日記は運動1件に付くので、先に入れて、その1件の日記を開く */
+let dlink=null; // {day,key,tx,add,want,nw} 運動を入れてから書く時は {day,ex:先にあった運動の番号}
+function postFoods(key){if(key[0]!=='m')return '';const L=slotNames(cur,key);
+  return `<div class="pfoods"><p>${L.length?esc(L.join(t('common.listSep'))):t('diary.foods.none')}</p><button class="btn ghost" data-act="pfood">＋ ${L.length?t('diary.foods.more'):t('diary.foods.add')}</button></div>`}
+function postToFood(){const me=pd;if(!me||me.key[0]!=='m')return;if(me.busy)return pmsg(t('diary.ph.preparing'));
+  const more=me.add?$('#padd'):null;dlink={day:me.day,key:me.key,tx:$('#ptx').value,add:more?more.value:'',want:me.want,nw:me.nw};pdClear();foodSheet(+me.key[1])}
+function exThenPost(){dlink={day:cur,ex:getDay(cur).ex.map(e=>e.id)};exSheet()}
+function dlinkBack(d){cur=d.day;
+  if(d.ex){const e=getDay(cur).ex.find(e=>!d.ex.includes(e.id));if(e)postSheet('x:'+e.id);else if(tab==='sns')snsWriteSheet();return}
+  postSheet(d.key);if(!pd)return;pd.want=d.want;pd.nw=d.nw;if(d.nw)pd.url=URL.createObjectURL(d.nw.full);
+  const put=(q,v)=>{const el=$(q);if(el&&v!==el.value){el.value=v;onInput(el)}};put('#ptx',d.tx);if(pd.add)put('#padd',d.add);phBox();pubDraw();growAll()}
 /* 雑談:食事や運動に結びつかない、1日2回までの短い文 */
 let cd=null; // 書いている雑談 {day,id}(id が無ければ新しく書く)
 function chatSheet(id){const n=id?chatsOf(cur).find(n=>n.id===id):null;
@@ -10369,7 +10400,7 @@ function vSettings(){
     <div>${ckBtn('hide',S.hideZ,t('z.hide'),'hideZ')}</div>
     <div><h3>${t('set.recFrom.title')}</h3><p class="note" style="margin:0 0 10px">${t('set.recFrom.note',{crown:t('crown.title')})}</p>${S.recFrom?`<p class="idp">${t('set.recFrom.now',{date:fmtDate(S.recFrom,'slash')})}</p>`:''}
     <div class="duobtn"><button class="btn ghost" data-act="recfrom">${t('set.recFrom.go')}</button>${S.recFrom?`<button class="btn ghost" data-act="recfromoff">${t('set.recFrom.off')}</button>`:''}</div></div></div>`)}
-  ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):'',`<div class="sects"><div>${nickField()}</div>${snsNameSet()}
+  ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):'',`<div class="sects">${snsNameSet()||`<div>${nickField()}</div>`}
     <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${t('cloud.gone')}${t('cloud.gone.kept')}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}</div></div>`)}
   ${setFold('setai',t('ai.connect'),C&&C.ai?t('ai.madeUrl'):'',`<div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
@@ -10411,6 +10442,7 @@ const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、こ�
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
 const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👍',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね。怒りの絵は入れない(届くと、責められたと読めるため)
+const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👍)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
 /* 気持ちの絵の「絵+名前」の一覧(参加の説明と、反応の説明の帯で同じ物) */
 const snsFeelList=()=>`<ul class="snsfl">${SNSFEELS.map(f=>`<li><i aria-hidden="true">${f[1]}</i>${f[2]}</li>`).join('')}</ul>`;
 /* 顔の絵(プロフィールの設定で1つ選ぶ。写真は、置き場が本番に無いので、まだ使わない)。[鍵, 中身, 名前]。鍵は server/draft_sns.sql の _sn_faces と同じ(テストで比べる)。
@@ -10504,9 +10536,11 @@ async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=>(
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
 function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
   snsFit();const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
+/* 名前は1つ。参加中の人の元はサーバーの表示名(SNSME.name)で、記録の S.nick(AIに渡す文・あいさつ)は、いつもそれに合わせる */
+function nameOne(){if(!snsMember())return;const n=cleanNick(SNSME.name);if(n&&S.nick!==n){S.nick=n;nickDraft=null;save()}}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
-  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();
+  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
       if(fn==='sn_join'&&!was&&snsMember())snsUnpub()}} // 参加した(入り直した)時:日記に残っていた古い印を外す。参加しただけでは、1件も出ない(設計 4-1)
   else if(fn==='sn_leave'){SNSME={member:false,closed:false};snsMeQ=q||snsQ+1;SNSLAST=null;snsKeep();snsUnpub()}}
 const snsNo=()=>Promise.reject(new Error('bad_arg')); // 一覧に無い気持ち・理由は、送らない
@@ -10626,14 +10660,14 @@ function snsJoinView(){const m=SNSME,
   if(!m)return bar+box('',`<p class="note" style="margin:0" role="status">${t('sns.loading')}</p>`);
   if(m.member)return bar+box('',`<p style="margin:0">${t('sns.stopped')}</p>`); // 参加中なのにここへ来るのは、運営に止められた時だけ
   if(m.closed)return bar+box('',`<p style="margin:0">${t('sns.closed')}</p>`);
-  if(snsV.step===1)return bar+box(`<label for="snsname">${t('sns.join.name.h')}</label>`,`<div class="form"><input id="snsname" data-max="${LIMITS.snsName}" autocomplete="off" placeholder="${t('sns.join.name.ph')}" value="${esc(snsNameDraft())}"></div>${countBox('snsname',LIMITS.snsName,snsNameDraft())}
+  if(snsV.step===1)return bar+box(`<label for="snsname">${t('sns.join.name.h')}</label>`,`<div class="form">${clrWrap('snsname',`<input id="snsname" data-max="${LIMITS.snsName}" autocomplete="off" placeholder="${t('sns.join.name.ph')}" value="${esc(snsNameDraft())}">`)}</div>${countBox('snsname',LIMITS.snsName,snsNameDraft())}
     <p class="note">${t('sns.join.name.note',{n:LIMITS.snsName})}</p>${msg}${nav(t('welcome.next'))}`);
   if(snsV.step===2)return bar+box(t('sns.join.type.h'),`<p class="note" style="margin-top:0">${snsTypeLine(cleanType(S.type))?t('sns.join.type.note'):t('sns.join.type.none')}</p>${typeBody(SNSTYPEKEYS)}${nav(t('welcome.next'))}`);
   if(snsV.step===SNSSTEPS)return bar+box(t('sns.join.rule.h'),`<ol class="snsl">${[t('sns.join.rule.1'),t('sns.join.rule.2'),t('sns.join.rule.3')].map(x=>`<li>${x}</li>`).join('')}</ol>
     ${snsAutoPick(snsV.auto,'snsjauto')}
     ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg}${nav(t('sns.join.go'),'snsjoin')}`);
-  return bar+box('',`<p class="snslead">${t('sns.join.lead')}</p><div class="snsdemo">${snsFeelList()}</div>
-    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3'),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>
+  return bar+box('',`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
+    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>
     <button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
 
 /* 日記のカード(流れと人のページで同じ物。設計 2b:「続きを読む」を作らない。写真は小さく横に置いて、1画面に2〜3件)。inPage=人のページの中(名前を出さない) */
@@ -10664,9 +10698,11 @@ function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="
     <div class="snsfs" role="group" aria-label="${t('sns.feel.aria',{name:esc(e.name)})}"${open?'':' hidden'}>${SNSFEELS.map(f=>`<button class="rb" data-act="snsfeel" ${at} data-v="${f[0]}" aria-pressed="${my.em===f[0]}" aria-label="${f[2]}" title="${f[2]}"><i aria-hidden="true">${f[1]}</i></button>`).join('')}</div></div>`+
     (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')+
     (my.gb===1&&snsV.liked===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.gb.said')}</p>`:'')}
-/* 自分の日記の下:今の状態と、届いた気持ちの数 */
+/* 自分の日記の「修正」:書いた時と同じ窓を、その日記の日で開く。この端末に記録がまだ届いていない日記には、ボタンを出さない */
+function snsEdit(day,id){const n=noteById(day,id);if(!snsMember()||!n)return;cur=day;if(n.chat)chatSheet(id);else postSheet(n.post)}
+/* 自分の日記の下:今の状態・直すボタン・届いた反応の数 */
 function snsMineRow(e){const got=SNSFEELS.filter(f=>isObj(e.got)&&e.got[f[0]]>0).map(f=>`<span class="nw" title="${f[2]}"><span aria-hidden="true">${f[1]}</span><span class="sr">${f[2]}</span> <b class="num">${+e.got[f[0]]}</b></span>`).join('');
-  return `<div class="snsr">${snsStateTag(e)}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:e.pub&&e.state==='out'?`<span class="snsgot none">${t('sns.got.none')}</span>`:''}</div>`+ // 届いた絵の数は、返事の got。まだの時は、どこに出るかを灰色の小さい字で(公開中の日記だけ)
+  return `<div class="snsr">${snsStateTag(e)}${noteById(e.day,e.id)?`<button class="chip dedit snsed" data-act="snsedit" data-day="${e.day}" data-id="${esc(e.id)}">${PICO}${t('common.edit')}</button>`:''}${got?`<span class="snsgot" role="group" aria-label="${t('sns.got.aria')}">${got}</span>`:e.pub&&e.state==='out'?`<span class="snsgot none">${t('sns.got.none',{e:feelEg()})}</span>`:''}</div>`+ // 届いた絵の数は、返事の got。まだの時は、どこに出るかを灰色の小さい字で(公開中の日記だけ)
     (e.state==='wait'?`<p class="note snssent">${t('sns.state.wait.note',{n:LIMITS.snsFirst})}</p>`:e.state==='hidden'?`<p class="note snssent">${t('sns.state.hidden.note')}</p>`:'')}
 /* 「記録◯日目」とその日の星(続けた事が先。カロリー・点数・順位は出さない)。同じ人の同じ日では同じ物なので、続けて2回は出さない:
    人のページでは、日付の見出しの横に1回だけ(カードの中には出さない)。流れでは、すぐ上が同じ人の同じ日のカードなら、出さない(上が細い行になっている時は出す) */
@@ -10700,7 +10736,7 @@ function snsFlowView(){const L=snsV.items,seg=(v,l)=>`<button class="chip${snsV.
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
   ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${snsAutoPick(null,'snsautoset',true)}</div>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
-  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
+  ${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${SNSHINT?'':`<div class="note rhint snshint"><span>${t('sns.hint',{e:feelEg(),good:t('react.good'),bad:t('react.bad')})}</span><button class="link" data-act="snshint">${t('react.ok')}</button></div>`}${snsOffNote(L)}
   <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map(e=>snsCard(e)).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>`}</div>${snsMoreBtn(snsV.next,L)}`}
 /* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */
 const snsTodayTx=()=>{const n=snsV.today,b=`<b class="num">${n}</b>`;return !snsV.inToday?t('sns.flow.today',{n:b,count:n}):n>1?t('sns.flow.todayMe',{n:b}):t('sns.flow.todayFirst')};
@@ -10730,10 +10766,10 @@ const snsFab=()=>`<button class="snsfab" data-act="snswrite">${PICO}<small>${t('
 function snsWriteSheet(){if(!snsMember())return;const k=TODAY(),ex=getDay(k).ex.filter(e=>SLOTRE.test('x:'+e.id)),full=chatsOf(k).length>=CHATMAX,row=(key,l,off,sub)=>`<button class="btn ghost snsrow" data-act="snspick" data-k="${esc(key)}"${off?' disabled':''}>${l}${sub||''}</button>`,
     has=key=>{const L=slotNames(k,key);return L.length?`<small>${esc(L.join(t('common.listSep')))}</small>`:`<small class="none">${t('sns.write.none')}</small>`}; // 入っている物の名前(日記のカードに出る物と同じ)。無い欄は、うすい字
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.write.title')}</h3>${closeBtn()}</div><div class="sh-b snsmenu">${MEALS.map((m,i)=>row('m'+i,m,false,has('m'+i))).join('')}
-    ${ex.length?ex.map(e=>row('x:'+e.id,t('diary.slot.ex',{name:esc(e.n)}))).join(''):row('x',t('common.move'),true)+`<p class="note">${t('sns.write.noEx')}</p>`}
+    ${ex.map(e=>row('x:'+e.id,t('diary.slot.ex',{name:esc(e.n)}))).join('')}${row('x',ex.length?t('sns.write.exMore'):t('common.move'),false,ex.length?'':`<small class="none">${t('sns.write.noEx')}</small>`)}
     ${row('chat',t('sns.write.chat'),full)}${full?`<p class="note">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`:''}</div>`;openSheet()}
 /* 雑談は、まだ書けるなら新しく書く */
-function snsPick(key){if(!snsMember())return;cur=TODAY();if(key==='chat')chatSheet();else postSheet(key)}
+function snsPick(key){if(!snsMember())return;cur=TODAY();if(key==='chat')chatSheet();else if(key==='x')exThenPost();else postSheet(key)}
 
 /* 反応(設計 4-3)。押したら、返事で受けた今の状態に置きかえて、その1件だけを作り直す。押した絵は、その場でプルルン */
 const snsBtnQ=(who,id,act,v)=>`[data-sc="${snsKey(who,id).replace(/["\\]/g,'')}"] [data-act="${act}"][data-v="${v}"] :is(i,.gbi)`;
@@ -10790,29 +10826,31 @@ function snsHide(kind){const m=snsM;if(!snsMember()||!m||(kind!=='mute'&&kind!==
 function snsSetSheet(){if(!snsMember())return;snsApi.people().then(r=>{if(!snsMember())return; /* 返事を待つ間に、スイッチを切った・端末を片づけた */ snsS={name:SNSME.name,bio:SNSME.bio||'',follows:r.follows,mutes:r.mutes,blocks:r.blocks};snsSetDraw();openSheet()},snsFail)}
 function snsSetDraw(){const s=snsS;if(!s)return;
   const rows=(k,h,L,off)=>Array.isArray(L)&&L.length?`<h4 class="xh">${h}</h4>${L.map(p=>`<div class="snsprow"><span>${p.name?esc(p.name):t('sns.set.left')}</span><button class="chip" data-act="snsoff" data-k="${k}" data-who="${esc(p.who)}">${off}</button></div>`).join('')}`:'';
-  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.set.title')}</h3>${closeBtn()}</div><div class="sh-b">
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.set.title')}</h3><button class="done" data-act="snsprosave">${t('sns.set.save')}</button>${closeBtn()}</div><div class="sh-b">
     <p class="pubh">${t('sns.face.h')}</p><div class="snsfaces" role="group" aria-label="${t('sns.face.h')}">${SNSFACES.map(([v,,l])=>`<button data-act="snsface" data-v="${v}" aria-pressed="${(SNSME.face||'')===v}" aria-label="${l}" title="${l}">${snsFace({who:SNSME.who,name:SNSME.name,face:v})}</button>`).join('')}</div><p class="note">${t('sns.face.note')}</p>
+    <div class="form"><label for="snsnm">${t('sns.join.name.h')}</label>${clrWrap('snsnm',`<input id="snsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(s.name)}" placeholder="${t('sns.join.name.ph')}">`)}</div>${countBox('snsnm',LIMITS.snsName,String(s.name??''))}
+    <div class="form"><label for="snsbio">${t('sns.set.bio')}</label><textarea id="snsbio" rows="3" data-max="${LIMITS.snsBio}" placeholder="${t('sns.set.bio.ph')}">${esc(s.bio)}</textarea></div>${countBox('snsbio',LIMITS.snsBio,s.bio)}<p class="note">${t('sns.set.bio.note')}</p>
+    <p class="msg err" id="pnote" role="alert" hidden></p><button class="go f" data-act="snsprosave">${t('sns.set.save')}</button>
     <p class="pubh">${t('sns.pub.title')}</p><div class="chips pubsel" role="group" aria-label="${t('sns.pub.title')}">${[['0',false,t('sns.pub.flow')],['1',true,t('sns.pub.none')]].map(([v,k,l])=>`<button class="chip${snsHid()===k?' on':''}" data-act="snsvis" data-v="${v}" aria-pressed="${snsHid()===k}">${l}</button>`).join('')}</div><p class="note">${snsHid()?t('sns.pub.set.private'):t('sns.pub.set.public')}</p>
     ${snsAutoPick(S.snsAuto===true,'snsautoset')}
-    <div class="form"><label for="snsnm">${t('sns.join.name.h')}</label><input id="snsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(s.name)}"></div>${countBox('snsnm',LIMITS.snsName,String(s.name??''))}
-    <p class="note" id="pnote" role="status" hidden></p><button class="btn snsrow" data-act="snsrename">${t('sns.set.rename')}</button>
-    <div class="form"><label for="snsbio">${t('sns.set.bio')}</label><textarea id="snsbio" rows="3" data-max="${LIMITS.snsBio}" placeholder="${t('sns.set.bio.ph')}">${esc(s.bio)}</textarea></div>${countBox('snsbio',LIMITS.snsBio,s.bio)}<p class="note">${t('sns.set.bio.note')}</p>
-    <p class="note" id="bionote" role="status" hidden></p><button class="btn snsrow" data-act="snsbiosave">${t('sns.set.bio.save')}</button>
     ${rows('follow',t('sns.set.follows'),s.follows,t('sns.set.unfollow'))}${rows('mute',t('sns.set.mutes'),s.mutes,t('common.undo'))}${rows('block',t('sns.set.blocks'),s.blocks,t('common.undo'))}
     <button class="btn ghost snsrow snsquit" data-act="snsleave">${t('sns.leave.title')}</button></div>`}
 /* 表示名を変える。入口は2つ(みんなの日記の設定の窓と、設定の「名前とID」)で、確かめて送るのは、ここ1か所。say=お知らせを出す所、ok=変わった後 */
-function snsNameSend(v,say,ok){if(!snsMember())return;v=String(v??'');
+function snsNameSend(v,say,ok,ng=snsFail,go){if(!snsMember())return;v=String(v??'');
   if(!lenOf(v))return say(t('sns.join.name.need'));if(lenOf(v)>LIMITS.snsName)return say(t('common.tooLong',{max:LIMITS.snsName}));
-  snsApi.rename(v).then(r=>{ok(r);snsRefresh()},e=>e&&e.message==='bad_name'?say(t('sns.join.name.need')):snsFail(e))}
-function snsRename(){const s=snsS;if(!s)return;snsNameSend(s.name,pnote,r=>{if(snsS===s){s.name=r.name;pnote(t('sns.set.renamed'))}})}
-/* 設定の「名前とID」にも、みんなの日記の表示名を出す(参加中の人だけ。元はサーバーの SNSME.name。ここは打ちかけ snsNmDraft を持つだけ) */
+  if(go)go();snsApi.rename(v).then(r=>{ok(r);snsRefresh()},e=>e&&e.message==='bad_name'?say(t('sns.join.name.need')):ng(e))}
+/* 設定の「名前とID」の表示名(参加中の人だけ。参加していない人は nickField。元はサーバーの SNSME.name。ここは打ちかけ snsNmDraft を持つだけ) */
 let snsNmDraft=null;
-const snsNameSet=()=>{if(!snsMember())return '';const v=snsNmDraft??SNSME.name??'';return `<div><div class="form"><label for="setsnsnm">${t('settings.snsName')}</label><input id="setsnsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(v)}"></div>${countBox('setsnsnm',LIMITS.snsName,String(v))}<p class="note" style="margin:0">${t('settings.snsName.note')}</p><p class="note" id="setsnsnote" role="status" hidden></p><button class="btn snsrow" data-act="snsrenameset">${t('sns.set.rename')}</button></div>`};
-function snsRenameSet(){const say=x=>{const m=$('#setsnsnote');if(m){m.textContent=x;m.hidden=!x}};snsNameSend(snsNmDraft??SNSME.name,say,()=>{snsNmDraft=null;say(t('sns.set.renamed'))})}
-/* 自己紹介の保存。空にして保存すると消える。お知らせは、そのボタンのすぐ上に出す */
-function snsSaveBio(){const s=snsS,el=$('#snsbio'),say=x=>{const m=$('#bionote');m.textContent=x;m.hidden=!x};if(!snsMember()||!s)return;const v=String(s.bio??'');say('');
-  if(tooLong(el,v,LIMITS.snsBio))return;
-  snsApi.bio(v).then(r=>{if(snsS===s){s.bio=r.bio||'';el.value=s.bio;say(s.bio?t('sns.set.bio.saved'):t('sns.set.bio.cleared'))}snsRefresh()},e=>e&&e.message==='bad_bio'?say(t('common.tooLong',{max:LIMITS.snsBio})):snsFail(e))}
+const snsNameSet=()=>{if(!snsMember())return '';const v=snsNmDraft??SNSME.name??'';return `<div><div class="form"><label for="setsnsnm">${t('sns.join.name.h')}</label>${clrWrap('setsnsnm',`<input id="setsnsnm" data-max="${LIMITS.snsName}" autocomplete="off" value="${esc(v)}" placeholder="${t('sns.join.name.ph')}">`)}</div>${countBox('setsnsnm',LIMITS.snsName,String(v))}<p class="note" style="margin:0">${t('nick.note')}</p><p class="note" id="setsnsnote" role="status" hidden></p><button class="btn snsrow" data-act="snsrenameset">${t('sns.set.rename')}</button></div>`};
+function snsRenameSet(){const say=x=>{const m=$('#setsnsnote');if(m){m.textContent=x;m.hidden=!x}};snsNameSend(snsNmDraft??SNSME.name,say,()=>{snsNmDraft=null;say(t('sns.set.renamed'));snsSay(t('sns.set.renamed'))})}
+/* 設定の窓の「保存して戻る」:表示名と自己紹介をまとめて保存し、窓を閉じて知らせる。変えていない物は送らない。だめな時は、窓も書いた文もそのままで理由を出す。×は保存しないで閉じるだけ */
+function snsSavePro(){const s=snsS;if(!snsMember()||!s||s.busy)return;const nm=String(s.name??''),bio=String(s.bio??''),busy=on=>{s.busy=on;document.querySelectorAll('#sheet [data-act=snsprosave]').forEach(b=>b.disabled=on)};pnote('');
+  if(tooLong($('#snsbio'),bio,LIMITS.snsBio))return;
+  const done=()=>{busy(false);if(snsS===s){snsS=null;closeSheet()}snsSay(t('sns.set.saved'));snsRefresh()},
+    bad=e=>{busy(false);if(e&&e.message==='bad_bio')pnote(t('common.tooLong',{max:LIMITS.snsBio}));else snsFail(e)},
+    next=()=>bio===(SNSME.bio||'')?done():snsApi.bio(bio).then(done,bad);
+  if(nm===SNSME.name){busy(true);return next()}
+  snsNameSend(nm,x=>{busy(false);pnote(x)},next,bad,()=>busy(true))}
 /* 顔の絵を選ぶ。押したら、そのまま保存する。窓は、今見ている高さのまま作り直す */
 function snsPickFace(v){const s=snsS;if(!snsMember()||!s)return;
   snsApi.face(v).then(()=>{if(snsS===s&&snsMember()){const at=()=>$('#sheet .sh-b'),y=at()?at().scrollTop:0;snsSetDraw();if(at())at().scrollTop=y}snsRefresh()},snsFail)}
@@ -10831,10 +10869,10 @@ const SNSACTS={
   snspage:d=>snsOpenPage(d.who||''),snsback:()=>snsClosePage(),snsfollow:()=>snsFollow(),
   snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),
   snsmenu:d=>snsMenuSheet(d.who,d.id||''),snswhy:d=>snsWhy(d.k),snsreport:()=>snsReport(),snsmute:()=>snsHide('mute'),snsblock:()=>snsHide('block'),
-  snspub:d=>pubToggle(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),
+  snspub:d=>pubToggle(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
-  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrename:()=>snsRename(),snsrenameset:()=>snsRenameSet(),snsbiosave:()=>snsSaveBio(),snsface:d=>snsPickFace(d.v||''),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
+  snscheer:d=>cheerPub(d.k||''),snsset:()=>snsSetSheet(),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
 /* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
@@ -11613,8 +11651,8 @@ const meterMini=m=>{const L=meterOf().filter(x=>x.i!==IX.f&&!(S.hideK&&x.i===IX.
 const kbTop=b=>!!b&&b.dataset.kbtop!==undefined;
 function barDraw(){const el=$('#fbar');if(!el||!fs||!fs.added)return;const its=mealIts(),g=mainGo(),n=its.length;
   if(g)g.classList.add('inbar');
-  const btn=g?`<button id="fgo" data-act="hgo"${g.disabled?' disabled':''}>${g.innerHTML}</button>`:fs.view==='meal'?`<button id="fgo" data-act="close">${t('common.done')}</button>`:
-    n?`<button id="fgo" data-act="mealview">${t('meal.check',{n,count:n})}</button>`:`<button id="fgo" class="ghost" data-act="close">${t('common.close')}</button>`;
+  const btn=g?`<button id="fgo" data-act="hgo"${g.disabled?' disabled':''}>${g.innerHTML}</button>`:fs.view==='meal'?`<button id="fgo" data-act="close">${dlink?t('diary.back'):t('common.done')}</button>`:
+    n?`<button id="fgo" data-act="mealview">${t('meal.check',{n,count:n})}</button>`:`<button id="fgo" class="ghost" data-act="close">${dlink?t('diary.back'):t('common.close')}</button>`;
   const h=(n&&!g&&fs.view!=='meal'?meterMini(fs.m):'')+`<p>${MEALS[fs.m]}<b class="num">${S.hideK?t('common.dishes',{n,count:n}):`${kcalOf(its)}<small>kcal</small>`}</b></p>${btn}`;
   const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'');if(el.was!==h){el.was=h;el.innerHTML=h;setTimeout(()=>barsOn('#fbar'),30)}if(el.className!==c)el.className=c
   mkDraw()}
@@ -11652,7 +11690,7 @@ function readd(i){const a=fs.added[i];if(!a||!a.gone||!a.old||!a.old.length)retu
    黙ると止まるブラウザがあるので、もう一度押すまで聞き続ける。1分だれも話さなければ止める */
 const MICICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 /* 欄の右はしに、1回で字を全部消す×を付ける(阿部さん 2026-12-30)。はじめから字が入る欄に使う。消した後も、欄にカーソルを残す */
-const clrWrap=(id,field)=>`<div class="clrw">${field}<button type="button" class="clrb" data-act="clr" data-for="${id}" aria-label="${t('common.clearField')}">×</button></div>`;
+const clrWrap=(id,field,cls='')=>`<div class="clrw${cls?' '+cls:''}">${field}<button type="button" class="clrb" data-act="clr" data-for="${id}" aria-label="${t('common.clearField')}">×</button></div>`;
 const micWrap=(id,field)=>`<div class="micw">${field}<button class="micb" data-act="mic" data-for="${id}" aria-label="${t('mic.aria')}" aria-pressed="false">${MICICON}</button></div>`;
 /* 止めた聞き手は、「終わった」の知らせ(onend)が来るまで micOld に置く(G21。2026-12-29)。
    iPhone では、前の聞き手が終わりきる前に次を始めると、「聞いています」のまま字が入らない事がある(阿部さんの報告。実機では未確認)。そこで、
@@ -11799,7 +11837,8 @@ const weightGo=()=>{const w=$('#wt');if(w&&w.scrollIntoView){w.scrollIntoView({b
 function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;document.body.classList.remove('open');micStop();if(boardN)boardKeep();boardN=0;fs=xs=cd=snsM=snsS=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
-  dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was){zWake();starPop()}}
+  dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was){zWake();starPop()}
+  if(dlink){const d=dlink;dlink=null;dlinkBack(d)}} // 日記から来ていたら、日記へ戻る
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
   freqFoods().forEach(e=>{const k=recKey(e);if(mine.length+other.length<LIMITS.quickShow&&!has.has(k)){has.add(k);other.push(e)}});
@@ -12078,7 +12117,7 @@ function exsForm(){const st=xs.set;
     `<div style="margin-top:12px">${st.items.map((e,i)=>{const nm=e.n||t('common.move'),min=`<input class="n" data-xi="${i}" data-f="min" inputmode="decimal" value="${esc(e.min??'')}" aria-label="${t('common.ariaMinutes',{name:esc(nm)})}"><span>${t('common.min')}</span>`,
       x=`<button class="x" data-act="exsrm" data-j="${i}" aria-label="${t('common.removeFromSet',{name:esc(nm)})}">×</button>`;
       return e.mets?`<div class="srow"><span class="nm">${esc(e.n)}<small id="xsk-${i}">${S.hideK?'':t('common.approxKcal',{n:exsKcal(e)})}</small></span>${min}${x}</div>`:
-        `<div class="srow"><input class="full" id="xn${i}" data-xi="${i}" data-f="n" data-max="${LIMITS.nameMax}" placeholder="${t('ex.set.name')}" value="${esc(e.n)}" aria-label="${t('ex.set.name')}">${countBox('xn'+i,LIMITS.nameMax,e.n)}<span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${t('ex.set.kcalAria',{name:esc(nm)})}"><span>kcal</span>${x}</div>`}).join('')}</div>`+
+        `<div class="srow">${clrWrap('xn'+i,`<input id="xn${i}" data-xi="${i}" data-f="n" data-max="${LIMITS.nameMax}" placeholder="${t('ex.set.name')}" value="${esc(e.n)}" aria-label="${t('ex.set.name')}">`,'full')}${countBox('xn'+i,LIMITS.nameMax,e.n)}<span class="nm"></span>${min}<input class="n" data-xi="${i}" data-f="kcal" inputmode="numeric" value="${esc(e.kcal||'')}" aria-label="${t('ex.set.kcalAria',{name:esc(nm)})}"><span>kcal</span>${x}</div>`}).join('')}</div>`+
     (st.items.length<SETITEMS?`<button class="btn ghost sq" style="margin-top:8px" data-act="exsadd">${t('ex.addPlus',{label:t('ex.add')})}</button>`:`<p class="note">${t('ex.set.max',{n:SETITEMS,count:SETITEMS})}</p>`)+setFoot(st,'m','exssave','exsdel')}
 function exsOpen(set){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;
   xs.set=set?{id:set.id,orig:set.n,n:set.n,items:set.items.map(e=>({...e}))}:{orig:null,n:'',items:[]};exsForm();setTop()}
@@ -12444,7 +12483,7 @@ function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=f
 /* ざっくり記録:外食などを、カロリー(と分かれば PFC)だけで入れる。追加と直すときで同じ欄を使う */
 const RG=[IX.kcal,IX.p,IX.f,IX.c].map(i=>[i,(l=>i!==IX.kcal?l:t('food.rough.required',{name:l}))(`${N[i][1]} ${N[i][2]}`)]);
 function roughFields(n,v){const inp=([i,l])=>`<label>${l}<input id="rg-${i}" inputmode="decimal" value="${v[i]??''}"></label>`;
-  return `<label>${t('common.name')}<input id="rg-n" data-max="${LIMITS.nameMax}" placeholder="${t('food.rough.namePh',{name:t('food.rough.default')})}" value="${esc(n)}"></label>${countBox('rg-n',LIMITS.nameMax,n)}${inp(RG[0])}
+  return `<label for="rg-n">${t('common.name')}</label>${clrWrap('rg-n',`<input id="rg-n" data-max="${LIMITS.nameMax}" placeholder="${t('food.rough.namePh',{name:t('food.rough.default')})}" value="${esc(n)}">`)}${countBox('rg-n',LIMITS.nameMax,n)}${inp(RG[0])}
     <p class="note">${t('food.rough.below')}</p><div class="grid2">${RG.slice(1).map(inp).join('')}</div>`}
 // 欄を読む。おかしい欄があれば、そこにカーソルを置いて null を返す
 function roughRead(){const v=N.map(()=>null);
@@ -12470,7 +12509,7 @@ function newFoodForm(at,name='',line=null){fs.nf=line;
   const inp=i=>`<label>${N[i][1]} ${N[i][2]}<input id="nf-${i}" inputmode="decimal" value="${esc(shown[i])}"></label>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${line==null?t('common.back'):t('food.backToParsed')}</button>
   <div class="form"><h3 style="margin:14px 0 0">${r?t('food.my.edit'):t('food.my.new')}</h3><p class="note">${t('food.my.note')}${r?t('food.my.keep'):''}</p>
-    <label>${t('common.name')}<input id="nf-n" data-max="${LIMITS.nameMax}" placeholder="${t('common.eg',{text:t('food.my.egName')})}" value="${esc(r?r[0]:name)}"></label>${countBox('nf-n',LIMITS.nameMax,r?r[0]:name)}<p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
+    <label for="nf-n">${t('common.name')}</label>${clrWrap('nf-n',`<input id="nf-n" data-max="${LIMITS.nameMax}" placeholder="${t('common.eg',{text:t('food.my.egName')})}" value="${esc(r?r[0]:name)}">`)}${countBox('nf-n',LIMITS.nameMax,r?r[0]:name)}<p class="note" id="nf-msg" style="color:var(--warn)" role="alert" hidden></p>
     <label>${t('food.my.per')}<input id="nf-per" inputmode="decimal" placeholder="100" value="${r?per:''}"></label>
     <div class="grid2">${NF_MAIN.map(inp).join('')}</div>
     <details><summary>${t('food.my.more')}</summary><div class="grid2">${N.map((_x,i)=>NF_MAIN.includes(i)?'':inp(i)).join('')}</div></details>
@@ -12556,7 +12595,7 @@ function exList(){xs.rec=recentEx();xs.set=null;$('#xbody').innerHTML=
   (xs.rec.length?`<h4 class="xh">${t('ex.recent.head')}</h4><div class="chips" style="flex-wrap:wrap;padding:0 0 4px">${xs.rec.map((e,j)=>`<button class="chip" data-act="reex" data-j="${j}">${esc(e.n)}${e.min?' '+t('common.minutes',{n:e.min}):''} <small style="color:var(--move);font-weight:700">${S.hideK?'':e.kcal+'kcal'}</small></button>`).join('')}</div>`:'')+
   `<h4 class="xh">${t('ex.direct.head')}</h4><p class="note" style="margin:0 0 8px">${t('ex.direct.note')}</p>
   <div class="chips" style="flex-wrap:wrap;padding:0 0 8px">${DIRECT.map(n=>`<button class="chip" data-act="dn" data-n="${n}">${n}</button>`).join('')}</div>
-  <div class="field"><label for="dn">${t('common.name')}</label><input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" data-max="${LIMITS.nameMax}"></div>${countBox('dn',LIMITS.nameMax,'')}
+  <div class="field"><label for="dn">${t('common.name')}</label>${clrWrap('dn',`<input id="dn" style="width:11em;text-align:left" placeholder="${t('ex.direct.nameEg')}" data-max="${LIMITS.nameMax}">`)}</div>${countBox('dn',LIMITS.nameMax,'')}
   <div class="field"><label for="dk">${t('common.kcalBurned')}</label><input id="dk" inputmode="numeric"></div>
   <div class="field"><label for="dm">${t('common.minLabel')}<br><small style="color:var(--sub)">${t('common.optional')}</small></label><input id="dm" inputmode="numeric"></div>
   <button class="go m" data-act="adddirect">${t('ex.direct.go')}</button>
@@ -12660,6 +12699,7 @@ document.addEventListener('click',ev=>{
   else if(a==='kapply'){const n=+d.v;if(kcalAsk&&okKcal(n)){S.kcal=n;kcalAsk=false;save();keepRender()}}
   else if(a==='ex')exSheet();
   else if(a==='post')postSheet(d.k);
+  else if(a==='pfood')postToFood();
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
   else if(a==='hview'){hview=d.v;flowFrom=0;render();scrollTo(0,0)}
   else if(a==='flowmore'){flowFrom=flowN;flowN+=FLOWN;keepRender();flowFrom=0}
