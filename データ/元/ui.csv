@@ -562,8 +562,9 @@ food.why.noWeight,重さが公表されていない商品なので、数で確�
 food.why.otherFood,ちがう食品かもしれません,This may be a different food,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.ph,例:ごはん150グラム、納豆1パック、コーヒー,"e.g. 150g rice, 1 pack natto, coffee",話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.note,マイクを押すと、話して入れることもできます。貼り付けもできます。文の読み取りは、この端末の中だけで行います。,"Tap the microphone to speak, or paste. The text is read only on this device.",話した言葉をまとめて読み取る画面。英語は未確認
-food.bulk.read,読み取る,Read,話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.lead,食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。,"Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.",まとめて入れる画面の、書く欄のすぐ上(キーボードが開いても見える所。押した後に何が起きるかを言う。阿部さん 2026-12-30)。英語は未確認
+food.bulk.note,マイクを押すと、話して入れることもできます。貼り付けもできます。,"Tap the microphone to speak, or paste.",話した言葉をまとめて読み取る画面。英語は未確認
+food.bulk.read,食べ物をさがす,Find the foods,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.sum,合わせて {n}kcal,{n}kcal in total,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.none,食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。,Couldn’t find a food name. Try separating items with commas.,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.more.one,いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。,Up to {max} items are read at a time. The other {n} item appears after you add these.,話した言葉をまとめて読み取る画面。英語は未確認

@@ -1307,8 +1307,9 @@ const WORDS={
 'food.why.otherFood':['ちがう食品かもしれません','This may be a different food'],
 'food.bulk.ph':['例:ごはん150グラム、納豆1パック、コーヒー','e.g. 150g rice, 1 pack natto, coffee'],
 'food.bulk.aria':['食べたものをまとめて書く','Write everything you ate'],
-'food.bulk.note':['マイクを押すと、話して入れることもできます。貼り付けもできます。文の読み取りは、この端末の中だけで行います。','Tap the microphone to speak, or paste. The text is read only on this device.'],
-'food.bulk.read':['読み取る','Read'],
+'food.bulk.lead':['食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。','Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.'],
+'food.bulk.note':['マイクを押すと、話して入れることもできます。貼り付けもできます。','Tap the microphone to speak, or paste.'],
+'food.bulk.read':['食べ物をさがす','Find the foods'],
 'food.bulk.sum':['合わせて {n}kcal','{n}kcal in total'],
 'food.bulk.none':['食べ物の名前を読み取れませんでした。「、」で区切って書いてみてください。','Couldn’t find a food name. Try separating items with commas.'],
 'food.bulk.more.one':['いちどに読み取るのは{max}品までです。残りの{n}品は、入れたあとに出ます。','Up to {max} items are read at a time. The other {n} item appears after you add these.'],
@@ -3761,7 +3762,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-30.137'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-30.138'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   rowNut:3,       // 食べた物の行で、量の横に出す栄養素の数。375pxの幅で、だいたい1行に収まる数
@@ -11087,7 +11088,7 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[];
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
 function bulkDraw(){fs.nf=null;const b=fs.bulk;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
-    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3>
+    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(t('food.bulk.lead'))}</p>
     ${micWrap('bulk',`<textarea id="bulk" rows="3" data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.ph')}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`)}${countBox('bulk',LIMITS.bulkText,b.text)}
     <p class="note">${phr(t('food.bulk.note'))}</p>
     <button class="btn ghost kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>

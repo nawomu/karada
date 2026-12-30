@@ -7877,6 +7877,14 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
+test('まとめて入れる: 書く欄のすぐ上に、押した後に何が起きるかを書く(食品の表からさがす・確かめてから記録・AIには送らない)。ボタンは「食べ物をさがす」', () => {
+  const a = load({ guide: 1 }); a.run('foodSheet(3)'); a.click('bulk'); const h = a.$('#fbody').innerHTML;
+  const lead = tx(a, 'food.bulk.lead'); assert(lead.includes('AIには送りません') && lead.includes('確かめてから記録'));
+  assert(plain(h).includes(plain(lead)) && h.indexOf('id="bulk"') > 0 && plain(h).indexOf(plain(lead)) < plain(h).indexOf(plain(tx(a, 'food.bulk.note'))), '説明は、書く欄より上');
+  assert(h.split('<textarea')[0].includes('food.bulk.lead') || plain(h.split('<textarea')[0]).includes(plain(lead)));
+  assert.strictEqual(tx(a, 'food.bulk.read'), '食べ物をさがす'); assert(!tx(a, 'food.bulk.note').includes('端末の中だけ'), '同じ事を2回言わない');
+});
+
 let failed = 0;
 const all = [];
 (async () => {
