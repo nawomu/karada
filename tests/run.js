@@ -8690,6 +8690,9 @@ test('点検2の残り: AI待ちの文を、さわらずに保存しても「1�
 test('点検2の残り: 切りかえは、送り待ちを送ってから。こわれた控えも「新しい人」で消える', async () => {
   const a = load({ guide: 1 }, { 'karada.slots': '1', 'karada.v1~3.broken-x': '{' }); a.run("var F=0;cloudFlush=async()=>{F++};C={token:'a'.repeat(48),known:{},queue:[{op:'put',id:'z'}]};cstat='ok';slotGo(3)"); assert(!a.reloads); await tick(); assert(a.reloads && a.run('F') === 1); assert(!('karada.v1~3.broken-x' in a.store));
 });
+test('点検2の残り: 別のタブで切りかえても、書いている窓を閉じるまで開き直さない', () => {
+  const a = load({ guide: 1 }, { 'karada.slots': '1' }); a.run("var Q=[];setTimeout=f=>(Q.push(f),Q.length);foodSheet(0);slotMoved()"); assert(!a.reloads); a.run('closeSheet();Q.forEach(f=>f())'); assert(a.reloads);
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする

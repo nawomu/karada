@@ -193,7 +193,7 @@ button.copyday small{color:var(--sub);white-space:nowrap}
 .card.yet .add{animation:yet 1.8s ease-in-out infinite} @keyframes yet{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--food) 28%,transparent)}}
 .item.skip .chip,.vac .skp{flex:none;min-height:40px;color:var(--ink)}
 /* 何も入れていない食事の欄は低くする:名前の下に小さく「まだ」などを添えて、ボタンと1行に */
-.card.vac{padding-top:8px;padding-bottom:8px} .card.vac.yet{padding:7px 15px} .vac .rec-h{margin:0;gap:6px} .vac .vt{flex:1;min-width:0;line-height:1.3} .vac .vt h2{margin:0} .vac .rec-h .vt .sum{display:block;font-size:12px} .vac .rec-h .vt .sum .kb{font-size:12px;font-weight:400;color:var(--sub)} .vac .vt .yetw{font-size:12px;white-space:normal} .vac .skp{padding:8px 10px} .vac .rec-h .add{width:44px;height:44px;margin-left:0;font-size:24px}
+.card.vac{padding-top:8px;padding-bottom:8px} .card.vac.yet{padding:7px 15px} .yetw{display:inline-block;word-break:keep-all;overflow-wrap:anywhere} .vac .rec-h{margin:0;gap:6px} .vac .vt{flex:1;min-width:0;line-height:1.3} .vac .vt h2{margin:0} .vac .rec-h .vt .sum{display:block;font-size:12px} .vac .rec-h .vt .sum .kb{font-size:12px;font-weight:400;color:var(--sub)} .vac .vt .yetw{font-size:12px;white-space:normal} .vac .skp{padding:8px 10px} .vac .rec-h .add{width:44px;height:44px;margin-left:0;font-size:24px}
 html[lang=en] .rec-h .sum[data-ms]{min-width:max-content}
 @media (max-width:359px){html[lang=en] .card:not(.vac) .rec-h{flex-wrap:wrap;gap:4px} html[lang=en] .card:not(.vac) .rec-h h2{font-size:14px} html[lang=en] .card:not(.vac) .rec-h .sum[data-ms] .kb{font-size:20px} html[lang=en] .card:not(.vac) .rec-h .add{width:44px;height:44px;margin-left:auto}} /* 英語の細い画面でも、食事の kcal がボタンに隠れないように */
 .pop{animation:pop .45s var(--spring)}
@@ -4995,7 +4995,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.173'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.174'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   searchText:100,   // さがす欄の字数。長い文を貼ると、調べるのに何秒も止まるため
@@ -11724,8 +11724,10 @@ async function slotClean(){if(!SLOTS||SLOT===SLOTNEW)return;for(const tok of slo
 /* この端末のメインのIDが、持ち主の物か。設定の「名前とID」を開いた時だけ聞く(ふつうの人の通信を増やさない) */
 async function slotAsk(){if(SLOT||!C||C.gone)return;const c=C;let on;try{on=await crpc('kr_mine',{p_token:c.token})}catch(e){return}
   if(C!==c||typeof on!=='boolean'||on===SLOTS)return;if(on)store(SLOTON,'1');else localStorage.removeItem(SLOTON);location.reload()}
+/* 別のタブで切りかえた。窓で書いている途中なら、閉じるまで開き直しを待つ(保存先の名前は開いた時のままなので、混ざらない) */
+let slotLate=false;function slotMoved(){if(document.body.classList.contains('open'))slotLate=true;else{pageGone=true;location.reload()}}
 function slotListen(){if(!SLOTS||typeof addEventListener!=='function')return;let p=null;const o={passive:true};
-  addEventListener('storage',e=>{if(e.key===SLOTKEY)location.reload()}); // 別のタブで切りかえた
+  addEventListener('storage',e=>{if(e.key===SLOTKEY)slotMoved()}); // 別のタブで切りかえた
   addEventListener('touchstart',e=>{const x=e.touches[0];p=e.touches.length===1&&!document.body.classList.contains('open')&&e.target.closest&&e.target.closest('.slotbar,.datebar.top')?{x:x.clientX,y:x.clientY}:null},o);
   addEventListener('touchend',e=>{if(!p)return;const x=e.changedTouches[0],dx=x.clientX-p.x,dy=x.clientY-p.y;p=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))slotGo(SLOT+(dx<0?1:-1))},o);
   addEventListener('touchcancel',()=>{p=null},o)}
@@ -12135,6 +12137,7 @@ function closeSheet(){const was=document.body.classList.contains('open'),back=op
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
   dayCheck();if(dirty){pend=false;keepRender();addedJelly(grew)}else if(pend)softRender();if(was){zWake();starPop()}
+  if(slotLate)setTimeout(()=>{if(slotLate&&!document.body.classList.contains('open')){slotLate=false;slotMoved()}},300);
   if(dlink){const d=dlink;dlink=null;dlinkBack(d)}} // 日記から来ていたら、日記へ戻る
 /* ボタン(チップ)に出す分:この食事でよく食べるもの8つまで。8つに足りなければ、ほかの食事の分で足す(同じ名前は2回出さない) */
 function quickFoods(m){const mine=habitFoods(m).slice(0,LIMITS.quickShow),has=new Set(mine.map(recKey)),other=[];
