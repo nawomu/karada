@@ -221,3 +221,9 @@ dhc,DHC,健康食品,https://www.dhc.co.jp/health/,/health/[^#]*,/goods/\d+\.htm
 bodywing,ボディウイング,健康食品,https://bodywing.jp/,/view/category/ct\d+,/view/item/\d+,collect_makers,読める,90,プロテイン。栄養は商品のページに100gあたりで載っている
 yoho,ヤッホーブルーイング,お酒,https://yohobrewing.com/products/ingredients/,,,,読めていない,90,栄養成分の一覧が1ページにある。2026-12-30 に手で5品入れた(東京ブラックは一覧に無い)
 heineken,ハイネケン,お酒,https://www.heineken.com/jp/ja/our-products/the-can,,,,読めていない,90,2026-12-30 に手で1品。たんぱく質と炭水化物は幅の表示なので空欄。缶の大きさは未確認
+guinness,ギネス,お酒,https://www.guinness.com/en/beers/guinness-draught,,,,読めていない,90,2026-12-30 手で入れた。本国の公式の数字で1品
+abinbev,ABインベブ,お酒,https://www.tapintoyourbeer.com/,,,,読めていない,90,2026-12-30 手で入れた。コロナ・ステラ・ヒューガルデンは本国(英国版など)の公式。バドワイザーは目安
+brewdog,ブリュードッグ,お酒,https://www.brewdog.jp/lineup/,,,,読めていない,90,2026-12-30 手で入れた。栄養成分が無い。度数から目安で3品
+tsingtao,青島ビール,お酒,https://www.ikemitsu.co.jp/product/tsingtao-beer/,,,,読めていない,90,2026-12-30 手で入れた。輸入元は池光エンタープライズ。度数から目安
+singha,シンハー,お酒,https://www.singha-beer.jp/products,,,,読めていない,90,2026-12-30 手で入れた。度数から目安
+carlsberg,カールスバーグ,お酒,https://www.carlsberg.com/,,,,読めていない,90,2026-12-30 手で入れた。公式が自動の読みこみを断る。日本の物はサントリーが作っている。目安で1品
