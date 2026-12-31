@@ -314,6 +314,11 @@ function documents() {
     for (const m of cells[1].matchAll(/`([A-Za-z_]\w*)`/g)) if (!new RegExp(`(const|let|var)\\s[^;]*?\\b${m[1]}\\b\\s*=|\\b${m[1]}=|function\\s+${m[1]}\\b`).test(src)) err('資料', `データの決まり.md の \`${m[1]}\` が index.html にありません`);
   }
   // 流れの図に書いた名前(`dayKind` など)が、プログラムにあること。名前を変えたら、図も直す。「前の姿:」の行は昔の話なので見ない
+  // 印の台帳:端末に置く鍵と、設定(SETTINGS)の印は、どれも資料のどこかに書いてある(付く時・消える時を決めずに足さないため)
+  const book = ['データの決まり.md', '流れの図.md', '仕様書.md'].map(read).join('\n'), at = src.indexOf('const SETTINGS='), named = k => new RegExp(`\\bS\\.${k}\\b|\`${k}[\`(]`).test(book);
+  const flags = [...src.slice(at, src.indexOf('\n};', at)).matchAll(/^  (\w+):\{on:/gm)].map(m => m[1]); if (flags.length < 30) err('資料', 'SETTINGS の印を読めません');
+  for (const k of flags) if (!named(k)) err('資料', `設定の印 ${k} が、流れの図.md にありません(付く時・消える時を書く)`);
+  for (const k of new Set(src.match(/karada\.[a-z][A-Za-z0-9.]*[A-Za-z0-9]/g))) if (!book.includes(k)) err('資料', `端末に置く ${k} が、流れの図.md にありません(付く時・消える時を書く)`);
   const both = read('index.html') + read('server/mcp.ts');
   for (const line of read('流れの図.md').split('\n').filter(l => !l.includes('前の姿:')))
     for (const m of line.matchAll(/`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g))
