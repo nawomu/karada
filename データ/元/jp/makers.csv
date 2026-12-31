@@ -27,7 +27,7 @@ kagome,カゴメ,飲み物,https://www.kagome.co.jp/products/drink/,,/products/d
 ucc,UCC上島珈琲,飲み物,https://www.ucc.co.jp/product/drink/index.html,,/product/drink/.+/[^/#?]+\.html,collect_makers,読める,30,
 otsukafoods,大塚食品,レトルト・調味料,https://www.otsukafoods.co.jp/product/,/product/[a-z_]+/,/product/[a-z_]+/\w+\.html,collect_makers,読める,30,
 toraku,トーラク,乳製品・デザート,https://www.toraku.co.jp/products/,/product-cat/[a-z]+/,/products/detail/\d+/,collect_makers,読める,30,
-dydo,ダイドードリンコ,飲み物,https://www.dydo.co.jp/products/nutrition.html,,,collect_makers,読める,30,1ページに何品も並ぶ
+dydo,ダイドードリンコ,飲み物,https://www.dydo.co.jp/products/nutrition.html,,,collect_makers,読める,30,1ページに何品も並ぶ。108品を写した(2026-12-31)
 takara,宝酒造,お酒,https://www.takarashuzo.co.jp/soudan/eiyo/chuhai.html,/soudan/eiyo/[a-z_]+\.html,,collect_makers,読める,30,1ページに何品も並ぶ
 asahibeer,アサヒビール,お酒,https://www.asahibeer.co.jp/products/ing_beer.html,/products/ing_[a-z-]+\.html,,collect_makers,読める,30,1ページに何品も並ぶ。アサヒ飲料とは別のサイトで、読みこみを断っていない
 cocacola,コカ・コーラ,飲み物,https://www.coca-cola.com/jp/ja/brands,/jp/ja/brands/[a-z0-9-]+(/products)?,,collect_makers,読める,30,1ページに何品も並ぶ
