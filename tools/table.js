@@ -23,6 +23,23 @@ function cut(src, head, end, from = 0) {
   throw new Error(`読み出せません: ${head}`);
 }
 
+/* 言いかえを全部さがすのが重い(1万7千組 × 2万品)ので、手分けして同時に計算し、答えを HIT に入れておく。答えは順番に関係しないので、1人でやった時と同じ表になる。
+   何人でやるかは TABLE_JOBS(決めなければ4)。手伝いの1人は TABLE_PART=番号/人数 で動き、答えを TABLE_OUT に書いて終わる */
+function prefill(alias, hit, search, nameSearch) {
+  const as = new Set(alias.map(x => x[0])), bs = new Set(alias.map(x => x[1])), ask = [...[...bs].map(q => [q, 0]), ...[...new Set([...as, ...bs])].map(q => [q, 1])];
+  if (process.env.TABLE_PART) {
+    const [i, n] = process.env.TABLE_PART.split('/').map(Number);
+    fs.writeFileSync(process.env.TABLE_OUT, JSON.stringify(ask.filter((_, j) => j % n === i).map(([q, j]) => [q, j, j ? nameSearch(q) : search(q)])));
+    process.exit(0);
+  }
+  const n = +process.env.TABLE_JOBS || 4; if (n < 2) return;
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'emz-table-')), out = i => path.join(dir, i + '.json');
+  try {
+    require('child_process').execFileSync('/bin/sh', ['-c', 'for i in $(seq 0 $(($1-1))); do TABLE_PART=$i/$1 TABLE_OUT="$2/$i.json" "$3" "$4" & done; wait', 'sh', String(n), dir, process.execPath, __filename], { stdio: ['ignore', 'ignore', 'inherit'] });
+    for (let i = 0; i < n; i++) if (fs.existsSync(out(i))) for (const [q, j, r] of JSON.parse(fs.readFileSync(out(i), 'utf8'))) hit[j].set(q, r); // 手伝いが落ちた分は、あとで自分で計算する
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 function load() {
   const src = read('index.html').match(/<script>([\s\S]*)<\/script>/)[1];
   const ctx = vm.createContext({});
@@ -46,6 +63,7 @@ function load() {
   // さがし方は画面と同じ関数(findFoods)。nameSearch は読みがなを使わずにさがす(言いかえの効き目を見るため)
   vm.runInContext('const ALLF=FOODS.map((f,i)=>[f,i]),HIT=[new Map(),new Map()];function hits(q,j){let r=HIT[j].get(q);if(!r)HIT[j].set(q,r=findFoods(ALLF,qForms(q)).map(x=>x[1]));return r}function search(q){return hits(q,0)}function nameSearch(q){const y=YOMI;YOMI=[];const r=hits(q,1);YOMI=y;return r}', ctx);
   const get = c => vm.runInContext(c, ctx);
+  prefill(get('ALIAS'), get('HIT'), get('search'), get('nameSearch'));
 
   const origins = new Map(data.rows.map(r => [r['名前'], r['出どころ']]));
 
