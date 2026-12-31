@@ -1864,6 +1864,7 @@ meter.say.p,たんぱく質が、あと{n}{egg}。明日の分で、足せます
 meter.say.kNext,{meal}で、あと {n}kcal は食べられます。,You have {n} kcal left for {meal}.,メーターのひとこと。英語は未確認
 meter.say.ok,いいバランスです。,Nice balance.,メーターのひとこと。英語は未確認
 mi.aria,ブロミーのひとこと:{text} 押すと次へ,Brocco Mi says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
+cast.aria,{name}のひとこと:{text} 押すと次へ,{name} says: {text} Tap for another,今日の画面。読み上げ用。右上に、たまに出るキャラクター(名前は sns.face.*)。英語は未確認
 toku.aria,トックリーのひとこと:{text} 押すと次へ,Tokkuri says: {text} Tap for another,今日の画面。読み上げ用。お酒を記録した日。名前は仮。英語は未確認
 food.bulk.short,まとめて書く,Write it all,食品を足す画面の、上の四角いボタン。英語は未確認
 food.rough.short,カロリーだけ,Calories only,食品を足す画面の、上の四角いボタン。英語は未確認

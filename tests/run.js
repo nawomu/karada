@@ -77,6 +77,7 @@ function load(state, extra, script, lang, hash) {
 
 /* アプリの中で使う、記録づくりの道具。k は「今日から何日前か」(負なら先の日) */
 const SEED = `
+zDuty='mi'; // 右上の当番のくじは、テストでは止める(当番のテストだけが変える)
 var day = k => shift(TODAY(), -k);
 var rec = k => S.days[day(k)] || (S.days[day(k)] = { foods: [], ex: [] });
 var vec = o => N.map((n, i) => (o && o[n[0]] != null ? o[n[0]] : null));
@@ -4464,6 +4465,7 @@ const KEYFAMILIES = {
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']", 'aitip.': "AITIPS.flatMap(k=>[k,k+'.say'])",
   'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.bio.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['boo','mute','block','report','none']",
+  'sns.face.': 'Object.keys(ZCAST)', // 右上の当番の名前
   'cheer.yay.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.say.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.grow.': "['soft','hard']",
 };
 const literalKeys = () => [...APPSRC.matchAll(/(?<![\w$.])t\(\s*'([\w.]+)'\s*[,)]/g)].map(m => m[1]);
@@ -5697,6 +5699,26 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   const root = path.join(__dirname, '..');
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
+test('右上の当番:半分はブロミー、4分の1ずつレディー・シュガとミス・キャンディー。大事な時はいつもブロミー', () => {
+  const a = load({ guide: 1 }), box = () => (a.view().match(/<button class="coach( gasp)?"[\s\S]*?<\/button>/) || [''])[0], who = () => box().match(/data-who="(\w+)"/)[1], say = () => box().match(/<span>([^<]*)<\/span>/)[1];
+  const n = {}; for (let i = 0; i < 400; i++) { const w = a.run(`zDraft(${i / 400})`); n[w] = (n[w] || 0) + 1; } assert.deepStrictEqual(n, { mi: 200, shuga: 100, candy: 100 });
+  a.run("LIMITS.nowMeal=[0,24,24];zDuty='shuga';render()"); assert.strictEqual(who(), 'mi', 'はじめての人には、ブロミーが何をするかを言う');
+  a.run("S.days[day(1)]={foods:[{id:'y1',n:'卵',g:50,m:0,v:vec({kcal:70})}],ex:[]}");
+  for (const [w, k] of [['shuga', 'sh'], ['candy', 'cd']]) {
+    a.run(`zDuty='${w}';S.days[TODAY()]={foods:[],ex:[]};coachOn=coachK=null;coachTap=0`);
+    assert.strictEqual(who(), w); assert(a.json(`ZN['${k}.ask']`).includes(say())); assert(box().includes('data-act="food" data-m="1"'), '押すと昼食の入力へ行くのは同じ');
+    a.run("rec(0).foods.push({id:'a',n:'卵',g:50,m:1,v:vec({kcal:70})})"); const got = [say()]; for (let i = 0; i < 5; i++) { a.click('coach'); got.push(say()); }
+    assert.strictEqual(who(), w, '押しても、当番は変わらない'); assert(got.every(x => a.json(`ZN['${k}.good']`).includes(x)), 'ブロミーの言葉がまざらない'); assert(new Set(got).size > 3);
+    assert(box().includes(tx(a, 'sns.face.' + w)), '読み上げは、その人の名前');
+    a.run("rec(0).foods.push({id:'b',n:'山もり',g:900,m:1,v:vec({kcal:9000})})"); a.view(); assert.strictEqual(who(), 'mi', '目安をこえた瞬間は、ブロミー'); a.click('coach'); assert.strictEqual(who(), 'mi', '続きも、ブロミーのまま');
+    a.run('coachOn=coachK=null;coachGasp=false;coachTap=0'); assert.strictEqual(who(), w); assert(a.json(`ZN['${k}.much']`).includes(say()));
+  }
+  // 1分より長くはなれて戻ると、くじを引き直す。すぐ戻った時は変わらない
+  a.run("Math.random=()=>.6;zDuty='candy'"); const see = (h, ms) => { a.run(`document.hidden=${h};var w0=Date.now();Date.now=()=>w0+${ms}`); (a.handlers.visibilitychange || []).forEach(f => f()); };
+  see(true, 0); see(false, 3e4); assert.strictEqual(a.run('zDuty'), 'candy'); see(true, 0); see(false, 61e3); assert.strictEqual(a.run('zDuty'), 'shuga');
+  const e = load({ guide: 1 }, undefined, undefined, 'en'); e.run("zDuty='shuga';S.days[day(1)]={foods:[{id:'y1',n:'x',g:50,m:0,v:vec({kcal:70})}],ex:[]}"); assert(!/data-who="(shuga|candy)"/.test(e.view()), '英語のせりふが無い間は、ブロミー');
+});
+
 test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。押すと次、時々おすすめ)、左下はブロッコZ(押すと次の話、たまに当たり)。今日だけ。隠せる', () => {
   const a = load({ guide: 1 }), get = c => { const m = a.view().match(new RegExp('<button class="' + c + '"[\\s\\S]*?<span>([^<]*)</span>')); return m && m[1]; }, mi = () => get('coach'), say = () => get('zline'), M = a.json('ZMI'), Z = { ...a.json('ZLINES'), fact: a.json('ZFACT'), nudge: a.json('ZNUDGE') };
   assert(Object.values(Z).flat().concat(Object.values(M).flat()).every(x => x && !/^z\./.test(x) && x.length <= 40), '短い言葉(場面ごとの線は tools/neta.js)');
