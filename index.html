@@ -5351,7 +5351,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.195'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.196'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -10448,7 +10448,7 @@ function impPlan(o){const nx=cleanState(JSON.parse(JSON.stringify(o)));dropPub(n
   return {nx,lost:Object.keys(old).filter(id=>!now[id]),lists:LISTKEYS.reduce((a,k)=>a+(S[k]||[]).filter(x=>!(nx[k]||[]).some(y=>x.id?y.id===x.id:JSON.stringify(y)===JSON.stringify(x))).length,0)}}
 function impAsk(o,p){const n=p.lost.length;
   ask(joinSentences(t('import.confirm'),n?C?t('import.lost.cloud',{n}):t('import.lost',{n}):'',p.lists?t('import.lost.lists',{n:p.lists}):'',t('import.confirm.ok')),()=>{const q=impPlan(o);if(q.lists>p.lists||q.lost.some(id=>!p.lost.includes(id)))return impAsk(o,q);
-    const end=cheerHold();S=q.nx;migrate();hkSync();end();cmSee(cmAll());save();render()},{ok:t('dlg.replace'),del:n+p.lists>0})}
+    undoBar(null);const end=cheerHold();S=q.nx;migrate();hkSync();end();cmSee(cmAll());save();render()},{ok:t('dlg.replace'),del:n+p.lists>0})}
 function setWeight(k,w){const W=S.weights||(S.weights={});if(w==null)delete W[k];else W[k]=w;S.weight=lastWeight()??SETTINGS.weight.init()}
 const paceShown=()=>{const w=lastWeight();return !!S.goalW&&w!=null&&S.goalW<w&&!minor()};
 function paceCalc(){const r=cleanRef(S.ref);if(!paceShown()||!LIMITS.paces.includes(paceKg)||!r.sex)return null;
@@ -13710,7 +13710,7 @@ const recSide=(its,amt)=>(S.hideK?'':`<span class="num">${kcalOf(its)}</span>kca
 const recRow=(e,i,pick,add)=>{const n=esc(foodNm(e));return `<div class="prow">${foodRow(`data-act="${pick}" data-i="${i}"`,n,recSide([e],t('food.relog',{amt:esc(amtE(e))})),addBtn(`data-act="${add}" data-i="${i}" data-id="${esc(recKey(e))}"`,t('food.qadd.aria',{name:n})))}</div>`};
 /* 数字の入っていない物(カロリーが0で、ほかの数字も無い。名前だけで入れた物・数字が空の自分の食品)は、一覧の下に回す。表の食品の0は本当の数字なので、そのまま */
 const noNum=v=>!v.some(x=>x>0),blankRec=e=>noNum(e.v)&&!FOODS.includes(rowOf(e)),blankFood=([f,i])=>i>=FOODS.length&&noNum(rowV(f));
-function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;
+function foodList(){fs.set=null;fs.nf=null;fs.view=null;fs.id=null;fs.inBulk=false;
   const sets=S.sets||[],sd=k=>fmtDate(k,'slash');
   const n=fs.mine||0,L=fs.last;
   const lastRow=()=>{const h=t('food.last',{date:sd(L.k),meal:MEALS[fs.m]}),act='data-act="copymeal"';return `<div class="prow">${foodRow(act,`${h}<small>${esc(L.its.map(foodNm).join(t('common.listSep')))}</small>`,recSide(L.its,t('common.dishes',{n:L.its.length,count:L.its.length})),addBtn(act,h))}</div>`};
@@ -14315,7 +14315,8 @@ const browBox=tx=>{const L=bulkRows(tx),n=Math.max(LIMITS.bulkRows,Math.min(LIMI
 const browFirst=()=>[...document.querySelectorAll('.brow')].find(e=>!e.value)||$('#bulk');
 function browTyped(el){const R=[...document.querySelectorAll('.brow')],v=R.map(x=>x.value.trim()).filter(Boolean).join('\n');$('#bulk').value=v;fs.bulk.text=v;if(!fs.bulk.ask)bulkKeep(v);
   if(el===R[R.length-1]&&el.value.trim()&&R.length<LIMITS.bulkLines)$('#brows').insertAdjacentHTML('beforeend',browOne('',R.length))} // いちばん下に書いたら、次の空の行を出す
-function bulkDraw(){fs.nf=null;const b=fs.bulk,one=!fs.btx,area=`<textarea id="bulk" rows="3"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t('food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
+/* fs.inBulk=文の読み取りの途中。確認の画面や量を直す画面へ行っても付いたままで、「戻る」で読み取りへ帰る(残りの行を見失わない)。一覧へ出ると消える */
+function bulkDraw(){Object.assign(fs,{nf:null,view:null,id:null,inBulk:true});const b=fs.bulk,one=!fs.btx,area=`<textarea id="bulk" rows="3"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t('food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
   $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
     <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):t('food.bulk.lead'))}</p>
     ${one?area+browBox(b.text):micWrap('bulk',area)+countBox('bulk',LIMITS.bulkText,b.text)+`<p class="note">${phr(t('food.bulk.note'))}</p>`}
@@ -14535,7 +14536,7 @@ function buildDraw(){const {b,n}=fs.bld,any=Object.values(n).some(x=>x>0),always
     <button class="go f" data-act="bldgo"${any?'':' disabled'}>${any?t('common.logTo',{name:MEALS[fs.m]})+(S.hideK?'':` <span class="num">${kcalOf([buildFood(b,n)])}</span>kcal`):t('build.none')}</button>`;barDraw()}
 function buildTap(i,d){const n=fs.bld.n;n[i]=Math.min(30,Math.max(0,(n[i]||0)+d));buildDraw();bldJelly(i)}
 function buildGo(){const {b,n}=fs.bld;if(!Object.values(n).some(x=>x>0))return;const e=buildFood(b,n);if(!(e.g>0&&e.g<=LIMITS.gramsMax))return tell(badGrams());fs.bld=null;fs.q='';fs.y=0;addCopies([e],fs.m);backToList()}
-function backToList(){foodList();if(fs.added)drawAdded();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
+function backToList(){if(fs.inBulk&&fs.bulk)bulkDraw();else foodList();if(fs.added)drawAdded();const sb=$('.sh-b');if(sb)sb.scrollTop=fs.y||0}
 let savedAt=0; // 食品を登録した時刻。同じ場所に「入れる」が来るので、2回押しで記録まで進まないようにする
 function saveFood(){
   const ed=fs.edit,at=ed?myAt(ed):-1,typed=cut($('#nf-n').value.trim(),LIMITS.nameMax).trim(),n=at>=0&&typed===ed.n?S.myFoods[at][0]:typed,k=pf($('#nf-'+IX.kcal).value);
@@ -14878,7 +14879,7 @@ document.addEventListener('click',ev=>{
   else if(a==='exsrm'){xs.set.items.splice(+d.j,1);exsForm()}
   else if(a==='exssave')exsSave();
   else if(a==='exsdel')setDrop('exSets',xs.set.id,()=>{exList();setTop()});
-  else if(a==='back'){if(fs.nf!=null)bulkDraw();else if(fs.set)setLeave(setDone);else backToList()}
+  else if(a==='back'){if(fs.nf!=null)bulkDraw();else if(fs.set)setLeave(setDone);else{if(!fs.id&&fs.view!=='meal')fs.inBulk=false;backToList()}} // 読み取りの画面そのもので押した「戻る」は、一覧へ
   else if(a.startsWith('bulk'))bulkAct(a,d);
   else if(a==='askdel')delRecs(cur,[{key:'notes',id:d.id}]);
   else if(a==='askedit'){const n=(getDay(cur).notes||[]).find(n=>n.id===d.id);if(n&&!n.done){foodSheet(n.ask);if(askOne(n.text))return askForm(n.text,n.id);fs.bulk={text:n.text,lines:null,ask:n.id};bulkDraw();setTop()}}

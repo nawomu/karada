@@ -3318,6 +3318,21 @@ test('まとめて入れる: 押すまで記録しない。候補を選び直し
   a.click('unadd', { i: '0' });
   assert.strictEqual(a.run('getDay(TODAY()).foods.length'), 0);
 });
+test('まとめて入れる: 読み取りの途中で下の品の量を直しても、入れた物を見ても、「戻る」で残りの行へ帰る。読み取りで「戻る」を押すと一覧へ', () => {
+  const a = load(); a.run("foodSheet(1);addCopies([{n:'卵',g:50,v:vec({kcal:142}),fid:FID[FOODS.findIndex(f=>f[0]==='卵')]}],1,'卵');fs.bulk={text:'ごはんと納豆',lines:null};bulkDraw();fs.bulk.lines=parseBulk('ごはんと納豆',1);fs.bulk.read=fs.bulk.text;bulkList()");
+  const here = () => a.run('[!!fs.inBulk,fs.id,fs.view,fs.bulk&&fs.bulk.lines.length].join()'), id = a.run("mealIts()[0].id");
+  assert.strictEqual(here(), 'true,,,2');
+  a.run(`mealEdit('${id}')`); a.run('editDone()'); assert.strictEqual(here(), 'true,,,2', '直し終えたら、読み取りへ');
+  a.run(`mealEdit('${id}')`); a.click('back'); assert.strictEqual(here(), 'true,,,2', '直すのをやめても、読み取りへ');
+  a.run('mealOpen()'); a.run(`mealEdit('${id}');editDone()`); assert.strictEqual(a.run('fs.view'), 'meal'); a.click('back'); assert.strictEqual(here(), 'true,,,2', '入れた物を見た後も、読み取りへ');
+  a.click('back'); assert.strictEqual(here(), 'false,,,2', '読み取りの「戻る」は一覧へ。行は残る');
+  a.run(`mealEdit('${id}');editDone()`); assert.strictEqual(a.run('!!fs.inBulk'), false, '一覧から直した時は、一覧へ');
+});
+test('読みこみ: 消した後に書き出しを読みこんだら、「元に戻す」の帯は消える(同じ記録や日記が2つにならない)', () => {
+  const a = load(); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵'});save();var F=JSON.parse(JSON.stringify(S));delRecs(cur,[{key:'foods',id:'a'}]);undoBar(undoIt)");
+  assert(a.run('!!undoIt')); a.run('impAsk(F,impPlan(F))');
+  assert.strictEqual(a.run('getDay(cur).foods.length'), 1); assert.strictEqual(a.run('undoIt'), null);
+});
 test('まとめて入れる: 数のあとの「かん」を食品にしない。名前の一部だけ当たった行は、押して確かめるまで入れる数に入らない', () => {
   const a = load();
   assert.deepStrictEqual(a.json("parseBulk('ごはん150g、みそ汁、🍣おすし10かん',2).map(l=>[l.raw,l.f&&l.f[0],l.unsure])"),
