@@ -4204,6 +4204,12 @@ test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同�
   a.run('zWake(false);step(33)'); assert.strictEqual(a.run('zOn'), false, '画面を作り直しただけでは、起きない');
   a.run('zWake();step(33)'); assert.strictEqual(a.run('zOn'), true);
   a.run("$('#sheet').inert=false;step(33)"); assert.strictEqual(a.run('zOn'), false, '窓を開いている間は描かない');
+  // 左下のブロッコZ:ジョグ→(ダッシュか一息)→ジョグ…を、ずっとくり返す。さわらないと、立った形で休む
+  a.run("UP.dataset={k:'stand',who:'z'};$('#sheet').inert=true;zx=null;zJ=null;zOn=false;zS=[null,null];RAF=[];zWake();var LOG=[];for(let i=0;i<4000;i++){zSeen=NOW;step(33);const k=zS[1].k;if(LOG[LOG.length-1]!==k)LOG.push(k)}");
+  { const L = a.json('LOG'); assert(L[0] === 'jog' && L.length > 12 && L.every((k, i) => i % 2 ? k === 'dash' || k === 'stand' : k === 'jog') && L.includes('dash'), L.join()); }
+  a.run('NOW+=45001;step(33)'); assert.strictEqual(a.run('zS[1].k'), 'stand'); a.run('for(let i=0;i<14;i++)step(33)'); assert.strictEqual(a.run('zOn'), false);
+  a.run('zPoke();step(40)'); assert.strictEqual(a.run('zS[1].k'), 'dash'); a.run('for(let i=0;i<45;i++)step(33)'); assert.strictEqual(a.run('zS[1].k'), 'jog', '押した後は、ジョグにもどる');
+  a.run("UP.dataset={k:'stand',who:'toku'};zJ=null;for(let i=0;i<200;i++)step(33)"); assert.strictEqual(a.run('zS[1].k'), 'stand', 'トックリーは走らない');
   a.run("$('#sheet').inert=true;UP=null;zPoke();step(33)"); assert.deepStrictEqual(a.json('[zOn,RAF.length]'), [false, 0], '絵が出ない画面で押しても、こわれない');
   a.run("matchMedia=()=>({matches:true});zx=null;zOn=false;RAF=[];zWake();zPoke()"); assert.deepStrictEqual(a.json('[zx,zOn,RAF.length]'), [null, false, 0], '動きを減らす設定では、動かない');
 });
