@@ -2379,7 +2379,7 @@ const WORDS={
 'sns.mute.off':['この人の日記を、また表示する','Show this person’s diary again'],
 'sns.mute.off.note':['今は、非表示にしています。','Currently hidden.'],
 'sns.block.on':['この人をブロックする','Block this person'],
-'sns.block.note':['おたがいの日記が、見えなくなります。相手には伝わりません。「{settings}」から戻せます。','You won’t see each other’s diaries. They won’t be told. You can undo this in “{settings}”.'],
+'sns.block.note':['おたがいの日記が見えなくなり、フォローも外れます。相手には伝わりません。「{settings}」から戻せます。','You won’t see each other’s diaries and follows are removed. They won’t be told. You can undo this in “{settings}”.'],
 'sns.report.title':['この日記を通報する','Report this entry'],
 'sns.report.note':['理由を選んでください。だれが通報したかは、相手に伝わりません。','Choose a reason. They won’t be told who reported it.'],
 'sns.report.need':['理由を選ぶと、送れます。','Choose a reason to send.'],
@@ -2604,6 +2604,7 @@ const WORDS={
 'wt.none':['未入力','Not set'],
 'diary.more':['ほか{n}つ','{n} more'],
 'diary.ph.mine':['自分だけに見えます','Only you can see this'],
+'food.already':['{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。','Already in {meal}. Change the amount here. To add another tap the circle in the list.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -5024,7 +5025,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.182'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.183'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -12040,10 +12041,11 @@ function mealDraw(){fs.view='meal';const its=mealIts(),n=its.length,snack=fs.m==
     ${n?`<details class="mbal ngrp" data-og="mbal"${openG.has('mbal')?' open':''}><summary><span>${day?t('meal.bal',{meal:dw}):t('meal.bal',{meal})}</span></summary><div class="seg2" role="group" aria-label="${t('common.nutrients')}">${[['meal',t('meal.base.meal',{meal})],['day',t('meal.base.day',{day:dw})]].map(([k,l])=>`<button class="chip${day===(k==='day')?' on':''}" data-act="nbase" data-v="${k}" aria-pressed="${day===(k==='day')}">${l}</button>`).join('')}</div>
       ${rows}<p class="note">${day?'':snack?t('meal.base.snack'):t('meal.base.note',{n:LIMITS.mealShare})}${any?(day?'':'<br>')+t('today.nut.missing'):''}</p></details>`:''}`;
   setTimeout(()=>barsOn('#fbody'),30);drawAdded()}
+/* had=一覧から、この食事にもう入っている品を押した時。足さずに、入っている分を直す(同じ品が2件ある時は、後に入れた方)。もう1つ足すのは一覧の「＋」 */
 /* 確認の画面から、1品の量を直す。欄は「記録を直す」(editFood)と同じ物 */
-function mealEdit(id){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret=fs.view==='meal'?'meal':'list'; // 直したあとの戻り先
+function mealEdit(id,had){const e=findRec('foods',id);if(!e)return mealDraw();fs.ret=fs.view==='meal'?'meal':'list'; // 直したあとの戻り先
   if(fs.ret==='list'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0}const p=e.rough?null:editAmt(e);Object.assign(fs,{id,view:null,typed:false,szt:false,nf:null},p&&p.set);
-  $('#fbody').innerHTML=(fs.ret==='meal'?`<button class="chip" data-act="mealview">${t('meal.back')}</button>`:`<button class="chip" data-act="back">${t('common.back')}</button>`)+(p?`<h3 style="margin:14px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${p.box()}<button class="go f" data-act="upfood">${t('common.apply')}</button>`:
+  $('#fbody').innerHTML=(fs.ret==='meal'?`<button class="chip" data-act="mealview">${t('meal.back')}</button>`:`<button class="chip" data-act="back">${t('common.back')}</button>`)+(p?`<h3 style="margin:14px 0 0;overflow-wrap:anywhere">${esc(foodNm(e))}</h3>${had?`<p class="note" style="margin:4px 0 0">${t('food.already',{meal:MEALS[e.m]})}</p>`:''}${p.box()}<button class="go f" data-act="upfood">${t('common.apply')}</button>`:
     `<div class="form">${roughEdit(e)}<button class="go f" data-act="uprough">${t('common.apply')}</button></div>`);
   if(p){prevFood();fs.m0=fs.m;editWas()}setTop();barDraw();$('#fadd').hidden=true} // 直している間は、下の「いま入れた1つ」をしまう(同じ品の量が2か所に出るため)
 const mealAgain=()=>{if(fs&&fs.view==='meal')mealDraw()}; // 確認の画面で消した・戻したとき
@@ -12971,7 +12973,8 @@ function foodDetail(i,row,prev){
     <h3 style="margin:14px 0 0">${esc(f[0])}${estTag(rowKey(f))}</h3>${GUESS.includes(rowKey(f))?`<p class="note" style="margin:4px 0 0">${t('food.est.note')}</p>`:''}
     ${amountBox(u,dish,was??(u?u[1]:100),cntOf(rowKey(f)),WASTE[rowKey(f)])}
     <button class="go f" data-act="addfood">${t('common.logTo',{name:MEALS[fs.m]})}</button>`;
-  prevFood();
+  prevFood();$('#fadd').hidden=true; // 「いま入れた1つ」の帯が、数字キーの「0」「.」「決定」にかぶるため。もどると、また出る
+
 }
 const GLONG=6; // 量の欄は、これより長いと字を小さくする(32px のままだと 7 字で右が切れる)
 function prevFood(from){const gn=$('#gn');if(gn&&fs.one&&from!=='gn'){const on=fs.szn.map((n,i)=>n?i:-1).filter(i=>i>=0);
@@ -13258,7 +13261,7 @@ document.addEventListener('click',ev=>{
   else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
   else if(a==='sort'){fs.sort=d.k===''?'':+d.k;document.querySelectorAll('[data-act="sort"]').forEach(b=>{const on=b.dataset.k===String(fs.sort);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
-  else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.bld=null;fs.y=sb?sb.scrollTop:0;if(fs.look)lookOpen(d.id);else foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
+  else if(a==='pick'){const sb=$('.sh-b'),i=foodAt(d.id);if(i<0)return foodRows();fs.bld=null;fs.y=sb?sb.scrollTop:0;const had=!fs.look&&!fs.set&&fs.nf==null&&fs.added&&mealIts().filter(e=>!e.rough&&recKey(e)===d.id).pop();if(fs.look)lookOpen(d.id);else if(had)mealEdit(had.id,true);else foodDetail(i)} // 同期でもう無くなった食品なら、一覧を新しくするだけ
   else if(a==='refood'){const e=fs.freq[+d.i];if(e){addCopies([e],fs.m);listAdded(recKey(e))}}
   else if(a==='copymeal'){if(fs.last){const nm=t('food.from.last',{meal:MEALS[fs.m]}),its=fs.last.its;addOnce(nm,()=>{addCopies(its,fs.m,nm);listAdded()})}}
   else if(a==='useset'){const st=setBy('sets',d.id);if(st){const nm=t('food.from.set',{name:st.n});addOnce(nm,()=>{addCopies(st.items,fs.m,nm);listAdded()})}else foodList()} // 開いている間に、ほかの端末で消えていたら、一覧を新しくするだけ(下も同じ)

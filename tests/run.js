@@ -8216,6 +8216,12 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
+test('くらべて直した所(版183): 一覧から、もう入っている品を押して半分にすると、足されずに直る。無い品は足す。＋は足す', () => {
+  const a = load({ guide: 1 }); a.run("render();foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>unitOf(f)&&!cntOf(rowKey(f))&&!WASTE[rowKey(f)]))");
+  a.click('pick', { id }); assert(a.$('#fbody').innerHTML.includes('data-act="addfood"')); assert.strictEqual(a.$('#fadd').hidden, true); a.$('#g').value = '90'; a.click('addfood');
+  a.click('pick', { id }); const h = a.$('#fbody').innerHTML; assert(h.includes('data-act="upfood"') && !h.includes('data-act="addfood"') && h.includes('もう入っています'), h.slice(0, 300));
+  a.$('#g').value = '45'; a.click('upfood'); assert.deepStrictEqual(a.json("getDay(TODAY()).foods.map(e=>[e.g,e.m])"), [[45, 1]]);
+});
 test('くらべて直した所(版182): 体重の書きかえ・セットの削除は戻せる。直す窓は「変えずに閉じる」。日記に「修正」。写真の印。「…」の削除で書く窓を開かない', () => {
   const a = load({ guide: 1 }), bar = () => a.lastCreated.innerHTML; realDlg(a);
   a.run("render();setWeight(TODAY(),60);save()"); a.change({ id: 'wt', value: '71', dataset: { k: a.run('TODAY()') } });
