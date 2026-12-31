@@ -8236,6 +8236,11 @@ test('ブロミーのおどり(版187): 手をふる・ほめる間に、全部�
   assert.deepStrictEqual(a.json("go('sad',600)"), ['sad']);
   const st = a.json("go('stand',1400)"); assert(I.every(k => st.includes(k)) && !st.some(k => D.includes(k)), 'お休みの日は、ゆるい動きだけ');
 });
+test('ブロミーの手足の長さ(版188): どの姿も、元のアイコンの長さから大きくはみ出さない', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'build_run.js'), 'utf8'), P = new Function('require', '__dirname', 'process', 'console', src.replace(/^#!.*/, '').replace(/^const art = [\s\S]*$/m, '') + '\nreturn {POSES,SH};')(require, path.join(__dirname, '..', 'tools'), { argv: [] }, console);
+  const up = Math.max(P.SH.abl, P.SH.afl), n = (o, d) => Math.abs(o['a' + d + 'a'] + o['a' + d + 'b']);
+  for (const [k, L] of Object.entries(P.POSES)) if (k !== 'run') for (const [o] of L) for (const d of ['b', 'f']) { assert(o['a' + d + 'l'] <= up * (n(o, d) > 100 ? 1.61 : 1.26), k + ' うで'); assert(o['l' + d + 'l'] <= 75, k + ' 足'); }
+});
 test('くらべて直した所(版183): 一覧から、もう入っている品を押して半分にすると、足されずに直る。無い品は足す。＋は足す', () => {
   const a = load({ guide: 1 }); a.run("render();foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>unitOf(f)&&!cntOf(rowKey(f))&&!WASTE[rowKey(f)]))");
   a.click('pick', { id }); assert(a.$('#fbody').innerHTML.includes('data-act="addfood"')); assert.strictEqual(a.$('#fadd').hidden, true); a.$('#g').value = '90'; a.click('addfood');

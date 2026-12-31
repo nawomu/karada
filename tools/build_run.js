@@ -44,6 +44,13 @@ const POSES = {
   furi: (() => { const o = DAN([-62, 108, 112, 80], [40, 14, 112, 86], [-30, 4], [10, 2], 16, -9, 0, {hx: -8}); return [o, flip(o)]; })(),   // 腰をゆっくりふりふり
   sad: [[{...SH, ...STAND, aba: 10, abb: 6, afa: 44, afb: -16, lba: -20, lbb: 26, lfa: 26, lfb: -30, ba: 22, hd: 26, hy: 26, by: 14}, 0], [{...SH, ...STAND, aba: 6, abb: 6, afa: 40, afb: -14, lba: -20, lbb: 26, lfa: 26, lfb: -30, ba: 24, hd: 31, hy: 36, by: 16}, 0]]   // 頭とうでを、だらんと下げる
 };
+/* 手足の長さの上限。元のアイコン(SHAPE)の長さの何倍まで伸ばしてよいか。上げた手が頭にかくれない分だけ、少し長くしてよい(阿部さん 2026-12-31「ダンスの手が長すぎる。もとのアイコンをベースに」) */
+const REACH = {a: 1.25, up: 1.6, l: 1.12}, LIMB = {a: [Math.max(SH.abl, SH.afl), Math.max(SH.abm, SH.afm)], l: [Math.max(SH.lbl, SH.lfl), Math.max(SH.lbm, SH.lfm)]};
+const RAISE = {top: 145, elbow: 96};                          // 上げた手は、頭の外へななめに出す(先の角度と、ひじまでの角度の上限)
+for (const [k, L] of Object.entries(POSES)) if (k !== 'run') L.forEach(f => { const o = f[0] = {...f[0]};   // 同じこまを2回使う物があるので、写してから直す
+  for (const d of ['b', 'f']) { const a = 'a' + d, t = o[a + 'a'] + o[a + 'b'], up = Math.abs(t) > 100, g = Math.sign(t), r = up ? REACH.up : REACH.a;
+    if (up) { const e = g * Math.min(RAISE.elbow, Math.abs(o[a + 'a'])); o[a + 'b'] = g * Math.min(RAISE.top, Math.abs(t)) - e; o[a + 'a'] = e; }
+    ['l', 'm'].forEach((e, i) => { o[a + e] = Math.min(o[a + e], LIMB.a[i] * r); o['l' + d + e] = Math.min(o['l' + d + e], LIMB.l[i] * REACH.l); }); } });
 const art = ([o, up]) => {                                    // 折れ線と目は、くりぬく(下の画面の色が見える)
   const s = K.shapes(o, CUT), at = s.indexOf('<g fill="none" stroke-linecap="round"><path'), box = 'x="-1000" y="-1000" width="2512" height="2512"';
   if (at < 0) throw new Error('頭の印の始まりが見つかりません');
