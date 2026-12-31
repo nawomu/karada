@@ -3227,6 +3227,10 @@ test('言葉と食品のつながり: 言いかえの言葉を1つだけ言っ�
 /* ===== フェーズ2「食品を決める」===== */
 const wordRows = () => require('../tools/foods_lib.js').readTable(require('../tools/foods_lib.js').regionFiles('jp').words).rows;
 const saidAs = (a, x) => a.json(`parseBulk(${JSON.stringify(x)},0).map(l=>(l.f?l.f[0]:'(なし)')+(l.unsure?' ?':''))`).join(' / ');
+test('文から: 品の名前の中の「一杯」「1.5倍」「特盛り」「×」は、量や区切りと読まない。名前でない「ご飯特盛り」は、今までどおり量', () => {
+  const a = load();
+  for (const [q, want] of [['野菜一日これ一杯', '野菜一日これ一杯(カゴメ)'], ['野菜一日これ一杯(カゴメ)', '野菜一日これ一杯(カゴメ)'], ['大戸屋のご飯特盛り', 'ご飯 特盛り(大戸屋)'], ['生ぱん・お・れざん', '生ぱん・お・れざん(フジパン)'], ['ご飯特盛り', 'ごはん(白米)'], ['納豆2杯、野菜一日これ一杯', '納豆 / 野菜一日これ一杯(カゴメ)']]) assert.strictEqual(saidAs(a, q), want, q);
+});
 test('食品を決める: 1つだけ言った 鮪・さかな・鮨・葱・鰻・蟹 が当たる。かに・うに・たかな の終わりの「に」「かな」を落とさない', () => {
   const a = load();
   for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', '長ネギ'], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'ずわいがに(ゆで)'], ['かに', 'ずわいがに(ゆで)'], ['ネギ', '長ネギ'], ['マックでビッグマック食べた', 'ビッグマック'], ['マックでポテト', 'マックフライポテトM ?'], ['家でカレー', 'カレーライス'], ['コンビニでファミチキ買った', 'ファミチキ'], ['納豆でご飯', '納豆ごはん'],
@@ -5349,6 +5353,16 @@ test('日数の切りかえ: 記録が1日分のうちは、ボタンの代わ�
   assert(/<b aria-hidden="true"[^>]*>まとめて見る日数<\/b>:[^<]+<\/p><div class="chips" role="group" aria-label="まとめて見る日数"/.test(v), '見出しは目に見え、読み上げは二重にしない');
   assert(v.includes('data-act="span"') && !v.includes('記録が2日分になると'), '2日分あれば、1行は出さない');
   assert.strictEqual((APPSRC.match(/t\('today\.span\.aria'\)/g) || []).length, 2, '見出しと読み上げの名前は、同じ言葉');
+});
+test('食べ物を足して閉じたら、その日の栄養へ行く。足していない・取り消して残っていない・日記から来た時は、元の所へ戻る', () => {
+  const a = load({ guide: 1 });
+  a.run("var went=0; nutGo=()=>{went++}; tab='today'; render()");
+  const put = () => a.run("addCopies([{n:'納豆',g:45,v:vec({kcal:80})}],2)");
+  a.run('foodSheet(2); closeSheet()'); assert.strictEqual(a.run('went'), 0, '何も足していない');
+  a.run('foodSheet(2)'); put(); a.run('closeSheet()'); assert.strictEqual(a.run('went'), 1, '足した');
+  a.run('foodSheet(2)'); put(); a.run('fs.added.forEach(x=>x.gone=true); closeSheet()'); assert.strictEqual(a.run('went'), 1, '足した物が残っていない');
+  a.run("tab='goals'; render(); foodSheet(2)"); put(); a.run('closeSheet()'); assert.deepStrictEqual([a.run('went'), a.run('tab')], [2, 'today'], 'ほかの画面から足しても、その日の栄養へ');
+  a.run("foodSheet(2); dlink={day:cur}; dlinkBack=()=>{}"); put(); a.run('closeSheet()'); assert.strictEqual(a.run('went'), 2, '日記から来た時は日記へ');
 });
 test('窓を閉じたら、開く前の位置に戻る(雑談を保存しても、いちばん上に飛ばない)。指でさわったら・別の画面へ移ったら戻さない', () => {
   const a = load({ guide: 1 });
