@@ -726,7 +726,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:-4px;align-items:center} .snsgs small{font-size:12px;color:var(--sub);margin-right:2px} .snsfs{flex-basis:100%} .snsfs[hidden]{display:none} .snsr .snsfo[aria-expanded="true"]{background:var(--field)} .snsr .snsfo svg{width:22px;height:22px;fill:none;stroke:var(--sub);stroke-width:1.7;stroke-linecap:round} .snsfs .rb{border-color:transparent;background:none}
 .snsr .rb.snsfo{width:auto;min-height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-color:var(--edge);border-radius:22px;background:none;font-size:13px} .snsr .snsfo i{font-size:18px} .snsauto:has(.snsaw){position:relative} .snsaw summary{position:absolute;top:-10px;right:0;padding:0 4px 0 16px;display:flex;align-items:center;min-height:40px;font-size:13px;color:var(--sub);text-decoration:underline;list-style:none} .snsaw summary::-webkit-details-marker{display:none} .snsc>.snsrec,.snsc>.snsrec b,.snsc>.snsrec .daymk{color:var(--sub);font-weight:400}
 .snsr .rb{width:40px;padding:0;display:grid;place-items:center;font-size:18px;color:var(--ink)} .snsr .rb i{font-style:normal;transition:scale .15s var(--spring)}
-.gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--edge);min-width:44px;min-height:44px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor}
+.gbb{padding:0;border:0;background:none;display:grid;place-items:center;color:var(--edge);min-width:44px;min-height:44px} .gbi{display:block;overflow:visible;transition:scale .15s var(--spring)} .gbf{fill:var(--card);stroke:var(--edge);vector-effect:non-scaling-stroke} .gbt{fill:currentColor} .goo circle{fill:none;stroke:var(--ok);stroke-width:2} .goo text{fill:var(--ok);font-size:12px;font-weight:800}
 .gbb[aria-pressed="true"][data-v="1"]{color:#06231F} .gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok);stroke:var(--ok)} .gbb[aria-pressed="true"][data-v="-1"]{color:#1B1336} .gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo);stroke:var(--boo)}
 .snsfs .rb[aria-pressed="true"]{border-color:var(--food);background:var(--food-deep)} .snsr .rb[aria-pressed="true"] i{scale:1.25}
 .snssent{margin:4px 0 0} .snsgot{margin-left:auto;display:flex;gap:10px;font-size:15px} .snsgot.none{font-size:12px;color:var(--sub)}
@@ -5025,7 +5025,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.184'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.185'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -10698,8 +10698,8 @@ function vSettings(){
 const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、ここ1か所
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
-const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👏',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね(👏。となりのグーも親指なので、👍 はやめた 2026-12-31)。怒りの絵は入れない(届くと、責められたと読めるため)
-const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👏)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
+const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👍',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね(👍 は「了解」「オッケー」の意味でも使える。となりのグーは、押すと二重丸 gooMark になって見分けがつく 2026-12-31)。怒りの絵は入れない(届くと、責められたと読めるため)
+const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👍)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
 /* 気持ちの絵の「絵+名前」の一覧(参加の説明と、反応の説明の帯で同じ物) */
 const snsFeelList=()=>`<ul class="snsfl">${SNSFEELS.map(f=>`<li><i aria-hidden="true">${f[1]}</i>${f[2]}</li>`).join('')}</ul>`;
 /* 顔の絵(プロフィールの設定で1つ選ぶ)。[鍵, 中身, 名前]。鍵は server/draft_face.sql の _sn_faces と同じ(テストで比べる)。自分の写真は、この一覧に無い 'p:'+8字(サーバーが付ける番号。写真そのものは FACEIMG)。c:=キャラクター(絵は CHARA。ミーだけは今日の画面と同じ絵)
@@ -10942,6 +10942,8 @@ function snsJoinView(){const m=SNSME,
 
 /* 日記のカード(流れと人のページで同じ物。設計 2b:「続きを読む」を作らない。写真は小さく横に置いて、1画面に2〜3件)。inPage=人のページの中(名前を出さない) */
 const snsAt=x=>typeof x==='string'&&ATRE.test(x)?x:''; // 時刻は、決まった形の物だけを出す(裏側の返事を、そのまま HTML に入れない)
+/* グーを押した後の絵:二重丸の中に「グー」。相手に届く 👍 と見分けるため(2026-12-31 阿部さんの案。試し)。大きさは押す前と同じで、となりのボタンが動かない */
+const gooMark=l=>`<svg class="gbi goo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="20" r="14.5"/><text x="20" y="24.2" text-anchor="middle">${l}</text></svg>`;
 const snsSlot=e=>e.slot==='x'?t('common.move'):e.slot==='chat'?t('common.chat'):MEALS[+String(e.slot)[1]]||'';
 const snsDay=k=>`${k.slice(0,4)===TODAY().slice(0,4)?label(k):withYear(k)}${relDay(k)?`(${relDay(k)})`:''}`;
 const snsTypeLine=y=>isObj(y)?TYPES.filter(x=>SNSTYPEKEYS.includes(x[0])).flatMap(([k,,list])=>list.filter(c=>k==='tags'?Array.isArray(y.tags)&&y.tags.includes(c[0]):y[k]===c[0]).map(c=>c[1])).join(dot()):'';
@@ -10965,7 +10967,7 @@ function snsFeels(who,id){const k=snsKey(who,id),old=snsV.feel;snsV.feel=old===k
 function snsReactRow(e){const my=e.my||{},at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,sent=SNSFEELS.find(f=>f[0]===my.em);
   const open=snsV.feel===snsKey(e.who,e.id);
   return `<div class="snsr"><button class="rb snsfo" data-act="snsfeels" ${at} aria-expanded="${open}" aria-label="${t('sns.feel.open',{name:esc(e.name)})}">${sent?`<i aria-hidden="true">${sent[1]}</i>`:FEELICO}<span>${sent?t('sns.feel.did'):t('sns.feel.go')}</span></button>
-    <div class="snsgs" role="group" aria-label="${t('sns.gb.aria')}" style="gap:${GBSHAPE.gap}px"><small aria-hidden="true">${t('sns.gb.own')}</small>${GBS.map(([v,,l,w])=>`<button class="gbb" data-act="snsgb" ${at} data-v="${v}" aria-pressed="${my.gb===v}" aria-label="${l}" title="${l}">${gbSvg(v,w)}</button>`).join('')}</div>
+    <div class="snsgs" role="group" aria-label="${t('sns.gb.aria')}" style="gap:${GBSHAPE.gap}px"><small aria-hidden="true">${t('sns.gb.own')}</small>${GBS.map(([v,,l,w])=>`<button class="gbb" data-act="snsgb" ${at} data-v="${v}" aria-pressed="${my.gb===v}" aria-label="${l}" title="${l}">${v===1&&my.gb===1?gooMark(l):gbSvg(v,w)}</button>`).join('')}</div>
     <div class="snsfs" role="group" aria-label="${t('sns.feel.aria',{name:esc(e.name)})}"${open?'':' hidden'}>${SNSFEELS.map(f=>`<button class="rb" data-act="snsfeel" ${at} data-v="${f[0]}" aria-pressed="${my.em===f[0]}" aria-label="${f[2]}" title="${f[2]}"><i aria-hidden="true">${f[1]}</i></button>`).join('')}</div></div>`+
     (sent&&snsV.sent===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.feel.sent',{name:esc(e.name),feel:sent[2]})}</p>`:'')+
     (my.gb===1&&snsV.liked===snsKey(e.who,e.id)?`<p class="note snssent" role="status">${t('sns.gb.said')}</p>`:'')}
