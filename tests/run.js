@@ -1195,7 +1195,7 @@ const FIRST = `たまご=卵 玉子=卵 ご飯=ごはん(白米) しゃけ=鮭(�
 しおじゃけ=塩鮭 ぎんざけ=銀鮭 かんづめ=かに缶 あかみ=まぐろ赤身 てばさき=鶏手羽先 すなぎも=砂肝 めだまやき=目玉焼き らんおう=卵黄
 しろみ=卵白 ほうれんそう=ほうれん草(ゆで) こまつな=小松菜(ゆで) はくさい=白菜 だいこん=大根 しそ=大葉 つけもの=福神漬け ちゅうとろ=まぐろ中トロ・トロ
 鳥肉=鶏むね(皮なし) 鶏胸肉=鶏むね(皮なし) タマゴ=卵
-麦飯=押麦ごはん 鰻重=うな丼 たい焼き=たい焼き 大判焼き=今川焼き 手羽元=手羽もと`.split(/\s+/).map(p => p.split('='));
+麦飯=押麦ごはん 鰻重=うな重 たい焼き=たい焼き 大判焼き=今川焼き 手羽元=手羽もと`.split(/\s+/).map(p => p.split('='));
 test(`さがす: 言いかえ ${FIRST.length} 語のいちばん上`, () => {
   const a = load(), bad = [];
   for (const [q, want] of FIRST) { const got = search(a, q)[0]; if (got !== want) bad.push(`${q}: ${got} (期待 ${want})`); }
@@ -3231,7 +3231,7 @@ test('食品を決める: 1つだけ言った 鮪・さかな・鮨・葱・鰻�
   const a = load();
   for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', '長ネギ'], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'ずわいがに(ゆで)'], ['かに', 'ずわいがに(ゆで)'], ['ネギ', '長ネギ'], ['マックでビッグマック食べた', 'ビッグマック'], ['マックでポテト', 'マックフライポテトM ?'], ['家でカレー', 'カレーライス'], ['コンビニでファミチキ買った', 'ファミチキ'], ['納豆でご飯', '納豆ごはん'],
     ['かに', 'ずわいがに(ゆで)'], ['カニを食べた', 'ずわいがに(ゆで)'], ['かにでした', 'ずわいがに(ゆで)'], ['うに', '生うに ?'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
-    ['納豆かな', '納豆'], ['お昼に納豆に', '納豆'], ['牡蠣', 'かき'], ['鰻重', 'うな丼'], ['玉葱', '玉ねぎ']]) assert.strictEqual(saidAs(a, x), want, x);
+    ['納豆かな', '納豆'], ['お昼に納豆に', '納豆'], ['牡蠣', 'かき'], ['鰻重', 'うな重'], ['玉葱', '玉ねぎ']]) assert.strictEqual(saidAs(a, x), want, x);
 });
 test('食品を決める: 役目「書き方」の言葉は、かなで言ったときと、まったく同じ食品になる(食品の名前・言いかえの中に入っていても)', () => {
   const a = load(), spell = wordRows().filter(r => r['役目'] === '書き方'), said = a.json("[...new Set([...FOODS.map(f=>f[0].replace(/\\(.*?\\)/g,'')),...ALIAS.map(x=>x[0])])]"), bad = [];
@@ -4168,7 +4168,7 @@ test('さがす: ふだんの言い方・お正月の料理で、食べる物が
 });
 test('さがす: 0件のときだけ、量の言葉を外す・言葉を分けてさがし直す', () => {
   const a = load({ guide: 1 }); a.run('foodSheet(2)'); const how = () => a.json(`(x=>[x.how,x.parts||null])(seekFoods(allFoods().map((f,i)=>[f,i]),fs.q))`), note = k => a.$('#flist').innerHTML.includes(a.run(`phr(t('food.search.${k}'))`));
-  for (const [q, w] of Object.entries({ '牛丼大盛り': '牛丼(並)', '牛丼 大盛り': '牛丼(並)', '牛丼特盛': '牛丼(並)', '大盛りごはん': 'ごはん(白米)', 'ご飯大盛り': 'ごはん(白米)', '生ビール中ジョッキ': 'ビール', 'ビール ジョッキ': 'ビール' })) { assert.strictEqual(seek1(a, q)[0], w, q); assert.strictEqual(how()[0], 'amt', q); assert(note('amt'), q); }
+  for (const [q, w] of Object.entries({ '天丼大盛り': '天丼', '天丼 大盛り': '天丼', '天丼特盛': '天丼', '大盛りごはん': 'ごはん(白米)', 'ご飯大盛り': 'ごはん(白米)', '生ビール中ジョッキ': 'ビール', 'ビール ジョッキ': 'ビール' })) { assert.strictEqual(seek1(a, q)[0], w, q); assert.strictEqual(how()[0], 'amt', q); assert(note('amt'), q); }
   assert.strictEqual(seek1(a, '牛丼並')[0], '牛丼(並)');
   for (const [q, w] of Object.entries({ 'おにぎり鮭': 'おにぎり 鮭', 'おにぎり梅': 'おにぎり 梅', 'おにぎり昆布': 'おにぎり 昆布' })) { assert.strictEqual(seek1(a, q)[0], w, q); assert.strictEqual(how()[0], 'cut', q); assert(note('cut'), q); }
   for (const q of ['セブン おにぎり 鮭', 'セブンおにぎり鮭']) assert(/しゃけ\(セブン-イレブン\)/.test(seek1(a, q)[0]), q);
@@ -4182,7 +4182,7 @@ test('さがす: 0件のときだけ、量の言葉を外す・言葉を分け�
   assert.strictEqual(seek1(a, '生うどん')[0], 'うどん(生)', '生と言ったら、生の麺を後ろにしない'); assert.deepStrictEqual(seek1(a, 'そば湯'), [], '後ろの1字を、途中に入っているだけの物に当てない');
   // もう出ている言葉はそのまま。知らない言葉は、無理に当てない
   for (const q of ['牛丼', 'おにぎり 鮭', 'ラーメン']) { seek1(a, q); assert.deepStrictEqual(how(), ['', null], q); assert(!note('amt') && !note('cut'), q); }
-  for (const q of ['なぞの汁', 'ぬぬぬうどん', 'エイヒレ']) assert.deepStrictEqual(seek1(a, q), [], q);
+  for (const q of ['なぞの汁', 'ぬぬぬうどん', 'オニカマス']) assert.deepStrictEqual(seek1(a, q), [], q);
 });
 test('まとめて入れる: 「うどん1玉」「そば200g」は麺、「うどん」は食べる料理', () => {
   const a = load({ guide: 1 }), r = q => a.json(`parseBulk(${JSON.stringify(q)},2).map(l=>[l.f[0],l.g])`);
