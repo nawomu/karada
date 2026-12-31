@@ -1749,7 +1749,7 @@ sns.pub.aria,だれに見せますか,Who can see this,日記を書く窓の、�
 sns.pub.hide,自分だけ,Only me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓のスイッチ
 sns.pub.toPrivate,自分だけに見えるようにする,Make private,みんなの日記(SNS。試し)。英語は未確認。出した後の切りかえ
 sns.pub.toPublic,タイムラインでみんなに公開する,Make public,みんなの日記(SNS。試し)。英語は未確認。出した後の切りかえ
-sns.pub.toPrivate.note,ほかの人に見えなくなります。自分のプロフィールには残ります。,Others will no longer see it. It stays on your profile.,みんなの日記(SNS。試し)。英語は未確認。自分のカードの「…」の説明
+sns.pub.toPrivate.note,ほかの人に見えなくなります。自分のプロフィールには残ります。もらった反応は、公開に戻すとまた出ます。,Others will no longer see it. It stays on your profile. Reactions you received come back when you share it again.,みんなの日記(SNS。試し)。英語は未確認。自分のカードの「…」の説明
 sns.pub.toPublic.note,タイムラインと、あなたのプロフィールに出ます。,It will appear on the timeline and your profile.,みんなの日記(SNS。試し)。英語は未確認。自分のカードの「…」の説明
 sns.pub.set.public,新しい日記は、公開で始まります。日記ごとに非公開にもできます。,New entries start as public. You can make any entry private.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
 sns.pub.set.private,新しい日記は、非公開で始まります。食事を入れても公開しません。,New entries start as private. Logging a meal won’t share it.,みんなの日記(SNS。試し)。英語は未確認。設定の窓
