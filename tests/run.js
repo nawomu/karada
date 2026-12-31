@@ -1221,7 +1221,7 @@ test('さがす: すし・もつ は、名前の偶然の一致を外す', () =>
 });
 for (const part of [0, 1, 2, 3]) test(`メーカーの商品: 名前を打つと5番目までに出る。公式ページのURLがある(${part + 1}/4)`, () => {
   const L = require('../tools/foods_lib.js'), D = path.join(__dirname, '..', 'データ/元/jp/');
-  const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認'])), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
+  const rows = L.readTable(D + 'foods.csv').rows.filter(r => /^メーカー表示/.test(r['確認']) && r['状態'] !== '廃止'), co = new Set(L.readTable(D + 'makers.csv').rows.map(r => r['会社'].split('(')[0]));
   assert(rows.length > 350); assert.deepStrictEqual(rows.filter(r => !/^https:\/\/[!-~]+$/.test(r['公式ページ'])).map(r => r['名前']), []);
   const a = load(), un = x => x.replace(/&amp;/g, '&').replace(/&#39;/g, "'"), sold = rows.filter(r => co.has(r['グループ'])); assert(sold.length >= 264);
   const base = r => r['名前'].replace(/\([^()]*\)$/, ''), kana = r => r['読み'], hit = (r, q) => search(a, q).map(un).slice(0, 5).includes(r['名前']), many = r => sold.filter(x => base(x) === base(r) || kana(x) === kana(r)).length > 2;
@@ -3269,7 +3269,9 @@ test('食品を決める: 番号の付いた代表は、その順で先に出て
   assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
 });
 test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
-  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byRawNoodle', 'byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byPlain', 'byTier', 'byTyped', 'byBase', 'byDry', 'byShortName', 'byTable']);
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byRawNoodle', 'byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byPlain', 'byTier', 'byTyped', 'byRaw', 'byBase', 'byDry', 'byShortName', 'byTable']);
+  // 書き方をそろえると同じになる2品でも、打った字のままの名前が先(「ひやむぎ」は「そうめん」に言いかえている)
+  assert.deepStrictEqual(load().json(`['塩分ゼロひやむぎ(はくばく)','塩分ゼロそうめん(はくばく)','サムゲタン'].map(w=>rankFoods(w,matchCtx(0))[0].f[0])`), ['塩分ゼロひやむぎ(はくばく)', '塩分ゼロそうめん(はくばく)', 'サムゲタン']);
   assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
@@ -3661,7 +3663,7 @@ test('まとめて入れる 直し: ストロングゼロ・ほろよいは、�
 });
 test('重さが公表されていない食品: g を出さず個数で数え、1個分は公表値と同じになる', () => {
   const a = load({ guide: 1 }), big = a.run("rowKey(FOODS.find(f=>f[0]==='ビッグマック'))"), kara = a.run("rowKey(FOODS.find(f=>f[0]==='からあげクン レギュラー'))");
-  assert.strictEqual(a.run('NOWT.length'), require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ/元/jp/foods.csv')).rows.filter(r => r['重さ'] === '不明' && r['状態'] !== '廃止').length); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
+  assert.strictEqual(a.run('NOWT.length'), require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ/元/jp/foods.csv')).rows.filter(r => r['状態'] !== '廃止' && r['重さ'] === '不明' && r['状態'] !== '廃止').length); assert.deepStrictEqual(a.json('NOWT.filter(id=>UNIT[id][1]!==100||!cntOf(id).u)'), []);
   // まとめて入れる
   assert.deepStrictEqual(a.json("parseBulk('ビッグマック2個、からあげクン3個、ファミチキ200グラム',1).map(l=>[l.g,amtOf(rowKey(l.f),l.g),!!l.why])"), [[200, '2個', false], [60, '3個', false], [100, '1個', true]]);
   // 食品を選んで、個数を直して入れる
