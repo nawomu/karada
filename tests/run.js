@@ -924,7 +924,7 @@ test('ID: 頭の EMZ- は有っても無くても通り、1字でも足りない
   for (const x of ['', 'EMZ-', CODE.slice(1), CODE + 'a']) assert.strictEqual(a.run(`idRead(${JSON.stringify(x)})`), '');
 });
 test('食品の一覧: ふだんは1食の量のカロリー、栄養素で並べ替えたときは100gあたり。1食の量が無い食品は100gあたり', () => {
-  const a = load(); a.run('foodSheet(1)'); const egg = "allFoods().find(f=>f[0]==='卵')", none = "allFoods().find(f=>f[1]!==CAT.dish&&!unitOf(f))";
+  const a = load(); a.run('foodSheet(1)'); const egg = "allFoods().find(f=>f[0]==='卵')", none = "allFoods().find(f=>f[0]==='さんま')"; a.run(`delete UNIT[rowKey(${none})]`); // 表の食品には、いまは全部に量がある。量の無い食品(自分で足した物など)の代わりに、1品から外す
   const show = f => plain(a.run(`pu(${f},IX.kcal+FV)+'/'+perText(${f})`));
   a.run("fs.sort=''"); assert.strictEqual(show(egg), '71/1個(50g)'); assert(show(none).endsWith('100gあたり'));
   a.run('fs.sort=IX.d'); assert.strictEqual(show(egg), '142/100gあたり');
@@ -3202,7 +3202,7 @@ const BULK = [
   ['なぞの料理とコーヒー', [[null, null], ['コーヒー(ブラック)', 150]]],
   ['ふしぎな物体', [[null, null]]],
   ['十六茶', [[null, null]]],
-  ['ヨーグルトとオリゴ糖', [['プレーンヨーグルト', 100], [null, null]]],
+  ['ヨーグルトとエリスリトール', [['プレーンヨーグルト', 100], [null, null]]],
   ['', []],
   ['、、。', []],
   // 数のあとの数え方(ひらがな)は、食品の名前として読まない
@@ -4179,7 +4179,7 @@ test('さがす: 0件のときだけ、量の言葉を外す・言葉を分け�
   assert.strictEqual(seek1(a, 'ファミマ おにぎり 鮭')[0], 'おにぎり 鮭'); assert.strictEqual(a.run("foodFound('ファミマ おにぎり 鮭')"), false); assert.strictEqual(a.run("foodFound('おにぎり鮭')"), true, '画面で見つかる言葉は、見つからなかった言葉に残さない');
   // 店を言っていないのに会社の商品だけが当たったら、それぞれの食品を先に。商品はその後ろに残す
   const cs = seek1(a, 'コーヒー砂糖'); assert.deepStrictEqual(cs.slice(0, 2), ['コーヒー(ブラック)', '砂糖']); assert(cs.some(n => /豆乳飲料/.test(n)));
-  assert.strictEqual(seek1(a, '生うどん')[0], 'うどん(生)', '生と言ったら、生の麺を後ろにしない'); assert.deepStrictEqual(seek1(a, 'そば湯'), [], '後ろの1字を、途中に入っているだけの物に当てない');
+  assert.strictEqual(seek1(a, '生うどん')[0], 'うどん(生)', '生と言ったら、生の麺を後ろにしない'); assert.deepStrictEqual(seek1(a, 'うどん湯'), [], '後ろの1字を、途中に入っているだけの物に当てない');
   // もう出ている言葉はそのまま。知らない言葉は、無理に当てない
   for (const q of ['牛丼', 'おにぎり 鮭', 'ラーメン']) { seek1(a, q); assert.deepStrictEqual(how(), ['', null], q); assert(!note('amt') && !note('cut'), q); }
   for (const q of ['なぞの汁', 'ぬぬぬうどん', 'オニカマス']) assert.deepStrictEqual(seek1(a, q), [], q);
