@@ -8216,11 +8216,13 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
-test('SNS グー(版185): 押すと二重丸の「グー」になり、もう一度押すと元の絵。届く「いいね」は👍', async () => {
+test('SNS グー・ブー(版185・186): 押すと二重丸の「グー」、逆三角の「ブー」になり、戻すと元の絵。届く「いいね」は👍', async () => {
   const a = await snsOpen({}), e = a.json('snsV.items').find(e => !e.mine), n = () => (snsView(a).match(/class="gbi goo"/g) || []).length;
   assert.strictEqual(a.run("SNSFEELS.find(f=>f[0]==='good')[1]"), '👍'); assert.strictEqual(n(), 0);
   a.click('snsgb', { who: e.who, id: e.id, v: '1' }); await tick(); assert.strictEqual(n(), 1); assert(/class="gbi goo"[\s\S]*?>グー<\/text>/.test(snsView(a)));
   a.click('snsgb', { who: e.who, id: e.id, v: '1' }); await tick(); assert.strictEqual(n(), 0);
+  const b = () => (snsView(a).match(/class="gbi boom"/g) || []).length; assert.strictEqual(b(), 0);
+  a.click('snsgb', { who: e.who, id: e.id, v: '-1' }); await tick(); assert.strictEqual(b(), 1, '細い行の頭に、逆三角のブー'); a.click('snsundo', { who: e.who, id: e.id }); await tick(); assert.strictEqual(b(), 0);
 });
 test('くらべて直した所(版183): 一覧から、もう入っている品を押して半分にすると、足されずに直る。無い品は足す。＋は足す', () => {
   const a = load({ guide: 1 }); a.run("render();foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>unitOf(f)&&!cntOf(rowKey(f))&&!WASTE[rowKey(f)]))");
