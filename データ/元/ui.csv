@@ -165,6 +165,7 @@ common.restDay,おやすみの日,Rest day,どの画面でも使う言葉。英�
 common.chat,雑談,Note,どの画面でも使う言葉。英語は未確認
 common.edit,修正,Edit,どの画面でも使う言葉。英語は未確認
 common.undo,元に戻す,Undo,どの画面でも使う言葉。英語は未確認
+common.redo,やり直す,Redo,「元に戻す」を押した後の帯。英語は未確認
 common.count,{n}/{max}字,{n}/{max} characters,長さの上限がある欄の下の字数。英語は未確認
 common.tooLong,{max}字までです。少し短くすると保存できます。,Up to {max} characters. Shorten it a little to save.,長さの上限がある欄の下の字数。英語は未確認
 range.grams,量は、0より大きく{max}gまでの数を入れてください。,"Enter an amount above 0, up to {max} g.",幅の外の数を入れたときに、欄の下に出す理由。英語は未確認
@@ -240,7 +241,14 @@ plan.hint.manySome,{date}に +{up}kcal の予定があります。それまで�
 today.undo.ai,AIの記録 {n}件を消しました,Deleted {n} AI records,今日の画面。英語は未確認
 today.undo.one,「{name}」を消しました,Deleted “{name}”,今日の画面。英語は未確認
 today.undo.edited,「{name}」を直しました,Edited “{name}”,今日の画面。直した時の帯。英語は未確認
+today.undo.swapped,「{a}」を「{b}」に変えました,Changed “{a}” to “{b}”,直す窓で、ほかの食品に取りかえた時の帯。英語は未確認
 today.undo.moved,「{name}」を{day}へ移しました,Moved “{name}” to {day},今日の画面。日を移した時の帯。英語は未確認
+today.undo.delN.one,{n}品を削除しました,Deleted {n} item,まとめて削除した時の帯。英語は未確認
+today.undo.delN.other,{n}品を削除しました,Deleted {n} items,まとめて削除した時の帯。英語は未確認
+today.undo.movedN.one,{n}品を{day}へ移しました,Moved {n} item to {day},まとめて移した時の帯。{day}は食事の名前か日。英語は未確認
+today.undo.movedN.other,{n}品を{day}へ移しました,Moved {n} items to {day},まとめて移した時の帯。{day}は食事の名前か日。英語は未確認
+today.undo.amount,「{name}」を直しました({a}→{b}),Edited “{name}” ({a} → {b}),量や時間を直した時の帯。{a}は前、{b}は後。英語は未確認
+today.undo.done,元に戻しました,Restored,「元に戻す」を押した後の帯。英語は未確認
 store.unsaved,保存できていません。「{settings}」の「書き出す」で控えを取ってください。,Not saved. Use Export in {settings} to keep a backup.,保存できていないときの一言。英語は未確認
 store.broken,前の記録の一部か全部が、読めませんでした。元の中身は残してあります。ファイルに書き出しますか?,Some or all of your saved records couldn't be read. The original data is kept. Export it to a file?,端末の保存がこわれていたとき、1回だけ出す窓。英語は未確認
 store.brokenCloud,この端末の記録が読めませんでした。クラウドから読みなおします。元の中身を、ファイルに書き出しますか?,This device's records couldn't be read. They will be loaded again from the cloud. Export the original data to a file?,同じ。クラウドを使っているとき。英語は未確認
@@ -354,8 +362,18 @@ today.trend.to,この日まで7日,7 days to this day,今日の画面。英語�
 today.trend.hidden,{span}を、ふだんの7日と比べています,{span} compared with your usual week,今日の画面。英語は未確認
 today.trend.shown,{span}で {now} kcal・ふだんは7日で {usual} kcal,{span}: {now} kcal · usual week: {usual} kcal,今日の画面。英語は未確認
 today.ex.byNumber,数字で入力,Entered as a number,今日の画面。英語は未確認
-today.saveSet.one,選んでセットに保存,Save as a set,今日の画面。英語は未確認
-today.saveSet.other,選んでセットに保存,Choose items to save as a set,今日の画面。英語は未確認
+today.saveSet.one,セットに保存,Save as a set,今日の画面。英語は未確認
+today.saveSet.other,セットに保存,Choose items to save as a set,今日の画面。英語は未確認
+sel.open,選んで移す・削除,Select to move or delete,今日の画面の食事のカード(品が2つ以上の時)。英語は未確認
+sel.head,{meal}から選ぶ,Select from {meal},まとめて移す・削除する窓の見出し。英語は未確認
+sel.all,全部えらぶ,Select all,まとめて移す・削除する窓。英語は未確認
+sel.none,全部はずす,Clear all,まとめて移す・削除する窓。英語は未確認
+sel.move0,移す,Move,まとめて移す・削除する窓(まだ1つも選んでいない時)。英語は未確認
+sel.move.one,{n}品を移す,Move {n} item,まとめて移す・削除する窓。英語は未確認
+sel.move.other,{n}品を移す,Move {n} items,まとめて移す・削除する窓。英語は未確認
+sel.del.one,{n}品を削除,Delete {n} item,まとめて移す・削除する窓。英語は未確認
+sel.del.other,{n}品を削除,Delete {n} items,まとめて移す・削除する窓。英語は未確認
+sel.where,どこへ移しますか(食事を押すと移ります),Move where? (tap a meal),まとめて移す・削除する窓。英語は未確認
 today.lastDays.one,この{n}日間,Last {n} day,今日の画面。英語は未確認
 today.lastDays.other,この{n}日間,These {n} days,今日の画面。英語は未確認
 today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は未確認
@@ -457,12 +475,23 @@ common.countOf,{name}の数,Number of {name},どの画面でも使う言葉。�
 common.serving,1食,1 serving,どの画面でも使う言葉。英語は未確認
 common.name,名前,Name,どの画面でも使う言葉。英語は未確認
 common.editRecord,記録を修正,Edit record,どの画面でも使う言葉。英語は未確認
+swap.btn,ほかの食品にする,Change food,直す窓の食品の名前の横。英語は未確認
+swap.title,「{name}」を、どの食品にしますか,Change “{name}” to which food?,ほかの食品を選ぶ画面。英語は未確認
+swap.back,直す画面にもどる,Back to editing,ほかの食品を選ぶ画面。英語は未確認
+swap.near,似た名前の食品,Foods with similar names,ほかの食品を選ぶ画面。英語は未確認
+swap.type,食品の名前を打つと、ここに出ます。,Type a food name to see it here.,ほかの食品を選ぶ画面で、似た名前が無い時。英語は未確認
+swap.none,見つかりませんでした。,Nothing found.,ほかの食品を選ぶ画面。英語は未確認
+swap.reset,数え方がちがうので、量はこの食品の1つ分にしました。,"The unit is different, so the amount is set to one serving of this food.",食品を取りかえた後の直す画面。英語は未確認
 edit.name,名前,Name,運動を直す窓。英語は未確認
 edit.delete,この記録を削除,Delete this record,記録を直す窓。英語は未確認
 edit.meal,どの食事か(押すと、移せます),Meal (tap to move),記録を直す窓のいちばん上。英語は未確認
 edit.day,日,Day,記録を直す窓。英語は未確認
 edit.day.bad,{from}から{to}までの日を選んでください。,Choose a day from {from} to {to}.,記録を直す窓。英語は未確認
+edit.day.diary,日記があるので、日は変えられません。,This entry has a diary note. The day can’t be changed.,記録を直す窓(日記のある運動)。英語は未確認
 edit.gone,この記録は、ほかの端末かAIが消したため、変更は入っていません。,"This record was deleted on another device or by AI, so your change was not saved.",記録を直す窓。英語は未確認
+ask.big,{amt}で合っていますか?,Is {amt} correct?,量や時間が、ふだんの10倍をこえた時の確かめ。英語は未確認
+ask.big.ok,合っています,Yes,けたの確かめ。そのまま記録する方。英語は未確認
+ask.big.no,直す,Fix it,けたの確かめ。欄に戻る方。英語は未確認
 common.apply,この内容に変更する,Save changes,どの画面でも使う言葉。英語は未確認
 common.dishes.one,{n}品,{n} item,どの画面でも使う言葉。英語は未確認
 common.dishes.other,{n}品,{n} items,どの画面でも使う言葉。英語は未確認
@@ -486,6 +515,7 @@ food.last,前回({date})の{meal}をまとめて入れる,Add all of last {meal}
 food.set.meta.one,セット・{n}品,Set · {n} item,食品を足す画面。英語は未確認
 food.set.meta.other,セット・{n}品,Set · {n} items,食品を足す画面。英語は未確認
 food.set.editAria,セット「{name}」を修正,Edit set “{name}”,食品を足す画面。英語は未確認
+food.set.addAria,セット「{name}」を入れる,Add set “{name}”,セットの行の緑の「+」。英語は未確認
 food.set.deleteAria,セット「{name}」を削除,Delete set “{name}”,食品を足す画面。英語は未確認
 food.set.all,セットをすべて見る({n}) ›,See all sets ({n}) ›,食品を足す画面。開いた時に出すセットは少しだけなので、残りを「セット」の札で見るリンク。英語は未確認
 food.set.new,セットを作る,Create a set,食品を足す画面。英語は未確認
@@ -506,7 +536,6 @@ food.bulk.title,まとめて書いて入れる,Add several at once,食品を足�
 food.bulk.fromSearch,まとめて入れる(打った言葉を持っていきます),Add them all at once (keeps what you typed),食品をさがす欄に、いくつも品を打ったとき。英語は未確認
 food.rough.title,カロリーだけで入れる,Enter calories only,食品を足す画面。英語は未確認
 food.cat.aria,食品の分類,Food categories,食品を足す画面。英語は未確認
-food.set.metaTap,{meta}(押すとまとめて入れます),{meta} (tap to add all),食品を足す画面。英語は未確認
 food.relog,前と同じ {amt},{amt} like last time,食品を足す画面。英語は未確認
 food.per.unit,{unit}あたり(目安),per {unit} (approx.),食品を足す画面。英語は未確認
 food.per.official,{unit}あたり(公表値),per {unit} (official),重さが公表されていない会社の商品。英語は未確認
@@ -562,7 +591,14 @@ food.toParsed,読み取りの一覧に入れる,Add to the read list,カロリ�
 food.my.edit,自分の食品を修正,Edit my food,自分の食品の画面。英語は未確認
 food.my.new,自分の食品を登録,Add my food,自分の食品の画面。英語は未確認
 food.my.note,パッケージの栄養成分表示の数字を、そのまま入れます。分からない欄は空のままで大丈夫です。,Copy the numbers from the package nutrition label. Leave unknown fields blank.,自分の食品の画面。英語は未確認
-food.my.keep,直しても、これまでの記録は変わりません。,Editing does not change past records.,自分の食品の画面。英語は未確認
+food.my.keep,保存した後に、前の記録も直すかを選べます。,"After saving, you can choose whether to update past records too.",自分の食品の画面。英語は未確認
+food.my.old.ask.one,この食品を使った前の記録が{n}件あります。いっしょに直しますか。,{n} past record uses this food. Update it too?,自分の食品を直して保存した後。英語は未確認
+food.my.old.ask.other,この食品を使った前の記録が{n}件あります。いっしょに直しますか。,{n} past records use this food. Update them too?,自分の食品を直して保存した後。英語は未確認
+food.my.old.yes.one,前の{n}件も直す,Update {n} past record too,自分の食品を直して保存した後のボタン。英語は未確認
+food.my.old.yes.other,前の{n}件も直す,Update {n} past records too,自分の食品を直して保存した後のボタン。英語は未確認
+food.my.old.no,このまま,Leave as is,前の記録は変えない方のボタン。英語は未確認
+food.my.old.done.one,前の記録{n}件を直しました,Updated {n} past record,下の帯。「元に戻す」が付く。英語は未確認
+food.my.old.done.other,前の記録{n}件を直しました,Updated {n} past records,下の帯。「元に戻す」が付く。英語は未確認
 food.my.egName,サラダチキン,Salad chicken,自分の食品の画面。英語は未確認
 food.my.per,下の数字は何gあたり?(表示が「1食(40g)あたり」なら 40。空なら100g),Grams the numbers below are for (40 if the label says per serving (40g); blank = 100g),自分の食品の画面。英語は未確認
 food.my.more,ほかの栄養素も入れる,Add more nutrients,自分の食品の画面。英語は未確認
@@ -688,11 +724,29 @@ weight.top.goal,目標まで あと {n}{wu},{n}{wu} to target,今日の画面の
 weight.top.add,体重を入れる,Add weight,今日の画面の一番上の体重。英語は未確認
 weight.top.none,体重を入れると、ここに折れ線が出ます。,Enter your weight to see your line here.,今日の画面の一番上の体重。英語は未確認
 weight.top.one,次の日も入れると、折れ線が始まります。,Enter it on another day and your line begins.,今日の画面の一番上の体重。英語は未確認
+goaltop.now,今の体重,Current weight,目標の画面のいちばん上。英語は未確認
+goaltop.nowOn,{date}の体重,Weight on {date},目標の画面のいちばん上。英語は未確認
+goaltop.goal,目標の体重,Target weight,目標の画面のいちばん上。英語は未確認
+goaltop.noGoal,目標の体重を入れると、あと何kgかが出ます。,Set a target weight to see how far you have to go.,目標の画面のいちばん上。英語は未確認
+goaltop.noWeight,今の体重を入れると、あと何kgかが出ます。,Add your weight to see how far you have to go.,目標の画面のいちばん上。英語は未確認
+goaltop.left,あと {n}{u},{n}{u} to go,目標の画面のいちばん上。英語は未確認
+goaltop.leftRange,あと {n}{u}・{range},{n}{u} to go · {range},目標の画面のいちばん上。英語は未確認
+goaltop.pace,この{span}のペースの場合です。日々の上下はならして数えています。,At the pace of the last {span}; daily ups and downs are smoothed.,目標の画面のいちばん上。英語は未確認
+goaltop.paceFast,この{span}のペースの場合です。ペースが速めです。,At the pace of the last {span}. The pace is rather fast.,目標の画面のいちばん上。英語は未確認
+goaltop.smooth,日々の上下をならして数えています。,Daily ups and downs are smoothed.,目標の画面のいちばん上。英語は未確認
+goaltop.tgtAll,栄養素の目安をくわしく,Nutrient targets in detail,目標の画面。英語は未確認
 weight.needTwo,体重を2日分入れると、ここに線が出ます。,Enter your weight on 2 days to see a line here.,体重のカード。英語は未確認
 weight.chartAria,体重の推移,Weight over time,体重のカード。英語は未確認
+weight.graph.aria,体重のグラフ。押すと、その日の体重を直せます,Weight graph. Tap to edit that day’s weight,体重のカード。英語は未確認
+weight.graph.hint,グラフを押すと、その日の体重を直せます,Tap the graph to edit that day’s weight,体重のカード。英語は未確認
+weight.range.aria,グラフの期間,Graph period,体重のカード。英語は未確認
+weight.range.m1,1か月,1 month,体重のグラフの期間。英語は未確認
+weight.range.m3,3か月,3 months,体重のグラフの期間。英語は未確認
+weight.range.y1,1年,1 year,体重のグラフの期間。英語は未確認
+weight.range.all,ぜんぶ,All,体重のグラフの期間。英語は未確認
+weight.range.none,この期間の記録は、まだ2日分ありません。,There aren’t 2 days of records in this period yet.,体重のカード。英語は未確認
 weight.smoothNote,太い線は、日々の上下をならしたものです。,The thick line smooths out daily ups and downs.,体重のカード。英語は未確認
 weight.period,この期間で {df}{wu}(最小 {min}・最大 {max})。,"{df}{wu} over this period (min {min}, max {max}). ",体重のカード。英語は未確認
-weight.lastDays,直近{n}日ぶんを表示します。,Showing the last {n} days.,体重のカード。英語は未確認
 weight.count.one,{n}日ぶんの記録,{n} day recorded,体重のカード。英語は未確認
 weight.count.other,{n}日ぶんの記録,{n} days recorded,体重のカード。英語は未確認
 weight.graphNote,グラフの線。空欄で消せます,Shows a line on the graph. Leave blank to remove it,体重のカード。英語は未確認
@@ -751,6 +805,7 @@ hist.care.calHidden,カロリーの差し引きが、平均で {word}です,{wor
 hist.care.none,大きな偏りはありません,Nothing far off,履歴の画面。英語は未確認
 hist.next.cut,{name}を少し控えめにしてみましょう,Try a little less: {name},履歴の画面。英語は未確認
 hist.next.cutFood,食べる量を少し控えめにしてみましょう,Try eating a little less,履歴の画面。英語は未確認
+hist.next.rest,「{food}」を1回お休みしてみましょう,Try skipping {food} once,履歴の「7日間のふり返り」。多い栄養が、いちばん多く入っていた食べ物の名前。英語は未確認
 hist.next.addWith,{name}は、{foods}で足せます,{name}: try adding {foods},履歴の画面。英語は未確認
 hist.next.eatMore,食事を少し足してみましょう,Try eating a little more,履歴の画面。英語は未確認
 hist.next.moveHidden,もう少し動くと、目安に届きます,Move a bit more to reach your goal,履歴の画面。英語は未確認
@@ -824,11 +879,15 @@ kcalask.act.high,高い(立ち仕事や体を使う),High (on your feet or physi
 kcalask.need,国の基準では、{name}が体重を保つのに必要な量は、1日およそ {n} kcal です。,Japanese standard for “{name}”: about {n} kcal a day to keep your weight.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.now,いまの目安は {n}kcal です(差 {d}kcal)。,Your current target is {n}kcal (difference {d}kcal).,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.apply,この数字({n}kcal)にする,Use this number ({n}kcal),性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
-kcalask.next,カロリーの目安が、まだ変わっていません。今は {now}kcal です。{name}が体重を保つ量は、およそ {n}kcal です。合わせますか。,"Your calorie target has not changed yet. It is {now}kcal now. For “{name}”, about {n}kcal a day keeps your weight. Use it?",「はじめに」で、見直しに答えずに「次へ」を押した時。英語は未確認
+kcalask.next,カロリーの目安が、まだ変わっていません。今は {now}kcal です。{name}が体重を保つ量は、およそ {n}kcal です。合わせますか。,"Your calorie target has not changed yet. It is {now}kcal now. For “{name}”, about {n}kcal a day keeps your weight. Use it?",年が変わって、年齢の区分が動いた時の窓。英語は未確認
 kcalask.keep,いまのままにする,Keep it as it is,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.lose,体重を落としたい方には、この量はそのまま入れません。減らすときは、目標体重を入れると出る「減らすペース」で決められます。,"You chose to lose weight, so this is not applied as is. Enter a target weight to choose a pace of weight loss.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.own,カロリーの目安は自分で直してある({range})ので、そのままにします。,"You have set your own calorie range ({range}), so it is kept.",性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
 kcalask.same,いまの目安と同じです。,Same as your current target.,性別と年齢を選んだあと、カロリーの目安も見直すかを聞く所。英語は未確認
+kcalask.w.title,1日のカロリーの目安,Daily calorie target,「はじめに」の2歩目。性別と年齢に合う数を先に入れて見せる。英語は未確認
+kcalask.w.use,1日 {n} kcal で始めます。,You will start with {n} kcal a day.,「はじめに」の2歩目。英語は未確認
+kcalask.w.lose,体重を落としたい方なので、多くならない数にしています。,"Since you want to lose weight, we did not raise the number.",「はじめに」の2歩目。英語は未確認
+kcalask.w.later,あとから「{goals}」で変えられます。,You can change this later in {goals}.,「はじめに」の2歩目。英語は未確認
 ref.title,目標値のもとにする性別と年齢,Sex and age for targets,目標・設定:性別と年齢。英語は未確認
 course.std.name,バランス(基本),Balanced (basic),目標・設定:コース。英語は未確認
 course.std.desc,まんべんなく食べて、カロリーで減らす,Eat a bit of everything and cut calories,目標・設定:コース。英語は未確認
@@ -862,6 +921,7 @@ type.head.goal,目的,Goal,目標・設定:自分のタイプ。英語は未確�
 type.head.pace,続け方,Pace,目標・設定:自分のタイプ。英語は未確認
 type.head.tags,食事の好みや暮らし,Food habits and lifestyle,目標・設定:自分のタイプ。英語は未確認
 type.note,どれも選ばなくて大丈夫です。もう一度押すと外れます。目標の数字・コース・計算は変わりません。「AIに渡す文」と読みもの用の書き出しに入り、つないだAIにも渡ります。,"You don’t have to choose anything. Tap again to clear. Your targets, eating style and calculations stay the same. Your choices are included in the text for AI and the reading export, and shared with a connected AI.",目標・設定:自分のタイプ。英語は未確認
+type.note.welcome,どれも選ばなくて大丈夫です。もう一度押すと外れます。「体重を落としたい」を選ぶと、上のカロリーの目安が少なくなる事があります。「AIに渡す文」と読みもの用の書き出しに入り、つないだAIにも渡ります。,"You don’t have to choose anything. Tap again to clear. Choosing to lose weight may lower the calorie target above. Your choices are included in the text for AI and the reading export, and shared with a connected AI.",「はじめに」の2歩目だけ(目的でカロリーの目安が変わるため)。ほかの画面は type.note。英語は未確認
 type.many,{name}(いくつでも),{name} (any number),目標・設定:自分のタイプ。英語は未確認
 type.picking,選んでいます,Selected,目標・設定:自分のタイプ。英語は未確認
 type.title,自分のタイプ,My type,目標・設定:自分のタイプ。英語は未確認
@@ -914,7 +974,6 @@ settings.hide.now,数字を隠しています,Numbers hidden,設定の「表示�
 settings.hide.note,数字の代わりに、向きや「{ok}・{over}・{under}」で出します。記録と計算はそのままで、この端末だけの設定です。入力欄と目標の設定、AIに渡す文には、数字が出ることがあります。,"Shows direction or “{ok} / {over} / {under}” instead of numbers. Records and calculations don’t change; this setting is for this device only. Numbers may still appear in input fields, target settings and the text for AI.",目標・設定の画面。英語は未確認
 settings.body,からだ,Body,目標・設定の画面。英語は未確認
 settings.weight,体重({wu}),Weight ({wu}),目標・設定の画面。英語は未確認
-settings.weightHelp,運動の消費カロリー計算に使います,Used to calculate exercise calories,目標・設定の画面。英語は未確認
 settings.goalWHelp,グラフの線と、減らすペースの計算に使います。空欄で消せます,Used for the line on the weight chart and for the weight-loss pace. Leave blank to remove,目標・設定の画面。英語は未確認
 welcome.goalWHelp,理想の体重でかまいません。あとから変えられます。,Your ideal weight is fine. You can change it later.,はじめにの画面の目標体重(まだ何も入れていないので「空欄で消せます」は付けない)。英語は未確認
 settings.exGoal,運動の目安(1日あたり kcal),Exercise goal (kcal per day),目標・設定の画面。英語は未確認
@@ -966,8 +1025,18 @@ aiedit.note,頼んだ食事や運動だけを、1件ずつ修正・削除しま�
 aiedit.card.one,AIが修正・削除した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認
 aiedit.card.other,AIが修正・削除した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認
 aiedit.deleted,AIが削除した物,Deleted by AI,今日の画面。英語は未確認
+aiedit.gone.one,AIが{n}品消しました,AI deleted {n} item,今日の画面の、消された食事の枠の中。英語は未確認
+aiedit.gone.other,AIが{n}品消しました,AI deleted {n} items,今日の画面の、消された食事の枠の中。英語は未確認
+aiedit.goneEx.one,AIが運動を{n}件消しました,AI deleted {n} exercise,今日の画面の運動の枠の中。英語は未確認
+aiedit.goneEx.other,AIが運動を{n}件消しました,AI deleted {n} exercises,今日の画面の運動の枠の中。英語は未確認
+aiedit.back.one,{n}件を戻しました,Restored {n} item,AIが消した物をまとめて戻した時の知らせ。英語は未確認
+aiedit.back.other,{n}件を戻しました,Restored {n} items,AIが消した物をまとめて戻した時の知らせ。英語は未確認
 aiedit.before,AIが修正する前,Before AI’s change,今日の画面。英語は未確認
 aiedit.days,{n}日のあいだ、元に戻せます。,You can restore these for {n} days.,今日の画面。英語は未確認
+trash.card.one,さっき消した物 {n}件,Recently deleted: {n} item,今日の画面の下の方の1行。自分で消した食べ物と運動(この端末・今日のうちだけ)。英語は未確認
+trash.card.other,さっき消した物 {n}件,Recently deleted: {n} items,今日の画面の下の方の1行。自分で消した食べ物と運動(この端末・今日のうちだけ)。英語は未確認
+trash.note,この端末で消した物を、今日のうちは戻せます。日記と写真は戻りません。,You can restore things deleted on this device until the end of today. Diary text and photos are not restored.,さっき消した物の下の説明。英語は未確認
+trash.back,「{name}」を戻しました,Restored “{name}”,さっき消した物・AIが消した物を戻した時の知らせ。英語は未確認
 ai.diaryNote,AIをつなぐと、AIは日記の文章を読んで(写真は送りません)、投稿にコメントを書けます。,"When connected, the AI can read your diary text (photos are not sent) and comment on posts.",AIとつなぐ(目標・設定)。英語は未確認
 ai.copyBtn,AIに渡す文をコピー,Copy text for AI,AIとつなぐ(目標・設定)。英語は未確認
 ai.importBtn,AIの答えを取り込む,Import the AI’s answer,AIとつなぐ(目標・設定)。英語は未確認
@@ -1082,6 +1151,10 @@ ex.set.eg,筋トレの日,Strength day,運動の画面。英語は未確認
 ex.set.name,運動の名前,Exercise name,運動の画面。英語は未確認
 ex.set.kcalAria,{name}の消費カロリー(kcal),Calories burned by {name} (kcal),運動の画面。英語は未確認
 ex.add,運動を追加,Add exercise,運動の画面。英語は未確認
+ex.again,もう1つ入れる,Add another,運動を入れた直後の帯。英語は未確認
+ex.search.ph,運動をさがす,Search exercises,運動の画面のさがす欄。英語は未確認
+ex.search.none,見つかりません。数字をそのまま入れられます。,Not found. You can enter the numbers directly.,運動の画面でさがして無い時。英語は未確認
+ex.groups,運動の種類,Exercise types,運動の画面の分類の札(読み上げ)。英語は未確認
 ex.addPlus,＋ {label},+ {label},運動の画面。英語は未確認
 ex.set.max.one,1つのセットは{n}件までです。,A set holds up to {n} item.,運動の画面。英語は未確認
 ex.set.max.other,1つのセットは{n}件までです。,A set holds up to {n} items.,運動の画面。英語は未確認
@@ -1102,6 +1175,9 @@ ex.direct.go,記録する,Log,運動の画面。英語は未確認
 ex.calc.head,した運動を選ぶ,Choose your workout,運動の画面。英語は未確認
 ex.calc.noteHidden,記録した体重で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated from your recorded weight (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
 ex.calc.note,体重 {kg}{wu} で計算します(「{goals}」で変更できます)。じっとしていても使う分は引いています,Calculated with body weight {kg}{wu} (change in {goals}). Resting energy is subtracted,運動の画面。英語は未確認
+ex.calc.noWeight,体重がまだ無いので、仮の{kg}{wu}で計算しています。,"No weight yet, so a placeholder of {kg}{wu} is used.",運動の画面。英語は未確認
+ex.calc.noWeightHidden,体重がまだ無いので、仮の体重で計算しています。,"No weight yet, so a placeholder weight is used.",運動の画面(体重をかくしている時)。英語は未確認
+ex.calc.addWeight,体重を入れると、もっと合います,Add your weight for a closer number,運動の画面のボタン。英語は未確認
 ex.per30,30分で {n}kcal,{n}kcal per 30 min,運動の画面。英語は未確認
 ex.detail.kcal,消費 kcal,kcal burned,運動の画面。英語は未確認
 ex.detail.mets,メッツ(運動の強さ),METs (intensity),運動の画面。英語は未確認
@@ -1109,20 +1185,19 @@ ex.detail.go,記録する,Log,運動の画面。英語は未確認
 ex.edit.recalc,時間を変えると、カロリーを計算し直します。,Changing the time recalculates calories.,運動の画面。英語は未確認
 ex.said,いいですね。{n}kcal 動きました。,Nice. You burned {n} kcal.,運動を入れた後の一言。英語は未確認
 ex.said.plain,いいですね。運動を記録しました。,Nice. Exercise logged.,運動を入れた後の一言(カロリーをかくす人)。英語は未確認
+ex.said.quiet,運動を記録しました。,Exercise logged.,運動を入れた直後の帯(ごほうびの箱が出ている時)。英語は未確認
 food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
 food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認
 diary.len.long,{n}字・少し長めです。このままでも保存できます,"{n} characters. A bit long, but you can still save it",日記を書く窓。英語は未確認
 diary.len.ok,{n}字({max}字くらいがめやす),{n} characters (about {max} recommended),日記を書く窓。英語は未確認
 diary.len.guide,{max}字くらいがめやす,about {max} characters recommended,日記を書く窓。英語は未確認
-diary.old,これまでの文,Earlier text,日記を書く窓。英語は未確認
 diary.sheet.title,{name}の日記,Diary: {name},日記を書く窓。英語は未確認
 diary.photo.local,写真はこの端末の中だけに保存します。ほかの端末には送りません,Photos are saved only on this device and not sent to other devices,日記を書く窓。英語は未確認
-diary.add,ひとことを追加,Add a note,日記を書く窓。英語は未確認
+diary.add,書き足す,Add more,日記を書く窓。英語は未確認
 diary.full.text,この記録の文は{n}字まで入りました。,This record has reached {n} characters. ,日記を書く窓。英語は未確認
 diary.full.times,この記録には{n}回ぶん書きました。,You’ve written {n} times for this record. ,日記を書く窓。英語は未確認
-diary.full.how,直したいときは、下の「{edit}」からどうぞ。,"To change it, use “{edit}” below.",日記を書く窓。英語は未確認
-diary.editOld,これまでの文を修正,Edit earlier text,日記を書く窓。英語は未確認
 diary.note,ひとこと,Note,日記を書く窓。英語は未確認
+diary.draft.back,書きかけの文を戻しました。,Your unsaved text is back.,日記と雑談の窓。書きかけを戻した時。英語は未確認
 diary.delete,この日記を削除,Delete this diary entry,日記を書く窓。英語は未確認
 diary.chat.limit,1日{n}回まで,up to {n} a day,雑談の窓。英語は未確認
 diary.chat.delete,この雑談を削除,Delete this note,雑談の窓。英語は未確認
@@ -1133,6 +1208,8 @@ diary.ph.current,いまの写真,Current photo,写真と日記の保存。英語
 diary.ph.change,写真を変える,Change photo,写真と日記の保存。英語は未確認
 diary.ph.pick,写真を選ぶ,Choose photo,写真と日記の保存。英語は未確認
 diary.ph.remove,写真を外す,Remove photo,写真と日記の保存。英語は未確認
+diary.ph.removed,写真を外しました,Photo removed,写真を外して保存した後の帯。英語は未確認
+diary.ph.changed,写真を変えました,Photo changed,写真を変えて保存した後の帯。英語は未確認
 diary.ph.preparing,写真を準備しています。少し待ってから、もう一度押してください。,Preparing the photo. Please wait a moment and tap again.,写真と日記の保存。英語は未確認
 diary.ph.loadFail,この写真は読み込めませんでした。別の写真を選んでください。,Couldn’t read this photo. Choose another one.,写真と日記の保存。英語は未確認
 diary.tooLong,1件の文は{n}字までです。少し短くすると保存できます。,One entry holds up to {n} characters. Shorten it a little to save.,写真と日記の保存。英語は未確認
@@ -1279,6 +1356,8 @@ pace.applyHidden,このペースにする,Use this pace,減らすペースの欄
 pace.ownHidden,カロリーの目安は自分で直してあるので、そのままにします。,"You have set your own calorie range, so it is kept.",減らすペースの欄。英語は未確認
 pace.elder,75歳以上の方は、体重を減らす前に、医師などにご相談ください。,"If you are 75 or older, please talk to a doctor or other professional before trying to lose weight.",減らすペースの欄。英語は未確認
 food.bulk.ok,「{name}」で合っています,"Yes, “{name}” is right",話した言葉をまとめて読み取る画面。名前の一部だけ当たった行を、入れる数に入れる前に確かめるボタン。英語は未確認
+food.bulk.okAmt,この量でよい,This amount is fine,「少し」などで量が決まらない行を、入れる数に入れる前に確かめるボタン。英語は未確認
+food.bulk.okBoth,「{name}」を、この量で入れる,"Add “{name}” at this amount",食品も量も確かめてもらう行のボタン。英語は未確認
 ref.ageAssumed,{sex}(年齢は {age} として計算),{sex} (calculated as age {age}),目標・設定:性別と年齢。性別だけ選んだときの、見出しの下の1行。英語は未確認
 ref.ageDefault,生まれた年が入っていないので、{age}として計算しています。,"No year of birth is set, so {age} is used. ",目標・設定:性別と年齢。性別だけ選んだとき。英語は未確認
 pace.pickSex,性別を選ぶと、計算できます。年齢は、選ばなければ {age}として計算します。,"Choose your sex to calculate. If you don’t choose an age, {age} is used.",減らすペースの欄(はじめにの画面)。その場で性別と年齢を選ぶ。英語は未確認
@@ -1376,6 +1455,7 @@ leave.ok,消して閉じる,Discard,書きかけの窓を×で閉じる時。消
 meal.check.one,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.check.other,中身を見る({n}品),See what’s in ({n}),食品を足す画面の下のボタン。英語は未確認
 meal.title,{meal}に入れた物,In {meal},食事の確認の画面。英語は未確認
+meal.head,{meal}の中身,In {meal},入れた物を見る・直す時の窓の見出し。英語は未確認
 meal.more,‹ もっと入れる,‹ Add more,食事の確認の画面から一覧へ戻るボタン。英語は未確認
 meal.bal,{meal}の栄養素,Nutrients in {meal},食事の確認の画面。英語は未確認
 meal.base.meal,{meal}だけ,{meal} only,食事の確認の画面の切りかえ。英語は未確認
@@ -1566,14 +1646,19 @@ sns.gone.boo,この日記を非表示にしました。,This entry is now hidden
 sns.gone.mute,{name}さんの日記を非表示にしました。,{name}’s diary is now hidden.,みんなの日記(SNS。試し)。英語は未確認。ミュートの後の細い行
 sns.gone.block,{name}さんをブロックしました。,{name} is now blocked.,みんなの日記(SNS。試し)。英語は未確認。ブロックの後の細い行
 sns.gone.report,通報を受け取りました。この日記は、もう出ません。,Report received. You won’t see this entry again.,みんなの日記(SNS。試し)。英語は未確認。通報の後の細い行
+sns.gone.none,この日記は、もう見られません。,This entry can no longer be seen.,みんなの日記。反応や通報を送ろうとした日記が、もう見られない時に、その1件と入れかえる細い行。理由は言い当てない。英語は未確認
 sns.state.out,公開中,Shared,みんなの日記(SNS。試し)。英語は未確認。出した日記の小さい印
 sns.state.send,つながったら出します,Will post when online,みんなの日記(SNS。試し)。圏外で、まだ送れていない日記の印。英語は未確認
+sns.state.hideWait,送り待ち,Waiting to send,みんなの日記。圏外で非公開にして、まだ送れていない日記の印。英語は未確認
 sns.state.wait,確かめ待ち,Awaiting review,みんなの日記(SNS。試し)。英語は未確認。最初の3件の間の印
 sns.state.hidden,今は見えていません,Hidden for now,みんなの日記(SNS。試し)。英語は未確認。隠れている日記の印
 sns.state.wait.note,はじめの{n}件は、運営が確かめてから、タイムラインに出ます。あなたのプロフィールには、もう出ています。,Your first {n} entries appear on the timeline after a quick review. They’re already on your profile.,みんなの日記(SNS。試し)。英語は未確認。確かめ待ちの説明。数は LIMITS.snsFirst
 sns.state.hidden.note,この日記は、今ほかの人に見えていません。,This entry isn’t visible to others right now.,みんなの日記(SNS。試し)。英語は未確認。隠された本人に出す(設計 4-5)
 sns.got.aria,届いた気持ち,Feelings received,みんなの日記(SNS。試し)。英語は未確認。自分の日記に届いた気持ちの絵
 sns.got.none,もらった反応({e}など)が、ここに出ます,Reactions you receive ({e}) will show here,みんなの日記(SNS。試し)。英語は未確認。自分の公開中の日記に、まだ気持ちの絵が届いていない時
+sns.news.got,新しく{n}つ届きました,{n} new reactions,みんなの日記。自分の日記に届いた反応を、次に「みんな」を開いた時に知らせる行。英語は未確認
+sns.news.see,日記を見る,See the diary,みんなの日記。届いた反応の知らせの行の右の言葉(押すと、その日記へ)。英語は未確認
+sns.news.tab,みんな(新しい反応があります),Everyone (new reactions),みんなの日記。下のメニューに丸が付いている時の読み上げ。英語は未確認
 sns.gb.said,グーしました(相手には見えません),Liked (the writer can’t see this),みんなの日記(SNS。試し)。英語は未確認。グーを押した直後に、カードの下に出す1行
 sns.page.none,このプロフィールは、今は見られません。,This profile isn’t available right now.,みんなの日記(SNS。試し)。英語は未確認。人のページが見えない時
 sns.page.empty,まだ、日記がありません。,No diary entries yet.,みんなの日記(SNS。試し)。英語は未確認。人のページが0件
@@ -1598,8 +1683,12 @@ sns.set.bio.ph,好きな食べ物や、がんばっていること,"Favourite fo
 sns.set.bio.note,あなたのプロフィールを開いた人が読めます。空にして保存すると消えます。,Anyone who opens your profile can read this. Save it empty to remove it.,みんなの日記(SNS。試し)。英語は未確認。自己紹介の欄の下
 sns.set.save,保存して戻る,Save and go back,みんなの日記。英語は未確認。設定の窓の、表示名と自己紹介をまとめて保存するボタン
 sns.set.saved,保存しました。,Saved.,みんなの日記。英語は未確認。設定の窓を保存して閉じた後の知らせ
+sns.set.leave,まだ保存していません。閉じると、変えた名前や自己紹介は消えます。,Not saved yet. Closing will discard your changes to the name or About you.,みんなの日記。名前か自己紹介を変えたまま、設定の窓を×で閉じる時の確かめ。英語は未確認
 sns.feel.go,気持ちを送る,Send a reaction,みんなの日記の、相手に届く反応のボタン。英語は未確認
 sns.feel.did,送りました,Sent,みんなの日記の、反応を送った後のボタン。英語は未確認
+sns.feel.undo,{name}さんへの「{feel}」を取り消す,Undo “{feel}” for {name},みんなの日記の、気持ちを送った後のボタン(もう一度押すと取り消し)の読み上げ。英語は未確認
+sns.feel.change,{name}さんへの気持ちを変える,Change your reaction for {name},みんなの日記の、気持ちを送った後の小さい下向きのボタンの読み上げ。英語は未確認
+sns.feel.undone,取り消しました,Removed,みんなの日記の、送った気持ちを取り消した後の一言。英語は未確認
 sns.gb.own,自分用,For you,グーとブーの左の小さい字(相手には見えない)。英語は未確認
 sns.me.edit,名前・アイコンを変える,Change name or icon,自分のプロフィールの箱。英語は未確認
 sns.face.h,アイコン,Icon,みんなの日記(SNS。試し)。英語は未確認。設定の窓の、顔を選ぶ所の見出し
@@ -1671,6 +1760,13 @@ sns.said.top,みんなの日記に出しました。いちばん上にありま�
 sns.said.page,プロフィールに出しました,Added to your profile,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
 sns.said.private,非公開で保存しました,Saved as private,みんなの日記(SNS。試し)。英語は未確認。保存した後の一言
 sns.said.hidden,非公開にしました,Now private,みんなの日記(SNS。試し)。英語は未確認。切りかえた後の一言
+sns.said.changed,みんなの日記も変わりました,Your shared diary changed too,みんなの日記。公開中の日記の食事を足す・直す・消す・移した時の帯(日記に出る食べ物の名前が変わった)。英語は未確認
+sns.said.still,日記は公開中のままです,Your diary is still shared,みんなの日記。公開中の日記の食事が0になった時の帯(文だけが残っている)。英語は未確認
+sns.said.fix,文を直す,Edit the text,みんなの日記。「みんなの日記も変わりました」の帯のボタン(日記を書く窓を開く)。英語は未確認
+sns.said.hideWait,つながったら、人から見えなくなります,Others will stop seeing it once you’re back online,みんなの日記。圏外で非公開にした時の一言(送るまでは、まだ人に見えている)。英語は未確認
+sns.said.own,自分だけにする,Make private,みんなの日記。「タイムラインに出しました」の帯のボタン(出した日記をすぐ取り下げる)。英語は未確認
+sns.said.removed,みんなの日記からも消しました,Also removed from Everyone’s diary,みんなの日記。「入れたら公開」で出た日記が、食べ物を消して無くなった時の一言。英語は未確認
+sns.said.removedWait,つながったら、みんなの日記からも消えます,It will be removed from Everyone’s diary when you’re back online,みんなの日記。圏外で、出ていた日記が無くなった時の一言。英語は未確認
 sns.auto.h,食事を入れたら,When you log a meal,みんなの日記(SNS。試し)。英語は未確認。参加の画面と設定の見出し
 sns.auto.on,入れたら公開する,Share it right away,みんなの日記(SNS。試し)。英語は未確認。選び方
 sns.auto.off,自分で選んで公開する,I’ll choose what to share,みんなの日記(SNS。試し)。英語は未確認。選び方
@@ -1679,12 +1775,11 @@ sns.write.title,どれに書きますか,What is it about?,みんなの日記(SN
 sns.write.exMore,＋ 運動を入れて書く,＋ Log a workout and write,みんなの日記。日記を書く窓の、運動を足す行。英語は未確認
 sns.write.none,まだ記録がありません,Nothing logged yet,みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。食事の記録が無い欄
 sns.write.chat,雑談(食事なし),Just a note (no meal),みんなの日記(SNS。試し)。英語は未確認。「日記を書く」を押した窓。雑談の行
-sns.write.with,いっしょに出る物:{names},Shown with it: {names},みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。公開する時に、ひとことと一緒に出る食べた物・運動の名前
 sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
 sns.photo.note,写真は、ほかの人には見えません。この端末の中だけに残ります。,Other people can’t see your photos. They stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
 sns.pub.go,タイムラインでみんなに公開する,Share with everyone on the timeline,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(公開の時)
 sns.pub.goPrivate,自分だけに見えるように保存する,Save just for me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(「自分だけに見えるようにする」を入れた時)
-sns.pub.what,出るのは、表示名・タイプ・ひとこと・食べた物の名前と、記録が何日目か・その日の星(朝・昼・夕のどれを記録したか)です。量・カロリー・体重・写真は出ません。,"Others see your display name, type, note, food names, which day of logging it is and the day’s stars (which of breakfast, lunch and dinner were logged). Amounts, calories, weight and photos are not shown.",みんなの日記(SNS。試し)。英語は未確認。出し方の説明の続き(流れに出す・ページだけ、の両方。pubNote がつなぐ)
+sns.pub.what,「記録◯日目」とその日の星も出ます。量・カロリー・体重・写真は出ません。タイプは、プロフィールに出ます。,"Which day of logging it is and the day’s stars are shown too. Amounts, calories, weight and photos are not. Your type is shown on your profile.",みんなの日記(SNS。試し)。英語は未確認。日記の窓の、出る形のカードの下の説明(pubNote)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数
 sns.pub.over,公開する日記のひとことは、{max}字までです。あと{n}字へらすと、出せます。,Notes on public entries can be up to {max} characters. Trim {n} more to share.,みんなの日記(SNS。試し)。英語は未確認。出す日記が長い時。数は LIMITS.snsSay
 sns.pub.tooLong,公開する日記のひとことは、{n}字までです。短くするか、「{hide}」を選ぶと保存できます。,"Notes on public entries can be up to {n} characters. Shorten it, or turn on “{hide}” to save.",みんなの日記(SNS。試し)。英語は未確認。長いまま保存を押した時。数は LIMITS.snsSay
@@ -1805,9 +1900,21 @@ card.exPart,運動 {n}kcal(引いたのは{off}kcal),"Exercise {n}kcal ({off}kca
 leave.fix,変えた所は、まだ保存していません。前の記録は、そのまま残ります。,Your changes aren’t saved yet. The original record will stay as it is.,記録を直す窓を×で閉じる時。英語は未確認
 leave.fix.no,直しつづける,Keep editing,記録を直す窓を×で閉じる時。残る方。英語は未確認
 leave.fix.ok,変えずに閉じる,Close without changes,記録を直す窓を×で閉じる時。閉じる方。英語は未確認
+set.leave.fix,変えた所は、まだ保存していません。前のセットは、そのまま残ります。,Your changes are not saved yet. The set will stay as it was.,セットを直している途中で「一覧にもどる」か×。英語は未確認
+set.leave.new,このセットは、まだ保存していません。やめると、入れた内容は消えます。,"This set is not saved yet. If you stop now, what you entered will be lost.",セットを作っている途中で「一覧にもどる」か×。英語は未確認
+set.leave.ok,保存せずにやめる,Stop without saving,セットの「一覧にもどる」か×で出る窓。英語は未確認
 wt.changed,体重を {a} から {b}{u} に直しました,Weight changed from {a} to {b}{u},体重を書きかえた時の帯。英語は未確認
 wt.changed.hidden,体重を直しました,Weight changed,体重を書きかえた時の帯(体重をかくしている時)。英語は未確認
-wt.none,未入力,Not set,体重の記録が無い時の欄。英語は未確認
+wt.prev,前の体重({date})を入れてあります,Filled in with your earlier weight ({date}),体重の窓。英語は未確認
+wt.has,{day}は、いま {w}{u} が入っています,{day} already has {w}{u},体重の窓で日を変えた時。英語は未確認
+wt.has.hidden,{day}は、もう記録があります,{day} already has a record,体重の窓(体重をかくしている時)。英語は未確認
+wt.move,{from}の体重を、{to}へ移します,Moves the weight from {from} to {to},体重の窓で日を変えた時。英語は未確認
+wt.over,{day}に入っている {w}{u} は、書きかわります,The {w}{u} on {day} will be replaced,体重の窓で移す先に数がある時。英語は未確認
+wt.over.hidden,{day}に入っている体重は、書きかわります,The weight on {day} will be replaced,体重の窓(体重をかくしている時)。英語は未確認
+wt.move.go,移して保存する,Move and save,体重の窓のボタン。英語は未確認
+wt.moved,体重を{day}へ移しました,Weight moved to {day},体重を別の日へ移した時の帯。英語は未確認
+wt.moved.over,体重を{day}へ移しました({a}→{b}{u}),Weight moved to {day} ({a}→{b}{u}),体重を別の日へ移した時の帯。英語は未確認
+wt.del,この日の体重を消す,Delete this day’s weight,体重の窓。英語は未確認
 diary.more,ほか{n}つ,{n} more,今日の画面の日記の行。足した文が2つ以上の時。英語は未確認
 diary.ph.mine,自分だけに見えます,Only you can see this,日記の写真の上の印。英語は未確認
 food.already,{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。,Already in {meal}. Change the amount here. To add another tap the circle in the list.,一覧から、もう入っている品を押した時。英語は未確認

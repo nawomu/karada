@@ -125,7 +125,7 @@ const SHEETS = [
   // みんなの日記(試し):スイッチを入れる・参加する・開く・人のページ・メニュー・設定。返事は約束なので、少し後の手で画面に出る
   ['みんな:入れる', () => "snsSwitch(true);tab='sns';render()"], ['みんな:参加', a => `if(snsOn())snsApi.join(${JSON.stringify(a.r.pick(WORDS).slice(0, 20) || 'x')},true).then(()=>{tab='sns';render()},()=>{})`],
   ['みんな:開く', () => "if(snsOn()){tab='sns';render()}"], ['みんな:人', a => `if(snsMember())snsOpenPage(${a.r.chance(0.3) ? "''" : "'demo-'+SNSDEMO.people[" + a.r.int(12) + "][0]"})`],
-  ['みんな:メニュー', () => "{const e=(snsV.items||[]).find(e=>!e.mine);if(e)snsMenuSheet(e.who,e.id)}"], ['みんな:設定', () => 'snsSetSheet()'], ['みんな:切る', a => (a.r.chance(0.2) ? 'snsSwitch(false)' : '0')],
+  ['みんな:メニュー', () => "{const e=(snsV.items||[]).find(e=>!e.mine);if(e)snsMenuSheet(e.who,e.id)}"], ['みんな:設定', () => 'snsSetSheet()'], ['みんな:歯車', () => 'snsSetSheet(false,true)'], ['みんな:切る', a => (a.r.chance(0.2) ? 'snsSwitch(false)' : '0')],
 ];
 /* --sns の時だけ混ぜる手。裏側が断るのは、ふつうの事(not_found など)。それ以外の失敗は、そのまま落とす */
 const SNSSAFE = code => `try{${code}}catch(e){if(!/^(off|not_member|stopped|not_found|cannot|busy|closed|bad_arg|bad_name|bad_agree)$/.test(e&&e.message))throw e}`;
@@ -306,6 +306,7 @@ function check(app) {
   let size = 0;
   for (const [k, v] of Object.entries(app.store)) {
     size += k.length + String(v).length;
+    if (/^karada\.bulk/.test(k)) continue; // 「まとめて書く」の書きかけは、打った文のまま置く(JSON ではない)
     try { JSON.parse(v); } catch (e) { bad.push(`保存の中身が JSON でない: ${k}`); }
   }
   if (size > 4.5e6) bad.push(`保存が大きすぎる: ${size}字`);

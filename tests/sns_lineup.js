@@ -239,17 +239,18 @@ function lineup(snap) {
   }));
 
   /* 反応 */
-  let boo = 0;
+  let boo = 0, hid = 0; const kept = new Set((snap.notes || []).map(n => n.id)); // kept=消していない自分の日記の番号
   rows.react.forEach(r => {
     const k = [r.a, r.owner, r.id].join('|'), warm = r.gb === 1 || !blank(r.em);
     if (blank(r.gb) && blank(r.em)) bad('react', '抜け', `gb も em も空の行: ${k}`);
     listed('react', 'gb', r.gb, [1, -1]); listed('react', 'em', r.em, L.feel); time('react', 'at', r.at);
     if (!P.has(r.a) || !P.has(r.owner)) bad('react', '相手なし', `いない人の行: ${k}`);
     if (r.a === r.owner) bad('react', '食い違い', `自分の日記への反応: ${k}`);
-    if (!posts.has(postKey(r.owner, r.id))) { if (warm) bad('react', '相手なし', `無い日記(消した・出し方を外した)に、気持ちの絵かグーが残っている: ${k}`); else boo++; }
+    if (!posts.has(postKey(r.owner, r.id))) { if (!warm) boo++; else if (me && r.owner === me.who && kept.has(r.id)) hid++; else bad('react', '相手なし', `消した日記に、気持ちの絵かグーが残っている: ${k}`); }
     if (P.has(r.a) && P.get(r.a).state === 'left') bad('react', '食い違い', `やめた人の反応が残っている: ${k}`);
     if (warm && blocked(r.a, r.owner)) bad('react', '食い違い', `ブロックした相手との、気持ちの絵かグーが残っている: ${k}`);
   });
+  if (hid) fyi('react', `非公開の日記の、かくしている反応(決まりどおり残す): ${hid}件`);
   if (boo) fyi('react', `今は出していない日記へのブー(決まりどおり残す。出し直しても、押した人の流れに戻さないため): ${boo}件`);
 
   /* 通報 */

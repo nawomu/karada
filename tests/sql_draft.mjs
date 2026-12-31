@@ -329,15 +329,26 @@ const D = await W.person('でー');
   eq('7: 持ち主の got に、気持ちの絵の数', (await W.page(A)).find(x => x.id === id2).got, { love: 1, joy: 1 });
   await W.diary(A, D0, 'm2', '直した夕', null);
   const rows = async () => W.q(`select m.name, c.gb, c.em from public.sn_react c join public.sn_member m on m.id = c.who where c.space='${A.space}' and c.entry='${id2}' order by 1`);
-  eq('7: data.pub を外す → 気持ちの絵とグーは消え、ブーの行だけ em 無しで残る', await rows(), [{ name: 'しー', gb: -1, em: null }]);
+  const both = [{ name: 'しー', gb: -1, em: 'love' }, { name: 'びー', gb: 1, em: 'joy' }].sort((x, y) => (x.name < y.name ? -1 : 1));
+  eq('7: data.pub を外す → 反応の行は、そのまま残る(かくすだけ)', (await rows()).sort((x, y) => (x.name < y.name ? -1 : 1)), both);
+  /* ★非公開の間は、人から絶対に見えない */
+  eq('7h: 持ち主の got も、非公開の間は空', (await W.page(A)).find(x => x.id === id2).got, {});
+  const seen = async P => JSON.stringify([await W.flow(P), await W.page(P, A.who)]);
+  ok('7h: ほかの人のどの返事にも、非公開の日記の番号も文も無い(反応した人も、していない人も)', ![await seen(B), await seen(C), await seen(D)].some(x => x.includes(id2) || x.includes('直した夕')));
+  for (const [n, P] of [['B', B], ['C', C], ['D', D]]) eq(`7h: 非公開の日記への反応(付ける・外す)と通報は not_found(${n})`, [
+    (await W.call('sn_react', { p_token: P.t, p_who: A.who, p_id: id2, p_gb: 1, p_em: 'joy' })).ERR, (await W.call('sn_react', { p_token: P.t, p_who: A.who, p_id: id2, p_gb: 0, p_em: '' })).ERR,
+    (await W.call('sn_report', { p_token: P.t, p_who: A.who, p_id: id2, p_why: 'ad' })).ERR], ['not_found', 'not_found', 'not_found']);
+  eq('7h: 断った後も、反応の行は変わらない', (await rows()).length, 2);
+  eq('7h: 点検その1 で、相手なしにしない(かくしている反応は、知らせ)', (await W.lineup())[0].filter(x => x.what.includes('日記に、気持ちの絵かグー')).map(x => Number(x.n)), [0]);
   ok('7: 写真の行が消え、流れとページから消える', await W.one(`select count(*)::int from public.sn_photo where space='${A.space}'`) === 0 && !(await W.has(B, A, id2)) && !(await W.page(B, A.who)).some(x => x.id === id2));
   await W.diary(A, D0, 'm2', '直した夕', 'flow');
+  eq('7h: 公開に戻すと、もらった反応がまた出る', [(await W.page(A)).find(x => x.id === id2).got, (await W.page(B, A.who)).find(x => x.id === id2).my], [{ joy: 1, love: 1 }, { gb: 1, em: 'joy' }]);
   ok('7b: 外して付け直しても、ブーした人の流れに戻らない。ほかの人には出る。out_at は前のまま', !(await W.has(C, A, id2)) && await W.has(B, A, id2) && (await W.col(A, id2)).pub_at === at0);
-  eq('7b: ブーした人が、その人のページを開くと my.gb=-1 で出る', (await W.page(C, A.who)).find(x => x.id === id2).my, { gb: -1, em: null });
+  eq('7b: ブーした人が、その人のページを開くと my.gb=-1 で出る', (await W.page(C, A.who)).find(x => x.id === id2).my, { gb: -1, em: 'love' });
   await W.call('sn_react', { p_token: B.t, p_who: A.who, p_id: id2, p_em: 'shock' });
   await W.db.exec(`insert into public.sn_photo (space, entry, path) values ('${A.space}', '${id2}', 'p/えー/2.jpg')`);
   await W.call('kr_del', { p_token: A.t, p_id: id2 });
-  eq('7: kr_del でも同じ(ブーだけ残る)', await rows(), [{ name: 'しー', gb: -1, em: null }]);
+  eq('7: kr_del(日記を消した)→ 気持ちの絵とグーは消え、ブーの行だけ em 無しで残る', await rows(), [{ name: 'しー', gb: -1, em: null }]);
   ok('7: kr_del で写真の行も消える', await W.one(`select count(*)::int from public.sn_photo where space='${A.space}'`) === 0);
   await W.diary(A, D0, 'm2', '書き直した夕', 'flow');
   ok('7b: 消して同じ番号で書き直しても、ブーした人の流れに戻らない。out_at も前のまま(上に上がらない)', !(await W.has(C, A, id2)) && await W.has(B, A, id2) && (await W.col(A, id2)).pub_at === at0, [(await W.col(A, id2)).pub_at, at0]);
@@ -665,7 +676,7 @@ section('点検の select');
 let lineupFirst;
 {
   const [one, two, three] = lineupFirst = await W.lineup();
-  ok('点検: その1 の文が動き、34行(点検1つ=1行)を返す', one.length === 34 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
+  ok('点検: その1 の文が動き、35行(点検1つ=1行)を返す', one.length === 35 && one.every(r => 'tbl' in r && 'kind' in r && 'what' in r && 'n' in r), one.length);
   eq('点検: ひととおり使った後、「知らせ」でない行は全部 0', one.filter(r => r.kind !== '知らせ' && Number(r.n) !== 0).map(r => `${r.tbl} ${r.what}=${r.n}`), []);
   ok('点検: 「知らせ」の行は、終わりに並ぶ', one.map(r => r.kind === '知らせ').join().replace(/^(false,)*(true,?)*$/, '') === '');
   ok('点検: 「知らせ」(消した日記へのブー・通報・判断・時刻)が、決まりどおり残っている', one.filter(r => r.kind === '知らせ' && Number(r.n) > 0).length >= 3, one.filter(r => r.kind === '知らせ'));
@@ -680,7 +691,7 @@ let lineupFirst;
   const bugs = [
     ['列 pub と、日記の中の pub がちがう', `update public.kr_entry set pub = 'page' where space='${B.space}' and id='post-${D0}-m0'`],
     ['出しているのに sn_out の行が無い', `delete from public.sn_out where space='${B.space}' and entry='post-${D0}-m0'`],
-    ['今は出していない日記に、気持ちの絵かグーが残っている', `insert into public.sn_react (who, space, entry, gb) values ('${A.who}', '${B.space}', 'post-${D3}-m0', 1)`],
+    ['消した日記に、気持ちの絵かグーが残っている', `insert into public.sn_react (who, space, entry, gb) values ('${A.who}', '${B.space}', 'post-nothing-m0', 1)`],
     ['自分の日記への反応', `insert into public.sn_react (who, space, entry, em) values ('${B.who}', '${B.space}', 'post-${D0}-m0', 'joy')`],
     ['止めた印(state)と、人への今の判断が合わない', `update public.sn_member set state = 'stopped' where id='${C.who}'`],
     ['同じ判断が続けて2つ(間に新しい通報も、文の直しも無い)', `insert into public.sn_ruling (member, entry, verdict) values ('${C.who}', null, 'restore'), ('${C.who}', null, 'restore')`],
@@ -718,9 +729,9 @@ section('やめる・消す・もれない事');
   const l1 = await W.call('sn_leave', { p_token: L.t });
   eq('4: sn_leave の返事', l1, { ok: true });
   ok('4: 日記の pub の列と data.pub が全部無い。日記そのものは残る', await W.one(`select count(*)::int from public.kr_entry where space='${L.space}' and (pub is not null or data ? 'pub')`) === 0 && await W.one(`select count(*)::int from public.kr_entry where space='${L.space}' and kind='note'`) === 3);
-  eq('4: フォロー・ミュート・自分の付けた反応・写真の行が無い。自分の日記に付いた反応は、ブーだけ残る', await W.q(`select (select count(*)::int from public.sn_follow where a='${L.who}' or b='${L.who}') as f, (select count(*)::int from public.sn_mute where a='${L.who}') as m,
+  eq('4: フォロー・ミュート・自分の付けた反応・写真の行が無い。自分の日記に付いた反応は残る(非公開になるだけ)', await W.q(`select (select count(*)::int from public.sn_follow where a='${L.who}' or b='${L.who}') as f, (select count(*)::int from public.sn_mute where a='${L.who}') as m,
       (select count(*)::int from public.sn_react where who='${L.who}') as r, (select count(*)::int from public.sn_photo where space='${L.space}') as p,
-      (select jsonb_agg(jsonb_build_array(gb, em)) from public.sn_react where space='${L.space}') as on_mine`), [{ f: 0, m: 0, r: 0, p: 0, on_mine: [[-1, null]] }]);
+      (select jsonb_agg(jsonb_build_array(gb, em) order by gb) from public.sn_react where space='${L.space}') as on_mine`), [{ f: 0, m: 0, r: 0, p: 0, on_mine: [[-1, 'joy'], [1, 'joy']] }]);
   const chg = await W.call('kr_changes', { p_token: L.t, p_since: rev0 });
   ok('4: kr_changes で、その日記が「pub の無い形」で届く(印の付いていた2件だけ)', chg.entries.length === 2 && chg.entries.every(e => !('pub' in e.data) && e.data.text), chg.entries);
   eq('4: もう1回 → {ok:true}', await W.call('sn_leave', { p_token: L.t }), { ok: true });

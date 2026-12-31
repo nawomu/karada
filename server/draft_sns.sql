@@ -45,7 +45,7 @@
 --            カロリー・量・点数・順位は、どの返事にも入れない
 --     mine   自分の日記か
 --     自分の日記だけ: state 'private'=非公開 / 'out'=出ている / 'wait'=運営が見るのを待っている(流れに出ていない)/ 'hidden'=今ほかの人に見えていない
---                     got   {気持ちの鍵: 数}(自分に届いた気持ちの絵。だれからかは、最初の版では返さない)
+--                     got   {気持ちの鍵: 数}(自分に届いた気持ちの絵。だれからかは、最初の版では返さない。非公開の間は {})
 --     人の日記だけ  : my    {gb, em}  自分が付けた反応。gb=1(グー)/-1(ブー)/null、em=気持ちの鍵か null
 --   グー・ブーの数と、押した人は、だれにも返さない。
 --
@@ -98,7 +98,7 @@
 --     ほかの番号で送った日記は、保存はできるが、出ない。1人が1日に新しく出せるのは sn_out_day 件まで(こえた分は、出ない)。
 --   ・data.pub と、表の列 pub は、いつも同じ。出せない時(参加していない・止められている・AIが直した・長い・番号がちがう・1日の数をこえた)は、
 --     サーバーが data.pub も落として保存する。端末は、次に受け取った時に「自分だけ」に戻った形を知る(印だけ残って、出ていない、を作らない)。
---   ・ブーは、押した人の好みの印。持ち主が、出し方を外しても・日記を消して書き直しても、ブーの行は残す(気持ちの絵とグーは消す)。
+--   ・ブーは、押した人の好みの印。持ち主が、日記を消して書き直しても、ブーの行は残す(気持ちの絵とグーは消す)。非公開の間は、どの反応も消さずに、だれにも返さない。
 --   ・「最初の3件」は、人ごとの門。問題なしが3件になるまで、その人の日記は1件も流れに出ない。3件になったら、全部出る。
 --   ・自分の日記は、待ち・隠れの時も、自分の流れとページには出る(state で見分ける)。
 --   ・ミュートとブーは、流れにだけ効く。その人のページを開けば見える。通報した日記は、自分にはどこにも出ない。
@@ -266,7 +266,8 @@ revoke all on table public.sn_mute from public, anon, authenticated;
 
 -- 1行=ある人が、ある日記に付けた反応(状態)。人と日記の組で1行。両方とも無しになったら、行を消す。
 -- gb:1=グー / -1=ブー(自分の好みの印。だれにも見せない)。em:気持ちの絵の鍵(相手に届く)。
--- 日記の行にはつながない(保存先にだけつなぐ)。持ち主が出し方を外した・日記を消した時は、_sn_unreact が、気持ちの絵とグーを消して、ブーだけ残す
+-- 日記の行にはつながない(保存先にだけつなぐ)。持ち主が非公開にした間は、行を残して、だれにも返さない(2026-12-31。公開に戻すと、また出る)。
+-- 日記を消した時だけ、_sn_unreact が、気持ちの絵とグーを消して、ブーだけ残す
 -- (ブーした日記が、外して出し直すと、また流れに出てくる、を防ぐ)。
 create table public.sn_react (
   who uuid not null references public.sn_member(id) on delete cascade,
@@ -386,7 +387,7 @@ create or replace function public._sn_pub(s uuid, p_id text, p_day date, p_kind 
 $$;
 revoke all on function public._sn_pub(uuid, text, date, text, jsonb, text) from public, anon, authenticated;
 
--- 出し方を外した・日記を消した・やめた時に、付いていた反応を片づける(ここ1か所)。気持ちの絵とグーは消す。ブーの行だけ残す。
+-- 日記を消した時に、付いていた反応を片づける(ここ1か所。非公開・やめるでは呼ばない=かくすだけ)。気持ちの絵とグーは消す。ブーの行だけ残す。
 create or replace function public._sn_unreact(s uuid, p_entry text) returns void language sql security definer set search_path to '' as $$
   delete from public.sn_react where space = s and entry = p_entry and gb is distinct from -1;
   update public.sn_react set em = null where space = s and entry = p_entry and em is not null;
@@ -472,8 +473,7 @@ begin
                       or (t.data->'pubf') is distinct from (excluded.data->'pubf') then now()
                     else t.pub_edit end;
   delete from public.kr_gone where space=s and id=p_id;
-  if v_pub is null and p_kind = 'note' then            -- 出し方を外した時:付いていた気持ちの絵・グーと、写真を消す(ブー・通報・判断は残す)
-    perform public._sn_unreact(s, p_id);
+  if v_pub is null and p_kind = 'note' then            -- 出し方を外した時:写真を消す。反応(気持ちの絵・グー・ブー)・通報・判断は残す。非公開の間は、だれにも返らない
     delete from public.sn_photo where space=s and entry=p_id;
   end if;
 end $$;
@@ -481,7 +481,7 @@ end $$;
 -- 版の番号を +1 する(一度も出していない日記も。消す前に「出す」を押した端末が、後から出せないように)。
 create or replace function public._sn_entry_gone() returns trigger language plpgsql security definer set search_path to '' as $$
 begin
-  if old.pub is not null then perform public._sn_unreact(old.space, old.id); end if;
+  perform public._sn_unreact(old.space, old.id);         -- 非公開のまま消した日記にも、かくしていた反応がある
   if old.id ~ '^(post|chat)-' and exists (select 1 from public.kr_space k where k.id = old.space)   -- 保存先ごと消える時は、足さない
      and exists (select 1 from public.sn_member m where m.space = old.space) then
     insert into public.sn_out (space, entry, at, n) values (old.space, old.id, null, 1)
@@ -729,7 +729,7 @@ begin
                     when p_pub = 'flow' and not public._sn_cleared(p_who) then 'wait' else 'out' end,
       'got', coalesce((select jsonb_object_agg(x.em, x.n) from (
                 select c.em, count(*) as n from public.sn_react c
-                where c.space = p_space and c.entry = p_id and c.em is not null group by c.em) x), '{}'::jsonb));
+                where c.space = p_space and c.entry = p_id and p_pub is not null and c.em is not null group by c.em) x), '{}'::jsonb));   -- 非公開の間は、持ち主にも数を返さない
   elsif p_me is not null then
     select c.gb, c.em into g, e from public.sn_react c where c.who = p_me and c.space = p_space and c.entry = p_id;
     j := j || jsonb_build_object('my', jsonb_build_object('gb', g, 'em', e));
@@ -823,7 +823,7 @@ begin
   return jsonb_build_object('pub', d->>'pub', 'pubn', d->'pubn', 'pube', d->'pube', 'kept', coalesce(current_setting('karada.kept', true), '') = 'true');
 end $$;
 
--- やめる。フォロー・反応・写真を消し、出し方の印を全部外す。日記そのものは残る。2回届いても同じ。
+-- やめる。フォロー・自分が付けた反応・写真を消し、出し方の印を全部外す。自分の日記に付いた反応は残す(非公開になるだけ)。日記そのものは残る。2回届いても同じ。
 -- 印を外した日記は、通し番号を上げるので、ほかの端末にも「自分だけ」に戻った形が届く。
 create or replace function public.sn_leave(p_token text) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare s uuid := public._kr_sid(p_token); me uuid; st text; r bigint;
@@ -834,8 +834,7 @@ begin
   delete from public.sn_follow where a = me or b = me;
   delete from public.sn_mute where a = me;
   delete from public.sn_react where who = me;
-  delete from public.sn_react where space = s and gb is distinct from -1;       -- 自分の日記に付いていた気持ちの絵とグー(ブーの行は残す)
-  update public.sn_react set em = null where space = s and em is not null;
+  -- 自分の日記に付いていた反応は消さない(非公開になるだけ。2026-12-31)
   delete from public.sn_photo where space = s;
   if exists (select 1 from public.kr_entry where space = s and (pub is not null or data ? 'pub')) then
     update public.kr_space set rev = rev + 1, updated_at = now() where id = s returning rev into r;
@@ -1267,8 +1266,11 @@ select * from (
               where exists (select 1 from public.sn_block b where (b.a = f.a and b.b = f.b) or (b.a = f.b and b.b = f.a))
   union all select 'sn_mute', '食い違い', 'やめた人の行が残っている', count(*) from public.sn_mute f join m on m.id = f.a where m.state = 'left'
   union all select 'sn_react', '相手なし', '持ち主の保存先に、人の行が無い', count(*) from public.sn_react r where not exists (select 1 from m where m.space = r.space)
-  union all select 'sn_react', '相手なし', '今は出していない日記に、気持ちの絵かグーが残っている', count(*) from public.sn_react r
+  union all select 'sn_react', '相手なし', '消した日記に、気持ちの絵かグーが残っている', count(*) from public.sn_react r
+              where (r.gb = 1 or r.em is not null) and not exists (select 1 from public.kr_entry e where e.space = r.space and e.id = r.entry and e.kind = 'note')
+  union all select 'sn_react', '知らせ', '非公開の日記の、かくしている反応(決まりどおり残す)', count(*) from public.sn_react r
               where (r.gb = 1 or r.em is not null) and not exists (select 1 from outp e where e.space = r.space and e.id = r.entry)
+                and exists (select 1 from public.kr_entry e where e.space = r.space and e.id = r.entry and e.kind = 'note')
   union all select 'sn_react', '知らせ', '今は出していない日記へのブー(決まりどおり残す)', count(*) from public.sn_react r
               where r.gb = -1 and r.em is null and not exists (select 1 from outp e where e.space = r.space and e.id = r.entry)
   union all select 'sn_react', '食い違い', '自分の日記への反応', count(*) from public.sn_react r join m on m.id = r.who where m.space = r.space
