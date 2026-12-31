@@ -380,6 +380,9 @@ today.legend.2,食べた・運動,Eaten · exercise,今日の画面。英語は�
 today.legend.3,食べた・運動・差し引き,Eaten · exercise · net,今日の画面。英語は未確認
 today.lack.lead,足りない物,Still short,今日の画面。英語は未確認。カロリーの段のすぐ下の1行(計算は「とるとよいもの」と同じ advise)
 today.lack.item,{name} あと{n},{name} {n} to go,今日の画面。英語は未確認
+today.need.short,{day}{a}+前の{n}日分{b},{day}: {a} + last {n} d: {b},今日の画面と栄養素の窓。「あと」の数の内わけ(前の日が足りない時)。英語は未確認
+today.need.much,{day}{a}−前の{n}日の多い分{b},{day}: {a} − extra from last {n} d: {b},同じ内わけ(前の日にとりすぎた時)。英語は未確認
+today.need.past,{day}の分はOK。前の{n}日分{b},{day} is fine; last {n} d: {b},同じ内わけ(その日の分は足りていて、前の日の分だけが残る時)。英語は未確認
 meal.fold.count.one,{n}品,{n} item,今日の画面。英語は未確認。たたんだ食事の段の見出し
 meal.fold.count.other,{n}品,{n} items,今日の画面。英語は未確認。たたんだ食事の段の見出し
 today.sugg.title,{day}とるとよいもの,{day}: good to eat,今日の画面。英語は未確認

@@ -42,8 +42,8 @@ tirol,チロルチョコ,お菓子,https://www.tirol-choco.com/lineup/index.php,
 sanko,三幸製菓,お菓子,https://www.sanko-seika.co.jp/product/,/product/brand/[^#?]+/,/product/item/\d+/,collect_makers,読める,30,
 chateraise,シャトレーゼ,お菓子,https://www.chateraise.co.jp/ec/c/ccake-cut/,/ec/c/c(cake-cut|chld[a-z-]*|cice[a-z-]*|ice[a-z-]*|wst[a-z-]*|bake[a-z-]*|jpn[a-z-]*)/,/ec/g/g\d+/,collect_makers,読める,30,
 haagen,ハーゲンダッツ,乳製品・デザート,https://www.haagen-dazs.co.jp/products/,,,,自動の読みこみを断る,,無理に読まない
-fujiya,不二家,お菓子,https://www.fujiya-peko.co.jp/sweets/item/,,,,自動の読みこみを断る,,無理に読まない
-kracie,クラシエ,お菓子,https://www.kracie.co.jp/products/foods/,,,,自動の読みこみを断る,,無理に読まない
+fujiya,不二家,お菓子,https://www.fujiya-peko.co.jp/sweets/item/,,,,読めていない,90,公式の商品ページを手で写した。阿部さんの許しで入れた(2027-01-01)
+kracie,クラシエ,お菓子,https://www.kracie.co.jp/products/foods/,,,,読めていない,90,公式の商品ページを手で写した。阿部さんの許しで入れた(2027-01-01)
 redbull,レッドブル,飲み物,https://www.redbull.com/jp-ja/energydrink,,,,自動の読みこみを断る,,無理に読まない
 monster,モンスターエナジー,飲み物,https://www.monsterenergy.com/ja-jp/,,,,自動の読みこみを断る,,無理に読まない
 sapporo,サッポロビール,お酒,https://www.sapporobeer.jp/product/,,,,読めていない,90,サイトが整備中。直ったら見直す
@@ -77,7 +77,7 @@ marugame,丸亀製麺,外食,https://jp.marugame.com/,,,,読めていない,90,�
 burgerking,バーガーキング,外食,https://www.burgerking.co.jp/,,,,読めていない,90,商品は105品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 kfc,ケンタッキー,外食,https://www.kfc.co.jp/,,,,読めていない,90,2026-12-28 読むのを断っている
 kurasushi,くら寿司,外食,https://www.kurasushi.co.jp/menu/,,,,カロリーだけ,90,メニューのページにカロリーだけ。226品を写した(2026-12-31)
-hamazushi,はま寿司,外食,https://www.hama-sushi.co.jp/,,,,読めていない,90,栄養の PDF が開けない(403)
+hamazushi,はま寿司,外食,https://www.hama-sushi.co.jp/menu/allergen/,,,,カロリーだけ,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
 komeda,コメダ珈琲店,外食,https://www.komeda.co.jp/menu/,,,,カロリーだけ,90,商品のページにカロリーだけ。定番40品を写した(2026-12-31)
 doutor,ドトール,外食,https://www.doutor.co.jp/,,,,読めていない,90,商品は93品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
 myojo,明星食品,めん,https://www.myojofoods.co.jp/products/,,/products/items/\d+/,collect_makers,読める,30,一覧は /api/ の返事で読む
@@ -103,8 +103,8 @@ nakamuraya,中村屋,レトルト・調味料,https://www.nakamuraya.co.jp/produ
 kikkoman,キッコーマン,レトルト・調味料,https://www.kikkoman.co.jp/products/,/products/[\w/]*(?:index\.html)?,/products/K\d+/detail/K\d+\.html,collect_makers,読める,30,
 asahico,アサヒコ,豆腐・納豆,https://www.asahico.co.jp/,/(?:products?|toffu-protein)[\w/-]*/?,/toffu-protein/[\w-]+,collect_makers,読める,30,
 matsunoya,松のや,外食,https://www.matsuyafoods.co.jp/matsunoya/safety/allergen.html,,/matsunoya/pdf/\d+_matsunoya_nutritional\.pdf,collect_shops,読める,30,栄養の PDF。名前は日付で変わるので、一覧のページからたどる
-yudetaro,ゆで太郎,外食,https://yudetaro.jp/,,,,カロリーだけ,90,カロリーのPDF。名前は日付で変わる
-dennys,デニーズ,外食,https://www.dennys.jp/safety/pdf/new-dennys-nutritive_value2.pdf,,,,読めていない,90,栄養の PDF はあるが、暗号つきで開けない
+yudetaro,ゆで太郎,外食,https://yudetaro.jp/wp-content/uploads/2026/12/yude_calorie261201.pdf,,,,カロリーだけ,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
+dennys,デニーズ,外食,https://www.dennys.jp/safety/pdf/new-dennys-nutritive_value2.pdf,,,,読めていない,90,栄養のPDFは、文字の取り出しを禁じている。無理に読まない
 pizzala,ピザーラ,外食,https://www.pizza-la.co.jp/Contents/pdf/Calorie_pizzala.pdf,,,,カロリーだけ,90,カロリーのPDF
 vie,ヴィ・ド・フランス,パン,https://www.viedefrance.co.jp/menus/,,/wp-content/uploads/.*VDF_cal_(?:bread|sandwich)_\d+\.pdf,collect_shops,読める,30,栄養の PDF。名前は日付で変わるので、一覧のページからたどる
 firstkitchen,ファーストキッチン,外食,https://wendys-firstkitchen.co.jp/calorie/,,,,読めていない,90,商品は110品入っている(2026-12-28 に公式の表から)。新しい品の見方がまだ
@@ -149,18 +149,18 @@ hidakaya,日高屋,外食,https://hidakaya.hiday.co.jp/hits/ja/menu/energy.html,
 fujisoba,富士そば,外食,https://fujisoba.co.jp/menu/,,,,載っていない・見つからない,90,
 sukesan,資さんうどん,外食,https://www.sukesanudon.com/,,,,載っていない・見つからない,90,アレルギーのPDFだけ
 hanamaru,はなまるうどん,外食,https://www.hanamaruudon.com/menu/,,,,載っていない・見つからない,90,アレルギーのPDFに数字がある(定番10品を写した。2026-12-31)
-royalhost,ロイヤルホスト,外食,https://www.royalhost.jp/menu/,,,,載っていない・見つからない,90,
-joyfull,ジョイフル,外食,https://www.joyfull.co.jp/menu/,,,,載っていない・見つからない,90,
-osakaohsho,大阪王将,外食,https://www.osaka-ohsho.com/menu/,,,,載っていない・見つからない,90,アレルギーのPDFだけ
+royalhost,ロイヤルホスト,外食,https://www.royalhost.jp/safety/images/defaultl_allergen_list_261209.pdf,,,,読めていない,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
+joyfull,ジョイフル,外食,https://www.joyfull.co.jp/disclosure,,,,読めていない,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
+osakaohsho,大阪王将,外食,https://www.osaka-ohsho.com/menu/pdf/allergen.pdf,,,,読めていない,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
 gyozaohsho,餃子の王将,外食,https://www.ohsho.co.jp/menu/,,,,載っていない・見つからない,90,産地のPDFだけ
-tenya,てんや,外食,https://www.tenya.co.jp/menu/,,,,載っていない・見つからない,90,アレルギーのPDFだけ
-krispy,クリスピー・クリーム,外食,https://krispykreme.jp/menu/,,,,載っていない・見つからない,90,アレルギーのPDFだけ
+tenya,てんや,外食,https://www.tenya.jp/product_infomation/upfiles/allergen.pdf,,,,読めていない,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
+krispy,クリスピー・クリーム,外食,https://krispykreme.jp/menu/cat/doughnuts/,,,,読めていない,90,公式のPDF。2027-01-01 に手で入れた(道具 imp230)
 seicomart,セイコーマート,コンビニ,https://www.seicomart.co.jp/,,,,載っていない・見つからない,90,
 dailyyamazaki,デイリーヤマザキ,コンビニ,https://www.daily-yamazaki.jp/new/,,,,載っていない・見つからない,90,
 kaldi,カルディ,スーパー,https://www.kaldi.co.jp/,,,,載っていない・見つからない,90,
 momoya,桃屋,レトルト・調味料,https://www.momoya.co.jp/,,,,自動の読みこみを断る,,無理に読まない
 yamasa,ヤマサ醤油,レトルト・調味料,https://www.yamasa.com/,,,,自動の読みこみを断る,,無理に読まない
-prima,プリマハム,ハム・練り物,https://www.primaham.co.jp/,,,,自動の読みこみを断る,,無理に読まない
+prima,プリマハム,ハム・練り物,https://www.primaham.co.jp/,,,,読めていない,90,公式の商品ページを手で写した。阿部さんの許しで入れた(2027-01-01)
 bikkuri,びっくりドンキー,外食,https://www.bikkuri-donkey.com/,,,,自動の読みこみを断る,,無理に読まない
 cocos,ココス,外食,https://www.cocos-jpn.co.jp/,,,,自動の読みこみを断る,,無理に読まない
 lotteria,ロッテリア,外食,https://www.lotteria.jp/,,,,自動の読みこみを断る,,無理に読まない

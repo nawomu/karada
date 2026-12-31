@@ -8277,6 +8277,20 @@ test('今日をたたむ: 入れた食事の中身は、たたんで出す。見
   // AI待ちの文は、たたみの外
   assert(/'<\/details>':''\)\+askRows\(mi\)\+postLine\(cur,'m'\+mi\)/.test(APPSRC));
 });
+test('版229 足りない物を「今日の分+前の日の分」に分ける: 足すと「あと」の数。1日だけの時は分けない。前にとりすぎた時は引き算。4つの場所が同じ言葉', () => {
+  const mk = (span, prev) => { const a = load({ guide: 1 }); a.run(`S.span=${span};for(let k=1;k<=2;k++){food(k,vec({kcal:1800,p:${prev}}))}cur=TODAY();food(0,vec({kcal:500,p:20}));tab='today';render()`); return a };
+  const word = (a, i) => a.run(`((v)=>splitWord(${i},v.T,needOf(${i},v.T,v.sum,v.k,v.t),v.k,v.t,t('common.today')))(viewStats())`);
+  const split = (a, i) => a.json(`((v)=>{const n=needOf(${i},v.T,v.sum,v.k,v.t);return {s:needSplit(${i},v.T,n,v.k,v.t),n:String(fmt(n,${i}))}})(viewStats())`);
+  const P = load({}).run('IX.p');
+  const lack = mk(3, 40), s = split(lack, P); assert(s.s && s.s.b > 0 && s.s.n === 2, JSON.stringify(s)); assert(Math.abs(s.s.a + s.s.b - Number(s.n)) < 1e-6, JSON.stringify(s));
+  assert(/^今日[\d.]+g\+前の2日分[\d.]+g$/.test(word(lack, P)), word(lack, P));
+  const v = lack.view(), w = plain(word(lack, P)); assert(plain(v.match(/<button class="lack"[^]*?<\/button>/)[0]).includes(w)); assert(v.split('<div class="card').some(c => c.includes('とるとよいもの</h2>') && plain(c).includes(w)), '「とるとよいもの」の段'); assert(plain(v).split(w).length - 1 >= 3, '栄養の行にも');
+  const much = mk(3, 90), m = split(much, P); assert(m.s && m.s.b < 0, JSON.stringify(m)); assert(Math.abs(m.s.a + m.s.b - Number(m.n)) < 1e-6); assert(/^今日[\d.]+g−前の2日の多い分[\d.]+g$/.test(word(much, P)), word(much, P));
+  const ok = mk(3, 40); ok.run("food(0,vec({kcal:300,p:65}));render()"); assert(/^今日の分はOK。前の2日分[\d.]+g$/.test(word(ok, P)), word(ok, P));
+  assert.strictEqual(word(mk(1, 40), P), '', '1日だけの時');
+  // どの栄養素・どの食べ方でも、分けた2つを足すと「あと」の数
+  for (const pv of [0, 15, 33, 61, 88, 140]) { const a = mk(3, pv); a.json('N.map((_,i)=>i)').forEach(i => { if (a.run(`targets()[${i}][0]==null`)) return; const x = split(a, i); if (x.s) { assert(x.s.a >= 0, i + JSON.stringify(x)); assert(Math.abs(x.s.a + x.s.b - Number(x.n)) < 1e-6, i + JSON.stringify(x)) } }) }
+});
 test('今日をたたむ: カロリーの段のすぐ下に「足りない物」の1行。とるとよいものと同じ答え。おやすみ・記録なし・足りている時は出さない。押すと栄養素の段へ', () => {
   const a = load({ guide: 1 }), row = () => (a.view().match(/<button class="lack"[^]*?<\/button>/) || [''])[0];
   assert.strictEqual(row(), '', '記録なしでは出さない');
