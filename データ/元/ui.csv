@@ -1802,3 +1802,11 @@ meter.goal,目安 {n},Target {n},過ぎた日のメーターの右。英語は�
 meter.say.miss,栄養の数字が分からない食べ物があります。実際は、もう少し多いかもしれません。,"Some foods have no nutrition numbers, so the real amounts may be higher.",メーターのひとこと。英語は未確認
 meal.logged,{meal}に記録ずみ,Logged: {meal},食品を足す画面の下の帯。＋を押した時に、もう記録した事が分かるように。英語は未確認
 card.exPart,運動 {n}kcal(引いたのは{off}kcal),"Exercise {n}kcal ({off}kcal subtracted)",画像カード。運動を引く割合が100%でない時。英語は未確認
+leave.fix,変えた所は、まだ保存していません。前の記録は、そのまま残ります。,Your changes aren’t saved yet. The original record will stay as it is.,記録を直す窓を×で閉じる時。英語は未確認
+leave.fix.no,直しつづける,Keep editing,記録を直す窓を×で閉じる時。残る方。英語は未確認
+leave.fix.ok,変えずに閉じる,Close without changes,記録を直す窓を×で閉じる時。閉じる方。英語は未確認
+wt.changed,体重を {a} から {b}{u} に直しました,Weight changed from {a} to {b}{u},体重を書きかえた時の帯。英語は未確認
+wt.changed.hidden,体重を直しました,Weight changed,体重を書きかえた時の帯(体重をかくしている時)。英語は未確認
+wt.none,未入力,Not set,体重の記録が無い時の欄。英語は未確認
+diary.more,ほか{n}つ,{n} more,今日の画面の日記の行。足した文が2つ以上の時。英語は未確認
+diary.ph.mine,自分だけに見えます,Only you can see this,日記の写真の上の印。英語は未確認

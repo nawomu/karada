@@ -7818,7 +7818,7 @@ test('SNS 公開: 確かめ待ちは切(初めの値)。参加したばかりで
   a.run('chatSheet()'); a.$('#ctx').value = 'ざつだん'; a.click('csave');
   assert.deepStrictEqual(a.json('said'), ['flow', 'private', 'flow'].map(k => tx(a, 'sns.said.' + k)));
   const off = load({ guide: 1 }); off.run("globalThis.said=[];snsSay=x=>said.push(x);postSheet('m1')"); off.$('#ptx').value = 'ひる'; off.click('psave');
-  assert.deepStrictEqual(off.json('said'), [], '参加していない人には、何も言わない');
+  assert.deepStrictEqual(off.json('said'), ['保存しました。'], '参加していない人にも、保存した事だけは言う(出し先は言わない)');
 });
 
 test('SNS 公開: 出した後に、食事の箱とカードの「…」から「非公開にする/公開する」。自分のプロフィールには非公開の日記も出る', async () => {
@@ -8216,6 +8216,19 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
+test('くらべて直した所(版182): 体重の書きかえ・セットの削除は戻せる。直す窓は「変えずに閉じる」。日記に「修正」。写真の印。「…」の削除で書く窓を開かない', () => {
+  const a = load({ guide: 1 }), bar = () => a.lastCreated.innerHTML; realDlg(a);
+  a.run("render();setWeight(TODAY(),60);save()"); a.change({ id: 'wt', value: '71', dataset: { k: a.run('TODAY()') } });
+  assert.strictEqual(a.run('S.weights[TODAY()]'), 71); assert(bar().includes('60') && bar().includes('71') && bar().includes('直しました')); a.click('undo'); assert.strictEqual(a.run('S.weights[TODAY()]'), 60);
+  a.run("S.sets=[{id:'s1',n:'朝セット',items:[]},{id:'s2',n:'昼セット',items:[]}];foodSheet(0);setDrop('sets','s1',foodList)"); a.click('dlgok');
+  assert.deepStrictEqual(a.json('S.sets.map(x=>x.id)'), ['s2']); assert(bar().includes('朝セット')); a.click('undo'); assert.deepStrictEqual(a.json('S.sets.map(x=>x.id)'), ['s1', 's2'], '同じ場所へ戻る');
+  a.run("var qa0=document.querySelectorAll;document.querySelectorAll=q=>q.includes('.go[data-act]')?[{dataset:{act:'upfood'}}]:qa0.call(document,q);leaveAsk(()=>{})"); let h = a.$('#dlg').innerHTML; assert(h.includes('変えずに閉じる') && !h.includes('消して閉じる')); a.click('dlgno');
+  a.run("document.querySelectorAll=q=>q.includes('.go[data-act]')?[{dataset:{act:'savefood'}}]:qa0.call(document,q);leaveAsk(()=>{});document.querySelectorAll=qa0"); assert(a.$('#dlg').innerHTML.includes('消して閉じる')); a.click('dlgno');
+  a.run("mutDay().ex.push({id:'e1',n:'ジョギング',min:30,kcal:200});putPost(TODAY(),'m0','一つ目',true);putPost(TODAY(),'x:e1','走った',false);pd={id:'p',ph:true,nw:undefined};phBox()");
+  h = a.run('diaryCard(TODAY())'); assert.strictEqual((h.match(/class="chip dedit" data-act="post"/g) || []).length, 2, '食事と運動の日記に「修正」'); assert(a.$('#phbox').innerHTML.includes('自分だけに見えます'));
+  a.run("pd=null;var nn=postOf(TODAY(),'m0');nn.text='一つ目\\n二つ目';nn.ats=['08:00','09:00']"); h = a.run("postLine(TODAY(),'m0')"); assert(h.includes('二つ目') && h.includes('ほか1つ') && !h.includes('一つ目'), h);
+  a.run("$('#sheet').innerHTML='そのまま';snsDelMine(TODAY(),nn.id)"); a.click('dlgno'); assert.strictEqual(a.sheet(), 'そのまま'); assert(a.run("!!postOf(TODAY(),'m0')"));
+});
 test('直す窓: 名前のすぐ下に、どの食事か(押すと移せる)と「削除」。食事を移すと、行き先を言って、行き先の枠が開く', () => {
   const a = load({ guide: 1 }); a.run("mutDay().foods.push({id:'t1',n:'なっとう',g:45,m:0,v:vec({kcal:200})})"); a.run("editFood('t1')");
   const h = a.$('#sheet').innerHTML; assert(h.indexOf('data-act="emeal"') < h.indexOf('id="g"') && h.indexOf('data-act="editdel"') < h.indexOf('id="g"'), '量の欄より上'); assert.strictEqual(h.split('data-act="editdel"').length, 2, '削除は1つ');
