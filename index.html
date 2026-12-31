@@ -5025,7 +5025,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='12-31.183'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='12-31.184'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -10698,8 +10698,8 @@ function vSettings(){
 const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、ここ1か所
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
-const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👍',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね。怒りの絵は入れない(届くと、責められたと読めるため)
-const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👍)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
+const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👏',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね(👏。となりのグーも親指なので、👍 はやめた 2026-12-31)。怒りの絵は入れない(届くと、責められたと読めるため)
+const feelEg=()=>SNSFEELS[0][1]+SNSFEELS[4][1]; // 文の中で「反応」の例に出す2つ(😄👏)。「絵」とだけ書くと、食べ物の写真と思われる(2026-12-31 阿部さん)
 /* 気持ちの絵の「絵+名前」の一覧(参加の説明と、反応の説明の帯で同じ物) */
 const snsFeelList=()=>`<ul class="snsfl">${SNSFEELS.map(f=>`<li><i aria-hidden="true">${f[1]}</i>${f[2]}</li>`).join('')}</ul>`;
 /* 顔の絵(プロフィールの設定で1つ選ぶ)。[鍵, 中身, 名前]。鍵は server/draft_face.sql の _sn_faces と同じ(テストで比べる)。自分の写真は、この一覧に無い 'p:'+8字(サーバーが付ける番号。写真そのものは FACEIMG)。c:=キャラクター(絵は CHARA。ミーだけは今日の画面と同じ絵)
