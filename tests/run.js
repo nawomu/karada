@@ -4191,7 +4191,7 @@ test('動くブロッコZ: こまは元(build_icons.py と iconsim.html)と同�
   a.run("UP.dataset.k='joy';step(40)");
   // 3食そろった時のおどり:印(joy:1)の付いた物を、n 回ずつ順に回す。どれも星が出て、形がくずれない
   assert(a.json('ZJOYS').length >= 6 && a.json('ZJOYS').every(k => a.run(`ZMODE['${k}'].n>0&&!!ZRUN[ZMODE['${k}'].pose]`)), 'おどりは6種より多く、形と回数がある');
-  a.run("var SEEN={};for(let i=0;i<2600;i++){step(33);SEEN[zS[1].k]=1;if(/NaN|undefined|~/.test(UP.innerHTML))SEEN.bad=1;if(!UP.innerHTML.includes('var(--gold)'))SEEN.nostar=1}zSeen=0");
+  a.run("var SEEN={};for(let i=0;i<3600;i++){zSeen=NOW;step(33);SEEN[zS[1].k]=1;if(/NaN|undefined|~/.test(UP.innerHTML))SEEN.bad=1;if(!UP.innerHTML.includes('var(--gold)'))SEEN.nostar=1}zSeen=0");
   assert.deepStrictEqual(Object.keys(a.json('SEEN')).sort(), a.json('ZJOYS').sort(), '全部のおどりが順に出る');
   a.run("UP.dataset.k='good';zWake();step(40)");
   a.run('zPoke();step(40)'); assert.strictEqual(a.run('zS[1].k'), 'dash'); a.run('for(let i=0;i<50;i++)step(33)'); assert.strictEqual(a.run('zS[1].k'), 'good', 'ダッシュは短い間だけで、元の姿にもどる');
@@ -8223,6 +8223,18 @@ test('SNS グー・ブー(版185・186): 押すと二重丸の「グー」、逆
   a.click('snsgb', { who: e.who, id: e.id, v: '1' }); await tick(); assert.strictEqual(n(), 0);
   const b = () => (snsView(a).match(/class="gbi boom"/g) || []).length; assert.strictEqual(b(), 0);
   a.click('snsgb', { who: e.who, id: e.id, v: '-1' }); await tick(); assert.strictEqual(b(), 1, '細い行の頭に、逆三角のブー'); a.click('snsundo', { who: e.who, id: e.id }); await tick(); assert.strictEqual(b(), 0);
+});
+test('ブロミーのおどり(版187): 手をふる・ほめる間に、全部のおどりが順に出て♪が付き、元の姿にもどる。お休みの日はゆるい動きだけ。しおれている時はどちらも無い', () => {
+  const a = load({ guide: 1 });
+  a.run(`var RAF=[],NOW=1e12,oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
+    var UP={innerHTML:'',dataset:{k:'call',who:'mi'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .coach .logo'?UP:q==='#view .zline .logo'?null:oldQ(q);$('#sheet').inert=true;zOn=false;zS=[null,null];zx=null;zSeen=0;zDan=0;
+    var step=ms=>{NOW+=ms;zSeen=NOW;const L=RAF;RAF=[];L.forEach(f=>f())},go=(k,n)=>{UP.dataset.k=k;const o=[];zWake();for(let i=0;i<n;i++){step(33);if(o[o.length-1]!==zS[0].k)o.push(zS[0].k);if(/NaN|undefined|~/.test(UP.innerHTML))o.push('bad')}return o}`);
+  const o = a.json("go('call',5200)"), D = a.json('ZDANCES'), I = a.json('ZIDLES'); assert(D.length >= 10 && I.length >= 3);
+  assert.deepStrictEqual(o.slice(0, 4 * D.length), D.flatMap((k, i) => ['call', k, 'call', I[i % I.length]]), '手をふる → おどり → 手をふる → ゆるい動き');
+  a.run("go('good',5)"); assert.strictEqual(a.run('zS[0].k'), 'good', '食事を入れたら、おどりを切って、すぐほめる');
+  a.run("zDan=0;go('good',150)"); assert(a.run('!!ZMODE[zS[0].k].dance&&UP.innerHTML.includes("var(--mi)")&&!UP.innerHTML.includes("var(--gold)")'), '♪は出て、星は出ない');
+  assert.deepStrictEqual(a.json("go('sad',600)"), ['sad']);
+  const st = a.json("go('stand',1400)"); assert(I.every(k => st.includes(k)) && !st.some(k => D.includes(k)), 'お休みの日は、ゆるい動きだけ');
 });
 test('くらべて直した所(版183): 一覧から、もう入っている品を押して半分にすると、足されずに直る。無い品は足す。＋は足す', () => {
   const a = load({ guide: 1 }); a.run("render();foodSheet(1)"); const id = a.run("rowKey(FOODS.find(f=>unitOf(f)&&!cntOf(rowKey(f))&&!WASTE[rowKey(f)]))");
