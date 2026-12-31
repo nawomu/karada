@@ -3715,6 +3715,7 @@ test('見つからなかった食べ物: 言葉をためて、設定に出し、
 test('重さが公表されていない食品: 表の書きまちがいは、道具が止める', () => {
   const bad = (col, v) => renamedApp(list => { list.find(r => r['名前'] === 'ビッグマック')[col] = v; }).errors.join('\n');
   assert.strictEqual(bad('重さ', '不明'), ''); assert(bad('重さ', '200').includes('重さは空欄か')); assert(bad('1食の量', '1個=200').includes('重さが「不明」')); assert(bad('1食の量', 'Mサイズ=100').includes('重さが「不明」'));
+  assert(renamedApp(list => Object.assign(list.find(r => r['名前'] === 'ビッグマック'), { '重さ': '', 'メモ': '重さが公表されていないので1個分を100とした' })).errors.join('\n').includes('重さを「不明」にします'), 'メモにあって印が無い書き忘れも止める');
 });
 test('食品を決める: 代表の番号の書きまちがいと、当たらなくなる「書き方」は、道具が止める', () => {
   const bad = (name, col, v) => renamedApp(list => { list.find(r => r['名前'] === name)[col] = v; }).errors.join('\n');
