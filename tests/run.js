@@ -5678,6 +5678,10 @@ test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。�
   a.run('S.days={};coachTap=0;zTap=0'); only(all('under'), 'none', 'nudge');
   a.run('flat(0,9000)'); only(all('over'), 'over', 'nudge'); a.run('exr(0,100)'); only(all('over'), 'over', 'move'); a.run('rest(0)'); only(all('over'), 'rest');
   a.run('coachTap=0;zTap=0;render()'); assert(M.rest.includes(mi()), mi()); for (let i = 0; i < 6; i++) { a.click('znext'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare).includes(say()), say()); }
+  // 開くたびに、昨日の続きでなく、離れた所から始まる(1日に40回押しても、次の日と重ならない)。阿部さんの案は「当たり」にある
+  const day40 = back => { a.run(`cur=shift(TODAY(),-${back})`); const l = a.json("(()=>{const o=[];for(zTap=0;zTap<40;zTap++)o.push(zText('over'));zTap=0;return o})()"); a.run('cur=TODAY()'); return l.filter(x => Z.any.includes(x) || Z.fact.includes(x) || Z.rare.includes(x)); };
+  const d0 = day40(0), d1 = day40(1); assert(d0.length > 20 && d0.filter(x => d1.includes(x)).length <= 2, '昨日と同じ話: ' + d0.filter(x => d1.includes(x)).join(' / '));
+  assert(['Zとは最強。Zとは究極。…そう信じている。', '転んだら、また立ち上がればいい。前に進め。記録しろ。'].every(x => Z.rare.includes(x)));
   a.run('S.days={}'); const n = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(n > 200 && n < 330, '3回に1回は、栄養などの話: ' + n);
   // お酒を記録した日:トックリー → 止めるZ → いつもの話
   assert(!a.run('drank()')); a.run("food(0,FOODS[FOODS.findIndex(f=>f[0]==='ビール')].slice(FV),{m:2});zTap=0;render()"); const who = () => a.view().match(/class="zline"[\s\S]*?data-who="(\w+)"/)[1];
