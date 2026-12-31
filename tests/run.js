@@ -9316,6 +9316,14 @@ test('版185 ほかの食品にする: 直す窓で取りかえる。数え方�
   a.click('undo'); assert.deepStrictEqual(a.json("(e=>[e.n,e.g,e.m])(findRec('foods','r1'))"), ['卵', 100, 2]);
   assert.deepStrictEqual(a.json("swapAmount(findRec('foods','r2'),300,FOODS.find(f=>f[0]==='玄米ごはん')||FOODS.find(f=>f[0]==='ごはん(白米)'))"), { g: 300 }, '茶碗2杯は、2杯のまま');
 });
+test('版223 名前の頭の漢数字(八つ頭・八つ橋・三つ葉)は、個数と読まない', () => {
+  const a = load({}), g = w => a.json(`parseBulk(${JSON.stringify(w)},0).map(l=>[l.f&&l.f[0],l.g])`);
+  assert.deepStrictEqual(g('八つ頭'), [['八つ頭(ゆで)', 60]]);
+  assert.deepStrictEqual(g('八つ頭 2個'), [['八つ頭(ゆで)', 120]]);
+  // 「えび餃子(3個)」をそのまま貼っても、残った「)」を見つからない品にしない
+  assert.deepStrictEqual(g('えび餃子(3個)').map(x => x[0]), ['えび餃子(3個)']); assert.strictEqual(g('ぬぺぽげ').length, 1);
+  assert.strictEqual(g('三つ葉')[0][0], 'みつば'); assert(/八つ橋/.test(g('八つ橋')[0][0]));
+});
 test('版185 自分の食品を直したら、前の記録もいっしょに直すか聞く。1回の「元に戻す」で全部戻る', () => {
   const a = load({ guide: 1 }); a.run("S.myFoods=[['ぼくのパン',...vec({kcal:200}),50]];giveIds(S);food(0,vec({kcal:200}),{n:'ぼくのパン',g:50,m:0,id:'r1'});food(1,vec({kcal:200}),{n:'ぼくのパン',g:100,m:0,id:'r2'});food(0,vec({kcal:9}),{n:'ほか',m:0,id:'r3'});save()"); realDlg(a);
   const all = () => a.json("['r1','r2','r3'].map(id=>{const e=Object.values(S.days).flatMap(d=>d.foods).find(x=>x.id===id);return [e.n,e.g,e.v[IX.kcal]]})"), before = all();
