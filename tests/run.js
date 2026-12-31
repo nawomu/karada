@@ -3230,7 +3230,7 @@ const saidAs = (a, x) => a.json(`parseBulk(${JSON.stringify(x)},0).map(l=>(l.f?l
 test('食品を決める: 1つだけ言った 鮪・さかな・鮨・葱・鰻・蟹 が当たる。かに・うに・たかな の終わりの「に」「かな」を落とさない', () => {
   const a = load();
   for (const [x, want] of [['鮪', 'まぐろ赤身 ?'], ['さかな', '煮魚(かれい) ?'], ['鮨', saidAs(a, '寿司')], ['葱', '長ネギ'], ['鰻', 'うなぎ蒲焼 ?'], ['蟹', 'ずわいがに(ゆで)'], ['かに', 'ずわいがに(ゆで)'], ['ネギ', '長ネギ'], ['マックでビッグマック食べた', 'ビッグマック'], ['マックでポテト', 'マックフライポテトM ?'], ['家でカレー', 'カレーライス'], ['コンビニでファミチキ買った', 'ファミチキ'], ['納豆でご飯', '納豆ごはん'],
-    ['かに', 'ずわいがに(ゆで)'], ['カニを食べた', 'ずわいがに(ゆで)'], ['かにでした', 'ずわいがに(ゆで)'], ['うに', '生うに ?'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
+    ['かに', 'ずわいがに(ゆで)'], ['カニを食べた', 'ずわいがに(ゆで)'], ['かにでした', 'ずわいがに(ゆで)'], ['うに', '生うに ?'], ['毛がに', '毛がに(ゆで)'], ['松葉がにを食べた', 'ずわいがに(ゆで)'], ['おきゅうと', 'おきうと'], ['たかな', '高菜漬け'], ['さかなとご飯', '煮魚(かれい) ? / ごはん(白米)'],
     ['納豆かな', '納豆'], ['お昼に納豆に', '納豆'], ['牡蠣', 'かき'], ['鰻重', 'うな重'], ['玉葱', '玉ねぎ']]) assert.strictEqual(saidAs(a, x), want, x);
 });
 test('食品を決める: 役目「書き方」の言葉は、かなで言ったときと、まったく同じ食品になる(食品の名前・言いかえの中に入っていても)', () => {
@@ -3251,18 +3251,20 @@ test('食品を決める: 自分の食品と記録の名前に「書き方」の
   assert.deepStrictEqual(a.json("findFoods(allFoods().map((f,i)=>[f,i]),qForms('鮪の漬け')).map(x=>x[0][0])"), ['鮪の漬け丼']);
 });
 test('食品を決める: 番号の付いた代表は、その順で先に出て、確かめてもらう。「とりにく」と「鶏肉」は同じ並び', () => {
-  const a = load(), top = a.json('GTOP'), rank = x => a.json(`rankFoods(${JSON.stringify(x)},matchCtx(0)).map(h=>h.f[0])`);
+  const a = load(), top = a.json('GTOP'), rank = x => a.json(`rankFoods(${JSON.stringify(x)},matchCtx(0)).map(h=>h.f[0])`), asked = [];
   assert(Object.keys(top).length >= 4);
   for (const [g, ids] of Object.entries(top)) {
     assert.deepStrictEqual(rank(g).slice(0, ids.length), ids.map(id => a.run(`FOODS[FID.indexOf('${id}')][0]`)), g);
+    if (a.json(`ALIAS.some(x=>x[2]===1&&kana(x[0])===kana(${JSON.stringify(g)}))`)) { asked.push(g); continue; } // 言いかえで1品に決めてある言葉(「ヤクルト」)は、聞かない
     assert(saidAs(a, g).endsWith(' ?'), g);
   }
+  assert.deepStrictEqual(asked, ['やくると']);
   for (const [x, y] of [['とりにく', '鶏肉'], ['ぶたにく', '豚肉'], ['ぎゅうにく', '牛肉'], ['とり肉', '鶏肉']]) assert.deepStrictEqual(rank(x), rank(y), x);
   a.run("food(1,vec({kcal:4}),{n:'豚ヒレ',g:70,m:0})");
   assert.strictEqual(rank('豚肉')[0], '豚ヒレ', 'よく食べる物は、表の順より先');
 });
 test('食品を決める: 並べる決まりは RANKS の順の1か所だけ', () => {
-  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byRawNoodle', 'byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byPlain', 'byTier', 'byBase', 'byDry', 'byShortName', 'byTable']);
+  assert.deepStrictEqual(load().json('RANKS.map(f=>f.name)'), ['byRawNoodle', 'byHabitGroup', 'byExact', 'byHabit', 'byOwnFood', 'byDecided', 'byGroupTop', 'byMeat', 'byStart', 'byPlain', 'byTier', 'byTyped', 'byBase', 'byDry', 'byShortName', 'byTable']);
   assert(!/\.sort\((?!\(a,b\)=>\{for\(const r of RANKS\))/.test(HTML.match(/function rankFoods\([\s\S]*?\n(?=\/\*)/)[0]));
 });
 test(`まとめて読み取り: ${BULK.length}通りの言い方`, () => {
