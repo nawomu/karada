@@ -5702,6 +5702,11 @@ test('キャラクターの名前: 日本語の画面では、Z の前後に空�
   const root = path.join(__dirname, '..');
   for (const f of ['データ/元/ui.csv', 'データ/ページ/about.html', 'index.html']) assert(!/ブロッコ Z|ブロッコZ /.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
 });
+test('せりふ: しゃべるキャラは、1人に最低50個', () => {
+  const rows = require('../tools/foods_lib.js').readTable(path.join(__dirname, '..', 'データ/元/neta.csv')).rows.filter(r => r['使う所'] !== '動画'), n = {};
+  for (const r of rows) { const w = (r['場面'].match(/^(mi|sh|cd|sake)\b/) || ['', 'z'])[1]; n[w] = (n[w] || 0) + 1; }
+  for (const w of ['z', 'mi', 'sh', 'cd', 'sake']) assert(n[w] >= 50, `${w} は ${n[w]}個`);
+});
 test('右上の当番:半分はブロミー、4分の1ずつレディー・シュガとミス・キャンディー。大事な時はいつもブロミー', () => {
   const a = load({ guide: 1 }), box = () => (a.view().match(/<button class="coach( gasp)?"[\s\S]*?<\/button>/) || [''])[0], who = () => box().match(/data-who="(\w+)"/)[1], say = () => box().match(/<span>([^<]*)<\/span>/)[1];
   const n = {}; for (let i = 0; i < 400; i++) { const w = a.run(`zDraft(${i / 400})`); n[w] = (n[w] || 0) + 1; } assert.deepStrictEqual(n, { mi: 200, shuga: 100, candy: 100 });

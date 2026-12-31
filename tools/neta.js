@@ -21,6 +21,7 @@ const BUCKETS = ['mi.gasp', ...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 
 const USE = ['アプリ', '両方', '動画'];
 const MAX = { fact: 40, hard: 30, other: 32 };
 const NG = /デブ|太い|太った|太る|痩|食うな。|食べるな。|飯を抜け|食事を抜け/;
+const NG_OK = new Set(['痩せたいの?太りたいの?どっちなの?']); // 阿部さんが決めたせりふだけは通す(2026-12-31。ミス・キャンディー)
 const fmt = v => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('en-US');
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
 
@@ -51,7 +52,7 @@ function build(x, file = FILE) {
     else if (r['食品'] && ja === r['日本語'] && place !== 'any') bad('食品の話なのに、入れる数字も確かめ方もありません');
     if (/\d(g|mg|µg)/.test(ja) && !/たんぱく質|糖質|糖類|食物繊維|ビタミン|脂質|塩|カルシウム|鉄|亜鉛|葉酸|カリウム|マグネシウム|DHA|オメガ3|油|炭水化物|砂糖|アルコール|ヨウ素|kcal/.test(ja)) bad('何の量か、同じ文で言います: ' + ja);
     if (use !== '動画') { const max = place.startsWith('hard.') ? MAX.hard : MAX[place] || MAX.other; if ([...ja].length > max) bad(`${[...ja].length}字あります(${max}字まで): ${ja}`); }
-    if (use !== '動画' && NG.test(ja)) bad('体つきのこと、食べないことは言いません: ' + ja);
+    if (use !== '動画' && NG.test(ja) && !NG_OK.has(ja)) bad('体つきのこと、食べないことは言いません: ' + ja);
     if (seen.has(ja)) bad('同じ文があります: ' + ja); seen.add(ja);
     rows.push({ ...r, ja, use, place, genre: G });
   }
