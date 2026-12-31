@@ -1,8 +1,8 @@
 """配るショートカット EatMoveZ.shortcut を作る(Mac だけ)。
-使い方: python3 tools/build_shortcut.py
+使い方: python3 tools/build_shortcut.py [EatMoveZ] [EMZ](名前を書くと、それだけ)
 中身: 送り先のURL(追加するときに本人が貼る) → 今日の歩数を送る → 今日のアクティブエネルギーを送る → いちばん新しい体重を、測った日の日付で送る。
 URLは人ごとの合言葉なので、ここにも、できたファイルにも入れない。署名は Apple の shortcuts コマンドがする(中身が Apple に送られる)。"""
-import os,plistlib,subprocess,tempfile,uuid
+import os,plistlib,subprocess,sys,tempfile,uuid
 def u(n): return str(uuid.uuid5(uuid.NAMESPACE_URL,'eatmovez/'+n)).upper()
 def out(name,uid): return {'OutputName':name,'OutputUUID':uid,'Type':'ActionOutput'}
 def att(o): return {'Value':o,'WFSerializationType':'WFTextTokenAttachment'}
@@ -30,12 +30,26 @@ acts=[
  post('kg',out('Calculation Result',u('skg')),[field('date',tok({**out('Health Samples',u('fkg')),'Aggrandizements':[
   {'Type':'WFPropertyVariableAggrandizement','PropertyName':'Start Date'},{'Type':'WFDateFormatVariableAggrandizement','WFDateFormatStyle':'Custom','WFDateFormat':'yyyy-MM-dd','WFISO8601IncludeTime':False}]}))]),
 ]
-w={'WFWorkflowActions':acts,'WFWorkflowImportQuestions':[{'ActionIndex':0,'Category':'Parameter','ParameterKey':'WFTextActionText','Text':'EatMoveZの「設定 → iPhoneのヘルスケア」でコピーしたURLを、ここに貼ってください。','DefaultValue':''}],
- 'WFWorkflowTypes':[],'WFWorkflowInputContentItemClasses':[],'WFWorkflowOutputContentItemClasses':[],'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowHasOutputFallback':False,
- 'WFWorkflowIcon':{'WFWorkflowIconStartColor':4292093695,'WFWorkflowIconGlyphNumber':59808},'WFWorkflowClientVersion':'2302.0.4','WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900'}
+Q=[{'ActionIndex':0,'Category':'Parameter','ParameterKey':'WFTextActionText','Text':'EatMoveZの「設定 → iPhoneのヘルスケア」でコピーしたURLを、ここに貼ってください。','DefaultValue':''}]
+# 2つ目の EMZ.shortcut:ホーム画面に置くアイコン。EatMoveZ を開き、上の EatMoveZ のショートカットを裏で動かす(阿部さん 2026-12-31「アプリを開いたら、健康アプリからデータを持ってくるようにしたい」)。
+#  「App が開いたとき」のオートメーションでは、ホーム画面に置いたページは一覧に出ず、選べない。webapp:// は、同じ住所にほかのアプリのアイコンがあっても、道まで見て選ぶ(どちらもシミュレーター iOS 27.2 で確認)
+#  1つにまとめない:もう EatMoveZ を入れた人が、入れ直さずに済む。はじめの許可も、1つ目を動かした時に済ませておける(アイコンから始めると EatMoveZ が前に出て、許可の知らせに気づきにくい)
+OPEN='webapp://nawomu.github.io/karada/'
+go=[{'WFWorkflowActionIdentifier':'is.workflow.actions.openurl','WFWorkflowActionParameters':{'UUID':u('open'),'WFInput':OPEN}},
+ {'WFWorkflowActionIdentifier':'is.workflow.actions.runworkflow','WFWorkflowActionParameters':{'UUID':u('run'),'WFWorkflowName':'EatMoveZ','WFWorkflow':{'workflowName':'EatMoveZ','isSelf':False},'WFShowWorkflow':False}},
+ {'WFWorkflowActionIdentifier':'is.workflow.actions.nothing','WFWorkflowActionParameters':{}}] # 返事の文を出してよいか、と聞かれないように、最後は何も渡さない
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-with tempfile.TemporaryDirectory() as d:
-    raw=os.path.join(d,'raw.shortcut')
-    with open(raw,'wb') as f: plistlib.dump(w,f,fmt=plistlib.FMT_BINARY)
-    subprocess.run(['shortcuts','sign','--mode','anyone','--input',raw,'--output',os.path.join(ROOT,'EatMoveZ.shortcut')],check=True)
-print('EatMoveZ.shortcut を作りました')
+def build(name,acts,ask,glyph):
+    w={'WFWorkflowActions':acts,'WFWorkflowImportQuestions':ask,
+ 'WFWorkflowTypes':[],'WFWorkflowInputContentItemClasses':[],'WFWorkflowOutputContentItemClasses':[],'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowHasOutputFallback':False,
+ 'WFWorkflowIcon':{'WFWorkflowIconStartColor':4292093695,'WFWorkflowIconGlyphNumber':glyph},'WFWorkflowClientVersion':'2302.0.4','WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900'}
+    with tempfile.TemporaryDirectory() as d:
+        raw,done=os.path.join(d,'raw.shortcut'),os.path.join(ROOT,name+'.shortcut')
+        with open(raw,'wb') as f: plistlib.dump(w,f,fmt=plistlib.FMT_BINARY)
+        for i in range(3): # 署名は、はじめの1回だけ「ファイルが無い」と落ちる事がある
+            if subprocess.run(['shortcuts','sign','--mode','anyone','--input',raw,'--output',done]).returncode==0: break
+        else: raise SystemExit(name+' の署名ができません')
+    print(name+'.shortcut を作りました')
+only=sys.argv[1:]
+for a in (('EatMoveZ',acts,Q,59808),('EMZ',go,[],59808)):
+    if not only or a[0] in only: build(*a)

@@ -1775,8 +1775,15 @@ test('ヘルスケア: 配るショートカットへのリンクは、送り先
   assert(a.run('hkCard()').includes('href="shortcuts://run-shortcut?name=EatMoveZ"'), 'アプリから動かすボタン');
   a.run("tab='today';S.hk={[TODAY()]:{steps:1200,kcal:null}}"); assert(!a.view().includes('run-shortcut'), 'iPhone でなければ、今日の画面には出さない');
   a.run("navigator.userAgent='iPhone'"); assert(a.view().includes('run-shortcut'), 'iPhone で一度届いたら、今日の画面にも出る');
-  assert.strictEqual(fs.readFileSync(path.join(root, 'EatMoveZ.shortcut')).subarray(0, 4).toString(), 'AEA1', '署名ずみの形');
+  a.run("openG.add('sethk')"); assert(a.run('hkCard()').includes('href="https://raw.githubusercontent.com/nawomu/karada/main/EMZ.shortcut"'), 'ホーム画面に置くアイコン');
+  for (const f of ['EatMoveZ', 'EMZ']) assert.strictEqual(fs.readFileSync(path.join(root, f + '.shortcut')).subarray(0, 4).toString(), 'AEA1', '署名ずみの形');
   assert(!/functions\/v1/.test(fs.readFileSync(path.join(root, 'tools/build_shortcut.py'), 'utf8')), '送り先のURLを書かない');
+});
+test('ヘルスケア: 使っている iPhone だけ、開いた後にもう一度受け取りに行く(アイコン EMZ は、開いてから送る)', () => {
+  const a = load({ guide: 1 }), n = () => a.run("(()=>{const was=setTimeout,ms=[];setTimeout=(f,x)=>{ms.push(x)};hkSoon();setTimeout=was;return ms.join()})()");
+  a.run("C={token:'x'};navigator.userAgent='iPhone';S.hk={}"); assert.strictEqual(n(), '', '使っていなければ行かない');
+  a.run("S.hk={[TODAY()]:{steps:1,kcal:null}}"); assert.strictEqual(n(), a.run('LIMITS.hkPulls.join()'));
+  a.run("navigator.userAgent=''"); assert.strictEqual(n(), '');
 });
 test('ヘルスケア: AIとの接続が切れたら、おぼえた住所を出さない', () => {
   const a = load();
@@ -8245,7 +8252,7 @@ test('ブロミーのおどり(版187): 手をふる・ほめる間に、全部�
   a.run(`var RAF=[],NOW=1e12,oldQ=document.querySelector.bind(document);Date.now=()=>NOW;innerHeight=700;requestAnimationFrame=f=>{RAF.push(f);return 1};
     var UP={innerHTML:'',dataset:{k:'call',who:'mi'},getBoundingClientRect:()=>({top:10,bottom:60})};document.querySelector=q=>q==='#view .coach .logo'?UP:q==='#view .zline .logo'?null:oldQ(q);$('#sheet').inert=true;zOn=false;zS=[null,null];zx=null;zSeen=0;zDan=0;
     var step=ms=>{NOW+=ms;zSeen=NOW;const L=RAF;RAF=[];L.forEach(f=>f())},go=(k,n)=>{UP.dataset.k=k;const o=[];zWake();for(let i=0;i<n;i++){step(33);if(o[o.length-1]!==zS[0].k)o.push(zS[0].k);if(/NaN|undefined|~/.test(UP.innerHTML))o.push('bad')}return o}`);
-  const o = a.json("go('call',5200)"), D = a.json('ZDANCES'), I = a.json('ZIDLES'); assert(D.length >= 10 && I.length >= 3);
+  const o = a.json("go('call',ZDANCES.length*520)"), D = a.json('ZDANCES'), I = a.json('ZIDLES'); assert(D.length >= 10 && I.length >= 3);
   assert.deepStrictEqual(o.slice(0, 4 * D.length), D.flatMap((k, i) => ['call', k, 'call', I[i % I.length]]), '手をふる → おどり → 手をふる → ゆるい動き');
   a.run("go('good',5)"); assert.strictEqual(a.run('zS[0].k'), 'good', '食事を入れたら、おどりを切って、すぐほめる');
   a.run("zDan=0;go('good',150)"); assert(a.run('!!ZMODE[zS[0].k].dance&&UP.innerHTML.includes("var(--mi)")&&!UP.innerHTML.includes("var(--gold)")'), '♪は出て、星は出ない');
