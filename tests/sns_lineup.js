@@ -51,7 +51,8 @@ const SHEETS = [
     { k: 'state', need: 1, sql: 'sn_member.state', note: '' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: '' },
     { k: 'agreed', need: 1, sql: 'sn_member.agreed_at', note: '決まりと年齢に印を付けた時' },
-    { k: 'left', sql: 'sn_member.left_at', note: 'やめた時。参加中は空' }] },
+    { k: 'left', sql: 'sn_member.left_at', note: 'やめた時。参加中は空' },
+    { k: 'seen', sql: 'sn_member.fol_seen_at', note: 'フォロワーの一覧を最後に開いた時。空=まだ開いていない(新しいフォロワーを数える線)' }] },
   { key: 'posts', ja: '日記の出し方(出している日記)', sql: 'kr_entry', id: ['who', 'id'], cols: [
     { k: 'who', need: 1, sql: 'kr_entry.space', note: '持ち主。見本は人の番号、下書きは保存先(sn_member.space でつなぐ)' },
     { k: 'id', need: 1, sql: 'kr_entry.id', note: '日記の番号(日と欄で決まる)' },
@@ -128,7 +129,7 @@ function lineup(snap) {
   const fyi = (sheet, msg) => notes.push({ sheet, msg });
   const rows = {
     people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, face: p.face, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
-    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, face: T.me.face, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left }] : [],
+    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, face: T.me.face, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left, seen: T.me.seen }] : [],
     posts: T.posts.map(e => ({ who: e.who, id: e.id, day: e.day, slot: e.slot, at: e.at, text: e.text, ats: e.ats, names: e.names, photo: e.photo, pub: e.pub, out: e.out, nth: e.nth, mark: e.mark })),
     out: Object.keys(T.out || {}).map(id => ({ id, at: T.out[id] })),
     follow: T.follow.map(r => ({ a: r[0], b: r[1], at: r[2] })),

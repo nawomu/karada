@@ -165,6 +165,10 @@ create or replace function public._kr_lim(k text) returns int language sql immut
     when 'sn_chat'       then 2      -- 1日に出せる雑談の数(アプリの雑談の上限と同じ。番号 chat-日-0 と 1)
     when 'sn_out_day'    then 30     -- 1人が1日に、新しく出せる日記の数(1人の日記で流れを埋めるのを防ぐ)
     when 'sn_hide_max'   then 2000   -- 1人がブロック・ミュートできる人の数(それぞれ)
+    when 'sn_suggest'    then 10     -- 「人をさがす」で、1回にすすめる人の数
+    when 'sn_sug_days'   then 30     -- すすめに出す人:この日数の間に、流れへ日記を出した人
+    when 'sn_sug_start'  then 14     -- 「同じころに始めた」と言う、記録を始めた日の差(日)
+    when 'sn_ties'       then 200    -- つながりの一覧の、フォロワー・気持ちをくれた人を返す人数(それぞれ。新しい順)
   end $$;
 revoke all on function public._kr_lim(text) from public, anon, authenticated;
 
@@ -188,7 +192,8 @@ create table public.sn_member (
   joined_at timestamptz not null default now(),        -- はじめて参加した時(入り直しても変えない)
   left_at timestamptz,                                 -- やめた時・保存先を消した時。入り直したら null
   renamed_at timestamptz,                              -- 公開用の名前を最後に変えた時(参加の時は入れない)
-  name_seen_at timestamptz                             -- 運営が、変えた名前・自己紹介を見た時
+  name_seen_at timestamptz,                            -- 運営が、変えた名前・自己紹介を見た時
+  fol_seen_at timestamptz                              -- フォロワーの一覧を最後に開いた時(sn_seen)。空=まだ開いていない。これより後のフォローが「新しいフォロワー」(数えるのは _sn_me_json の1か所)。消さない(上書き)
 );
 alter table public.sn_member enable row level security;
 revoke all on table public.sn_member from public, anon, authenticated;
@@ -587,16 +592,33 @@ create or replace function public._sn_type(s uuid) returns jsonb language sql st
 $$;
 revoke all on function public._sn_type(uuid) from public, anon, authenticated;
 
--- 自分の今の状態(sn_me・sn_join・sn_rename の返事。形はここ1か所)。
+-- 記録を始めた日(はじめて食べた物を入れた日)。すすめる人の「同じころに始めた」に使う。持たずに数える。
+create or replace function public._sn_start(s uuid) returns date language sql stable security definer set search_path to '' as $$
+  select min(e.day) from public.kr_entry e where e.space = s and e.kind = 'food'
+$$;
+revoke all on function public._sn_start(uuid) from public, anon, authenticated;
+
+-- 自分の今の状態(sn_me・sn_join・sn_rename・sn_seen の返事。形はここ1か所)。
+-- n   :自分だけに返す数(人のページには出さない。順位にしない)。follows=フォロー中 / followers=フォロワー / got=今出している日記に届いた気持ちの絵の数。どれも持たずに数える。
+-- news:fol=まだ見ていないフォロワーの数(fol_seen_at より後のフォロー。見る所はここ1つ) / name=その中でいちばん新しい人の名前(1人の時に、帯に出す)。
 create or replace function public._sn_me_json(s uuid) returns jsonb language plpgsql stable security definer set search_path to '' as $$
-declare m public.sn_member%rowtype;
+declare m public.sn_member%rowtype; nf int; nn text;
 begin
   select * into m from public.sn_member where space = s;
   if m.id is null or m.state = 'left' then
     return jsonb_build_object('member', false, 'closed', (select closed from public.sn_gate));
   end if;
+  select count(*)::int, (array_agg(x.name order by x.at desc, x.id))[1] into nf, nn from (
+    select p.id, p.name, f.at from public.sn_follow f join public.sn_member p on p.id = f.a and p.state = 'on'
+    where f.b = m.id and (m.fol_seen_at is null or f.at > m.fol_seen_at) and not public._sn_blocked(m.id, p.id)) x;
   return jsonb_build_object('member', true, 'who', m.id, 'name', m.name, 'bio', m.bio, 'face', m.face, 'state', m.state, 'joined_at', m.joined_at,
-    'epoch', public._sn_epoch(m.agreed_at), 'cleared', public._sn_cleared(m.id), 'type', public._sn_type(s));
+    'epoch', public._sn_epoch(m.agreed_at), 'cleared', public._sn_cleared(m.id), 'type', public._sn_type(s),
+    'n', jsonb_build_object(
+      'follows', (select count(*)::int from public.sn_follow f join public.sn_member p on p.id = f.b and p.state = 'on' where f.a = m.id and not public._sn_blocked(m.id, p.id)),
+      'followers', (select count(*)::int from public.sn_follow f join public.sn_member p on p.id = f.a and p.state = 'on' where f.b = m.id and not public._sn_blocked(m.id, p.id)),
+      'got', (select count(*)::int from public.sn_react c join public.kr_entry e on e.space = c.space and e.id = c.entry and e.pub is not null
+              where c.space = s and c.em is not null)),
+    'news', jsonb_build_object('fol', nf, 'name', coalesce(nn, '')));
 end $$;
 revoke all on function public._sn_me_json(uuid) from public, anon, authenticated;
 
@@ -921,18 +943,72 @@ begin
     'items', items, 'next', case when n > lim then nx end);
 end $$;
 
--- 自分がフォロー・ブロック・ミュートしている人の一覧(外す入口)。止められた人・やめた人の名前は出さない。
+-- 自分がフォロー・ブロック・ミュートしている人の一覧(外す入口)と、つながりの一覧(フォロワー・気持ちをくれた人)。止められた人・やめた人の名前は出さない。
+-- 人の行の形は1つ:who・name・face・following(こちらがフォロー中か)。followers には fresh(まだ見ていないか)、feels には em(いちばん新しい気持ちの絵)が付く。
+-- feels:今出している日記に、気持ちの絵をくれた人(新しい順。1人1行)。グー・ブーは、だれにも見せない(ここにも出さない)。非公開の間の日記の分は出さない。
 create or replace function public.sn_people(p_token text) returns jsonb language plpgsql stable security definer set search_path to '' as $$
-declare me uuid := public._sn_me(p_token);
+declare me uuid := public._sn_me(p_token); s uuid := public._kr_sid(p_token); lim int := public._kr_lim('sn_ties');
+  seen timestamptz := (select fol_seen_at from public.sn_member where id = public._sn_me(p_token));
 begin
   return jsonb_build_object(
-    'follows', coalesce((select jsonb_agg(jsonb_build_object('who', m.id, 'name', m.name) order by f.at desc)
+    'follows', coalesce((select jsonb_agg(jsonb_build_object('who', m.id, 'name', m.name, 'face', m.face, 'following', true) order by f.at desc)
         from public.sn_follow f join public.sn_member m on m.id = f.b and m.state = 'on'
         where f.a = me and not public._sn_blocked(me, m.id)), '[]'::jsonb),
+    'followers', coalesce((select jsonb_agg(jsonb_build_object('who', q.id, 'name', q.name, 'face', q.face,
+          'following', exists (select 1 from public.sn_follow g where g.a = me and g.b = q.id),
+          'fresh', seen is null or q.at > seen) order by q.at desc, q.id)
+        from (select m.id, m.name, m.face, f.at from public.sn_follow f join public.sn_member m on m.id = f.a and m.state = 'on'
+              where f.b = me and not public._sn_blocked(me, m.id) order by f.at desc, m.id limit lim) q), '[]'::jsonb),
+    'feels', coalesce((select jsonb_agg(jsonb_build_object('who', q.id, 'name', q.name, 'face', q.face,
+          'following', exists (select 1 from public.sn_follow g where g.a = me and g.b = q.id), 'em', q.em) order by q.at desc, q.id)
+        from (select m.id, m.name, m.face, x.at, x.em
+              from (select c.who, max(c.at) as at, (array_agg(c.em order by c.at desc))[1] as em
+                    from public.sn_react c join public.kr_entry e on e.space = c.space and e.id = c.entry and e.pub is not null
+                    where c.space = s and c.em is not null group by c.who) x
+              join public.sn_member m on m.id = x.who and m.state = 'on'
+              where not public._sn_blocked(me, m.id) order by x.at desc, m.id limit lim) q), '[]'::jsonb),
     'blocks', coalesce((select jsonb_agg(jsonb_build_object('who', m.id, 'name', case when m.state = 'on' then m.name else '' end) order by k.at desc)
         from public.sn_block k join public.sn_member m on m.id = k.b where k.a = me), '[]'::jsonb),
     'mutes', coalesce((select jsonb_agg(jsonb_build_object('who', m.id, 'name', case when m.state = 'on' then m.name else '' end) order by u.at desc)
         from public.sn_mute u join public.sn_member m on m.id = u.b where u.a = me), '[]'::jsonb));
+end $$;
+
+-- フォロワーの一覧を開いた(印を送る)。fol_seen_at を今にするだけ。2回届いても、2台から届いても同じ。返事は「自分」(news.fol が 0 になる)。
+create or replace function public.sn_seen(p_token text) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare me uuid := public._sn_me(p_token);
+begin
+  update public.sn_member set fol_seen_at = now() where id = me;
+  return public._sn_me_json(public._kr_sid(p_token));
+end $$;
+
+-- 人をさがす(すすめる人。sn_suggest 人まで)。読むだけ。写しを持たずに、毎回ここで作る(やめた人が残らない)。
+-- 出さない人:自分・フォロー中・ブロック(どちら向きも)・非表示・参加中でない人・この sn_sug_days 日に、自分の流れに出る日記が1件も無い人。
+-- 理由 why は1人に1つ(先に当たった物):type=目的が同じ → start=記録を始めた日が前後 sn_sug_start 日 → recent=最近書いた。
+-- 並び:理由の順、その中は最後に出した時が新しい順。順位・人気では並べない。
+create or replace function public.sn_suggest(p_token text) returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare me uuid := public._sn_me(p_token); s uuid := public._kr_sid(p_token);
+  goal text := coalesce(public._sn_type(public._kr_sid(p_token))->>'goal', ''); d0 date := public._sn_start(public._kr_sid(p_token));
+  today date := (now() at time zone 'Asia/Tokyo')::date;
+begin
+  return jsonb_build_object('items', coalesce((
+    select jsonb_agg(jsonb_build_object('who', q.id, 'name', q.name, 'face', q.face, 'type', public._sn_type(q.space), 'why', q.why,
+             'nth', public._sn_nth(q.space, today), 'following', false) order by q.ord, q.last desc, q.id)
+    from (
+      select c.*, case c.why when 'type' then 1 when 'start' then 2 else 3 end as ord from (
+        select m.id, m.name, m.face, m.space, x.last,
+          case when goal <> '' and public._sn_type(m.space)->>'goal' = goal then 'type'
+               when d0 is not null and abs(public._sn_start(m.space) - d0) <= public._kr_lim('sn_sug_start') then 'start'
+               else 'recent' end as why
+        from public.sn_member m
+        cross join lateral (select max(e.pub_at) as last from public.kr_entry e
+            where e.space = m.space and e.kind = 'note' and e.pub = 'flow'
+              and e.pub_at > now() - make_interval(days => public._kr_lim('sn_sug_days'))
+              and public._sn_can_see(me, m.id, e.id, true)) x
+        where m.state = 'on' and m.id <> me and x.last is not null
+          and not exists (select 1 from public.sn_follow f where f.a = me and f.b = m.id)
+          and not exists (select 1 from public.sn_mute u where u.a = me and u.b = m.id)
+          and not public._sn_blocked(me, m.id)) c
+      order by (case c.why when 'type' then 1 when 'start' then 2 else 3 end), c.last desc, c.id limit public._kr_lim('sn_suggest')) q), '[]'::jsonb));
 end $$;
 
 -- フォローする・外す。組で1行なので、2回届いても1件。できない時は、理由を言わずに cannot。
@@ -1030,11 +1106,11 @@ begin
 end $$;
 
 revoke all on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_face(text, text), public.sn_leave(text),
-  public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text),
+  public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text), public.sn_seen(text), public.sn_suggest(text),
   public.sn_follow(text, uuid, boolean), public.sn_block(text, uuid, boolean), public.sn_mute(text, uuid, boolean),
   public.sn_react(text, uuid, text, int, text), public.sn_report(text, uuid, text, text), public.sn_put(text, text, date, jsonb, jsonb) from public, authenticated;
 grant execute on function public.sn_me(text), public.sn_join(text, text, boolean), public.sn_rename(text, text), public.sn_bio(text, text), public.sn_face(text, text), public.sn_leave(text),
-  public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text),
+  public.sn_flow(text, text, boolean, jsonb), public.sn_page(text, uuid, jsonb), public.sn_people(text), public.sn_seen(text), public.sn_suggest(text),
   public.sn_follow(text, uuid, boolean), public.sn_block(text, uuid, boolean), public.sn_mute(text, uuid, boolean),
   public.sn_react(text, uuid, text, int, text), public.sn_report(text, uuid, text, text), public.sn_put(text, text, date, jsonb, jsonb) to anon;
 
@@ -1211,8 +1287,8 @@ commit;
 --  後の段から順に。先にこの SNS を戻してから、土台(その2 → その1)を戻す(設計の H15)。急ぐ時は、sn_ の関数の anon の許しを外すと見えなくなる。
 --  0. トリガー sn_rotated・sn_space_gone(kr_space)と、関数 _sn_rotated・_sn_space_gone を drop。
 --  1. _kr_put と _kr_lim を、draft_foundation.sql(当てた後なら server/schema.sql)の形に戻す。
---  2. sn_ と _sn_ で始まる関数を全部 drop(sn_me・sn_join・sn_rename・sn_leave・sn_flow・sn_page・sn_people・sn_follow・sn_block・sn_mute・
---     sn_react・sn_report・sn_put・sn_admin_list・sn_admin_rule・sn_admin_gate・sn_admin_seen_name・sn_bio・sn_face、_sn_faces・_sn_face・_sn_bio・_sn_epoch・_sn_nh・_sn_rejected・_sn_counts・_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_me_json・_sn_blocked・
+--  2. sn_ と _sn_ で始まる関数を全部 drop(sn_me・sn_join・sn_rename・sn_leave・sn_flow・sn_page・sn_people・sn_seen・sn_suggest・sn_follow・sn_block・sn_mute・
+--     sn_react・sn_report・sn_put・sn_admin_list・sn_admin_rule・sn_admin_gate・sn_admin_seen_name・sn_bio・sn_face、_sn_faces・_sn_face・_sn_bio・_sn_epoch・_sn_nh・_sn_rejected・_sn_counts・_sn_pub・_sn_fits・_sn_unreact・_sn_me・_sn_name・_sn_type・_sn_start・_sn_me_json・_sn_blocked・
 --     _sn_hidden・_sn_cleared・_sn_can_see・_sn_target・_sn_mark・_sn_logged・_sn_nth・_sn_item・_sn_sweep)。その前に、トリガー sn_entry_gone(kr_entry)と、関数 _sn_entry_gone を drop。
 --  3. 表を drop(sn_photo・sn_react・sn_report・sn_ruling・sn_follow・sn_block・sn_mute・sn_out → sn_member → sn_gate)。
 --  4. kr_entry の索引 kr_entry_flow・kr_entry_out と、列 pub・pub_at・pub_edit を drop(無くても、今のアプリは動く)。

@@ -1666,7 +1666,28 @@ sns.got.aria,届いた気持ち,Feelings received,みんなの日記(SNS。試�
 sns.got.none,もらった反応({e}など)が、ここに出ます,Reactions you receive ({e}) will show here,みんなの日記(SNS。試し)。英語は未確認。自分の公開中の日記に、まだ気持ちの絵が届いていない時
 sns.news.got,新しく{n}つ届きました,{n} new reactions,みんなの日記。自分の日記に届いた反応を、次に「みんな」を開いた時に知らせる行。英語は未確認
 sns.news.see,日記を見る,See the diary,みんなの日記。届いた反応の知らせの行の右の言葉(押すと、その日記へ)。英語は未確認
-sns.news.tab,みんな(新しい反応があります),Everyone (new reactions),みんなの日記。下のメニューに丸が付いている時の読み上げ。英語は未確認
+sns.news.tab,みんな(新しい知らせがあります),Everyone (something new),みんなの日記。下のメニューに丸が付いている時の読み上げ(反応・フォロー)。英語は未確認
+sns.news.fol1,{name}さんにフォローされました,{name} followed you,みんなの日記(人とつながる 10-6)。英語は未確認。新しいフォロワーが1人の時の、知らせの帯
+sns.news.foln,{n}人にフォローされました,{n} people followed you,みんなの日記(人とつながる 10-6)。英語は未確認。新しいフォロワーが2人以上の時の、知らせの帯
+sns.news.folsee,見る,See,みんなの日記(人とつながる 10-6)。英語は未確認。フォローの知らせの帯の右の言葉(押すと、フォロワーの一覧)
+sns.find.btn,人をさがす,Find people,みんなの日記(人とつながる 10-6)。英語は未確認。流れの切りかえの右のボタンと、その画面の見出し
+sns.find.h,フォローする人を見つけましょう,Find people to follow,みんなの日記(人とつながる 10-6)。英語は未確認。フォロー中が0人の人に、流れの上に出す箱の見出し
+sns.find.more,もっと見る,See more,みんなの日記(人とつながる 10-6)。英語は未確認。流れの上の箱から、人をさがす画面へ
+sns.find.lead,最近、日記を書いている人です。フォローすると、「{tab}」にその人の日記が並びます。,People who have written lately. Follow someone and their diary shows up under “{tab}”.,みんなの日記(人とつながる 10-6)。英語は未確認。人をさがす画面の説明
+sns.find.none,まだ、おすすめできる人がいません。少したってから、もう一度見てください。,No one to suggest yet. Please check again a little later.,みんなの日記(人とつながる 10-6)。英語は未確認。すすめる人が0人の時
+sns.find.qr,友だちには、QRを見せると、すぐにフォローしてもらえます。,Show a friend your QR code and they can follow you right away.,みんなの日記(人とつながる 10-6)。英語は未確認。人をさがす画面の下の、QRのボタンの説明
+sns.sug.type,目的が同じ,Same goal,みんなの日記(人とつながる 10-6)。英語は未確認。すすめる理由の札(sn_suggest の why=type)
+sns.sug.start,同じころに始めた,Started around the same time,みんなの日記(人とつながる 10-6)。英語は未確認。すすめる理由の札(why=start)
+sns.sug.recent,最近書いた,Wrote recently,みんなの日記(人とつながる 10-6)。英語は未確認。すすめる理由の札(why=recent)
+sns.ppl.title,つながり,Connections,みんなの日記(人とつながる 10-6)。英語は未確認。フォロー中・フォロワー・気持ちをくれた人の一覧の窓の見出し
+sns.ppl.followers,フォロワー,Followers,みんなの日記(人とつながる 10-6)。英語は未確認。一覧の窓の切りかえと、自分のページの人数
+sns.ppl.feels,気持ちをくれた人,Reacted to you,みんなの日記(人とつながる 10-6)。英語は未確認。一覧の窓の切りかえ
+sns.ppl.got,もらった気持ち,Reactions,みんなの日記(人とつながる 10-6)。英語は未確認。自分のページの数(今出している日記に届いた気持ちの数)
+sns.ppl.new,新しい,New,みんなの日記(人とつながる 10-6)。英語は未確認。まだ見ていなかったフォロワーの札
+sns.ppl.none.follows,まだ、だれもフォローしていません。,You aren’t following anyone yet.,みんなの日記(人とつながる 10-6)。英語は未確認。一覧の窓で0人の時
+sns.ppl.none.followers,まだ、フォロワーはいません。日記を書くと、見つけてもらいやすくなります。,No followers yet. Writing your diary helps people find you.,みんなの日記(人とつながる 10-6)。英語は未確認。一覧の窓で0人の時
+sns.ppl.none.feels,まだ、気持ちは届いていません。,No reactions yet.,みんなの日記(人とつながる 10-6)。英語は未確認。一覧の窓で0人の時
+sns.ppl.feels.note,今、公開している日記に、気持ちを送ってくれた人です。,People who reacted to the diaries you are sharing now.,みんなの日記(人とつながる 10-6)。英語は未確認。気持ちをくれた人の一覧の下の説明
 sns.gb.said,グーしました(相手には見えません),Liked (the writer can’t see this),みんなの日記(SNS。試し)。英語は未確認。グーを押した直後に、カードの下に出す1行
 sns.page.none,このプロフィールは、今は見られません。,This profile isn’t available right now.,みんなの日記(SNS。試し)。英語は未確認。人のページが見えない時
 sns.page.empty,まだ、日記がありません。,No diary entries yet.,みんなの日記(SNS。試し)。英語は未確認。人のページが0件

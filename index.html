@@ -783,6 +783,9 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snstoday{margin:0 2px 10px;font-size:13px;color:var(--sub)} .snstoday b{color:var(--ink)}
 .snsj .link{display:block;margin:6px auto 0;padding:8px 12px;font-size:13px} .snsj .ckb{margin-bottom:6px}
 .snsrow{display:block;width:100%;min-height:46px;margin-top:12px;text-align:center} .snsmenu .note{margin:6px 2px 0} .snsmenu details{margin-top:14px}
+.snspr{display:flex;align-items:center;gap:8px;min-height:56px;border-top:1px solid var(--line)} .snssh+.snspr,.snsplist .snspr:first-child,.snssug>.snspr:first-child{border-top:0} .snsprw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;background:none;border:0;color:inherit;text-align:left;font:inherit} .snsprn{min-width:0;display:grid;gap:2px} .snsprn b{overflow-wrap:anywhere} .snsprn small{color:var(--sub);font-size:12px} .snsprn small .nw{font-weight:400} .snsprf{flex:none;min-height:40px} .snsnew{color:var(--food)} .snsem{font-style:normal;font-size:16px} /* 人の行(すすめる人・つながりの一覧。形は1つ) */
+.snssug{padding-top:10px;padding-bottom:10px;margin-bottom:10px} .snssh{margin:0 0 4px;font-size:15px} .snssug .snsrow{margin-top:8px} .snsfind{margin-left:auto;display:inline-flex;align-items:center;gap:4px} .snsfind svg,.snsnfi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round} .snssame+.snsfind{margin-left:0} .snsnfi svg{width:24px;height:24px}
+.snsties{display:flex;gap:6px;margin-top:10px} .snsties button{flex:1;min-width:0;min-height:52px;display:grid;place-items:center;gap:0;padding:4px 2px;background:none;border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit} .snsties b{font-size:17px} .snsties small{color:var(--sub);font-size:11px;white-space:nowrap} .snspt{gap:14px;margin:0 0 6px;flex-wrap:wrap} .snspt .chip{min-height:40px}
 .snsprow{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)} .snsprow span{flex:1;min-width:0;overflow-wrap:anywhere} .snsprow .chip{flex:none;min-height:40px}
 .snsquit{margin-top:28px;color:var(--sub)}
 .pubbox{margin:10px 0 2px} .pubh{margin:0;font-size:13px} .pubsel{padding:6px 0 0} .pubsel .chip{flex:1;min-height:44px;padding:10px 4px;text-align:center}
@@ -2493,7 +2496,28 @@ const WORDS={
 'sns.got.none':['もらった反応({e}など)が、ここに出ます','Reactions you receive ({e}) will show here'],
 'sns.news.got':['新しく{n}つ届きました','{n} new reactions'],
 'sns.news.see':['日記を見る','See the diary'],
-'sns.news.tab':['みんな(新しい反応があります)','Everyone (new reactions)'],
+'sns.news.tab':['みんな(新しい知らせがあります)','Everyone (something new)'],
+'sns.news.fol1':['{name}さんにフォローされました','{name} followed you'],
+'sns.news.foln':['{n}人にフォローされました','{n} people followed you'],
+'sns.news.folsee':['見る','See'],
+'sns.find.btn':['人をさがす','Find people'],
+'sns.find.h':['フォローする人を見つけましょう','Find people to follow'],
+'sns.find.more':['もっと見る','See more'],
+'sns.find.lead':['最近、日記を書いている人です。フォローすると、「{tab}」にその人の日記が並びます。','People who have written lately. Follow someone and their diary shows up under “{tab}”.'],
+'sns.find.none':['まだ、おすすめできる人がいません。少したってから、もう一度見てください。','No one to suggest yet. Please check again a little later.'],
+'sns.find.qr':['友だちには、QRを見せると、すぐにフォローしてもらえます。','Show a friend your QR code and they can follow you right away.'],
+'sns.sug.type':['目的が同じ','Same goal'],
+'sns.sug.start':['同じころに始めた','Started around the same time'],
+'sns.sug.recent':['最近書いた','Wrote recently'],
+'sns.ppl.title':['つながり','Connections'],
+'sns.ppl.followers':['フォロワー','Followers'],
+'sns.ppl.feels':['気持ちをくれた人','Reacted to you'],
+'sns.ppl.got':['もらった気持ち','Reactions'],
+'sns.ppl.new':['新しい','New'],
+'sns.ppl.none.follows':['まだ、だれもフォローしていません。','You aren’t following anyone yet.'],
+'sns.ppl.none.followers':['まだ、フォロワーはいません。日記を書くと、見つけてもらいやすくなります。','No followers yet. Writing your diary helps people find you.'],
+'sns.ppl.none.feels':['まだ、気持ちは届いていません。','No reactions yet.'],
+'sns.ppl.feels.note':['今、公開している日記に、気持ちを送ってくれた人です。','People who reacted to the diaries you are sharing now.'],
 'sns.gb.said':['グーしました(相手には見えません)','Liked (the writer can’t see this)'],
 'sns.page.none':['このプロフィールは、今は見られません。','This profile isn’t available right now.'],
 'sns.page.empty':['まだ、日記がありません。','No diary entries yet.'],
@@ -5749,7 +5773,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-01.239'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-01.240'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -5887,6 +5911,10 @@ const LIMITS={
   snsAdmin:100,     // 運営の一覧を、1回で返す件数。下書きの sn_admin と同じ。理由の記録なし
   snsOutDay:30,     // 1人が1日に、新しく出せる日記の数。ふつうの1日は 食事4+雑談2+運動 で10件ほど。1人の日記で流れを埋めるのを防ぐ(下書きの sn_out_day と同じ)
   snsHideMax:2000,  // 1人が ブロック・ミュートできる人の数(それぞれ)。フォローの上限と同じ数。行を増やし続けるのを防ぐ(下書きの sn_hide_max と同じ)
+  snsSuggest:10,    // 「人をさがす」で、1回にすすめる人の数(下書きの sn_suggest と同じ)
+  snsSugDays:30,    // すすめに出す人:この日数の間に、流れへ日記を出した人(下書きの sn_sug_days と同じ)
+  snsSugStart:14,   // 「同じころに始めた」と言う、記録を始めた日の差(日。下書きの sn_sug_start と同じ)
+  snsTies:200,      // つながりの一覧の、フォロワー・気持ちをくれた人を返す人数(それぞれ。下書きの sn_ties と同じ)
   snsAge:16,        // 参加できる年齢。自分で印を付ける(設計 10章。構想の紙の案のまま)
 };
 const okW=w=>w>=LIMITS.weight[0]&&w<=LIMITS.weight[1];
@@ -13170,7 +13198,7 @@ const snsKeep=()=>store(SNSKEY,JSON.stringify({src:SNSSRC||undefined,me:SNSME,la
    SNSSEEN=どこまで見たか {日記の番号:{絵の鍵:数}}。端末だけ(SNSKEY の中。記録 S の外なので、同期しない)。
    SNSNEWS=まだ見せていない・今見せている知らせ {n,faces,id,got,shown}。下の「みんな」の丸は、まだ見せていない間だけ。開いた1回だけ出て、ほかの画面へ行くと消える */
 let SNSSEEN={},SNSNEWS=null,snsNewsQ=0;
-const snsDot=()=>document.querySelectorAll('nav button[data-v="sns"]').forEach(b=>{const on=!!SNSNEWS&&!SNSNEWS.shown;b.classList.toggle('has-new',on);
+const snsDot=()=>document.querySelectorAll('nav button[data-v="sns"]').forEach(b=>{const on=(!!SNSNEWS&&!SNSNEWS.shown)||snsFolNew()>0;b.classList.toggle('has-new',on);
   if(b.setAttribute)on?b.setAttribute('aria-label',t('sns.news.tab')):b.removeAttribute&&b.removeAttribute('aria-label')});
 /* 返事の日記を、前に見た数と比べる。取り消された分は、前に見た数も下げる(また付いた時に、知らせられるように) */
 function snsNewsFrom(items){let n=0,id='',down=false;const faces=new Set(),got={};
@@ -13182,7 +13210,7 @@ function snsNewsFrom(items){let n=0,id='',down=false;const faces=new Set(),got={
   return n?{n,faces:[...faces],id,got,shown:false}:null}
 /* 見せた(知らせの行を出した・自分のページで数を見た) */
 function snsNewsSeen(got){Object.assign(SNSSEEN,got);snsKeep()}
-function snsNewsCheck(){if(!snsMember())return;const q=++snsNewsQ,src=SNSSRC;
+function snsNewsCheck(){if(!snsMember())return;const q=++snsNewsQ,src=SNSSRC;snsMeNew();
   snsApi.page(null,null).then(r=>{if(q!==snsNewsQ||src!==SNSSRC||!snsMember())return;
     const x=snsNewsFrom(r.items);if(!x&&(!SNSNEWS||SNSNEWS.shown))return; // 今見せている知らせは、そのまま
     SNSNEWS=x;snsDot();if(x&&tab==='sns'&&!snsV.who&&!document.body.classList.contains('open'))snsDraw()},()=>{})} // 圏外などは、次に開いた時に
@@ -13295,7 +13323,7 @@ function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); /
 function nameOne(){if(!snsMember())return;const n=cleanNick(SNSME.name);if(n&&S.nick!==n){S.nick=n;nickDraft=null;save()}}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
-  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'||fn==='sn_face_put'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
+  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'||fn==='sn_face_put'||fn==='sn_seen'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
       if(fn==='sn_join'&&!was&&snsMember())snsUnpub();if(!was)snsNamesKeep()}} // 参加した(入り直した)時:日記に残っていた古い印を外す。参加しただけでは、1件も出ない(設計 4-1)
   else if(fn==='sn_leave'){SNSME={member:false,closed:false};snsMeQ=q||snsQ+1;SNSLAST=SNSNEWS=null;SNSSEEN={};snsKeep();snsDot();snsUnpub()}}
 const snsNo=()=>Promise.reject(new Error('bad_arg')); // 一覧に無い気持ち・理由は、送らない
@@ -13314,6 +13342,8 @@ const snsApi={
   flow:(tab,same,next)=>snsCall('sn_flow',{p_tab:tab||'all',p_same:same===true,p_next:next||null}), // tab 'all'=みんな / 'follow'=フォロー中。same=同じタイプだけ
   page:(who,next)=>snsCall('sn_page',{p_who:who||null,p_next:next||null}),                          // who が無ければ自分
   people:()=>snsCall('sn_people'),
+  suggest:()=>snsCall('sn_suggest'),                                                               // 人をさがす(すすめる人)
+  seen:()=>snsCall('sn_seen'),                                                                     // フォロワーの一覧を開いた印
   follow:(who,on)=>snsCall('sn_follow',{p_who:who,p_on:on!==false}),
   block:(who,on)=>snsCall('sn_block',{p_who:who,p_on:on!==false}),
   mute:(who,on)=>snsCall('sn_mute',{p_who:who,p_on:on!==false}),
@@ -13348,8 +13378,9 @@ function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=
            step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた・取り消した1件(「届けました」「取り消しました」の行は、押した直後だけ出す)/ liked=今、グーを押した1件(「グーしました」の行も、押した直後だけ)/ told=今「みんな」で出した日記の番号(読み直した後に、どこに出たかを一言。snsToTop)/ today=今日、記録した人の数(流れの返事)/ inToday=その返事を読んだ時に、自分も今日の食事を記録していたか(logged を読むだけ。数え方は足さない)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
    SNSLAST: 流れの最初の1回ぶんの返事の写し。圏外の時に、前に読んだ分を出すためだけに持つ(設計 4-3 の割り込み)。元はサーバー
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
-const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{}});
+const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sbusy:false,soff:false});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
+let snsP=null; // 開いている窓:つながりの一覧 {tab,follows,followers,feels}
 let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
 const SNSTYPEKEYS=['goal','pace','tags']; // 人に見えるタイプの分類(sn_me の type と同じ。言い方 tone は出さない)。参加の流れ・カード・見本の返事 type が、これを読む
 const SNSSTEPS=3; // 参加の流れの段階の数(1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印)
@@ -13388,12 +13419,65 @@ function snsMore(){if(snsV.who)snsPageLoad(true);else snsLoad(true)}
 /* 下のメニューの「みんな」を押した時。もう「みんな」にいれば、人のページを閉じて流れへ戻る。読んだ分は、新しくする */
 function snsEnter(same){if(!snsOn())return;
   if(SNSME&&!snsMember()&&(SNSME.closed||SNSME.member))snsApi.me().then(snsDraw,()=>{}); // 新しい参加を待ってもらっている・止められた:運営が戻したかを、開くたびに確かめる(端末の写しを信じたままにしない)
-  if(same&&snsV.who){snsV.who='';snsV.page=null}if(!same&&SNSNEWS&&SNSNEWS.shown)SNSNEWS=null;if(snsV.who?snsV.page:snsV.items)snsRefresh();snsNewsCheck()}
+  if(same&&snsV.who){snsV.who='';snsV.page=null}snsV.find=false;snsV.sug=null;if(!same&&SNSNEWS&&SNSNEWS.shown)SNSNEWS=null;if(snsV.who?snsV.page:snsV.items)snsRefresh();snsNewsCheck()}
 /* 「みんな」の画面で日記を出した後:人のページを閉じ、「みんな」の流れのいちばん上へもどして、自分の日記を見せる(さがさせない)。
    知らせは、読み直した返事を見てから(snsLoad):いちばん上が今出した日記なら「いちばん上にあります」、ちがえば(前に出した日記を直した時・読めなかった時)今までの言葉 */
 function snsToTop(id){if(!snsMember())return;snsV.who='';snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;snsV.items=null;snsV.next=null;snsV.told=id;backWant=null;render();scrollTo(0,0)} // backWant: 窓を閉じた後の「開く前の位置へ戻す」を止める(上へもどしたままにする)
 const snsTold=L=>{const id=snsV.told;if(!id)return;snsV.told='';const e=L&&L[0];snsSay(e&&e.mine&&e.id===id?t('sns.said.top'):t('sns.said.flow'))};
-function snsOpenPage(who){if(!snsMember())return;if(!snsV.who)snsV.y=scrollY;snsV.who=who||SNSME.who;snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;render();scrollTo(0,0)}
+function snsOpenPage(who){if(!snsMember())return;if(!snsV.who)snsV.y=scrollY;snsV.who=who||SNSME.who;snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;render();scrollTo(0,0);if(snsV.who===SNSME.who)snsMeNew()}
+/* ===== 人とつながる(流れの図 10-6):人をさがす・つながりの一覧・フォローの知らせ =====
+   人どうしの関係は、端末に置かない。人数と「新しいフォロワー」の数は、サーバーの「自分」の返事(SNSME.n・SNSME.news)を読むだけ。
+   SNSSUGS=すすめる理由(sn_suggest の why と同じ鍵) / SNSTIES=一覧の窓の切りかえ [sn_people の鍵, 名前, 0人の時の言葉, SNSME.n の鍵, 自分のページでの名前] */
+const SNSSUGS=[['type',t('sns.sug.type')],['start',t('sns.sug.start')],['recent',t('sns.sug.recent')]];
+const SNSTIES=[['follows',t('sns.following'),t('sns.ppl.none.follows'),'follows',t('sns.following')],['followers',t('sns.ppl.followers'),t('sns.ppl.none.followers'),'followers',t('sns.ppl.followers')],['feels',t('sns.ppl.feels'),t('sns.ppl.none.feels'),'got',t('sns.ppl.got')]];
+const SNSSUGTOP=3; // 流れの上に出す、すすめる人の数(続きは「人をさがす」の画面)
+const FINDICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+const snsN=k=>{const n=SNSME&&isObj(SNSME.n)?Math.floor(+SNSME.n[k]):0;return n>0?n:0};
+const snsFolNew=()=>{const n=snsMember()&&isObj(SNSME.news)?Math.floor(+SNSME.news.fol):0;return n>0?n:0};
+/* 「自分」を読み直す(人数と、新しいフォロワーの数)。変わった時だけ、画面を作り直す */
+function snsMeNew(){if(!snsMember())return;const sig=()=>JSON.stringify([SNSME&&SNSME.n,SNSME&&SNSME.news]),was=sig();snsApi.me().then(()=>{snsDot();if(snsMember()&&sig()!==was&&tab==='sns')snsDraw()},()=>{})}
+/* 人の行(形は、ここ1つ)。すすめる人も、一覧の窓も、これで出す。tag=名前の下の小さい札。左を押すとその人のページ、右でフォローする・外す */
+const snsPRow=(p,tag)=>{const w=esc(p.who),name=p.name?esc(p.name):t('sns.set.left');
+  return `<div class="snspr"><button class="snsprw" data-act="snspgo" data-who="${w}">${snsFace(p)}<span class="snsprn"><b>${name}</b>${tag?`<small>${tag}</small>`:''}</span></button><button class="chip${p.following?'':' on'} snsprf" data-act="snspfol" data-who="${w}" aria-pressed="${!!p.following}">${p.following?'✓ '+t('sns.following'):t('sns.follow.go')}</button></div>`};
+const snsSugTag=p=>{const y=SNSSUGS.find(x=>x[0]===p.why);return [y?y[1]:'',nthTag(Math.floor(+p.nth)||0)].filter(Boolean).join(' · ')};
+const snsTieTag=(k,p)=>{if(k==='followers')return p.fresh?`<b class="snsnew">${t('sns.ppl.new')}</b>`:'';if(k==='feels'){const f=SNSFEELS.find(x=>x[0]===p.em);return f?`<i class="snsem" title="${f[2]}">${f[1]}</i>`:''}return ''};
+/* すすめる人を読む。読めなかった時は、空にして知らせる(読み直しを、くり返さない) */
+function snsSugLoad(){if(snsV.sbusy||!snsMember())return;snsV.sbusy=true;
+  snsApi.suggest().then(r=>{snsV.sbusy=false;snsV.sug=isObj(r)&&Array.isArray(r.items)?r.items.filter(p=>isObj(p)&&typeof p.who==='string'):[];snsV.soff=false;snsDraw()},
+    e=>{snsV.sbusy=false;const m=e&&e.message;if(m==='not_member'||m==='stopped')return snsFail(e);snsV.sug=[];snsV.soff=true;snsDraw()})}
+/* 流れの上の箱:フォロー中が0人の人に、すすめる人を3人。ここでフォローした後も、その回は出したままにする(押した結果が見えるように) */
+const snsSugTop=()=>{const L=snsV.sug;if(!Array.isArray(L)||!L.length||!(snsN('follows')===0||L.some(p=>p.following)))return '';
+  return `<div class="card snssug"><h2 class="snssh">${t('sns.find.h')}</h2>${L.slice(0,SNSSUGTOP).map(p=>snsPRow(p,snsSugTag(p))).join('')}<button class="btn ghost snsrow" data-act="snsfind">${L.length>SNSSUGTOP?t('sns.find.more'):t('sns.find.btn')}</button></div>`};
+/* 知らせの帯:新しいフォロワー(反応の知らせの上に出す)。押すと、フォロワーの一覧 */
+const snsFolRow=()=>{const n=snsFolNew();if(!n)return '';const nm=String(SNSME.news.name||'');
+  return `<button class="card snsnews" data-act="snsppl" data-v="followers"><span class="snsnf snsnfi" aria-hidden="true">${SNSICON}</span><span class="snsnt" role="status">${n===1&&nm?t('sns.news.fol1',{name:esc(nm)}):t('sns.news.foln',{n})}</span><span class="snsnv">${t('sns.news.folsee')} ›</span></button>`};
+/* 「人をさがす」の画面 */
+function snsFindView(){const L=snsV.sug;
+  return `<div class="datebar top snsbar"><button class="chip snsb" data-act="snsback">${t('sns.back')}</button><h1>${t('sns.find.btn')}</h1></div>
+  <p class="note">${t('sns.find.lead',{tab:t('sns.following')})}</p>
+  ${L===null?snsWaitNote():L.length?`<div class="card snssug">${L.map(p=>snsPRow(p,snsSugTag(p))).join('')}</div>`:`<div class="card"><p class="empty" style="margin:0">${snsV.soff?t('sns.off.none'):t('sns.find.none')}</p></div>`}
+  ${snsLive()?`<button class="btn ghost snsrow" data-act="snslink">${t('sns.link.btn')}</button><p class="note">${t('sns.find.qr')}</p>`:''}`}
+function snsFindOpen(){if(!snsMember())return;snsV.find=true;snsV.fy=scrollY;snsV.sug=null;render();scrollTo(0,0)}
+/* 自分のページの人数(自分にだけ出す。人のページには出さない=順位にしない)。押すと、一覧の窓 */
+const snsTiesRow=()=>isObj(SNSME.n)?`<div class="snsties">${SNSTIES.map(x=>`<button data-act="snsppl" data-v="${x[0]}"><b class="num">${snsN(x[3])}</b><small>${x[4]}</small></button>`).join('')}</div>`:'';
+/* つながりの一覧の窓。フォロワーを開いた時に、開いた印を送る(sn_seen)。「新しい」の札は、この回だけ残る */
+function snsPplSheet(k){if(!snsMember())return;const tb=SNSTIES.some(x=>x[0]===k)?k:'follows';
+  snsApi.people().then(r=>{if(!snsMember())return;snsP={tab:tb};SNSTIES.forEach(x=>{snsP[x[0]]=Array.isArray(r[x[0]])?r[x[0]]:[]});snsPplDraw();openSheet();snsPplSeen()},snsFail)}
+function snsPplSeen(){if(snsP&&snsP.tab==='followers'&&snsFolNew())snsApi.seen().then(()=>{snsDot();if(tab==='sns')snsDraw()},()=>{})}
+function snsPplDraw(){const s=snsP;if(!s)return;const y=SNSTIES.find(x=>x[0]===s.tab),L=s[s.tab];
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.ppl.title')}</h3>${closeBtn()}</div><div class="sh-b"><div class="snsseg snspt" role="group" aria-label="${t('sns.ppl.title')}">${SNSTIES.map(x=>`<button class="chip${s.tab===x[0]?' on':''}" data-act="snsptab" data-v="${x[0]}" aria-pressed="${s.tab===x[0]}">${x[1]}</button>`).join('')}</div>
+    ${L.length?`<div class="snsplist">${L.map(p=>snsPRow(p,snsTieTag(s.tab,p))).join('')}</div>`:`<p class="empty">${y[2]}</p>`}${s.tab==='feels'?`<p class="note">${t('sns.ppl.feels.note')}</p>`:''}</div>`}
+function snsPplTab(k){if(!snsP||!SNSTIES.some(x=>x[0]===k)||snsP.tab===k)return;snsP.tab=k;snsPplDraw();snsPplSeen()}
+const snsPplOpen=()=>!!snsP&&document.body.classList.contains('open')&&!!$('#sheet .snspt');
+/* 人の行を押した:その人のページへ(窓からなら、窓を閉じてから) */
+function snsPGo(who){if(!snsMember()||!who)return;if(snsPplOpen())closeSheet();snsOpenPage(who===SNSME.who?'':who)}
+/* 人の行の「フォローする」:フォローする・外す。同じ人の行は、すすめ・窓のどちらも一度に変える。行は消さない(押しまちがえても、その場で戻せる) */
+function snsPFol(who){if(!snsMember()||!who||who===SNSME.who)return;
+  const L=[...(snsV.sug||[]),...(snsP?SNSTIES.flatMap(x=>snsP[x[0]]||[]):[])].filter(p=>p.who===who);if(!L.length)return;
+  snsApi.follow(who,!L[0].following).then(r=>{L.forEach(p=>{p.following=!!r.following});if(snsP&&r.following&&!snsP.follows.some(p=>p.who===who))snsP.follows.unshift({who,name:L[0].name,face:L[0].face,following:true}); // 窓の「フォロー中」にも、すぐ並べる
+    if(snsV.tab==='follow'){snsV.items=null;snsV.next=null}
+    if(snsPplOpen())snsPplDraw();snsDraw();snsMeNew()},snsFail)}
+
 /* ===== 人のページへのリンクとQR(フォローしてもらう)=====
    リンクは「アプリの場所#u=人の番号」。人の番号は、流れの返事に出ている公開の番号で、引き継ぎ用のID(C.token)ではない。サーバーは変えない */
 const whoLink=()=>appUrl()+WHOLINK+SNSME.who;
@@ -13429,7 +13513,7 @@ function qrSvg(text){const B=[...encodeURI(text)].map(c=>c.charCodeAt(0)),SZ=37,
   const draw=m=>{sq.forEach(([y,x],i)=>{const v=i<out.length*8?out[i>>3]>>(7-i%8)&1:0;M[y][x]=v^(MK[m](y,x)===0?1:0)});fmt(m)};
   let best=0,min=1/0;for(let m=0;m<8;m++){draw(m);const n=bad();if(n<min){min=n;best=m}}draw(best);
   return `<svg viewBox="-4 -4 ${SZ+8} ${SZ+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M-4-4h${SZ+8}v${SZ+8}h-${SZ+8}z"/><path fill="#000" d="${M.map((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`}
-function snsClosePage(){const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
+function snsClosePage(){if(!snsV.who&&snsV.find){snsV.find=false;render();return scrollTo(0,snsV.fy)}const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
 
 /* 参加の流れ(設計 4-1。招待は無い)。段階:0=説明 → 1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印 → 参加。途中で閉じたら、次は0から */
 const snsNameDraft=()=>String(snsV.name??S.nick??''); // はじめは呼び名を入れておく(本人が見て、変えられる)
@@ -13562,8 +13646,8 @@ const snsAskAuto=()=>typeof S.snsAuto==='boolean'?'':`<div class="card snsj">${s
 function snsFlowView(){const L=snsV.items,at=(L||[]).findIndex(e=>!e.mine),seg=(v,l)=>`<button class="chip${snsV.tab===v?' on':''}" data-act="snstab" data-v="${v}" aria-pressed="${snsV.tab===v}">${l}</button>`;
   const none=snsV.off?t('sns.off.none'):snsV.tab==='follow'?t('sns.empty.follow',{all:t('sns.tab')}):snsSame()?t('sns.empty.same',{same:t('sns.flow.same')}):t('sns.empty.all');
   return `<div class="datebar top snstop"><h1>${t('sns.title')}</h1><div class="dc"><button class="chip snsb" data-act="snspage">${t('sns.mine')}</button><button class="chip snsb" id="snsnew" data-act="snsnew">${t('sns.reload')}</button></div></div>
-  ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}</div>
-  ${snsNewsRow()}${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${snsOffNote(L)}
+  ${snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`}${snsPullBox()}<div class="snstabs"><div class="snsseg" role="group" aria-label="${t('sns.flow.aria')}">${seg('follow',t('sns.following'))}${seg('all',t('sns.tab'))}</div>${snsV.tab==='all'&&cleanType(S.type).goal?`<button class="chip snssame${snsV.same?' on':''}" data-act="snssame" aria-pressed="${snsV.same}">${snsV.same?'✓ ':''}${t('sns.flow.same')}</button>`:''}<button class="chip snsfind" data-act="snsfind">${FINDICO}${t('sns.find.btn')}</button></div>
+  ${snsFolRow()}${snsNewsRow()}${snsSugTop()}${snsV.today>0&&!snsV.off?`<p class="snstoday">${snsTodayTx()}</p>`:''}${snsOffNote(L)}
   <div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.busy}">${L===null?snsWaitNote():L.length?L.map((e,i)=>snsCard(e)+(i===at?snsAskHint():'')+(i===Math.max(at,Math.min(1,L.length-1))?snsAskAuto():'')).join(''):`<div class="card"><p class="empty" style="margin:0">${none}</p></div>${snsAskAuto()}`}</div>${snsMoreBtn(snsV.next,L)}`}
 /* 「今日は◯人が記録しました」。自分が入っているかで、言葉を分ける(自分が入っているかは、返事を読んだ時の logged。数は返事の today) */
 const snsTodayTx=()=>{const n=snsV.today,b=`<b class="num">${n}</b>`;return !snsV.inToday?t('sns.flow.today',{n:b,count:n}):n>1?t('sns.flow.todayMe',{n:b}):t('sns.flow.todayFirst')};
@@ -13578,7 +13662,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   if(!P)return bar+snsWaitNote();
   if(!p)return bar+`<div class="card"><p class="empty" style="margin:0">${snsV.off?t('sns.off.none'):t('sns.page.none')}</p></div>`;
   const ty=snsTypeLine(p.type),name=esc(p.name);let day='';
-  return bar+snsPullBox()+`<div class="card snsp">${p.me?`<button class="snswho" data-act="snsset" aria-label="${t('sns.me.edit')}"><span class="facep">${snsFace(p)}<i class="pen" aria-hidden="true">${PICO}</i></span><h2>${name}</h2></button>`:`<div class="snswho">${snsFace(p)}<h2>${name}</h2></div>`}${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
+  return bar+snsPullBox()+`<div class="card snsp">${p.me?`<button class="snswho" data-act="snsset" aria-label="${t('sns.me.edit')}"><span class="facep">${snsFace(p)}<i class="pen" aria-hidden="true">${PICO}</i></span><h2>${name}</h2></button>`:`<div class="snswho">${snsFace(p)}<h2>${name}</h2></div>`}${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}${p.me?snsTiesRow():''}
     <div class="snspa">${p.me?`<button class="btn ghost snsfol" data-act="snsset">${t('sns.me.edit')}</button>${snsLive()?`<button class="btn snsfol" data-act="snslink">${t('sns.link.btn')}</button>`:''}`
       :`<button class="btn${p.following?' ghost':''} snsfol" data-act="snsfollow" aria-pressed="${!!p.following}">${p.following?'✓ '+t('sns.following'):t('sns.follow.go')}</button><button class="snsmore" data-act="snsmenu" data-who="${esc(p.who)}" aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div></div>
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
@@ -13587,6 +13671,8 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
 function vSns(){
   if(!snsMember()){if(!SNSME&&!snsV.busy){snsV.busy=true;const done=()=>{snsV.busy=false;if(!SNSME)SNSME={member:false,closed:false};snsDraw()};snsApi.me().then(done,done)}return snsJoinView()}
   if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+snsFab()}
+  if(snsV.find){if(snsV.sug===null)snsSugLoad();return snsFindView()}
+  if(snsV.sug===null&&isObj(SNSME.n)&&snsN('follows')===0)snsSugLoad(); // フォロー中が0人の人には、流れの上に、すすめる人を出す
   if(snsV.items===null)snsLoad();
   return snsFlowView()+snsFab()}
 /* 「みんな」の右下の「日記を書く」(参加中の人だけ)。今日の、どれに書くかを選んで、同じ窓を開く */
@@ -13617,7 +13703,7 @@ function snsUndo(who,id){const k=snsKey(who,id),g=snsV.gone[k];if(!snsMember()||
   if(g==='boo')return snsApi.react(who,id,0,null).then(r=>{snsReacted(who,id,r);snsCardDraw(who,id)},snsMissing(who,id));
   snsApi[g](who,false).then(()=>{delete snsV.gone[k];snsRefresh()},snsFail)}
 function snsFollow(){const p=snsV.page&&snsV.page.person;if(!snsMember()||!p||p.me)return;
-  snsApi.follow(p.who,!p.following).then(r=>{p.following=!!r.following;snsDraw();jelly('#view .snsfol','jr')},snsFail)}
+  snsApi.follow(p.who,!p.following).then(r=>{p.following=!!r.following;(snsV.sug||[]).forEach(x=>{if(x.who===p.who)x.following=p.following});snsDraw();jelly('#view .snsfol','jr');snsMeNew()},snsFail)}
 function snsZoom(who,id){const e=snsFind(who,id),img=e?snsPhoto(e,'f','zoomimg'):'';if(!img)return;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.card.photo',{name:esc(e.name)})}</h3>${closeBtn()}</div><div class="sh-b">${img}</div>`;openSheet();photoShow()}
 
@@ -13737,6 +13823,7 @@ const SNSACTS={
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
   snslink:()=>snsLinkSheet(),snslsend:()=>{navigator.share({title:APPNAME,text:t('sns.link.text',{name:SNSME.name,app:APPNAME}),url:whoLink()}).catch(()=>{})},snslcopy:(d,b)=>copyFrom(b,whoLink(),$('#snslk')),
+  snsfind:()=>snsFindOpen(),snsppl:d=>snsPplSheet(d.v||''),snsptab:d=>snsPplTab(d.v||''),snspgo:d=>snsPGo(d.who||''),snspfol:d=>snsPFol(d.who||''),
   snscheer:d=>cheerPub(d.k||''),snsset:d=>snsSetSheet(d.k==='keep'),snscfg:()=>snsSetSheet(false,true),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
@@ -13850,7 +13937,7 @@ const SNSDEMO={
    状態は端末の SNSMOCKKEY にだけ置く。自分の日記は S.days を読むだけ(写しを持たない)。
    持つ行の形(a=した人の番号):follow・block・mute=[a, 相手, いつ] / react=[a, 持ち主, 日記, gb, em, いつ] / report=[a, 持ち主, 日記, 理由, いつ]
      ruling=[持ち主, 日記(人への判断は null), 判断 ok|hide|stop|restore, いつ](足すだけ。後ろの行が、今の判断)
-     me={who, name, bio, face, state on|left|stopped, joined, agreed, left} / out={自分の日記の番号: はじめて出した時刻}(サーバーの pub_at) / stop=[止められた見本の人] / gate={closed, why, at}
+     me={who, name, bio, face, state on|left|stopped, joined, agreed, left, seen(フォロワーの一覧を最後に開いた時。サーバーの fol_seen_at)} / out={自分の日記の番号: はじめて出した時刻}(サーバーの pub_at) / stop=[止められた見本の人] / gate={closed, why, at}
    call(fn, args, as):as に人の番号を渡すと、その人として呼ぶ(テスト用。「ほかの人の流れは変わらない」を確かめる) */
 const snsMock=(()=>{
   let st=null;
@@ -13861,7 +13948,7 @@ const snsMock=(()=>{
     ['follow','block','mute','react','report','ruling'].forEach(k=>{st[k]=Array.isArray(st[k])?st[k].filter(Array.isArray):[]});
     st.stop=Array.isArray(st.stop)?st.stop.filter(x=>typeof x==='string'):[];
     if(!isObj(st.out))st.out={};if(!isObj(st.gate))st.gate=fresh().gate;
-    if(!(isObj(st.me)&&typeof st.me.who==='string'&&typeof st.me.name==='string'))st.me=null;
+    if(!(isObj(st.me)&&typeof st.me.who==='string'&&typeof st.me.name==='string'))st.me=null;else if(st.me.seen===undefined)st.me.seen=null;
     return st}
   const keep=()=>store(SNSMOCKKEY,JSON.stringify(st));
   const now=()=>Date.now(),isoT=ms=>new Date(ms).toISOString();
@@ -13930,10 +14017,18 @@ const snsMock=(()=>{
     if(D.react.some(r=>r[0]===v&&r[1]===e.who&&r[2]===e.id&&r[3]===-1))return false; // 自分がブーした日記
     return cleared(D,e.who)}                                   // 最初の3件
   /* 自分の日記に届いた気持ちの数。見本の人の分は、日記の番号から決まる(出してから少したつと届く。行は持たない) */
-  function got(D,e){const g={};D.react.forEach(r=>{if(r[1]===e.who&&r[2]===e.id&&r[4])g[r[4]]=(g[r[4]]||0)+1});
+  /* gave=日記1件に、気持ちの絵をくれた人の並び [人, 絵, いつ]。数(got)も、くれた人の一覧(sn_people の feels)も、ここから作る */
+  function gave(D,e){const L=D.react.filter(r=>r[1]===e.who&&r[2]===e.id&&r[4]).map(r=>[r[0],r[4],r[5]]);
     D.people.forEach(p=>{if(!p.demo||p.who===e.who||!canSee(D,p.who,e,false))return;const h=hash(e.id+p.who);if(h%3||now()-e.out<(h%7+1)*6e4)return;
-      const k=SNSFEELS[h%SNSFEELS.length][0];g[k]=(g[k]||0)+1});
-    return g}
+      L.push([p.who,SNSFEELS[h%SNSFEELS.length][0],e.out+(h%7+1)*6e4])});
+    return L}
+  function got(D,e){const g={};gave(D,e).forEach(x=>{g[x[1]]=(g[x[1]]||0)+1});return g}
+  /* 人 me に気持ちの絵をくれた人(今出している日記の分だけ)。[人, 絵, いつ] */
+  const gaveTo=(D,me)=>D.posts.filter(e=>e.who===me&&e.pub).flatMap(e=>gave(D,e));
+  /* フォローの行のうち、相手が参加中で、ブロックの無い物(人数・一覧・知らせが、同じ線を通る) */
+  const ties=(D,me,i)=>D.follow.filter(r=>r[i]===me).filter(r=>{const p=D.P.get(r[1-i]);return p&&p.state==='on'&&!blocked(D,me,p.who)});
+  /* 記録を始めた日(ms)。見本の人は「記録◯日目」から決める。自分は、はじめて食事を記録した日 */
+  const startOf=p=>{if(p.demo)return now()-p.rec*DAY;const d=Object.keys(S.days).filter(k=>getDay(k).foods.length>0).sort()[0];return d?Date.parse(d):null};
   /* 日記1件を、返事の形にする所(ここ1か所)。v が null なら、運営が見る形 */
   function item(D,v,e){const o=D.P.get(e.who),mine=v!=null&&v===e.who;
     const j={who:e.who,name:o.name,face:o.face||'',type:o.type,id:e.id,day:e.day,slot:e.slot,at:e.at,text:e.text,ats:e.ats,names:e.names,
@@ -13942,7 +14037,9 @@ const snsMock=(()=>{
     else if(v!=null){const r=D.react.find(r=>r[0]===v&&r[1]===e.who&&r[2]===e.id);j.my={gb:r?r[3]:null,em:r?r[4]:null}}
     return j}
   const meJson=D=>!st.me||st.me.state==='left'?{member:false,closed:!!st.gate.closed}
-    :{member:true,who:st.me.who,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,st.me.who),type:myType()};
+    :(()=>{const me=st.me.who,seen=+st.me.seen||0,fr=ties(D,me,1).filter(r=>r[2]>seen).sort((x,y)=>y[2]-x[2]);
+      return {member:true,who:me,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,me),type:myType(),
+        n:{follows:ties(D,me,0).length,followers:ties(D,me,1).length,got:gaveTo(D,me).length},news:{fol:fr.length,name:fr.length?D.P.get(fr[0][0]).name:''}}})();
   const nameOf=p=>{const n=String(p??'').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').replace(/\s+/g,' ').trim(),len=Array.from(n).length;if(len<1||len>LIMITS.snsName)bad('bad_name');return n};
   /* 自己紹介の形(下書きの _sn_bio と同じ決まり)。行ごとに、制御文字を落として空白をまとめる。空の行は持たない。snsBioLines 行をこえた分は、最後の行に続ける */
   const bioOf=p=>{const L=String(p??'').replace(/\r\n?|[\u2028\u2029]/g,'\n').split('\n').map(x=>x.replace(/[\u0000-\u001f\u007f-\u009f]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean),n=LIMITS.snsBioLines;
@@ -13969,7 +14066,7 @@ const snsMock=(()=>{
     /* 参加する。もう参加ずみなら、今の状態をそのまま返す(2回押しても1人) */
     sn_join(D,a){const m=st.me;if(m&&m.state==='on')return meJson(D);if(m&&m.state==='stopped')bad('stopped');
       if(a.p_agree!==true)bad('bad_agree');const n=nameOf(a.p_name);if(st.gate.closed)bad('closed');const at=tick();
-      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,bio:'',face:'',state:'on',joined:at,agreed:at,left:null};
+      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,bio:'',face:'',state:'on',joined:at,agreed:at,left:null,seen:null};
       return meJson(db())},
     sn_rename(D,a){meOf(D);st.me.name=nameOf(a.p_name);return meJson(db())},
     sn_bio(D,a){meOf(D);st.me.bio=bioOf(a.p_bio);return meJson(db())},
@@ -13999,7 +14096,22 @@ const snsMock=(()=>{
       return {person:{who,name:p.name,face:p.face||'',bio:told?'':p.bio||'',type:p.type,me:who===me,following:pair(D.follow,me,who),muted:pair(D.mute,me,who)},items:r.items,
         next:r.next?{day:r.next[0],at:isoT(r.next[1]),id:r.next[2]}:null}},
     sn_people(D,a,me){const list=(L,all)=>L.filter(r=>r[0]===me&&D.P.has(r[1])).sort((x,y)=>y[2]-x[2]).map(r=>D.P.get(r[1])).filter(p=>all||(p.state==='on'&&!blocked(D,me,p.who))).map(p=>({who:p.who,name:p.state==='on'?p.name:''}));
-      return {follows:list(D.follow,false),blocks:list(D.block,true),mutes:list(D.mute,true)}},
+      /* 人の行の形は1つ:who・name・face・following(こちらがフォロー中か)。followers には fresh、feels には em が付く */
+      const row=(w,more)=>{const p=D.P.get(w);return {who:w,name:p.name,face:p.face||'',following:pair(D.follow,me,w),...more}},seen=D.P.get(me).demo?0:+st.me.seen||0,last=new Map();
+      gaveTo(D,me).forEach(x=>{const p=D.P.get(x[0]),o=last.get(x[0]);if(p&&p.state==='on'&&!blocked(D,me,x[0])&&(!o||x[2]>o[2]))last.set(x[0],x)});
+      return {follows:ties(D,me,0).sort((x,y)=>y[2]-x[2]).map(r=>row(r[1])),
+        followers:ties(D,me,1).sort((x,y)=>y[2]-x[2]).slice(0,LIMITS.snsTies).map(r=>row(r[0],{fresh:r[2]>seen})),
+        feels:[...last.values()].sort((x,y)=>y[2]-x[2]).slice(0,LIMITS.snsTies).map(x=>row(x[0],{em:x[1]})),
+        blocks:list(D.block,true),mutes:list(D.mute,true)}},
+    /* フォロワーの一覧を開いた印。2回届いても同じ。返事は「自分」(news.fol が 0 になる) */
+    sn_seen(D,a,me){if(me!==st.me.who)bad('cannot');st.me.seen=tick();return meJson(db())},
+    /* 人をさがす(すすめる人)。写しを持たずに、毎回作る。出さない人・理由・並びは、下書きの sn_suggest と同じ */
+    sn_suggest(D,a,me){const I=D.P.get(me),goal=I.type.goal||'',d0=startOf(I),since=now()-LIMITS.snsSugDays*DAY,ord={type:1,start:2,recent:3},td=TODAY();
+      const L=D.people.filter(p=>p.who!==me&&p.state==='on'&&!pair(D.follow,me,p.who)&&!pair(D.mute,me,p.who)&&!blocked(D,me,p.who)).map(p=>{
+        const last=Math.max(0,...D.posts.filter(e=>e.who===p.who&&e.pub==='flow'&&e.out>since&&canSee(D,me,e,true)).map(e=>e.out)),d=startOf(p);
+        return {p,last,why:goal!==''&&p.type.goal===goal?'type':d0!=null&&d!=null&&Math.abs(d-d0)<=LIMITS.snsSugStart*DAY?'start':'recent'}}).filter(x=>x.last>0);
+      return {items:L.sort((x,y)=>ord[x.why]-ord[y.why]||y.last-x.last||(x.p.who<y.p.who?-1:1)).slice(0,LIMITS.snsSuggest)
+        .map(x=>({who:x.p.who,name:x.p.name,face:x.p.face||'',type:x.p.type,why:x.why,nth:x.p.demo?x.p.rec:recNth(td),following:false}))}},
     sn_follow(D,a,me){const w=a.p_who,on=a.p_on!==false;if(w==null||w===me)bad('cannot');
       if(on){const p=D.P.get(w);if(!p||p.state!=='on'||blocked(D,me,w))bad('cannot');
         if(!pair(st.follow,me,w)){if(st.follow.filter(r=>r[0]===me).length>=LIMITS.snsFollowMax)bad('busy');st.follow.push([me,w,tick()])}}

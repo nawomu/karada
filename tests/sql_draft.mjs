@@ -56,7 +56,7 @@ revoke all on function public._kr_h(text), public._kr_sid(text), public._kr_ai_s
 revoke all on function public.kr_join(text), public.kr_pull(text, bigint), public.kr_put(text, text, date, text, jsonb), public.kr_del(text, text),
   public.kr_settings(text, jsonb), public.kr_ai_make(text), public.kr_ai_off(text) from public, authenticated;`;
 const ANON_OK = ['kr_join', 'kr_pull', 'kr_put', 'kr_del', 'kr_settings', 'kr_ai_make', 'kr_ai_off', 'kr_create', 'kr_delete', 'kr_rotate', 'kr_changes', 'sn_put',
-  'sn_me', 'sn_join', 'sn_rename', 'sn_bio', 'sn_face', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
+  'sn_me', 'sn_join', 'sn_rename', 'sn_bio', 'sn_face', 'sn_leave', 'sn_flow', 'sn_page', 'sn_people', 'sn_seen', 'sn_suggest', 'sn_follow', 'sn_block', 'sn_mute', 'sn_react', 'sn_report'];
 const AUTH_OK = ['kr_admin', 'sn_admin_list', 'sn_admin_rule', 'sn_admin_gate', 'sn_admin_seen_name'];
 
 const lit = v => v === null || v === undefined ? 'null' : typeof v === 'boolean' || typeof v === 'number' ? String(v)
@@ -254,7 +254,8 @@ section('参加・やめる');
   eq('2: 参加前の sn_me', await W.call('sn_me', { p_token: A.t }), { closed: false, member: false });
   const j1 = await W.call('sn_join', { p_token: A.t, p_name: '  あ \u0007 さん\n  ', p_agree: true });
   ok('2: sn_join → member:true・state:on・cleared:false・名前はそろえる', j1.member === true && j1.state === 'on' && j1.cleared === false && j1.name === 'あ さん', j1);
-  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['bio', 'cleared', 'epoch', 'face', 'joined_at', 'member', 'name', 'state', 'type', 'who']);
+  eq('2: 自分の返事の鍵', Object.keys(j1).sort(), ['bio', 'cleared', 'epoch', 'face', 'joined_at', 'member', 'n', 'name', 'news', 'state', 'type', 'who']);
+  eq('2: 参加したばかりの人数と知らせは 0', [j1.n, j1.news], [{ follows: 0, followers: 0, got: 0 }, { fol: 0, name: '' }]);
   const j2 = await W.call('sn_join', { p_token: A.t, p_name: 'べつの名前', p_agree: true });
   ok('2: もう1回 → 同じ who・名前は変えない・人の行は1つ', j2.who === j1.who && j2.name === 'あ さん' && await W.one(`select count(*)::int from public.sn_member where space='${A.space}'`) === 1, j2);
   const B0 = await W.person('い', { join: false });
@@ -432,7 +433,7 @@ section('関係');
   const ff = await W.flow(A, 'follow');
   ok('10: 「フォロー中」に、フォローした人の flow と、自分の flow が出る。ほかの人は出ない', ff.some(x => x.who === B.who && x.id === idB) && ff.every(x => [A.who, B.who].includes(x.who)) && ff.some(x => x.who === A.who), ff.map(x => x.name));
   ok('10: 人のページの person.following', (await W.page(A, B.who)).person.following === true && (await W.page(B, A.who)).person.following === false);
-  eq('10: sn_people の follows', (await W.call('sn_people', { p_token: A.t })).follows, [{ who: B.who, name: 'びー' }]);
+  eq('10: sn_people の follows', (await W.call('sn_people', { p_token: A.t })).follows, [{ who: B.who, name: 'びー', face: '', following: true }]);
   await W.call('sn_follow', { p_token: A.t, p_who: B.who, p_on: false });
   ok('10: p_on=false で消える', !(await W.has(A, B, idB, 'follow')) && await W.one(`select count(*)::int from public.sn_follow where a='${A.who}'`) === 0);
   eq('10: 自分自身 → cannot', (await W.call('sn_follow', { p_token: A.t, p_who: A.who })).ERR, 'cannot');
@@ -787,7 +788,7 @@ section('流れの続き・運営の一覧・数の上限');
   /* 0人・1人 */
   const P1 = await X.person('ひとり');
   const f0 = await X.call('sn_flow', { p_token: P1.t });
-  eq('22: 人が1人・日記0件でも、流れとページが返る', [f0, (await X.call('sn_page', { p_token: P1.t })).items, await X.call('sn_people', { p_token: P1.t })], [{ items: [], next: null, today: 0 }, [], { follows: [], blocks: [], mutes: [] }]);
+  eq('22: 人が1人・日記0件でも、流れとページが返る', [f0, (await X.call('sn_page', { p_token: P1.t })).items, await X.call('sn_people', { p_token: P1.t })], [{ items: [], next: null, today: 0 }, [], { follows: [], followers: [], feels: [], blocks: [], mutes: [] }]);
   eq('22: 運営の一覧(日記0件)', (await X.admin('sn_admin_list')).wait, []);
   const P2 = await X.person('ふたり'), slots = ['m0', 'm1', 'm2', 'm3'], made = [];
   /* 45件。3件ずつ同じ時刻(同じまとまりの中で書く) */
@@ -1300,6 +1301,80 @@ section('確かめ待ち 切');
   await X.db.exec(`update public.sn_member set joined_at = now() - interval '10 days' where id in ('${V.who}', '${W2.who}')`);
   for (const p of [V, W2]) await X.call('sn_report', { p_token: p.t, p_who: N.who, p_id: id, p_why: 'ad' });
   ok('切: 参加7日以上の2人の通報で、先に隠れる(確かめが無くても数える)', (await X.page(N)).find(x => x.id === id).state === 'hidden' && (await X.admin('sn_admin_list')).wait.some(x => x.id === id));
+  await X.db.close();
+}
+
+section('人とつながる(10-6):人をさがす・フォロワー・フォローの知らせ');
+{
+  const X = await world(true, { review: false }), d0 = await X.day(0), id0 = `post-${d0}-m0`;
+  const lose = { goal: 'lose', pace: '', tags: [] };
+  const P1 = await X.person('いち', { type: lose }), P2 = await X.person('に', { type: lose }), P3 = await X.person('さん', { type: { goal: 'muscle', pace: '', tags: [] } }),
+    P4 = await X.person('よん'), P5 = await X.person('ご', { type: lose }), P6 = await X.person('ろく', { join: false });
+  for (const p of [P1, P2, P3, P4, P5]) await X.food(p, 'f0', d0, 0);
+  await X.food(P4, 'fold', await X.day(100), 0);                                     // よん は、ずっと前から記録している
+  for (const p of [P1, P2, P3, P4]) await X.diary(p, d0, 'm0', 'あさ', 'flow');        // ご は、流れに何も出していない
+  const sug = async p => { const r = await X.call('sn_suggest', { p_token: p.t }); return r.ERR ? r : r.items.map(x => [x.name, x.why]); };
+  const me = async p => X.call('sn_me', { p_token: p.t }), ppl = async p => X.call('sn_people', { p_token: p.t });
+  const s1 = await X.call('sn_suggest', { p_token: P1.t });
+  eq('さがす: 目的が同じ → 同じころ始めた → 最近書いた、の順。自分と、流れに出していない人は出ない', s1.items.map(x => [x.name, x.why]), [['に', 'type'], ['さん', 'start'], ['よん', 'recent']]);
+  eq('さがす: 人の行の鍵', Object.keys(s1.items[0]).sort(), ['face', 'following', 'name', 'nth', 'type', 'who', 'why']);
+  ok('さがす: 記録◯日目が付く。保存先の番号は出ない', s1.items.every(x => x.nth >= 1 && x.following === false) && !JSON.stringify(s1).includes(P2.space), s1.items.map(x => x.nth));
+  eq('さがす: 目的を選んでいない人には、type の理由が付かない', (await sug(P4)).map(x => x[1]).includes('type'), false);
+  eq('さがす: 参加していない人 → not_member', [(await X.call('sn_suggest', { p_token: P6.t })).ERR, (await X.call('sn_seen', { p_token: P6.t })).ERR], ['not_member', 'not_member']);
+  await X.call('sn_follow', { p_token: P1.t, p_who: P2.who });
+  await X.call('sn_mute', { p_token: P1.t, p_who: P3.who });
+  eq('さがす: フォロー中の人・非表示にした人は出ない', await sug(P1), [['よん', 'recent']]);
+  await X.call('sn_mute', { p_token: P1.t, p_who: P3.who, p_on: false });
+  await X.call('sn_block', { p_token: P4.t, p_who: P1.who });
+  eq('さがす: ブロックされた相手は出ない(どちら向きも)', [await sug(P1), (await sug(P4)).some(x => x[0] === 'いち')], [[['さん', 'start']], false]);
+  await X.call('sn_block', { p_token: P4.t, p_who: P1.who, p_on: false });
+  await X.db.exec(`update public.kr_entry set pub_at = now() - interval '31 days' where space = '${P3.space}' and id = '${id0}'`);
+  eq('さがす: 30日より前に出しただけの人は出ない', (await sug(P1)).some(x => x[0] === 'さん'), false);
+  await X.db.exec(`update public.kr_entry set pub_at = now() where space = '${P3.space}' and id = '${id0}'`);
+  await X.admin('sn_admin_rule', { p_who: P3.who, p_id: null, p_verdict: 'stop' });
+  eq('さがす: 止められた人は出ない', (await sug(P1)).some(x => x[0] === 'さん'), false);
+  await X.admin('sn_admin_rule', { p_who: P3.who, p_id: null, p_verdict: 'restore' });
+
+  /* フォローの知らせ */
+  eq('知らせ: フォローした側の人数', (await me(P1)).n, { follows: 1, followers: 0, got: 0 });
+  const m2 = await me(P2);
+  eq('知らせ: フォローされた側に、新しいフォロワーが1人(名前つき)', [m2.n, m2.news], [{ follows: 0, followers: 1, got: 0 }, { fol: 1, name: 'いち' }]);
+  await X.call('sn_follow', { p_token: P3.t, p_who: P2.who });
+  eq('知らせ: 2人目。名前は新しい方', (await me(P2)).news, { fol: 2, name: 'さん' });
+  const pp = await ppl(P2);
+  eq('一覧: フォロワーは新しい順。こちらがフォロー中かと、新しいかが付く', pp.followers, [{ who: P3.who, name: 'さん', face: '', following: false, fresh: true }, { who: P1.who, name: 'いち', face: '', following: false, fresh: true }]);
+  eq('一覧: 読んだだけでは、知らせは消えない', (await me(P2)).news.fol, 2);
+  const sn1 = await X.call('sn_seen', { p_token: P2.t }), sn2 = await X.call('sn_seen', { p_token: P2.t });
+  eq('一覧: 開いた印(sn_seen)を2回送っても同じ。知らせが 0 になる', [sn1.news, sn2.news, sn1.member, sn1.n.followers], [{ fol: 0, name: '' }, { fol: 0, name: '' }, true, 2]);
+  eq('一覧: 見た後は、新しいの札が付かない', (await ppl(P2)).followers.map(x => x.fresh), [false, false]);
+  await X.call('sn_follow', { p_token: P2.t, p_who: P1.who });
+  eq('一覧: 返すと、その行が「フォロー中」になる(たがいにフォロー)', (await ppl(P2)).followers.map(x => [x.name, x.following]), [['さん', false], ['いち', true]]);
+  await X.call('sn_follow', { p_token: P4.t, p_who: P2.who });
+  eq('知らせ: 見た後の、新しいフォローだけを数える', (await me(P2)).news, { fol: 1, name: 'よん' });
+  await X.call('sn_follow', { p_token: P4.t, p_who: P2.who, p_on: false });
+  eq('知らせ: 相手が見る前に外すと、知らせも消える', (await me(P2)).news, { fol: 0, name: '' });
+  await X.call('sn_follow', { p_token: P4.t, p_who: P2.who });
+  await X.call('sn_block', { p_token: P2.t, p_who: P4.who });
+  eq('知らせ: ブロックすると、知らせ・一覧・人数から消える', [(await me(P2)).news.fol, (await ppl(P2)).followers.length, (await me(P2)).n.followers], [0, 2, 2]);
+  await X.admin('sn_admin_rule', { p_who: P3.who, p_id: null, p_verdict: 'stop' });
+  eq('知らせ: 止められた人は、フォロワーの一覧と人数に出ない', [(await ppl(P2)).followers.map(x => x.name), (await me(P2)).n.followers], [['いち'], 1]);
+  await X.admin('sn_admin_rule', { p_who: P3.who, p_id: null, p_verdict: 'restore' });
+  eq('知らせ: ほかの人の fol_seen_at は動かない(自分の行だけ)', await X.one(`select count(*)::int from public.sn_member where fol_seen_at is not null`), 1);
+
+  /* 気持ちをくれた人 */
+  await X.call('sn_react', { p_token: P1.t, p_who: P2.who, p_id: id0, p_em: 'joy' });
+  await X.call('sn_react', { p_token: P3.t, p_who: P2.who, p_id: id0, p_gb: 1 });
+  const fe = await ppl(P2);
+  eq('気持ち: くれた人が出る(絵と、こちらがフォロー中か)。グーだけの人は出ない', [fe.feels, (await me(P2)).n.got], [[{ who: P1.who, name: 'いち', face: '', following: true, em: 'joy' }], 1]);
+  await X.call('sn_react', { p_token: P3.t, p_who: P2.who, p_id: id0, p_em: 'love' });
+  eq('気持ち: 新しい順。1人1行', (await ppl(P2)).feels.map(x => [x.name, x.em]), [['さん', 'love'], ['いち', 'joy']]);
+  ok('気持ち: グー・ブーは、返事のどこにも出ない', !/"gb"/.test(JSON.stringify(await ppl(P2))));
+  await X.diary(P2, d0, 'm0', 'あさ', '');
+  eq('気持ち: 日記を非公開にした間は、くれた人も数も返さない', [(await ppl(P2)).feels, (await me(P2)).n.got], [[], 0]);
+  await X.diary(P2, d0, 'm0', 'あさ', 'flow');
+  eq('気持ち: 公開に戻すと、また出る', [(await ppl(P2)).feels.length, (await me(P2)).n.got], [2, 2]);
+  eq('形: sn_people の鍵', Object.keys(fe).sort(), ['blocks', 'feels', 'followers', 'follows', 'mutes']);
+  ok('形: 返事に、保存先の番号・ID が出ない', ![P1, P2, P3].some(p => JSON.stringify([fe, m2, s1]).includes(p.space) || JSON.stringify([fe, m2, s1]).includes(p.t)));
   await X.db.close();
 }
 

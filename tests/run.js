@@ -5978,11 +5978,11 @@ test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義
   const file = path.join(__dirname, '..', 'server', 'draft_sns.sql');
   if (fs.existsSync(file)) {
     const sql = fs.readFileSync(file, 'utf8'), lim = k => +sql.match(new RegExp(`when '${k}'\\s+then (\\d+)`))[1];
-    const same = { sn_page: 'snsPage', sn_say: 'snsSay', sn_lines: 'lineMax', sn_name: 'snsName', sn_names: 'snsNames', sn_photo_days: 'snsPhotoDays', sn_first: 'snsFirst', sn_rep_days: 'snsRepDays', sn_rep_n: 'snsRepN', sn_follow_max: 'snsFollowMax', sn_report_day: 'snsReportDay', sn_admin: 'snsAdmin', sn_chat: 'chatMax', sn_out_day: 'snsOutDay', sn_hide_max: 'snsHideMax', sn_bio: 'snsBio', sn_bio_lines: 'snsBioLines', sn_review: 'snsReview' };
+    const same = { sn_page: 'snsPage', sn_say: 'snsSay', sn_lines: 'lineMax', sn_name: 'snsName', sn_names: 'snsNames', sn_photo_days: 'snsPhotoDays', sn_first: 'snsFirst', sn_rep_days: 'snsRepDays', sn_rep_n: 'snsRepN', sn_follow_max: 'snsFollowMax', sn_report_day: 'snsReportDay', sn_admin: 'snsAdmin', sn_chat: 'chatMax', sn_out_day: 'snsOutDay', sn_hide_max: 'snsHideMax', sn_bio: 'snsBio', sn_bio_lines: 'snsBioLines', sn_review: 'snsReview', sn_suggest: 'snsSuggest', sn_sug_days: 'snsSugDays', sn_sug_start: 'snsSugStart', sn_ties: 'snsTies' };
     for (const [s, k] of Object.entries(same)) assert.strictEqual(L[k], lim(s), `${k} と ${s}`);
     assert.deepStrictEqual([...sql.matchAll(/when '(sn_\w+)'/g)].map(m => m[1]).filter(k => !(k in same)), [], '下書きに足した数は、ここにも足す');
     const api = APPSRC.match(/\nconst snsApi=\{[\s\S]*?\n\};/)[0], fns = [...api.matchAll(/snsCall\('(sn_\w+)'(?:,\{([^}]*)\})?/g)];
-    assert.strictEqual(fns.length, 17); const fsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_face.sql'), 'utf8');
+    assert.strictEqual(fns.length, 19); const fsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_face.sql'), 'utf8');
     assert.deepStrictEqual([...fsql.match(/function public\._sn_faces\(\)[\s\S]*?select array\[([^\]]*)\]/)[1].matchAll(/'([^']*)'/g)].map(m => m[1]), a.json('SNSFACES.map(f=>f[0])'), '顔の絵の番号は、下書きと同じ');
     for (const [, f, args] of fns) {   // 呼ぶ関数と、渡す名前は、下書きの関数の頭と同じ
       const head = ((/^sn_face_/.test(f) ? fsql : sql).match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
@@ -6008,7 +6008,7 @@ test('SNS: 見本の裏側。参加する・名前・決まりの印・新しい
   snsCall(a, 'sn_admin_gate', { p_closed: false });
   a.run("S.type=cleanType({goal:'lose',pace:'easy',tags:['veg'],tone:'hard'})");
   const me = snsCall(a, 'sn_join', { p_name: '  な\u0000ま   え ', p_agree: true });
-  assert.deepStrictEqual(Object.keys(me), ['member', 'who', 'name', 'bio', 'face', 'state', 'joined_at', 'cleared', 'type']);
+  assert.deepStrictEqual(Object.keys(me), ['member', 'who', 'name', 'bio', 'face', 'state', 'joined_at', 'cleared', 'type', 'n', 'news']);
   assert.deepStrictEqual([me.member, me.name, me.state, me.cleared, me.type], [true, 'なま え', 'on', false, { goal: 'lose', pace: 'easy', tags: ['veg'] }]);
   assert.strictEqual(a.run('S.pid===' + JSON.stringify(me.who)), false, '人の番号は、端末の pid とは別');
   assert.deepStrictEqual(snsCall(a, 'sn_join', { p_name: 'べつ', p_agree: true }), me, '2回押しても1人。名前も変わらない');
@@ -6057,7 +6057,7 @@ test('SNS: 流れを作る決まり。新しい順・20件ずつ・ページだ�
   assert.deepStrictEqual(snsCall(a, 'sn_follow', { p_who: 'demo-mame' }), { ok: true, following: true });
   snsCall(a, 'sn_follow', { p_who: 'demo-mame' }); assert.strictEqual(a.run('snsMock.tables().follow.length'), 1, '2回送っても1件');
   const fl = snsAll(a, 'follow'); assert(fl.length && fl.every(e => e.who === 'demo-mame'));
-  assert.deepStrictEqual(snsCall(a, 'sn_people').follows, [{ who: 'demo-mame', name: a.run("t('sns.demo.name.mame')") }]);
+  assert.deepStrictEqual(snsCall(a, 'sn_people').follows, [{ who: 'demo-mame', name: a.run("t('sns.demo.name.mame')"), face: 'z:pink', following: true }]);
   assert.deepStrictEqual(snsCall(a, 'sn_follow', { p_who: 'demo-mame', p_on: false }), { ok: true, following: false }); assert.deepStrictEqual(snsAll(a, 'follow'), []);
   assert.strictEqual(snsErr(a, 'sn_follow', { p_who: 'demo-none' }), 'cannot'); assert.strictEqual(snsErr(a, 'sn_follow', { p_who: a.run('SNSME.who') }), 'cannot');
   assert.strictEqual(snsErr(a, 'sn_flow', { p_tab: 'x' }), 'bad_arg'); assert.strictEqual(snsErr(a, 'sn_flow', { p_next: { at: 'x' } }), 'bad_arg');
@@ -6688,7 +6688,7 @@ test('SNS 合格の線: 引き継ぎ用のID・端末の人の番号・AIの鍵�
     for (const [s, name] of SECRETS) assert(!JSON.stringify(L).includes(s), `${what}に、${name}が入っている`);
   assert(JSON.stringify(theirs).includes(me) && JSON.stringify(theirs).includes('公開の名前') && JSON.stringify(theirs).includes('ひるごはん'), '(くらべ方の確かめ)公開の番号・名前・出した日記は入っている');
   // 返事の鍵は、決めた物だけ(足した時は、ここと server/draft_sns.sql の頭の一覧に足す)
-  const KEYS = new Set(['who', 'name', 'face', 'bio', 'type', 'goal', 'pace', 'tags', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'my', 'gb', 'em', 'state', 'got', 'person', 'me', 'following', 'muted', 'items', 'next', 'today', 'follows', 'blocks', 'mutes', 'ok', 'member', 'joined_at', 'cleared', 'closed',
+  const KEYS = new Set(['who', 'name', 'face', 'bio', 'type', 'goal', 'pace', 'tags', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'my', 'gb', 'em', 'state', 'got', 'person', 'me', 'following', 'muted', 'items', 'next', 'today', 'follows', 'blocks', 'mutes', 'ok', 'member', 'joined_at', 'cleared', 'closed', 'followers', 'feels', 'fresh', 'n', 'news', 'fol',
     ...a.json('SNSFEELS').map(f => f[0])]);
   const ADMIN = ['gate', 'why', 'counts', 'on', 'stopped', 'out', 'reported', 'wait', 'hidden', 'first', 'ruled', 'edited', 'reports', 'n'];   // 運営の一覧だけにある鍵
   const walk = (v, out) => { if (Array.isArray(v)) v.forEach(x => walk(x, out)); else if (v && typeof v === 'object') for (const k of Object.keys(v)) { out.add(k); walk(v[k], out); } return out; };
@@ -9346,6 +9346,66 @@ test('版226 話し言葉の文:締めに・スープ残した・半分こ・31�
   assert.deepStrictEqual(g('カール'), g('コーンスナック')); assert(/^ジョア/.test(g('ジョア')[0]));
   assert.deepStrictEqual(g('31のアイス'), ['アイス(普通脂肪) 100']); assert.deepStrictEqual(g('お茶漬け(鮭)').map(x => x.split(' ')[0]), ['鮭茶漬け']);
   assert.deepStrictEqual(g('味噌汁 豆腐').map(x => x.split(' ')[0]), ['味噌汁(豆腐とわかめ)']);
+});
+test('版240 人とつながる:フォロー中が0人の人に、すすめる人が出る。人をさがす・つながりの一覧・フォローの知らせ。人の行の形は1つ', async () => {
+  const a = snsIn({ type: { goal: 'lose' } }), me = a.run('SNSME.who'), ord = { type: 1, start: 2, recent: 3 }, rows = h => (h.match(/class="snspr"/g) || []).length;
+  a.run(RICH); a.run("note(0,{id:postId(day(0),'m1'),text:'ひるごはん',post:'m1',at:'12:00',pub:'flow'});save()");
+  // 見本の裏側:すすめる人(理由は1人1つ。理由の順。自分・フォロー中・非表示・ブロックは出ない)
+  const s = snsCall(a, 'sn_suggest').items;
+  assert(s.length > 3 && s.length <= a.json('LIMITS.snsSuggest')); assert.deepStrictEqual(Object.keys(s[0]).sort(), ['face', 'following', 'name', 'nth', 'type', 'who', 'why']);
+  assert(s.every((p, i) => p.who !== me && ord[p.why] && p.nth >= 1 && p.following === false && (!i || ord[s[i - 1].why] <= ord[p.why])), '理由の順');
+  assert(s[0].why === 'type' && s.filter(p => p.why === 'type').every(p => p.type.goal === 'lose') && s.filter(p => p.why !== 'type').every(p => p.type.goal !== 'lose'), '目的が同じ人が先');
+  assert(snsCall(a, 'sn_suggest', {}, 'demo-yuru').items.every(p => p.who !== 'demo-yuru'));
+  const [p1, p2, p3] = s.map(p => p.who);
+  snsCall(a, 'sn_mute', { p_who: p2 }); snsCall(a, 'sn_block', { p_who: p3 });
+  assert(!snsCall(a, 'sn_suggest').items.some(p => p.who === p2 || p.who === p3), '非表示・ブロックの人は出ない');
+  snsCall(a, 'sn_mute', { p_who: p2, p_on: false }); snsCall(a, 'sn_block', { p_who: p3, p_on: false });
+  assert.deepStrictEqual([snsCall(a, 'sn_me').n, snsCall(a, 'sn_me').news.fol], [{ follows: 0, followers: 0, got: snsCall(a, 'sn_me').n.got }, 0]);
+  // 画面:フォロー中が0人 → 流れの上に3人。押すと、その場で「✓ フォロー中」になり、箱は残る
+  a.run("snsTook('sn_me',snsMock.call('sn_me'));tab='sns';render()"); await tick(); await tick();
+  let v = a.view(); clean(v, 'すすめる人の箱'); assert(v.includes('class="card snssug"') && rows(v) === 3 && v.includes('data-act="snsfind"'), '3人と、人をさがす');
+  assert(v.includes(a.run("t('sns.sug.type')")) && v.includes('data-act="snspfol" data-who="' + p1 + '" aria-pressed="false"'));
+  a.click('snspfol', { who: p1 }); await tick(); await tick(); v = a.view();
+  assert(v.includes('data-act="snspfol" data-who="' + p1 + '" aria-pressed="true"') && rows(v) === 3, '押した結果が、その場で見える'); assert.strictEqual(a.run('SNSME.n.follows'), 1);
+  a.click('snspfol', { who: 'evil' }); a.click('snspfol', { who: me }); await tick(); assert.strictEqual(snsCall(a, 'sn_people').follows.length, 1, 'おかしい番号は送らない');
+  // 人をさがす:読み直すので、フォローした人は出ない。もどると、流れ
+  a.click('snsfind'); await tick(); await tick(); v = a.view(); clean(v, '人をさがす');
+  assert(a.run('snsV.find') && v.includes('<h1>' + a.run("t('sns.find.btn')") + '</h1>') && rows(v) === snsCall(a, 'sn_suggest').items.length && rows(v) > 3 && !v.includes('data-who="' + p1 + '"'));
+  a.click('snspgo', { who: p2 }); await tick(); assert.strictEqual(a.run('snsV.who'), p2, '行を押すと、その人のページ'); a.click('snsback'); assert(a.run('snsV.find&&!snsV.who'), 'ページから戻ると、さがす画面');
+  a.click('snsback'); assert(!a.run('snsV.find')); a.run("snsEnter(true);render()"); await tick(); await tick();
+  assert(!a.view().includes('class="card snssug"') && a.view().includes('data-act="snsfind"'), '1人でもフォローしていれば、箱は出さない(ボタンだけ)');
+  // フォローの知らせ:相手がフォローすると、帯と丸。一覧を開くと消える。2回開いても同じ
+  snsCall(a, 'sn_follow', { p_who: me }, p2); snsCall(a, 'sn_follow', { p_who: me }, p1);
+  assert.deepStrictEqual(snsCall(a, 'sn_me').news, { fol: 2, name: a.run(`snsMock.tables().people.find(p=>p.who===${JSON.stringify(p1)}).name`) });
+  a.run('snsMeNew()'); await tick(); await tick(); v = a.view(); clean(v, 'フォローの帯');
+  assert(v.includes('data-act="snsppl" data-v="followers"'), '帯'); assert(v.includes(a.run("t('sns.news.foln',{n:2})")), '帯の言葉'); assert.strictEqual(a.run('snsFolNew()'), 2);
+  a.click('snsppl', { v: 'followers' }); await tick(); await tick(); await tick();
+  let sh = a.sheet(); clean(sh, 'つながりの窓'); assert(rows(sh) === 2 && (sh.match(/class="snsnew"/g) || []).length === 2 && (sh.match(/data-act="snsptab"/g) || []).length === 3, '3つの切りかえと、新しいの札');
+  assert(sh.includes('data-who="' + p1 + '" aria-pressed="true"') && sh.includes('data-who="' + p2 + '" aria-pressed="false"'), 'こちらがフォロー中かが、行で分かる');
+  assert.strictEqual(a.run('SNSME.news.fol'), 0); assert(!a.view().includes('data-v="followers"><span class="snsnf'), '帯が消える'); assert.deepStrictEqual(snsCall(a, 'sn_people').followers.map(p => p.fresh), [false, false]);
+  assert.deepStrictEqual(snsCall(a, 'sn_seen').news, { fol: 0, name: '' });
+  a.click('snspfol', { who: p2 }); await tick(); await tick(); assert(a.sheet().includes('data-who="' + p2 + '" aria-pressed="true"') && rows(a.sheet()) === 2, '一覧の中で返せる'); assert.strictEqual(snsCall(a, 'sn_me').n.follows, 2);
+  a.click('snsptab', { v: 'follows' }); assert(rows(a.sheet()) === 2); a.click('snsptab', { v: 'evil' }); assert.strictEqual(a.run('snsP.tab'), 'follows');
+  // 相手が、見る前に外す → 知らせは出ない。ブロック → どこにも出ない
+  snsCall(a, 'sn_follow', { p_who: me }, p3); snsCall(a, 'sn_follow', { p_who: me, p_on: false }, p3); assert.strictEqual(snsCall(a, 'sn_me').news.fol, 0);
+  snsCall(a, 'sn_follow', { p_who: me }, p3); snsCall(a, 'sn_block', { p_who: p3 }); assert.deepStrictEqual([snsCall(a, 'sn_me').news.fol, snsCall(a, 'sn_me').n.followers, snsCall(a, 'sn_people').followers.length], [0, 2, 2]);
+  // 気持ちをくれた人:絵をくれた人だけ(グーだけの人は出ない)。非公開の間は、返さない
+  const id = a.run("postId(day(0),'m1')"), before = snsCall(a, 'sn_people').feels.map(p => p.who);
+  snsCall(a, 'sn_react', { p_who: me, p_id: id, p_gb: 1 }, 'demo-yuru'); snsCall(a, 'sn_react', { p_who: me, p_id: id, p_em: 'joy' }, 'demo-soto');
+  const fe = snsCall(a, 'sn_people').feels; assert(fe.some(p => p.who === 'demo-soto' && p.em === 'joy') && (before.includes('demo-yuru') || !fe.some(p => p.who === 'demo-yuru')));
+  assert.deepStrictEqual(Object.keys(fe[0]).sort(), ['em', 'face', 'following', 'name', 'who']); assert.strictEqual(snsCall(a, 'sn_me').n.got, Object.values(snsCall(a, 'sn_page').items.find(e => e.id === id).got).reduce((x, y) => x + y, 0), '数は、日記の got と同じ元');
+  a.click('snsptab', { v: 'feels' }); assert(a.sheet().includes(a.run("t('sns.ppl.feels.note')")));
+  a.run("closeSheet();snsPplSheet('feels')"); await tick(); await tick(); sh = a.sheet(); clean(sh, '気持ちをくれた人'); assert(rows(sh) === fe.length && sh.includes('class="snsem"'));
+  a.run(`setPub(day(0),noteById(day(0),${JSON.stringify(id)}),'');save()`); assert.deepStrictEqual([snsCall(a, 'sn_people').feels, snsCall(a, 'sn_me').n.got], [[], 0]);
+  // 自分のページ:人数は自分にだけ。人のページには出さない
+  a.run('closeSheet()'); a.click('snspage', {}); await tick(); await tick(); await tick(); v = a.view(); clean(v, '自分のページ');
+  assert(v.includes('class="snsties"') && (v.match(/data-act="snsppl"/g) || []).length === 3, '3つの数'); a.click('snsback');
+  a.click('snspage', { who: p1 }); await tick(); await tick(); assert(a.run('snsV.page.person.me') === false && !a.view().includes('class="snsties"'), '人のページには、人数を出さない');
+  // 下書きと同じ形:関数と列があり、返事の鍵がそろう
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_sns.sql'), 'utf8');
+  for (const k of ['function public.sn_suggest(p_token text)', 'function public.sn_seen(p_token text)', 'fol_seen_at timestamptz', "'followers'", "'feels'", "'news', jsonb_build_object('fol'"]) assert(sql.includes(k), k);
+  assert.deepStrictEqual(Object.keys(snsCall(a, 'sn_people')).sort(), ['blocks', 'feels', 'followers', 'follows', 'mutes']);
+  assert.deepStrictEqual(a.json('SNSSUGS.map(x=>x[0])'), [...sql.match(/case c\.why ([^)]*?) else/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]).concat('recent'), '理由の鍵は、下書きと同じ並び');
 });
 test('版239 フォローしてもらうリンクとQR:自分のページから出せて、受け取った人は参加の後にその人のページへ着く。引き継ぎのIDは入らない', async () => {
   const wait = () => new Promise(r => setTimeout(r, 20)), cloud = { 'karada.cloud': JSON.stringify({ token: CODE, known: {}, queue: [] }) }, ME = '11111111-2222-4333-8444-555555555555';
