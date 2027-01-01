@@ -5719,7 +5719,7 @@ test('右上の当番:半分はブロミー、残りをシュガ・キャンデ�
     a.run(`zDuty='${w}';S.days[TODAY()]={foods:[],ex:[]};coachOn=coachK=null;coachTap=0`);
     assert.strictEqual(who(), w); assert(a.json(`ZN['${k}.ask']`).includes(say())); assert(box().includes('data-act="coach"'), '食事を聞く時も、押すと言葉が変わる(入力は、すぐ下の「＋」。阿部さん 2027-01-01)');
     a.run("rec(0).foods.push({id:'a',n:'卵',g:50,m:1,v:vec({kcal:70})})"); const got = [say()]; for (let i = 0; i < 2; i++) { a.click('coach'); got.push(say()); }
-    assert.strictEqual(who(), w); a.click('coach'); assert.strictEqual(who(), { shuga: 'candy', candy: 'mash', mash: 'mi' }[w], '3回押すと、次の人に替わる'); a.run(`zDuty='${w}'`); assert(got.every(x => a.json(`ZN['${k}.good'].concat(ZN['${k}.still'])`).includes(x)), 'ブロミーの言葉がまざらない'); assert.strictEqual(new Set(got).size, 3);
+    assert.strictEqual(who(), w); a.click('coach'); assert.strictEqual(who(), { shuga: 'candy', candy: 'mash', mash: 'mi' }[w], '3回押すと、次の人に替わる'); a.run(`zDuty='${w}'`); assert(a.json(`ZN['${k}.good'].concat(ZN['${k}.still'])`).includes(got[0]), '1回目は、ほめる言葉'); assert(a.json(`ZN['${k}.tip']`).includes(got[1]), '2回目は、豆知識'); assert(a.json(`ZN['${k}.any']`).includes(got[2]), '3回目は、いつもの一言'); assert.strictEqual(new Set(got).size, 3);
     assert(box().includes(tx(a, 'sns.face.' + w)), '読み上げは、その人の名前');
     a.run("rec(0).foods.push({id:'b',n:'山もり',g:900,m:1,v:vec({kcal:9000})})"); a.view(); assert.strictEqual(who(), 'mi', '目安をこえた瞬間は、ブロミー'); a.click('coach'); assert.strictEqual(who(), 'mi', '続きも、ブロミーのまま');
     a.run('coachOn=coachK=null;coachGasp=false;coachTap=0'); assert.strictEqual(who(), w); assert(a.json(`ZN['${k}.much'].concat(ZN['${k}.still'])`).includes(say()));
@@ -5742,7 +5742,7 @@ test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。�
   assert.strictEqual(mi(), first, '作り直しただけでは変わらない');
   const tip = a.run('coachTip()'), got = []; for (let i = 0; i < 9; i++) { a.click('coach'); a.run("zDuty='mi'"); got.push(mi()); }
   assert(tip && got[0] === tip && got[3] === tip && got[6] === tip, '1・4・7回目は、おすすめ: ' + got.join(' / '));
-  assert(got.filter(x => x !== tip).every(x => M.done0.includes(x)) && new Set(got).size >= 6, got.join(' / ')); assert.strictEqual(say(), z0, 'ブロミーを押しても、Zの話は変わらない');
+  assert([2, 5, 8].every(i => M.done0.includes(got[i])) && [1, 4, 7].every(i => M.tip.concat(M.any).includes(got[i])) && new Set(got).size >= 6, got.join(' / ')); assert.strictEqual(say(), z0, 'ブロミーを押しても、Zの話は変わらない');
   a.click('znext'); assert(say() !== z0 && mi() === got[8], 'Zを押すと、Zだけ次の話');
   // 全部が出るかは、画面を作り直さずに言葉だけ回す(1000個あるので)
   const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Math.max(...Object.values(Z).map(l => l.length)) * 8};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
@@ -9356,6 +9356,16 @@ test('版243 右上の2人: 3食そろった時だけ・運動の記録がまだ
   assert(F.length > 0 && S.length >= 3); a.run('S.days={}');
   assert(has(got('full'), F.concat(S)) && has(got('any'), S) && no(got('any'), F) && no(got('done0'), F), '運動がまだの日'); for (const k of ['ask0', 'ask1', 'ask2']) assert(no(got(k), F.concat(S)), k);
   a.run('exr(0,100)'); assert(has(got('full'), F) && no(got('full'), S) && no(got('any'), S), '運動した日'); a.run("zDuty='candy'"); assert(a.json("castSay({k:'any'})").includes('アナタのこと、アタシが守ってあげる。'));
+});
+test('版244 右上の豆知識: 2回目に話す。記録した後から開いた時は1回目も。おやすみの日・目安をこえた直後・はじめての人には出さない', () => {
+  const a = load({ guide: 1 }), know = (k, w, x = '') => a.json(`(()=>{${x};return zKnow({k:'${k}'},'${w}',0)})()`), N = a.json('ZN'), set = (t, j = 'null', g = 'false') => a.run(`coachTap=${t};coachJust=${j};coachGasp=${g}`);
+  for (const w of ['mi', 'sh', 'cd', 'ms']) {
+    assert(N[w + '.tip'].length >= 15, w + ' の豆知識が足りない: ' + N[w + '.tip'].length);
+    set(1, 0); assert.deepStrictEqual(know('done0', w).sort(), N[w + '.tip'].slice().sort()); set(0, 0); assert.deepStrictEqual(know('done0', w), [], '入れたその時は、ほめる');
+    set(0); assert.strictEqual(know('done0', w).length, N[w + '.tip'].length, '後から開いた時'); assert.strictEqual(know('full', w).length, N[w + '.tip'].length); assert.deepStrictEqual(know('ask1', w), [], '食事を聞く時は、まず聞く');
+    set(1); assert.deepStrictEqual(know('rest', w), []); set(1, 'null', 'true'); assert.deepStrictEqual(know('much', w), []);
+  }
+  set(1); assert.deepStrictEqual(a.json("zKnow({k:'ask0',text:'x'},'mi',0)"), []); const two = [0, 1].map(d => a.json(`(()=>{coachTap=2;return zKnow({k:'any'},'mi',${d})})()`)); assert(two[0].length === N['mi.any'].length && two[1].length === N['mi.tip'].length, 'ブロミーの3回目は、一言と豆知識が半々');
 });
 test('版242 外す時だけ確かめ・はじめての公開の前に見える形・公開中の日記を消す前の言葉・ブロミーのセリフ3つ', async () => {
   const asked = [], a = snsIn({ type: {} }), w = async () => { for (let i = 0; i < 5; i++) await tick(); }, T = (k, o) => a.run(`t(${JSON.stringify(k)},${JSON.stringify(o || {})})`); let yes = false;

@@ -15,8 +15,8 @@ const GENRES = ['栄養の豆知識', '運動', '健康', '量くらべ', 'ダ�
 const FACTS = GENRES.slice(0, 8).filter(g => g !== '健康').concat('偉人の話', 'うんちく'); // 事実を言うジャンル。出どころが要る(健康と生活の知恵の、ただのすすめ(手を洗え、など)には要らない。場面が fact なら要る)
 const SCENES = ['any', 'none', 'ok', 'over', 'move', 'rest', 'rare', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much']; // 様子ごとの言葉。頭に hard. を付けると「ビシッと」
 const BUCKETS = ['mi.gasp', ...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 'nudge',
-  ...['any', 'rest', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much'].map(s => 'mi.' + s), // 右上のブロミー(やさしい京都・関西のことば)
-  ...['sh', 'cd', 'ms'].flatMap(w => ['any', 'ask', 'good', 'much', 'full', 'still'].map(s => w + '.' + s)), // 右上にたまに出る、レディー・シュガ(sh)とミス・キャンディー(cd)とムッシュ・マッシュ(ms。筋肉とたんぱく質、語尾はザマス)。full=3食そろった時だけ、still=運動の記録がまだ無い日だけ、足す言葉
+  ...['any', 'tip', 'rest', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much'].map(s => 'mi.' + s), // 右上のブロミー(やさしい京都・関西のことば)
+  ...['sh', 'cd', 'ms'].flatMap(w => ['any', 'tip', 'ask', 'good', 'much', 'full', 'still'].map(s => w + '.' + s)), // 右上にたまに出る、レディー・シュガ(sh)とミス・キャンディー(cd)とムッシュ・マッシュ(ms。筋肉とたんぱく質。漢気のある体育会の口調「押忍!」「〜だ!」の言い切り、自分は「吾輩」。ザマスはシュガだけ)。tip=豆知識(栄養・運動・体・スポーツ。押した時と、後から開いた時に出る)、full=3食そろった時だけ、still=運動の記録がまだ無い日だけ、足す言葉
   'sake', 'toku', 'wait']; // お酒を記録した日の、トックリー(飲め飲め)と、止めるブロッコZ。toku=お酒の無い日にも、たまに出るトックリー(お酒をすすめない)
 const USE = ['アプリ', '両方', '動画'];
 const MAX = { fact: 40, hard: 30, other: 32 };
