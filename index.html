@@ -2538,6 +2538,8 @@ const WORDS={
 'sns.link.later':['あとで','Later'],
 'sns.link.wait':['参加すると、リンクをくれた人のページが開きます。','Once you join, your friend’s page will open.'],
 'sns.follow.go':['フォローする','Follow'],
+'sns.follow.off':['フォローを外す','Unfollow'],
+'sns.follow.off.ask':['{name}さんのフォローを外しますか?','Unfollow {name}?'],
 'sns.mute.on':['この人の日記を非表示にする','Hide this person’s diary'],
 'sns.mute.note':['プロフィールを開けば、見られます。相手には伝わりません。','You can still open their profile. They won’t be told.'],
 'sns.mute.off':['この人の日記を、また表示する','Show this person’s diary again'],
@@ -2639,6 +2641,7 @@ const WORDS={
 'sns.said.hideWait':['つながったら、人から見えなくなります','Others will stop seeing it once you’re back online'],
 'sns.said.own':['自分だけにする','Make private'],
 'sns.said.removed':['みんなの日記からも消しました','Also removed from Everyone’s diary'],
+'sns.del.also':['みんなの日記からも消え、届いた気持ちも消えます。{ask}','It also disappears from Everyone’s diary along with its reactions. {ask}'],
 'sns.said.removedWait':['つながったら、みんなの日記からも消えます','It will be removed from Everyone’s diary when you’re back online'],
 'sns.auto.h':['食事を入れたら','When you log a meal'],
 'sns.auto.on':['入れたら公開する','Share it right away'],
@@ -2651,6 +2654,7 @@ const WORDS={
 'sns.write.ph':['例:おでんの大根がしみていました','e.g. The daikon in my oden was perfect'],
 'sns.photo.note':['写真は、ほかの人には見えません。この端末の中だけに残ります。','Other people can’t see your photos. They stay on this device.'],
 'sns.pub.go':['タイムラインでみんなに公開する','Share with everyone on the timeline'],
+'sns.pub.see':['人には、こう見えます','This is what others see'],
 'sns.pub.goPrivate':['自分だけに見えるように保存する','Save just for me'],
 'sns.pub.what':['「記録◯日目」とその日の星も出ます。量・カロリー・体重・写真は出ません。タイプは、プロフィールに出ます。','Which day of logging it is and the day’s stars are shown too. Amounts, calories, weight and photos are not. Your type is shown on your profile.'],
 'sns.pub.left':['あと{n}字','{n} characters left'],
@@ -3004,6 +3008,7 @@ const ZN={
 '食べるのは俺。買うのは、買い物メモアプリのBuyMemoZだ。',
 '迷ったら、噛め。答えは、30回目に出る。',
 '考えるな、走れ。',
+'自分、不器用ですから。…魚の骨が、取れません。',
 '店で立ち止まる男がいた。…買い物メモアプリのBuyMemoZだ。',
 '数字は地図だ。歩くのは、お前だ。',
 '卵が3パック。…家族で、買い物メモアプリのBuyMemoZだ。',
@@ -3538,31 +3543,39 @@ const ZN={
 '油汚れには重曹、水あかにはクエン酸。相手を見て選べ。',
 '口裂け女に聞かれたら、こう言え。「よく噛めそうだ」。',
 '転ぶのも、前に進んだ証拠だ。',
+'考えるな、感じろ。…腹は、八分だ。',
 'ゆでてくれ。炒めずに。…いつもの、固めで。',
 '明日は明日の飯が炊ける。今夜は泣いていい。',
 '一寸法師は、おわんで川をこえた。あれは、こぐ運動だ。',
 '完ぺきはいらん。今日の一歩をよこせ。',
+'自分、野菜ですから。',
 '風と共に去るな。皿は、下げていけ。',
 '旅に出る男は、恋に弱い。弁当にも弱い。',
 '時計を見るな。夕日を見ろ。',
+'自分、不器用ですから。…腹八分が、わかりません。',
 '霧の空港で別れた。…冷凍庫を開けただけだ。',
 'ふられたか。結構だ。まず、団子を食え。',
 '息が切れたら、空を見ろ。広いぞ。',
+'自分、不器用ですから。記録は、1品ずつです。',
 '思い出の街がある。…弁当箱の、右すみだ。',
 '探し物は、片づけると出てくる。なぜかな。',
 '雪女へ。鍋に誘うのは、やめておく。',
 '休むのは、逃げじゃない。助走だ。',
+'一万種のおかずより、毎日の味噌汁だ。',
 '掃除は上から下へだ。ほこりは、逆らわない。',
 '金太郎は、熊と相撲だ。お前は、椅子と戦え。',
 '小豆を洗う音がする。…あんこか。手伝おう。',
 '答えは、足の裏にある。',
+'水になれ。…その前に、水を飲め。',
 '君の瞳に、と言いかけて、味噌汁で乾杯した。',
 '三匹のこぶたへ。家は、レンガ。朝食は、和食だ。',
 '鏡を見るな。前を見ろ。',
 '巨大なマシュマロが街に来たら、溶かして数えるな。',
+'やろうと思うな。できることを知れ。まず、1品だ。',
 '世界に店は星の数だ。なのに、俺の皿に来たか。',
 'おむすびころりん。追いかけた分は、運動に書け。',
 '宇宙では、誰も腹の音を聞かない。',
+'考えるな、噛め。',
 '雨の中で待つ男になるな。傘を2本持て。',
 'きつねとたぬき。どっちのうどんも、化かすのがうまい。',
 'お化けは、足が無い。だから、運動不足だ。',
@@ -4401,21 +4414,25 @@ const ZN={
 'ひよこ豆50gで、食物繊維は5.8g。名前に、だまされるな。',
 'チアシード大さじ1で、食物繊維は4.4g。小さいほど怖い。',
 'かに缶半分で、亜鉛は2.6mg。ごちそうにも理由がいる。',
+'冷ややっこに、納豆をのせろ。たんぱく質が7.4g増える。',
 '干しいも2枚で、食物繊維は4.1g。おやつで稼げ。',
 '食パンを全粒粉にしろ。マグネシウムが2.8倍になる。',
 '肉にカルシウムは少ない。牛もも100gで4mgだ。豆腐を添えろ。',
 '豚肩ロース3枚で、亜鉛は2mg。しょうが焼き、出番だ。',
+'7月10日は、納豆の日。なっ・とう。…だじゃれだ。',
 'キウイ1個で、食物繊維は2.2g。毛深いやつは働く。',
 'もち麦30gで、食物繊維は3.7g。米にまぎれさせろ。',
 '歩く30分で、約79kcal。体重60kgの話だ。',
 'カシューナッツひとつかみで、亜鉛は1.1mg。つまみで差がつく。',
 'セロリ1本で、カリウムは410mg。12kcalしかない。',
+'納豆は1パック83kcal。まぜるだけで、たんぱく質が来る。',
 'ゴーヤ1本で、食物繊維は5.2g。苦さの数だけある。',
 'ポップコーン1袋で、食物繊維は4.7g。映画館にも味方はいる。',
 '食パンに無いビタミンCは、いちご5粒で47mg足せる。',
 '納豆1パックで、マグネシウムは45mg。また、お前か。',
 'じゃがいも1個で、カリウムは554mg。バナナを抜いた。',
 '「卵の白身と黄身、たんぱく質はどっち?」…量なら、白身が少し上だ。',
+'納豆ごはん1杯で、食物繊維6.6g。白いごはんだけなら2.3gだ。',
 'モロヘイヤ半袋で、食物繊維は3g。ねばって稼ぐ。',
 'えごま油大さじ1で、オメガ3は7g。カロリーは108ある。',
 '牛乳に無い鉄は、小松菜で1.5mg拾え。',
@@ -4432,10 +4449,12 @@ const ZN={
 '木綿豆腐半丁で、マグネシウムは86mg。1日の23%だ。',
 'バナナ1本で、カリウムは360mg。スタート前の相棒だ。',
 '「和菓子は軽い」は言いすぎだ。大福1個で156kcalだ。',
+'1月10日は、糸引き納豆の日。い・と。まだ、ねばるか。',
 'さば1切れで、オメガ3は1.7g。青い背中を信じろ。',
 'もやし半袋は15kcal。葉酸は36µg。安いのに律儀だ。',
 'アボカド半分で、カリウムは413mg。バナナ1本より多い。',
 '「ひなは黄身で育つ」…本当だ。力の約9割は、黄身の脂質だ。',
+'絹ごし豆腐は、絹でこしてない。なめらかだから、絹だ。',
 '卵に足りないのは、ビタミンCと食物繊維。…俺の出番だ。',
 '里いも2個で、カリウムは640mg。ぬめりごと、いけ。',
 '「脂質は悪者」…ちがう。ただ、1gで約9kcal。糖質の2倍以上だ。',
@@ -4449,38 +4468,52 @@ const ZN={
 '「糖が切れたら終わり」…体は、アミノ酸などから糖を作れる。',
 '「赤ん坊は腹の中で油で育つ」…ちがう。主な燃料は、ブドウ糖だ。',
 '「サラダだから0」…マヨを大さじ2で、160kcalだ。',
+'黄身は、白身より低い温度で固まる。温泉卵の種明かしだ。',
 '「締めのラーメンは別腹」…袋めんで439kcal。腹は1つだ。',
+'卵かけごはん1杯で、たんぱく質11g。1分で、朝めしだ。',
+'卵の黄身は57kcal、白身は15kcal。黄色い方が、重い。',
 'マヨ大さじ1は80kcal。俺3房の5.3倍だ。…かけすぎるな。',
+'こんにゃくの97%は、水だ。残りの3%で、あの弾力だ。',
 '階段をおりるだけでも、10分で約26kcal。帰りも使え。',
 '油は、どれも大さじ1で約107kcal。オリーブでもだ。',
 'カップうどん1個で、塩分6g。汁は、鍋に返せ。…返すな。',
 '1kcalは、水1リットルを1度あたためる熱だ。…飯1杯で、風呂が少しぬくい。',
+'木綿豆腐の「木綿」は、布の目の事だ。あいつ、服を着てた。',
 '野球を1時間、約252kcal。ベンチでは、燃えないぞ。',
 'バナナ1本は93kcal。ご飯なら、半分より少ない。',
 'カップ麺1個で、塩分4.9g。汁を残せば、減らせる。',
 'カロリーの語源は、ラテン語の「熱」だ。お前は、小さい火だ。',
 '俺の頭は、つぼみの集まりだ。放っておくと、花が咲く。',
+'豆腐半丁は110kcal。ごはん1杯の、半分より軽い。',
+'豆乳は、煮立てると分かれる。鍋には、最後に入れろ。',
 'ご飯1杯は234kcal。歩けば、約89分ぶんだ。',
 '俺3房は15kcal。何房でも、来い。',
 '「チョコは薬だ」…板半分で138kcal。薬なら、量を守れ。',
 'ソースもソーセージも、語源は「塩」だ。名前から、しょっぱい。',
 '俺は2026年4月、国の「指定野菜」になった。じゃがいも以来、約50年ぶりだ。',
+'絹ごしは、木綿より軽い。半丁で84kcalだ。',
+'豆乳1杯で、マグネシウム50mg。牛乳の2.5倍だ。',
 'せんべい2枚で110kcal。2枚で止まるならな。',
 '「ごま油は体にいい」と、回しがけ。大さじ1で107kcalだ。',
 'サラダの語源は「塩」だ。…だから、かけすぎるなという話だ。',
 '俺とキャベツとケールは、同じ種だ。育て方で、顔が変わった。',
+'厚揚げ半枚で、カルシウム240mg。牛乳コップ1杯より多い。',
+'豆乳のカルシウムは30mg。牛乳は220mg。同じコップ1杯だ。',
 'みかん1個は39kcal。5個で、ご飯1杯に近い。',
 '「飲むヨーグルトは軽い」…1杯で、糖質22gだ。',
 '「にんじんで夜目がきく」は、戦争中の宣伝で広まった。本当はレーダーだ。',
 '芽キャベツもカリフラワーも、俺と同じ種だ。正月は、にぎやかだぞ。',
+'ごはん1杯234kcal、しらたき半袋6.3kcal。刻んで、まぜて炊け。',
 'アイス1個は205kcal。シャーベットは128kcalだ。',
 'エナジードリンク1本で、糖質29g。翼より、まず睡眠だ。',
 'りんごで医者いらず、の元はウェールズのことわざだ。1866年に載った。',
 'アーモンドは、桃の親戚だ。食べているのは、種の中身だ。',
+'しらたき半袋で、カルシウム68mg。意外な顔を持ってる。',
 'プリン1個は116kcal。シュークリームは169kcal。',
 'カップ焼きそば1個で、塩分4.9g。1日の目安7.5gの、半分をこえる。',
 '万歩計が生まれたのは、1965年。それまでは、足だけが知っていた。',
 'トマトは野菜か果物か。1893年、アメリカの最高裁は「野菜」と決めた。',
+'しらたき半袋で、食物繊維2.6g。ごはん1杯より多い。',
 'メロンパン1個は349kcal。食パンなら2枚をこえる。',
 '「野菜ジュースで完了」…食物繊維は1杯1.8g。俺3房は2.2gだ。',
 'カレーにひよこ豆を50g。食物繊維が5.8g増える。',
@@ -4489,8 +4522,10 @@ const ZN={
 'あんパンは266kcal、カレーパンは302kcal。好きな方を書け。',
 '冷奴にかつお節を1袋。たんぱく質が2.3g増える。ひと振りだ。',
 '落花生は、ナッツと呼ばれる豆だ。しかも、土の中で実る。',
+'こんにゃく芋の9割は、群馬の生まれだ。',
 'うどんに小松菜をのせろ。カルシウムが105mg増える。',
 'いちごの粒は、種に見えて、実だ。赤い所は、実を支える台だ。',
+'しらたき半袋は、6.3kcal。鍋では、まず、こいつからだ。',
 '牛丼に足りないのは、ビタミンCだ。俺3房で28mg。',
 '植物の世界では、バナナはベリーだ。いちごは、ベリーじゃない。',
 'カッテージチーズ大さじ2で、たんぱく質4g。脂質は1.4gだ。',
@@ -4946,16 +4981,30 @@ const ZN={
 ['歯をみがく間、かかとを上げ下げしろ。','Do heel raises while you brush your teeth.'],
 ['5分だけだ。嫌ならそこでやめていい。','Just five minutes. Hate it? Then stop there.']],
 'mi.any':[
+'あかん、おかん、ヤカン開かんわ。',
+'なめたらあかん、人生なめずに、野菜をかんで。',
+'エヴァにだけは乗らんといてくださいよ。',
+'こんにゃくは、スプーンでちぎってみ。味がしみますえ。',
+'お豆腐に納豆のせて、ごま油ちょろっと。包丁、いらんえ。',
 'だれかのために作るごはんは、愛ですえ。',
 '受けとるんも、愛のうちどす。',
 'ほどほど。ええ言葉やと思わはりません?',
+'焼きそばの半分、しらたきにしてみ。ばれへんで。',
 'さびしい夜は、あったかいもんにしましょ。',
+'ゆで卵、まとめてゆでとくと、明日のうちが助かります。',
 '心配せんでも、うちも迷うてます。',
+'卵スープは、とろみのあとに卵。ふわっとしますえ。',
 'アカン日は、アカンまま、おやすみなさい。',
+'豆乳のお鍋は、ぐらぐらさせたらアカン。やさしゅうな。',
+'ハンバーグの半分、お豆腐にしてみ。ふっくらどす。',
 '約束は、小さいほど守れます。',
 '好きは、急に来はります。お茶も出せへん。',
+'しらたきは、先にから炒り。水っぽうならしまへん。',
+'卵かけごはんに、納豆も。…よくばりやないよ。',
 '上を向いても下を向いても、うちはここです。',
 'やさしい人ほど、自分を後回しにしはる。',
+'厚揚げ、焼いて、しょうが。5分で、おかずの顔です。',
+'お味噌汁に、豆乳ちょっと。まろやかどすえ。',
 '肩に力、入ってません?ほら、ふうー。',
 'おなかがすくんは、生きてる証拠です。',
 '弱音は、ここに置いていきなはれ。',
@@ -5161,6 +5210,7 @@ const ZN={
 '作ったん?買うたん?どっちもえらいで。何にした?',
 'だれかと食べた?ひとりで?どっちもええ夜やねぇ。',
 'テレビ見ながらでええよ。夜ごはん、何やった?',
+'東京は夜の7時〜♪ 晩ごはん、なに食べはる?',
 '今夜の主役は、だれやったん?お鍋?お魚?',
 'お月さんが「晩ごはん何やった?」て聞いてはるわ。',
 'もう食べた?まだ?どっちでも、待ってるし。',
@@ -5553,6 +5603,7 @@ const ZN={
 '「へんな人」って、ほめことばだよ。うふふ。',
 '考えないで。…わたしが、考えてあげる。',
 '考えすぎると、とけちゃうよ。…わたしが。',
+'ゴミを見たら、何を食べたか、わかるわよ。フフッ。',
 'アナタの気持ち、わかるわ、わかる、わかるのよ、ねぇ?そうでしょ?',
 'アタシはアナタを見てるわ。アナタは、アタシを見てるのかしら?',
 'ずっと、そばにいるからね❤️',
@@ -5592,6 +5643,12 @@ const ZN={
 '楽な方においで。…あ、階段そっちだった。',
 'あわてないで。夜は、長いもの。',
 'できるよ。…って、おなべも言ってる。',
+'泣きたい夜もあるわよね。',
+'いつも見てる。ずっと見てるわ、アナタのこと。',
+'いつまでも、いつまでも、待ってる。',
+'アナタがいつかフラれる日まで、待つわ。',
+'アナタの体重、わかってるから。',
+'アナタのそういうところ、好きよ。',
 '夜中の冷蔵庫、光ってたね。…わたしも、いたの。',
 'ドレッシングの油さん、今日もだまって乗ってるね。',
 '野菜は、にげないよ。…わたしも、にげないよ。うふふ。',
@@ -5669,14 +5726,22 @@ const ZN={
 '……おちょこが、ひとつ多いのう。',
 '……雪かのう。',
 '……だれか、来たか。…風か。',
+'しめのラーメンには、手ぇ出すなや。',
 '……口は、ひとつでええ。',
 'いいのか?、、',
 '……水を、たのむ。…こいつに。',
+'盃は返せんが、皿は返すけえ。',
 '飲んだか、、、',
 '……2杯目か。…ほうか。',
+'男は黙って…水も飲めぇ。',
 '……月が、出とる。',
+'酒は百薬の長…と、酒屋が言うとった。',
 '……泣いとるんか。…湯気か。',
+'覆水、盆に返らず。…こぼした酒ものう。',
 '……昔の話じゃ。',
+'一番星が見えたら、もう一杯じゃ。',
+'急がば回れ。…目は、回っとる。',
+'わしの荷台には、徳利しか積んどらん。',
 '……肩に、力が入っとるのう。',
 '……今日は、ここまでじゃ。',
 '……ゆっくりで、ええ。',
@@ -5707,6 +5772,19 @@ const ZN={
 '……塩で、ええ。',
 '……ほうか。帰るんか。',
 '……帰るんか。'],
+'toku':[
+'腹が減っては、戦はできぬ。…満腹でも、せんがのう。',
+'昨日は、何を食べたか?思い出せんのう…。',
+'ローマの道は、1日にして…ならずじゃ。',
+'千里の道も、一歩からじゃ。…今日は、便所までじゃ。',
+'石の上にも三年。…尻が、冷えるのう。',
+'飯は、まだ残っとるがのう…。',
+'七転び八起き。…今日は、転んだままじゃ。',
+'仁義より、枝豆じゃ。',
+'おまんら、許さんぜよ。',
+'生まれた頃は、若かったのお。',
+'わしの今日の肴は、鮭じゃけん。',
+'昭和はよかったのぉ。'],
 'wait':[
 '水を一杯。それが、ハードボイルドだ。',
 'しめのラーメンに告ぐ。今日は、帰れ。',
@@ -5776,7 +5854,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-01.241'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.242'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -11669,7 +11747,7 @@ const ZLINES=zSet(''),ZHARD=zSet('hard.'),ZFACT=zPick('fact'),ZNUDGE=zPick('nudg
 const toneKey=()=>cleanType(S.type).tone==='hard'?'hard':'soft'; // 言い方。選んでいない人は soft(やさしい方が初めの値)
 /* 1画面に、同じキャラは1人(阿部さん 2026-12-30)。右上=ブロミー(やさしく声をかける。mi.* の言葉)、左下=ブロッコZ(とぼけた一言。押すと次)。お酒の記録がある日は、左下にトックリーが割りこみ、Zが止める。
    ブロミーの言葉に英語は無いので、英語の画面では、前からのZの言葉(ZLINES)を読む */
-const ZMI=Object.fromEntries(['any','rest','gasp',...ZASK].map(k=>[k,zPick('mi.'+k)])),ZSAKE=zPick('sake'),ZWAIT=zPick('wait');
+const ZMI=Object.fromEntries(['any','rest','gasp',...ZASK].map(k=>[k,zPick('mi.'+k)])),ZSAKE=zPick('sake'),ZTOKU=zPick('toku'),ZWAIT=zPick('wait');
 const miSay=k=>ZMI[k].length?ZMI[k]:ZLINES[k==='gasp'?'much':k]; // gasp=目安をこえた、その瞬間だけの言葉(とり乱してから、すぐ味方になる)
 /* 話の始まる所。日と、朝・昼・夕・夜で、97個ぶん先へとぶ。1日に1個ずつだと、何度も押す人には、昨日とほぼ同じ話が続く(版192で直した)。97は素数:言葉の数がいくつでも、同じ所ばかりにならない */
 /* 右上の当番。半分はブロミー、残りをレディー・シュガとミス・キャンディーで分ける(阿部さん 2026-12-31「半分はブロミで、たまに…変わってたり」)。
@@ -11704,12 +11782,15 @@ function coachLine(state){const c=coachNow(state);if(!c)return '';if(coachK!==c.
   return `<button class="coach${S.zMove?' zm':''}${c.k==='gasp'?' gasp':''}" data-act="${c.day?'goto':go?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${go&&!c.day?` data-m="${c.m}"`:''} aria-label="${go&&!c.day?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:guest?t('cast.aria',{name:t('sns.face.'+zDuty),text}):t('mi.aria',{text})}"><span>${text}</span>${guest?charaPic(zDuty,'cast '+zDuty):zStill(c.pose,'zcoach',true,'mi')}</button>`}
 /* 左下のブロッコZ。押すと次の話(zText)。お酒を記録した日は、3回のうち、1回目がトックリー(飲め飲め)、2回目がZ(待て)、3回目がいつもの話 */
 const drank=()=>IX.alc!=null&&getDay(cur).foods.some(e=>valOf(e,IX.alc)>0);
-function zLine(state){if(S.hideZ||cur!==TODAY())return '';const day=zFrom(),n=zTap%3,s=drank()&&ZSAKE.length&&n<2,l=n?ZWAIT:ZSAKE,who=s&&!n?'toku':'z',text=s?l[(day+Math.floor(zTap/3))%l.length]:zText(state);
+/* お酒の記録が無い日も、TOKUEVERY 回に1回は、トックリーが顔を出す(阿部さん 2027-01-01)。お酒をすすめない言葉(toku)だけ。Zの話は、その回を数えない(数えると、出ない言葉ができる) */
+const TOKUEVERY=9,tokuBefore=x=>Math.floor((x+TOKUEVERY-1)/TOKUEVERY); // 0〜x-1 のうち、トックリーの回の数
+function zLine(state){if(S.hideZ||cur!==TODAY())return '';const day=zFrom(),n=zTap%3,at=day+zTap,wet=drank()&&ZSAKE.length>0,s=wet&&n<2,pop=!wet&&ZTOKU.length>0&&at%TOKUEVERY===0,l=n?ZWAIT:[...ZSAKE,...ZTOKU],who=pop||(s&&!n)?'toku':'z',
+    text=pop?ZTOKU[at/TOKUEVERY%ZTOKU.length]:s?l[(day+Math.floor(zTap/3))%l.length]:zText(state,wet||!ZTOKU.length?zTap:zTap-tokuBefore(at)+tokuBefore(day));
   return `<button class="zline" data-act="znext" aria-label="${who==='z'?t('z.aria',{text}):t('toku.aria',{text})}">${zStill(s&&n?'call':'stand','zline',true,who)}<span>${text}</span></button>`}
 const ZRARE=8;let zTap=0;
-function zText(state){const Z=zTone();const d=getDay(cur),day=zFrom();
-  if(zTap&&zTap%ZRARE===0)return Z.rare[(day+zTap/ZRARE-1)%Z.rare.length];
-  const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],n=day+zTap-Math.floor(zTap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
+function zText(state,tap=zTap){const Z=zTone();const d=getDay(cur),day=zFrom();
+  if(tap&&tap%ZRARE===0)return Z.rare[(day+tap/ZRARE-1)%Z.rare.length];
+  const own=isRest(cur)?Z.rest:[...(d.ex.length?Z.move:[]),...(!d.foods.length?(d.ex.length?[]:Z.none):Z[state]||[])],n=day+tap-Math.floor(tap/ZRARE); // 当たりの回は数えない(数えると、言葉の数によっては、ずっと出ない言葉ができる)
   const turn=[Z.any,own,ZFACT,Z.any,isRest(cur)||d.ex.length?[]:ZNUDGE,ZFACT].filter(l=>l.length),at=n%turn.length,l=turn[at],per=turn.filter(x=>x===l).length; // 一言 → 様子 → 話 → 一言 → 小さい運動 → 話。3回に1回は、栄養などの話(版151 で、とぼけた一言をふやした)
   return l[(Math.floor(n/turn.length)*per+turn.slice(0,at).filter(x=>x===l).length)%l.length]}
 /* iPhone・iPad のブラウザは、しばらく開かないと記録を消すことがある。ホーム画面に置くと消えにくいので、ブラウザで開いている間だけ知らせる
@@ -12419,7 +12500,9 @@ function saveChat(){const me=cd;if(!me)return;const raw=diaryTx($('#ctx').value)
     if(!id||chatsOf(me.day).length>=CHATMAX)return pnote(t('diary.chat.over',{n:CHATMAX}));
     n={id,text:'',chat:true,at:nowHM()};ns.push(n)}
   n.text=tx;if(pub!==undefined||n.pub)setPub(me.day,n,pub===undefined?n.pub:pub);popId=n.id;drDrop(me);cd=null;save();snsStale(n.id);closeSheet();render();pubSaid(n,pub,was)}
-function delChat(me=cd){if(!me||!me.id)return;askDel(t('diary.chat.confirmDelete'),()=>{
+/* 消す前の言葉。公開中の日記なら、みんなの日記からも消え、届いた気持ちも消える事を足す */
+const delWord=(say,me)=>{const n=noteById(me.day,me.id);return n&&snsMember()&&pubOf(n)?t('sns.del.also',{ask:say}):say};
+function delChat(me=cd){if(!me||!me.id)return;askDel(delWord(t('diary.chat.confirmDelete'),me),()=>{
   const D=S.days[me.day],notes=((D&&D.notes)||[]).filter(n=>n.id===me.id);if(D&&D.notes)D.notes=D.notes.filter(n=>n.id!==me.id);drDrop(me);cd=null;save();snsStale(me.id);closeSheet();render();if(notes.length)undoBar({list:[{day:me.day,notes}],name:t('common.chat')})})}
 /* 写真は端末の中だけ。公開中の日記でも、人には見えない事を、写真の上に出す */
 const phMine=()=>`<span class="phme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>${t('diary.ph.mine')}</span>`;
@@ -12486,7 +12569,7 @@ function savePost(){const me=pd;if(!me)return;if(me.busy)return pmsg(t('diary.ph
         pmsg(why+t('diary.ph.textSaved'))}}else if(pd===me)pmsg(why+t('diary.ph.textOnly'))});
     if(me.ph)photoGet(me.id).then(rec=>rec?{id:me.id,rec}:null,()=>null).then(put);else put(null)}
   else{const old=me.nw===null&&me.ph?photoTake(me.id):null;if(me.nw===null&&!old){photoForget(me.id);photoDel(me.id).catch(()=>{})}done(keep);if(old)old.then(o=>photoUndo(me.day,o,t('diary.ph.removed')))}}
-function delPost(me=pd){if(!me)return;askDel(t('diary.post.confirmDelete'),()=>{
+function delPost(me=pd){if(!me)return;askDel(delWord(t('diary.post.confirmDelete'),me),()=>{
   const name=t('diary.sheet.title',{name:slotName(me.day,me.key)}),r=dropDiary(me.day,me.key);drDrop(me);if(r.photos)r.photos.catch(()=>{});save();snsStale(me.id);closeSheet();render();if(r.notes)undoBar({list:[{day:me.day,...r}],name})})}
 function zoomSheet(id,k=cur){const n=diaryNotes(k).find(n=>n.id===id);if(!n)return;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('diary.zoom.title',{name:esc(slotName(k,n.post))})}</h3>${closeBtn()}</div><div class="sh-b">${photoImg(n.id,'f','zoomimg',n.text||t('common.photo'))}</div>`;
@@ -13297,6 +13380,10 @@ function pubToggle(day,id,to){const n=noteById(day,id);if(!snsMember()||!n)retur
   if(!!pubOf(n)!==!!to){if(to&&!snsFits(n.text,n.ats))return tell(pubLong());
     setPub(day,n,to);if(to&&!pubOf(n))return tell(t('sns.busy'));save()}
   snsStale(id);closeSheet();render();snsSay(pubOf(n)?pubOf(n)==='page'?t('sns.said.page'):t('sns.said.flow'):saidHidden(n,t('sns.said.hidden')))}
+/* 後から「公開する」を押した時。今、公開中の日記が1件も無い人(はじめての人)には、出す前に、人に見える形を見せる(日記を書く窓には、いつも同じカードが出ている) */
+const anyPub=()=>Object.values(S.days).some(D=>(D.notes||[]).some(n=>pubOf(n)));
+function pubAsk(day,id,to){const n=noteById(day,id);if(!to||!snsMember()||!n||pubOf(n)||anyPub()||!snsFits(n.text,n.ats))return pubToggle(day,id,to);
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.pub.see')}</h3>${closeBtn()}</div><div class="sh-b snsmenu"><div class="note">${t('sns.pub.flow.note')}${pubSee({day,id,key:n.chat?'chat':n.post},{p:piecesOf(n)})}</div><button class="btn snsrow" data-act="snspubgo" data-day="${day}" data-id="${esc(id)}">${t('sns.pub.go')}</button></div>`;openSheet()}
 /* 食事の箱・運動の行の、公開・非公開の印と、切りかえ */
 const pubRow=(k,n)=>snsMember()?`<div class="pubrow">${pubTag(n)}<button class="chip" ${pubAct(k,n.id,pubOf(n))}>${pubOf(n)?t('sns.pub.toPrivate'):t('sns.pub.toPublic')}</button></div>`:'';
 
@@ -13481,12 +13568,14 @@ function snsPplTab(k){if(!snsP||!SNSTIES.some(x=>x[0]===k)||snsP.tab===k)return;
 const snsPplOpen=()=>!!snsP&&document.body.classList.contains('open')&&!!$('#sheet .snspt');
 /* 人の行を押した:その人のページへ(窓からなら、窓を閉じてから) */
 function snsPGo(who){if(!snsMember()||!who)return;if(snsPplOpen())closeSheet();snsOpenPage(who===SNSME.who?'':who)}
+/* フォローを外す時だけ、確かめる(付けるのは1回で)。人の行・人のページの両方が、ここを通る */
+const snsUnfAsk=(p,go)=>p.following?ask(t('sns.follow.off.ask',{name:p.name||t('sns.set.left')}),go,{ok:t('sns.follow.off')}):go();
 /* 人の行の「フォローする」:フォローする・外す。同じ人の行は、すすめ・窓のどちらも一度に変える。行は消さない(押しまちがえても、その場で戻せる) */
 function snsPFol(who){if(!snsMember()||!who||who===SNSME.who)return;
   const L=[...(snsV.sug||[]),...(snsP?SNSTIES.flatMap(x=>snsP[x[0]]||[]):[])].filter(p=>p.who===who);if(!L.length)return;
-  snsApi.follow(who,!L[0].following).then(r=>{L.forEach(p=>{p.following=!!r.following});if(snsP&&r.following&&!snsP.follows.some(p=>p.who===who))snsP.follows.unshift({who,name:L[0].name,face:L[0].face,following:true}); // 窓の「フォロー中」にも、すぐ並べる
+  const to=!L[0].following;snsUnfAsk(L[0],()=>snsApi.follow(who,to).then(r=>{L.forEach(p=>{p.following=!!r.following});if(snsP&&r.following&&!snsP.follows.some(p=>p.who===who))snsP.follows.unshift({who,name:L[0].name,face:L[0].face,following:true}); // 窓の「フォロー中」にも、すぐ並べる
     if(snsV.tab==='follow'){snsV.items=null;snsV.next=null}
-    if(snsPplOpen())snsPplDraw();snsDraw();snsMeNew()},snsFail)}
+    if(snsPplOpen())snsPplDraw();snsDraw();snsMeNew()},snsFail))}
 
 /* ===== 人のページへのリンクとQR(フォローしてもらう)=====
    リンクは「アプリの場所#u=人の番号」。人の番号は、流れの返事に出ている公開の番号で、引き継ぎ用のID(C.token)ではない。サーバーは変えない */
@@ -13714,7 +13803,7 @@ function snsUndo(who,id){const k=snsKey(who,id),g=snsV.gone[k];if(!snsMember()||
   if(g==='boo')return snsApi.react(who,id,0,null).then(r=>{snsReacted(who,id,r);snsCardDraw(who,id)},snsMissing(who,id));
   snsApi[g](who,false).then(()=>{delete snsV.gone[k];snsRefresh()},snsFail)}
 function snsFollow(){const p=snsV.page&&snsV.page.person;if(!snsMember()||!p||p.me)return;
-  snsApi.follow(p.who,!p.following).then(r=>{p.following=!!r.following;(snsV.sug||[]).forEach(x=>{if(x.who===p.who)x.following=p.following});snsDraw();jelly('#view .snsfol','jr');snsMeNew()},snsFail)}
+  const to=!p.following;snsUnfAsk(p,()=>snsApi.follow(p.who,to).then(r=>{p.following=!!r.following;(snsV.sug||[]).forEach(x=>{if(x.who===p.who)x.following=p.following});snsDraw();jelly('#view .snsfol','jr');snsMeNew()},snsFail))}
 function snsZoom(who,id){const e=snsFind(who,id),img=e?snsPhoto(e,'f','zoomimg'):'';if(!img)return;
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.card.photo',{name:esc(e.name)})}</h3>${closeBtn()}</div><div class="sh-b">${img}</div>`;openSheet();photoShow()}
 
@@ -13830,7 +13919,7 @@ const SNSACTS={
   snspage:d=>snsOpenPage(d.who||''),snsnews:()=>snsNewsGo(),snsnewsd:()=>snsNewsDiary(snsP&&snsP.jump),snsback:()=>snsClosePage(),snsfollow:()=>snsFollow(),
   snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),
   snsmenu:d=>snsMenuSheet(d.who,d.id||''),snswhy:d=>snsWhy(d.k),snsreport:()=>snsReport(),snsmute:()=>snsHide('mute'),snsblock:()=>snsHide('block'),
-  snspub:d=>pubToggle(d.day,d.id,d.to),snsown:d=>snsOwn(d.day,d.id),snsfix:d=>snsFix(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
+  snspub:d=>pubAsk(d.day,d.id,d.to),snspubgo:d=>pubToggle(d.day,d.id,'flow'),snsown:d=>snsOwn(d.day,d.id),snsfix:d=>snsFix(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
   snslink:()=>snsLinkSheet(),snslsend:()=>{navigator.share({title:APPNAME,text:t('sns.link.text',{name:SNSME.name,app:APPNAME}),url:whoLink()}).catch(()=>{})},snslcopy:(d,b)=>copyFrom(b,whoLink(),$('#snslk')),
@@ -13869,12 +13958,13 @@ function pubLens(me,n){const v=q=>{const el=$(q);return el?String(el.value??'').
   const ats=now?(tx===now.text?atsOf(now):remapAts(now,tx)):null,L=snsLens(tx,ats),p=piecesOf({text:tx,ats:ats||undefined,at:''});if(add){L.push(lenOf(add));p.push({at:nowHM(),t:add})}
   return {L,cur:me.add?lenOf(add):L.length?L[L.length-1]:0,p}}
 /* 人に出る形の小さいカード(流れのカードと同じ部品)。打つたびに作り直す。量・カロリー・体重・写真は出ないので、ここにも出さない */
-function pubCard(me,ln){const n=noteById(me.day,me.id),key=me===cd?'chat':me.key,names=me===cd?[]:slotNames(me.day,key),name=esc(String(SNSME.name||''));
+function pubCard(me,ln){const n=noteById(me.day,me.id),key=me===cd?'chat':me.key,names=key==='chat'?[]:slotNames(me.day,key),name=esc(String(SNSME.name||''));
   return `<article class="card snsc pubcard">${snsRec({nth:recNth(me.day),mark:dayStars(me.day)})}<div class="snsh"><span class="snswho">${snsFace(SNSME)}<b>${name}</b><small>${snsSlot({slot:key[0]==='x'?'x':key})} <span class="num">${snsAt((n&&n.at)||nowHM())}</span></small></span></div>
     <div class="snsbody"><div class="snstx">${ln.p.map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}${names.length?`<p class="snsnames">${esc(names.join(t('common.listSep')))}</p>`:''}</div></div></article>`}
+const pubSee=(me,ln)=>pubCard(me,ln)+t('sns.pub.what'); // 出る形のカードと、何が出るかの説明(書く窓と、はじめて公開に切りかえる窓)
 function pubNote(me,ln){const v=pubWant(me)||'';if(!v)return t('sns.pub.none.note');
   const auto=v==='flow'&&!me.had&&me===pd&&me.key[0]==='x'&&snsExFull(me.day,postOf(me.day,me.key)); // 運動の4件目からは、プロフィールだけ
-  return `${v==='page'?t('sns.pub.page.note'):auto?t('sns.pub.exAuto',{n:LIMITS.snsExFlow}):t('sns.pub.flow.note')}${pubCard(me,ln)}${t('sns.pub.what')}`}
+  return `${v==='page'?t('sns.pub.page.note'):auto?t('sns.pub.exAuto',{n:LIMITS.snsExFlow}):t('sns.pub.flow.note')}${pubSee(me,ln)}`}
 /* 「あと◯字」。欄のすぐ下に出す:[上の欄の下, 書き足しの欄の下]。出さない日記と、保存を押して断った所(told。同じ事を2回言わない)は空 */
 function pubLeft(me,ln){if(!pubWant(me)||me.told)return ['',''];const max=LIMITS.snsSay,over=n=>t('sns.pub.over',{max,n}),left=n=>t('sns.pub.left',{n});
   if(me===cd||!me.add){const o=Math.max(0,...ln.L)-max;return [o>0?over(o):left(max-ln.cur),'']}

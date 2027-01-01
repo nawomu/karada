@@ -17,7 +17,7 @@ const SCENES = ['any', 'none', 'ok', 'over', 'move', 'rest', 'rare', 'ask0', 'as
 const BUCKETS = ['mi.gasp', ...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 'nudge',
   ...['any', 'rest', 'ask0', 'ask1', 'ask2', 'done0', 'done1', 'done2', 'full', 'much'].map(s => 'mi.' + s), // 右上のブロミー(やさしい京都・関西のことば)
   ...['sh', 'cd'].flatMap(w => ['any', 'ask', 'good', 'much'].map(s => w + '.' + s)), // 右上にたまに出る、レディー・シュガ(sh)とミス・キャンディー(cd)
-  'sake', 'wait']; // お酒を記録した日の、トックリー(飲め飲め)と、止めるブロッコZ
+  'sake', 'toku', 'wait']; // お酒を記録した日の、トックリー(飲め飲め)と、止めるブロッコZ。toku=お酒の無い日にも、たまに出るトックリー(お酒をすすめない)
 const USE = ['アプリ', '両方', '動画'];
 const MAX = { fact: 40, hard: 30, other: 32 };
 const NG = /デブ|太い|太った|太る|痩|食うな。|食べるな。|飯を抜け|食事を抜け/;

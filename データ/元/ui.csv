@@ -1708,6 +1708,8 @@ sns.link.got,友だちのページへのリンクです。見るには、IDを�
 sns.link.later,あとで,Later,みんなの日記(SNS。試し)。英語は未確認。リンクで開いた時の、作らないボタン
 sns.link.wait,参加すると、リンクをくれた人のページが開きます。,"Once you join, your friend’s page will open.",みんなの日記(SNS。試し)。英語は未確認。参加の流れの上
 sns.follow.go,フォローする,Follow,みんなの日記(SNS。試し)。英語は未確認。人のページのボタン
+sns.follow.off,フォローを外す,Unfollow,みんなの日記。英語は未確認。フォローを外す前の確かめのボタン
+sns.follow.off.ask,{name}さんのフォローを外しますか?,Unfollow {name}?,みんなの日記。英語は未確認。フォローを外す前の確かめ
 sns.mute.on,この人の日記を非表示にする,Hide this person’s diary,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ミュート)
 sns.mute.note,プロフィールを開けば、見られます。相手には伝わりません。,You can still open their profile. They won’t be told.,みんなの日記(SNS。試し)。英語は未確認。ミュートの説明
 sns.mute.off,この人の日記を、また表示する,Show this person’s diary again,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ミュートを外す)
@@ -1809,6 +1811,7 @@ sns.said.fix,文を直す,Edit the text,みんなの日記。「みんなの日�
 sns.said.hideWait,つながったら、人から見えなくなります,Others will stop seeing it once you’re back online,みんなの日記。圏外で非公開にした時の一言(送るまでは、まだ人に見えている)。英語は未確認
 sns.said.own,自分だけにする,Make private,みんなの日記。「タイムラインに出しました」の帯のボタン(出した日記をすぐ取り下げる)。英語は未確認
 sns.said.removed,みんなの日記からも消しました,Also removed from Everyone’s diary,みんなの日記。「入れたら公開」で出た日記が、食べ物を消して無くなった時の一言。英語は未確認
+sns.del.also,みんなの日記からも消え、届いた気持ちも消えます。{ask},It also disappears from Everyone’s diary along with its reactions. {ask},みんなの日記。英語は未確認。公開中の日記を消す前の確かめに足す文
 sns.said.removedWait,つながったら、みんなの日記からも消えます,It will be removed from Everyone’s diary when you’re back online,みんなの日記。圏外で、出ていた日記が無くなった時の一言。英語は未確認
 sns.auto.h,食事を入れたら,When you log a meal,みんなの日記(SNS。試し)。英語は未確認。参加の画面と設定の見出し
 sns.auto.on,入れたら公開する,Share it right away,みんなの日記(SNS。試し)。英語は未確認。選び方
@@ -1821,6 +1824,7 @@ sns.write.chat,雑談(食事なし),Just a note (no meal),みんなの日記(SNS
 sns.write.ph,例:おでんの大根がしみていました,e.g. The daikon in my oden was perfect,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。食事の日記の、ひとことの欄のうすい字の例
 sns.photo.note,写真は、ほかの人には見えません。この端末の中だけに残ります。,Other people can’t see your photos. They stay on this device.,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓。写真の説明(参加中の人)
 sns.pub.go,タイムラインでみんなに公開する,Share with everyone on the timeline,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(公開の時)
+sns.pub.see,人には、こう見えます,This is what others see,みんなの日記。英語は未確認。はじめて公開に切りかえる前に、出る形を見せる窓の見出し
 sns.pub.goPrivate,自分だけに見えるように保存する,Save just for me,みんなの日記(SNS。試し)。英語は未確認。日記を書く窓の、下のボタン(「自分だけに見えるようにする」を入れた時)
 sns.pub.what,「記録◯日目」とその日の星も出ます。量・カロリー・体重・写真は出ません。タイプは、プロフィールに出ます。,"Which day of logging it is and the day’s stars are shown too. Amounts, calories, weight and photos are not. Your type is shown on your profile.",みんなの日記(SNS。試し)。英語は未確認。日記の窓の、出る形のカードの下の説明(pubNote)
 sns.pub.left,あと{n}字,{n} characters left,みんなの日記(SNS。試し)。英語は未確認。出す日記の残りの字数

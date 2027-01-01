@@ -5748,7 +5748,7 @@ test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。�
   const all = st => a.json(`(()=>{const k=zTap,o=new Set();for(zTap=0;zTap<${Math.max(...Object.values(Z).map(l => l.length)) * 8};zTap++)o.add(zText('${st}'));zTap=k;return [...o]})()`);
   a.run('S.days={};coachTap=0;zTap=0'); only(all('under'), 'none', 'nudge');
   a.run('flat(0,9000)'); only(all('over'), 'over', 'nudge'); a.run('exr(0,100)'); only(all('over'), 'over', 'move'); a.run('rest(0)'); only(all('over'), 'rest');
-  a.run('coachTap=0;zTap=0;render()'); assert(M.rest.includes(mi()), mi()); for (let i = 0; i < 6; i++) { a.click('znext'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare).includes(say()), say()); }
+  a.run('coachTap=0;zTap=0;render()'); assert(M.rest.includes(mi()), mi()); for (let i = 0; i < 6; i++) { a.click('znext'); assert(Z.rest.concat(Z.any, Z.fact, Z.rare, a.json('ZTOKU')).includes(say()), say()); }
   // 開くたびに、昨日の続きでなく、離れた所から始まる(1日に40回押しても、次の日と重ならない)。阿部さんの案は「当たり」にある
   const day40 = back => { a.run(`cur=shift(TODAY(),-${back})`); const l = a.json("(()=>{const o=[];for(zTap=0;zTap<40;zTap++)o.push(zText('over'));zTap=0;return o})()"); a.run('cur=TODAY()'); return l.filter(x => Z.any.includes(x) || Z.fact.includes(x) || Z.rare.includes(x)); };
   const d0 = day40(0), d1 = day40(1); assert(d0.length > 20 && d0.filter(x => d1.includes(x)).length <= 2, '昨日と同じ話: ' + d0.filter(x => d1.includes(x)).join(' / '));
@@ -5756,8 +5756,12 @@ test('ひとこと: 右上はブロミー(様子に合うやさしい言葉。�
   a.run('S.days={}'); const n = a.json(`(()=>{let n=0;for(zTap=0;zTap<800;zTap++)n+=ZFACT.includes(zText('under'));zTap=0;return n})()`); assert(n > 200 && n < 330, '3回に1回は、栄養などの話: ' + n);
   // お酒を記録した日:トックリー → 止めるZ → いつもの話
   assert(!a.run('drank()')); a.run("food(0,FOODS[FOODS.findIndex(f=>f[0]==='ビール')].slice(FV),{m:2});zTap=0;render()"); const who = () => a.view().match(/class="zline"[\s\S]*?data-who="(\w+)"/)[1];
-  assert(who() === 'toku' && a.json('ZSAKE').includes(say())); a.click('znext'); assert(who() === 'z' && a.json('ZWAIT').includes(say())); a.click('znext'); assert(who() === 'z' && Object.values(Z).flat().includes(say()));
-  assert(!/死|一気|イッキ/.test(a.json('ZSAKE.concat(ZWAIT)').join()), 'お酒と死をつなぐ言葉・一気飲みは言わない');
+  assert(who() === 'toku' && a.json('ZSAKE.concat(ZTOKU)').includes(say())); a.click('znext'); assert(who() === 'z' && a.json('ZWAIT').includes(say())); a.click('znext'); assert(who() === 'z' && Object.values(Z).flat().includes(say()));
+  assert(!/死|一気|イッキ/.test(a.json('ZSAKE.concat(ZWAIT,ZTOKU)').join()), 'お酒と死をつなぐ言葉・一気飲みは言わない');
+  // お酒の記録が無い日:9回に1回だけトックリー。お酒の言葉は言わない。Zの話は1つも抜けない
+  a.run('S.days={};zTap=0;render()'); const T = a.json('ZTOKU'), seen = a.json("(()=>{const o=[];for(zTap=0;zTap<9*ZTOKU.length;zTap++){const h=zLine('under');o.push([/data-who=\"toku\"/.test(h),h.match(/<span>([^<]*)<\\/span>/)[1]])}zTap=0;return o})()");
+  assert(T.length >= 10 && !/酒|飲|一杯|ビール|盃|徳利/.test(T.join()), 'お酒をすすめない'); const tk = seen.filter(x => x[0]); assert(tk.length === T.length && new Set(tk.map(x => x[1])).size === T.length && tk.every(x => T.includes(x[1])), 'トックリーの言葉が全部出る');
+  const zs = seen.filter(x => !x[0]).map(x => x[1]); assert.deepStrictEqual(zs, a.json(`(()=>{const o=[];for(let i=0;i<${zs.length};i++)o.push(zText('under',i));return o})()`), 'Zの話は、とばない');
   a.run('cur=day(1)'); assert(mi() === null && say() === null, '前の日には出さない'); a.run('cur=TODAY()');
   a.click('hide', { k: 'hideZ' }); assert(mi() === null && say() === null);
 });
@@ -5767,7 +5771,7 @@ test('ブロッコ Z のひとこと: 言い方「ビシッと」を選ぶと、
   assert.deepStrictEqual(all.filter(x => /デブ|太|痩|体重|食うな|食べるな|だめ|ダメ/.test(x)), [], '体のことと、食べないことは言わない');
   assert(!all.includes(say()), '選ぶ前は、ふつう');
   a.run("S.type=cleanType({tone:'hard'})");
-  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact).includes(say()), say()); a.click('znext'); } }
+  for (const set of ["", "flat(0,9000)", "exr(0,100)", "rest(0)"]) { a.run(set || '0'); for (let i = 0; i < 60; i++) { assert(all.concat(fact, a.json('ZTOKU')).includes(say()), say()); a.click('znext'); } }
   assert(a.json('typeLines()').some(x => x.includes('ビシッと')));
   a.run("S.type=cleanType({tone:'soft'})"); assert(!all.includes(say()));
 });
@@ -7920,7 +7924,7 @@ test('SNS 公開: 出した後に、食事の箱とカードの「…」から�
   assert(snsView(a).includes('あさ') && snsView(a).includes(`<span class="pubtag private">${tx(a, 'sns.pub.none')}</span>`), '自分のプロフィールには出る');
   a.click('snsmenu', { who: me, id }); assert(a.sheet().includes(tx(a, 'sns.pub.toPublic')) && a.sheet().includes('data-act="snspub"'), '自分のカードの「…」');
   a.click('snspub', { day: a.run('TODAY()'), id, to: '' }); await tick(); assert(!others(), '画面が古いまま「非公開にする」を押しても、公開にはならない');
-  a.click('snspub', { day: a.run('TODAY()'), id, to: 'flow' }); a.click('snspub', { day: a.run('TODAY()'), id, to: 'flow' }); await tick(); assert(others() && snsView(a).includes(tx(a, 'sns.state.out')));
+  a.click('snspub', { day: a.run('TODAY()'), id, to: 'flow' }); await tick(); if (!others()) a.click('snspubgo', { day: a.run('TODAY()'), id }); a.click('snspub', { day: a.run('TODAY()'), id, to: 'flow' }); await tick(); assert(others() && snsView(a).includes(tx(a, 'sns.state.out')));
   const off = load({ guide: 1 }); off.run("food(0,vec({kcal:300}),{m:0});putPost(TODAY(),'m0','あさ',false,null)");
   assert(!off.view().includes('data-act="snspub"') && !off.view().includes('pubtag'), '参加していない人の画面は、前のまま');
 });
@@ -9346,6 +9350,23 @@ test('版226 話し言葉の文:締めに・スープ残した・半分こ・31�
   assert.deepStrictEqual(g('カール'), g('コーンスナック')); assert(/^ジョア/.test(g('ジョア')[0]));
   assert.deepStrictEqual(g('31のアイス'), ['アイス(普通脂肪) 100']); assert.deepStrictEqual(g('お茶漬け(鮭)').map(x => x.split(' ')[0]), ['鮭茶漬け']);
   assert.deepStrictEqual(g('味噌汁 豆腐').map(x => x.split(' ')[0]), ['味噌汁(豆腐とわかめ)']);
+});
+test('版242 外す時だけ確かめ・はじめての公開の前に見える形・公開中の日記を消す前の言葉・ブロミーのセリフ3つ', async () => {
+  const asked = [], a = snsIn({ type: {} }), w = async () => { for (let i = 0; i < 5; i++) await tick(); }, T = (k, o) => a.run(`t(${JSON.stringify(k)},${JSON.stringify(o || {})})`); let yes = false;
+  a.put({ confirm: m => { asked.push(m); return yes; } }); const fol = () => snsCall(a, 'sn_people').follows.map(p => p.who);
+  // 人の行:付けるのは1回。外す時だけ聞く。「やめる」なら、そのまま
+  const p = snsCall(a, 'sn_suggest').items[0]; a.run("tab='sns';render()"); await w(); a.view(); a.click('snspfol', { who: p.who }); await w(); assert.deepStrictEqual([asked.length, fol()], [0, [p.who]]);
+  a.click('snspfol', { who: p.who }); await w(); assert.deepStrictEqual([asked, fol()], [[T('sns.follow.off.ask', { name: p.name })], [p.who]]); yes = true; a.click('snspfol', { who: p.who }); await w(); assert.deepStrictEqual(fol(), []);
+  // 人のページも同じ
+  a.click('snspage', { who: p.who }); await w(); asked.length = 0; a.click('snsfollow'); await w(); assert.deepStrictEqual([asked.length, fol()], [0, [p.who]]); yes = false; a.click('snsfollow'); await w(); assert.deepStrictEqual([asked.length, fol()], [1, [p.who]]); a.click('snsback');
+  // 公開:公開中が1件も無い時だけ、見える形を見せる。押すまでは出さない
+  a.run('Object.values(S.days).forEach(D=>{D.notes=[]})'); a.run("putPost(TODAY(),'m0','<b>あさ</b>',false,null,'');putPost(TODAY(),'m1','ひる',false,null,'')"); const id = k => a.run(`postId(TODAY(),'${k}')`), pub = k => a.run(`pubOf(noteById(TODAY(),'${id(k)}'))||''`), day = a.run('TODAY()');
+  a.click('snspub', { day, id: id('m0'), to: 'flow' }); let sh = a.sheet(); clean(sh, '見える形'); assert(pub('m0') === '' && sh.includes(T('sns.pub.see')) && sh.includes('pubcard') && sh.includes('&lt;b&gt;あさ') && !sh.includes('<b>あさ'));
+  a.run('closeSheet()'); assert.strictEqual(pub('m0'), '', '閉じたら出さない'); a.click('snspub', { day, id: id('m0'), to: 'flow' }); a.click('snspubgo', { day, id: id('m0') }); assert.strictEqual(pub('m0'), 'flow'); assert(!isOpen(a));
+  a.click('snspub', { day, id: id('m1'), to: 'flow' }); assert(pub('m1') === 'flow' && !isOpen(a), '2件めからは、すぐ出す'); a.click('snspub', { day, id: id('m1'), to: '' }); assert.strictEqual(pub('m1'), '', '非公開に戻すのは、すぐ');
+  // 消す前:公開中だけ、言葉を足す
+  asked.length = 0; a.click('snsdel', { day, id: id('m1') }); a.click('snsdel', { day, id: id('m0') }); assert.deepStrictEqual(asked, [T('diary.post.confirmDelete'), T('sns.del.also', { ask: T('diary.post.confirmDelete') })]); assert(a.run(`!!noteById(TODAY(),'${id('m0')}')`), '「やめる」なら残る');
+  for (const s of ['エヴァにだけは乗らんといてくださいよ。', 'あかん、おかん、ヤカン開かんわ。', 'なめたらあかん、人生なめずに、野菜をかんで。']) assert(a.run(`ZMI.any.includes(${JSON.stringify(s)})`), s);
 });
 test('版241 流れの途中にすすめる人・反応の知らせから「気持ちをくれた人」の一覧へ', async () => {
   const a = snsIn({ type: {} }), me = a.run('SNSME.who'), w = async () => { for (let i = 0; i < 5; i++) await tick(); }, T = (k, o) => a.run(`t(${JSON.stringify(k)},${JSON.stringify(o || {})})`);
