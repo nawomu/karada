@@ -581,7 +581,7 @@ food.pad,数字のボタン,Number pad,食品の量を決める画面のテン�
 food.pad.del,1文字消す,Delete one,同上。⌫の下にも出す。英語は未確認
 food.pad.clear,クリア,Clear,同上。打った数を全部消す。英語は未確認
 food.pad.ok,決定,Done,テンキーの右下。いちばんの緑のボタンと同じ事をする。英語は未確認
-food.measure,目安:{unit}={g}g,Guide: {unit} = {g} g,食品の量を決める画面。数の欄の1つ分が何かを示す。英語は未確認
+food.same,前と同じ({n}),Same as last time ({n}),食品の量を決める画面。前に入れた量。押すとその量が入る。英語は未確認
 food.half,半分,Half,食品の量を決める画面。英語は未確認
 food.big,大盛り({n}倍),Large ({n}x),食品の量を決める画面。英語は未確認
 food.rough.required,{name}(必ず),{name} (required),カロリーだけの記録。英語は未確認
@@ -1379,6 +1379,8 @@ dlg.ok,OK,OK,お知らせの窓を閉じるボタン。英語は未確認
 z.aria,ブロッコZのひとこと:{text} 押すと次へ,Brocco Z says: {text} Tap for another,今日の画面。読み上げ用。英語は未確認
 z.next,次は{n}やね。{food}なんか、どうやろ?,Next up: {n}. How about {food}?,右上のブロミーを押したとき。英語は未確認
 z.hide,ブロッコZとブロミーのひとことを隠す,Hide the characters’ one-liners,目標・設定。英語は未確認
+z.move,「視差効果を減らす」がオンでも、キャラを動かす,Keep the characters moving even with Reduce Motion on,設定。英語は未確認
+z.move.note,iPhoneの設定で「視差効果を減らす」がオンだと、キャラも止まります。ここを押すと、キャラだけ動きます。,"With Reduce Motion on, the characters stop too. Turn this on to let only them move.",設定。英語は未確認
 settings.sourceUs,食品の数値:アメリカ農務省の食品データ(FoodData Central、FNDDS 2024-10-31)から引用。運動:メッツ表の代表値(じっとしていても使う分は引いて計算)。目標の範囲は、日本の食事摂取基準が元です。どれも目安で、医学的な助言ではありません。,"Food data: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (FNDDS, 2024-10-31). Exercise: typical MET values, minus what you burn at rest. Target ranges are based on Japanese dietary reference intakes. All figures are estimates, not medical advice.",アメリカの食品で開いたときの出どころ。英語は未確認
 common.how,くわしく,Details,長い説明をたたむ見出し。英語は未確認
 hist.chart.headNet,7日間ごとの「1日あたりの差し引き」,Net per day in each 7 days,履歴のグラフの見出し。英語は未確認
