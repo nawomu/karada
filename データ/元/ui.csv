@@ -1637,7 +1637,7 @@ sns.flow.todayFirst,今日の1人目は、あなたです,You’re the first to 
 sns.hint,{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。,{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
-sns.empty.follow,フォロー中の人の日記は、まだありません。「{all}」で、気になる人を見つけてみてください。,No diaries from people you follow yet. Find someone you like under “{all}”.,みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時
+sns.empty.follow,フォロー中の人の日記は、まだありません。友だちは、その人の「みんな」→「プロフィール」→「QRを見せる」を読むと、フォローできます。「{all}」で、気になる人も見つけられます。,"No diaries from people you follow yet. To follow a friend, scan the code under their Community → Profile → Show my QR. You can also find people under “{all}”.",みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時
 sns.empty.same,同じタイプの人の日記は、まだありません。「{same}」を外すと、みんなの日記が見られます。,No diaries from people of your type yet. Turn off “{same}” to see everyone’s.,みんなの日記(SNS。試し)。英語は未確認。同じタイプが0件の時
 sns.empty.all,まだ、日記がありません。最初のひとことを、書いてみませんか。,No diaries yet. Why not write the first one?,みんなの日記(SNS。試し)。英語は未確認。みんなが0件の時
 sns.more,続きを見る,Show more,みんなの日記(SNS。試し)。英語は未確認。流れの下のボタン
@@ -1672,6 +1672,17 @@ sns.page.none,このプロフィールは、今は見られません。,This pro
 sns.page.empty,まだ、日記がありません。,No diary entries yet.,みんなの日記(SNS。試し)。英語は未確認。人のページが0件
 sns.page.emptyMine,まだ、日記がありません。「{write}」から書くと、ここに並びます。,No entries yet. Use “{write}” and they will appear here.,みんなの日記(SNS。試し)。英語は未確認。自分のページが0件
 sns.page.muted,この人の日記は、非表示にしています。,You’re hiding this person’s diary.,みんなの日記(SNS。試し)。英語は未確認。ミュート中の人のページ
+sns.link.btn,QRを見せる,Show my QR,みんなの日記(SNS。試し)。英語は未確認。自分のページのボタン
+sns.link.title,友だちにフォローしてもらう,Let friends follow you,みんなの日記(SNS。試し)。英語は未確認。リンクとQRの窓の題
+sns.link.lead,友だちのカメラで、このQRコードを読んでもらってください。離れている人には、リンクを送れます。,Have a friend scan this code with their camera. You can also send the link.,みんなの日記(SNS。試し)。英語は未確認。リンクとQRの窓
+sns.link.qr,自分のページを開くQRコード,QR code that opens my page,みんなの日記(SNS。試し)。英語は未確認。読み上げ
+sns.link.send,リンクを送る,Send the link,みんなの日記(SNS。試し)。英語は未確認。ボタン
+sns.link.copy,リンクをコピー,Copy link,みんなの日記(SNS。試し)。英語は未確認。ボタン
+sns.link.note,開いた人も「みんなの日記」に参加すると、フォローできます。引き継ぎ用のIDは入っていません。,They can follow you after joining the community diary. Your transfer ID is not in this link.,みんなの日記(SNS。試し)。英語は未確認。リンクとQRの窓の下
+sns.link.text,{app} の「みんなの日記」で、{name}さんのページを開くリンクです。,Open {name}’s page in the {app} community diary.,みんなの日記(SNS。試し)。英語は未確認。リンクに添える文
+sns.link.got,友だちのページへのリンクです。見るには、IDを作って「みんなの日記」に参加します。,"This link opens a friend’s page. To see it, create an ID and join the community diary.",みんなの日記(SNS。試し)。英語は未確認。リンクで開いた人で、IDが無い時
+sns.link.later,あとで,Later,みんなの日記(SNS。試し)。英語は未確認。リンクで開いた時の、作らないボタン
+sns.link.wait,参加すると、リンクをくれた人のページが開きます。,"Once you join, your friend’s page will open.",みんなの日記(SNS。試し)。英語は未確認。参加の流れの上
 sns.follow.go,フォローする,Follow,みんなの日記(SNS。試し)。英語は未確認。人のページのボタン
 sns.mute.on,この人の日記を非表示にする,Hide this person’s diary,みんなの日記(SNS。試し)。英語は未確認。「…」のメニュー(ミュート)
 sns.mute.note,プロフィールを開けば、見られます。相手には伝わりません。,You can still open their profile. They won’t be told.,みんなの日記(SNS。試し)。英語は未確認。ミュートの説明

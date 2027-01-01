@@ -770,6 +770,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .pubtag{flex:none;padding:1px 8px;border:1px solid var(--food-line);border-radius:99px;font-size:11px;font-weight:400;color:var(--food);white-space:nowrap} .pubtag.wait,.pubtag.hidden{border-color:var(--edge);color:var(--sub)}
 .snsdayh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:14px 2px 6px} .snsdayh .snsday,.snsdayh .snsrec{margin:0} /* 人のページ:日付の横に「記録◯日目」とその日の星を1回だけ */
 .snsday{margin:14px 2px 6px;font-size:14px}
+.snslk{text-align:center} .snslk .qr{width:min(64vw,240px);margin:12px auto;border-radius:12px;overflow:hidden} .snslk .qr svg{display:block;width:100%} .snslk h3{margin:0 0 12px} .snslk input{width:100%;margin-top:12px;font-size:16px;color:var(--sub)}
 .facep{position:relative;display:block;grid-row:1/3} .facep .pen{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center} .facep .pen svg{width:13px;height:13px} button.snswho{text-align:left} .snsp h2{grid-row:1/3;align-self:center;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere} .snsbio{margin:6px 0 4px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere} /* 人のページの上の箱:丸い顔と名前(顔はカードと同じ .snswho)、自己紹介、タイプ */ .snspa{display:flex;gap:8px;margin-top:10px} .snspa .btn{min-height:44px} .snsfol{flex:1} .snspa .snsmore{width:44px;height:44px;border:1px solid var(--edge)}
 .snsj h2{margin:0 0 8px;font-size:17px} .snslead{margin:0 0 6px;font-size:16px;font-weight:700} .snsl{margin:0 0 12px;padding-left:1.3em;font-size:14px} .snsl li{margin:6px 0}
 .snsfl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;padding:0;list-style:none;font-size:13px;color:var(--ink)} .snsfl li{white-space:nowrap} .snsfl i{font-style:normal;margin-right:3px}
@@ -2463,7 +2464,7 @@ const WORDS={
 'sns.hint':['{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。','{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.'],
 'sns.off':['電波が戻ったら新しくなります。今は、前に読んだ分を出しています。','This will refresh when you’re back online. Showing what you read earlier.'],
 'sns.off.none':['電波が戻ったら、ここに日記が出ます。','Diaries will appear here once you’re back online.'],
-'sns.empty.follow':['フォロー中の人の日記は、まだありません。「{all}」で、気になる人を見つけてみてください。','No diaries from people you follow yet. Find someone you like under “{all}”.'],
+'sns.empty.follow':['フォロー中の人の日記は、まだありません。友だちは、その人の「みんな」→「プロフィール」→「QRを見せる」を読むと、フォローできます。「{all}」で、気になる人も見つけられます。','No diaries from people you follow yet. To follow a friend, scan the code under their Community → Profile → Show my QR. You can also find people under “{all}”.'],
 'sns.empty.same':['同じタイプの人の日記は、まだありません。「{same}」を外すと、みんなの日記が見られます。','No diaries from people of your type yet. Turn off “{same}” to see everyone’s.'],
 'sns.empty.all':['まだ、日記がありません。最初のひとことを、書いてみませんか。','No diaries yet. Why not write the first one?'],
 'sns.more':['続きを見る','Show more'],
@@ -2498,6 +2499,17 @@ const WORDS={
 'sns.page.empty':['まだ、日記がありません。','No diary entries yet.'],
 'sns.page.emptyMine':['まだ、日記がありません。「{write}」から書くと、ここに並びます。','No entries yet. Use “{write}” and they will appear here.'],
 'sns.page.muted':['この人の日記は、非表示にしています。','You’re hiding this person’s diary.'],
+'sns.link.btn':['QRを見せる','Show my QR'],
+'sns.link.title':['友だちにフォローしてもらう','Let friends follow you'],
+'sns.link.lead':['友だちのカメラで、このQRコードを読んでもらってください。離れている人には、リンクを送れます。','Have a friend scan this code with their camera. You can also send the link.'],
+'sns.link.qr':['自分のページを開くQRコード','QR code that opens my page'],
+'sns.link.send':['リンクを送る','Send the link'],
+'sns.link.copy':['リンクをコピー','Copy link'],
+'sns.link.note':['開いた人も「みんなの日記」に参加すると、フォローできます。引き継ぎ用のIDは入っていません。','They can follow you after joining the community diary. Your transfer ID is not in this link.'],
+'sns.link.text':['{app} の「みんなの日記」で、{name}さんのページを開くリンクです。','Open {name}’s page in the {app} community diary.'],
+'sns.link.got':['友だちのページへのリンクです。見るには、IDを作って「みんなの日記」に参加します。','This link opens a friend’s page. To see it, create an ID and join the community diary.'],
+'sns.link.later':['あとで','Later'],
+'sns.link.wait':['参加すると、リンクをくれた人のページが開きます。','Once you join, your friend’s page will open.'],
 'sns.follow.go':['フォローする','Follow'],
 'sns.mute.on':['この人の日記を非表示にする','Hide this person’s diary'],
 'sns.mute.note':['プロフィールを開けば、見られます。相手には伝わりません。','You can still open their profile. They won’t be told.'],
@@ -5737,7 +5749,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-01.238'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-01.239'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -10682,6 +10694,7 @@ const MYID={head:'xm-',ids:'myIds',id:f=>okMyId(f[MYI])?f[MYI]:undefined,withId:
   max:LIMITS.nameMax,out:v=>(v||[]).map(f=>f.slice(0,f[MYI-1]==null?MYI-1:MYI))};
 /* 決めたペース:kg 1週間に減らす量 / act 生活の動き / kcal そのとき入れた1日の目安 / from 決める前の目安(やめたときに戻す) */
 const cleanPace=v=>v===null?null:isObj(v)&&LIMITS.paces.includes(v.kg)&&[0,1,2].includes(v.act)&&okKcal(v.kcal)&&okKcal(v.from)?{kg:v.kg,act:v.act,kcal:v.kcal,from:v.from}:undefined;
+const WHORE=/^[\w-]{1,64}$/; // 人の番号の形(サーバーが出す番号)
 const SETTINGS={
   course:{on:'sync',init:()=>[],clean:v=>v===undefined?undefined:cleanCourse(v)},
   kcal:{on:'sync',init:()=>2144,clean:cleanIn(okKcal)},
@@ -10737,6 +10750,8 @@ const SETTINGS={
   pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
   // 「みんなの日記」を試すスイッチ。入れた時だけ true を持つ(入れていない人の保存の形は、前と同じ)。端末だけ。見るのは snsOn() の1か所
   snsTry:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>v===true?true:undefined}, // local: 書き出しの読みこみで変えない(この端末で、本人が押した時だけ変わる)
+  // 人のページへのリンク(#u=)を開いた控え。参加が終わるまで持つ(作ったばかりのIDは、数日は参加できないため)。その人のページを開いた時・30日たった時に消す
+  snsGo:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>isObj(v)&&WHORE.test(v.who)&&okDate(v.day)?{who:v.who,day:v.day}:undefined},
   // みんなの日記の、公開の設定。どちらも true/false を書き残す(消すと、ほかの端末に前の値が残るため)
   snsPriv:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='boolean',init:()=>undefined,clean:v=>typeof v==='boolean'?v:undefined}, // true=新しい日記は非公開。無ければ公開
   snsAuto:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='boolean',init:()=>undefined,clean:v=>typeof v==='boolean'?v:undefined}, // true=食事を入れたら公開する。無ければ、まだ選んでいない(出さない)
@@ -13124,6 +13139,7 @@ function vSettings(){
    ・日記の写しは作らない。公開・非公開は、日記1件の pub('flow'=公開 / 無し=非公開。'page' は前の版の「ページだけ」で、古い日記にだけ残る=プロフィールにだけ出る)。付ける所は setPub の1か所。
    ・上限の数は LIMITS の sns〜、言葉は言葉の表の sns.〜、気持ちの絵は SNSFEELS、通報の理由は SNSWHYS、見本の人と日記は SNSDEMO。
    ・端末に置く物:SNSKEY(サーバーの「自分」の返事の写し)と SNSMOCKKEY(見本の裏側の状態)。どちらも記録 S の外で、クラウドにも書き出しにも入らない。 */
+const WHOLINK='#u=',SNSGODAYS=30; // 人のページへのリンクの印と、控えを持つ日数
 const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、ここ1か所
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
@@ -13378,6 +13394,41 @@ function snsEnter(same){if(!snsOn())return;
 function snsToTop(id){if(!snsMember())return;snsV.who='';snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;snsV.items=null;snsV.next=null;snsV.told=id;backWant=null;render();scrollTo(0,0)} // backWant: 窓を閉じた後の「開く前の位置へ戻す」を止める(上へもどしたままにする)
 const snsTold=L=>{const id=snsV.told;if(!id)return;snsV.told='';const e=L&&L[0];snsSay(e&&e.mine&&e.id===id?t('sns.said.top'):t('sns.said.flow'))};
 function snsOpenPage(who){if(!snsMember())return;if(!snsV.who)snsV.y=scrollY;snsV.who=who||SNSME.who;snsV.page=null;snsV.sent=snsV.liked='';snsV.off=false;render();scrollTo(0,0)}
+/* ===== 人のページへのリンクとQR(フォローしてもらう)=====
+   リンクは「アプリの場所#u=人の番号」。人の番号は、流れの返事に出ている公開の番号で、引き継ぎ用のID(C.token)ではない。サーバーは変えない */
+const whoLink=()=>appUrl()+WHOLINK+SNSME.who;
+function snsLinkSheet(){if(!snsMember()||!snsLive())return;const u=whoLink(),q=qrSvg(u);
+  $('#sheet').innerHTML=sheetHead(t('sns.link.title'))+`<div class="sh-b snslk"><p class="note">${phr(t('sns.link.lead'))}</p>${q?`<div class="qr" role="img" aria-label="${t('sns.link.qr')}">${q}</div>`:''}<h3>${esc(SNSME.name)}</h3>
+    ${typeof navigator!=='undefined'&&navigator.share?`<button class="btn snsrow" data-act="snslsend">${t('sns.link.send')}</button>`:''}<button class="btn ghost snsrow" data-act="snslcopy">${t('sns.link.copy')}</button>
+    <input id="snslk" readonly value="${esc(u)}" aria-label="${t('sns.link.copy')}"><p class="note">${phr(t('sns.link.note'))}</p></div>`;openSheet()}
+/* リンクを受け取った時。IDが無ければ、作るかを聞く。参加前なら参加の流れへ(控え S.snsGo は残す) */
+function whoCame(who){S.snsGo={who,day:TODAY()};save();
+  const go=()=>{if(!snsOn())snsSwitch(true);snsFit();tab='sns';render();scrollTo(0,0);snsApi.me().then(()=>{if(!snsGo())snsDraw()},()=>tell(t('sns.fail')))};
+  if(snsLive())return go();
+  ask(t('sns.link.got'),()=>{cloudStart().then(()=>{if(C)go()})},{ok:t('id.make'),no:t('sns.link.later')})}
+/* 控えの人のページを開く。参加していなければ、まだ開かない(false) */
+const snsWaits=()=>{const g=S.snsGo;if(!g)return '';if((Date.parse(TODAY())-Date.parse(g.day))/864e5>SNSGODAYS){delete S.snsGo;save();return ''}return g.who};
+function snsGo(){const who=snsWaits();if(!who||!snsMember())return false;delete S.snsGo;save();snsOpenPage(who);return true}
+/* QRコード(大きさは5型・直す力M=84字まで。長ければ '')。外の部品を読みこまずに、ここで描く */
+function qrSvg(text){const B=[...encodeURI(text)].map(c=>c.charCodeAt(0)),SZ=37,DC=43,EC=24;if(B.length>84)return '';
+  const X=[],LG=[];for(let i=0,x=1;i<255;i++){X[i]=x;LG[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?X[(LG[a]+LG[b])%255]:0;
+  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};put(4,4);put(B.length,8);B.forEach(b=>put(b,8));put(0,Math.min(4,DC*16-bits.length));while(bits.length%8)bits.push(0);
+  const W=[];for(let i=0;i<bits.length;i+=8)W.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;W.length<DC*2;i++)W.push(i%2?17:236);
+  let G=[1];for(let i=0;i<EC;i++){const n=Array(G.length+1).fill(0);G.forEach((g,j)=>{n[j]^=g;n[j+1]^=mul(g,X[i])});G=n}
+  const bl=[W.slice(0,DC),W.slice(DC)],ec=bl.map(D=>{const r=[...D,...Array(EC).fill(0)];for(let i=0;i<DC;i++){const f=r[i];if(f)G.forEach((g,j)=>{r[i+j]^=mul(g,f)})}return r.slice(DC)}),out=[];
+  for(let i=0;i<DC;i++)out.push(bl[0][i],bl[1][i]);for(let i=0;i<EC;i++)out.push(ec[0][i],ec[1][i]);
+  const M=Array.from({length:SZ},()=>Array(SZ).fill(null)),set=(y,x,v)=>{if(y>=0&&x>=0&&y<SZ&&x<SZ)M[y][x]=v?1:0};
+  for(const [cy,cx] of [[3,3],[3,SZ-4],[SZ-4,3]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(y),Math.abs(x));set(cy+y,cx+x,d!==2&&d!==4)}
+  for(let i=8;i<SZ-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(30+y,30+x,Math.max(Math.abs(y),Math.abs(x))!==1);
+  const fmt=m=>{let d=m,r=d<<10;for(let i=14;i>=10;i--)if(r>>i&1)r^=1335<<(i-10);const f=(d<<10|r)^21522,b=i=>f>>i&1;
+    for(let i=0;i<6;i++)set(i,8,b(i));set(7,8,b(6));set(8,8,b(7));set(8,7,b(8));for(let i=9;i<15;i++)set(8,14-i,b(i));for(let i=0;i<8;i++)set(8,SZ-1-i,b(i));for(let i=8;i<15;i++)set(SZ-15+i,8,b(i));set(SZ-8,8,1)};fmt(0);
+  const F=M.map(r=>r.map(v=>v!==null)),sq=[];for(let r=SZ-1,up=true;r>0;r-=2,up=!up){if(r===6)r--;for(let k=0;k<SZ;k++)for(const x of [r,r-1]){const y=up?SZ-1-k:k;if(!F[y][x])sq.push([y,x])}}
+  const MK=[(y,x)=>(y+x)%2,y=>y%2,(y,x)=>x%3,(y,x)=>(y+x)%3,(y,x)=>((y>>1)+(x/3|0))%2,(y,x)=>y*x%2+y*x%3,(y,x)=>(y*x%2+y*x%3)%2,(y,x)=>((y+x)%2+y*x%3)%2];
+  const bad=()=>{let n=0;for(const A of [M,M[0].map((_,x)=>M.map(r=>r[x]))])for(const r of A){let c=1;for(let i=1;i<=SZ;i++){if(i<SZ&&r[i]===r[i-1])c++;else{if(c>4)n+=c-2;c=1}}const z=r.join('');for(let i=0;i<SZ-10;i++){const w=z.substr(i,11);if(w==='10111010000'||w==='00001011101')n+=40}}
+    for(let y=1;y<SZ;y++)for(let x=1;x<SZ;x++){const a=M[y][x];if(a===M[y-1][x]&&a===M[y][x-1]&&a===M[y-1][x-1])n+=3}return n+10*Math.floor(Math.abs(M.flat().reduce((a,b)=>a+b,0)/SZ/SZ*100-50)/5)};
+  const draw=m=>{sq.forEach(([y,x],i)=>{const v=i<out.length*8?out[i>>3]>>(7-i%8)&1:0;M[y][x]=v^(MK[m](y,x)===0?1:0)});fmt(m)};
+  let best=0,min=1/0;for(let m=0;m<8;m++){draw(m);const n=bad();if(n<min){min=n;best=m}}draw(best);
+  return `<svg viewBox="-4 -4 ${SZ+8} ${SZ+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M-4-4h${SZ+8}v${SZ+8}h-${SZ+8}z"/><path fill="#000" d="${M.map((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`}
 function snsClosePage(){const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
 
 /* 参加の流れ(設計 4-1。招待は無い)。段階:0=説明 → 1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印 → 参加。途中で閉じたら、次は0から */
@@ -13391,14 +13442,14 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
   /* 先に「もう参加ずみか」を聞く。ほかの端末で参加ずみなら、sn_join は呼ばない(呼ぶと、返事を受けた snsTook が「新しく参加した」と見て、ほかの端末で選んだ出し方の印まで外してしまう) */
   const auto=snsV.auto;let fresh=false;
   snsV.busy=true;snsApi.me().then(m=>{if(isObj(m)&&m.member)return m;fresh=true;return snsApi.join(snsNameDraft(),true)}).then(()=>{if(fresh&&snsMember()){S.snsPriv=false;S.snsAuto=auto;save()} // 参加の画面で選んだ値。ほかの端末で参加ずみなら、同期で届いた設定のまま
-    snsV=snsFresh();snsDraw();scrollTo(0,0)},e=>{snsV.busy=false;const m=e&&e.message;
+    snsV=snsFresh();if(!snsGo()){snsDraw();scrollTo(0,0)}},e=>{snsV.busy=false;const m=e&&e.message;
     if(m==='stopped')return snsFail(e);
     if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='early')snsV.msg=t('sns.join.early');else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
     snsDraw()})}
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
 const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}</p></details>`:`<p class="note">${t('sns.auto.what')}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
 function snsJoinView(){const m=SNSME,
-    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`),
+    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg rest" role="status" style="margin:0 0 10px">${t('sns.link.wait')}</p>`:''),
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
     nav=(go,act)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
@@ -13528,7 +13579,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   if(!p)return bar+`<div class="card"><p class="empty" style="margin:0">${snsV.off?t('sns.off.none'):t('sns.page.none')}</p></div>`;
   const ty=snsTypeLine(p.type),name=esc(p.name);let day='';
   return bar+snsPullBox()+`<div class="card snsp">${p.me?`<button class="snswho" data-act="snsset" aria-label="${t('sns.me.edit')}"><span class="facep">${snsFace(p)}<i class="pen" aria-hidden="true">${PICO}</i></span><h2>${name}</h2></button>`:`<div class="snswho">${snsFace(p)}<h2>${name}</h2></div>`}${p.bio?`<p class="snsbio">${esc(p.bio)}</p>`:''}${ty?`<p class="note" style="margin:0">${ty}</p>`:''}${p.muted?`<p class="note">${t('sns.page.muted')}</p>`:''}
-    <div class="snspa">${p.me?`<button class="btn ghost snsfol" data-act="snsset">${t('sns.me.edit')}</button>`
+    <div class="snspa">${p.me?`<button class="btn ghost snsfol" data-act="snsset">${t('sns.me.edit')}</button>${snsLive()?`<button class="btn snsfol" data-act="snslink">${t('sns.link.btn')}</button>`:''}`
       :`<button class="btn${p.following?' ghost':''} snsfol" data-act="snsfollow" aria-pressed="${!!p.following}">${p.following?'✓ '+t('sns.following'):t('sns.follow.go')}</button><button class="snsmore" data-act="snsmenu" data-who="${esc(p.who)}" aria-label="${t('sns.menu.aria',{name})}">…</button>`}</div></div>
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
     :`<div class="card"><p class="empty" style="margin:0">${p.me?t('sns.page.emptyMine',{write:t('diary.write')}):t('sns.page.empty')}</p></div>`}</div>${snsMoreBtn(P.next,P.items)}`}
@@ -13685,6 +13736,7 @@ const SNSACTS={
   snspub:d=>pubToggle(d.day,d.id,d.to),snsown:d=>snsOwn(d.day,d.id),snsfix:d=>snsFix(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
   snsvis:d=>{if(!snsMember())return;S.snsPriv=d.v==='1';save();snsSetDraw()},
+  snslink:()=>snsLinkSheet(),snslsend:()=>{navigator.share({title:APPNAME,text:t('sns.link.text',{name:SNSME.name,app:APPNAME}),url:whoLink()}).catch(()=>{})},snslcopy:(d,b)=>copyFrom(b,whoLink(),$('#snslk')),
   snscheer:d=>cheerPub(d.k||''),snsset:d=>snsSetSheet(d.k==='keep'),snscfg:()=>snsSetSheet(false,true),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
@@ -14318,7 +14370,8 @@ async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=
   if(!no)return deviceClear(next);
   b.textContent=was;tell(no==='unsent'?t('cloud.out.unsent'):t('cloud.out.onlyHere',{export:t('settings.export'),stop:t('cloud.stop.go')}))}
 /* メールのリンク(#id=…)で開いたとき。IDは、読んだらすぐ画面の上の欄から消す(写真や共有で漏れないように) */
-function openLink(){const v=/^#id=/.test(location.hash||'')?idRead(location.hash):'';if(!v)return;
+function openLink(){const w=(location.hash||'').startsWith(WHOLINK)?location.hash.slice(WHOLINK.length):'';if(w){history.replaceState(null,'',location.pathname+location.search);if(WHORE.test(w))whoCame(w);return}
+  const v=/^#id=/.test(location.hash||'')?idRead(location.hash):'';if(!v)return;
   history.replaceState(null,'',location.pathname+location.search);
   if(C&&C.gone)stopSheet();else if(!C)joinSheet(v,true);else if(C.token===v)tell(t('cloud.join.same'));else switchSheet(v)}
 /* だれのIDかを、つなぐ前に見せる。読むだけの kr_pull を使う(kr_join は、無いIDだと空の保存先を作ってしまう)。端末の記録には、何も入れない。
@@ -15935,7 +15988,7 @@ document.addEventListener('click',ev=>{
   else if(a==='snstry')snsSwitch(!snsOn());
   else if(a==='foodreq'){reqSwitch(!reqOn());keepRender()}
   else if(a==='pubsel')pubPick(d.v);
-  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
+  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d,b)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
   else if(a==='close')userClose();
   else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}

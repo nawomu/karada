@@ -9347,6 +9347,25 @@ test('版226 話し言葉の文:締めに・スープ残した・半分こ・31�
   assert.deepStrictEqual(g('31のアイス'), ['アイス(普通脂肪) 100']); assert.deepStrictEqual(g('お茶漬け(鮭)').map(x => x.split(' ')[0]), ['鮭茶漬け']);
   assert.deepStrictEqual(g('味噌汁 豆腐').map(x => x.split(' ')[0]), ['味噌汁(豆腐とわかめ)']);
 });
+test('版239 フォローしてもらうリンクとQR:自分のページから出せて、受け取った人は参加の後にその人のページへ着く。引き継ぎのIDは入らない', async () => {
+  const wait = () => new Promise(r => setTimeout(r, 20)), cloud = { 'karada.cloud': JSON.stringify({ token: CODE, known: {}, queue: [] }) }, ME = '11111111-2222-4333-8444-555555555555';
+  const live = (state, hash) => { const a = load({ guide: 1, ...state }, state.noid ? {} : cloud, null, null, hash); return a; };
+  // 出す側:参加中で、IDがある人だけ。見本の人(IDが無い)には出さない
+  const d = snsIn({}); d.run("tab='sns';snsV.who=SNSME.who;snsV.page={person:{who:SNSME.who,name:'見本',me:true},items:[],next:null};render()"); assert(!d.view().includes('data-act="snslink"'), 'IDが無い人');
+  const a = live({ snsTry: true }); a.run(`SNSME={member:true,state:'on',who:'${ME}',name:'テスト'};tab='sns';snsV.who=SNSME.who;snsV.page={person:{who:SNSME.who,name:'テスト',me:true},items:[],next:null};render()`);
+  assert(a.view().includes('data-act="snslink"')); a.click('snslink'); const h = a.sheet();
+  assert(h.includes('#u=' + ME) && h.includes('<svg viewBox="-4 -4 45 45"'), 'リンクとQR'); assert(!h.includes(CODE), '引き継ぎのIDは入らない'); assert.strictEqual(a.run("qrSvg('x'.repeat(85))"), '');
+  // 受け取る側:IDが無い人は、作るかを聞かれるだけ。スイッチは入らず、控えは残る
+  const n = live({ noid: 1 }, '#u=' + ME); assert.strictEqual(n.run('S.snsGo.who'), ME); assert(!n.run('snsOn()') && n.run('tab') === 'today');
+  // IDがある人:参加の流れに「参加すると、ページが開く」。参加が終わると、そのページへ。控えは消える
+  const b = live({}, '#u=' + ME); b.run("SNSME={member:false,closed:false}"); await wait(); b.run("SNSME={member:false,closed:false};render()");
+  assert(b.run('snsOn()') && b.run('tab') === 'sns'); assert(b.view().includes(b.run("t('sns.link.wait')"))); assert.strictEqual(b.run('snsGo()'), false, '参加前は開かない'); assert(b.run('!!S.snsGo'));
+  b.run(`snsApi.me=async()=>({member:false});snsApi.join=async()=>{SNSME={member:true,state:'on',who:'me',name:'わたし'};return SNSME};snsV.agree=true;snsV.busy=false;snsJoin()`); await wait();
+  assert.strictEqual(b.run('snsV.who'), ME); assert(!b.run('!!S.snsGo'), '開いたら控えは消える');
+  // 30日たった控え・おかしい番号は、使わない
+  const c = live({ snsGo: { who: ME, day: '2020-01-01' } }); assert.strictEqual(c.run('snsWaits()'), ''); assert(!c.run('!!S.snsGo'));
+  const x = live({}, '#u=<b>'); assert(!x.run('!!S.snsGo') && x.run('tab') === 'today');
+});
 test('版238 具を選ぶ:文の一覧の行からも選べて、その行だけが置きかわる。もつ鍋・火鍋・マーラータンの具', () => {
   const a = load({ guide: 1 }), html = () => a.$('#blist').innerHTML, q = x => { a.run(`foodSheet(2);fs.q=${JSON.stringify(x)};foodRows()`); return a.$('#flist').innerHTML; };
   for (const [w, id] of [['もつ鍋', 'motsu'], ['火鍋', 'hinabe'], ['マーラータン', 'mala'], ['キムチ鍋', 'nabe']]) assert(q(w).includes(`data-act="build" data-id="${id}"`), w);
