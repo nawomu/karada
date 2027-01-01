@@ -1665,6 +1665,8 @@ sns.state.hidden.note,この日記は、今ほかの人に見えていません�
 sns.got.aria,届いた気持ち,Feelings received,みんなの日記(SNS。試し)。英語は未確認。自分の日記に届いた気持ちの絵
 sns.got.none,もらった反応({e}など)が、ここに出ます,Reactions you receive ({e}) will show here,みんなの日記(SNS。試し)。英語は未確認。自分の公開中の日記に、まだ気持ちの絵が届いていない時
 sns.news.got,新しく{n}つ届きました,{n} new reactions,みんなの日記。自分の日記に届いた反応を、次に「みんな」を開いた時に知らせる行。英語は未確認
+sns.news.got1,{name}さんから、気持ちが届きました,{name} reacted to your diary,みんなの日記(人とつながる 10-6)。英語は未確認。新しく届いた気持ちが1つの時の、知らせの帯
+sns.news.gotlast,いちばん新しいのは、{name}さん,Latest from {name},みんなの日記(人とつながる 10-6)。英語は未確認。新しく届いた気持ちが2つ以上の時の、知らせの帯の2行目
 sns.news.see,日記を見る,See the diary,みんなの日記。届いた反応の知らせの行の右の言葉(押すと、その日記へ)。英語は未確認
 sns.news.tab,みんな(新しい知らせがあります),Everyone (something new),みんなの日記。下のメニューに丸が付いている時の読み上げ(反応・フォロー)。英語は未確認
 sns.news.fol1,{name}さんにフォローされました,{name} followed you,みんなの日記(人とつながる 10-6)。英語は未確認。新しいフォロワーが1人の時の、知らせの帯
@@ -1672,6 +1674,7 @@ sns.news.foln,{n}人にフォローされました,{n} people followed you,み�
 sns.news.folsee,見る,See,みんなの日記(人とつながる 10-6)。英語は未確認。フォローの知らせの帯の右の言葉(押すと、フォロワーの一覧)
 sns.find.btn,人をさがす,Find people,みんなの日記(人とつながる 10-6)。英語は未確認。流れの切りかえの右のボタンと、その画面の見出し
 sns.find.h,フォローする人を見つけましょう,Find people to follow,みんなの日記(人とつながる 10-6)。英語は未確認。フォロー中が0人の人に、流れの上に出す箱の見出し
+sns.find.mid,こんな人も書いています,Others keeping a diary,みんなの日記(人とつながる 10-6)。英語は未確認。フォロー中が1人以上の人の、流れの途中の箱の見出し
 sns.find.more,もっと見る,See more,みんなの日記(人とつながる 10-6)。英語は未確認。流れの上の箱から、人をさがす画面へ
 sns.find.lead,最近、日記を書いている人です。フォローすると、「{tab}」にその人の日記が並びます。,People who have written lately. Follow someone and their diary shows up under “{tab}”.,みんなの日記(人とつながる 10-6)。英語は未確認。人をさがす画面の説明
 sns.find.none,まだ、おすすめできる人がいません。少したってから、もう一度見てください。,No one to suggest yet. Please check again a little later.,みんなの日記(人とつながる 10-6)。英語は未確認。すすめる人が0人の時
