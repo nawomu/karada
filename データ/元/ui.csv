@@ -1450,6 +1450,7 @@ build.note,食べた具を、食べた数だけ押してください。,Tap each
 build.always,{list}は、はじめから入っています。, {list}: already included.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.none,具を選んでください,Pick at least one,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.whole,選ばずに、1人前で入れる,Add one serving without picking,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.line,この具にする,Use these,文で入れた一覧の行で、具を選んだ後のボタン。英語は未確認
 build.more,ほか, etc.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.add.aria,{name}を1つ増やす。いま{n},Add one {name}. Now {n},具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.sub.aria,{name}を1つ減らす,Remove one {name},具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認

@@ -4176,7 +4176,7 @@ test('さがす: 食べた人の言葉で、材料より先に食べる物が出
   const a = load({ guide: 1 }); a.run('foodSheet(2)');
   const top = q => { a.run(`fs.q=${JSON.stringify(q)};foodRows()`); const h = a.$('#flist').innerHTML, m = /data-act="(pick|build)" data-id="([^"]*)"/.exec(h); return m && (m[1] === 'build' ? '◎' + m[2] : a.run(`FOODS[FID.indexOf('${m[2]}')][0]`)); };
   for (const [q, w] of [['餃子', 'ぎょうざ'], ['お茶漬け', 'お茶漬け'], ['春巻き', '春巻き'], ['ピザ', 'ピザ(1切れ)'], ['牛丼', '牛丼(並)'], ['焼きそば', '焼きそば'], ['コーヒー', 'コーヒー(ブラック)'], ['ホットケーキ', 'ホットケーキ'], ['ナン', 'ナン'], ['キウイ', 'キウイ'], ['ぶりの照り焼き', 'ぶり照り焼き'], ['団子', 'みたらし団子'],
-    ['サラダ', '◎salad'], ['寿司', '◎sushi'], ['焼肉', '◎yakiniku'], ['焼き鳥', '◎yakitori'], ['刺身', '◎sashimi'], ['天ぷら', '◎tempura'], ['ラーメン', '◎ramen'], ['カレー', '◎curry'], ['パエリア', '◎paella'], ['野菜炒め', '◎itame'], ['とんかつ定食', '◎teishoku'], ['ポテトサラダ', 'ポテトサラダ'], ['キーマカレー', 'キーマカレー'], ['キムチ鍋', 'キムチ鍋'], ['味噌ラーメン', 'みそラーメン']]) assert.strictEqual(top(q), w, q);
+    ['サラダ', '◎salad'], ['寿司', '◎sushi'], ['焼肉', '◎yakiniku'], ['焼き鳥', '◎yakitori'], ['刺身', '◎sashimi'], ['天ぷら', '◎tempura'], ['ラーメン', '◎ramen'], ['カレー', '◎curry'], ['パエリア', '◎paella'], ['野菜炒め', '◎itame'], ['とんかつ定食', '◎teishoku'], ['ポテトサラダ', 'ポテトサラダ'], ['キーマカレー', 'キーマカレー'], ['キムチ鍋', '◎nabe'], ['味噌ラーメン', 'みそラーメン']]) assert.strictEqual(top(q), w, q);
   // 「唐揚げ定食」は、ご飯・味噌汁・唐揚げが1つずつ入った所から。ご飯は減らせる
   top('唐揚げ定食'); a.click('build', { id: 'teishoku' }); assert.deepStrictEqual(a.json("Object.keys(fs.bld.n).filter(i=>fs.bld.n[i]).map(i=>fs.bld.b[4][i][0])"), ['ご飯', '味噌汁', '唐揚げ']);
   a.click('bldsub', { i: '0' }); a.click('bldadd', { i: '2' }); a.click('bldgo'); assert.strictEqual(a.json('getDay(cur).foods[0].n'), '定食(味噌汁・唐揚げ2)');
@@ -9346,6 +9346,19 @@ test('版226 話し言葉の文:締めに・スープ残した・半分こ・31�
   assert.deepStrictEqual(g('カール'), g('コーンスナック')); assert(/^ジョア/.test(g('ジョア')[0]));
   assert.deepStrictEqual(g('31のアイス'), ['アイス(普通脂肪) 100']); assert.deepStrictEqual(g('お茶漬け(鮭)').map(x => x.split(' ')[0]), ['鮭茶漬け']);
   assert.deepStrictEqual(g('味噌汁 豆腐').map(x => x.split(' ')[0]), ['味噌汁(豆腐とわかめ)']);
+});
+test('版238 具を選ぶ:文の一覧の行からも選べて、その行だけが置きかわる。もつ鍋・火鍋・マーラータンの具', () => {
+  const a = load({ guide: 1 }), html = () => a.$('#blist').innerHTML, q = x => { a.run(`foodSheet(2);fs.q=${JSON.stringify(x)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const [w, id] of [['もつ鍋', 'motsu'], ['火鍋', 'hinabe'], ['マーラータン', 'mala'], ['キムチ鍋', 'nabe']]) assert(q(w).includes(`data-act="build" data-id="${id}"`), w);
+  a.run("foodSheet(2)"); a.click('bulk', {}); a.run("$('#bulk').value='おでん3つ、ビール'"); a.click('bulkread', {});
+  assert(/data-act="bulkbld" data-i="0"/.test(html()) && !/data-act="bulkbld" data-i="1"/.test(html()), 'おでんの行だけに出る');
+  const tap = n => a.click('bldadd', { i: String(a.run(`fs.bld.b[4].findIndex(p=>p[0]==='${n}')`)) });
+  a.click('bulkbld', { i: '0' }); assert(a.$('#fbody').innerHTML.includes('data-act="bldgo" disabled')); tap('卵'); a.click('back'); assert(a.$('#fbody').innerHTML.includes('id="blist"') && a.run('fs.inBulk&&!fs.bld'), '文の一覧へ戻る'); assert(html().includes('おでん(大根・卵・こんにゃく・ちくわ)') && !a.run('!!fs.bulk.lines[0].built'), '戻っただけなら、前のまま');
+  a.click('bulkbld', { i: '0' }); tap('卵'); tap('こんにゃく'); tap('牛すじ'); assert.strictEqual(a.json('getDay(cur).foods').length, 0); a.click('bldgo');
+  assert(html().includes('おでん(卵・こんにゃく・牛すじ)') && a.json('getDay(cur).foods').length === 0, '行が替わるだけで、まだ記録しない');
+  a.click('bulkbld', { i: '0' }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '選んだ数が残る'); a.click('back');
+  a.click('bulkadd', {});
+  const f = a.json('getDay(cur).foods'); assert.deepStrictEqual(f.map(x => x.n), ['おでん(卵・こんにゃく・牛すじ)', 'ビール']); assert.strictEqual(f[0].g, 120);
 });
 test('版237 単位:1食が1皿の物も、量の画面は「1切れ」で数える。1食の量(＋1回・量を書かない文)は変えない。世界の料理', () => {
   const a = load({ guide: 1 }), pick = n => a.run(`foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='${n}'))`), gu = () => a.$('#fbody').innerHTML.match(/id="gu">([^<]*)/)[1], first = () => a.$('#fbody').innerHTML.match(/class="uline">(.*?)<\/p>/)[1].replace(/<[^>]*>/g, '');
