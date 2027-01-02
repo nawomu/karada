@@ -8446,15 +8446,25 @@ test('食事ごとのかたより: 3食そろった日が14日たまると、履
 });
 
 test('切りかえ: 印の無い端末では、保存の名前も画面も前と同じ。印のある端末では、置き場所ごとに記録が分かれる', () => {
-  const a = load({ guide: 1 }); assert.deepStrictEqual(a.json('[SLOTS,SLOT,KEY,slotBar()]'), [false, 0, 'karada.v1', '']); assert(!a.view().includes('slotbar'));
+  const a = load({ guide: 1 }); assert.deepStrictEqual(a.json('[SLOTS,SLOT,KEY,slotBar()]'), [false, 0, 'karada.v1', '']); assert(!a.view().includes('slotb'));
   a.run('slotGo(1)'); assert(!a.reloads && !('karada.slot' in a.store), '印が無ければ、切りかわらない');
   const old = load({ guide: 1 }, { 'karada.slot': '2' }); assert.strictEqual(old.run('SLOT'), 0, '印が外れたら、メインに戻る');
   const m = load({ guide: 1 }, { 'karada.slots': '1' }), main = m.store['karada.v1'];
-  m.view(); assert.strictEqual((m.$('#view .datebar').innerHTML.match(/data-act="slot"/g) || []).length, 4); assert(m.run('slotBar()').includes('data-v="0" aria-pressed="true"'));
+  let put = ''; m.$('#view .datebar h1').insertAdjacentHTML = (w, h) => { put = h; }; m.view();
+  assert(/data-act="slot" data-v="1"/.test(put) && plain(put).trim() === 'メイン' && (put.match(/<s/g) || []).length === 4 && put.includes('<s class="on"></s><s>'), '日付の下に、今の名前と点。押すと次へ: ' + put);
   m.click('slot', { v: '1' }); assert(m.reloads && m.store['karada.slot'] === '1');
   const t1 = load(undefined, { 'karada.slots': '1', 'karada.slot': '1', 'karada.v1': main });
   assert.deepStrictEqual(t1.json('[SLOT,KEY,CKEY,SNSKEY]').map(x => String(x).replace(/^[^~]*(~|$)/, '$1')), ['', '~1', '~1', '~1']);
   t1.run("S.guide=1;S.nick='てすと';save()"); assert(t1.store['karada.v1~1'].includes('てすと')); assert.strictEqual(t1.store['karada.v1'], main, 'メインの記録には、さわらない');
+});
+test('切りかえ: 上の帯(今日の日付もふくむ)を横に引くと、次か前へ。端まで行ったら回る。画面の端から・たてに動いた・窓が開いている時は動かない。引いた指で、押した事にはならない', () => {
+  const mk = n => { const a = load(undefined, { 'karada.v1': '{"guide":1}', ['karada.v1~' + n]: '{"guide":1}', 'karada.slots': '1', 'karada.slot': String(n) }); a.put({ innerWidth: 375 }); return a; };
+  const pull = (a, x0, x1, y1 = 20, on = true) => { const f = (k, e) => (a.handlers[k] || []).forEach(h => h(e)), tg = { closest: q => on && q.includes('.datebar') ? {} : null }; f('touchstart', { touches: [{ clientX: x0, clientY: 20 }], target: tg }); f('touchend', { changedTouches: [{ clientX: x1, clientY: y1 }], target: tg }); return a.store['karada.slot']; };
+  assert.strictEqual(pull(mk(1), 250, 120), '2', '左へ=次'); assert.strictEqual(pull(mk(1), 120, 250), '0', '右へ=前'); assert.strictEqual(pull(mk(3), 250, 120), '0', '最後の次は、はじめ'); assert.strictEqual(pull(mk(0), 120, 250), '3', 'はじめの前は、最後');
+  assert.strictEqual(pull(mk(1), 10, 200), '1', '端からは、iPhone の「戻る」'); assert.strictEqual(pull(mk(1), 250, 120, 120), '1', 'たてに動いた'); assert.strictEqual(pull(mk(1), 250, 120, 20, false), '1', '帯の外'); assert.strictEqual(pull(mk(1), 250, 210), '1', '少しだけ');
+  const o = mk(1); o.run("document.body.classList.add('open')"); assert.strictEqual(pull(o, 250, 120), '1', '窓が開いている');
+  const b = mk(1); pull(b, 120, 250); b.click('slot', { v: '2' }); assert.strictEqual(b.store['karada.slot'], '0', '引いた直後の「押した」は数えない');
+  const c = mk(1); c.click('slot', { v: '2' }); assert.strictEqual(c.store['karada.slot'], '2');
 });
 test('切りかえ: 「新しい人」は、入るたびにまっさら。そこで作ったIDだけを、ほかへ移ってから消す', async () => {
   const id = 'a'.repeat(48), used = 'b'.repeat(48);
