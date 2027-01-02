@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => { try { const f = path.join(ROOT, decode
     for (let i = 0; ; i++) { await wait(150); if (await ev("typeof snsMock!=='undefined'&&document.readyState==='complete'").catch(() => false)) break; if (i > 200) throw Error('開けません'); }
     /* 見本の人たちの流れに、自分の日記と、写真の顔の人を入れる(返事の形のまま) */
     await ev(`(async()=>{const px=document.createElement('canvas');px.width=px.height=64;px.getContext('2d').fillRect(0,0,64,64);FACEIMG.set('p:0a1b2c3d',px.toDataURL('image/jpeg'));
-      S.guide=1;snsSwitch(true);await snsApi.join('テストの人',true);closeSheet&&document.body.classList.contains('open')&&closeSheet();tab='sns';render();snsEnter(false);await new Promise(r=>setTimeout(r,600));
+      S.guide=1;localStorage.setItem(SNSDEMOKEY,'1');snsSync();await snsApi.join('テストの人',true);closeSheet&&document.body.classList.contains('open')&&closeSheet();tab='sns';render();snsEnter(false);await new Promise(r=>setTimeout(r,600));
       const L=snsV.items,o=L.find(e=>!e.mine);L.unshift({...o,who:SNSME.who,id:'t-mine',name:'テストの人',mine:true,face:'',pub:true,state:'out'});L.find(e=>e.who!==o.who&&!e.mine).face='p:0a1b2c3d';o.face='';snsDraw()})()`);
     if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); // 見た目を目で見る時:SHOT=写真の名前
     ok(await ev('document.documentElement.scrollWidth') <= 375, '横にはみ出さない');

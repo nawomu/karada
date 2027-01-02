@@ -735,7 +735,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .phno.fth{display:flex}
 .more{width:100%;min-height:48px;margin-bottom:12px}
 .diary,.diary .dpost{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
-/* ===== みんなの日記(試し)。試しのスイッチを入れた人にだけ出る画面の形 ===== */
+/* ===== みんなの日記の画面の形 ===== */
 .snsbar{justify-content:flex-start;gap:10px} .snsbar h1{flex:1;min-width:0} .snsgear{display:flex;align-items:center;gap:5px} .snsgear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .snsb{flex:none;min-height:40px;padding:10px 9px} .snstop h1{min-width:0;overflow-wrap:anywhere} .snstop .dc{flex:none;gap:6px;margin-left:6px}
 .snspull{height:0;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--sub)} .snspull .b,.snspull.snsgo .a{display:none} .snspull.snsgo .b{display:inline;color:var(--ink)}
@@ -816,6 +816,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <nav>
   <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></button>
   <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-act="tab" data-v="sns"></button>
   <button data-act="tab" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></button>
   <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 </nav>
@@ -2425,11 +2426,6 @@ const WORDS={
 'rec.all':['3つ、そろいました','All 3 collected'],
 'sns.tab':['みんな','Everyone'],
 'sns.title':['みんなの日記','Everyone’s diary'],
-'sns.try.title':['試している機能','Features in testing'],
-'sns.try.on':['「みんなの日記」を試す','Try “Everyone’s diary”'],
-'sns.try.now':['試しています','Testing'],
-'sns.try.note':['作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。','This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.'],
-'sns.try.note.live':['作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。','This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.'],
 'sns.feel.joy':['うれしい','Happy'],
 'sns.feel.love':['すてき','Lovely'],
 'sns.feel.sad':['たいへんだったね','That sounds hard'],
@@ -2783,6 +2779,7 @@ const WORDS={
 'today.lack.food':['{food}など','e.g. {food}'],
 'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
+'sns.join.needId':['参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。','You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.'],
 'sns.join.early':['IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.'],
 'sns.moved':['ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。','Sharing was changed on another device. This entry stays private.'],
 'sns.rejoin':['クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。','Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.'],
@@ -6454,7 +6451,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.251'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.252'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -11457,8 +11454,6 @@ const SETTINGS={
   aiBox:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>v===null?null:typeof v==='string'&&/^[A-Za-z0-9+/=]{40,200}$/.test(v)?v:undefined},
   kcal0:{on:'sync',added:true,keep:true,ok:v=>v==null||okKcal(v),init:()=>undefined,clean:v=>v===null||okKcal(v)?v:undefined}, // 1日の目安を手で変える前の数。戻したら null
   pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
-  // 「みんなの日記」を試すスイッチ。入れた時だけ true を持つ(入れていない人の保存の形は、前と同じ)。端末だけ。見るのは snsOn() の1か所
-  snsTry:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>v===true?true:undefined}, // local: 書き出しの読みこみで変えない(この端末で、本人が押した時だけ変わる)
   // 人のページへのリンク(#u=)を開いた控え。参加が終わるまで持つ(作ったばかりのIDは、数日は参加できないため)。その人のページを開いた時・30日たった時に消す
   snsGo:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>isObj(v)&&WHORE.test(v.who)&&okDate(v.day)?{who:v.who,day:v.day}:undefined},
   // みんなの日記の、公開の設定。どちらも true/false を書き残す(消すと、ほかの端末に前の値が残るため)
@@ -11676,6 +11671,7 @@ const fixRow=f=>{if(!Array.isArray(f)||(f.length!==33&&f.length!==34))return f;c
 const fixV=x=>((x&&(x.items||x.foods))||[]).forEach(e=>{if(e&&Array.isArray(e.v)){if(e.v.length===33)e.v.length=32;else if(e.v.length>N.length)e.v.length=N.length}});
 let yearUp=false; // 開いた時に、年齢の区分が動いていた。知らせたら消す(yearSaid)
 function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={};
+  delete S.snsTry; // 版251までの「みんなの日記」を試すスイッチ。今は、だれにでも出す
   S.exRate=exMoved(S.exRate); // 端末に保存してあった値は cleanState を通らないので、ここで読みかえる
   if(Array.isArray(S.myFoods))S.myFoods=S.myFoods.map(fixRow);
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
@@ -12049,7 +12045,7 @@ function render(){
   if(barTab!==tab){if(barTab==='sns')snsShut();barTab=tab;barY=barAt=0;barSet(false)}
   navSoon(); // 「みんな」の人のページ・さがす画面も、「戻る」の段に数える(pageN)
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
-  if(tab==='sns'&&!snsOn())tab='today'; // 試しのスイッチを切ったら、「みんな」の画面は無い
+  snsSync(); // IDを作った・やめた後に、「みんな」の用意を合わせる
   document.body.classList.toggle('nofab',tab==='goals'||tab==='settings'); // 数字を直す画面では、「＋」が欄に重なるので出さない
   document.body.classList.toggle('sns',tab==='sns'); // 「みんな」の画面では、右下の「＋」を出さない(カードの反応の所に重なるため)
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.classList.toggle('past',on&&tab==='today'&&cur!==TODAY());b.setAttribute('aria-current',on?'page':'false')});
@@ -13867,7 +13863,7 @@ function vSettings(){
   ${hkCard()}
   ${missCard()}
   <div class="card">${ckBtn('foodreq',reqOn(),t('foodreq.title'))}<p class="note">${t('foodreq.note')}</p><p class="note">${t('foodreq.soon')}</p></div>
-  ${setFold('settry',t('sns.try.title'),snsOn()?t('sns.try.now'):'',`<div class="sects"><div>${ckBtn('snstry',snsOn(),t('sns.try.on'))}<p class="note">${snsLive()?t('sns.try.note.live',{all:t('sns.pub.all')}):t('sns.try.note')}</p></div>${snsMember()?`<div><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}</div>`)}
+  ${snsMember()?`<div class="card"><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}
   ${setFold('setdata',t('settings.data'),t('setdata.hint'),`
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
     <div class="duobtn"><button class="btn" data-act="export">${t('settings.export')}</button><button class="btn ghost" data-act="import">${t('settings.import')}</button></div>
@@ -13883,14 +13879,14 @@ function vSettings(){
 }
 
 /* ===== みんなの日記(SNS。試し) =====
-   設計は 調査/SNS_最初の版の設計.md。試しのスイッチ(設定の snsTry)を入れた人にだけ出る。入れていない人は、ここの物を動かさない(下のメニュー・保存・通信は前と同じ)。
+   設計は 調査/SNS_最初の版の設計.md。だれにでも出る。IDの無い人には案内だけを出し、裏側は呼ばない(保存・通信をしない)。
    ・データの口は snsApi の1か所。画面は snsApi.flow() のように呼ぶ。返事の形と、断る時の言葉は、server/draft_sns.sql の頭の一覧と同じ。
    ・裏側は、今は「見本」(snsMock)だけ。本物に差しかえる所は snsBack の1か所。
    ・日記の写しは作らない。公開・非公開は、日記1件の pub('flow'=公開 / 無し=非公開。'page' は前の版の「ページだけ」で、古い日記にだけ残る=プロフィールにだけ出る)。付ける所は setPub の1か所。
    ・上限の数は LIMITS の sns〜、言葉は言葉の表の sns.〜、気持ちの絵は SNSFEELS、通報の理由は SNSWHYS、見本の人と日記は SNSDEMO。
    ・端末に置く物:SNSKEY(サーバーの「自分」の返事の写し)と SNSMOCKKEY(見本の裏側の状態)。どちらも記録 S の外で、クラウドにも書き出しにも入らない。 */
 const WHOLINK='#u=',SNSGODAYS=30; // 人のページへのリンクの印と、控えを持つ日数
-const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、ここ1か所
+const snsOn=()=>snsLive()||lsGet(SNSDEMOKEY)==='1'; // 裏側を呼べるか。IDのある人は本物。IDの無い人は呼べない(右の印は、見本の裏側で動かすテスト用。画面からは立たない)
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
 const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👍',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね(👍 は「了解」「オッケー」の意味でも使える。となりのグーは、押すと二重丸 gooMark になって見分けがつく 2026-12-31)。怒りの絵は入れない(届くと、責められたと読めるため)
@@ -13908,11 +13904,11 @@ const SNSFACES=[['','',t('sns.face.letter')],
 const CHARA={mash:["#b9814a",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/></g><g transform="translate(298 246)"><g><path fill="var(--cut)" transform="rotate(14) scale(1.1) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/></g></g><circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/></g></g>'],kari:["#f1f1ea",'<g transform="translate(-21 -6) scale(.82)"><g><polygon points="248,296 120,257 136,286 106,311 250,316" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"></polygon><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.2 1.2) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46"/><circle cx="152" cy="104" r="48"/><circle cx="208" cy="68" r="50"/><circle cx="278" cy="60" r="52"/><circle cx="342" cy="92" r="50"/><circle cx="386" cy="150" r="46"/><circle cx="184" cy="166" r="40"/><circle cx="254" cy="176" r="42"/><circle cx="326" cy="166" r="40"/></g></g><g transform="rotate(19 302.3 207.2)"><rect x="206" y="175" width="192" height="64" fill="var(--cut)"/><circle cx="275.5" cy="207.2" r="16" fill="currentColor"/><circle cx="329" cy="207.2" r="16" fill="currentColor"/></g><text x="322" y="172" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(19 322 150.7)">K</text><g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g></g></g>'],mf:["#566076",'<polygon points="136,226 112,394 288,394 264,226" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="130,222 84,170 150,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><polygon points="270,222 316,170 250,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><ellipse cx="200" cy="304" rx="126" ry="96" fill="currentColor"/><circle cx="200" cy="152" r="80" fill="currentColor"/><rect x="140" y="24" width="120" height="76" rx="14" fill="currentColor"/><ellipse cx="200" cy="96" rx="132" ry="19" fill="currentColor"/><g><polyline points="176,396 174,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="174,412 158,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="224,396 226,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="226,412 242,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><polyline points="306,286 344,300" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/></g><path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/><path d="M164 186Q200 214 236 186" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><line x1="234" y1="192" x2="236" y2="214" stroke="var(--cut)" stroke-width="7" stroke-linecap="round"></line><circle cx="236" cy="219" r="7" fill="var(--cut)"></circle><text x="200" y="338" text-anchor="middle" font-size="96" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(0 200 306)">F</text>'],shuga:["#b99cf2",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs><path d="M239.9 380L200.3 432.6L144.5 401.7M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="url(#net)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><g class="muchi"><path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g><path class="bishi" opacity="0" d="M452 196L474 160M476 222L516 206M478 254L514 268M424 186L420 150" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text></g></g>'],baby:["#d3c2fa",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M268 322L255 362" fill="none" stroke="currentColor" stroke-width="118" stroke-linecap="round"/><path d="M214 328L184 352M320 340L350 356" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M228 404L218 432M274 412L278 438" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/><g transform="translate(276 300) scale(.84) translate(-276 -300)"><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text><g transform="translate(294 280) rotate(22)"><g><rect x="-21" y="-31" width="42" height="62" rx="21" fill="var(--cut)"/><rect x="-13" y="-23" width="26" height="46" rx="13" fill="currentColor"/><circle cx="42" cy="0" r="24" fill="none" stroke="currentColor" stroke-width="12"/></g></g></g></g></g>'],candy:["#e8434f",'<g><polyline points="184,350 184,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="184,390 168,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="216,350 216,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="216,390 232,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M187 246L213 246L258 344Q200 356 142 344Z"/><polyline points="176,262 150,284" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="224,262 252,244 258,222" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g class="kubi"><g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g><ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/><path d="M104 108Q122 70 162 62" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><path d="M178 98q22 16 44 0" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/><path d="M184 107L179 116M200 110V121M216 107L221 116" fill="none" stroke="var(--cut)" stroke-width="6" stroke-linecap="round"/><g class="eLo"><circle cx="160" cy="160" r="27" fill="var(--cut)"/><circle cx="169" cy="151" r="9" fill="currentColor"></circle><polyline points="138,138 126,124" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="152,130 145,114" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><g class="eLw" opacity="0"><g transform="translate(396 0) scale(-1 1)"><path d="M214 170q22 -18 44 4" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><polyline points="260,172 274,164" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="252,160 262,148" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="eRw"><path d="M214 170q22 -18 44 4" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><polyline points="260,172 274,164" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="252,160 262,148" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><g class="eRo" opacity="0"><g transform="translate(396 0) scale(-1 1)"><circle cx="160" cy="160" r="27" fill="var(--cut)"/><circle cx="169" cy="151" r="9" fill="currentColor"></circle><polyline points="138,138 126,124" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="152,130 145,114" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="kuS"><path d="M178 206q18 14 36 4" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/></g><path class="kuB" opacity="0" d="M168 200Q196 240 226 200Z" fill="var(--cut)" stroke="var(--cut)" stroke-width="6" stroke-linejoin="round"/></g>'],fgun:["#f08a3c",'<g transform="translate(6 -50)"><circle cx="84" cy="376" r="60" fill="currentColor"/><circle cx="84" cy="392" r="21" fill="var(--cut)"></circle><circle cx="64" cy="346" r="8" fill="var(--cut)"/><circle cx="104" cy="346" r="8" fill="var(--cut)"/><line x1="66" y1="432" x2="64" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="102" y1="432" x2="104" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M158 346Q205 322 252 346L240 432L170 432Z"/><g><polyline points="168,338 160,292" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="182,332 178,276" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="197,330 196,266" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="212,330 214,272" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="227,332 232,282" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="241,338 250,296" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="190" cy="376" r="7" fill="var(--cut)"/><circle cx="220" cy="376" r="7" fill="var(--cut)"/><path d="M192 398Q205 408 218 398" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="186" y1="432" x2="184" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="224" y1="432" x2="226" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><g><polyline points="324,340 324,292 344,280" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><polygon points="284,352 352,352 344,432 292,432" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><rect x="276" y="336" width="84" height="18" rx="6" fill="currentColor"/><circle cx="306" cy="380" r="7" fill="var(--cut)"/><circle cx="330" cy="380" r="7" fill="var(--cut)"/><path d="M308 402Q318 410 328 402" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="304" y1="432" x2="302" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="332" y1="432" x2="334" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line></g>'],robo:["#aab4bd",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="square"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><g transform="rotate(6 276 180)" fill="currentColor"><rect x="244" y="262" width="64" height="52"/><rect x="150" y="76" width="252" height="196" rx="6"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/></g><g transform="rotate(19 302.3 207.2)"><rect x="214" y="178" width="176" height="58" rx="4" fill="var(--cut)"/><rect x="257.5" y="196" width="36" height="22" fill="currentColor"/><rect x="311" y="196" width="36" height="22" fill="currentColor"/></g><text x="258" y="368" text-anchor="middle" font-size="62" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(17 258 347.3)">Z</text></g></g>']};
 /* 通報の理由(4つ)。[鍵, 名前]。鍵は server/draft_sns.sql の sn_report の p_why と同じ */
 const SNSWHYS=[['harass',t('sns.why.harass')],['starve',t('sns.why.starve')],['ad',t('sns.why.ad')],['other',t('sns.why.other')]];
-const SNSKEY=slotKey('karada.sns'),SNSMOCKKEY=slotKey('karada.sns.mock');
+const SNSKEY=slotKey('karada.sns'),SNSMOCKKEY=slotKey('karada.sns.mock'),SNSDEMOKEY=slotKey('karada.sns.demo');
 let SNSME=null; // サーバーの「自分」の返事(sn_me の形)の写し。元はサーバー。端末は、開いてすぐ出すために持つだけ
 const snsMember=()=>snsOn()&&!!SNSME&&SNSME.member===true&&SNSME.state==='on'; // 参加中か
 /* この端末の記録を片づける時・IDを切りかえる時(deviceClear)。SNSの「自分」の写しと、見本の裏側の状態も消す(保存先1つに1人。前の人の名前・フォロー・ブロックを、次の保存先へ持ちこさない) */
-function snsWipe(){try{localStorage.removeItem(SNSKEY);localStorage.removeItem(SNSMOCKKEY)}catch(e){}SNSME=SNSNEWS=null;SNSSEEN={}}
+function snsWipe(){try{localStorage.removeItem(SNSKEY);localStorage.removeItem(SNSMOCKKEY);localStorage.removeItem(SNSDEMOKEY)}catch(e){}SNSME=SNSNEWS=null;SNSSEEN={}}
 const snsKeep=()=>store(SNSKEY,JSON.stringify({src:SNSSRC||undefined,me:SNSME,last:SNSLAST||undefined,hint:SNSHINT||undefined,seen:Object.keys(SNSSEEN).length?SNSSEEN:undefined})); // 端末に置くのは、この5つだけ(どれも記録 S の外)
 
 /* --- 自分の日記に届いた反応の知らせ(2026-12-31) ---
@@ -14046,7 +14042,7 @@ async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=>(
   else if(n&&(n.pub||null)===want&&got!==want){if(got)n.pub=got;else delete n.pub;const e=localEntries()[q.id];if(e&&c.known)c.known[q.id]=sig(e);store(KEY,JSON.stringify(S));setTimeout(()=>{tell(moved?t('sns.moved'):t('sns.busy'));if(moved)snsApi.me().catch(()=>{})},0)} // 出せなかった時は、端末の印も「非公開」に戻す(出たと思わせない)
   if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}} // 送り終わってから、流れを読み直す
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
-function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
+function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // IDの無い人は、裏側を1回も呼ばない
   snsFit();const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
 /* 名前は1つ。参加中の人の元はサーバーの表示名(SNSME.name)で、記録の S.nick(AIに渡す文・あいさつ)は、いつもそれに合わせる */
 function nameOne(){if(!snsMember())return;const n=cleanNick(SNSME.name);if(n&&S.nick!==n){S.nick=n;nickDraft=null;save()}}
@@ -14082,27 +14078,18 @@ const snsApi={
   report:(who,id,why)=>SNSWHYS.some(w=>w[0]===why)?snsCall('sn_report',{p_who:who,p_id:id,p_why:why}):snsNo(),                                    // why は SNSWHYS の鍵
 };
 
-/* --- 試しのスイッチと、下のメニューの「みんな」 --- */
-const SNSICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.5-3.2 2.9-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.3.2 3.7 1.6 4 4"/></svg>';
-const snsNavBtn=()=>`<button data-act="tab" data-v="sns">${SNSICON}${t('sns.tab')}</button>`;
-/* 下のメニューの真ん中に「みんな」を出し入れする。HTML には置かない(入れていない人の画面を変えないため) */
-let snsShown=false; // 下のメニューに「みんな」を出しているか(スイッチと合っているかを snsSync が見る)
-function snsNav(){const had=[...document.querySelectorAll('nav button[data-v="sns"]')];snsShown=snsOn();
-  if(!snsOn())return had.forEach(b=>b.remove());
-  const g=document.querySelector('nav button[data-v="goals"]');
-  if(!had.length&&g&&g.insertAdjacentHTML)g.insertAdjacentHTML('beforebegin',snsNavBtn())}
-/* 開いた時。スイッチを入れていない人は、何も読まない・何も呼ばない */
-function snsBoot(){if(!snsOn())return;
+const SNSICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.5-3.2 2.9-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.3.2 3.7 1.6 4 4"/></svg>'; // 「みんな」の絵。下のメニュー(fixedWords が入れる)と、フォローの知らせ
+/* --- 開いた時と、IDを作った・やめた時 ---
+   下のメニューの「みんな」は、だれにでも出す(版252。それまでは、設定の試しのスイッチを入れた人だけ)。裏側を呼べない人(IDが無い)には、案内だけを出す(snsJoinView) */
+let snsWas=false; // 前に合わせた時に、裏側を呼べたか(snsSync が見る)
+function snsBoot(){snsWas=snsOn();if(!snsWas)return;
   try{const o=JSON.parse(localStorage.getItem(SNSKEY));SNSSRC=isObj(o)&&typeof o.src==='string'?o.src:'';SNSME=isObj(o)&&isObj(o.me)&&typeof o.me.member==='boolean'?o.me:null;
     SNSLAST=isObj(o)&&isObj(o.last)&&Array.isArray(o.last.items)?o.last:null;SNSHINT=isObj(o)&&o.hint===true;SNSSEEN=isObj(o)&&isObj(o.seen)?Object.fromEntries(Object.entries(o.seen).filter(x=>isObj(x[1]))):{}}catch(e){SNSME=SNSLAST=null;SNSHINT=false;SNSSEEN={}}
-  snsFit();snsNav();snsListen();snsNamesKeep();snsReady=true;snsApi.me().then(()=>{softRender();snsNewsCheck()},()=>{})}
+  snsFit();snsListen();snsNamesKeep();snsReady=true;snsApi.me().then(()=>{softRender();snsNewsCheck()},()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&snsOn())snsNewsCheck()});
-/* ほかのタブでスイッチが変わった時(storage で記録を入れかえた後):下のメニューと、読んだ分を合わせる。変わっていなければ、何もしない */
-function snsSync(){if(snsOn()===snsShown)return;
-  if(snsOn())snsBoot();else{SNSME=null;snsV=snsFresh();snsNav()}}
-/* スイッチを入れる・切る。切っても、見本の状態と日記の印は消さない(入れ直すと続きから)。画面とメニューは元に戻る */
-function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=snsFresh()}
-  save();if(on)snsBoot();else snsNav();keepRender()}
+/* IDを作った・ログインした・やめた・使えなくなった後(ほかのタブでも):読んだ分を合わせる。変わっていなければ、何もしない。つないでいる途中は、まだ保存先が無い事があるので待つ */
+function snsSync(){if(cjoin||snsOn()===snsWas)return;
+  if(snsOn())snsBoot();else{snsWas=false;SNSME=null;snsV=snsFresh();snsDot()}}
 /* --- 画面(設計 4章):参加の流れ・流れる画面・日記のカード・人のページ・「…」のメニュー・設定 ---
    画面は、データの口(snsApi)の返事を出すだけ。日記の中身・人の一覧・反応を、画面の側で作らない(変えた時は、返事で受けた値に置きかえる)。
    snsV    : 今どの画面を見ているかと、読んだ返事の置き場(作り直しても消えないように持つ。端末には置かない)
@@ -14224,7 +14211,7 @@ function snsLinkSheet(){if(!snsMember()||!snsLive())return;const u=whoLink(),q=q
     <input id="snslk" readonly value="${esc(u)}" aria-label="${t('sns.link.copy')}"><p class="note">${phr(t('sns.link.note'))}</p></div>`;openSheet()}
 /* リンクを受け取った時。IDが無ければ、作るかを聞く。参加前なら参加の流れへ(控え S.snsGo は残す) */
 function whoCame(who){S.snsGo={who,day:TODAY()};save();
-  const go=()=>{if(!snsOn())snsSwitch(true);snsFit();tab='sns';render();scrollTo(0,0);snsApi.me().then(()=>{if(!snsGo())snsDraw()},()=>tell(t('sns.fail')))};
+  const go=()=>{snsSync();snsFit();tab='sns';render();scrollTo(0,0);snsApi.me().then(()=>{if(!snsGo())snsDraw()},()=>tell(t('sns.fail')))};
   if(snsLive())return go();
   ask(t('sns.link.got'),()=>{cloudStart().then(()=>{if(C)go()})},{ok:t('id.make'),no:t('sns.link.later')})}
 /* 控えの人のページを開く。参加していなければ、まだ開かない(false) */
@@ -14277,6 +14264,10 @@ function snsJoinView(){const m=SNSME,
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
     nav=(go,act)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
+  const what=`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
+    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(!snsOn()||cjoin)return `<div class="datebar top"><h1>${t('sns.title')}</h1></div>`+box('',what+(cjoin?`<p class="note" role="status">${t('sns.loading')}</p>`:C&&C.gone?`<p class="msg err">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p>`:
+    `<p class="note">${t('sns.join.needId')}</p><p class="note">${t('id.ask.cloud')}</p><button class="go f" data-act="cstart">${t('id.make')}</button><button class="btn ghost snsrow" data-act="cjoin">${t('ai.join')}</button>`));
   if(!m)return bar+box('',`<p class="note" style="margin:0" role="status">${t('sns.loading')}</p>`);
   if(m.member)return bar+box('',`<p style="margin:0">${t('sns.stopped')}</p>`); // 参加中なのにここへ来るのは、運営に止められた時だけ
   if(m.closed)return bar+box('',`<p style="margin:0">${t('sns.closed')}</p>`);
@@ -14286,9 +14277,7 @@ function snsJoinView(){const m=SNSME,
   if(snsV.step===SNSSTEPS)return bar+box(t('sns.join.rule.h'),`<ol class="snsl">${[t('sns.join.rule.1'),t('sns.join.rule.2'),t('sns.join.rule.3')].map(x=>`<li>${x}</li>`).join('')}</ol>
     ${snsAutoPick(snsV.auto,'snsjauto')}
     ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg}${nav(t('sns.join.go'),'snsjoin')}`);
-  return bar+box('',`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
-    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>
-    <button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
+  return bar+box('',what+`<button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
 
 /* 日記のカード(流れと人のページで同じ物。設計 2b:「続きを読む」を作らない。写真は小さく横に置いて、1画面に2〜3件)。inPage=人のページの中(名前を出さない) */
 const snsAt=x=>typeof x==='string'&&ATRE.test(x)?x:''; // 時刻は、決まった形の物だけを出す(裏側の返事を、そのまま HTML に入れない)
@@ -14426,7 +14415,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
     :`<div class="card"><p class="empty" style="margin:0">${p.me?t('sns.page.emptyMine',{write:t('diary.write')}):t('sns.page.empty')}</p></div>`}</div>${snsMoreBtn(P.next,P.items)}`}
 /* 「みんな」の画面。読んでいなければ、ここで読みはじめる(返事が来たら、作り直す) */
-function vSns(){
+function vSns(){if(!snsOn()||cjoin)return snsJoinView();
   if(!snsMember()){if(!SNSME&&!snsV.busy){snsV.busy=true;const done=()=>{snsV.busy=false;if(!SNSME)SNSME={member:false,closed:false};snsDraw()};snsApi.me().then(done,done)}return snsJoinView()}
   if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+(snsV.who===SNSME.who?snsFab():'')} // 人のページは読む所。書くボタンは、流れと自分のページだけ
   if(snsV.find){if(snsV.sug===null)snsSugLoad();return snsFindView()}
@@ -14586,7 +14575,7 @@ const SNSACTS={
   snscheer:d=>cheerPub(d.k||''),snsset:d=>snsSetSheet(d.k==='keep'),snscfg:()=>snsSetSheet(false,true),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
-/* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
+/* 引っぱって更新・下へ送ると続き。聞き耳は、IDのある人にだけ付ける(snsBoot から1回) */
 const SNSPULL=90,SNSPULLH=48,SNSNEAR=600; // 引っぱる長さ(px)・出す帯の高さ(px)・下の端まであと何pxで続きを読むか
 let snsEars=false,snsPull=null;
 function snsPullDraw(){const el=document.querySelector('#snspull');if(!el||!el.style)return;const d=snsPull?snsPull.d:0;
@@ -17024,10 +17013,9 @@ document.addEventListener('click',ev=>{
   else if(a==='fabgo')fabGo(d.v);
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
-  else if(a==='snstry')snsSwitch(!snsOn());
   else if(a==='foodreq'){reqSwitch(!reqOn());keepRender()}
   else if(a==='pubsel')pubPick(d.v);
-  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d,b)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
+  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d,b)} // みんなの日記の押す所。IDの無い人には、何もしない
   else if(a==='close')userClose();
   else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
@@ -17281,8 +17269,8 @@ document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===22
   if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229)){if(winN())winBack()} /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
    <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
-function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),goals:t('common.goals'),settings:t('common.settings')};
-  document.querySelectorAll('nav button[data-v]').forEach(b=>b.append(nav[b.dataset.v]));$('#fab').setAttribute('aria-label',t('fab.open'));{const l=$('#fab small');if(l)l.textContent=t('fab.label')}
+function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),sns:t('sns.tab'),goals:t('common.goals'),settings:t('common.settings')};
+  document.querySelectorAll('nav button[data-v]').forEach(b=>{if(b.dataset.v==='sns')b.innerHTML=SNSICON;b.append(nav[b.dataset.v])});$('#fab').setAttribute('aria-label',t('fab.open'));{const l=$('#fab small');if(l)l.textContent=t('fab.label')}
   const st=document.documentElement&&document.documentElement.style;
   if(st&&st.setProperty){st.setProperty('--w-changed',JSON.stringify(t('mark.changed')));st.setProperty('--w-focus',JSON.stringify(t('mark.focus')))}
   document.title=t('app.title',{app:APPNAME,sub:t('app.sub')})}

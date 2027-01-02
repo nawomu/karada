@@ -1588,11 +1588,6 @@ rec.left.other,あと{n}食で、3つそろいます,{n} more meals for all 3,�
 rec.all,3つ、そろいました,All 3 collected,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認。星が3つそろった日
 sns.tab,みんな,Everyone,みんなの日記(SNS。試し)。英語は未確認。下のメニューの字
 sns.title,みんなの日記,Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認
-sns.try.title,試している機能,Features in testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出し
-sns.try.on,「みんなの日記」を試す,Try “Everyone’s diary”,みんなの日記(SNS。試し)。英語は未確認。設定の切りかえ
-sns.try.now,試しています,Testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出しの右
-sns.try.note,作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。,"This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.",みんなの日記(SNS。試し)。英語は未確認。設定の切りかえの下
-sns.try.note.live,作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。,"This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.",みんなの日記(SNS。試し)。英語は未確認。設定の説明(IDのある人。無い人は sns.try.note)
 sns.feel.joy,うれしい,Happy,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.love,すてき,Lovely,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.sad,たいへんだったね,That sounds hard,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんと選んだ5つ(仮)
@@ -1946,6 +1941,7 @@ meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をし
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
 sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
 sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
+sns.join.needId,参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。,"You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.",IDの無い人が「みんな」を開いた時の案内。英語は未確認
 sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
 sns.rejoin,クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。,Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.,同じIDで入り直した時。英語は未確認
