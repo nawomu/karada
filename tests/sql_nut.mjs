@@ -32,7 +32,7 @@ ok(/bad_arg/.test(await err(() => see('b', null)))); await no(() => see('b', A.w
 await call('sn_block', tok('a'), B.who, true); await no(() => see(), 'ブロック'); await call('sn_block', tok('a'), B.who, false); ok((await see()).v[0] === 310);
 await call('sn_nut_set', tok('a'), false); await no(() => see(), '切った直後から'); ok((await item()).nut === false); await call('sn_nut_set', tok('a'), true);
 await put('[]', ''); await no(() => see(), '非公開'); await put(nm(['f1', 'カレー'], ['f2', 'サラダ'])); ok((await see()).v[0] === 310);
-await call('sn_report', tok('b'), A.who, id, 'other').catch(() => 0); const rep = (await db.query('select count(*)::int c from public.sn_report')).rows[0].c; if (rep) await no(() => see(), '通報した日記'); await db.exec('delete from public.sn_report');
+await call('sn_report', tok('b'), A.who, id, 'other'); await no(() => see(), '通報した日記'); await db.exec('delete from public.sn_report');
 await call('sn_leave', tok('a')); await no(() => see(), 'やめた'); ok((await db.query('select nut from public.sn_member where id = $1', [A.who])).rows[0].nut === false, 'やめると印が消える');
 ok((await call('sn_join', tok('a'), 'もどった', true).catch(async () => { await db.query("update public.sn_member set state = 'on' where id = $1", [A.who]); return call('sn_me', tok('a')); })).nut === false, '入り直しても、切のまま');
 ok(/not_member/.test(await err(() => see('z').catch(e => { throw new Error(/not_member|not_found|bad/.test(e.message) ? 'not_member' : e.message); })))); ok(/permission denied/.test(await err(() => as('authenticated', 'select public.sn_nut($1,$2,$3)', [tok('b'), A.who, id])))); ok(/permission denied/.test(await err(() => as('anon', 'update public.sn_member set nut = true'))));
