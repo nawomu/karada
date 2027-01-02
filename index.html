@@ -665,6 +665,8 @@ img[data-ph]:not([src]){visibility:hidden}
 .cobar{margin-top:14px;padding:12px;border-radius:12px;background:var(--field)} .cobar p{margin:0 0 10px;font-size:14px} .cobar .btn{width:100%;min-height:44px}
 .dph{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--field)}
 .dph img{display:block;width:100%;height:100%;object-fit:cover}
+.dline{margin:0;border-radius:0;background:none;padding:4px 0;border-top:1px dashed var(--line)} .dline .num{color:var(--sub);font-weight:400} .dline .dn{flex:none;max-width:7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .dline .pth{margin:0} .dline .phno,.dline img:not([src]){display:none} .dline .dchev{flex:none;color:var(--sub)} .dline .rtag{flex:none} .rtag .newtag{margin:0 0 0 6px} .rtag.nw{color:var(--ink)}
+.dph:has(.phno){aspect-ratio:auto;min-height:44px;cursor:default} .drgo{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin:16px 0 4px} .drgo .mbtn{height:44px}
 .dtx{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .drec{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--field);font-size:13px;color:var(--sub)}
 .drec div{display:flex;justify-content:space-between;gap:10px}
@@ -2807,6 +2809,7 @@ const WORDS={
 'wt.moved':['体重を{day}へ移しました','Weight moved to {day}'],
 'wt.moved.over':['体重を{day}へ移しました({a}→{b}{u})','Weight moved to {day} ({a}→{b}{u})'],
 'wt.del':['この日の体重を消す','Delete this day’s weight'],
+'diary.gone':['この日記は、もうありません。','This diary entry is gone.'],
 'diary.more':['ほか{n}つ','{n} more'],
 'diary.ph.mine':['自分だけに見えます','Only you can see this'],
 'food.already':['{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。','Already in {meal}. Change the amount here. To add another tap the circle in the list.'],
@@ -6442,7 +6445,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.249'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.250'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -12034,7 +12037,8 @@ function barScroll(){if(!document.documentElement)return;const C=document.body.c
   if(down&&y-barAt>BARDOWN)barSet(true);else if(!down&&barAt-y>BARUP)barSet(false)}
 if(typeof addEventListener==='function'){addEventListener('scroll',barScroll,{passive:true});document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('nav,.datebar.top'))barSet(false)})}
 function render(){
-  if(barTab!==tab){barTab=tab;barY=barAt=0;barSet(false)}
+  if(barTab!==tab){if(barTab==='sns')snsShut();barTab=tab;barY=barAt=0;barSet(false)}
+  navSoon(); // 「みんな」の人のページ・さがす画面も、「戻る」の段に数える(pageN)
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
   if(tab==='sns'&&!snsOn())tab='today'; // 試しのスイッチを切ったら、「みんな」の画面は無い
   document.body.classList.toggle('nofab',tab==='goals'||tab==='settings'); // 数字を直す画面では、「＋」が欄に重なるので出さない
@@ -12638,7 +12642,7 @@ const postBlank=(k,p)=>!!(p&&p.post&&!p.text&&!p.ph&&!slotHas(k,p.post)&&!cmsOf(
 /* 枠の行に出すのは、いちばん新しく足した文(足した事が、見て分かるように) */
 const sayN=n=>(n.ats||[]).filter(Boolean).length,lastSay=n=>{const L=n.text.split('\n'),at=(n.ats||[]).reduce((p,x,i)=>x?i:p,0);return L.slice(at).find(x=>x.trim())||L.find(x=>x.trim())};
 function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY()||postBlank(k,n))return '';const c=cmsOf(k,key).length;
-  return (n.text||n.ph||c?`<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">${t('diary.sr')}</span>${esc(lastSay(n)||(n.ph?t('common.photo'):''))}</span>${sayN(n)>1?`<span class="rtag">${t('diary.more',{n:sayN(n)-1})}</span>`:''}${c?`<span class="rtag">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c}</span>`:''}</button>`:'')+pubRow(k,n)}
+  return (n.text||n.ph||c?`<button class="pline" data-act="dread" data-d="${k}" data-k="${esc(key)}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">${t('diary.sr')}</span>${esc(lastSay(n)||(n.ph?t('common.photo'):''))}</span>${sayN(n)>1?`<span class="rtag">${t('diary.more',{n:sayN(n)-1})}</span>`:''}${c?`<span class="rtag">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c}</span>`:''}</button>`:'')+pubRow(k,n)}
 /* グー・ブー・気持ちは、人が人に返す物(フォロワーなど)。AIの伝言とコメントには出さない。AIには「返事を書く」で返す。
    人どうしの場所ができるまでは、どこにも出さない(付けた印のデータと仕組みは残す) */
 let REACTON=false;
@@ -12650,7 +12654,7 @@ function reactRow(c,k){if(!REACTON)return '';const b=(f,v,text)=>`<button class=
 function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&isCm(n));if(!n)return;n.ai=true; // 受け口 0.9.11 までのメモには ai が無く、そのままだと読み直した時に反応が落ちる
  const x=f==='gb'?+v:v;
   if(n[f]===x)delete n[f];else if(reactX({[f]:x})[f]!==undefined)n[f]=x;
-  if(f==='em')feelOpen='';popId=null;save();keepRender();boardKeep();boardDraw()}
+  if(f==='em')feelOpen='';popId=null;save();keepRender();boardKeep();boardDraw();dreadAgain()}
 /* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
 const reactHint=()=>!REACTON||S.reactHint?'':`<div class="note rhint">${t('react.hint',{good:t('react.good'),bad:t('react.bad')})}<br><button class="link" data-act="rhint">${t('react.ok')}</button></div>`;
 /* 設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
@@ -12679,20 +12683,24 @@ const postText=p=>p?piecesOf(p).map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="
 function chatBtn(k){return chatsOf(k).length<CHATMAX?`<button class="btn ghost chatbtn" data-act="chat">${t('diary.chat.write')}</button>`:`<p class="note chatfull">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`}
 const dedit=(act,at)=>`<button class="chip dedit" data-act="${act}" ${at}>${PICO}${t('common.edit')}</button>`; // 日記の「修正」。食事・運動・雑談で同じ形
 const dayBtns=k=>`<div class="duobtn">${chatBtn(k)}${cardBtn(k)}</div>`;
+/* 今日の画面の日記は、1件1行(阿部さん 2027-01-02「全部縦長になっちゃって、ここに必要かな」「タップしたら見れるとかならまだわかる」)。押すと、読む窓 diaryRead が開く。
+   key=m0〜m3・x:運動の番号・chat・day(1日へのコメント)。id は雑談の時だけ要る(雑談は1日に何件もある) */
+const diaryName=(k,key)=>key==='chat'?t('common.chat'):key==='day'?t('diary.dayComments'):slotName(k,key);
+function diaryRow(k,key,p,c){const nw=c.some(cmIsNew),tx=p?lastSay(p)||(p.ph?t('common.photo'):''):c.length?c[c.length-1].text:'';
+  return `<button class="pline dline${p&&p.id===popId?' pop':''}" data-act="dread" data-d="${k}" data-k="${esc(key)}" data-id="${p?esc(p.id):''}">${p&&p.at?`<b class="num">${p.at}</b>`:''}<b class="dn">${esc(diaryName(k,key))}</b><span class="tx">${esc(tx)}</span>${c.length?`<span class="rtag${nw?' nw':''}">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c.length}${nw?`<span class="newtag">${t('diary.cm.new')}</span>`:''}</span>`:''}${p&&p.ph?photoImg(p.id,'t','pth',''):''}<span class="dchev" aria-hidden="true">›</span></button>`}
+/* 読む窓。開いた時に、その日記のコメントを「見た」にする。窓の中でコメントを消した時は dreadAgain で書き直し、日記が無くなっていたら閉じる */
+let dr=null;
+function diaryRead(k,key,id){dr={k,key,id};if(!diaryDraw()){dr=null;return tell(t('diary.gone'))}openSheet();photoShow()}
+function diaryDraw(){const {k,key,id}=dr,one=slotsOf(k).find(x=>x.key===key&&(key!=='chat'||x.p.id===id)),p=one&&one.p,c=key==='day'?cmsOf(k,'day'):one?one.c:[];if(!one&&!c.length)return false;
+  const name=diaryName(k,key),m=/^m[0-3]$/.test(key)&&getDay(k).foods.some(e=>e.m===+key[1])?+key[1]:-1;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(name)}</h3>${closeBtn()}</div><div class="sh-b" id="drb"><div class="dh"><b class="num">${label(k)}${p&&p.at?' '+p.at:''}</b>${pubTag(p)}</div>${p&&p.ph?`<button class="dph" data-act="zoom" data-k="${k}" data-id="${esc(p.id)}" aria-label="${t('diary.photo.zoom',{name:esc(name)})}">${photoImg(p.id,'f','','')}</button>`:''}${postText(p)}${key==='chat'||key==='day'?'':slotRecord(k,key)}${c.length?reactHint():''}${c.map(x=>cmRow(x,false,k)).join('')}
+    <div class="drgo">${m<0?'':`<button class="mbtn" data-act="daynut" data-m="${m}">${t('meal.view',{meal:MEALS[m]})}</button>`}${p?`<button class="mbtn" data-act="${key==='chat'?'chat':'post'}" ${key==='chat'?`data-id="${esc(p.id)}"`:`data-k="${esc(key)}"`}>${PICO}${t('common.edit')}</button>`:''}</div></div>`;
+  cmSee(c.map(x=>x.id));cmPaint();return true}
+function dreadAgain(){if(!dr||!$('#drb'))return;if(diaryDraw())photoShow();else{dr=null;closeSheet()}}
 function diaryCard(k){if(k>TODAY())return cardBtn(k);
   const ns=diaryNotes(k),title=k===TODAY()?t('diary.title.today'):t('diary.title.day');
   if(!ns.length)return `<p class="note dempty">${t('diary.empty',{title})}</p>${dayBtns(k)}`;
-  const slots=slotsOf(k);
-  const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
-  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+(ns.some(n=>n.re)?reactHint():'')+
-    slots.map(({key,p,c})=>{
-      if(key==='chat')return `<div class="dpost${p.id===popId?' pop':''}"><div class="dh">${p.at?`<b class="num">${p.at}</b>`:''}<h3>${t('common.chat')}</h3>${pubTag(p)}${dedit('chat',`data-id="${esc(p.id)}"`)}</div>${postText(p)}</div>`;
-      const name=slotName(k,key);
-      return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${pubTag(p)}${p?dedit('post',`data-k="${key}"`):''}</div>`+
-        (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${t('diary.photo.zoom',{name:esc(name)})}">${photoImg(p.id,'f','','')}</button>`:'')+
-        postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x,false,k)).join('')+'</div>'}).join('')+
-    (dc.length?`<div class="dpost"><div class="dh"><h3>${t('diary.dayComments')}</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
-    (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${t('diary.totalOf',{day:k===TODAY()?t('common.today'):t('common.thisDay')})}</h3></div><div class="drec"><div><span>${t('common.eaten')}</span><b class="num">${r0(x.t[IX.kcal])}kcal</b></div><div><span>${t('common.burned')}</span><b class="num">${x.ex}kcal</b></div><div><span>${exRate()<100?t('diary.netPart',{n:exRate()}):t('common.net')}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
+  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>${slotsOf(k).map(({key,p,c})=>diaryRow(k,key,p,c)).join('')}${cmsOf(k,'day').length?diaryRow(k,'day',null,cmsOf(k,'day')):''}`+
     dayBtns(k)+'</div>'}
 
 /* ===== 日記の流れ(履歴の中の見方) =====
@@ -12956,7 +12964,7 @@ function aiWatch(){clearTimeout(aiWait);if(aiIO){aiIO.disconnect();aiIO=null}con
   if(typeof IntersectionObserver!=='function')return go();
   const el=$('#view .aiw');if(!el)return;aiIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)go();else clearTimeout(aiWait)}),{rootMargin:'-60px 0px -80px 0px'});aiIO.observe(el)}
 function cmWatch(){aiWatch();if(cmIO){cmIO.disconnect();cmIO=null}const at=cmAt();if(!at||document.hidden)return;
-  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)&&!(x.memo&&at==='flow')).forEach(x=>cmShown(x.id))}
+  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)&&x.memo===(at!=='flow')).forEach(x=>cmShown(x.id))}
   cmIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!document.hidden&&e.target.dataset.new)cmShown(e.target.dataset.new)}),{rootMargin:'-60px 0px -80px 0px'});
   document.querySelectorAll('#view .dcm[data-new]').forEach(el=>cmIO.observe(el))}
 /* 印を消す。入力中の欄やスクロールの位置が変わらないように、画面は作り直さない */
@@ -12971,9 +12979,9 @@ function cmPaint(){const u=cmNew(),days=new Set(u.map(x=>x.k)),ids=new Set(u.map
 /* 上の1行から:いちばん新しい日の日記へ */
 function boardGo(k){cur=k;tab='today';render();const c=$('#view .card.board');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
 function cmGo(k){cur=k;tab='today';render();
-  const card=$('#view .card.diary'),c=$('#view .dcm[data-new]');if(!card||!card.scrollIntoView)return;
-  const far=c&&c.getBoundingClientRect().bottom-card.getBoundingClientRect().top>innerHeight-160; // 日記が長くて新しいコメントが画面に入らないときは、その投稿まで
-  (far?c.closest('.dpost'):card).scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
+const card=$('#view .card.diary'),c=cmNew().filter(x=>x.k===k&&!x.memo).pop(),n=c&&(S.days[k].notes||[]).find(x=>x.id===c.id);
+  if(card&&card.scrollIntoView)card.scrollIntoView({block:'start'});
+  if(n)diaryRead(k,n.re||'day')}
 
 /* ===== 写真(この端末の中だけ) =====
    IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
@@ -14090,7 +14098,7 @@ function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=
            step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた・取り消した1件(「届けました」「取り消しました」の行は、押した直後だけ出す)/ liked=今、グーを押した1件(「グーしました」の行も、押した直後だけ)/ told=今「みんな」で出した日記の番号(読み直した後に、どこに出たかを一言。snsToTop)/ today=今日、記録した人の数(流れの返事)/ inToday=その返事を読んだ時に、自分も今日の食事を記録していたか(logged を読むだけ。数え方は足さない)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
    SNSLAST: 流れの最初の1回ぶんの返事の写し。圏外の時に、前に読んだ分を出すためだけに持つ(設計 4-3 の割り込み)。元はサーバー
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
-const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
+const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,back:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
 let snsP=null; // 開いている窓:つながりの一覧 {tab,follows,followers,feels,jump}。jump=反応の知らせから開いた時の、届いた日記の番号(「日記を見る」を出す)
 let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
@@ -14231,6 +14239,8 @@ function qrSvg(text){const B=[...encodeURI(text)].map(c=>c.charCodeAt(0)),SZ=37,
   const draw=m=>{sq.forEach(([y,x],i)=>{const v=i<out.length*8?out[i>>3]>>(7-i%8)&1:0;M[y][x]=v^(MK[m](y,x)===0?1:0)});fmt(m)};
   let best=0,min=1/0;for(let m=0;m<8;m++){draw(m);const n=bad();if(n<min){min=n;best=m}}draw(best);
   return `<svg viewBox="-4 -4 ${SZ+8} ${SZ+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M-4-4h${SZ+8}v${SZ+8}h-${SZ+8}z"/><path fill="#000" d="${M.map((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`}
+/* ほかの画面へ移ったら、人のページとさがす画面は閉じる(阿部さん 2027-01-02「閉じ忘れて次の画面に行っちゃったり」)。流れの、読んでいた位置だけ back に残し、「みんな」に来た時にそこから続ける */
+function snsShut(){const v=snsV;v.back=v.find?v.fy:v.who?v.y:scrollY;v.who='';v.page=null;v.find=false;v.sent=v.liked='';v.off=false}
 function snsClosePage(){if(!snsV.who&&snsV.find){snsV.find=false;render();return scrollTo(0,snsV.fy)}const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
 
 /* 参加の流れ(設計 4-1。招待は無い)。段階:0=説明 → 1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印 → 参加。途中で閉じたら、次は0から */
@@ -14389,7 +14399,7 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
 /* 「みんな」の画面。読んでいなければ、ここで読みはじめる(返事が来たら、作り直す) */
 function vSns(){
   if(!snsMember()){if(!SNSME&&!snsV.busy){snsV.busy=true;const done=()=>{snsV.busy=false;if(!SNSME)SNSME={member:false,closed:false};snsDraw()};snsApi.me().then(done,done)}return snsJoinView()}
-  if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+snsFab()}
+  if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+(snsV.who===SNSME.who?snsFab():'')} // 人のページは読む所。書くボタンは、流れと自分のページだけ
   if(snsV.find){if(snsV.sug===null)snsSugLoad();return snsFindView()}
   if(snsV.sug===null&&isObj(SNSME.n)&&(snsV.tab==='all'||!snsN('follows')))snsSugLoad(); // すすめる人の箱(流れの上か、途中)
   if(snsV.items===null)snsLoad();
@@ -15699,6 +15709,7 @@ const NAVKEY='emzWin',NAVWAIT=3000; // 履歴の1つずつに付ける印(窓の
 let navGone=false; // 読み直しを始めた。この後に履歴を動かすと、ブラウザが読み直しを取り消す(窓の「はい」で切りかえた時に、何も起きなくなる)
 function pageAgain(){navGone=pageGone=true;location.reload()} // アプリの読み直しは、全部ここから
 let navOn=false,navAt=0,navTop=0,navTo=null,navUrl='',navQ=false,navT=0,navS=0; // navTop: いま前へ進んで戻れる段(「戻る」で閉じずに残った時だけ、navAt より大きい)
+const pageN=()=>tab==='sns'&&snsOn()?(snsV.find?1:0)+(snsV.who?1:0):0; // 「みんな」の中で、上に重ねて開いている画面(さがす・人のページ)
 const winN=()=>(document.body.classList.contains('open')?1:0)+(fabOn?1:0)+(dlg?1:0);
 function winBack(){if(dlg)dlgClose(false);else if(fabOn){fabSet(false);focusKey('#fab')}else userClose()} // いちばん上の窓を、× と同じ決まりで閉じる(Esc と「戻る」)
 /* いまいる段。印が無いのは、#付きのリンクで足された所(住所が変わった)なので、1つ上の段として印を付ける */
@@ -15707,7 +15718,7 @@ function navInit(){navOn=false;if(typeof history==='undefined'||typeof history.p
   try{navAt=navTop=navMark(true);navTo=null;navOn=true}catch(e){return} // 履歴が使えない所では、何もしない(「戻る」は今までどおり外へ出る)
   navSoon()} // 窓を開いたまま読み直した時:窓は消えているので、余った段を戻す
 function navSoon(){if(navOn&&!navGone&&!navQ){navQ=true;setTimeout(()=>{navQ=false;navSync()},0)}} // 閉じてすぐ別の窓を開く時に、行ったり来たりしない
-function navSync(){if(!navOn||navGone||navTo!==null)return;const want=winN();
+function navSync(){if(!navOn||navGone||navTo!==null)return;const want=winN()+pageN();
   try{if(want===navAt){navTop=navAt;navUrl=location.href;if(!navAt&&history.scrollRestoration==='manual'){clearTimeout(navS);navS=setTimeout(()=>{if(!navAt&&navTo===null)try{history.scrollRestoration='auto'}catch(e){}},600)}return}
     history.scrollRestoration='manual'; // 窓を閉じて履歴を戻す時に、ブラウザが画面の位置を前の所へ動かさないように(位置は backY・nutGo が決める)。窓が無くなったら、もとに戻す
     if(want>navAt&&navTop<=navAt)while(navAt<want){history.pushState({[NAVKEY]:navAt+1},'');navTop=++navAt}
@@ -15716,7 +15727,7 @@ function navGo(d){navTo=navAt+d;clearTimeout(navT);navT=setTimeout(()=>{if(navTo
 function navPop(){if(navGone)return pageAgain();if(!navOn)return;let at; // 読み直しの途中で履歴が動いた(先に頼んだ分が着いた・「戻る」を押した):取り消されているので、もう1度
   try{at=navMark()}catch(e){return}
   const was=navAt,mine=at===navTo;navAt=at;navTo=null;clearTimeout(navT);
-  if(!mine&&at<was&&winN()){navTop=was;winBack()}
+  if(!mine&&at<was&&winN()+pageN()){navTop=was;if(winN())winBack();else snsClosePage()}
   navSoon()}
 function navHash(){if(navOn&&!navGone&&navTo===null)try{navAt=navMark();navSoon()}catch(e){}} // popstate を出さないブラウザでも、足された所に印を付ける
 addEventListener('popstate',navPop);
@@ -16897,7 +16908,7 @@ document.addEventListener('click',ev=>{
   if(a==='dlgok'||a==='dlgno')return dlgClose(a==='dlgok');
   if(a==='paste')return pasteInto(b.dataset.to);
   lastBtn=b;
-  if(a==='tab'){const y=d.v==='history'&&hview==='flow'&&tab!=='history'?flowY:0;if(d.v==='sns')snsEnter(tab==='sns');tab=d.v;render();scrollTo(0,y);if(d.v==='history')flowY=0;if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
+  if(a==='tab'){const y=d.v==='history'&&hview==='flow'&&tab!=='history'?flowY:d.v==='sns'&&tab!=='sns'?snsV.back:0;if(d.v==='sns')snsEnter(tab==='sns');tab=d.v;render();scrollTo(0,y);if(d.v==='history')flowY=0;if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
   else if(a==='day'){cur=shift(cur,+d.n);render()}
   else if(a==='cmgo')cmGo(d.k);
   else if(a==='goto'&&tab==='today'&&d.k===cur&&d.k===TODAY()&&stripR>1){stripEl().scrollTo({left:1e6,behavior:calm()?'auto':'smooth'})} // 日付の並びだけを流していたとき
@@ -16947,6 +16958,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pfood')postToFood();
   else if(a==='padd'){if(paddOpen())focusKey('#padd')}
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
+  else if(a==='dread')diaryRead(d.d||cur,d.k,d.id);
   else if(a==='hview'){hview=d.v;flowFrom=0;render();scrollTo(0,0)}
   else if(a==='flowmore'){flowFrom=flowN;flowN+=FLOWN;keepRender();flowFrom=0}
   else if(a==='phpick')$('#phin').click();
@@ -17086,7 +17098,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex')setLeave(()=>{exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0})
   else if(a==='min'){const id=d.for||'min';$('#'+id).value=d.m;unrefuse($('#'+id));if(id==='em')editMin();else prevEx()}
-  else if(a==='delnote'){const day=d.k||cur,D=S.days[day];if(!D)return;const notes=(D.notes||[]).filter(e=>e.id===d.id);D.notes=(D.notes||[]).filter(e=>e.id!==d.id);if(boardTo===d.id){boardTo=null;boardTx=''}save();keepRender();boardKeep();boardDraw();if(notes.length)undoBar({list:[{day,notes}],name:t('board.one'),board:true,prev:undoIt})}
+  else if(a==='delnote'){const day=d.k||cur,D=S.days[day];if(!D)return;const notes=(D.notes||[]).filter(e=>e.id===d.id);D.notes=(D.notes||[]).filter(e=>e.id!==d.id);if(boardTo===d.id){boardTo=null;boardTx=''}save();keepRender();boardKeep();boardDraw();dreadAgain();if(notes.length)undoBar({list:[{day,notes}],name:t('board.one'),board:true,prev:undoIt})}
   else if(a==='board')boardSheet();
   else if(a==='boardre')boardSheet(d.id||'');
   else if(a==='boardsend')boardSend();
@@ -17231,7 +17243,7 @@ document.addEventListener('focusin',ev=>{const el=ev.target;if(!el.matches||!el.
 /* 1行に1品の欄:Enter で次の行へ。空の行か、いちばん下なら、さがす。変換を決める Enter は通さない */
 document.addEventListener('keydown',e=>{const x=e.target;if(dlg||e.key!=='Enter'||e.isComposing||e.keyCode===229||!x||!x.dataset||x.dataset.br==null)return;e.preventDefault();const n=$('#br'+(+x.dataset.br+1));if(x.value.trim()&&n)n.focus();else bulkAct('bulkread',{})});
 document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape')winBack();else if(e.key==='Enter'&&e.target&&e.target.id==='dlgi'){e.preventDefault();dlgClose(true)}return}
-  if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229))winBack(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
+  if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229)){if(winN())winBack()} /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
    <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
 function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),goals:t('common.goals'),settings:t('common.settings')};

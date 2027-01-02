@@ -1973,6 +1973,7 @@ wt.move.go,移して保存する,Move and save,体重の窓のボタン。英語
 wt.moved,体重を{day}へ移しました,Weight moved to {day},体重を別の日へ移した時の帯。英語は未確認
 wt.moved.over,体重を{day}へ移しました({a}→{b}{u}),Weight moved to {day} ({a}→{b}{u}),体重を別の日へ移した時の帯。英語は未確認
 wt.del,この日の体重を消す,Delete this day’s weight,体重の窓。英語は未確認
+diary.gone,この日記は、もうありません。,This diary entry is gone.,読む窓を開こうとした時、ほかの端末などで消えていた。英語は未確認
 diary.more,ほか{n}つ,{n} more,今日の画面の日記の行。足した文が2つ以上の時。英語は未確認
 diary.ph.mine,自分だけに見えます,Only you can see this,日記の写真の上の印。英語は未確認
 food.already,{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。,Already in {meal}. Change the amount here. To add another tap the circle in the list.,一覧から、もう入っている品を押した時。英語は未確認

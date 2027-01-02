@@ -1874,6 +1874,8 @@ note(0, {id:'aic2', text:'走れましたね', re:'x:run1', ai:true, at:'09:01'}
 note(0, {id:'aic3', text:'一日おつかれさまでした', re:'day', ai:true, at:'22:00'});
 note(0, {id:'memo', text:'ただのメモ'});
 `;
+// 今日の日記は1件1行(版250)。行を上から順に全部押して、読む窓の中身をつなげる
+const readAll = a => [...diaryOfView(a.view()).matchAll(/data-act="dread" data-d="([^"]*)" data-k="([^"]*)" data-id="([^"]*)"/g)].map(m => { a.click('dread', { d: m[1], k: m[2], id: m[3] }); const h = a.sheet(); a.run('closeSheet()'); return h; }).join('');
 const diaryOfView = h => h.slice(h.indexOf('class="card diary"'), h.indexOf('class="card"', h.indexOf('class="card diary"') + 20));
 test('日記: 投稿とコメントの印は、送る形にして戻しても残る(読み込みでも)', () => {
   const a = load();
@@ -1901,17 +1903,17 @@ test('日記: 形のおかしい印は入れない', () => {
 test('日記: カードは時刻順で、コメントは自分の投稿の下。メモの欄には出さない', () => {
   const a = load();
   a.run(DIARY);
-  const v = a.view(), d = diaryOfView(v), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
-  const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '1日へのコメント', '一日おつかれさまでした', '今日の合計'].map(at);
+  const v = a.view(), d = readAll(a), at = s => { const i = d.indexOf(s); assert(i >= 0, s); return i; };
+  const order = ['07:00', '川ぞいを走った', '走れましたね', '08:10', '朝から納豆', '納豆ごはん 200g', 'よいスタートですね', '1日へのコメント', '一日おつかれさまでした'].map(at);
   assert.deepStrictEqual(order, order.slice().sort((x, y) => x - y));
   const b = v.indexOf('class="card board"'), memo = v.slice(b, v.indexOf('<div class="card', b + 9)); assert(b >= 0);
   assert(memo.includes('ただのメモ') && !memo.includes('よいスタート') && !memo.includes('朝から納豆'));
   assert(v.includes('class="pline"') && v.includes('AI<span class="sr">のコメント</span> 1'));
   a.run("tab='history'");
   assert(a.view().includes('class="dmark"'));
+  a.run("tab='today'"); assert(readAll(a).includes('よいスタートですね'));
   a.click('delnote', { id: 'aic1' });
-  a.run("tab='today'");
-  assert(!a.view().includes('よいスタートですね'));
+  assert(!readAll(a).includes('よいスタートですね'));
 });
 test('日記: 投稿が無い日は一言だけ。先の日には出さない', () => {
   const a = load();
@@ -1925,9 +1927,9 @@ test('日記: 投稿が無い日は一言だけ。先の日には出さない', 
 test('日記: 「カロリーの数字を隠す」では、日記にも数字を出さない', () => {
   const a = load();
   a.run(DIARY);
-  assert(plain(diaryOfView(a.view())).includes('合計1040kcal') && plain(diaryOfView(a.view())).includes('消費180kcal'));
+  assert(plain(readAll(a)).includes('1040kcal') && plain(readAll(a)).includes('消費180kcal'), plain(readAll(a)));
   a.run('S.hideK=true');
-  const d = diaryOfView(a.view());
+  const d = diaryOfView(a.view()) + readAll(a);
   assert(!d.includes('kcal') && !d.includes('1040') && !d.includes('180'), plain(d));
   assert(plain(d).includes('たんぱく質44g') && d.includes('30分'));
 });
@@ -1962,7 +1964,7 @@ test('日記: 運動を消すと投稿とコメントも消え、「元に戻す
   assert.deepStrictEqual(ids().sort(), all.sort());
   a.click('delfood', { id: 'bf' });
   assert(ids().includes('post-2026-03-15-m0'));
-  assert(diaryOfView(a.view()).includes('食事の記録はありません'));
+  assert(readAll(a).includes('食事の記録はありません'));
 });
 test('日記: 書く・直す(時刻はそのまま)・消す', () => {
   const a = load();
@@ -2016,8 +2018,9 @@ test('新着: サーバーから届いたコメントは、上の1行・日記�
   a.run('S.hideK=true; S.hideW=true');
   assert(a.view().includes('class="ndot"'), '数字を隠しても印は出る');
   a.click('cmgo', { k: '2026-03-15' });
-  v = a.$('#view').innerHTML;
-  assert(v.includes('data-new="n1"') && v.includes('<span class="newtag">新着</span>コメントn1'));
+  v = a.sheet();
+  assert(v.includes('data-new="n1"') && v.includes('<span class="newtag">新着</span>コメントn1'), '上の1行を押すと、そのコメントの読む窓が開く');
+  assert.strictEqual(a.run('cmNew().length'), 1, '読んだ分だけ「見た」になる');
 });
 test('新着: 下の「今日」の印は、ほかの画面にいるときだけ', () => {
   const a = load({ guide: 1 });
@@ -2039,19 +2042,18 @@ test('知らせの赤い丸: AIの記録は枠の角と、ほかの画面にい�
   a.run("tab='today';render()"); assert(a.view().includes('class="ngrp aiw"') && !a.view().includes('<i class="pip"'), '見たあとも、伝言板には残る');
   a.run('boardSheet()'); assert(a.$('#sheet').innerHTML.includes('data-act="boardgo"')); a.click('boardgo', { k: a.run('TODAY()') }); assert(/class="ngrp aiw" data-og="aiw" open/.test(a.view()));
 });
-test('新着: 日記に出て約2秒で「見た」になる。その日を離れたときもすぐ「見た」になる', () => {
+test('新着: 今日の日記の行に「新着」が出て、読む窓を開いた時に「見た」になる。行が見えただけでは、消えない', () => {
   const a = load({ guide: 1 });
   timers(a);
   a.run("note(0,{id:'n1',text:'t',re:'day',ai:true}); note(1,{id:'n2',text:'t',re:'m0',ai:true})");
-  a.view();
-  assert.strictEqual(a.run('cmNew().length'), 2, '出た直後はまだ新着');
-  assert.deepStrictEqual(a.json('T.filter(t=>t[1]===2000).length'), 1, '開いている日の分だけ待つ');
-  a.run('T.forEach(t=>t[0]())');
+  assert(/class="pline dline[\s\S]*?newtag/.test(a.view()));
+  assert.strictEqual(a.json('T.filter(t=>t[1]===2000).length'), 0, '待って消す物は無い');
+  a.run('T.forEach(t=>t[0]())'); assert.strictEqual(a.run('cmNew().length'), 2, '読んでいないので、まだ新着');
+  a.click('dread', { d: '2026-03-15', k: 'day', id: '' });
   assert.deepStrictEqual(a.json('cmNew().map(x=>x.id)'), ['n2']);
   let v = a.view();
-  assert(!v.includes('data-new="n1"') && plain(v).includes('コメントが1件あります昨日の日記'));
+  assert(!/class="pline dline[\s\S]*?newtag/.test(v) && plain(v).includes('コメントが1件あります昨日の日記'));
   a.click('cmgo', { k: '2026-03-14' });
-  a.click('day', { n: '1' }); // 2秒たつ前に離れる
   assert.strictEqual(a.run('cmNew().length'), 0);
   v = a.view();
   assert(!v.includes('class="newline') && !v.includes('newtag') && !v.includes('class="ndot"'));
@@ -2192,7 +2194,7 @@ test('AIの名前: 20字までの by は、日記・流れ・書き出しで「A
   assert.strictEqual(a.run('localEntries().c1.data.by'), 'Claude');
   assert.strictEqual(a.run('cleanState(JSON.parse(JSON.stringify(S))).days[TODAY()].notes[0].by'), 'Claude');
   const tag = '<span class="rtag">Claude</span>';
-  assert(a.view().includes(tag) && a.view().includes('aria-label="Claudeのコメントを削除"'));
+  assert(readAll(a).includes(tag) && readAll(a).includes('aria-label="Claudeのコメントを削除"'));
   assert(flowView(a).includes(tag));
   assert(a.run('mdText(30)').includes('- Claudeのコメント(1日): いち'));
   assert(parseCsv(a.run('csvText(30)').slice(1)).some(r => r[1] === 'Claudeコメント'));
@@ -2607,7 +2609,7 @@ test('反応: グーとブーはどちらか1つ、もう一度押すと外れ�
   assert.deepStrictEqual(get(), { gb: 1, em: 'insight', ...base });
   a.click('react', { k, id: 'c1', f: 'gb', v: '-1' });
   assert.deepStrictEqual(get(), { gb: -1, em: 'insight', ...base });
-  const h = a.view();
+  const h = readAll(a);
   assert(h.includes('よいですね') && h.includes('なるほど') && /data-v="-1" aria-pressed="true"/.test(h) && /data-v="1" aria-pressed="false"/.test(h));
   assert.deepStrictEqual(a.json('localEntries().c1.data'), { text: 'よいですね', re: 'm0', ai: true, by: 'Claude', gb: -1, em: 'insight', at: '09:00' });
   a.run('var L=localEntries(); S.days={}; Object.keys(L).forEach(id=>putLocal(id,L[id]))');
@@ -2628,9 +2630,9 @@ test('反応: 説明は「わかった」まで出る。日記の流れでも付
   const a = load({ guide: 1 });
   a.run('REACTON=true'); // 今は画面に出していない。人どうしの場所で使うまで、動きだけ見張る
   a.run(CM);
-  assert(a.view().includes('反応を付けられます'));
+  assert(readAll(a).includes('反応を付けられます'));
   a.click('rhint');
-  assert(!a.view().includes('反応を付けられます') && load(a.store['karada.v1']).run('S.reactHint') === true);
+  assert(!readAll(a).includes('反応を付けられます') && load(a.store['karada.v1']).run('S.reactHint') === true);
   a.run("tab='history'; hview='flow'");
   const k = a.run('TODAY()');
   assert(a.view().includes(`data-act="react" data-k="${k}" data-id="c1"`));
@@ -6517,7 +6519,7 @@ test('SNS 画面: 日記の入力の「非公開にする」。参加中の人�
   assert.strictEqual(a.run("postOf(TODAY(),'m1').pub"), 'flow');
   a.run("tab='today'"); let v = a.view();
   assert(v.includes(`<span class="pubtag wait">${tx(a, 'sns.state.wait')}</span>`), '今日の画面の小さい印。最初の3件が済むまでは「確かめ待ち」(自分のページと同じ言葉)');
-  assert.strictEqual((v.match(/class="pubtag/g) || []).length, 4, '非公開の日記にも印が付く(2件 × 食事の箱と「今日の日記」の2か所)');
+  assert.strictEqual((v.match(/class="pubtag/g) || []).length, 2, '非公開の日記にも印が付く(食事の箱)'); assert.strictEqual((readAll(a).match(/class="pubtag/g) || []).length, 2, '読む窓にも付く');
   assert(v.includes(`<span class="pubtag private">${tx(a, 'sns.pub.none')}</span>`));
   snsClear(a); a.run('snsApi.me()'); await tick(); v = a.view();
   assert(v.includes(`<span class="pubtag">${tx(a, 'sns.state.out')}</span>`), '3件が済んだら、小さく「公開中」');
@@ -8389,7 +8391,7 @@ test('くらべて直した所(版182): 体重の書きかえ・セットの削�
   a.run("var qa0=document.querySelectorAll;document.querySelectorAll=q=>q.includes('.go[data-act]')?[{dataset:{act:'upfood'}}]:qa0.call(document,q);leaveAsk(()=>{})"); let h = a.$('#dlg').innerHTML; assert(h.includes('変えずに閉じる') && !h.includes('消して閉じる')); a.click('dlgno');
   a.run("document.querySelectorAll=q=>q.includes('.go[data-act]')?[{dataset:{act:'savefood'}}]:qa0.call(document,q);leaveAsk(()=>{});document.querySelectorAll=qa0"); assert(a.$('#dlg').innerHTML.includes('消して閉じる')); a.click('dlgno');
   a.run("mutDay().ex.push({id:'e1',n:'ジョギング',min:30,kcal:200});putPost(TODAY(),'m0','一つ目',true);putPost(TODAY(),'x:e1','走った',false);pd={id:'p',ph:true,nw:undefined};phBox()");
-  h = a.run('diaryCard(TODAY())'); assert.strictEqual((h.match(/class="chip dedit" data-act="post"/g) || []).length, 2, '食事と運動の日記に「修正」'); assert(a.$('#phbox').innerHTML.includes('自分だけに見えます'));
+  h = a.run("diaryRead(TODAY(),'m0');$('#sheet').innerHTML") + a.run("diaryRead(TODAY(),'x:e1');$('#sheet').innerHTML"); assert.strictEqual((h.match(/class="mbtn" data-act="post"/g) || []).length, 2, '食事と運動の日記に「修正」'); assert(a.$('#phbox').innerHTML.includes('自分だけに見えます'));
   a.run("pd=null;var nn=postOf(TODAY(),'m0');nn.text='一つ目\\n二つ目';nn.ats=['08:00','09:00']"); h = a.run("postLine(TODAY(),'m0')"); assert(h.includes('二つ目') && h.includes('ほか1つ') && !h.includes('一つ目'), h);
   a.run("$('#sheet').innerHTML='そのまま';snsDelMine(TODAY(),nn.id)"); a.click('dlgno'); assert.strictEqual(a.sheet(), 'そのまま'); assert(a.run("!!postOf(TODAY(),'m0')"));
 });
@@ -9871,6 +9873,34 @@ test('版246 入り直し: 前に使ったIDの窓は、体重の言葉が食い
   syncStop(A); assert.deepStrictEqual([win(SYNCID), win('cd'.repeat(24))], [false, true]); A.run("S.days[TODAY()].notes[0].text='直し';save()"); const late = []; A.run('globalThis').setTimeout = f => { late.push(f); return 0; }; const told = async () => { late.length = 0; A.alerts.length = 0; await syncJoin(A); await settleNet(); late.filter(f => String(f).includes('sns.rejoin')).forEach(f => f()); return A.alerts.filter(x => x.includes('(1件)は、非公開に戻しました')).length; }; const n1 = await told();
   assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub], ['直し', undefined]); assert.strictEqual(n1, 1);
   srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 3 }); await syncPull(A); syncStop(A); A.run('save()'); const n2 = await told(); assert.strictEqual(srv.rows.get(id).data.pub, 'flow', '直していなければ、公開のまま'); assert.strictEqual(n2, 0);
+});
+test('版250 今日の日記: 1件1行で、合計や食べた物は並べない。押すと読む窓に、文・食べた物・「栄養素」・「修正」。無くなった日記は知らせるだけ。雑談は番号で開く', () => {
+  const a = load({ guide: 1 }); realDlg(a);
+  a.run("food(0,vec({kcal:500,p:20}),{id:'f0',m:1,n:'カレー'});putPost(TODAY(),'m1','おいしい<b>昼</b>',true);mutDay().notes.push({id:'c1',chat:1,text:'ひとつめ',at:'10:00'},{id:'c2',chat:1,text:'ふたつめ',at:'11:00'})");
+  const d = diaryOfView(a.view()); assert.strictEqual((d.match(/data-act="dread"/g) || []).length, 3); assert(!d.includes('kcal') && !d.includes('カレー') && !d.includes('<b>昼</b>') && !d.includes('class="dph"'), plain(d));
+  a.click('dread', { d: a.run('TODAY()'), k: 'm1', id: '' }); let h = a.sheet();
+  assert(h.includes('カレー') && h.includes('data-act="daynut" data-m="1"') && /class="mbtn" data-act="post" data-k="m1"/.test(h) && h.includes('class="dph"') && !h.includes('<b>昼</b>'), h);
+  a.click('dread', { d: a.run('TODAY()'), k: 'chat', id: 'c2' }); h = a.sheet(); assert(h.includes('ふたつめ') && !h.includes('ひとつめ') && h.includes('data-act="chat" data-id="c2"') && !h.includes('daynut'));
+  a.run("closeSheet();$('#sheet').innerHTML='そのまま'"); a.click('dread', { d: a.run('TODAY()'), k: 'chat', id: 'nai' }); assert.strictEqual(a.sheet(), 'そのまま'); assert(a.$('#dlg').innerHTML.includes(tx(a, 'diary.gone')));
+});
+test('版250 みんな: 人のページは「戻る」1回で流れの同じ位置へ(外へ出ない)。窓があれば窓が先。ほかの画面へ移ると閉じ、戻ると流れの続きから', async () => {
+  const a = backApp({ snsTry: true }); a.run("snsTook('sn_join',snsMock.call('sn_join',{p_name:'テストの人',p_agree:true}));globalThis.__y=0;scrollTo=(x,y)=>{scrollY=y}");
+  a.click('tab', { v: 'sns' }); await tick(); a.settle(); const row = (n, why) => { a.settle(); assert.strictEqual(a.hist.i, n, why); assert(!a.hist.left, why + ':外へ出ない'); }; row(0, '流れ');
+  a.run('scrollY=700'); a.click('snspage', { who: 'demo-mame' }); await tick(); row(1, '人のページで1段'); assert(!snsView(a).includes('class="snsfab"'), '人のページに「日記を書く」の丸は出さない');
+  a.run("tell('x')"); row(2, '窓が上に1枚'); a.back(); row(1, '窓だけ閉じる'); assert.strictEqual(a.run('snsV.who'), 'demo-mame');
+  a.back(); row(0, 'ページが閉じる'); assert.deepStrictEqual(a.json('[snsV.who,scrollY,tab]'), ['', 700, 'sns']);
+  a.click('snspage', { who: 'demo-mame' }); await tick(); row(1, 'もう1回'); a.click('snsback'); row(0, '「もどる」でも段が余らない');
+  a.click('snspage', { who: 'demo-mame' }); await tick(); a.click('tab', { v: 'today' }); row(0, 'ほかの画面へ'); assert.deepStrictEqual(a.json('[snsV.who,snsV.find]'), ['', false]);
+  a.click('tab', { v: 'sns' }); await tick(); row(0, '戻る'); assert.deepStrictEqual(a.json('[snsV.who,scrollY]'), ['', 700], '流れの続きから');
+  a.run('snsFindOpen()'); await tick(); row(1, 'さがす画面'); a.click('snspage', { who: 'demo-mame' }); await tick(); row(2, 'さがす→人'); a.back(); assert.deepStrictEqual(a.json('[snsV.who,snsV.find]'), ['', true]); a.back(); row(0, '流れへ'); assert.strictEqual(a.run('scrollY'), 700);
+  for (let i = 0; i < 20; i++) { a.click('snspage', { who: 'demo-mame' }); await tick(); a.settle(); a.back(); a.settle(); } row(0, '20回くり返しても外へ出ない'); a.back(); assert(a.hist.left, '流れからの「戻る」は今までどおり');
+});
+test('版250 読む窓: 中でコメントを消すと書き直し、コメントだけだった窓は閉じる', () => {
+  const a = load({ guide: 1 });
+  a.run("note(0,{id:'n1',text:'いち',re:'day',ai:true});note(0,{id:'n2',text:'に',re:'day',ai:true});document.querySelector('#drb')");
+  a.click('dread', { d: a.run('TODAY()'), k: 'day', id: '' }); assert(a.sheet().includes('いち') && a.sheet().includes('に'));
+  a.click('delnote', { k: a.run('TODAY()'), id: 'n1' }); assert(!a.sheet().includes('data-id="n1"') && a.sheet().includes('data-id="n2"'));
+  a.click('delnote', { k: a.run('TODAY()'), id: 'n2' }); assert.strictEqual(a.run('dr'), null);
 });
 test('版249 今日の栄養素の窓: 「食べた」の箱から開き、1日ぜんぶ・朝・昼・夕・間食を切りかえる。1食の時は良し悪しを言わない。足すと1日ぶんになる', () => {
   const a = load({ guide: 1 }); assert(!a.view().includes('data-act="daynut"'), '記録が無い日は、入口を出さない');
