@@ -9533,6 +9533,13 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   for (const b of B.filter(b => b[0] !== 'mala' && b[0] !== 'hinabe')) assert(b[4].every(p => p.length === 4), b[1]);
   a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
 });
+test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁の話をする時だけ出したままにする', () => {
+  const a = load({ guide: 1 }), line = a.json("zPick('cd.any')").find(x => x.includes('包丁を持ち歩いてるの'));
+  assert(line && line.replace(/\u200b/g, '') === 'もちろん、私いつも包丁を持ち歩いてるの。もちろん料理するためよ。うふふ。', line);
+  const see = l => a.run(`zDuty='candy';coachNow=()=>({k:'any'});ZN['cd.any']=[${JSON.stringify(l)}];ZN['cd.still']=[];coachTap=0;coachLine()`);
+  assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
+  assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
+});
 test('版257 火鍋の具:マーラータンと同じ行を使い、見出しは肉が先・麺は後。前からの具も残り、たれとスープも選べる', () => {
   const a = load({ guide: 1 }), B = a.json('BUILDS'), hi = B.find(b => b[0] === 'hinabe'), mala = B.find(b => b[0] === 'mala'), at = n => hi[4].findIndex(p => p[0] === n), html = () => a.$('#fbody').innerHTML;
   a.run("foodSheet(1);fs.q='火鍋';foodRows()"); a.click('build', { id: 'hinabe' });

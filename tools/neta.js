@@ -19,7 +19,7 @@ const BUCKETS = ['mi.gasp', ...SCENES, ...SCENES.map(s => 'hard.' + s), 'fact', 
   ...['sh', 'cd', 'ms'].flatMap(w => ['any', 'tip', 'ask', 'good', 'much', 'full', 'still'].map(s => w + '.' + s)), // 右上にたまに出る、レディー・シュガ(sh)とミス・キャンディー(cd)とムッシュ・マッシュ(ms。筋肉とたんぱく質。漢気のある体育会の口調「押忍!」「〜だ!」の言い切り、自分は「吾輩」。ザマスはシュガだけ)。tip=豆知識(栄養・運動・体・スポーツ。押した時と、後から開いた時に出る)、full=3食そろった時だけ、still=運動の記録がまだ無い日だけ、足す言葉
   'sake', 'toku', 'wait']; // お酒を記録した日の、トックリー(飲め飲め)と、止めるブロッコZ。toku=お酒の無い日にも、たまに出るトックリー(お酒をすすめない)
 const USE = ['アプリ', '両方', '動画'];
-const MAX = { fact: 40, hard: 30, other: 32 };
+const MAX = { fact: 40, hard: 30, 'cd.any': 40, other: 32 }; // cd.any=キャンディーの語り(阿部さんのせりふが37字)
 const NG = /デブ|太い|太った|太る|痩|食うな。|食べるな。|飯を抜け|食事を抜け/;
 const NG_OK = new Set(['痩せたいの?太りたいの?どっちなの?']); // 阿部さんが決めたせりふだけは通す(2026-12-31。ミス・キャンディー)
 const fmt = v => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('en-US');
