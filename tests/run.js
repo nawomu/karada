@@ -9538,11 +9538,12 @@ test('版259 みんなの日記:条件と残りを最初に出す。公開の初
   const sql = fs.readFileSync(path.join(__dirname, '..', 'server/draft_sns.sql'), 'utf8'), lim = k => +sql.match(new RegExp(`when '${k}'\\s+then (\\d+)`))[1];
   const a = load({ guide: 1 }); assert.deepStrictEqual([a.run('LIMITS.joinAge'), a.run('LIMITS.joinLog')], [lim('srv_join_age'), lim('srv_join_log')], 'サーバーと同じ数');
   assert.strictEqual(a.run('snsFresh().auto'), false, '初めは、自分で選んで公開する');
-  a.run("tab='sns'"); let v = a.view(); assert(v.includes('class="jcond"') && v.includes(tx(a, 'sns.cond.noId')) && v.includes('あと3日分') && v.includes('about.html#minna'), 'IDが無い時も、条件を出す');
+  a.run("tab='sns'"); let v = a.view(); assert(v.includes('class="jcond"') && v.includes(tx(a, 'sns.cond.noId')) && v.split(tx(a, 'sns.cond.noId')).length === 3 && v.includes('about.html#minna'), 'IDが無い時も、条件を出す');
   const open = (made, days) => { a.run(`C={token:'t',known:{},queue:[],rev:1};cjoin=null;S.days={};for(let i=0;i<${days};i++)S.days[shift(TODAY(),-i)]={foods:[{id:'f'+i,n:'x',g:1,m:1,v:[]}],ex:[]};SNSME={member:false,closed:false${made === null ? '' : `,wait:{age:${made},log:${3 - Math.min(3, days)}}`}};snsV=snsFresh()`); return a.run('snsJoinView()'); };
-  v = open(2, 1); assert(v.includes('あと2日<') && v.includes('あと2日分') && /data-act="snsstep" data-v="1" disabled/.test(v), v.slice(-900));
+  v = open(2, 1); assert(v.split('あと2日<').length === 3 && /data-act="snsstep" data-v="1" disabled/.test(v), v.slice(-900));
   v = open(0, 3); assert(!/あと\d/.test(v.slice(v.indexOf('jcond'))) && !/data-v="1" disabled/.test(v), 'そろえば、始められる');
-  v = open(null, 3); assert(!/data-v="1" disabled/.test(v) && !v.includes('あと'), '返事がまだの時は、日数では止めない'); assert(/disabled/.test(open(null, 1)));
+  v = open(null, 3); assert(!/data-v="1" disabled/.test(v) && !v.includes('あと'), '返事がまだの時は、日数では止めない'); assert(!/data-v="1" disabled/.test(open(null, 1))); // 端末では、入れた日が分からない。断るのはサーバー
+  a.run(`C={token:'t',known:{},queue:[],rev:1};SNSME={member:false,closed:false,wait:{age:0,log:2}}`); v = a.run('snsJoinView()'); assert(v.includes('あと2日<') && /data-v="1" disabled/.test(v), 'さかのぼって何日分も入れていても、サーバーの数に合わせる(版266)');
   a.run('snsV.step=SNSSTEPS'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.needAgree')) && /data-v="0" aria-pressed="true"/.test(v));
   a.run('snsV.agree=true'); v = a.run('snsJoinView()'); assert(!/data-act="snsjoin" disabled/.test(v)); a.run('snsV.busy=true'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.going')));
 });

@@ -2794,7 +2794,7 @@ const WORDS={
 'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
 'sns.join.needId':['参加するには、IDが要ります。','You need an ID to join.'],
-'sns.join.early':['IDを作ってから{age}日たち、食事を{log}日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join {age} days after creating your ID, once you have logged meals on {log} days. This helps keep the space safe.'],
+'sns.join.early':['IDを作ってから{age}日たち、食事を入れた日が{log}日になると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join {age} days after creating your ID, once you have added meals on {log} different days. This helps keep the space safe.'],
 'sns.moved':['ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。','Sharing was changed on another device. This entry stays private.'],
 'sns.rejoin':['クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。','Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.'],
 'sns.kept':['ほかの端末で直した、新しい日記がありました。そちらを残しました。','A newer version from another device was kept.'],
@@ -2856,12 +2856,11 @@ const WORDS={
 'cf.out':['どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。','Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.'],
 'sns.cond.h':['参加できるまで','Before you can join'],
 'sns.cond.id':['IDを作って{n}日','{n} days since you created your ID'],
-'sns.cond.log':['食事の記録{n}日分','Log meals on {n} days'],
+'sns.cond.log':['食事を入れた日が{n}日','Add meals on {n} different days'],
 'sns.cond.left':['あと{n}日','{n} to go'],
-'sns.cond.leftLog':['あと{n}日分','{n} to go'],
 'sns.cond.ok':['できました','Done'],
 'sns.cond.noId':['まだ','Not yet'],
-'sns.cond.why':['いやがらせを防ぐためです。','This helps keep the space safe.'],
+'sns.cond.why':['いやがらせを防ぐためです。前の日の分をまとめて入れても、1日と数えます。','This helps keep the space safe. Adding several past days at once counts as one day.'],
 'sns.cond.wait':['そろうと、ここから参加できます。','Once both are done, you can join from here.'],
 'sns.cond.more':['みんなの日記の使い方','How the shared diary works'],
 'sns.join.going':['参加しています…','Joining…'],
@@ -6508,7 +6507,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.265'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.266'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -6632,7 +6631,7 @@ const LIMITS={
   snsExFlow:3,      // 運動を流れに出せる、1日の件数。その日の4件目からは、自動で「ページだけ」(設計 2b)
   snsPage:20,       // 流れ・人のページを、1回で返す件数(設計 4-3)
   joinAge:3,        // みんなの日記に参加できるのは、IDを作ってから何日後か。サーバーの srv_join_age と同じ(テストで比べる)
-  joinLog:3,        // 同じく、食事を記録した日が何日分いるか。サーバーの srv_join_log と同じ
+  joinLog:3,        // 同じく、食事を入れた日が何日いるか(食べた日ではない)。サーバーの srv_join_log と同じ
   snsName:20,       // 公開用の名前の字数。呼び名(nickname)と同じ長さ
   snsBio:80,        // 人のページの自己紹介の字数。出す日記のひとこと(snsSay)と同じ長さ(下書きの sn_bio)
   snsBioLines:5,    // 自己紹介の行の数。こえた改行は、最後の行に続ける(下書きの sn_bio_lines)
@@ -14445,11 +14444,11 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
 const nutAlso=()=>SNSME&&SNSME.nut===true?' '+t('sns.nut.also'):''; // 「カロリーは出ません」の文の後に、見せている人にだけ足す
 const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}${nutAlso()}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}${nutAlso()}</p></details>`:`<p class="note">${t('sns.auto.what')}${nutAlso()}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
-/* 参加できるまでの残り。元はサーバーの sn_me の wait(まだ参加していない人だけ。断る sn_join と同じ決まり)。食事の日数は、まだ送っていない記録もあるので、端末の数と少ない方。返事がまだの時は、日数は分からない(null) */
-const joinLeft=()=>{const w=isObj(SNSME)&&isObj(SNSME.wait)?SNSME.wait:{};return {age:C&&w.age>=0?w.age:null,log:Math.min(Math.max(0,LIMITS.joinLog-recNth(shift(TODAY(),7))),w.log>=0?w.log:LIMITS.joinLog)}};
+/* 参加できるまでの残り。元はサーバーの sn_me の wait(まだ参加していない人だけ。断る sn_join と同じ決まり)。食事は、食べた日でなく「入れた日」で数える(server/draft_typed.sql の _sn_typed)。端末は入れた日を知らないので、数えない。返事がまだの時は、日数は分からない(null)。IDが無い人の記録は、IDを作って送った日に入れた事になるので、はじめから */
+const joinLeft=()=>{const w=isObj(SNSME)&&isObj(SNSME.wait)?SNSME.wait:{};return {age:C&&w.age>=0?w.age:null,log:!C?LIMITS.joinLog:w.log>=0?w.log:null}};
 const joinShort=()=>{const l=joinLeft();return l.age>0||l.log>0};
 function joinCond(){const l=joinLeft(),row=(n,s,v)=>`<li${n===0?' class="ok"':''}><span>${s}</span>${v?`<b>${v}</b>`:''}</li>`;
-  return `<div class="jcond"><h3>${t('sns.cond.h')}</h3><ul>${row(l.age,t('sns.cond.id',{n:LIMITS.joinAge}),!C?t('sns.cond.noId'):l.age===null?'':l.age?t('sns.cond.left',{n:l.age}):t('sns.cond.ok'))}${row(l.log,t('sns.cond.log',{n:LIMITS.joinLog}),l.log?t('sns.cond.leftLog',{n:l.log}):t('sns.cond.ok'))}</ul>${C&&snsV.chk&&joinShort()?`<p class="note" role="status">${t('sns.cond.chk')}</p>`:''}<p class="note">${t('sns.cond.why')}${C&&joinShort()?t('sns.cond.wait'):''}</p></div>`}
+  return `<div class="jcond"><h3>${t('sns.cond.h')}</h3><ul>${row(l.age,t('sns.cond.id',{n:LIMITS.joinAge}),!C?t('sns.cond.noId'):l.age===null?'':l.age?t('sns.cond.left',{n:l.age}):t('sns.cond.ok'))}${row(l.log,t('sns.cond.log',{n:LIMITS.joinLog}),!C?t('sns.cond.noId'):l.log===null?'':l.log?t('sns.cond.left',{n:l.log}):t('sns.cond.ok'))}</ul>${C&&snsV.chk&&joinShort()?`<p class="note" role="status">${t('sns.cond.chk')}</p>`:''}<p class="note">${t('sns.cond.why')}${C&&joinShort()?t('sns.cond.wait'):''}</p></div>`}
 const snsHow=()=>`<a class="link" href="${SITE.about}#minna">${t('sns.cond.more')}</a>`;
 function snsJoinView(){const m=SNSME,
     bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg" role="status" style="margin:0 0 10px;font-size:15px">${t('sns.link.wait')}</p>`:''),

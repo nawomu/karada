@@ -1944,7 +1944,7 @@ today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」
 sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
 sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
 sns.join.needId,参加するには、IDが要ります。,You need an ID to join.,IDの無い人が「みんな」を開いた時の案内。英語は未確認
-sns.join.early,IDを作ってから{age}日たち、食事を{log}日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join {age} days after creating your ID, once you have logged meals on {log} days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
+sns.join.early,IDを作ってから{age}日たち、食事を入れた日が{log}日になると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join {age} days after creating your ID, once you have added meals on {log} different days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
 sns.rejoin,クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。,Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.,同じIDで入り直した時。英語は未確認
 sns.kept,ほかの端末で直した、新しい日記がありました。そちらを残しました。,A newer version from another device was kept.,みんなの日記。2台で同じ日記を直した時。英語は未確認
@@ -2006,12 +2006,11 @@ cf.stop.other,どちらを残すか、まだ選んでいない記録が{n}件あ
 cf.out,どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。,"Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.",2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 sns.cond.h,参加できるまで,Before you can join,参加の条件と、あとどのくらいか(版259)。数は LIMITS.joinAge・joinLog。英語は未確認
 sns.cond.id,IDを作って{n}日,{n} days since you created your ID,版259。英語は未確認
-sns.cond.log,食事の記録{n}日分,Log meals on {n} days,版259。英語は未確認
+sns.cond.log,食事を入れた日が{n}日,Add meals on {n} different days,版259。英語は未確認
 sns.cond.left,あと{n}日,{n} to go,版259。英語は未確認
-sns.cond.leftLog,あと{n}日分,{n} to go,版259。英語は未確認
 sns.cond.ok,できました,Done,版259。英語は未確認
 sns.cond.noId,まだ,Not yet,版259。英語は未確認
-sns.cond.why,いやがらせを防ぐためです。,This helps keep the space safe.,版259。英語は未確認
+sns.cond.why,いやがらせを防ぐためです。前の日の分をまとめて入れても、1日と数えます。,This helps keep the space safe. Adding several past days at once counts as one day.,版259。英語は未確認
 sns.cond.wait,そろうと、ここから参加できます。,"Once both are done, you can join from here.",版259。英語は未確認
 sns.cond.more,みんなの日記の使い方,How the shared diary works,版259。英語は未確認
 sns.join.going,参加しています…,Joining…,版259。英語は未確認
