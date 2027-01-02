@@ -1260,10 +1260,10 @@ for (const part of [0, 1, 2, 3]) test(`メーカーの商品: 名前を打つと
 test('設定: 欄ははじめ閉じていて、開いた欄だけ開いたまま。ほかの画面から飛ぶと、その欄が開く', () => {
   const a = load({ guide: 1 }), folds = () => [...a.view().matchAll(/<details class="card nrm set" data-og="(\w+)"( open)?>/g)].map(m => m[1] + (m[2] ? '+' : ''));
   a.run(`C={token:'${'c'.repeat(48)}',known:{},queue:[],ai:true,aik:'${'b'.repeat(48)}'};cstat='ok';tab='settings'`);
-  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai', 'sethk', 'settry', 'setdata']);
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai', 'sethk', 'setdata']);
   assert(a.view().includes(a.run("t('ai.saving')")), '閉じていても、今の様子が見える');
   a.run("openG.add('setai')"); a.click('aiedit'); assert.strictEqual(a.run('S.aiEdit'), true);
-  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai+', 'sethk', 'settry', 'setdata'], '押しても、開いた欄は開いたまま');
+  assert.deepStrictEqual(folds(), ['setview', 'setid', 'setai+', 'sethk', 'setdata'], '押しても、開いた欄は開いたまま');
   assert(/class="ckb" data-act="aiedit" aria-pressed="true"/.test(a.view()));
   a.click('idset'); assert(folds().includes('setid+')); a.run('openHome()'); assert(folds().includes('setdata+'));
 });
@@ -1523,7 +1523,7 @@ test('新しい版: 番号が設定の一番下に出る。新しい版がある
 });
 test('目標と設定: 別の画面。自分の数字は目標、アプリの決めごとは設定だけに出る。案内の文は、開くべき画面の名前になる', () => {
   const a = load({ guide: 1 }); a.run("S.weights={[TODAY()]:80};S.goalW=70");
-  assert.deepStrictEqual([...HTML.match(/<nav>[\s\S]*?<\/nav>/)[0].matchAll(/data-v="(\w+)"/g)].map(m => m[1]), ['today', 'history', 'goals', 'settings']);
+  assert.deepStrictEqual([...HTML.match(/<nav>[\s\S]*?<\/nav>/)[0].matchAll(/data-v="(\w+)"/g)].map(m => m[1]), ['today', 'history', 'sns', 'goals', 'settings']);
   a.click('tab', { v: 'goals' }); const g = a.view(); a.click('tab', { v: 'settings' }); const s = a.view();
   for (const x of ['data-og="type"', 'data-og="ref"', 'id="kc"', 'data-act="course"', 'data-act="wopen"', 'id="gw"', 'data-act="paceopen"', 'id="xg"', 'data-act="exrate"']) assert(g.includes(x) && !s.includes(x), x);
   for (const x of ['data-k="hideW"', 'id="nick"', 'id="myidcard"', 'data-act="cstart"', 'data-act="export"', 'data-act="import"', 'data-act="terms"', 'バージョン']) assert(s.includes(x) && !g.includes(x), x);
@@ -3957,7 +3957,7 @@ test('一本化: 状態 S の項目は、全部 SETTINGS の表にある', () =>
   const a = load(), keys = a.json('Object.keys(SETTINGS)');
   const used = [...new Set([...APPSRC.matchAll(/(?<![\w$.'-])S\.([A-Za-z_]\w*)/g)].map(m => m[1]))];
   assert(used.length > 20);
-  assert.deepStrictEqual(used.filter(k => !keys.includes(k)), [], 'S に足した項目は、SETTINGS にも1行足す');
+  assert.deepStrictEqual(used.filter(k => !keys.includes(k)), ['snsTry'], '(snsTry は、無くした項目を migrate が片づけるだけ)S に足した項目は、SETTINGS にも1行足す');
   a.run(mixed(5));
   a.run('migrate();hkSync();useSettings(settingsOut(),null)');
   assert.deepStrictEqual(a.json('Object.keys(S)').filter(k => !keys.includes(k)), []);
@@ -4286,7 +4286,7 @@ test('一覧の「＋」: 量の画面を通らずに、書いてある量のま
   a.run("fs.sort=IX.p;foodRows()"); assert(!a.$('#flist').innerHTML.includes('data-act="qadd"'), '100gあたりで並べているときは出さない');
   // 下の主なボタンは、×の横にも出る。画面を足したら HGO にも足す
   const H = a.json('HGO'), src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), acts = [...src.matchAll(/class="go [^>]*data-act="([a-z]+)"/g)].map(m => m[1]).concat([...src.matchAll(/setFoot\(st,'.','([a-z]+)'/g)].map(m => m[1]));
-  assert.deepStrictEqual(acts.filter(x => !H[x] && !['papply', 'termsok', 'wnext', 'wstart', 'wid', 'cshare', 'update', 'aiparse', 'snsstep', 'snsprosave'].includes(x)), []); // snsprosave は、見出しの右に自分の「保存して戻る」を持つ
+  assert.deepStrictEqual(acts.filter(x => !H[x] && !['papply', 'termsok', 'wnext', 'wstart', 'wid', 'cshare', 'update', 'aiparse', 'snsstep', 'cstart', 'snsprosave'].includes(x)), []); // cstart は「みんな」の画面の中のボタン(窓ではない)。snsprosave は、見出しの右に自分の「保存して戻る」を持つ
 });
 test('具のある料理: おでんをさがすと具を選べて、押した数だけ入り、1品の記録になる', () => {
   const a = load({ guide: 1 }), B = a.json('BUILDS'), html = () => a.$('#fbody').innerHTML, q = x => { a.run(`foodSheet(2);fs.q=${JSON.stringify(x)};foodRows()`); return a.$('#flist').innerHTML; };
@@ -6575,7 +6575,7 @@ const snsAudit = a => LINEUP.problems(a.json(LINEUP.COLLECT));
 test('SNS 合格の線: スイッチを入れていない人は、通信が0回。入れて、参加して、出して、切った後の画面も、入れた事の無い人と1字も同じ。見本は外へつながない', async () => {
   let calls = 0;
   const mk = () => { const a = load({ guide: 1 }); a.put({ fetch: () => { calls++; return Promise.reject(new Error('net')); } }); a.run(RICH); a.run("note(0,{id:postId(day(0),'m1'),text:'ひるごはん',post:'m1',at:'12:00'});save()"); return a; };
-  const a = mk(), b = mk(), TABS = ['today', 'history', 'goals', 'settings'];
+  const a = mk(), b = mk(), TABS = ['today', 'history', 'sns', 'goals', 'settings'];
   const shots = x => [...TABS.map(v => (x.run(`tab='${v}'`), x.view())), (x.run("tab='today';cur=TODAY();render();postSheet('m1')"), x.sheet()), (x.run('closeSheet();chatSheet()'), x.sheet()), (x.run("closeSheet();postSheet('m0')"), x.sheet())].map(h => (x.run('closeSheet()'), h));
   // 入れていない人:全部の画面を開いて、SNS の押す所を全部押しても、通信は0回
   const before = shots(a);
