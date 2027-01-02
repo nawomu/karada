@@ -9530,7 +9530,7 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   const k = G.findIndex(g => g[0] === '団子・練り物'); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('ロブスター団子')) });
   assert(html().includes(`data-g="${k}">団子・練り物 <b class="num">3</b>`), '選んだ数'); a.click('bldjump', { g: String(k) }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '飛んでも、選んだ数は変わらない');
   a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
-  for (const b of B.filter(b => b[0] !== 'mala' && b[0] !== 'hinabe')) assert(b[4].every(p => p.length === 4), b[1]);
+  for (const b of B.filter(b => !['mala', 'hinabe', 'tempura'].includes(b[0]))) assert(b[4].every(p => p.length === 4), b[1]);
   a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
 });
 test('版259 みんなの日記:条件と残りを最初に出す。公開の初めは「自分で選ぶ」。印が無い間は押せない', async () => {
@@ -9556,6 +9556,16 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   const see = l => a.run(`zDuty='candy';coachNow=()=>({k:'any'});ZN['cd.any']=[${JSON.stringify(l)}];ZN['cd.still']=[];coachTap=0;coachLine()`);
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
+});
+test('版262 天ぷらの具:山菜・野菜・魚介などを1個ずつさがせる。「天ぷら」で選ぶ画面は見出しで分かれ、前からの具も残る', () => {
+  const a = load({ guide: 1 }), rows = q => { a.run(`foodSheet(1);fs.q=${JSON.stringify(q)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const [q, n] of Object.entries({ 'たらの芽の天ぷら': 'たらの芽の天ぷら', 'タラの芽の天ぷら': 'たらの芽の天ぷら', 'たらの芽': 'たらの芽の天ぷら', 'ふきのとう': 'ふきのとうの天ぷら', '山菜の天ぷら': '山菜の天ぷら盛り合わせ', '卵天': '半熟卵の天ぷら', 'げそ天': 'いかげその天ぷら', 'さつまいも天': 'さつまいもの天ぷら(皮つき)', 'きすの天ぷら': 'きす天ぷら' })) assert(rows(q).includes(n), q);
+  const t = a.json('BUILDS').find(b => b[0] === 'tempura'), G = a.json('bldGroups(BUILDS.find(b=>b[0]==="tempura"))'), at = n => t[4].findIndex(p => p[0] === n);
+  assert.deepStrictEqual(G.map(g => g[0]), ['魚介', '野菜', '山菜', 'きのこ', 'かき揚げ', '肉・練り物', 'ほか', 'つゆ・ご飯']);
+  for (const n of ['えび', 'いか', 'きす', 'ささみ', 'なす', 'さつまいも', 'しいたけ', 'しめじ', 'かき揚げ', '天つゆ', '大根おろし', 'ご飯', 'たらの芽', 'こごみ', 'かぼちゃ']) assert(at(n) >= 0, n);
+  rows('天ぷら'); a.click('build', { id: 'tempura' }); for (const n of ['たらの芽', 'たらの芽', 'えび']) a.click('bldadd', { i: String(at(n)) });
+  a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, '天ぷら(えび・たらの芽2)'); assert.strictEqual(f[0].g, 13 * 2 + 30);
+  const bad = a.json("FOODS.filter(f=>/の天ぷら$/.test(f[0])).filter(f=>f[2]<100||f[2]>520).map(f=>f[0]+f[2])"); assert.deepStrictEqual(bad, ['焼きのりの天ぷら' + a.run("FOODS.find(f=>f[0]==='焼きのりの天ぷら')[2]")]);
 });
 test('版261 こんにゃくの田楽・味付き玉こんにゃく:ふつうの言い方で、料理も商品も出る。袋の数字と同じ', () => {
   const a = load({ guide: 1 }), rows = q => { a.run(`foodSheet(1);fs.q=${JSON.stringify(q)};foodRows()`); return a.$('#flist').innerHTML; };
