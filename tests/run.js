@@ -5983,7 +5983,7 @@ test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義
   assert.deepStrictEqual(whys.map(w => w[0]), ['harass', 'starve', 'ad', 'other']);
   for (const name of ['SNSFEELS', 'SNSWHYS', 'SNSDEMO', 'snsApi', 'snsBack', 'snsMock']) assert.strictEqual((APPSRC.match(new RegExp(`const ${name}=`, 'g')) || []).length, 1, name);
   assert.strictEqual((APPSRC.match(/snsMock\./g) || []).length, 2, '見本の裏側を呼ぶのは snsBack の1か所(send と put)');
-  assert.strictEqual((APPSRC.match(/\.pub=[^=]/g) || []).length, 4, '出し方を付けるのは setPub と、読みこみの postX と、サーバーの返事に合わせる noteSend と、ぶつかった日記を狭い方に合わせる cfRecv の中だけ');
+  assert.strictEqual((APPSRC.match(/\.pub=[^=]/g) || []).length, 4, '出し方を付けるのは setPub と、読みこみの postX と、サーバーの返事に合わせる noteSend と、ぶつかった日記を狭い方に合わせる cfPick の中だけ');
   assert.strictEqual((APPSRC.match(/SNSDEMOKEY/g) || []).length, 3, '見本で動かす印は、決める・見る(snsOn)・片づける、だけ。画面からは立てない'); assert.strictEqual((APPSRC.match(/snsTry/g) || []).length, 1, '前の版の印は、片づけるだけ');
   // 見本の人:作り物と分かる名前、タイプはばらばら
   assert(demo.people.length >= 10 && demo.people.length <= 14);
