@@ -4,7 +4,7 @@
    node tests/monkey.js --seed 7 --steps 5000   … 種7だけ。同じ種なら同じ操作
    node tests/monkey.js --seeds 20              … 種1〜20
    --every N   N手ごとに確かめる(はじめは 10)
-   --sync      偽のサーバーを使い、2台の端末の操作と同期も試す
+   --sync      偽のサーバーを使い、2台の端末の操作と同期も試す(--rejoin を足すと、とちゅうでクラウド保存をやめて、同じIDで入り直す)
    --sns       みんなの日記(試し)のスイッチを入れて、参加した所から始める。出す・反応・通報・運営の判断・やめる、も混ぜる
    --lineup F  --sns と一緒に。種ごとの終わりの、見本の裏側の表の控えを、ファイル F に書く(node tests/sns_lineup.js --from F で並べる)
    --trace     手を1つずつ出す
@@ -64,17 +64,23 @@ function device(r, store, server = SERVER) {
 }
 /* 偽のサーバー(アプリの crpc が呼ぶ関数だけ) */
 function fakeServer() {
-  const s = { entries: new Map(), settings: {}, rev: 1, calls: 0 };
+  const s = { entries: new Map(), settings: {}, rev: 1, calls: 0, seq: new Map(), gone: new Map() };
   const reply = body => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
   s.fetch = (url, init) => {
     s.calls++;
     const fn = url.split('/rpc/')[1], a = JSON.parse(init.body);
-    if (fn === 'kr_put') { s.entries.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); s.rev++; return reply(null); }
-    if (fn === 'kr_del') { s.entries.delete(a.p_id); s.rev++; return reply(null); }
+    if (fn === 'kr_put') { s.entries.set(a.p_id, { id: a.p_id, day: a.p_day, kind: a.p_kind, data: a.p_data }); s.rev++; s.seq.set(a.p_id, s.rev); s.gone.delete(a.p_id); return reply(null); }
+    if (fn === 'kr_del') { s.rev++; if (s.entries.delete(a.p_id)) s.gone.set(a.p_id, s.rev); return reply(null); }
     if (fn === 'kr_settings') { s.settings = a.p_settings; s.rev++; return reply(null); }
     if (fn === 'kr_join' || fn === 'kr_pull') {
       if (fn === 'kr_pull' && a.p_rev === s.rev) return reply({ same: true, ai: false, rev: s.rev, settings: s.settings });
       return reply({ rev: s.rev, ai: false, settings: JSON.parse(JSON.stringify(s.settings)), entries: JSON.parse(JSON.stringify([...s.entries.values()])) });
+    }
+    if (has('rejoin') && /^sn_(?!put$)/.test(fn)) return Promise.resolve({ ok: false, status: 400, text: () => Promise.resolve('{"message":"off"}') }); // みんなの日記は無いサーバー(やめると見本から本物へ切りかわり、空の返事で止まるため)
+    if (fn === 'kr_changes') { // 変わった分だけ(server/draft_foundation.sql の kr_changes と同じ形。ページ分けは無し)
+      if (a.p_since > s.rev) return reply({ rev: s.rev, full: true, entries: [...s.entries.values()] });
+      if (a.p_since === s.rev) return reply({ rev: s.rev, same: true });
+      return reply({ rev: s.rev, upto: s.rev, more: false, ai: false, entries: [...s.entries.values()].filter(e => s.seq.get(e.id) > a.p_since), gone: [...s.gone].filter(([, n]) => n > a.p_since).map(([id]) => id) });
     }
     return reply(null);
   };
@@ -192,8 +198,11 @@ const SERVER_ENTRIES = (r, day) => [
 /* 1手。何をしたかを文で返す */
 function step(app, ctx) {
   const r = app.r, x = r();
+  if (!app.hist) h.withHistory(app);
   h.setNow(h.getNow() + 1000 + r.int(60000));
   if (SNSMODE && r.chance(0.2)) return snsMove(app);
+  if (r.chance(0.04)) { // 端末の「戻る」。窓が無ければ外へ出るだけなので、押さない
+    app.settle(); if (app.run('winN()')) app.back(); return '端末の「戻る」'; }
   const { acts, fields, open } = controls(app);
   if (x < 0.55 && acts.length) {
     let list = acts.filter(a => !SKIP.has(a.act));
@@ -268,7 +277,7 @@ function step(app, ctx) {
     // ヘルスケアの分は、開いたときに hkSync が運動へ入れる(ほかの運動を消した日など)。同じ処理をしてから比べる。端末に残した物(app.store)は、そのまま
     const store = { ...app.store }; app.run('hkSync()');
     const before = canon({ ...app.json('S'), guide: 0 });
-    const next = device(r, store);
+    const next = device(r, store); h.withHistory(next, app.hist); // 履歴は、読み直しても残る
     const d = firstDiff(before, canon({ ...next.json('S'), guide: 0 }));
     ctx.app = next;
     if (d) throw new Error(`開き直すと変わる: ${d}`);
@@ -351,6 +360,7 @@ async function runSeed(seed) {
     try {
       did = step(ctx.app, ctx);
       ctx.app.flush();
+      if (ctx.app.hist) { ctx.app.settle(); const w = ctx.app.run('winN()'), i = ctx.app.hist.i; if (w !== i || ctx.app.hist.left) throw new Error(`窓の数と履歴の段が合わない: 窓${w} 履歴${i}`); }
       if (SNSMODE) for (let i = 0; i < 12; i++) await null;   // 裏側の返事(約束)を、次の手の前に届ける
       log.push(`${n}: ${did}`);
       if (has('trace')) console.log(`${n}: ${did}`);
@@ -392,8 +402,15 @@ async function syncSeed(seed, rounds) {
         if (ctx.app !== devs[who]) { ctx.app.run('globalThis').fetch = server.fetch; devs[who] = ctx.app; }
       }
       if (devs[who].run('!!C')) await settle(devs[who]);
+      if (has('rejoin') && r.chance(0.3)) { devs[who].run('cloudStop();closeSheet();render()'); log.push(`${n}.${who}: クラウド保存をやめる`); }
       if (n % 5) continue;
-      for (const d of devs) if (d.run('!C')) { d.run(`cloudStart('${token}')`); await settle(d); }
+      for (const d of devs) if (d.run('!C')) {
+        // やめている間に足した・直した記録(控えのしるしと今がちがう物)は、入り直しても1件も減らない。雑談は番号が変わることがあるので、文で見る
+        const keep = has('rejoin') ? d.json("(L=>L?Object.entries(localEntries()).filter(([id,e])=>L.k[id]!==leftSig(e)).map(([id,e])=>[id,CHATID.test(id)?e.data.text:leftSig(e)]):[])(leftRead())") : [];
+        d.run(`cloudStart('${token}')`); await settle(d);
+        const lost = keep.filter(([id, v]) => !d.run(`(id=>CHATID.test(id)?Object.values(localEntries()).some(e=>e.data.chat&&e.data.text===${JSON.stringify(v)}):localEntries()[id]&&leftSig(localEntries()[id])===${JSON.stringify(v)})(${JSON.stringify(id)})`));
+        if (lost.length) throw new Error(`入り直したら、やめている間の記録が無い: ${JSON.stringify(lost.slice(0, 3))}`);
+      }
       for (let i = 0; i < 4; i++) for (const d of devs) { d.run('comm.clear()'); await settle(d); }
       // 395日より前の日は、端末に残す決まり(applyServer。確認事項「残す範囲」)なので、2台で違ってよい
       // 時計が進んでいる間に残した日は、時計が戻ると範囲の中に入る。サーバーの版が同じままだと取り直さないので、その日だけは、取り直させてからくらべる
@@ -408,6 +425,7 @@ async function syncSeed(seed, rounds) {
       const [sa, sb] = devs.map(d => canon(d.json('settingsOut()')));
       // いまの体重は「いちばん新しい体重の記録」から決まる。その記録が395日より前なら、端末ごとに違ってよい
       if (devs.some(d => d.run("(Object.keys(S.weights||{}).sort().pop()||'')<=shift(TODAY(),-CLOUDKEEP)"))) { delete sa.weight; delete sb.weight; }
+      if (has('rejoin')) continue; // 入り直しは、記録だけを見る。設定は、オフの項目やこの端末で登録した番号が、入り直しで合わないことがある(版246の前から。確認事項.md)
       const d2 = firstDiff(sa, sb, '設定');
       if (d2) throw new Error(`2台の設定が合わない: ${d2}`);
     } catch (e) {

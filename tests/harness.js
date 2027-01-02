@@ -86,7 +86,7 @@ function makeHarness(htmlFile = HTMLFILE) {
   src = must(src, 'navigator: {}, location:', "fetch: () => Promise.reject(new Error('net')), navigator: {}, location:");
   const body = `const __dom = __domify(element0); const element = __dom.element;
     const __btn = d => Object.assign(element(), { dataset: d });
-    return { load, mixed, SEED, clean, textOf, attrsOf, element, setNow: v => { NOW = v; }, getNow: () => NOW };`;
+    return { load, withHistory, mixed, SEED, clean, textOf, attrsOf, element, setNow: v => { NOW = v; }, getNow: () => NOW };`;
   // run.js の中の require・__dirname を、そのまま使えるように渡す
   const make = new Function('require', '__dirname', '__HTML', '__domify', src + body);
   const h = make(require, __dirname, fs.readFileSync(htmlFile, 'utf8'), domify);

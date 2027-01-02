@@ -507,6 +507,9 @@ food.added.msg.one,{meal}に {n}品 入れました,Added {n} item to {meal},食
 food.added.msg.other,{meal}に {n}品 入れました,Added {n} items to {meal},食品を足す画面。英語は未確認
 food.added.allUndone,入れた分は、すべて戻しました,Everything added was undone,食品を足す画面。英語は未確認
 food.added.again,もう一度入れる,Add again,食品を足す画面。戻した行。英語は未確認
+food.mates,よく一緒に食べる物,Often eaten together,食品を足した後の下の段の見出し。英語は未確認
+food.mates.add,{name}も入れる,Add {name} too,その段のボタンの読み上げ。英語は未確認
+food.mates.in,{name}は入っています,{name} is already added,その段のボタン(押した後)の読み上げ。英語は未確認
 food.twice,{name}は、もう入っています。もう一度入れると、2回分になります。,{name} is already added. Adding it again will double it.,食品を足す画面。まとめて入れる物を2回押した時。英語は未確認
 food.added.againNamed,{name}をもう一度入れる,Add {name} again,食品を足す画面。戻した行の読み上げ。英語は未確認
 food.added.undone,戻しました,Undone,食品を足す画面。英語は未確認
@@ -1101,6 +1104,7 @@ cloud.join.keep,この端末の記録は{now}残り、クラウドの記録と�
 cloud.join.now,(いま{n}件), (now {n}),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.send,この端末にだけある記録はクラウドに送られ、同じIDを使うほかの端末にも出ます,Records only on this device are sent to the cloud and appear on other devices using the same ID,クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.weight,同じ日の体重と歩数は、クラウドの値になります,"For the same day, weight and steps take the cloud values",クラウド保存をやめる・つなぐ窓。英語は未確認
+cloud.join.left,前にも使っていたIDなので、ほかの端末で消した記録は、この端末からも外れます。クラウド保存をやめている間にこの端末で直した記録は、体重も、この端末の内容が残ります。直していない記録は、クラウドの内容になります,"You used this ID here before, so records deleted on another device are removed here too. Records you changed on this device while cloud saving was off, weight included, keep this device’s version. The rest take the cloud version",クラウド保存をやめる・つなぐ窓(前に使ったIDの時だけ)。英語は未確認
 cloud.join.settings,クラウドに設定があれば、目標・コース・体重・目標体重・表示名・自分のタイプ・性別と年齢などは、クラウドの内容に置きかわります,"If the cloud has settings, its targets, eating style, weight, target weight, display name, type, sex, age and so on will replace the ones on this device",クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.foods,登録した食品とセットは両方を合わせます(同じ名前は、クラウドの内容),Registered foods and sets are merged (the cloud wins for same names),クラウド保存をやめる・つなぐ窓。英語は未確認
 cloud.join.local,日記の写真と「{hide}」は、この端末のままです,Diary photos and “{hide}” stay as they are on this device,クラウド保存をやめる・つなぐ窓。英語は未確認
@@ -1191,6 +1195,7 @@ ex.edit.recalc,時間を変えると、カロリーを計算し直します。,C
 ex.said,いいですね。{n}kcal 動きました。,Nice. You burned {n} kcal.,運動を入れた後の一言。英語は未確認
 ex.said.plain,いいですね。運動を記録しました。,Nice. Exercise logged.,運動を入れた後の一言(カロリーをかくす人)。英語は未確認
 ex.said.quiet,運動を記録しました。,Exercise logged.,運動を入れた直後の帯(ごほうびの箱が出ている時)。英語は未確認
+ex.said.next,{meal}の記録も楽しみにしています。, Looking forward to your {meal} log.,運動を入れた後の帯に足す一言(これから記録できる食事がある日だけ)。英語は未確認
 food.from.last,前回の{meal},Last {meal},食品を足したあとの知らせ。英語は未確認
 food.from.set,セット「{name}」,Set “{name}”,食品を足したあとの知らせ。英語は未確認
 diary.len.long,{n}字・少し長めです。このままでも保存できます,"{n} characters. A bit long, but you can still save it",日記を書く窓。英語は未確認
@@ -1931,6 +1936,7 @@ sns.auto.brief,「入れたら公開する」にすると、表示名・食べ�
 sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
 sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
+sns.rejoin,クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。,Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.,同じIDで入り直した時。英語は未確認
 sns.kept,ほかの端末で直した、新しい日記がありました。そちらを残しました。,A newer version from another device was kept.,みんなの日記。2台で同じ日記を直した時。英語は未確認
 day.going,記録中,So far,今日で、まだ目安の下限に届かない日の印(履歴の行とカレンダー)。少なめとは言わない。英語は未確認
 today.msg.hkGoing,今日は、まだ食べられます,You can still eat more today,今日の画面(数字をかくす人)。目安の下限に届くまで。英語は未確認
