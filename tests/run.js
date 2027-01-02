@@ -7044,6 +7044,7 @@ test('SNS 合格の線: 375px で横にはみ出さない決まりと、押す�
   assert(n > 150, '(くらべ方の確かめ)押す所を集められている: ' + n);
   // 横にはみ出さない決まり:長い名前・長い食べ物の名前・切れ目の無い文・細い画面
   const rule = (sel, re, why) => assert(rules.some(([s, d]) => s === sel && re.test(d)), `${why}: ${sel}`);
+  rule('.snsc .snswho', /position:relative/, '顔の基準は、いつも名前のボタン。押した時だけ基準が変わると、顔が逃げてページが開かない(本物の指の動きは tests/press.js)'); rule('.snsc .snswho:active', /transform:none/, '押しても動かさない');
   rule('.snswho', /min-width:0/, '名前の押す所は、ちぢむ'); rule('.snswho b', /overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/, '長い名前は、…で切る');
   rule('.snstx', /min-width:0/, 'ひとことの箱は、ちぢむ'); rule('.snsnames', /overflow:hidden[^}]*overflow-wrap:anywhere/, '食べた物の名前は、2行まで');
   rule('.snstabs', /flex-wrap:wrap/, '切りかえは、細い画面で折り返す'); rule('.snsr', /flex-wrap:wrap/, '反応の列は、折り返す');
