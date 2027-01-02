@@ -408,6 +408,7 @@ today.nut.empty,食事を記録すると、栄養素ごとの量がここに出�
 today.nut.avg,{day}を含む{n}日の1日平均,Daily average of {n} days incl. {day},今日の画面。英語は未確認
 today.nut.band,明るい帯が目標の範囲,Light band = target range,今日の画面。英語は未確認
 today.nut.netOf,({day}の差し引き)," (net, {day})",今日の画面。英語は未確認
+today.nut.toLow,あと{n}で範囲内,{n} to reach range,今日の画面の栄養素の、カロリーの行だけ。上の「あと◯kcal 食べられます」(上限まで)と、同じ言い方で違う数に見えないように。英語は未確認
 today.nut.left,{day}あと{n},{day}: {n} to go,今日の画面。英語は未確認
 today.nut.remain,残り{n},{n} left,今日の画面。英語は未確認
 today.nut.pinHint,「{goals}」の☆を押すと、ここに出ます。,Tap ☆ in {goals} to show items here.,今日の画面。英語は未確認

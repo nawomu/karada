@@ -3410,7 +3410,7 @@ test('まとめて入れる: 食事の名前で始まる文、つなぎの「に
   };
   for (const [x, w] of Object.entries(want)) assert.deepStrictEqual(read(x), w, x);
   const top = (x, m) => read(x, m)[0][0];
-  assert.deepStrictEqual(['牛肉', '豚肉', '鶏肉', 'ラーメン', '冷奴', 'ひややっこ'].map(x => top(x, 0)), ['牛こま(かた)', '豚こま(かた)', '鶏むね(皮なし)', 'しょうゆラーメン', '木綿豆腐', '木綿豆腐']);
+  assert.deepStrictEqual(['牛肉', '豚肉', '鶏肉', 'ラーメン', '冷奴', 'ひややっこ'].map(x => top(x, 0)), ['牛こま(かた)', '豚こま(かた)', '鶏むね(皮なし)', 'しょうゆラーメン', '冷ややっこ', '冷ややっこ']); // 版264:豆腐だけだと、しょうゆの塩分が抜ける
 });
 test('足す窓: 今日でない日と、開いたまま日付が変わったときは、見出しに日付が付く', () => {
   const a = load(); a.run('foodSheet(0)'); assert(a.sheet().includes('>朝食に追加</h3>'));
@@ -9557,6 +9557,18 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   const see = l => a.run(`zDuty='candy';coachNow=()=>({k:'any'});ZN['cd.any']=[${JSON.stringify(l)}];ZN['cd.still']=[];coachTap=0;coachLine()`);
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
+});
+test('版264 操作テストの直し:量が0の時は今の欄に言い、打つと消える。「おにぎり(鮭)」で出る。冷ややっこはしょうゆ入り。お雑煮は餅の数を選べる。帯は画面の幅まで広がらない', () => {
+  const a = load({ guide: 1 }), q = w => { a.run(`foodSheet(1);fs.q=${JSON.stringify(w)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const w of ['おにぎり(鮭)', 'おにぎり(鮭)', 'おにぎり [鮭]']) assert(q(w).includes('おにぎり 鮭'), w); assert(q('()') !== undefined, 'かっこだけでも、止まらない');
+  for (const w of ['冷ややっこ', '冷奴', 'ひややっこ']) assert(q(w).includes('冷ややっこ'), w);
+  const h = a.run("FOODS.findIndex(f=>f[0]==='冷ややっこ')"); assert(a.run(`FOODS[${h}][IX.salt+FV]*UNIT[FID[${h}]][1]/100`) > .5, 'しょうゆの塩分が入る');
+  a.run("foodSheet(1);foodDetail(FOODS.findIndex(f=>f[0]==='お雑煮'))"); assert.strictEqual(a.run('fs.pad'), 'gn', 'はじめは「杯」の欄');
+  a.run('refuseAmt()'); assert(a.run("!!$('#gn')._bad&&!$('#g')._bad&&$('#gn')._bad.textContent.includes('杯')"), '「杯」の欄に、杯で言う'); assert.strictEqual(a.run('fs.pad'), 'gn');
+  a.run("padKey('1')"); assert.strictEqual(+a.run("$('#g').value"), 390, '1は1杯。1gにならない'); assert(a.run("!$('#gn')._bad&&!$('#g')._bad"), '量を入れたら、赤い文は消える');
+  const z = a.json('BUILDS').find(b => b[0] === 'zoni'), at = n => z[4].findIndex(p => p[0] === n); q('お雑煮'); a.click('build', { id: 'zoni' }); for (const n of ['もち', 'もち', 'すまし汁']) a.click('bldadd', { i: String(at(n)) }); a.click('bldgo');
+  const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert(f[0].n.includes('もち2'), f[0].n);
+  assert(/\.undo\{position:fixed;left:max\(16px,calc\(50% - 264px\)\)/.test(HTML), 'パソコンでも、本文の幅まで');
 });
 test('版263 おでん・鍋・みそ汁・もつ鍋の具:見出しで分かれ、前からの具も残る。ヨコオのゼリーも、ふつうの言い方で出る', () => {
   const a = load({ guide: 1 }), B = a.json('BUILDS'), names = id => B.find(b => b[0] === id)[4].map(p => p[0]), html = () => a.$('#fbody').innerHTML;
