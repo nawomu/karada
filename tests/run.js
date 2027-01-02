@@ -7044,6 +7044,7 @@ test('SNS 合格の線: 375px で横にはみ出さない決まりと、押す�
   assert(n > 150, '(くらべ方の確かめ)押す所を集められている: ' + n);
   // 横にはみ出さない決まり:長い名前・長い食べ物の名前・切れ目の無い文・細い画面
   const rule = (sel, re, why) => assert(rules.some(([s, d]) => s === sel && re.test(d)), `${why}: ${sel}`);
+  rule('.snsc .snswho', /position:relative/, '顔の基準は、いつも名前のボタン。押した時だけ基準が変わると、顔が逃げてページが開かない(本物の指の動きは tests/press.js)'); rule('.snsc .snswho:active', /transform:none/, '押しても動かさない');
   rule('.snswho', /min-width:0/, '名前の押す所は、ちぢむ'); rule('.snswho b', /overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/, '長い名前は、…で切る');
   rule('.snstx', /min-width:0/, 'ひとことの箱は、ちぢむ'); rule('.snsnames', /overflow:hidden[^}]*overflow-wrap:anywhere/, '食べた物の名前は、2行まで');
   rule('.snstabs', /flex-wrap:wrap/, '切りかえは、細い画面で折り返す'); rule('.snsr', /flex-wrap:wrap/, '反応の列は、折り返す');
@@ -9888,12 +9889,12 @@ bothSend('版246 入り直し: つなぎ終わる前に何か保存しても、�
     assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub, A.run('S.days[TODAY()].notes[0].pub')], ['直し', undefined, undefined], 'つなぐ途中の保存 ' + mid); assert(!seen.includes('flow'), '1度も公開で送らない');
   }
 });
-/* 2台で同じ記録がぶつかった時(版248。流れの図 4-8)。サーバーに kr_save・kr_drop がある時 */
+/* 2台で同じ記録がぶつかった時(版249。流れの図 4-8)。サーバーに kr_save・kr_drop がある時 */
 const gOf = (a, id = 'f1') => a.run(`(getDay(TODAY()).foods.find(f=>f.id==='${id}')||{}).g`), setG = async (a, g, id = 'f1') => { a.run(`getDay(TODAY()).foods.find(f=>f.id==='${id}').g=${g};save()`); await settleNet(); };
 const dropF = async (a, id = 'f1') => { a.run(`S.days[TODAY()].foods=S.days[TODAY()].foods.filter(f=>f.id!=='${id}');save()`); await settleNet(); };
 const cfs = a => a.json('Object.keys(C.cf||{})'), pickCf = async (a, v) => { a.run('cfSheet()'); const m = a.sheet().match(new RegExp(`data-act="cfpick" data-id="([^"]+)" data-v="${v}" data-k="([^"]+)"`)); a.run(`cfPick(${JSON.stringify({ id: m[1], v, k: m[2] })})`); await settleNet(); };
 const all3 = async (A, B) => { await syncPull(A); await syncPull(B); await syncPull(A); };
-test('版248 ぶつかった: 2台がちがう量に直すと、だまって上書きせずに聞く。答えるまで、この端末の形のまま・送らない・開き直しても残る', async () => {
+test('版249 ぶつかった: 2台がちがう量に直すと、だまって上書きせずに聞く。答えるまで、この端末の形のまま・送らない・開き直しても残る', async () => {
   for (const v of ['mine', 'there']) {
     const { srv, A, B } = await syncReady(syncServer(true)); await setG(B, 150); await setG(A, 200);
     assert.deepStrictEqual(cfs(A), ['f1']); assert.strictEqual(srv.rows.get('f1').data.g, 150); assert.strictEqual(gOf(A), 200);
@@ -9906,47 +9907,71 @@ test('版248 ぶつかった: 2台がちがう量に直すと、だまって上�
     A2.run('applyUndo(undoIt)'); await settleNet(); await syncPull(B); assert.deepStrictEqual([gOf(A2), gOf(B)], Array(2).fill(v === 'mine' ? 150 : 210), '元に戻すと、選ばなかった方になる');
   }
 });
-test('版248 ぶつかった: 片方で消し、もう片方で直した時は聞く。同じ形に直した・2台とも消した時は聞かない', async () => {
+test('版249 ぶつかった: 片方で消し、もう片方で直した時は聞く。同じ形に直した・2台とも消した時は聞かない', async () => {
   for (const [v, left] of [['mine', false], ['there', true]]) { const { srv, A, B } = await syncReady(syncServer(true)); await setG(B, 150); await dropF(A); assert.deepStrictEqual(cfs(A), ['f1']); assert(srv.rows.has('f1')); await syncPull(A); assert.strictEqual(gOf(A), undefined, '消したまま見せる');
     A.run('cfSheet()'); assert(A.sheet().includes('消しました') && A.sheet().includes('消したままにする')); await pickCf(A, v); await all3(A, B); assert.deepStrictEqual([srv.rows.has('f1'), gOf(A), gOf(B)], left ? [true, 150, 150] : [false, undefined, undefined]); }
   for (const [v, left] of [['mine', true], ['there', false]]) { const { srv, A, B } = await syncReady(syncServer(true)); await dropF(B); await setG(A, 200); assert.deepStrictEqual(cfs(A), ['f1']); await pickCf(A, v); await all3(A, B); assert.deepStrictEqual([srv.rows.has('f1'), gOf(A), gOf(B)], left ? [true, 200, 200] : [false, undefined, undefined]); }
   const { srv, A, B } = await syncReady(syncServer(true)); await setG(B, 150); await setG(A, 150); await dropF(B, 'f2'); await dropF(A, 'f2'); assert.deepStrictEqual(cfs(A), []); await all3(A, B); assert.deepStrictEqual([gOf(A), gOf(B), srv.rows.has('f2')], [150, 150, false]);
 });
-test('版248 ぶつかった: 体重・運動・食事の日記も聞く。ヘルスケアの歩数と、体重から計算した数は聞かない', async () => {
+test('版249 ぶつかった: 答えを待っている間・送っている最中に「自分だけ」に戻した・消した日記も、人から見えなくする。中身は消さない', async () => {
+  const id = 'post-2026-03-15-m0', acts = ['delete S.days[TODAY()].notes[0].pub;save()', 'S.days[TODAY()].notes=[];save()'];
+  for (const act of acts) for (const live of [false, true]) { const { srv, A, B } = await syncReady(syncServer(true)), e = srv.rows.get(id); srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 1 }); await syncPull(A); await syncPull(B);
+    B.run("S.days[TODAY()].notes[0].text='B';save()"); await settleNet();
+    if (live) { const g = A.run('globalThis'), f = g.fetch; g.fetch = async (u, i) => { const r = await f(u, i); if (/kr_save/.test(u)) { g.fetch = f; A.run(act); } return r; }; }
+    A.run("S.days[TODAY()].notes[0].text='A';save()"); await settleNet(); if (!live) { assert.strictEqual(srv.rows.get(id).data.pub, 'flow'); A.run(act); } await settleNet(); await syncPull(A);
+    assert.deepStrictEqual([cfs(A), srv.rows.get(id).data.pub, srv.rows.get(id).data.text, A.json('(C.cf||{})')[id].hide], [[id], undefined, 'B', undefined], act + live); }
+});
+test('版249 ぶつかった: ほかの端末が公開し直しただけの、自分は非公開の日記を、勝手に隠さない。出す所の狭い方を、選んだだけで広げない', async () => {
+  const id = 'post-2026-03-15-m0', { srv, A, B } = await syncReady(syncServer(true)); B.run("{const n=S.days[TODAY()].notes[0];n.pub='flow';n.text='B';save()}"); await settleNet(); A.run("S.days[TODAY()].notes[0].text='A';save()"); await settleNet(); await syncPull(A);
+  assert.deepStrictEqual([cfs(A), srv.rows.get(id).data.pub], [[id], 'flow']);
+  await pickCf(A, 'there'); await syncPull(B); B.run("{const n=S.days[TODAY()].notes[0];n.pub='page';n.text='B2';save()}"); await settleNet(); A.run("S.days[TODAY()].notes[0].text='A2';save()"); await settleNet(); assert.deepStrictEqual(cfs(A), [id]); await pickCf(A, 'mine'); assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub], ['A2', 'page']);
+});
+test('版249 ぶつかった: 圏外で続けて直した運動は、最後の形でくらべる。サーバーの番号が戻っても、送り待ちが止まらない', async () => {
+  for (const act of ['S.days[TODAY()].ex[0].min=50;S.days[TODAY()].ex[0].kcal=180;save()', 'S.days[TODAY()].ex=[];save()']) { const { srv, A, B } = await syncReady(syncServer(true)); A.run("exr(0,100,{id:'e1',n:'歩く',mets:3,min:30,auto:true});save()"); await settleNet(); await syncPull(B); await syncPull(A);
+    B.run('Object.assign(S.days[TODAY()].ex[0],{min:40,kcal:250,auto:false});save()'); await settleNet(); srv.off = (fn, a) => /kr_/.test(fn); A.run('Object.assign(S.days[TODAY()].ex[0],{min:40,kcal:130});save()'); await settleNet(); A.run(act); await settleNet(); srv.off = null; await syncPull(A); assert.deepStrictEqual([cfs(A), srv.rows.get('e1').data.kcal], [['e1'], 250], act); }
+  const { srv, A } = await syncReady(syncServer(true)); for (let i = 0; i < 4; i++) { A.run(`S.hk={[TODAY()]:{steps:${10 + i},kcal:null}};save()`); await settleNet(); } srv.rev -= 2; srv.seq.set('hk-2026-03-15', srv.rev); A.run("S.hk[TODAY()].steps=99;save()"); await settleNet(); A.run("food(0,vec({kcal:1}),{id:'F1',n:'りんご',m:0});save()"); await settleNet(); await syncPull(A); assert(srv.rows.has('F1')); assert.strictEqual(srv.rows.get('hk-2026-03-15').data.steps, 99);
+});
+test('版249 ぶつかった: こわれた形は生の HTML で出さない。数字を隠す設定では、そう言う。続けて選ぶ時は、ひとつ前を変えられる', async () => {
+  const { srv, A, B } = await syncReady(syncServer(true)); for (const i of [1, 2]) { B.run(`S.days[TODAY()].foods.find(f=>f.id==='f${i}').g=50;save()`); await settleNet(); A.run(`S.days[TODAY()].foods.find(f=>f.id==='f${i}').g=70;save()`); await settleNet(); } assert.deepStrictEqual(cfs(A), ['f1', 'f2']);
+  A.run("cfSheet()"); assert(!A.$('#sheet').innerHTML.includes('cfback')); A.run("cfPick({id:'f1',v:'there',k:cfMark('f1')})"); await settleNet(); assert(A.$('#sheet').innerHTML.includes('cfback')); A.click('cfback'); await settleNet(); assert.strictEqual(srv.rows.get('f1').data.g, 70); assert(!A.$('#sheet').innerHTML.includes('cfback'));
+  const bad = '<img src=x>'; for (const e of [{ kind: 'weight', data: { kg: bad } }, { kind: 'ex', data: { n: bad, min: bad, kcal: bad } }, { kind: 'food', data: { n: bad, m: bad, g: bad } }]) { A.run(`globalThis.__e=${JSON.stringify({ day: '2026-03-15', ...e })}`); assert(!A.run('JSON.stringify(cfRows(__e))').includes('<img'), e.kind); }
+  B.run('S.weights[TODAY()]=61;save()'); await settleNet(); A.run('S.hideW=true;S.weights[TODAY()]=62;save()'); await settleNet(); await pickCf(A, 'mine'); A.run('cfSheet()'); const h = A.$('#sheet').innerHTML; assert(h.includes(A.run("t('cf.hidden')")) && !h.includes('61') && !h.includes('62'), h);
+});
+test('版249 ぶつかった: 体重・運動・食事の日記も聞く。ヘルスケアの歩数と、体重から計算した数は聞かない', async () => {
   const { srv, A, B } = await syncReady(syncServer(true)); A.run("exr(0,100,{id:'e1',n:'歩く',mets:3,min:30,auto:true});S.hk={[TODAY()]:{steps:100,kcal:null}};save()"); await settleNet(); await syncPull(B); await syncPull(A);
   const go = (d, n) => d.run(`S.weights[TODAY()]=${60 + n};S.days[TODAY()].notes[0].text='文${n}';S.days[TODAY()].ex[0].kcal=${100 + n};S.hk[TODAY()].steps=${1000 * n};save()`); go(B, 1); await settleNet(); go(A, 2); await settleNet();
   assert.deepStrictEqual(cfs(A).sort(), ['post-2026-03-15-m0', 'w-2026-03-15']); assert.deepStrictEqual([srv.rows.get('hk-2026-03-15').data.steps, srv.rows.get('e1').data.kcal], [2000, 102]);
   await syncPull(B); B.run('S.days[TODAY()].ex[0].min=40;save()'); await settleNet(); A.run('S.days[TODAY()].ex[0].min=50;save()'); await settleNet(); assert.strictEqual(cfs(A).length, 3); for (let i = 0; i < 3; i++) await pickCf(A, 'there'); await all3(A, B);
   for (const d of [A, B]) assert.deepStrictEqual(d.json('[S.weights[TODAY()],S.days[TODAY()].notes[0].text,S.days[TODAY()].ex[0].min]'), [61, '文1', 40]);
 });
-test('版248 ぶつかった: 返事が届かなかった自分の書きこみ・受け取りの間に直した・圏外で続けて直した、でも正しく見分ける', async () => {
+test('版249 ぶつかった: 返事が届かなかった自分の書きこみ・受け取りの間に直した・圏外で続けて直した、でも正しく見分ける', async () => {
   { const { srv, A, B } = await syncReady(syncServer(true)); let on = true; srv.mute = () => on && !(on = false); await setG(A, 20); assert.strictEqual(A.run('C.queue.length'), 1); await setG(A, 30); await all3(A, B); assert.deepStrictEqual([cfs(A), gOf(B)], [[], 30], '自分が書いた物を、ほかの端末の物と取りちがえない'); }
   { const { srv, A, B } = await syncReady(syncServer(true)); let on = true; srv.mute = () => on && !(on = false); A.run("S.days[TODAY()].notes[0].text='一';save()"); await settleNet(); A.run("S.days[TODAY()].notes[0].text='二';save()"); await all3(A, B); assert.deepStrictEqual([cfs(A), B.run('S.days[TODAY()].notes[0].text')], [[], '二']); }
   { const { srv, A, B } = await syncReady(syncServer(true)); srv.off = (fn, a) => fn === 'kr_save'; await setG(A, 20); srv.off = null; await setG(B, 50); srv.off = fn => fn === 'kr_save'; await syncPull(A); await setG(A, 30); srv.off = null; await syncPull(A); assert.deepStrictEqual([cfs(A), srv.rows.get('f1').data.g], [['f1'], 50], '圏外で直した後に受け取っても、見た事にしない'); }
   { const { srv, A, B } = await syncReady(syncServer(true)); await setG(B, 50); const f = A.run('globalThis').fetch; A.run('globalThis').fetch = async (u, i) => { const r = await f(u, i); if (u.endsWith('kr_pull')) { A.run('globalThis').fetch = f; A.run("getDay(TODAY()).foods.find(f=>f.id==='f1').g=70;save()"); } return r; }; await syncPull(A); await settleNet(); assert.deepStrictEqual([cfs(A), srv.rows.get('f1').data.g], [['f1'], 50], '受け取りの途中で直した'); }
 });
-test('版248 ぶつかった: 選んでいる間に中身が変わったら、選んだ事にしない。ほかの端末が同じ形にした・消した時も合わせる', async () => {
+test('版249 ぶつかった: 選んでいる間に中身が変わったら、選んだ事にしない。ほかの端末が同じ形にした・消した時も合わせる', async () => {
   const { srv, A, B } = await syncReady(syncServer(true)); await setG(B, 150); await setG(A, 200); A.run('cfSheet()'); const k = A.sheet().match(/data-k="([^"]+)"/)[1]; await setG(B, 160); await syncPull(A);
   A.run(`cfPick(${JSON.stringify({ id: 'f1', v: 'there', k })})`); await settleNet(); assert.deepStrictEqual([cfs(A), gOf(A)], [['f1'], 200]); assert(A.sheet().includes('160g')); assert(A.alerts.some(x => x.includes('中身が変わりました')));
   await setG(B, 170); await pickCf(A, 'mine'); assert.deepStrictEqual([cfs(A), srv.rows.get('f1').data.g], [['f1'], 170], '押した後に、もう変わっていた:もう一度聞く'); await setG(B, 200); await all3(A, B); assert.deepStrictEqual(cfs(A), [], '同じ形になったら聞かない');
   await setG(B, 1); await setG(A, 2); await dropF(B); await syncPull(A); A.run('cfSheet()'); assert(A.sheet().includes('消しました')); await dropF(A); await all3(A, B); assert.deepStrictEqual(cfs(A), []);
 });
-test('版248 ぶつかった: 「自分だけ」に戻した・消した日記は、答える前でも、人から見えなくする。選んだだけで公開しない', async () => {
+test('版249 ぶつかった: 「自分だけ」に戻した・消した日記は、答える前でも、人から見えなくする。選んだだけで公開しない', async () => {
   const id = 'post-2026-03-15-m0', mk = async () => { const x = await syncReady(syncServer(true)), e = x.srv.rows.get(id); x.srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 1 }); await syncPull(x.A); await syncPull(x.B); return x; };
   for (const act of ["{const n=S.days[TODAY()].notes[0];delete n.pub;n.text='A';save()}", 'S.days[TODAY()].notes=[];save()']) { const { srv, A, B } = await mk(); B.run("S.days[TODAY()].notes[0].text='B';save()"); await settleNet(); assert.strictEqual(srv.rows.get(id).data.pub, 'flow'); A.run(act); await settleNet(); assert.deepStrictEqual([cfs(A), srv.rows.get(id).data.pub, srv.rows.get(id).data.text], [[id], undefined, 'B']); }
   const { srv, A, B } = await mk(); B.run("{const n=S.days[TODAY()].notes[0];delete n.pub;n.text='B';save()}"); await settleNet(); A.run("S.days[TODAY()].notes[0].text='A';save()"); await settleNet(); assert.deepStrictEqual(cfs(A), [id]); await pickCf(A, 'mine'); assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub], ['A', undefined]);
 });
-test('版248 ぶつかった: 前の雑談を消して書き直し、もう1台で前の雑談を直していたら、聞かずに両方残す', async () => {
+test('版249 ぶつかった: 前の雑談を消して書き直し、もう1台で前の雑談を直していたら、聞かずに両方残す', async () => {
   const id0 = 'chat-2026-03-15-0', srv = syncServer(true), A = syncDev(srv), B = syncDev(srv); await syncJoin(A); await syncJoin(B); await syncChat(A, 'もと'); await syncPull(A); await syncPull(B);
   await syncChat(B, 'もとを直した', id0); srv.off = () => true; A.run('S.days[TODAY()].notes=[];save()'); await syncChat(A, 'Aの新しい話'); srv.off = null; await all3(A, B); for (const d of [A, B]) assert.deepStrictEqual([chatTexts(d), cfs(d)], [['Aの新しい話', 'もとを直した'], []]);
   await syncChat(B, 'B直し', id0); await syncChat(A, 'A直し', id0); assert.deepStrictEqual(cfs(A), [id0], '同じ雑談を2台で直した時は聞く'); await pickCf(A, 'mine'); await all3(A, B); for (const d of [A, B]) assert.deepStrictEqual(chatTexts(d), ['Aの新しい話', 'A直し']);
 });
-test('版248 ぶつかった: クラウド保存をやめて入り直しても、両方で直した・消された記録は聞く。やめる窓とログアウトは、残っている事を知らせる', async () => {
+test('版249 ぶつかった: クラウド保存をやめて入り直しても、両方で直した・消された記録は聞く。やめる窓とログアウトは、残っている事を知らせる', async () => {
   const { srv, A, B } = await syncReady(syncServer(true)); syncStop(A); await setG(B, 50); await dropF(B, 'f2'); A.run("for(const [i,g] of [['f1',60],['f2',61],['f3',62]])getDay(TODAY()).foods.find(f=>f.id===i).g=g;save()"); await syncJoin(A);
   assert.deepStrictEqual(cfs(A).sort(), ['f1', 'f2']); assert.deepStrictEqual([gOf(A), gOf(A, 'f2'), srv.rows.get('f3').data.g], [60, 61, 62]); A.run('stopSheet()'); assert(A.sheet().includes('まだ選んでいない記録が2件')); assert.strictEqual(await A.run('cloudAll(C)'), 'pick'); A.click('cstopgo');
   await syncJoin(A); assert.deepStrictEqual(cfs(A).sort(), ['f1', 'f2'], '答える前にやめても、もう一度聞く'); await pickCf(A, 'mine'); await pickCf(A, 'mine'); await all3(A, B); assert.deepStrictEqual([gOf(B), gOf(B, 'f2')], [60, 61]);
 });
-test('版248 ぶつかった: サーバーに関数が無ければ、今までの送り方で送る(毎回は聞きに行かない)。番号が古すぎる時は、受け取り直して決める', async () => {
+test('版249 ぶつかった: サーバーに関数が無ければ、今までの送り方で送る(毎回は聞きに行かない)。番号が古すぎる時は、受け取り直して決める', async () => {
   { const { srv, A, B } = await syncReady(syncServer(false)); srv.calls.length = 0; await setG(A, 20); await dropF(A, 'f2'); const c = srv.calls.map(x => x[0]); assert(c.includes('kr_put') && c.includes('kr_del') && c.filter(x => x === 'kr_save' || x === 'kr_drop').length === 0, c.join()); await syncPull(B); assert.deepStrictEqual([gOf(B), gOf(B, 'f2')], [20, undefined]); }
   { const { srv, A, B } = await syncReady(syncServer(true)); srv.off = () => true; await setG(A, 20); A.run("food(0,vec({kcal:1}),{id:'new',n:'新',m:0});save()"); await settleNet(); srv.off = null; await dropF(B); srv.gone.clear(); srv.floor = srv.rev; await syncPull(A); assert.deepStrictEqual([cfs(A), srv.rows.has('new'), srv.rows.has('f1')], [['f1'], true, false]); assert.strictEqual(A.run('cstat'), 'ok'); }
   { const a = load(undefined, { 'karada.cloud': JSON.stringify({ token: SYNCID, rev: 3, known: {}, queue: [], cf: { f1: { now: 5 } } }), 'karada.v1': JSON.stringify({ days: {} }) }); assert.strictEqual(a.run('C.token'), SYNCID, 'こわれた控えでも開く'); a.run("tab='today';render()"); }

@@ -19,6 +19,7 @@ const STEPS = [
   ['でたらめ操作(みんなの日記)', ['tests/monkey.js', '--seeds', '4', '--steps', '3000', '--sns']],
   ['並べて確かめる(みんなの日記の表。初め)', ['tests/sns_lineup.js', '--short']],
   ['並べて確かめる(みんなの日記の表。でたらめ操作の後)', ['tests/sns_lineup.js', '--short', '--monkey', '--seed', '5', '--steps', '1500']],
+  ['顔を押す(本物のChrome)', ['tests/press.js']],
   ['でたらめ操作(2台の同期)', ['tests/monkey.js', '--seeds', '20', '--steps', '1', '--sync', '--rounds', '150']],
 ];
 const times = Math.max(1, +process.argv[2] || 1);
