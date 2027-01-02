@@ -2863,6 +2863,7 @@ const WORDS={
 'sns.join.going':['参加しています…','Joining…'],
 'id.making':['IDを作っています…','Creating your ID…'],
 'guide.missing':['まだ入っていない所:{list}','Still needed: {list}'],
+'z.hocho':['包丁','knife'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -12471,7 +12472,7 @@ function coachTip(){const a=advise(viewStats()).tips.find(x=>x.c.length);if(!a)r
 /* 右上のブロミー。はじめは、様子に合う言葉。押すたびに、次の言葉。ほめている時は、3回に1回、足りない栄養素とおすすめ(coachTip)。
    押すと別の所へ行く吹き出し(食事を聞く・昨日を聞く)は、言葉を回さない */
 function coachLine(state){const c=coachNow(state);if(!c)return '';if(coachK!==c.k){if(!(coachK==='gasp'&&c.k==='much'))coachTap=0;coachK=c.k}const cast=castSay(c),guest=cast.length>0,day=zFrom(),know=zKnow(c,guest?ZCAST[zDuty]:'mi',day),l=know.length?know:guest?cast:miSay(c.k),at=know.length?Math.floor(coachTap/ZTURN):coachTap,go=!!(c.day||c.text),text=c.text||(!go&&!guest&&c.tip&&coachTap%3===1&&coachTip())||l[(day+(go?0:at))%l.length];
-  return `<button class="coach${S.zMove?' zm':''}${c.k==='gasp'?' gasp':''}" data-act="${c.day?'goto':go?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${go&&!c.day?` data-m="${c.m}"`:''} aria-label="${go&&!c.day?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:guest?t('cast.aria',{name:t('sns.face.'+zDuty),text}):t('mi.aria',{text})}"><span>${text}</span>${guest?charaPic(zDuty,'cast '+zDuty+(text.includes('包丁')?' say-hocho':'')):zStill(c.pose,'zcoach',true,'mi')}</button>`}
+  return `<button class="coach${S.zMove?' zm':''}${c.k==='gasp'?' gasp':''}" data-act="${c.day?'goto':go?'food':'coach'}"${c.day?` data-k="${c.day}"`:''}${go&&!c.day?` data-m="${c.m}"`:''} aria-label="${go&&!c.day?`${text} ${t('common.addTo',{name:MEALS[c.m]})}`:guest?t('cast.aria',{name:t('sns.face.'+zDuty),text}):t('mi.aria',{text})}"><span>${text}</span>${guest?charaPic(zDuty,'cast '+zDuty+(text.includes(t('z.hocho'))?' say-hocho':'')):zStill(c.pose,'zcoach',true,'mi')}</button>`}
 /* 左下のブロッコZ。押すと次の話(zText)。お酒を記録した日は、3回のうち、1回目がトックリー(飲め飲め)、2回目がZ(待て)、3回目がいつもの話 */
 const drank=()=>IX.alc!=null&&getDay(cur).foods.some(e=>valOf(e,IX.alc)>0);
 /* お酒の記録が無い日も、TOKUEVERY 回に1回は、トックリーが顔を出す(阿部さん 2027-01-01)。お酒をすすめない言葉(toku)だけ。Zの話は、その回を数えない(数えると、出ない言葉ができる) */
