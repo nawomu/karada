@@ -9871,6 +9871,14 @@ test('版246 入り直し: 前に使ったIDの窓は、体重の言葉が食い
   assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub], ['直し', undefined]); assert.strictEqual(n1, 1);
   srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 3 }); await syncPull(A); syncStop(A); A.run('save()'); const n2 = await told(); assert.strictEqual(srv.rows.get(id).data.pub, 'flow', '直していなければ、公開のまま'); assert.strictEqual(n2, 0);
 });
+test('版246 入り直し: つなぎ終わる前に何か保存しても、やめている間に直した公開中の日記は、公開で出さない', async () => {
+  for (const mid of [0, 1]) {
+    const { srv, A } = await syncReady(), id = 'post-2026-03-15-m0', e = srv.rows.get(id); srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 1 }); await syncPull(A);
+    syncStop(A); A.run("S.days[TODAY()].notes[0].text='直し';save()"); const seen = [], put = srv.put; srv.put = (i, d, k, data, ...r) => { if (i === id) seen.push(data.pub); return put.call(srv, i, d, k, data, ...r); };
+    const j = syncJoin(A); if (mid) A.run("food(0,vec({kcal:1}),{id:'mid1',n:'と中'});save()"); await j; await settleNet();
+    assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub, A.run('S.days[TODAY()].notes[0].pub')], ['直し', undefined, undefined], 'つなぐ途中の保存 ' + mid); assert(!seen.includes('flow'), '1度も公開で送らない');
+  }
+});
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const only = process.env.ONLY; // ONLY=名前の一部 で、直している所のテストだけを見る(公開の前は、必ず全部)
 // 全部の食品をさがす重いテスト(1つ20〜50秒)を先に配り、1つの組に固まらないようにする
