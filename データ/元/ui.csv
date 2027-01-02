@@ -1986,6 +1986,10 @@ cf.amount,量,Amount,2台で同じ記録がぶつかった時(流れの図 4-8)�
 cf.fine,栄養素など、細かい所がちがいます。,They differ only in details such as nutrients.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.again,選んでいる間に、中身が変わりました。もう一度、選んでください。,This record changed while you were choosing. Please choose again.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.done,選んだ方を残しました。,Kept the one you chose.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.page,プロフィールだけに公開,Profile only,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認。pub=page
+cf.hidden,ちがうのは数字だけです。数字を隠す設定なので、ここには出していません。,"Only the numbers differ. Your settings hide them, so they’re not shown here.",2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.back,ひとつ前の選び方を、もう一方に変える,Switch my last choice,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.backed,ひとつ前の記録を、もう一方に変えました。,Switched your last choice to the other one.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.stop.one,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} record is still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.stop.other,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} records are still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.out,どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。,"Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.",2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
