@@ -36,6 +36,7 @@ const SHEETS = [
     { k: 'name', need: 1, sql: 'sn_member.name', note: '公開用の名前' },
     { k: 'bio', sql: 'sn_member.bio', note: '自己紹介(空でよい。やめた人は空)' },
     { k: 'face', sql: 'sn_member.face', note: '顔の絵の番号(SNSFACES の鍵。空は表示名の1字。やめた人は空)' },
+    { k: 'nut', sql: 'sn_member.nut', note: '食事の栄養素を見せる印(1=見せる。やめた人は空。列は server/draft_nut.sql が足す)' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: 'on / left / stopped' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: 'はじめて参加した時' },
     { k: 'goal', sql: '', note: '持たない。設定のタイプを読む(下書きは _sn_type)' },
@@ -48,6 +49,7 @@ const SHEETS = [
     { k: 'name', need: 1, sql: 'sn_member.name', note: '' },
     { k: 'bio', sql: 'sn_member.bio', note: '' },
     { k: 'face', sql: 'sn_member.face', note: '' },
+    { k: 'nut', sql: 'sn_member.nut', note: '' },
     { k: 'state', need: 1, sql: 'sn_member.state', note: '' },
     { k: 'joined', need: 1, sql: 'sn_member.joined_at', note: '' },
     { k: 'agreed', need: 1, sql: 'sn_member.agreed_at', note: '決まりと年齢に印を付けた時' },
@@ -128,8 +130,8 @@ function lineup(snap) {
   const bad = (sheet, kind, msg) => issues.push({ sheet, kind, msg });
   const fyi = (sheet, msg) => notes.push({ sheet, msg });
   const rows = {
-    people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, face: p.face, state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
-    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, face: T.me.face, state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left, seen: T.me.seen }] : [],
+    people: T.people.map(p => ({ who: p.who, name: p.name, bio: p.bio, face: p.face, nut: p.nut ? 1 : '', state: p.state, joined: p.joined, goal: p.type && p.type.goal, pace: p.type && p.type.pace, tags: p.type && p.type.tags, demo: p.demo ? 1 : '', rec: p.rec })),
+    me: T.me ? [{ who: T.me.who, name: T.me.name, bio: T.me.bio, face: T.me.face, nut: T.me.nut ? 1 : '', state: T.me.state, joined: T.me.joined, agreed: T.me.agreed, left: T.me.left, seen: T.me.seen }] : [],
     posts: T.posts.map(e => ({ who: e.who, id: e.id, day: e.day, slot: e.slot, at: e.at, text: e.text, ats: e.ats, names: e.names, photo: e.photo, pub: e.pub, out: e.out, nth: e.nth, mark: e.mark })),
     out: Object.keys(T.out || {}).map(id => ({ id, at: T.out[id] })),
     follow: T.follow.map(r => ({ a: r[0], b: r[1], at: r[2] })),
@@ -315,6 +317,7 @@ const problems = snap => lineup(snap).issues.map(i => `${i.sheet}: ${i.kind} ${i
 
 /* ===== 下書きの列(server/draft_sns.sql)と、見本の列の対応 ===== */
 /* 下書きの「create table」と「alter table … add column」から、表.列 の一覧を作る */
+const DRAFTS = ['draft_sns.sql', 'draft_nut.sql'];   // 列を作る・足す下書き
 function sqlColumns(sql) {
   const out = [];
   for (const m of sql.matchAll(/^create table public\.(\w+) \([^\n]*\n([\s\S]*?)\n\);/gm)) for (const line of m[2].split('\n')) {
@@ -402,14 +405,14 @@ function monkeySnaps(seed, steps) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-module.exports = { COLLECT, SHEETS, DRAFTONLY, KINDS, lineup, problems, counts, sqlColumns, mapProblems, mapTable, show, toCsv, writeCsv, startSnap, monkeySnaps };
+module.exports = { COLLECT, SHEETS, DRAFTONLY, DRAFTS, KINDS, lineup, problems, counts, sqlColumns, mapProblems, mapTable, show, toCsv, writeCsv, startSnap, monkeySnaps };
 
 if (require.main === module) {
   const argv = process.argv.slice(2), has = n => argv.includes('--' + n);
   const opt = (n, def) => { const i = argv.indexOf('--' + n); return i < 0 || argv[i + 1] === undefined || argv[i + 1].startsWith('--') ? def : argv[i + 1]; };
   if (has('map')) {
     console.log(mapTable());
-    const p = mapProblems(fs.readFileSync(path.join(ROOT, 'server', 'draft_sns.sql'), 'utf8'), fs.readFileSync(path.join(ROOT, 'server', 'schema.sql'), 'utf8'));
+    const p = mapProblems(DRAFTS.map(f => fs.readFileSync(path.join(ROOT, 'server', f), 'utf8')).join('\n'), fs.readFileSync(path.join(ROOT, 'server', 'schema.sql'), 'utf8'));
     if (p.length) { console.error('\n下書きとの食い違い:\n  ' + p.join('\n  ')); process.exit(1); }
     process.exit(0);
   }

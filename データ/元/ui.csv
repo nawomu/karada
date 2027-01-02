@@ -398,6 +398,10 @@ today.week.title,7日間で見ると、そろそろ,Over 7 days: time for these,
 today.otherDay,{day}を見ています ・ 今日へ,Viewing {day} · Go to today,今日の画面。今日でない日を開いている時の帯。英語は未確認
 today.week.pct,7日間の平均は目標の{n}%,7-day average: {n}% of target,同上。英語は未確認
 today.week.full,今日のカロリーはもう十分です。明日からで大丈夫です。,You have enough calories today. Tomorrow is fine.,同上。英語は未確認
+daynut.open,栄養素をぜんぶ見る,See all nutrients,今日の画面の「食べた」の箱の中のボタン。英語は未確認
+daynut.title,{day}の栄養素,{day}: nutrients,栄養素の窓の題。英語は未確認
+daynut.all,1日ぜんぶ,Whole day,栄養素の窓の切りかえ。英語は未確認
+daynut.of,1日の目標の{n}%,{n}% of daily target,栄養素の窓。1食の分。英語は未確認
 today.nut.today,{day}の分は{n},{day}: {n},今日の画面。数日の平均で足りない栄養素に、その日の分だけの%を並べる。英語は未確認
 today.nut.cap,{day}だけで上限の{n},{day} alone: {n} of the limit,今日の画面。数日の平均は範囲内でも、その日だけで上限をこえたとき。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認
@@ -446,8 +450,6 @@ diary.write,日記を書く,Write an entry,「みんな」の右下の丸いボ�
 diary.empty,食事や運動の「日記」のボタンから書くと、{title}ができます。,Write with the Diary buttons on meals and exercise to start: {title}.,日記(今日の画面と日記の流れ)。英語は未確認
 diary.photo.zoom,{name}の写真を大きく見る,Enlarge photo: {name},日記(今日の画面と日記の流れ)。英語は未確認
 diary.dayComments,1日へのコメント,Comments on the day,日記(今日の画面と日記の流れ)。英語は未確認
-diary.totalOf,{day}の合計,Total for {day},日記(今日の画面と日記の流れ)。英語は未確認
-diary.netPart,差し引き(運動の{n}%を引く),Net ({n}% of exercise subtracted),日記(今日の画面と日記の流れ)。英語は未確認
 today.l7.full,記録あり,Logged,今日の画面の日付の並び。英語は未確認
 today.l7.part,少しだけ記録,Partly logged,今日の画面の日付の並び。英語は未確認
 today.last7,直近7日のうち {days} 記録,Logged {days} of the last 7,今日の画面の日付の並び。英語は未確認
@@ -1586,11 +1588,6 @@ rec.left.other,あと{n}食で、3つそろいます,{n} more meals for all 3,�
 rec.all,3つ、そろいました,All 3 collected,記録の日数とその日の星(今日の画面の小さい1行。元は dayStars)。英語は未確認。星が3つそろった日
 sns.tab,みんな,Everyone,みんなの日記(SNS。試し)。英語は未確認。下のメニューの字
 sns.title,みんなの日記,Everyone’s diary,みんなの日記(SNS。試し)。英語は未確認
-sns.try.title,試している機能,Features in testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出し
-sns.try.on,「みんなの日記」を試す,Try “Everyone’s diary”,みんなの日記(SNS。試し)。英語は未確認。設定の切りかえ
-sns.try.now,試しています,Testing,みんなの日記(SNS。試し)。英語は未確認。設定の欄の見出しの右
-sns.try.note,作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。,"This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.",みんなの日記(SNS。試し)。英語は未確認。設定の切りかえの下
-sns.try.note.live,作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。,"This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.",みんなの日記(SNS。試し)。英語は未確認。設定の説明(IDのある人。無い人は sns.try.note)
 sns.feel.joy,うれしい,Happy,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.love,すてき,Lovely,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんが選んだ6つ
 sns.feel.sad,たいへんだったね,That sounds hard,みんなの日記(SNS。試し)。英語は未確認。気持ちの絵(元は SNSFEELS)。2026-12-29 阿部さんと選んだ5つ(仮)
@@ -1640,6 +1637,16 @@ sns.flow.today.other,今日は{n}人が記録しました。あなたもどう�
 sns.flow.todayMe,今日は、あなたをふくめて{n}人が記録しました,"{n} people have logged today, including you",みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。自分も今日の食事を記録している時(2人以上)
 sns.flow.todayFirst,今日の1人目は、あなたです,You’re the first to log today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。今日、記録したのが自分だけの時
 sns.hint,{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。,{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
+sns.nut.open,栄養素を見る,See nutrients,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.chip,栄養素,Nutrients,日記のカードの、食べた物の右のボタン。英語は未確認
+sns.nut.also,「食事の栄養素」を「見せる」にしているので、栄養素の合計とカロリーは見えます。,"You chose to show meal nutrients, so total nutrients and calories are visible.",「カロリーは出ません」の文の後。英語は未確認
+sns.nut.title,{name}さんの{meal},{name}’s {meal},みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.base,「%」は、あなたの1日の目標とくらべた数です。,“%” is compared with your own daily targets.,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.gone,この日記の栄養素は、もう見られません。,Nutrients for this entry are no longer available.,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.h,食事の栄養素,Meal nutrients,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.on,見せる,Show,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.off,見せない,Don’t show,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.note,「見せる」にすると、公開中の食事の日記に、その食事の栄養素の合計が付きます。品ごとの量は出ませんが、食べた量の見当はつきます。いつでも切れます。,"Your published meals will show total nutrients. Amounts of each item stay hidden, but people could guess how much you ate. You can turn this off anytime.",みんなの日記の、食事の栄養素。英語は未確認
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
 sns.empty.follow,フォロー中の人の日記は、まだありません。友だちは、その人の「みんな」→「プロフィール」→「QRを見せる」を読むと、フォローできます。「{all}」で、気になる人も見つけられます。,"No diaries from people you follow yet. To follow a friend, scan the code under their Community → Profile → Show my QR. You can also find people under “{all}”.",みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時
@@ -1934,6 +1941,7 @@ meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をし
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
 sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
 sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
+sns.join.needId,参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。,"You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.",IDの無い人が「みんな」を開いた時の案内。英語は未確認
 sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
 sns.rejoin,クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。,Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.,同じIDで入り直した時。英語は未確認
@@ -1969,6 +1977,7 @@ wt.move.go,移して保存する,Move and save,体重の窓のボタン。英語
 wt.moved,体重を{day}へ移しました,Weight moved to {day},体重を別の日へ移した時の帯。英語は未確認
 wt.moved.over,体重を{day}へ移しました({a}→{b}{u}),Weight moved to {day} ({a}→{b}{u}),体重を別の日へ移した時の帯。英語は未確認
 wt.del,この日の体重を消す,Delete this day’s weight,体重の窓。英語は未確認
+diary.gone,この日記は、もうありません。,This diary entry is gone.,読む窓を開こうとした時、ほかの端末などで消えていた。英語は未確認
 diary.more,ほか{n}つ,{n} more,今日の画面の日記の行。足した文が2つ以上の時。英語は未確認
 diary.ph.mine,自分だけに見えます,Only you can see this,日記の写真の上の印。英語は未確認
 food.already,{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。,Already in {meal}. Change the amount here. To add another tap the circle in the list.,一覧から、もう入っている品を押した時。英語は未確認

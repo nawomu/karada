@@ -202,7 +202,7 @@ function step(app, ctx) {
   h.setNow(h.getNow() + 1000 + r.int(60000));
   if (SNSMODE && r.chance(0.2)) return snsMove(app);
   if (r.chance(0.04)) { // 端末の「戻る」。窓が無ければ外へ出るだけなので、押さない
-    app.settle(); if (app.run('winN()')) app.back(); return '端末の「戻る」'; }
+    app.settle(); if (app.run('winN()+pageN()')) app.back(); return '端末の「戻る」'; }
   const { acts, fields, open } = controls(app);
   if (x < 0.55 && acts.length) {
     let list = acts.filter(a => !SKIP.has(a.act));
@@ -360,7 +360,7 @@ async function runSeed(seed) {
     try {
       did = step(ctx.app, ctx);
       ctx.app.flush();
-      if (ctx.app.hist) { ctx.app.settle(); const w = ctx.app.run('winN()'), i = ctx.app.hist.i; if (w !== i || ctx.app.hist.left) throw new Error(`窓の数と履歴の段が合わない: 窓${w} 履歴${i}`); }
+      if (ctx.app.hist) { ctx.app.settle(); const w = ctx.app.run('winN()+pageN()'), i = ctx.app.hist.i; if (w !== i || ctx.app.hist.left) throw new Error(`窓の数と履歴の段が合わない: 窓と重ねた画面${w} 履歴${i}`); }
       if (SNSMODE) for (let i = 0; i < 12; i++) await null;   // 裏側の返事(約束)を、次の手の前に届ける
       log.push(`${n}: ${did}`);
       if (has('trace')) console.log(`${n}: ${did}`);

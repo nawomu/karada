@@ -168,13 +168,13 @@ html[lang=en] .lgnm small:not(.up){font-size:.24em}
 .item .nm small{display:block;color:var(--sub);font-size:12px}
 .item .nm small.inl{display:inline}
 .item .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px;border:1px solid var(--edge)}
-.item.exi{flex-wrap:wrap;row-gap:6px} .exb{flex:1 0 100%;display:flex;align-items:center;gap:10px} .exb .mbtn{height:44px} .item.exi .delb{top:8px;margin-top:0} /* 運動の行は2段。上は名前・kcal・×(食事の行と同じ場所)、下は「修正」と「日記」 */
+.item.exi,.item.fd{flex-wrap:wrap;row-gap:4px} .exb{flex:1 0 100%;display:flex;align-items:center;gap:10px} .exb .mbtn{height:44px} .item.exi .delb,.item.fd .delb{top:8px;margin-top:0} /* 食事と運動の行は2段。上は名前・kcal・×、下は「修正」(食事は左に量と栄養素、運動は右に「日記」) */
+.famt{flex:1;min-width:0;font-size:12px;line-height:1.6;color:var(--sub);cursor:pointer} .famt .am{font-size:15px;color:var(--ink);margin-right:6px} .famt span{white-space:nowrap}
 .item button.nm{text-align:left;min-height:40px}
 .item button.nm small::after{content:" ›"} .item button.nm small.inl2::after{content:none}
-.am.ed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;color:var(--ink)} .am.ed svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round} .item.fd .nm small .am.ed::after{content:none}
 .item{position:relative} .delb{display:none;position:absolute;right:48px;top:50%;margin-top:-22px;height:44px;min-width:76px;padding:0 14px;border-radius:999px;background:var(--warn);color:var(--bg);font-weight:700;font-size:14px} .item.arm .delb{display:block;animation:delin .18s ease-out} .item.arm>.num,.item.arm>.pbtn{visibility:hidden} .item.arm .x{color:var(--ink);border:1px solid var(--edge)} @keyframes delin{from{transform:translateX(24px);opacity:0}}
 .mbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 11px;border:1px solid var(--food);border-radius:999px;color:var(--food);font-size:14px;font-weight:700;white-space:nowrap} .mbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .mbtn.mc{padding:0 14px;border-color:var(--edge);color:var(--ink);font-weight:400} .mfold .mc,.mfold[open] .mo{display:none} .mfold[open] .mc{display:inline-flex} .chips.fr{flex-wrap:wrap;overflow:visible} .chips.fr .chip{padding-left:10px;padding-right:10px}
-.item.fd>.num{flex:none;width:72px;text-align:right;align-self:flex-start;margin-top:1px} .item.fd .nm small{margin-right:-82px;line-height:1.6} .item.fd .nm small span{white-space:nowrap} .item.fd .nm small .am{margin-right:4px} .item.fd .nm small .am::after{content:" ›"} .item.fd button.nm small:not(.inl)::after{content:none} .item.fd .nm small b{margin-left:1px;color:var(--ink);font-weight:600} /* 栄養素の行は、カロリーの下まで使う(72+すき間10) */
+.item.fd>.num{flex:none;width:72px;text-align:right}
 .askl .rtag{margin:0 0 4px} .askl .askt{display:block} .askl button.nm small::after{content:none}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
 .aiw summary{position:relative;font-size:14px} .aiw .pip{position:static;flex:none;border:0;width:10px;height:10px}
@@ -666,6 +666,8 @@ img[data-ph]:not([src]){visibility:hidden}
 .cobar{margin-top:14px;padding:12px;border-radius:12px;background:var(--field)} .cobar p{margin:0 0 10px;font-size:14px} .cobar .btn{width:100%;min-height:44px}
 .dph{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--field)}
 .dph img{display:block;width:100%;height:100%;object-fit:cover}
+.dline{margin:0;border-radius:0;background:none;padding:4px 0;border-top:1px dashed var(--line)} .dline .num{color:var(--sub);font-weight:400} .dline .dn{flex:none;max-width:7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .dline .pth{margin:0} .dline .phno,.dline img:not([src]){display:none} .dline .dchev{flex:none;color:var(--sub)} .dline .rtag{flex:none} .rtag .newtag{margin:0 0 0 6px} .rtag.nw{color:var(--ink)}
+.dph:has(.phno){aspect-ratio:auto;min-height:44px;cursor:default} .drgo{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin:16px 0 4px} .drgo .mbtn{height:44px}
 .dtx{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .drec{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--field);font-size:13px;color:var(--sub)}
 .drec div{display:flex;justify-content:space-between;gap:10px}
@@ -689,6 +691,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
+.hero[data-act]{cursor:pointer} .dngo{order:3;width:100%;justify-content:center;height:44px;margin:8px 0 10px} .dntabs{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0;margin:0;gap:6px} .dntabs .chip{min-height:40px;padding:8px 11px}
 .fnut .nut{min-height:0} .fnut .grp:first-child{border-top:0;padding-top:0;margin-top:6px}
 .how summary{min-height:40px;font-size:13px;font-weight:400;color:var(--sub)} .how .note{margin:0 0 8px}
 .chatfull{margin:4px 4px 12px}
@@ -733,7 +736,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .phno.fth{display:flex}
 .more{width:100%;min-height:48px;margin-bottom:12px}
 .diary,.diary .dpost{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
-/* ===== みんなの日記(試し)。試しのスイッチを入れた人にだけ出る画面の形 ===== */
+/* ===== みんなの日記の画面の形 ===== */
 .snsbar{justify-content:flex-start;gap:10px} .snsbar h1{flex:1;min-width:0} .snsgear{display:flex;align-items:center;gap:5px} .snsgear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .snsb{flex:none;min-height:40px;padding:10px 9px} .snstop h1{min-width:0;overflow-wrap:anywhere} .snstop .dc{flex:none;gap:6px;margin-left:6px}
 .snspull{height:0;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--sub)} .snspull .b,.snspull.snsgo .a{display:none} .snspull.snsgo .b{display:inline;color:var(--ink)}
@@ -755,6 +758,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .snsbody{position:relative;display:flex;flex-direction:column;margin:0;pointer-events:none} .snsbody .snsph{pointer-events:auto} /* 名前の押す所(40px)の下に少し重なるので、文は押す所をふさがない */
 .phme{display:flex;width:max-content;align-items:center;gap:5px;margin:6px 0 0;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700} .phme svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round} .snsph .phme{position:absolute;left:8px;bottom:8px;margin:0}
 .snsph{position:relative;display:block;width:100%;min-height:44px;aspect-ratio:4/3;max-height:260px;margin:8px 0 2px;order:1;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--field)} .snsph img{display:block;width:100%;height:100%;object-fit:cover}
+#sheet .snsauto+.pubh,#sheet .note+.pubh,#sheet .snsauto{margin-top:20px} .snsnr{display:flex;align-items:center;gap:10px} .snsnr .snsnames{flex:1;min-width:0} .snsnut{flex:none;min-height:40px;margin:2px 0 2px auto;pointer-events:auto}
 .snstx{min-width:0} .snstx .dtx{margin:0 0 2px;font-size:16px;line-height:1.5}
 .snsnames{margin:2px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .snsr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px} .snsfs,.snsgs{display:flex;gap:4px} .snsgs{margin-left:-4px;align-items:center} .snsgs small{font-size:12px;color:var(--sub);margin-right:2px} .snsfs{flex-basis:100%} .snsfs[hidden]{display:none} .snsr .snsfo[aria-expanded="true"]{background:var(--field)} .snsr .snsfo svg{width:22px;height:22px;fill:none;stroke:var(--sub);stroke-width:1.7;stroke-linecap:round} .snsfs .rb{border-color:transparent;background:none}
@@ -813,6 +817,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <nav>
   <button data-act="tab" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></button>
   <button data-act="tab" data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-act="tab" data-v="sns"></button>
   <button data-act="tab" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></button>
   <button data-act="tab" data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 </nav>
@@ -822,7 +827,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
 <div class="dlg" id="dlg" hidden></div>
 
-<script src="foods-jp-co.js?v=396138024e"></script>
+<script src="foods-jp-co.js?v=789099fe5e"></script>
 <script>
 /* ===== エラーの控え =====
    どこかで止まったら、文・場所・時刻を、この端末に20件まで残す(記録の中身は入れない)。kanri.html の「点検」で見られる */
@@ -1232,6 +1237,10 @@ const WORDS={
 'today.otherDay':['{day}を見ています ・ 今日へ','Viewing {day} · Go to today'],
 'today.week.pct':['7日間の平均は目標の{n}%','7-day average: {n}% of target'],
 'today.week.full':['今日のカロリーはもう十分です。明日からで大丈夫です。','You have enough calories today. Tomorrow is fine.'],
+'daynut.open':['栄養素をぜんぶ見る','See all nutrients'],
+'daynut.title':['{day}の栄養素','{day}: nutrients'],
+'daynut.all':['1日ぜんぶ','Whole day'],
+'daynut.of':['1日の目標の{n}%','{n}% of daily target'],
 'today.nut.today':['{day}の分は{n}','{day}: {n}'],
 'today.nut.cap':['{day}だけで上限の{n}','{day} alone: {n} of the limit'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
@@ -1280,8 +1289,6 @@ const WORDS={
 'diary.empty':['食事や運動の「日記」のボタンから書くと、{title}ができます。','Write with the Diary buttons on meals and exercise to start: {title}.'],
 'diary.photo.zoom':['{name}の写真を大きく見る','Enlarge photo: {name}'],
 'diary.dayComments':['1日へのコメント','Comments on the day'],
-'diary.totalOf':['{day}の合計','Total for {day}'],
-'diary.netPart':['差し引き(運動の{n}%を引く)','Net ({n}% of exercise subtracted)'],
 'today.l7.full':['記録あり','Logged'],
 'today.l7.part':['少しだけ記録','Partly logged'],
 'today.last7':['直近7日のうち {days} 記録','Logged {days} of the last 7'],
@@ -2420,11 +2427,6 @@ const WORDS={
 'rec.all':['3つ、そろいました','All 3 collected'],
 'sns.tab':['みんな','Everyone'],
 'sns.title':['みんなの日記','Everyone’s diary'],
-'sns.try.title':['試している機能','Features in testing'],
-'sns.try.on':['「みんなの日記」を試す','Try “Everyone’s diary”'],
-'sns.try.now':['試しています','Testing'],
-'sns.try.note':['作っている途中の機能です。今は、見本の人たちと、この端末の中だけで動きます。日記は、ほかの人には送られません。切ると、元の画面に戻ります。','This feature is still being built. For now it runs only on this device, with sample people. Your diary is not sent to anyone. Turn it off to go back to the usual screens.'],
-'sns.try.note.live':['作っている途中の機能です。参加して「{all}」にした日記は、ほかの人に見えます。参加するまでは、だれにも見えません。スイッチを切ると元の画面に戻りますが、公開した日記は、公開のまま残ります。','This feature is still being built. Once you join, entries set to “{all}” are visible to other people. Until you join, nobody can see them. Turning this off brings back the usual screens, but public entries stay public.'],
 'sns.feel.joy':['うれしい','Happy'],
 'sns.feel.love':['すてき','Lovely'],
 'sns.feel.sad':['たいへんだったね','That sounds hard'],
@@ -2474,6 +2476,16 @@ const WORDS={
 'sns.flow.todayMe':['今日は、あなたをふくめて{n}人が記録しました','{n} people have logged today, including you'],
 'sns.flow.todayFirst':['今日の1人目は、あなたです','You’re the first to log today'],
 'sns.hint':['{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。','{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.'],
+'sns.nut.open':['栄養素を見る','See nutrients'],
+'sns.nut.chip':['栄養素','Nutrients'],
+'sns.nut.also':['「食事の栄養素」を「見せる」にしているので、栄養素の合計とカロリーは見えます。','You chose to show meal nutrients, so total nutrients and calories are visible.'],
+'sns.nut.title':['{name}さんの{meal}','{name}’s {meal}'],
+'sns.nut.base':['「%」は、あなたの1日の目標とくらべた数です。','“%” is compared with your own daily targets.'],
+'sns.nut.gone':['この日記の栄養素は、もう見られません。','Nutrients for this entry are no longer available.'],
+'sns.nut.h':['食事の栄養素','Meal nutrients'],
+'sns.nut.on':['見せる','Show'],
+'sns.nut.off':['見せない','Don’t show'],
+'sns.nut.note':['「見せる」にすると、公開中の食事の日記に、その食事の栄養素の合計が付きます。品ごとの量は出ませんが、食べた量の見当はつきます。いつでも切れます。','Your published meals will show total nutrients. Amounts of each item stay hidden, but people could guess how much you ate. You can turn this off anytime.'],
 'sns.off':['電波が戻ったら新しくなります。今は、前に読んだ分を出しています。','This will refresh when you’re back online. Showing what you read earlier.'],
 'sns.off.none':['電波が戻ったら、ここに日記が出ます。','Diaries will appear here once you’re back online.'],
 'sns.empty.follow':['フォロー中の人の日記は、まだありません。友だちは、その人の「みんな」→「プロフィール」→「QRを見せる」を読むと、フォローできます。「{all}」で、気になる人も見つけられます。','No diaries from people you follow yet. To follow a friend, scan the code under their Community → Profile → Show my QR. You can also find people under “{all}”.'],
@@ -2768,6 +2780,7 @@ const WORDS={
 'today.lack.food':['{food}など','e.g. {food}'],
 'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
+'sns.join.needId':['参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。','You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.'],
 'sns.join.early':['IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.'],
 'sns.moved':['ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。','Sharing was changed on another device. This entry stays private.'],
 'sns.rejoin':['クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。','Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.'],
@@ -2803,6 +2816,7 @@ const WORDS={
 'wt.moved':['体重を{day}へ移しました','Weight moved to {day}'],
 'wt.moved.over':['体重を{day}へ移しました({a}→{b}{u})','Weight moved to {day} ({a}→{b}{u})'],
 'wt.del':['この日の体重を消す','Delete this day’s weight'],
+'diary.gone':['この日記は、もうありません。','This diary entry is gone.'],
 'diary.more':['ほか{n}つ','{n} more'],
 'diary.ph.mine':['自分だけに見えます','Only you can see this'],
 'food.already':['{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。','Already in {meal}. Change the amount here. To add another tap the circle in the list.'],
@@ -6459,7 +6473,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.249'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.253'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -11230,11 +11244,11 @@ const BUILDS=[["oden","おでん",["おでん"],"jp-0750",[["大根","1個",[["j
 ["mala","マーラータン",["マーラータン","マーラー湯","麻辣湯","麻辣燙","マーラータン火鍋"],"jp-13213",[["からむスープ","1杯分",[["jp-2013",40],["jp-0594",4]],1],["春雨","1玉",[["jp-1223",80]],0],["中華めん","半玉",[["jp-0328",110]],0],["牛肉","薄切り1枚",[["jp-0140",30]],0],["ラム肉","薄切り1枚",[["jp-1845",25]],0],["豚バラ","1枚",[["jp-0111",25]],0],["白菜","葉1枚",[["jp-1400",70]],0],["もやし","1つかみ",[["jp-0639",40]],0],["チンゲン菜","1/2株",[["jp-0205",40]],0],["えのき","1/4袋",[["jp-1555",25]],0],["きくらげ","3枚",[["jp-0168",30]],0],["しいたけ","1個",[["jp-1560",15]],0],["れんこん","2切れ",[["jp-0182",25]],0],["じゃがいも","2切れ",[["jp-1205",30]],0],["パクチー","1つかみ",[["jp-0249",5]],0],["豆腐","1切れ",[["jp-0274",50]],0],["湯葉","1つかみ",[["jp-0303",30]],0],["えび団子","1個",[["jp-22689",23]],0],["えび","1尾",[["jp-0021",15]],0],["いか","2切れ",[["jp-0022",20]],0],["うずら卵","1個",[["jp-0158",10]],0],["ウインナー","1本",[["jp-1833",20]],0],["スープを飲んだ","半分",[["jp-2013",150],["jp-0594",5],["jp-0681",5]],0]]]];
 const MOTO=['jp-0609','jp-0679','jp-1210','jp-2012','jp-2016','jp-2017','jp-2019','jp-2028','jp-2045','jp-2046']; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す
 const SUPPL=['jp-5145','jp-5146','jp-5147','jp-5148','jp-5149','jp-5150','jp-5151','jp-7544','jp-7545','jp-7546','jp-7547','jp-7548','jp-7558','jp-7559','jp-7569']; // サプリメント(foods.csv の「グループ」)。並べ替えでも、100gでなく飲む量で見せる
-const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010','jp-0013','jp-0014','jp-0015','jp-0016','jp-0017','jp-0018','jp-0019','jp-0021','jp-0022','jp-0023','jp-0024','jp-0036','jp-0065','jp-0085','jp-0100','jp-0101','jp-0103','jp-0106','jp-0107','jp-0108','jp-0113','jp-0150','jp-0153','jp-0160','jp-0161','jp-0162','jp-0164','jp-0165','jp-0171','jp-0172','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0187','jp-0189','jp-0196','jp-0198','jp-0200','jp-0204','jp-0211','jp-0215','jp-0242','jp-0264','jp-0267','jp-0273','jp-0274','jp-0276','jp-0277','jp-0278','jp-0280','jp-0281','jp-0283','jp-0285','jp-0287','jp-0302','jp-0317','jp-0321','jp-0326','jp-0333','jp-0334','jp-0335','jp-0338','jp-0369','jp-0370','jp-0371','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0382','jp-0390','jp-0405','jp-0406','jp-0426','jp-0520','jp-0557','jp-0558','jp-0667','jp-0688','jp-1238','jp-1301','jp-1386','jp-1467','jp-1511','jp-1602','jp-1713','jp-1736']); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
+const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010','jp-0013','jp-0014','jp-0015','jp-0016','jp-0018','jp-0019','jp-0021','jp-0022','jp-0023','jp-0024','jp-0036','jp-0065','jp-0100','jp-0101','jp-0103','jp-0106','jp-0107','jp-0108','jp-0113','jp-0150','jp-0153','jp-0159','jp-0160','jp-0161','jp-0162','jp-0164','jp-0165','jp-0171','jp-0172','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0187','jp-0189','jp-0196','jp-0198','jp-0200','jp-0204','jp-0211','jp-0215','jp-0242','jp-0264','jp-0267','jp-0273','jp-0274','jp-0276','jp-0277','jp-0278','jp-0280','jp-0281','jp-0283','jp-0285','jp-0287','jp-0302','jp-0317','jp-0321','jp-0326','jp-0333','jp-0334','jp-0335','jp-0338','jp-0369','jp-0370','jp-0371','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0382','jp-0390','jp-0405','jp-0406','jp-0426','jp-0520','jp-0557','jp-0558','jp-0667','jp-0688','jp-1238','jp-1301','jp-1386','jp-1467','jp-1511','jp-1602','jp-1713','jp-1736']); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
 const VEGA=new Set(['jp-0159','jp-0160','jp-0161','jp-0162','jp-0163','jp-0164','jp-0165','jp-0166','jp-0167','jp-0168','jp-0169','jp-0170','jp-0171','jp-0172','jp-0173','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0179','jp-0180','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0186','jp-0187','jp-0188','jp-0189','jp-0190','jp-0191','jp-0192','jp-0193','jp-0194','jp-0195','jp-0196','jp-0197','jp-0198','jp-0199','jp-0200','jp-0201','jp-0202','jp-0203','jp-0204','jp-0205','jp-0206','jp-0207','jp-0208','jp-0209','jp-0210','jp-0211','jp-0212','jp-0213','jp-0214','jp-0215','jp-0216','jp-0217','jp-0218','jp-0219','jp-0220','jp-0221','jp-0222','jp-0223','jp-0224','jp-0225','jp-0226','jp-0227','jp-0228','jp-0229','jp-0230','jp-0231','jp-0232','jp-0233','jp-0234','jp-0235','jp-0236','jp-0237','jp-0238','jp-0239','jp-0240','jp-0241','jp-0242','jp-0243','jp-0244','jp-0245','jp-0246','jp-0247','jp-0248','jp-0249','jp-0250','jp-0251','jp-0252','jp-0253','jp-0254','jp-0255','jp-0256','jp-0257','jp-0258','jp-0259','jp-0260','jp-0261','jp-0262','jp-0263','jp-0264','jp-0265','jp-0266','jp-0267','jp-0268','jp-0269','jp-0270','jp-0271','jp-0272','jp-0273','jp-0274','jp-0275','jp-0276','jp-0277','jp-0278','jp-0279','jp-0280','jp-0281','jp-0282','jp-0291','jp-0292','jp-0293','jp-0294','jp-0295','jp-0296','jp-0297','jp-0298','jp-0299','jp-0300','jp-0301','jp-0302','jp-0303','jp-0304','jp-0305','jp-0333','jp-0334','jp-0335','jp-0365','jp-0366','jp-0367','jp-0368','jp-0369','jp-0370','jp-0371','jp-0372','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0378','jp-0379','jp-0380','jp-0381','jp-0382','jp-0383','jp-0384','jp-0385','jp-0386','jp-0387','jp-0388','jp-0389','jp-0390','jp-0391','jp-0392','jp-0393','jp-0394','jp-0395','jp-0396','jp-0397','jp-0398','jp-0399','jp-0400','jp-0401','jp-0402','jp-0403','jp-0404','jp-0405','jp-0406','jp-0407','jp-0408','jp-0409','jp-0410','jp-0411','jp-0441','jp-0442','jp-0443','jp-0444','jp-0445','jp-0446','jp-0447','jp-0448','jp-0471','jp-0533','jp-0534','jp-0535','jp-0536','jp-0537','jp-0538','jp-0539','jp-0540','jp-0542','jp-0543','jp-0544','jp-0545','jp-0546','jp-0547','jp-0548','jp-0559','jp-0560','jp-0561','jp-0562','jp-0563','jp-0564','jp-0565','jp-0566','jp-0567','jp-0568','jp-0569','jp-0570','jp-0571','jp-0572','jp-0573','jp-0574','jp-0575','jp-0576','jp-0577','jp-0578','jp-0579','jp-0580','jp-0581','jp-0582','jp-0583','jp-0584','jp-0585','jp-0633','jp-0634','jp-0635','jp-0636','jp-0637','jp-0638','jp-0639','jp-0640','jp-0641','jp-0642','jp-0643','jp-0644','jp-0645','jp-0646','jp-0647','jp-0648','jp-0649','jp-0650','jp-0654','jp-0655','jp-0659','jp-0672','jp-0673','jp-0674','jp-0675','jp-0782','jp-0783','jp-0784','jp-0785','jp-0786','jp-0788','jp-0789','jp-0790','jp-0791','jp-0792','jp-1198','jp-1199','jp-1200','jp-1201','jp-1202','jp-1203','jp-1204','jp-1205','jp-1206','jp-1207','jp-1208','jp-1209','jp-1210','jp-1211','jp-1212','jp-1213','jp-1214','jp-1215','jp-1216','jp-1217','jp-1218','jp-1219','jp-1220','jp-1221','jp-1222','jp-1223','jp-1224','jp-1225','jp-1226','jp-1227','jp-1228','jp-1229','jp-1230','jp-1231','jp-1232','jp-1233','jp-1234','jp-1235','jp-1236','jp-1237','jp-1238','jp-1239','jp-1240','jp-1241','jp-1242','jp-1243','jp-1244','jp-1245','jp-1246','jp-1247','jp-1248','jp-1249','jp-1250','jp-1251','jp-1252','jp-1253','jp-1254','jp-1255','jp-1256','jp-1257','jp-1258','jp-1259','jp-1260','jp-1261','jp-1262','jp-1263','jp-1264','jp-1265','jp-1266','jp-1267','jp-1268','jp-1269','jp-1270','jp-1271','jp-1272','jp-1273','jp-1274','jp-1275','jp-1276','jp-1277','jp-1278','jp-1279','jp-1280','jp-1281','jp-1282','jp-1283','jp-1284','jp-1285','jp-1286','jp-1287','jp-1288','jp-1289','jp-1290','jp-1291','jp-1292','jp-1293','jp-1294','jp-1295','jp-1296','jp-1297','jp-1298','jp-1299','jp-1300','jp-1301','jp-1302','jp-1303','jp-1304','jp-1305','jp-1306','jp-1307','jp-1308','jp-1309','jp-1310','jp-1311','jp-1312','jp-1313','jp-1314','jp-1315','jp-1316','jp-1317','jp-1318','jp-1319','jp-1320','jp-1321','jp-1322','jp-1323','jp-1324','jp-1325','jp-1326','jp-1327','jp-1328','jp-1329','jp-1330','jp-1331','jp-1332','jp-1333','jp-1334','jp-1335','jp-1336','jp-1337','jp-1338','jp-1339','jp-1340','jp-1341','jp-1342','jp-1343','jp-1344','jp-1345','jp-1346','jp-1347','jp-1348','jp-1349','jp-1350','jp-1351','jp-1352','jp-1353','jp-1354','jp-1355','jp-1356','jp-1357','jp-1358','jp-1359','jp-1360','jp-1361','jp-1362','jp-1363','jp-1364','jp-1365','jp-1366','jp-1367','jp-1368','jp-1369','jp-1370','jp-1371','jp-1372','jp-1373','jp-1374','jp-1375','jp-1376','jp-1377','jp-1378','jp-1379','jp-1380','jp-1381','jp-1382','jp-1383','jp-1384','jp-1385','jp-1386','jp-1387','jp-1388','jp-1389','jp-1390','jp-1391','jp-1392','jp-1393','jp-1394','jp-1395','jp-1396','jp-1397','jp-1398','jp-1399','jp-1400','jp-1401','jp-1402','jp-1403','jp-1404','jp-1405','jp-1406','jp-1407','jp-1408','jp-1409','jp-1410','jp-1411','jp-1412','jp-1413','jp-1414','jp-1415','jp-1416','jp-1417','jp-1418','jp-1419','jp-1420','jp-1421','jp-1422','jp-1423','jp-1424','jp-1425','jp-1426','jp-1427','jp-1428','jp-1429','jp-1430','jp-1431','jp-1432','jp-1433','jp-1434','jp-1435','jp-1436','jp-1437','jp-1438','jp-1439','jp-1440','jp-1441','jp-1442','jp-1443','jp-1444','jp-1445','jp-1446','jp-1447','jp-1448','jp-1449','jp-1450','jp-1451','jp-1452','jp-1453','jp-1454','jp-1455','jp-1456','jp-1457','jp-1458','jp-1459','jp-1460','jp-1461','jp-1462','jp-1463','jp-1464','jp-1465','jp-1466','jp-1467','jp-1468','jp-1469','jp-1470','jp-1471','jp-1472','jp-1473','jp-1474','jp-1475','jp-1476','jp-1477','jp-1478','jp-1479','jp-1480','jp-1481','jp-1482','jp-1483','jp-1484','jp-1485','jp-1486','jp-1487','jp-1488','jp-1489','jp-1490','jp-1491','jp-1492','jp-1493','jp-1494','jp-1495','jp-1496','jp-1497','jp-1498','jp-1499','jp-1500','jp-1501','jp-1502','jp-1503','jp-1504','jp-1505','jp-1506','jp-1507','jp-1508','jp-1509','jp-1510','jp-1511','jp-1512','jp-1513','jp-1514','jp-1515','jp-1516','jp-1517','jp-1518','jp-1519','jp-1520','jp-1521','jp-1522','jp-1523','jp-1524','jp-1525','jp-1526','jp-1527','jp-1528','jp-1529','jp-1530','jp-1531','jp-1532','jp-1533','jp-1534','jp-1535','jp-1536','jp-1537','jp-1538','jp-1539','jp-1540','jp-1541','jp-1542','jp-1543','jp-1544','jp-1545','jp-1546','jp-1547','jp-1548','jp-1549','jp-1550','jp-1551','jp-1552','jp-1553','jp-1554','jp-1555','jp-1556','jp-1557','jp-1558','jp-1559','jp-1560','jp-1561','jp-1562','jp-1563','jp-1564','jp-1565','jp-1566','jp-1567','jp-1568','jp-1569','jp-1570','jp-1571','jp-1572','jp-1573','jp-1574','jp-1575','jp-1576','jp-1577','jp-1578','jp-1579','jp-1580','jp-1979','jp-1980','jp-1981','jp-1982','jp-1983','jp-1984','jp-1985','jp-1986','jp-1987','jp-1988','jp-1989','jp-1990','jp-1991','jp-1992','jp-1993','jp-13657','jp-14053','jp-14054','jp-14055','jp-14056','jp-14057','jp-14058','jp-14059','jp-14060','jp-14061','jp-15430','jp-15431','jp-15432','jp-15433','jp-15434','jp-15435','jp-15436','jp-15437','jp-15438','jp-15439','jp-15440','jp-15457','jp-15458','jp-15459','jp-15460','jp-15461','jp-15462','jp-15463','jp-15464','jp-15465','jp-15466']); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)
 // ▲表から作る:BUILDS
 // ▼表から作る:CO (ここは自動で作る。手で直さない。会社の商品のファイル foods-jp-co.js の番号)
-const COV='396138024e';
+const COV='789099fe5e';
 // ▲表から作る:CO
 /* 会社の商品は別のファイル(foods-jp-co.js)。すぐ上の <script> が先に読む。番号が合うときだけ、ふつうの食品の後ろにつなぐ(古い物・新しい物を混ぜない)。
    読めなかったときは、ふつうの食品だけで動く。記録は栄養の数字と食品の番号を自分で持っているので、変わらない。coBar が知らせて、読み直せる */
@@ -11462,8 +11476,6 @@ const SETTINGS={
   aiBox:{on:'sync',added:true,keep:true,ok:v=>v==null||typeof v==='string',init:()=>undefined,clean:v=>v===null?null:typeof v==='string'&&/^[A-Za-z0-9+/=]{40,200}$/.test(v)?v:undefined},
   kcal0:{on:'sync',added:true,keep:true,ok:v=>v==null||okKcal(v),init:()=>undefined,clean:v=>v===null||okKcal(v)?v:undefined}, // 1日の目安を手で変える前の数。戻したら null
   pace:{on:'sync',added:true,keep:true,ok:v=>v==null||isObj(v),init:()=>undefined,clean:v=>cleanPace(v)}, // 決めた「減らすペース」。やめたら null
-  // 「みんなの日記」を試すスイッチ。入れた時だけ true を持つ(入れていない人の保存の形は、前と同じ)。端末だけ。見るのは snsOn() の1か所
-  snsTry:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>v===true?true:undefined}, // local: 書き出しの読みこみで変えない(この端末で、本人が押した時だけ変わる)
   // 人のページへのリンク(#u=)を開いた控え。参加が終わるまで持つ(作ったばかりのIDは、数日は参加できないため)。その人のページを開いた時・30日たった時に消す
   snsGo:{on:'device',keep:true,local:true,init:()=>undefined,clean:v=>isObj(v)&&WHORE.test(v.who)&&okDate(v.day)?{who:v.who,day:v.day}:undefined},
   // みんなの日記の、公開の設定。どちらも true/false を書き残す(消すと、ほかの端末に前の値が残るため)
@@ -11681,6 +11693,7 @@ const fixRow=f=>{if(!Array.isArray(f)||(f.length!==33&&f.length!==34))return f;c
 const fixV=x=>((x&&(x.items||x.foods))||[]).forEach(e=>{if(e&&Array.isArray(e.v)){if(e.v.length===33)e.v.length=32;else if(e.v.length>N.length)e.v.length=N.length}});
 let yearUp=false; // 開いた時に、年齢の区分が動いていた。知らせたら消す(yearSaid)
 function migrate(){if(!S.my||typeof S.my!=='object'||Array.isArray(S.my))S.my={};
+  delete S.snsTry; // 版251までの「みんなの日記」を試すスイッチ。今は、だれにでも出す
   S.exRate=exMoved(S.exRate); // 端末に保存してあった値は cleanState を通らないので、ここで読みかえる
   if(Array.isArray(S.myFoods))S.myFoods=S.myFoods.map(fixRow);
   Object.values(S.days||{}).forEach(fixV);(Array.isArray(S.sets)?S.sets:[]).forEach(fixV);
@@ -11901,12 +11914,14 @@ const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を�
 const dayCap=i=>![IX.kcal,IX.p,IX.f,IX.c,IX.sug,IX.sat,IX.salt].includes(i);
 /* その日に食べた分(st。上限と比べる量 cp)に1食足しても、1日の上限をこえない食べ物だけにする */
 const safeFoods=(foods,T,st)=>{const cap=N.map((_n,j)=>j).filter(j=>dayCap(j)&&T[j][1]!=null);return foods.filter(f=>{const u=unitOf(f),g=(u?u[1]:100)/100;return cap.every(j=>st[j]+capRow(f,j)*g<=T[j][1])})};
+/* 上から n 個。同じ分類ばかりになる時は、最後の1つを、ほかの分類の一番の物にかえる(ビタミンDが魚3つにならず、みそ汁に足せるきのこも出る。阿部さん 2027-01-02) */
+const mixTop=(L,n)=>{const a=L.slice(0,n),o=a.length>1&&a.every(x=>x.f[1]===a[0].f[1])&&L.find(x=>x.f[1]!==a[0].f[1]);return o?[...a.slice(0,-1),o]:a};
 function suggFor(i,T,foods,n=3){const l=T[i][0];
-  return foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
+  return mixTop(foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1||(!uo&&f[1]!==CAT.mine))return null; // 1食の量を決めていない表の食品(乾物・粉など)は、100gで勧めない
    
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&capRow(f,j)*g/100>u)return null} // 1食で上限を超える食品は勧めない
-    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+150)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k).slice(0,n).sort((a,b)=>b.a-a.a)} // 同じ名前の仲間(生・ゆで)は1つだけ
+    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+150)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k),n).sort((a,b)=>b.a-a.a)} // 同じ名前の仲間(生・ゆで)は1つだけ
 const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-id="${esc(rowKey(c.f))}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
 // 今日の画面の「とるとよいもの」は読むだけ(押して入れる物は、栄養素の窓の suggChips)
 const suggLine=(c,i)=>`<p class="sgl">${c.map(c=>`${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small>`).join(dot())||t('food.noSugg')}</p>`;
@@ -12049,9 +12064,10 @@ function barScroll(){if(!document.documentElement)return;const C=document.body.c
   if(down&&y-barAt>BARDOWN)barSet(true);else if(!down&&barAt-y>BARUP)barSet(false)}
 if(typeof addEventListener==='function'){addEventListener('scroll',barScroll,{passive:true});document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('nav,.datebar.top'))barSet(false)})}
 function render(){
-  if(barTab!==tab){barTab=tab;barY=barAt=0;barSet(false)}
+  if(barTab!==tab){if(barTab==='sns')snsShut();barTab=tab;barY=barAt=0;barSet(false)}
+  navSoon(); // 「みんな」の人のページ・さがす画面も、「戻る」の段に数える(pageN)
   cmFlush(); // 日や画面を移ったら、見せた分は「見た」にする
-  if(tab==='sns'&&!snsOn())tab='today'; // 試しのスイッチを切ったら、「みんな」の画面は無い
+  snsSync(); // IDを作った・やめた後に、「みんな」の用意を合わせる
   document.body.classList.toggle('nofab',tab==='goals'||tab==='settings'); // 数字を直す画面では、「＋」が欄に重なるので出さない
   document.body.classList.toggle('sns',tab==='sns'); // 「みんな」の画面では、右下の「＋」を出さない(カードの反応の所に重なるため)
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);b.classList.toggle('past',on&&tab==='today'&&cur!==TODAY());b.setAttribute('aria-current',on?'page':'false')});
@@ -12521,8 +12537,9 @@ function foodNut(f,g){const T=targets(),v=rowV(f);let none=false;
 const barsOn=q=>document.querySelectorAll(q+' [data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
 /* 何から摂ったか:見ている日々(ks)の記録を、食品ごと(番号)に足して、多い順に並べる。決めるのは、ここ1か所(今日の画面の行の下の3つと、行を押した窓の内訳が、同じ物を読む)。
    all=[名前, 量の合計](0より多い物だけ。出す名前は、いちばん新しい記録のもの)/ no=数値の無い食品 / total=all の合計。1日あたりにするのは、読む側(k で割る) */
-function nutSources(i,ks){const by=new Map(),no=new Map();
-  ks.forEach(d=>getDay(d).foods.forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
+const mealFoods=(d,m)=>getDay(d).foods.filter(e=>m<0||e.m===m); // m=-1 は1日ぜんぶ
+function nutSources(i,ks,m=-1){const by=new Map(),no=new Map();
+  ks.forEach(d=>mealFoods(d,m).forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
   const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {all,no,total:all.reduce((a,r)=>a+r[1],0)}}
 const NUTFROM=3; // 今日の画面の行の下に出す数
 function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};
@@ -12573,7 +12590,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn" hidden data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button>${other?`<button class="dayband" data-act="goto" data-k="${TODAY()}">${t('today.otherDay',{day:rel?t('common.relDate',{rel,date:fmtDate(cur,'md')}):label(cur)})}</button>`:''}</div>
   ${note}${cfLine()}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
-  <div class="card"><div class="hero">${top}${bar}${nums}${day.foods.length?`<div class="mtd">${meterRows(meterOf(vs),day.foods.reduce((a,e)=>Math.max(a,e.m),0),'d')}</div>`:''}</div>
+  <div class="card"><div class="hero"${day.foods.length?' data-act="daynut" data-m="-1"':''}>${top}${bar}${nums}${day.foods.length?`<div class="mtd">${meterRows(meterOf(vs),day.foods.reduce((a,e)=>Math.max(a,e.m),0),'d')}</div><button class="mbtn dngo" data-act="daynut" data-m="-1">${t('daynut.open')}<span aria-hidden="true">›</span></button>`:''}</div>
     ${why}${planHint(lo0,hi0)}${cur===TODAY()?weightTop():''}
   </div>${lack}${zLine(state)}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
@@ -12603,9 +12620,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
     h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+aiGoneLine(mi)+
-      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am ed">${amtFull(e)}${PICO}</span>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        ${delTwo('delfood',e.id,esc(foodNm(e)))}</div>`).join(''):mealEmpty(mi,m))+
-      (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" style="margin-right:18px" data-act="selopen" data-m="${mi}">${t('sel.open')}</button><button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
+      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+        ${delTwo('delfood',e.id,esc(foodNm(e)))}<div class="exb"><span class="famt" data-act="editfood" data-id="${esc(e.id)}">${e.rough?'':`<b class="am">${amtFull(e)}</b>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}`}</span><button class="mbtn" data-act="editfood" data-id="${esc(e.id)}" aria-label="${t('common.editNamed',{name:esc(foodNm(e))})}">${PICO}${t('common.edit')}</button></div></div>`).join(''):mealEmpty(mi,m))+
+      (its.length?`<button class="link" style="margin-right:18px" data-act="daynut" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" style="margin-right:18px" data-act="selopen" data-m="${mi}">${t('sel.open')}</button><button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
   });
   h+=undoCard(cur)+trashCard(cur)+boardCard(cur)+diaryCard(cur); // 伝言板と日記は食事の欄のすぐ下。上に置くと、食べた量とブロッコZが下がる(阿部さん 2026-12-28)
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r0(r.eat),lineTop(r)))),isNow=cur===TODAY();
@@ -12652,7 +12669,7 @@ const postBlank=(k,p)=>!!(p&&p.post&&!p.text&&!p.ph&&!slotHas(k,p.post)&&!cmsOf(
 /* 枠の行に出すのは、いちばん新しく足した文(足した事が、見て分かるように) */
 const sayN=n=>(n.ats||[]).filter(Boolean).length,lastSay=n=>{const L=n.text.split('\n'),at=(n.ats||[]).reduce((p,x,i)=>x?i:p,0);return L.slice(at).find(x=>x.trim())||L.find(x=>x.trim())};
 function postLine(k,key){const n=postOf(k,key);if(!n||k>TODAY()||postBlank(k,n))return '';const c=cmsOf(k,key).length;
-  return (n.text||n.ph||c?`<button class="pline" data-act="post" data-k="${key}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">${t('diary.sr')}</span>${esc(lastSay(n)||(n.ph?t('common.photo'):''))}</span>${sayN(n)>1?`<span class="rtag">${t('diary.more',{n:sayN(n)-1})}</span>`:''}${c?`<span class="rtag">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c}</span>`:''}</button>`:'')+pubRow(k,n)}
+  return (n.text||n.ph||c?`<button class="pline" data-act="dread" data-d="${k}" data-k="${esc(key)}">${n.ph?photoImg(n.id,'t','pth',''):''}<span class="tx"><span class="sr">${t('diary.sr')}</span>${esc(lastSay(n)||(n.ph?t('common.photo'):''))}</span>${sayN(n)>1?`<span class="rtag">${t('diary.more',{n:sayN(n)-1})}</span>`:''}${c?`<span class="rtag">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c}</span>`:''}</button>`:'')+pubRow(k,n)}
 /* グー・ブー・気持ちは、人が人に返す物(フォロワーなど)。AIの伝言とコメントには出さない。AIには「返事を書く」で返す。
    人どうしの場所ができるまでは、どこにも出さない(付けた印のデータと仕組みは残す) */
 let REACTON=false;
@@ -12664,7 +12681,7 @@ function reactRow(c,k){if(!REACTON)return '';const b=(f,v,text)=>`<button class=
 function setReact(k,id,f,v){const n=((S.days[k]||{}).notes||[]).find(n=>n.id===id&&isCm(n));if(!n)return;n.ai=true; // 受け口 0.9.11 までのメモには ai が無く、そのままだと読み直した時に反応が落ちる
  const x=f==='gb'?+v:v;
   if(n[f]===x)delete n[f];else if(reactX({[f]:x})[f]!==undefined)n[f]=x;
-  if(f==='em')feelOpen='';popId=null;save();keepRender();boardKeep();boardDraw()}
+  if(f==='em')feelOpen='';popId=null;save();keepRender();boardKeep();boardDraw();dreadAgain()}
 /* 意味の説明は、「わかった」を押すまで出す(この端末だけ) */
 const reactHint=()=>!REACTON||S.reactHint?'':`<div class="note rhint">${t('react.hint',{good:t('react.good'),bad:t('react.bad')})}<br><button class="link" data-act="rhint">${t('react.ok')}</button></div>`;
 /* 設定に出す、直近30日のグーとブーの数(AIの名前ごと) */
@@ -12693,20 +12710,24 @@ const postText=p=>p?piecesOf(p).map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="
 function chatBtn(k){return chatsOf(k).length<CHATMAX?`<button class="btn ghost chatbtn" data-act="chat">${t('diary.chat.write')}</button>`:`<p class="note chatfull">${t('diary.chat.full',{n:CHATMAX,edit:t('common.edit')})}</p>`}
 const dedit=(act,at)=>`<button class="chip dedit" data-act="${act}" ${at}>${PICO}${t('common.edit')}</button>`; // 日記の「修正」。食事・運動・雑談で同じ形
 const dayBtns=k=>`<div class="duobtn">${chatBtn(k)}${cardBtn(k)}</div>`;
+/* 今日の画面の日記は、1件1行(阿部さん 2027-01-02「全部縦長になっちゃって、ここに必要かな」「タップしたら見れるとかならまだわかる」)。押すと、読む窓 diaryRead が開く。
+   key=m0〜m3・x:運動の番号・chat・day(1日へのコメント)。id は雑談の時だけ要る(雑談は1日に何件もある) */
+const diaryName=(k,key)=>key==='chat'?t('common.chat'):key==='day'?t('diary.dayComments'):slotName(k,key);
+function diaryRow(k,key,p,c){const nw=c.some(cmIsNew),tx=p?lastSay(p)||(p.ph?t('common.photo'):''):c.length?c[c.length-1].text:'';
+  return `<button class="pline dline${p&&p.id===popId?' pop':''}" data-act="dread" data-d="${k}" data-k="${esc(key)}" data-id="${p?esc(p.id):''}">${p&&p.at?`<b class="num">${p.at}</b>`:''}<b class="dn">${esc(diaryName(k,key))}</b><span class="tx">${esc(tx)}</span>${c.length?`<span class="rtag${nw?' nw':''}">AI<span class="sr">${t('diary.aiCommentSr')}</span> ${c.length}${nw?`<span class="newtag">${t('diary.cm.new')}</span>`:''}</span>`:''}${p&&p.ph?photoImg(p.id,'t','pth',''):''}<span class="dchev" aria-hidden="true">›</span></button>`}
+/* 読む窓。開いた時に、その日記のコメントを「見た」にする。窓の中でコメントを消した時は dreadAgain で書き直し、日記が無くなっていたら閉じる */
+let dr=null;
+function diaryRead(k,key,id){dr={k,key,id};if(!diaryDraw()){dr=null;return tell(t('diary.gone'))}openSheet();photoShow()}
+function diaryDraw(){const {k,key,id}=dr,one=slotsOf(k).find(x=>x.key===key&&(key!=='chat'||x.p.id===id)),p=one&&one.p,c=key==='day'?cmsOf(k,'day'):one?one.c:[];if(!one&&!c.length)return false;
+  const name=diaryName(k,key),m=/^m[0-3]$/.test(key)&&getDay(k).foods.some(e=>e.m===+key[1])?+key[1]:-1;
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${esc(name)}</h3>${closeBtn()}</div><div class="sh-b" id="drb"><div class="dh"><b class="num">${label(k)}${p&&p.at?' '+p.at:''}</b>${pubTag(p)}</div>${p&&p.ph?`<button class="dph" data-act="zoom" data-k="${k}" data-id="${esc(p.id)}" aria-label="${t('diary.photo.zoom',{name:esc(name)})}">${photoImg(p.id,'f','','')}</button>`:''}${postText(p)}${key==='chat'||key==='day'?'':slotRecord(k,key)}${c.length?reactHint():''}${c.map(x=>cmRow(x,false,k)).join('')}
+    <div class="drgo">${m<0?'':`<button class="mbtn" data-act="daynut" data-m="${m}">${t('meal.view',{meal:MEALS[m]})}</button>`}${p?`<button class="mbtn" data-act="${key==='chat'?'chat':'post'}" ${key==='chat'?`data-id="${esc(p.id)}"`:`data-k="${esc(key)}"`}>${PICO}${t('common.edit')}</button>`:''}</div></div>`;
+  cmSee(c.map(x=>x.id));cmPaint();return true}
+function dreadAgain(){if(!dr||!$('#drb'))return;if(diaryDraw())photoShow();else{dr=null;closeSheet()}}
 function diaryCard(k){if(k>TODAY())return cardBtn(k);
   const ns=diaryNotes(k),title=k===TODAY()?t('diary.title.today'):t('diary.title.day');
   if(!ns.length)return `<p class="note dempty">${t('diary.empty',{title})}</p>${dayBtns(k)}`;
-  const slots=slotsOf(k);
-  const day=getDay(k),x=totals(day),dc=cmsOf(k,'day');
-  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>`+(ns.some(n=>n.re)?reactHint():'')+
-    slots.map(({key,p,c})=>{
-      if(key==='chat')return `<div class="dpost${p.id===popId?' pop':''}"><div class="dh">${p.at?`<b class="num">${p.at}</b>`:''}<h3>${t('common.chat')}</h3>${pubTag(p)}${dedit('chat',`data-id="${esc(p.id)}"`)}</div>${postText(p)}</div>`;
-      const name=slotName(k,key);
-      return `<div class="dpost${p&&p.id===popId?' pop':''}"><div class="dh">${p&&p.at?`<b class="num">${p.at}</b>`:''}<h3>${esc(name)}</h3>${pubTag(p)}${p?dedit('post',`data-k="${key}"`):''}</div>`+
-        (p&&p.ph?`<button class="dph" data-act="zoom" data-id="${esc(p.id)}" aria-label="${t('diary.photo.zoom',{name:esc(name)})}">${photoImg(p.id,'f','','')}</button>`:'')+
-        postText(p)+slotRecord(k,key)+c.map(x=>cmRow(x,false,k)).join('')+'</div>'}).join('')+
-    (dc.length?`<div class="dpost"><div class="dh"><h3>${t('diary.dayComments')}</h3></div>${dc.map(x=>cmRow(x,false,k)).join('')}</div>`:'')+
-    (!S.hideK&&(day.foods.length||day.ex.length)?`<div class="dpost"><div class="dh"><h3>${t('diary.totalOf',{day:k===TODAY()?t('common.today'):t('common.thisDay')})}</h3></div><div class="drec"><div><span>${t('common.eaten')}</span><b class="num">${r0(x.t[IX.kcal])}kcal</b></div><div><span>${t('common.burned')}</span><b class="num">${x.ex}kcal</b></div><div><span>${exRate()<100?t('diary.netPart',{n:exRate()}):t('common.net')}</span><b class="num">${netOf(x)}kcal</b></div></div></div>`:'')+
+  return `<div class="card diary"><div class="sec-h"><h2>${title}</h2></div>${slotsOf(k).map(({key,p,c})=>diaryRow(k,key,p,c)).join('')}${cmsOf(k,'day').length?diaryRow(k,'day',null,cmsOf(k,'day')):''}`+
     dayBtns(k)+'</div>'}
 
 /* ===== 日記の流れ(履歴の中の見方) =====
@@ -12970,7 +12991,7 @@ function aiWatch(){clearTimeout(aiWait);if(aiIO){aiIO.disconnect();aiIO=null}con
   if(typeof IntersectionObserver!=='function')return go();
   const el=$('#view .aiw');if(!el)return;aiIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)go();else clearTimeout(aiWait)}),{rootMargin:'-60px 0px -80px 0px'});aiIO.observe(el)}
 function cmWatch(){aiWatch();if(cmIO){cmIO.disconnect();cmIO=null}const at=cmAt();if(!at||document.hidden)return;
-  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)&&!(x.memo&&at==='flow')).forEach(x=>cmShown(x.id))}
+  if(typeof IntersectionObserver!=='function'){const ks=at==='flow'?flowDays().slice(0,flowN):[cur];return cmNew().filter(x=>ks.includes(x.k)&&x.memo===(at!=='flow')).forEach(x=>cmShown(x.id))}
   cmIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!document.hidden&&e.target.dataset.new)cmShown(e.target.dataset.new)}),{rootMargin:'-60px 0px -80px 0px'});
   document.querySelectorAll('#view .dcm[data-new]').forEach(el=>cmIO.observe(el))}
 /* 印を消す。入力中の欄やスクロールの位置が変わらないように、画面は作り直さない */
@@ -12985,9 +13006,9 @@ function cmPaint(){const u=cmNew(),days=new Set(u.map(x=>x.k)),ids=new Set(u.map
 /* 上の1行から:いちばん新しい日の日記へ */
 function boardGo(k){cur=k;tab='today';render();const c=$('#view .card.board');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
 function cmGo(k){cur=k;tab='today';render();
-  const card=$('#view .card.diary'),c=$('#view .dcm[data-new]');if(!card||!card.scrollIntoView)return;
-  const far=c&&c.getBoundingClientRect().bottom-card.getBoundingClientRect().top>innerHeight-160; // 日記が長くて新しいコメントが画面に入らないときは、その投稿まで
-  (far?c.closest('.dpost'):card).scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
+const card=$('#view .card.diary'),c=cmNew().filter(x=>x.k===k&&!x.memo).pop(),n=c&&(S.days[k].notes||[]).find(x=>x.id===c.id);
+  if(card&&card.scrollIntoView)card.scrollIntoView({block:'start'});
+  if(n)diaryRead(k,n.re||'day')}
 
 /* ===== 写真(この端末の中だけ) =====
    IndexedDB 'karada-photos' に、投稿の id をかぎにして {full:長辺960px, thumb:320px} を置く。
@@ -13223,6 +13244,25 @@ function narashiCard(){
     <p class="note">${t('hist.narashi.foot')}</p></details>`;
 }
 /* 何から摂ったか:栄養素の行を押すと出る。量は画面の行と同じく、見ている日の1日あたり。span があれば、今日までの span 日の平均に入れる日で出す */
+/* 栄養素を全部見る窓(阿部さん 2027-01-02)。1日ぜんぶ・数日の平均・食事ごとを、同じ窓で切りかえる。入口は、今日の「食べた」の箱と、食事のカードの「◯◯の栄養素を見る」。
+   dnM:-1=その日ぜんぶ、-2=数日の平均(下の栄養素のカードと同じ nutRows)、0〜3=食事。1食だけの時は、少なめ・多めの色も言葉も付けない(1食で、足りないとは言えないため) */
+let dnM=-1;
+function dayNut(m){dnM=m;$('#sheet').innerHTML=`<div class="sh-h"><h3>${t('daynut.title',{day:cur===TODAY()?t('common.today'):t('common.thisDay')})}</h3>${closeBtn()}</div><div class="sh-b" id="dnb"></div>`;openSheet();dayNutDraw()}
+function dayNutDraw(){const vs=viewStats(),T=targets(),m=dnM,dw=cur===TODAY()?t('common.today'):t('common.thisDay'),its=mealFoods(cur,m),L=meterOf(vs),K=L[0],hk=S.hideK;
+  const tabs=[[-1,t('daynut.all')],...(vs.multi&&vs.k>1?[[-2,(SPANS.find(x=>x[0]===S.span)||SPANS[0])[1]]]:[]),...MEALS.map((n,i)=>[i,n])];
+  let h='',any=false;
+  if(m===-2){const R=nutRows(vs,dw);h=GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(i=>R.row(i,true).h).join('')}`).join('');any=R.any}
+  else if(its.length){const x=totals({foods:its,ex:[]});
+    const row=i=>{const kc=i===IX.kcal,[l,u]=T[i],base=kc?null:goalOf(T,i),no=its.every(e=>valOf(e,i)==null),v=x.t[i],hid=kc&&hk,pc=a=>r0(a/base*100)+'%',st=m<0&&!kc&&!no&&nutState(v,l,u,x.cp[i])==='over'?'over':'';if(x.miss[i]&&!no)any=true;
+      const eat=no||hid?'':nutSources(i,[cur],m).all.slice(0,NUTFROM).map(([n,a])=>[n,base?pc(a):fmt(a,i)+N[i][2]]).filter(y=>parseFloat(y[1])>0).map(([n,y])=>`<span>${t('today.nut.from',{food:esc(n.replace(/\(.*?\)/g,'')),n:y})}</span>`).join(dot());
+      return nutRow(i,{l,u,v:hid?0:v,st,txt:no?t('look.none'):base?`<b class="pc num">${pc(v)}</b>${st?' '+WORD.over:''}`:'',word:no||hid?'—':'',of:base?'/'+fmt(base,i):'',miss:x.miss[i]&&!no,plain:true,eat})};
+    const one=y=>{const g=goalOf(T,y.i);return `<div class="mtr"><span class="lb">${N[y.i][1]}</span><b class="num v">${y.pm[m]&&!y.parts[m]?'—':`${mfmt(y.parts[m])}<small>${y.pm[m]?t('meter.atLeast',{n:N[y.i][2]}):N[y.i][2]}</small>`}</b>${meterBar(y,m,'n')}<span class="tx">${g?t('daynut.of',{n:`<b class="num">${r0(y.parts[m]/g*100)}</b>`}):''}</span></div>`};
+    h=(m<0?mealMeter(-1):`<section class="mtc" aria-label="${MEALS[m]}">${hk?'':`<p class="mtk"><small>${MEALS[m]}</small><b class="num">${r0(K.parts[m])}</b><span>${K.none?'kcal':`/ ${r0(K.u)} kcal`}</span></p>${meterBar(K,m,'n')}`}${L.slice(1).map(one).join('')}</section>`)+
+      GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(row).join('')}`).join('')}
+  else h=`<div class="empty">${t('common.noRecords')}</div>`;
+  $('#dnb').innerHTML=`<div class="chips dntabs" role="group" aria-label="${t('common.nutrients')}">${tabs.map(([v,l])=>`<button class="chip${v===m?' on':''}" data-act="dntab" data-m="${v}" aria-pressed="${v===m}">${l}</button>`).join('')}</div>
+    <div class="fnut">${h}${its.length?`<p class="note">${t('today.nut.band')}<br>${m===-2?t('today.nut.avg',{day:dw,n:vs.k}):t('meal.base.snack')}${any?'<br>'+t('today.nut.missing'):''}</p>`:''}</div>`;
+  $('#dnb').scrollTop=0;setTimeout(()=>barsOn('#dnb'),30)}
 function nutSheet(i,span){
   const V=span?spanStats(span):viewStats(),{T,ks,k,sum,avg,lo,hi,miss}=V,[,name,unit]=N[i],dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const {t:tot,ex,multi}=V,unk=span&&unknownShare(i,ks)>1/3;
@@ -13845,7 +13885,7 @@ function vSettings(){
   ${hkCard()}
   ${missCard()}
   <div class="card">${ckBtn('foodreq',reqOn(),t('foodreq.title'))}<p class="note">${t('foodreq.note')}</p><p class="note">${t('foodreq.soon')}</p></div>
-  ${setFold('settry',t('sns.try.title'),snsOn()?t('sns.try.now'):'',`<div class="sects"><div>${ckBtn('snstry',snsOn(),t('sns.try.on'))}<p class="note">${snsLive()?t('sns.try.note.live',{all:t('sns.pub.all')}):t('sns.try.note')}</p></div>${snsMember()?`<div><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}</div>`)}
+  ${snsMember()?`<div class="card"><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}
   ${setFold('setdata',t('settings.data'),t('setdata.hint'),`
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
     <div class="duobtn"><button class="btn" data-act="export">${t('settings.export')}</button><button class="btn ghost" data-act="import">${t('settings.import')}</button></div>
@@ -13861,14 +13901,14 @@ function vSettings(){
 }
 
 /* ===== みんなの日記(SNS。試し) =====
-   設計は 調査/SNS_最初の版の設計.md。試しのスイッチ(設定の snsTry)を入れた人にだけ出る。入れていない人は、ここの物を動かさない(下のメニュー・保存・通信は前と同じ)。
+   設計は 調査/SNS_最初の版の設計.md。だれにでも出る。IDの無い人には案内だけを出し、裏側は呼ばない(保存・通信をしない)。
    ・データの口は snsApi の1か所。画面は snsApi.flow() のように呼ぶ。返事の形と、断る時の言葉は、server/draft_sns.sql の頭の一覧と同じ。
    ・裏側は、今は「見本」(snsMock)だけ。本物に差しかえる所は snsBack の1か所。
    ・日記の写しは作らない。公開・非公開は、日記1件の pub('flow'=公開 / 無し=非公開。'page' は前の版の「ページだけ」で、古い日記にだけ残る=プロフィールにだけ出る)。付ける所は setPub の1か所。
    ・上限の数は LIMITS の sns〜、言葉は言葉の表の sns.〜、気持ちの絵は SNSFEELS、通報の理由は SNSWHYS、見本の人と日記は SNSDEMO。
    ・端末に置く物:SNSKEY(サーバーの「自分」の返事の写し)と SNSMOCKKEY(見本の裏側の状態)。どちらも記録 S の外で、クラウドにも書き出しにも入らない。 */
 const WHOLINK='#u=',SNSGODAYS=30; // 人のページへのリンクの印と、控えを持つ日数
-const snsOn=()=>S.snsTry===true; // 試しのスイッチを見る所は、ここ1か所
+const snsOn=()=>snsLive()||lsGet(SNSDEMOKEY)==='1'; // 裏側を呼べるか。IDのある人は本物。IDの無い人は呼べない(右の印は、見本の裏側で動かすテスト用。画面からは立たない)
 /* 気持ちの絵(この中から1つ。相手に届く)。[鍵, 絵, 名前]。鍵は小文字の英字(サーバーは形だけを見る)。
    AIのコメントに付ける FEELS とは別の物(あちらは受け口 server/mcp.ts と同じ並び。人どうしでは使わない) */
 const SNSFEELS=[['joy','😄',t('sns.feel.joy')],['love','🥰',t('sns.feel.love')],['sad','😥',t('sns.feel.sad')],['shock','😱',t('sns.feel.shock')],['good','👍',t('sns.feel.good')]]; // 2026-12-29 に阿部さんと選んだ5つ(まだ仮。経緯と挙がった候補は 確認事項.md)。気持ちを伝える4つと、いいね(👍 は「了解」「オッケー」の意味でも使える。となりのグーは、押すと二重丸 gooMark になって見分けがつく 2026-12-31)。怒りの絵は入れない(届くと、責められたと読めるため)
@@ -13886,11 +13926,11 @@ const SNSFACES=[['','',t('sns.face.letter')],
 const CHARA={mash:["#b9814a",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><path d="M276 30C344 44 446 180 452 240Q454 272 422 272L130 272Q98 272 100 240C106 180 208 44 276 30Z"/></g><g transform="translate(298 246)"><g><path fill="var(--cut)" transform="rotate(14) scale(1.1) translate(-200 -268)" d="M200 262C184 246 150 246 134 262C126 270 118 262 122 252C108 276 126 294 154 290C176 288 192 278 200 270C208 278 224 288 246 290C274 294 292 276 278 252C282 262 274 270 266 262C250 246 216 246 200 262Z"/></g></g><circle cx="270" cy="188" r="15" fill="var(--cut)"/><circle cx="324" cy="202" r="15" fill="var(--cut)"/></g></g>'],kari:["#f1f1ea",'<g transform="translate(-21 -6) scale(.82)"><g><polygon points="248,296 120,257 136,286 106,311 250,316" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"></polygon><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g fill="currentColor"><g transform="translate(276 180) rotate(6) scale(1.2 1.2) translate(-256 -130)"><path d="M140 90H370V165H140Z"/><circle cx="122" cy="158" r="46"/><circle cx="152" cy="104" r="48"/><circle cx="208" cy="68" r="50"/><circle cx="278" cy="60" r="52"/><circle cx="342" cy="92" r="50"/><circle cx="386" cy="150" r="46"/><circle cx="184" cy="166" r="40"/><circle cx="254" cy="176" r="42"/><circle cx="326" cy="166" r="40"/></g></g><g transform="rotate(19 302.3 207.2)"><rect x="206" y="175" width="192" height="64" fill="var(--cut)"/><circle cx="275.5" cy="207.2" r="16" fill="currentColor"/><circle cx="329" cy="207.2" r="16" fill="currentColor"/></g><text x="322" y="172" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(19 322 150.7)">K</text><g transform="rotate(17 256 360)"><rect x="212" y="352" width="88" height="15" fill="var(--cut)"/></g></g></g>'],mf:["#566076",'<polygon points="136,226 112,394 288,394 264,226" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><polygon points="130,222 84,170 150,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><polygon points="270,222 316,170 250,196" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><ellipse cx="200" cy="304" rx="126" ry="96" fill="currentColor"/><circle cx="200" cy="152" r="80" fill="currentColor"/><rect x="140" y="24" width="120" height="76" rx="14" fill="currentColor"/><ellipse cx="200" cy="96" rx="132" ry="19" fill="currentColor"/><g><polyline points="176,396 174,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="174,412 158,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="224,396 226,412" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="226,412 242,412" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><polyline points="306,286 344,300" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M346 414L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M346 404L346 250Q346 222 368 222Q390 222 390 246" fill="none" stroke="var(--cut)" stroke-width="15" stroke-dasharray="7 17"/></g><path fill="var(--cut)" d="M146 132L196 150L152 164ZM254 132L204 150L248 164Z"/><path d="M164 186Q200 214 236 186" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><line x1="234" y1="192" x2="236" y2="214" stroke="var(--cut)" stroke-width="7" stroke-linecap="round"></line><circle cx="236" cy="219" r="7" fill="var(--cut)"></circle><text x="200" y="338" text-anchor="middle" font-size="96" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(0 200 306)">F</text>'],shuga:["#b99cf2",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="76" stroke-linecap="round"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L16 16M16 0L0 16" stroke="var(--cut)" stroke-width="3"/></pattern></defs><path d="M239.9 380L200.3 432.6L144.5 401.7M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="url(#net)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path><g class="muchi"><path d="M377 310C410 246 474 268 458 320C446 360 410 358 424 402C432 426 462 422 466 400" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g><path class="bishi" opacity="0" d="M452 196L474 160M476 222L516 206M478 254L514 268M424 186L420 150" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text></g></g>'],baby:["#d3c2fa",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M268 322L255 362" fill="none" stroke="currentColor" stroke-width="118" stroke-linecap="round"/><path d="M214 328L184 352M320 340L350 356" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/><path d="M228 404L218 432M274 412L278 438" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/><g transform="translate(276 300) scale(.84) translate(-276 -300)"><path d="M132 222L215.3 277L219.2 279.9L222.6 283.1L225.5 286.5L227.9 290.2L229.8 294.3L231.2 298.6L232.1 303.1L232.5 308L233 330L304 330L309.9 307.3L311.4 302.7L313.3 298.3L315.5 294.2L318.1 290.5L321.2 287L324.6 283.9L328.4 281.1L332.6 278.5L382 252L410 215L140 185Z" fill="currentColor"/><g transform="rotate(6 276 180)" fill="currentColor"><circle cx="276" cy="140" r="104"/><circle cx="172" cy="178" r="76"/><circle cx="380" cy="178" r="76"/><circle cx="208" cy="86" r="66"/><circle cx="344" cy="86" r="66"/><circle cx="276" cy="56" r="56"/><circle cx="276" cy="230" r="62"/></g><g transform="translate(300 214) rotate(16) scale(1.2) translate(-200 -190)"><path fill="var(--cut)" d="M132 170L196 184L204 184L268 170Q262 214 226 212Q206 210 200 196Q194 210 174 212Q138 214 132 170Z"/><circle cx="172" cy="192" r="8" fill="currentColor"/><circle cx="228" cy="192" r="8" fill="currentColor"/></g><text x="315" y="184" text-anchor="middle" font-size="64" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(16 315 162.7)">S</text><g transform="translate(294 280) rotate(22)"><g><rect x="-21" y="-31" width="42" height="62" rx="21" fill="var(--cut)"/><rect x="-13" y="-23" width="26" height="46" rx="13" fill="currentColor"/><circle cx="42" cy="0" r="24" fill="none" stroke="currentColor" stroke-width="12"/></g></g></g></g></g>'],candy:["#e8434f",'<g><polyline points="184,350 184,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="184,390 168,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><polyline points="216,350 216,388" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="216,390 232,390" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M187 246L213 246L258 344Q200 356 142 344Z"/><polyline points="176,262 150,284" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="224,262 252,244 258,222" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g class="kubi"><g fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><polygon points="86,138 22,84 34,118 12,150 34,182 22,216 86,162"/><polygon points="314,138 378,84 366,118 388,150 366,182 378,216 314,162"/></g><ellipse cx="200" cy="150" rx="126" ry="104" fill="currentColor"/><path d="M104 108Q122 70 162 62" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><path d="M178 98q22 16 44 0" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/><path d="M184 107L179 116M200 110V121M216 107L221 116" fill="none" stroke="var(--cut)" stroke-width="6" stroke-linecap="round"/><g class="eLo"><circle cx="160" cy="160" r="27" fill="var(--cut)"/><circle cx="169" cy="151" r="9" fill="currentColor"></circle><polyline points="138,138 126,124" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="152,130 145,114" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><g class="eLw" opacity="0"><g transform="translate(396 0) scale(-1 1)"><path d="M214 170q22 -18 44 4" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><polyline points="260,172 274,164" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="252,160 262,148" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="eRw"><path d="M214 170q22 -18 44 4" fill="none" stroke="var(--cut)" stroke-width="9" stroke-linecap="round"/><polyline points="260,172 274,164" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="252,160 262,148" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><g class="eRo" opacity="0"><g transform="translate(396 0) scale(-1 1)"><circle cx="160" cy="160" r="27" fill="var(--cut)"/><circle cx="169" cy="151" r="9" fill="currentColor"></circle><polyline points="138,138 126,124" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="152,130 145,114" fill="none" stroke="var(--cut)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="kuS"><path d="M178 206q18 14 36 4" fill="none" stroke="var(--cut)" stroke-width="8" stroke-linecap="round"/></g><path class="kuB" opacity="0" d="M168 200Q196 240 226 200Z" fill="var(--cut)" stroke="var(--cut)" stroke-width="6" stroke-linejoin="round"/></g>'],fgun:["#f08a3c",'<g transform="translate(6 -50)"><circle cx="84" cy="376" r="60" fill="currentColor"/><circle cx="84" cy="392" r="21" fill="var(--cut)"></circle><circle cx="64" cy="346" r="8" fill="var(--cut)"/><circle cx="104" cy="346" r="8" fill="var(--cut)"/><line x1="66" y1="432" x2="64" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="102" y1="432" x2="104" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><path fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" d="M158 346Q205 322 252 346L240 432L170 432Z"/><g><polyline points="168,338 160,292" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="182,332 178,276" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="197,330 196,266" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="212,330 214,272" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="227,332 232,282" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="241,338 250,296" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="190" cy="376" r="7" fill="var(--cut)"/><circle cx="220" cy="376" r="7" fill="var(--cut)"/><path d="M192 398Q205 408 218 398" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="186" y1="432" x2="184" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="224" y1="432" x2="226" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><g><polyline points="324,340 324,292 344,280" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><polygon points="284,352 352,352 344,432 292,432" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><rect x="276" y="336" width="84" height="18" rx="6" fill="currentColor"/><circle cx="306" cy="380" r="7" fill="var(--cut)"/><circle cx="330" cy="380" r="7" fill="var(--cut)"/><path d="M308 402Q318 410 328 402" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"/><line x1="304" y1="432" x2="302" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line><line x1="332" y1="432" x2="334" y2="462" stroke="currentColor" stroke-width="14" stroke-linecap="round"></line></g>'],robo:["#aab4bd",'<g transform="translate(-21 -6) scale(.82)"><g><path d="M252.5 314.5L192.3 303.5L169 349.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M239.9 380L200.3 432.6L144.5 401.7" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M248.5 396.9L310.6 403.4L322.6 461" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><path d="M269 312L247.9 380" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="square"/><path d="M277.9 322.3L345.7 346.5L376.8 309.9" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="square" stroke-linejoin="miter"></path><g transform="rotate(6 276 180)" fill="currentColor"><rect x="244" y="262" width="64" height="52"/><rect x="150" y="76" width="252" height="196" rx="6"/><rect x="118" y="124" width="44" height="88"/><rect x="390" y="124" width="44" height="88"/><rect x="178" y="44" width="76" height="46"/><rect x="298" y="44" width="76" height="46"/><rect x="271" y="8" width="10" height="40"/><circle cx="276" cy="8" r="11"/></g><g transform="rotate(19 302.3 207.2)"><rect x="214" y="178" width="176" height="58" rx="4" fill="var(--cut)"/><rect x="257.5" y="196" width="36" height="22" fill="currentColor"/><rect x="311" y="196" width="36" height="22" fill="currentColor"/></g><text x="258" y="368" text-anchor="middle" font-size="62" font-weight="900" font-family="Arial Black,Helvetica Neue,Arial,sans-serif" fill="var(--cut)" transform="rotate(17 258 347.3)">Z</text></g></g>']};
 /* 通報の理由(4つ)。[鍵, 名前]。鍵は server/draft_sns.sql の sn_report の p_why と同じ */
 const SNSWHYS=[['harass',t('sns.why.harass')],['starve',t('sns.why.starve')],['ad',t('sns.why.ad')],['other',t('sns.why.other')]];
-const SNSKEY=slotKey('karada.sns'),SNSMOCKKEY=slotKey('karada.sns.mock');
+const SNSKEY=slotKey('karada.sns'),SNSMOCKKEY=slotKey('karada.sns.mock'),SNSDEMOKEY=slotKey('karada.sns.demo');
 let SNSME=null; // サーバーの「自分」の返事(sn_me の形)の写し。元はサーバー。端末は、開いてすぐ出すために持つだけ
 const snsMember=()=>snsOn()&&!!SNSME&&SNSME.member===true&&SNSME.state==='on'; // 参加中か
 /* この端末の記録を片づける時・IDを切りかえる時(deviceClear)。SNSの「自分」の写しと、見本の裏側の状態も消す(保存先1つに1人。前の人の名前・フォロー・ブロックを、次の保存先へ持ちこさない) */
-function snsWipe(){try{localStorage.removeItem(SNSKEY);localStorage.removeItem(SNSMOCKKEY)}catch(e){}SNSME=SNSNEWS=null;SNSSEEN={}}
+function snsWipe(){try{localStorage.removeItem(SNSKEY);localStorage.removeItem(SNSMOCKKEY);localStorage.removeItem(SNSDEMOKEY)}catch(e){}SNSME=SNSNEWS=null;SNSSEEN={}}
 const snsKeep=()=>store(SNSKEY,JSON.stringify({src:SNSSRC||undefined,me:SNSME,last:SNSLAST||undefined,hint:SNSHINT||undefined,seen:Object.keys(SNSSEEN).length?SNSSEEN:undefined})); // 端末に置くのは、この5つだけ(どれも記録 S の外)
 
 /* --- 自分の日記に届いた反応の知らせ(2026-12-31) ---
@@ -14025,13 +14065,13 @@ async function noteSend(q,b){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=
   if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}
   return r} // 送り終わってから、流れを読み直す
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
-function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
+function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // IDの無い人は、裏側を1回も呼ばない
   snsFit();const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
 /* 名前は1つ。参加中の人の元はサーバーの表示名(SNSME.name)で、記録の S.nick(AIに渡す文・あいさつ)は、いつもそれに合わせる */
 function nameOne(){if(!snsMember())return;const n=cleanNick(SNSME.name);if(n&&S.nick!==n){S.nick=n;nickDraft=null;save()}}
 /* 返事を受けたあとに、端末の側でする事 */
 function snsTook(fn,r,q){
-  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'||fn==='sn_face_put'||fn==='sn_seen'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
+  if(fn==='sn_me'||fn==='sn_join'||fn==='sn_rename'||fn==='sn_bio'||fn==='sn_face'||fn==='sn_face_put'||fn==='sn_nut_set'||fn==='sn_seen'){if(isObj(r)&&typeof r.member==='boolean'&&!(q<snsMeQ)){const was=snsMember();SNSME=r;snsMeQ=q||snsQ+1;snsKeep();nameOne();
       if(fn==='sn_join'&&!was&&snsMember())snsUnpub();if(!was)snsNamesKeep()}} // 参加した(入り直した)時:日記に残っていた古い印を外す。参加しただけでは、1件も出ない(設計 4-1)
   else if(fn==='sn_leave'){SNSME={member:false,closed:false};snsMeQ=q||snsQ+1;SNSLAST=SNSNEWS=null;SNSSEEN={};snsKeep();snsDot();snsUnpub()}}
 const snsNo=()=>Promise.reject(new Error('bad_arg')); // 一覧に無い気持ち・理由は、送らない
@@ -14049,6 +14089,8 @@ const snsApi={
   leave:()=>snsCall('sn_leave'),
   flow:(tab,same,next)=>snsCall('sn_flow',{p_tab:tab||'all',p_same:same===true,p_next:next||null}), // tab 'all'=みんな / 'follow'=フォロー中。same=同じタイプだけ
   page:(who,next)=>snsCall('sn_page',{p_who:who||null,p_next:next||null}),                          // who が無ければ自分
+  nut:(who,id)=>snsCall('sn_nut',{p_who:who,p_id:id}),                                              // その食事の栄養素の合計。本人が見せている時だけ
+  nutSet:on=>snsCall('sn_nut_set',{p_on:on===true}),
   people:()=>snsCall('sn_people'),
   suggest:()=>snsCall('sn_suggest'),                                                               // 人をさがす(すすめる人)
   seen:()=>snsCall('sn_seen'),                                                                     // フォロワーの一覧を開いた印
@@ -14059,34 +14101,25 @@ const snsApi={
   report:(who,id,why)=>SNSWHYS.some(w=>w[0]===why)?snsCall('sn_report',{p_who:who,p_id:id,p_why:why}):snsNo(),                                    // why は SNSWHYS の鍵
 };
 
-/* --- 試しのスイッチと、下のメニューの「みんな」 --- */
-const SNSICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.5-3.2 2.9-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.3.2 3.7 1.6 4 4"/></svg>';
-const snsNavBtn=()=>`<button data-act="tab" data-v="sns">${SNSICON}${t('sns.tab')}</button>`;
-/* 下のメニューの真ん中に「みんな」を出し入れする。HTML には置かない(入れていない人の画面を変えないため) */
-let snsShown=false; // 下のメニューに「みんな」を出しているか(スイッチと合っているかを snsSync が見る)
-function snsNav(){const had=[...document.querySelectorAll('nav button[data-v="sns"]')];snsShown=snsOn();
-  if(!snsOn())return had.forEach(b=>b.remove());
-  const g=document.querySelector('nav button[data-v="goals"]');
-  if(!had.length&&g&&g.insertAdjacentHTML)g.insertAdjacentHTML('beforebegin',snsNavBtn())}
-/* 開いた時。スイッチを入れていない人は、何も読まない・何も呼ばない */
-function snsBoot(){if(!snsOn())return;
+const SNSICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.5-3.2 2.9-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.3.2 3.7 1.6 4 4"/></svg>'; // 「みんな」の絵。下のメニュー(fixedWords が入れる)と、フォローの知らせ
+/* --- 開いた時と、IDを作った・やめた時 ---
+   下のメニューの「みんな」は、だれにでも出す(版252。それまでは、設定の試しのスイッチを入れた人だけ)。裏側を呼べない人(IDが無い)には、案内だけを出す(snsJoinView) */
+let snsWas=false; // 前に合わせた時に、裏側を呼べたか(snsSync が見る)
+function snsBoot(){snsWas=snsOn();if(!snsWas)return;
   try{const o=JSON.parse(localStorage.getItem(SNSKEY));SNSSRC=isObj(o)&&typeof o.src==='string'?o.src:'';SNSME=isObj(o)&&isObj(o.me)&&typeof o.me.member==='boolean'?o.me:null;
     SNSLAST=isObj(o)&&isObj(o.last)&&Array.isArray(o.last.items)?o.last:null;SNSHINT=isObj(o)&&o.hint===true;SNSSEEN=isObj(o)&&isObj(o.seen)?Object.fromEntries(Object.entries(o.seen).filter(x=>isObj(x[1]))):{}}catch(e){SNSME=SNSLAST=null;SNSHINT=false;SNSSEEN={}}
-  snsFit();snsNav();snsListen();snsNamesKeep();snsReady=true;snsApi.me().then(()=>{softRender();snsNewsCheck()},()=>{})}
+  snsFit();snsListen();snsNamesKeep();snsReady=true;snsApi.me().then(()=>{softRender();snsNewsCheck()},()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&snsOn())snsNewsCheck()});
-/* ほかのタブでスイッチが変わった時(storage で記録を入れかえた後):下のメニューと、読んだ分を合わせる。変わっていなければ、何もしない */
-function snsSync(){if(snsOn()===snsShown)return;
-  if(snsOn())snsBoot();else{SNSME=null;snsV=snsFresh();snsNav()}}
-/* スイッチを入れる・切る。切っても、見本の状態と日記の印は消さない(入れ直すと続きから)。画面とメニューは元に戻る */
-function snsSwitch(on){if(on)S.snsTry=true;else{delete S.snsTry;SNSME=null;snsV=snsFresh()}
-  save();if(on)snsBoot();else snsNav();keepRender()}
+/* IDを作った・ログインした・やめた・使えなくなった後(ほかのタブでも):読んだ分を合わせる。変わっていなければ、何もしない。つないでいる途中は、まだ保存先が無い事があるので待つ */
+function snsSync(){if(cjoin||snsOn()===snsWas)return;
+  if(snsOn())snsBoot();else{snsWas=false;SNSME=null;snsV=snsFresh();snsDot()}}
 /* --- 画面(設計 4章):参加の流れ・流れる画面・日記のカード・人のページ・「…」のメニュー・設定 ---
    画面は、データの口(snsApi)の返事を出すだけ。日記の中身・人の一覧・反応を、画面の側で作らない(変えた時は、返事で受けた値に置きかえる)。
    snsV    : 今どの画面を見ているかと、読んだ返事の置き場(作り直しても消えないように持つ。端末には置かない)
            step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた・取り消した1件(「届けました」「取り消しました」の行は、押した直後だけ出す)/ liked=今、グーを押した1件(「グーしました」の行も、押した直後だけ)/ told=今「みんな」で出した日記の番号(読み直した後に、どこに出たかを一言。snsToTop)/ today=今日、記録した人の数(流れの返事)/ inToday=その返事を読んだ時に、自分も今日の食事を記録していたか(logged を読むだけ。数え方は足さない)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
    SNSLAST: 流れの最初の1回ぶんの返事の写し。圏外の時に、前に読んだ分を出すためだけに持つ(設計 4-3 の割り込み)。元はサーバー
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
-const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
+const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,back:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
 let snsP=null; // 開いている窓:つながりの一覧 {tab,follows,followers,feels,jump}。jump=反応の知らせから開いた時の、届いた日記の番号(「日記を見る」を出す)
 let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
@@ -14201,7 +14234,7 @@ function snsLinkSheet(){if(!snsMember()||!snsLive())return;const u=whoLink(),q=q
     <input id="snslk" readonly value="${esc(u)}" aria-label="${t('sns.link.copy')}"><p class="note">${phr(t('sns.link.note'))}</p></div>`;openSheet()}
 /* リンクを受け取った時。IDが無ければ、作るかを聞く。参加前なら参加の流れへ(控え S.snsGo は残す) */
 function whoCame(who){S.snsGo={who,day:TODAY()};save();
-  const go=()=>{if(!snsOn())snsSwitch(true);snsFit();tab='sns';render();scrollTo(0,0);snsApi.me().then(()=>{if(!snsGo())snsDraw()},()=>tell(t('sns.fail')))};
+  const go=()=>{snsSync();snsFit();tab='sns';render();scrollTo(0,0);snsApi.me().then(()=>{if(!snsGo())snsDraw()},()=>tell(t('sns.fail')))};
   if(snsLive())return go();
   ask(t('sns.link.got'),()=>{cloudStart().then(()=>{if(C)go()})},{ok:t('id.make'),no:t('sns.link.later')})}
 /* 控えの人のページを開く。参加していなければ、まだ開かない(false) */
@@ -14227,6 +14260,8 @@ function qrSvg(text){const B=[...encodeURI(text)].map(c=>c.charCodeAt(0)),SZ=37,
   const draw=m=>{sq.forEach(([y,x],i)=>{const v=i<out.length*8?out[i>>3]>>(7-i%8)&1:0;M[y][x]=v^(MK[m](y,x)===0?1:0)});fmt(m)};
   let best=0,min=1/0;for(let m=0;m<8;m++){draw(m);const n=bad();if(n<min){min=n;best=m}}draw(best);
   return `<svg viewBox="-4 -4 ${SZ+8} ${SZ+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M-4-4h${SZ+8}v${SZ+8}h-${SZ+8}z"/><path fill="#000" d="${M.map((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`}
+/* ほかの画面へ移ったら、人のページとさがす画面は閉じる(阿部さん 2027-01-02「閉じ忘れて次の画面に行っちゃったり」)。流れの、読んでいた位置だけ back に残し、「みんな」に来た時にそこから続ける */
+function snsShut(){const v=snsV;v.back=v.find?v.fy:v.who?v.y:scrollY;v.who='';v.page=null;v.find=false;v.sent=v.liked='';v.off=false}
 function snsClosePage(){if(!snsV.who&&snsV.find){snsV.find=false;render();return scrollTo(0,snsV.fy)}const y=snsV.y;snsV.sent=snsV.liked='';snsV.who='';snsV.page=null;snsV.off=false;render();scrollTo(0,y)}
 
 /* 参加の流れ(設計 4-1。招待は無い)。段階:0=説明 → 1=名前 → 2=タイプの確かめ → 3=決まりと年齢の印 → 参加。途中で閉じたら、次は0から */
@@ -14245,12 +14280,17 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
     if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='early')snsV.msg=t('sns.join.early');else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
     snsDraw()})}
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
-const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}</p></details>`:`<p class="note">${t('sns.auto.what')}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
+const nutAlso=()=>SNSME&&SNSME.nut===true?' '+t('sns.nut.also'):''; // 「カロリーは出ません」の文の後に、見せている人にだけ足す
+const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}${nutAlso()}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}${nutAlso()}</p></details>`:`<p class="note">${t('sns.auto.what')}${nutAlso()}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
 function snsJoinView(){const m=SNSME,
     bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg rest" role="status" style="margin:0 0 10px">${t('sns.link.wait')}</p>`:''),
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
     nav=(go,act)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
+  const what=`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
+    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(!snsOn()||cjoin)return `<div class="datebar top"><h1>${t('sns.title')}</h1></div>`+box('',what+(cjoin?`<p class="note" role="status">${t('sns.loading')}</p>`:C&&C.gone?`<p class="msg err">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p>`:
+    `<p class="note">${t('sns.join.needId')}</p><p class="note">${t('id.ask.cloud')}</p><button class="go f" data-act="cstart">${t('id.make')}</button><button class="btn ghost snsrow" data-act="cjoin">${t('ai.join')}</button>`));
   if(!m)return bar+box('',`<p class="note" style="margin:0" role="status">${t('sns.loading')}</p>`);
   if(m.member)return bar+box('',`<p style="margin:0">${t('sns.stopped')}</p>`); // 参加中なのにここへ来るのは、運営に止められた時だけ
   if(m.closed)return bar+box('',`<p style="margin:0">${t('sns.closed')}</p>`);
@@ -14260,9 +14300,7 @@ function snsJoinView(){const m=SNSME,
   if(snsV.step===SNSSTEPS)return bar+box(t('sns.join.rule.h'),`<ol class="snsl">${[t('sns.join.rule.1'),t('sns.join.rule.2'),t('sns.join.rule.3')].map(x=>`<li>${x}</li>`).join('')}</ol>
     ${snsAutoPick(snsV.auto,'snsjauto')}
     ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg}${nav(t('sns.join.go'),'snsjoin')}`);
-  return bar+box('',`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
-    <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>
-    <button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
+  return bar+box('',what+`<button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
 
 /* 日記のカード(流れと人のページで同じ物。設計 2b:「続きを読む」を作らない。写真は小さく横に置いて、1画面に2〜3件)。inPage=人のページの中(名前を出さない) */
 const snsAt=x=>typeof x==='string'&&ATRE.test(x)?x:''; // 時刻は、決まった形の物だけを出す(裏側の返事を、そのまま HTML に入れない)
@@ -14341,11 +14379,28 @@ function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-wh
   if(g&&!(inPage&&g!=='report'&&g!=='none'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}">${g==='boo'?booMark(GBS[1][2]):''}<p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'||g==='none'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
   const whenTx=`${inPage||e.day===TODAY()?'':(relDay(e.day)||label(e.day))+dot()}${snsSlot(e)}${snsAt(e.at)?`<span class="num">${snsAt(e.at)}</span>`:''}`; // 日付・欄・時刻。流れでは名前と同じ行の右。今日の分は「今日」を省く。タイプは、人のページに出す
   const names=Array.isArray(e.names)&&e.names.length?`<p class="snsnames">${esc(e.names.join(t('common.listSep')))}</p>`:'';
-  const ph=snsPhoto(e,'t','');
+  const ph=snsPhoto(e,'t',''),nut=e.nut===true||e.mine&&snsNutMine(e)?`<button class="chip snsnut" data-act="snsnut" ${at}><span aria-hidden="true">${t('sns.nut.chip')} ›</span><span class="sr">${t('sns.nut.open')}</span></button>`:'';
   const rec=inPage||snsRecAbove(e)?'':snsRec(e); // 一番上は「記録◯日目」とその日の星
   return `<article class="card snsc${pop}" data-sc="${esc(k)}">${rec}<div class="snsh">${inPage?`<span class="snswhen wide">${whenTx}</span>`:`<button class="snswho" data-act="snspage" data-who="${esc(e.who)}">${snsFace(e)}${e.mine?`<b class="snsme"><span class="nm">${name}</span><span class="snsyou">${t('sns.you')}</span></b>`:`<b>${name}</b>`}<small>${whenTx}</small></button>`}<button class="snsmore" data-act="snsmenu" ${at} aria-label="${e.mine?t('sns.menu.mine'):t('sns.menu.aria',{name})}">…</button></div>
-    <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}${String(e.photo).startsWith('local:')?phMine():''}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${names}</div></div>
+    <div class="snsbody">${ph?`<button class="snsph" data-act="snszoom" ${at} aria-label="${t('sns.card.zoom',{name})}">${ph}${String(e.photo).startsWith('local:')?phMine():''}</button>`:''}<div class="snstx">${postText({text:String(e.text??''),at:snsAt(e.at),ats:Array.isArray(e.ats)?e.ats.map(snsAt):null})}${nut?`<div class="snsnr">${names}${nut}</div>`:names}</div></div>
     ${e.mine?snsMineRow(e):snsReactRow(e)}</article>`}
+/* 日記の食事の栄養素(阿部さん 2027-01-02「この人のお昼ごはんが素敵だなと思って…そこに栄養素も見れると」)。相手の分は、本人が「見せる」にしている時だけ、押した時にサーバーから合計を受ける。自分の分は、この端末の記録から足す。
+   %は、見る人の1日の目安とくらべる(相手の目標は受けないし、読めてしまう形でも出さない)。多め・少なめは言わない(人の食事を評価しない) */
+const snsNutMine=e=>/^m[0-3]$/.test(e.slot)&&mealFoods(e.day,+e.slot[1]).length>0;
+let snsNutQ=0;
+function snsNut(who,id){const e=snsFind(who,id);if(!e)return;const q=++snsNutQ,name=/^m[0-3]$/.test(e.slot)?MEALS[+e.slot[1]]:'';
+  $('#sheet').innerHTML=`<div class="sh-h"><h3>${e.mine?t('daynut.title',{day:name}):t('sns.nut.title',{name:esc(e.name),meal:name})}</h3>${closeBtn()}</div><div class="sh-b" id="snb">${snsWaitNote()}</div>`;openSheet();
+  const here=()=>q===snsNutQ&&$('#snb')&&document.body.classList.contains('open');
+  if(e.mine&&snsNutMine(e)){const x=totals({foods:mealFoods(e.day,+e.slot[1]),ex:[]}),its=mealFoods(e.day,+e.slot[1]);return snsNutDraw(e,N.map((_n,i)=>its.every(f=>valOf(f,i)==null)?null:x.t[i]),x.miss)}
+  snsApi.nut(who,id).then(r=>{if(!here())return;if(!isObj(r)||!Array.isArray(r.v)||!Array.isArray(r.miss))throw new Error('bad');const v=fillCarb(N.map((_n,i)=>typeof r.v[i]==='number'&&isFinite(r.v[i])?r.v[i]:null));snsNutDraw(e,v,v.map((_x,i)=>r.miss.includes(i)))})
+    .catch(x=>{if(!here())return;$('#snb').innerHTML=`<p class="note" role="status">${x&&x.message==='not_found'?t('sns.nut.gone'):t('sns.fail')}</p>`})}
+function snsNutDraw(e,v,miss){const T=targets();let any=false;
+  const row=i=>{const kc=i===IX.kcal,no=v[i]==null||kc&&S.hideK,base=kc?null:goalOf(T,i),[l,u]=T[i];if(miss[i]&&!no)any=true;
+    return nutRow(i,{l,u,v:no?0:v[i],st:'',txt:kc&&S.hideK?'':v[i]==null?t('look.none'):base?`<b class="pc num">${r0(v[i]/base*100)}%</b>`:'',word:no?'—':'',of:base?'/'+fmt(base,i):'',miss:miss[i]&&!no,plain:true})};
+  $('#snb').innerHTML=`${Array.isArray(e.names)&&e.names.length?`<p class="note" style="margin:0">${esc(e.names.join(t('common.listSep')))}</p>`:''}<div class="fnut">${GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(row).join('')}`).join('')}<p class="note">${t('sns.nut.base')}${any?'<br>'+t('today.nut.missing'):''}</p></div>`;setTimeout(()=>barsOn('#snb'),30)}
+/* 見せるかを選ぶ。サーバーの返事が来てから切りかえる(圏外で「切れたつもり」を作らない)。関数の無いサーバーでは、nut が来ないので出ない */
+const snsNutPick=()=>SNSME&&typeof SNSME.nut==='boolean'?`<p class="pubh">${t('sns.nut.h')}</p><div class="chips pubsel" role="group" aria-label="${t('sns.nut.h')}">${[['1',true,t('sns.nut.on')],['0',false,t('sns.nut.off')]].map(([v,k,l])=>`<button class="chip${SNSME.nut===k?' on':''}" data-act="snsnutset" data-v="${v}" aria-pressed="${SNSME.nut===k}">${l}</button>`).join('')}</div><p class="note">${t('sns.nut.note')}</p>`:'';
+function snsNutSet(on){if(!snsMember()||SNSME.nut===on)return;snsApi.nutSet(on).then(()=>{snsStale();if(snsS)snsSetDraw();snsDraw()},()=>tell(t('sns.fail')))}
 /* 1件だけを、その場で作り直す(写真をちらつかせない)。見つからなければ、画面ごと */
 function snsCardDraw(who,id){const k=snsKey(who,id),e=snsFind(who,id),el=tab==='sns'&&e?[...document.querySelectorAll('[data-sc]')].find(x=>x.dataset.sc===k):null;
   if(!el)return snsDraw();const L=snsV.who?[]:snsV.items||[],n=L[L.indexOf(e)+1],nel=n&&n!==e&&n.who===e.who&&n.day===e.day?[...document.querySelectorAll('[data-sc]')].find(x=>x.dataset.sc===snsKey(n.who,n.id)):null;
@@ -14383,9 +14438,9 @@ function snsPageView(){const P=snsV.page,p=P&&P.person,bar=`<div class="datebar 
   ${snsOffNote(P.items)}<div class="snslist${snsV.fresh?' in':''}" aria-busy="${snsV.pbusy}">${P.items.length?P.items.map(e=>{const h=e.day!==day?`<div class="snsdayh"><h2 class="snsday">${snsDay(e.day)}</h2>${snsRec(e)}</div>`:'';day=e.day;return h+snsCard(e,true)}).join('')
     :`<div class="card"><p class="empty" style="margin:0">${p.me?t('sns.page.emptyMine',{write:t('diary.write')}):t('sns.page.empty')}</p></div>`}</div>${snsMoreBtn(P.next,P.items)}`}
 /* 「みんな」の画面。読んでいなければ、ここで読みはじめる(返事が来たら、作り直す) */
-function vSns(){
+function vSns(){if(!snsOn()||cjoin)return snsJoinView();
   if(!snsMember()){if(!SNSME&&!snsV.busy){snsV.busy=true;const done=()=>{snsV.busy=false;if(!SNSME)SNSME={member:false,closed:false};snsDraw()};snsApi.me().then(done,done)}return snsJoinView()}
-  if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+snsFab()}
+  if(snsV.who){if(!snsV.page)snsPageLoad();return snsPageView()+(snsV.who===SNSME.who?snsFab():'')} // 人のページは読む所。書くボタンは、流れと自分のページだけ
   if(snsV.find){if(snsV.sug===null)snsSugLoad();return snsFindView()}
   if(snsV.sug===null&&isObj(SNSME.n)&&(snsV.tab==='all'||!snsN('follows')))snsSugLoad(); // すすめる人の箱(流れの上か、途中)
   if(snsV.items===null)snsLoad();
@@ -14465,6 +14520,7 @@ function snsSetDraw(){const s=snsS;if(!s)return;
   if(s.cfg)return void($('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.set.title')}</h3>${closeBtn()}</div><div class="sh-b">
     <p class="pubh">${t('sns.pub.title')}</p><div class="chips pubsel" role="group" aria-label="${t('sns.pub.title')}">${[['0',false,t('sns.pub.flow')],['1',true,t('sns.pub.none')]].map(([v,k,l])=>`<button class="chip${snsHid()===k?' on':''}" data-act="snsvis" data-v="${v}" aria-pressed="${snsHid()===k}">${l}</button>`).join('')}</div><p class="note">${snsHid()?t('sns.pub.set.private'):t('sns.pub.set.public')}</p>
     ${snsAutoPick(S.snsAuto===true,'snsautoset')}
+    ${snsNutPick()}
     ${rows('follow',t('sns.set.follows'),s.follows,t('sns.set.unfollow'))}${rows('mute',t('sns.set.mutes'),s.mutes,t('common.undo'))}${rows('block',t('sns.set.blocks'),s.blocks,t('common.undo'))}
     <button class="btn ghost snsrow snsquit" data-act="snsleave">${t('sns.leave.title')}</button></div>`);
   $('#sheet').innerHTML=`<div class="sh-h"><h3>${t('sns.mine')}</h3><button class="done" data-act="snsprosave">${t('sns.set.save')}</button>${closeBtn()}</div><div class="sh-b">
@@ -14532,7 +14588,7 @@ const SNSACTS={
   snssame:()=>{if(!snsMember()||!cleanType(S.type).goal)return;snsV.same=!snsV.same;snsV.items=null;snsV.next=null;render();scrollTo(0,0)},
   snsnew:()=>{snsRefresh();jelly('#snsnew','jr')},snsmore:()=>snsMore(),snshint:()=>{SNSHINT=true;snsKeep();snsDraw()},
   snspage:d=>snsOpenPage(d.who||''),snsnews:()=>snsNewsGo(),snsnewsd:()=>snsNewsDiary(snsP&&snsP.jump),snsback:()=>snsClosePage(),snsfollow:()=>snsFollow(),
-  snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),
+  snsfeel:d=>snsFeel(d.who,d.id,d.v),snsgb:d=>snsGb(d.who,d.id,+d.v),snsundo:d=>snsUndo(d.who,d.id),snszoom:d=>snsZoom(d.who,d.id),snsnut:d=>snsNut(d.who,d.id),snsnutset:d=>snsNutSet(d.v==='1'),
   snsmenu:d=>snsMenuSheet(d.who,d.id||''),snswhy:d=>snsWhy(d.k),snsreport:()=>snsReport(),snsmute:()=>snsHide('mute'),snsblock:()=>snsHide('block'),
   snspub:d=>pubAsk(d.day,d.id,d.to),snspubgo:d=>pubToggle(d.day,d.id,'flow'),snsown:d=>snsOwn(d.day,d.id),snsfix:d=>snsFix(d.day,d.id),snswrite:()=>snsWriteSheet(),snspick:d=>snsPick(d.k||''),snsdel:d=>snsDelMine(d.day,d.id),snsedit:d=>snsEdit(d.day,d.id),
   snsjauto:d=>{if(snsMember())return;snsV.auto=d.v==='1';snsDraw()},snsautoset:d=>{if(!snsMember())return;S.snsAuto=d.v==='1';save();render();if(snsS)snsSetDraw()},
@@ -14542,7 +14598,7 @@ const SNSACTS={
   snscheer:d=>cheerPub(d.k||''),snsset:d=>snsSetSheet(d.k==='keep'),snscfg:()=>snsSetSheet(false,true),snsfeels:d=>snsFeels(d.who,d.id),snsrenameset:()=>snsRenameSet(),snsprosave:()=>snsSavePro(),snsface:d=>snsPickFace(d.v||''),snsfpick:()=>{const i=$('#fcin');if(i&&i.click)i.click()},snsfgo:()=>fcGo(),snsfrep:()=>snsFaceReport(),snsoff:d=>snsOff(d.k,d.who),snsleave:()=>snsLeave(),
 };
 
-/* 引っぱって更新・下へ送ると続き。聞き耳は、スイッチを入れた人にだけ付ける(snsBoot から1回) */
+/* 引っぱって更新・下へ送ると続き。聞き耳は、IDのある人にだけ付ける(snsBoot から1回) */
 const SNSPULL=90,SNSPULLH=48,SNSNEAR=600; // 引っぱる長さ(px)・出す帯の高さ(px)・下の端まであと何pxで続きを読むか
 let snsEars=false,snsPull=null;
 function snsPullDraw(){const el=document.querySelector('#snspull');if(!el||!el.style)return;const d=snsPull?snsPull.d:0;
@@ -14576,7 +14632,7 @@ function pubLens(me,n){const v=q=>{const el=$(q);return el?String(el.value??'').
 function pubCard(me,ln){const n=noteById(me.day,me.id),key=me===cd?'chat':me.key,names=key==='chat'?[]:slotNames(me.day,key),name=esc(String(SNSME.name||''));
   return `<article class="card snsc pubcard">${snsRec({nth:recNth(me.day),mark:dayStars(me.day)})}<div class="snsh"><span class="snswho">${snsFace(SNSME)}<b>${name}</b><small>${snsSlot({slot:key[0]==='x'?'x':key})} <span class="num">${snsAt((n&&n.at)||nowHM())}</span></small></span></div>
     <div class="snsbody"><div class="snstx">${ln.p.map((x,i)=>`<p class="dtx">${i&&x.at?`<b class="num dat">${x.at}</b> `:''}${esc(x.t)}</p>`).join('')}${names.length?`<p class="snsnames">${esc(names.join(t('common.listSep')))}</p>`:''}</div></div></article>`}
-const pubSee=(me,ln)=>pubCard(me,ln)+t('sns.pub.what'); // 出る形のカードと、何が出るかの説明(書く窓と、はじめて公開に切りかえる窓)
+const pubSee=(me,ln)=>pubCard(me,ln)+t('sns.pub.what')+nutAlso(); // 出る形のカードと、何が出るかの説明(書く窓と、はじめて公開に切りかえる窓)
 function pubNote(me,ln){const v=pubWant(me)||'';if(!v)return t('sns.pub.none.note');
   const auto=v==='flow'&&!me.had&&me===pd&&me.key[0]==='x'&&snsExFull(me.day,postOf(me.day,me.key)); // 運動の4件目からは、プロフィールだけ
   return `${v==='page'?t('sns.pub.page.note'):auto?t('sns.pub.exAuto',{n:LIMITS.snsExFlow}):t('sns.pub.flow.note')}${pubSee(me,ln)}`}
@@ -14673,7 +14729,7 @@ const snsMock=(()=>{
   const hash=s=>{let h=0x811c9dc5;for(const c of String(s))h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
   const myType=()=>{const y=cleanType(S.type);return Object.fromEntries(SNSTYPEKEYS.map(k=>[k,k==='tags'?(y.tags||[]).slice():y[k]||'']))}; // タイプは設定を読む(写しを持たない。言い方 tone は出さない)
   const demoPic=(pic,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" fill="hsl(${i*47%360},30%,24%)"/><text x="160" y="158" font-size="110" text-anchor="middle">${pic}</text></svg>`);
-  const demoPeople=()=>SNSDEMO.people.map(([k,goal,pace,tags,days,,rec,face])=>({who:DEMO+k,name:t('sns.demo.name.'+k),bio:t('sns.demo.bio.'+k),face,state:st.stop.includes(DEMO+k)?'stopped':'on',joined:now()-days*DAY,type:{goal,pace,tags:tags.slice()},demo:true,rec}));
+  const demoPeople=()=>SNSDEMO.people.map(([k,goal,pace,tags,days,,rec,face])=>({who:DEMO+k,name:t('sns.demo.name.'+k),bio:t('sns.demo.bio.'+k),face,nut:hash(k)%3>0,state:st.stop.includes(DEMO+k)?'stopped':'on',joined:now()-days*DAY,type:{goal,pace,tags:tags.slice()},demo:true,rec}));
   /* 見本の日記。日は「今日から何日前」で決めるので、いつ開いても新しい */
   function demoPosts(){const out=[],base=new Date();
     const rec=Object.fromEntries(SNSDEMO.people.map(p=>[p[0],p[6]]));
@@ -14683,6 +14739,7 @@ const snsMock=(()=>{
       const late=d.getTime()>now();if(late)d=new Date(d.getTime()-DAY); // まだ来ていない時刻の物は、前の日の事にする(「記録◯日目」も、1日ぶん前にする)
       out.push({who:DEMO+k,id:DEMO+i,day:iso(d),slot,at,text:tx,ats:null,
         names:slot==='chat'?[]:slot==='x'?items.map(x=>t('ex.'+x)):items.map(id=>foodOf(id)).filter(Boolean).map(f=>f[0]),
+        foods:slot[0]==='m'?items.map(id=>foodOf(id)).filter(Boolean).map(f=>({v:f.slice(FV),g:UNIT[rowKey(f)]?UNIT[rowKey(f)][1]:100})):[],
         photo:pic?demoPic(pic,i):null,pub,out:d.getTime(),nth:Math.max(1,rec[k]-ago-(late?1:0)),mark})}); // nth・mark: 見本は作り物。本物は、その人の記録から数える
     /* その日の星は、人と日で1つ。前の日にずれた日記が、同じ日の日記と重なった時は、どちらかに有る星を全部付ける(同じ人の同じ日に、ちがう星を出さない) */
     const top={},dk=e=>e.who+'|'+e.day,or=(a,b)=>[...a].map((x,i)=>+x|+b[i]).join('');out.forEach(e=>{top[dk(e)]=or(top[dk(e)]||'000',e.mark)});
@@ -14699,11 +14756,11 @@ const snsMock=(()=>{
       const names=slotNames(day,key);
       if(pub&&!st.out[n.id])st.out[n.id]=tick();
       if(!n.text&&!n.ph&&!names.length)return; // 中身が何も無い日記(食べ物を消した後など)は、並べない
-      out.push({who:me.who,id:n.id,day,slot:key[0]==='m'?key:key[0]==='x'?'x':'chat',at:n.at||null,text:n.text||'',ats:atsOf(n),names,
+      out.push({who:me.who,id:n.id,day,slot:key[0]==='m'?key:key[0]==='x'?'x':'chat',at:n.at||null,text:n.text||'',ats:atsOf(n),names,foods:key[0]==='m'?mealFoods(day,+key[1]):[],
         photo:n.ph?'local:'+n.id:null,pub:pub||null,out:st.out[n.id]||Date.parse(day+'T'+(n.at||'00:00'))||0,nth:recNth(day),mark:dayStars(day)})})); // pub が null は非公開(本人のページにだけ出る)。nth・mark: 記録から、その場で数える(recNth・dayStars。数を持たない)
     unreact(r=>r[1]===me.who&&!live.has(r[2]));return out}
   /* 1回の呼び出しで見る、全部の表。見本の人の「問題なし」と通報は、定義から行にする(持つ場所は SNSDEMO だけ) */
-  function db(){const people=demoPeople();if(st.me)people.push({who:st.me.who,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',state:st.me.state,joined:st.me.joined,type:myType()});
+  function db(){const people=demoPeople();if(st.me)people.push({who:st.me.who,nut:st.me.nut===true,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',state:st.me.state,joined:st.me.joined,type:myType()});
     const posts=demoPosts(),ruling=[],report=[];
     SNSDEMO.people.forEach(([k,,,,,oks])=>{for(let i=0;i<oks;i++)ruling.push([DEMO+k,DEMO+'ok-'+i,'ok',0])}); // 前に出した日記(今は並べていない)への「問題なし」
     SNSDEMO.reports.forEach(([i,k,why])=>{const e=posts.find(e=>e.id===DEMO+i);if(e)report.push([DEMO+k,e.who,e.id,why,e.out+36e5])});
@@ -14749,12 +14806,13 @@ const snsMock=(()=>{
   function item(D,v,e){const o=D.P.get(e.who),mine=v!=null&&v===e.who;
     const j={who:e.who,name:o.name,face:o.face||'',type:o.type,id:e.id,day:e.day,slot:e.slot,at:e.at,text:e.text,ats:e.ats,names:e.names,
       photo:e.photo&&e.out>now()-LIMITS.snsPhotoDays*DAY?e.photo:null,pub:e.pub,out_at:isoT(e.out),nth:e.nth,mark:e.mark,mine};
+    j.nut=!!(e.slot[0]==='m'&&e.pub&&e.names.length&&o.nut);
     if(mine){j.state=!e.pub?'private':hidden(D,e)?'hidden':e.pub==='flow'&&!cleared(D,e.who)?'wait':'out';j.got=e.pub?got(D,e):{}}
     else if(v!=null){const r=D.react.find(r=>r[0]===v&&r[1]===e.who&&r[2]===e.id);j.my={gb:r?r[3]:null,em:r?r[4]:null}}
     return j}
   const meJson=D=>!st.me||st.me.state==='left'?{member:false,closed:!!st.gate.closed}
     :(()=>{const me=st.me.who,seen=+st.me.seen||0,fr=ties(D,me,1).filter(r=>r[2]>seen).sort((x,y)=>y[2]-x[2]);
-      return {member:true,who:me,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,me),type:myType(),
+      return {member:true,who:me,name:st.me.name,bio:st.me.bio||'',face:st.me.face||'',nut:st.me.nut===true,state:st.me.state,joined_at:isoT(st.me.joined),cleared:cleared(D,me),type:myType(),
         n:{follows:ties(D,me,0).length,followers:ties(D,me,1).length,got:gaveTo(D,me).length},news:{fol:fr.length,name:fr.length?D.P.get(fr[0][0]).name:''}}})();
   const nameOf=p=>{const n=String(p??'').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').replace(/\s+/g,' ').trim(),len=Array.from(n).length;if(len<1||len>LIMITS.snsName)bad('bad_name');return n};
   /* 自己紹介の形(下書きの _sn_bio と同じ決まり)。行ごとに、制御文字を落として空白をまとめる。空の行は持たない。snsBioLines 行をこえた分は、最後の行に続ける */
@@ -14782,11 +14840,14 @@ const snsMock=(()=>{
     /* 参加する。もう参加ずみなら、今の状態をそのまま返す(2回押しても1人) */
     sn_join(D,a){const m=st.me;if(m&&m.state==='on')return meJson(D);if(m&&m.state==='stopped')bad('stopped');
       if(a.p_agree!==true)bad('bad_agree');const n=nameOf(a.p_name);if(st.gate.closed)bad('closed');const at=tick();
-      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,bio:'',face:'',state:'on',joined:at,agreed:at,left:null,seen:null};
+      if(m){m.state='on';m.name=n;m.agreed=at;m.left=null}else st.me={who:newPid(),name:n,bio:'',face:'',nut:false,state:'on',joined:at,agreed:at,left:null,seen:null};
       return meJson(db())},
     sn_rename(D,a){meOf(D);st.me.name=nameOf(a.p_name);return meJson(db())},
     sn_bio(D,a){meOf(D);st.me.bio=bioOf(a.p_bio);return meJson(db())},
     /* 顔の絵。一覧(SNSFACES)に無い値は断る(下書きの _sn_face) */
+    sn_nut_set(D,a){meOf(D);if(typeof a.p_on!=='boolean')bad('bad_arg');st.me.nut=a.p_on;return meJson(db())},
+    sn_nut(D,a,me){const e=target(D,me,a.p_who,a.p_id);if(!item(D,me,e).nut)bad('not_found');const at=(f,i)=>typeof f.v[i]==='number'?f.v[i]*f.g/100:null,ix=N.map((_n,i)=>i);
+      return {v:ix.map(i=>e.foods.some(f=>at(f,i)!=null)?e.foods.reduce((n,f)=>n+(at(f,i)||0),0):null),miss:ix.filter(i=>e.foods.some(f=>at(f,i)==null))}},
     sn_face(D,a){meOf(D);if(!SNSFACES.some(f=>f[0]===a.p_face))bad('bad_face');st.me.face=a.p_face;delete st.me.img;return meJson(db())},
     /* 自分の写真(下書きの sn_face_put)。番号は中身から決める。見本の人は写真を持たないので、返るのは自分の分だけ */
     sn_face_put(D,a){meOf(D);const g=a.p_img;if(typeof g!=='string'||g.length>LIMITS.snsFaceMax||!FACERE.test(g))bad('bad_face');let h=5381;for(const c of g)h=(h*33^c.charCodeAt(0))>>>0;st.me.face='p:'+h.toString(16).padStart(8,'0');st.me.img=g;return meJson(db())},
@@ -14795,7 +14856,7 @@ const snsMock=(()=>{
     /* やめる。フォロー・ミュート・反応を消す。ブロックの行と人の番号は残す(入り直してブロックをすり抜けるのを防ぐ)。日記の印は端末が外す(snsUnpub) */
     sn_leave(){const m=st.me;if(!m||m.state==='left')return {ok:true};const w=m.who;
       st.follow=st.follow.filter(r=>r[0]!==w&&r[1]!==w);st.mute=st.mute.filter(r=>r[0]!==w);st.react=st.react.filter(r=>r[0]!==w); // 自分の日記に付いた反応は残す(非公開になるだけ)
-      if(m.state!=='stopped')m.state='left';m.bio='';m.face='';m.left=tick();return {ok:true}},
+      if(m.state!=='stopped')m.state='left';m.bio='';m.face='';m.nut=false;m.left=tick();return {ok:true}},
     sn_flow(D,a,me){const tab=a.p_tab==null?'all':a.p_tab,c=a.p_next,goal=D.P.get(me).type.goal||'';if(tab!=='all'&&tab!=='follow')bad('bad_arg');
       if(c!=null&&!(isObj(c)&&Number.isFinite(Date.parse(c.at))&&typeof c.who==='string'&&typeof c.id==='string'))bad('bad_arg');
       const r=pageOf(D.posts.filter(e=>(tab==='all'||e.who===me||pair(D.follow,me,e.who))
@@ -14877,7 +14938,7 @@ const snsMock=(()=>{
       if(Object.values(st.out).filter(x=>x>now()-DAY).length>=LIMITS.snsOutDay)return false; // 1日に新しく出せる数をこえた(サーバーは、だまって出さない)
       st.out[id]=tick();keep();return true},
     reset(){st=fresh();try{localStorage.removeItem(SNSMOCKKEY)}catch(e){}},            // 見本を、はじめの状態に戻す
-    tables(){open();const D=db();return {people:D.people,posts:D.posts.filter(e=>e.pub),follow:D.follow,block:D.block,mute:D.mute,react:D.react,report:D.report,ruling:D.ruling,me:st.me,out:st.out,stop:st.stop,gate:st.gate}}}; // 並べて確かめる点検用
+    tables(){open();const D=db();return {people:D.people,posts:D.posts.filter(e=>e.pub).map(({foods,...e})=>e),follow:D.follow,block:D.block,mute:D.mute,react:D.react,report:D.report,ruling:D.ruling,me:st.me,out:st.out,stop:st.stop,gate:st.gate}}}; // 並べて確かめる点検用
 })();
 
 /* ===== クラウド保存(Supabase) =====
@@ -15812,6 +15873,7 @@ const NAVKEY='emzWin',NAVWAIT=3000; // 履歴の1つずつに付ける印(窓の
 let navGone=false; // 読み直しを始めた。この後に履歴を動かすと、ブラウザが読み直しを取り消す(窓の「はい」で切りかえた時に、何も起きなくなる)
 function pageAgain(){navGone=pageGone=true;location.reload()} // アプリの読み直しは、全部ここから
 let navOn=false,navAt=0,navTop=0,navTo=null,navUrl='',navQ=false,navT=0,navS=0; // navTop: いま前へ進んで戻れる段(「戻る」で閉じずに残った時だけ、navAt より大きい)
+const pageN=()=>tab==='sns'&&snsOn()?(snsV.find?1:0)+(snsV.who?1:0):0; // 「みんな」の中で、上に重ねて開いている画面(さがす・人のページ)
 const winN=()=>(document.body.classList.contains('open')?1:0)+(fabOn?1:0)+(dlg?1:0);
 function winBack(){if(dlg)dlgClose(false);else if(fabOn){fabSet(false);focusKey('#fab')}else userClose()} // いちばん上の窓を、× と同じ決まりで閉じる(Esc と「戻る」)
 /* いまいる段。印が無いのは、#付きのリンクで足された所(住所が変わった)なので、1つ上の段として印を付ける */
@@ -15820,7 +15882,7 @@ function navInit(){navOn=false;if(typeof history==='undefined'||typeof history.p
   try{navAt=navTop=navMark(true);navTo=null;navOn=true}catch(e){return} // 履歴が使えない所では、何もしない(「戻る」は今までどおり外へ出る)
   navSoon()} // 窓を開いたまま読み直した時:窓は消えているので、余った段を戻す
 function navSoon(){if(navOn&&!navGone&&!navQ){navQ=true;setTimeout(()=>{navQ=false;navSync()},0)}} // 閉じてすぐ別の窓を開く時に、行ったり来たりしない
-function navSync(){if(!navOn||navGone||navTo!==null)return;const want=winN();
+function navSync(){if(!navOn||navGone||navTo!==null)return;const want=winN()+pageN();
   try{if(want===navAt){navTop=navAt;navUrl=location.href;if(!navAt&&history.scrollRestoration==='manual'){clearTimeout(navS);navS=setTimeout(()=>{if(!navAt&&navTo===null)try{history.scrollRestoration='auto'}catch(e){}},600)}return}
     history.scrollRestoration='manual'; // 窓を閉じて履歴を戻す時に、ブラウザが画面の位置を前の所へ動かさないように(位置は backY・nutGo が決める)。窓が無くなったら、もとに戻す
     if(want>navAt&&navTop<=navAt)while(navAt<want){history.pushState({[NAVKEY]:navAt+1},'');navTop=++navAt}
@@ -15829,7 +15891,7 @@ function navGo(d){navTo=navAt+d;clearTimeout(navT);navT=setTimeout(()=>{if(navTo
 function navPop(){if(navGone)return pageAgain();if(!navOn)return;let at; // 読み直しの途中で履歴が動いた(先に頼んだ分が着いた・「戻る」を押した):取り消されているので、もう1度
   try{at=navMark()}catch(e){return}
   const was=navAt,mine=at===navTo;navAt=at;navTo=null;clearTimeout(navT);
-  if(!mine&&at<was&&winN()){navTop=was;winBack()}
+  if(!mine&&at<was&&winN()+pageN()){navTop=was;if(winN())winBack();else snsClosePage()}
   navSoon()}
 function navHash(){if(navOn&&!navGone&&navTo===null)try{navAt=navMark();navSoon()}catch(e){}} // popstate を出さないブラウザでも、足された所に印を付ける
 addEventListener('popstate',navPop);
@@ -17010,7 +17072,7 @@ document.addEventListener('click',ev=>{
   if(a==='dlgok'||a==='dlgno')return dlgClose(a==='dlgok');
   if(a==='paste')return pasteInto(b.dataset.to);
   lastBtn=b;
-  if(a==='tab'){const y=d.v==='history'&&hview==='flow'&&tab!=='history'?flowY:0;if(d.v==='sns')snsEnter(tab==='sns');tab=d.v;render();scrollTo(0,y);if(d.v==='history')flowY=0;if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
+  if(a==='tab'){const y=d.v==='history'&&hview==='flow'&&tab!=='history'?flowY:d.v==='sns'&&tab!=='sns'?snsV.back:0;if(d.v==='sns')snsEnter(tab==='sns');tab=d.v;render();scrollTo(0,y);if(d.v==='history')flowY=0;if(/^\w+$/.test(d.v))jelly(`nav button[data-v="${d.v}"] svg`)}
   else if(a==='day'){cur=shift(cur,+d.n);render()}
   else if(a==='cmgo')cmGo(d.k);
   else if(a==='goto'&&tab==='today'&&d.k===cur&&d.k===TODAY()&&stripR>1){stripEl().scrollTo({left:1e6,behavior:calm()?'auto':'smooth'})} // 日付の並びだけを流していたとき
@@ -17060,6 +17122,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pfood')postToFood();
   else if(a==='padd'){if(paddOpen())focusKey('#padd')}
   else if(a==='zoom')zoomSheet(d.id,d.k||cur);
+  else if(a==='dread')diaryRead(d.d||cur,d.k,d.id);
   else if(a==='hview'){hview=d.v;flowFrom=0;render();scrollTo(0,0)}
   else if(a==='flowmore'){flowFrom=flowN;flowN+=FLOWN;keepRender();flowFrom=0}
   else if(a==='phpick')$('#phin').click();
@@ -17073,6 +17136,8 @@ document.addEventListener('click',ev=>{
   else if(a==='cshare')cardShare();
   else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
+  else if(a==='daynut')dayNut(+d.m);
+  else if(a==='dntab'){dnM=+d.m;dayNutDraw()}
   else if(a==='why')whySheet();
   else if(a==='tonut'){const el=$('#nutcard');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})}
   else if(a==='crown')crownSheet();
@@ -17088,10 +17153,9 @@ document.addEventListener('click',ev=>{
   else if(a==='fabgo')fabGo(d.v);
   else if(a==='pin')togglePin(+d.i,b);
   else if(a==='hide'){S[d.k]=!S[d.k];save();keepRender()}
-  else if(a==='snstry')snsSwitch(!snsOn());
   else if(a==='foodreq'){reqSwitch(!reqOn());keepRender()}
   else if(a==='pubsel')pubPick(d.v);
-  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d,b)} // みんなの日記の押す所。スイッチを入れていない人には、何もしない
+  else if(Object.prototype.hasOwnProperty.call(SNSACTS,a)){if(snsOn())SNSACTS[a](d,b)} // みんなの日記の押す所。IDの無い人には、何もしない
   else if(a==='close')userClose();
   else if(a==='shade'){if(Date.now()-sheetAt>LIMITS.slideMs)userClose()} // 後ろの幕。せり上がる途中に、欄のつもりで押した指で閉じない
   else if(a==='cat'){fs.cat=d.c;document.querySelectorAll('[data-act="cat"]').forEach(b=>{const on=b.dataset.c===fs.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});foodRows();listTop()}
@@ -17197,7 +17261,7 @@ document.addEventListener('click',ev=>{
   else if(a==='pickex'){const sb=$('.sh-b');xs.y=sb?sb.scrollTop:0;exDetail(+d.i)}
   else if(a==='backex')setLeave(()=>{exList();const sb=$('.sh-b');if(sb)sb.scrollTop=xs.y||0})
   else if(a==='min'){const id=d.for||'min';$('#'+id).value=d.m;unrefuse($('#'+id));if(id==='em')editMin();else prevEx()}
-  else if(a==='delnote'){const day=d.k||cur,D=S.days[day];if(!D)return;const notes=(D.notes||[]).filter(e=>e.id===d.id);D.notes=(D.notes||[]).filter(e=>e.id!==d.id);if(boardTo===d.id){boardTo=null;boardTx=''}save();keepRender();boardKeep();boardDraw();if(notes.length)undoBar({list:[{day,notes}],name:t('board.one'),board:true,prev:undoIt})}
+  else if(a==='delnote'){const day=d.k||cur,D=S.days[day];if(!D)return;const notes=(D.notes||[]).filter(e=>e.id===d.id);D.notes=(D.notes||[]).filter(e=>e.id!==d.id);if(boardTo===d.id){boardTo=null;boardTx=''}save();keepRender();boardKeep();boardDraw();dreadAgain();if(notes.length)undoBar({list:[{day,notes}],name:t('board.one'),board:true,prev:undoIt})}
   else if(a==='board')boardSheet();
   else if(a==='boardre')boardSheet(d.id||'');
   else if(a==='boardsend')boardSend();
@@ -17343,11 +17407,11 @@ document.addEventListener('focusin',ev=>{const el=ev.target;if(!el.matches||!el.
 /* 1行に1品の欄:Enter で次の行へ。空の行か、いちばん下なら、さがす。変換を決める Enter は通さない */
 document.addEventListener('keydown',e=>{const x=e.target;if(dlg||e.key!=='Enter'||e.isComposing||e.keyCode===229||!x||!x.dataset||x.dataset.br==null)return;e.preventDefault();const n=$('#br'+(+x.dataset.br+1));if(x.value.trim()&&n)n.focus();else bulkAct('bulkread',{})});
 document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape')winBack();else if(e.key==='Enter'&&e.target&&e.target.id==='dlgi'){e.preventDefault();dlgClose(true)}return}
-  if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229))winBack(); /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
+  if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229)){if(winN())winBack()} /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。
    <title> だけは、動く前にも要るので HTML にも書いてある(tests/run.js が、辞書の app.title と同じことを確かめる) */
-function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),goals:t('common.goals'),settings:t('common.settings')};
-  document.querySelectorAll('nav button[data-v]').forEach(b=>b.append(nav[b.dataset.v]));$('#fab').setAttribute('aria-label',t('fab.open'));{const l=$('#fab small');if(l)l.textContent=t('fab.label')}
+function fixedWords(){const nav={today:t('common.today'),history:t('common.history'),sns:t('sns.tab'),goals:t('common.goals'),settings:t('common.settings')};
+  document.querySelectorAll('nav button[data-v]').forEach(b=>{if(b.dataset.v==='sns')b.innerHTML=SNSICON;b.append(nav[b.dataset.v])});$('#fab').setAttribute('aria-label',t('fab.open'));{const l=$('#fab small');if(l)l.textContent=t('fab.label')}
   const st=document.documentElement&&document.documentElement.style;
   if(st&&st.setProperty){st.setProperty('--w-changed',JSON.stringify(t('mark.changed')));st.setProperty('--w-focus',JSON.stringify(t('mark.focus')))}
   document.title=t('app.title',{app:APPNAME,sub:t('app.sub')})}
