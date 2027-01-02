@@ -4884,7 +4884,7 @@ test('セットを作る窓: 「保存する」は1つだけ見せる。ふだ�
   assert(/<button class="go f"[^>]*data-act="setsave" data-kbtop>/.test(body()), body().slice(-400)); assert(body().includes('<p class="note kbhide">'));
   assert(APPSRC.includes("const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'')"), '帯は、写したボタンに data-kbtop があれば kbtop(テストの画面は、ボタンをさがせないので、式を見る)');
   assert(HTML.includes('body:not(.kb) .hgo.dup{display:none}') && HTML.includes('body.kb .fbar.kbtop{display:none}') && HTML.includes('body.kb .sh-b .go[data-kbtop],body.kb .sh-b .kbhide{display:none}'));
-  assert(APPSRC.includes("(kbTop(b)&&b.classList.contains('inbar')?' dup':'')"), '上のボタンは、帯が同じボタンを写している時だけ dup');
+  assert(APPSRC.includes("(b.classList.contains('inbar')?' dup':'')"), '上のボタンは、帯が同じボタンを写している時だけ dup(版259から、どの画面でも)');
 });
 test('セットの入口: 札「セット」を押すと、作ったセットだけが並ぶ。押すと入る。直す・消す・作るもここ。0個の時は案内。行の部品は1つ', () => {
   const a = load({ guide: 1 }), list = () => a.$('#flist').innerHTML, body = () => a.$('#fbody').innerHTML;
