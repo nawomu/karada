@@ -4501,7 +4501,7 @@ const KEYFAMILIES = {
   'term.meal.': '[0,1,2,3]', 'grp.': 'GROUPS.map(g=>g[0])', 'cat.': 'Object.values(CAT).concat(CATS)', 'nut.': 'N.map(n=>n[0])', 'ex.': 'EXMET.map(e=>e[0]).concat(DIRECTK)',
   'exg.': "['walk','run','bike','water','gym','body','sport','life']", 'date.': "['full','md','d','slash','slashw','w']", 'date.w.': '[0,1,2,3,4,5,6]',
   'unit.': "['steps.one','steps.other']", 'ai.who.': "['claude','muse']", 'aitip.': "AITIPS.flatMap(k=>[k,k+'.say'])",
-  'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.bio.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['boo','mute','block','report','none']",
+  'sns.demo.name.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.bio.': 'SNSDEMO.people.map(p=>p[0])', 'sns.demo.say.': 'SNSDEMO.posts.map((p,i)=>i)', 'sns.gone.': "['mute','block','report','none']",
   'sns.face.': 'Object.keys(ZCAST)', // 右上の当番の名前
   'cheer.yay.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.say.': "DAYSTEPS.flatMap(n=>[n+'.soft',n+'.hard'])", 'cheer.grow.': "['soft','hard']",
 };
@@ -5558,7 +5558,7 @@ test('グー・ブー: 絵は小さく(気持ちの絵と同じくらい)、押�
   const size = a.json('GBSHAPE').size; assert(size >= 36 && size <= 40, '絵の幅 ' + size); // 36 より小さいと、字が 10px を切る
   assert(/\n\.gbb\{[^}]*color:var\(--edge\);min-width:44px;min-height:44px\}/.test(css), '押す前の字はグレー。押す所は 44px');
   assert(/\.gbf\{fill:var\(--card\);stroke:var\(--edge\)/.test(css) && /\.gbt\{fill:currentColor\}/.test(css), '線と字は、同じグレー');
-  assert(css.includes('.gbb[aria-pressed="true"][data-v="1"] .gbf{fill:var(--ok)') && css.includes('.gbb[aria-pressed="true"][data-v="-1"] .gbf{fill:var(--boo)'), '押すと、ぬる');
+  assert(css.includes('.gbb .gbi.on{--gc:var(--goo);color:var(--gc)}') && css.includes('.gbi.on.boo{--gc:var(--boo)}') && css.includes('.gbi.on .gb2 .gbf{stroke:var(--bg)}'), '押すと、線が二重になり、グーは赤、ブーは青');
   assert(APPSRC.includes("jelly(snsBtnQ(who,id,'snsgb',r.gb),r.gb>0?'jl':'jd')"), 'グーは弾み、ブーは沈む');
   assert(/@keyframes jd\{[^\n]*translate:0 4px/.test(css), '沈むのは下へ');
 });
@@ -6313,10 +6313,10 @@ test('SNS 画面: 気持ちの絵は相手に届く(1つだけ)。グー・ブ�
   assert.strictEqual(a.run(`snsFind('${e.who}','${e.id}').my.gb`), 1);
   assert(!/data-act="snsgb"[^>]*>[^<]*\d/.test(snsView(a)), '数を出さない');
   a.click('snsgb', { ...at, v: '-1' }); await tick(); v = snsView(a);
-  assert(v.includes(tx(a, 'sns.gone.boo')) && v.includes('data-act="snsundo"') && !v.includes(escH(e.text.split('\n')[0])), 'ブーした日記は、その場で消える');
+  assert(v.includes(tx(a, 'sns.gb.booed')) && !v.includes('data-act="snsundo"') && v.includes(escH(e.text.split('\n')[0])) && /class="card snsc[^"]* booed"/.test(v), 'ブーした日記は、消えずに、うすく細くなる');
   assert(snsAll(a, 'all', false, 'demo-yasai').some(x => x.id === e.id) || e.who === 'demo-yasai', 'ほかの人の流れは変わらない');
-  a.click('snsundo', at); await tick(); v = snsView(a);
-  assert(v.includes(escH(e.text.split('\n')[0])) && !v.includes('data-act="snsundo"') && a.run(`snsFind('${e.who}','${e.id}').my.gb`) === null, '元に戻せる');
+  a.click('snsgb', { ...at, v: '-1' }); await tick(); v = snsView(a);
+  assert(v.includes(escH(e.text.split('\n')[0])) && !v.includes(' booed') && a.run(`snsFind('${e.who}','${e.id}').my.gb`) === null, '元に戻せる');
   a.click('snsgb', { ...at, v: '-1' }); await tick(); a.click('snsnew'); await tick();
   assert(!a.json('snsV.items').some(x => x.id === e.id) && !snsView(a).includes('data-act="snsundo"'), '読み直すと、流れに出ない');
   // 自分の日記には、反応のボタンを出さない。届いた気持ちの数だけ
@@ -8330,13 +8330,14 @@ test('今日をたたむ: カロリーの段のすぐ下に「足りない物」
   if (!b.json('advise(viewStats()).tips').length) assert.strictEqual((b.view().match(/class="lack"/g) || []).length, 0);
 });
 
-test('SNS グー・ブー(版185・186): 押すと二重丸の「グー」、逆三角の「ブー」になり、戻すと元の絵。届く「いいね」は👍', async () => {
-  const a = await snsOpen({}), e = a.json('snsV.items').find(e => !e.mine), n = () => (snsView(a).match(/class="gbi goo"/g) || []).length;
-  assert.strictEqual(a.run("SNSFEELS.find(f=>f[0]==='good')[1]"), '👍'); assert.strictEqual(n(), 0);
-  a.click('snsgb', { who: e.who, id: e.id, v: '1' }); await tick(); assert.strictEqual(n(), 1); assert(/class="gbi goo"[\s\S]*?>グー<\/text>/.test(snsView(a)));
-  a.click('snsgb', { who: e.who, id: e.id, v: '1' }); await tick(); assert.strictEqual(n(), 0);
-  const b = () => (snsView(a).match(/class="gbi boom"/g) || []).length; assert.strictEqual(b(), 0);
-  a.click('snsgb', { who: e.who, id: e.id, v: '-1' }); await tick(); assert.strictEqual(b(), 1, '細い行の頭に、逆三角のブー'); a.click('snsundo', { who: e.who, id: e.id }); await tick(); assert.strictEqual(b(), 0);
+test('SNS グー・ブー(版263): 押しても指の形と GOO・BOO の字のまま。線が二重になり、グーは赤、ブーは青。もう一度押すと戻る。届く「いいね」は👍', async () => {
+  const a = await snsOpen({}), e = a.json('snsV.items').find(e => !e.mine), n = c => (snsView(a).match(new RegExp(`class="gbi on${c}"`, 'g')) || []).length, at = { who: e.who, id: e.id };
+  assert.strictEqual(a.run("SNSFEELS.find(f=>f[0]==='good')[1]"), '👍'); assert.strictEqual(n('') + n(' boo'), 0);
+  a.click('snsgb', { ...at, v: '1' }); await tick(); assert.strictEqual(n(''), 1); assert(!/<text[^>]*>グー/.test(snsView(a)), 'カタカナにしない');
+  assert.strictEqual((snsView(a).match(/class="gbk"/g) || []).length, 3, '星は3つ(光る時だけ見える)'); assert(/\.gbk\{[^}]*opacity:0/.test(HTML) && /\.gbi\.jl \.gbk\{animation/.test(HTML));
+  a.click('snsgb', { ...at, v: '1' }); await tick(); assert.strictEqual(n(''), 0);
+  a.click('snsgb', { ...at, v: '-1' }); await tick(); assert.strictEqual(n(' boo'), 1); a.click('snsgb', { ...at, v: '-1' }); await tick(); assert.strictEqual(n(' boo'), 0);
+  assert(/--goo:#FF/.test(HTML) && /--boo:#5/.test(HTML) && /\.gbi\.on\.boo\{--gc:var\(--boo\)\}/.test(HTML), 'グーは赤、ブーは青');
 });
 test('ブロミーのおどり(版187): 手をふる・ほめる間に、全部のおどりが順に出て♪が付き、元の姿にもどる。お休みの日はゆるい動きだけ。しおれている時はどちらも無い', () => {
   const a = load({ guide: 1 });
@@ -9530,8 +9531,8 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   const k = G.findIndex(g => g[0] === '団子・練り物'); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('ロブスター団子')) });
   assert(html().includes(`data-g="${k}">団子・練り物 <b class="num">3</b>`), '選んだ数'); a.click('bldjump', { g: String(k) }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '飛んでも、選んだ数は変わらない');
   a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
-  for (const b of B.filter(b => !['mala', 'hinabe', 'tempura'].includes(b[0]))) assert(b[4].every(p => p.length === 4), b[1]);
-  a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
+  for (const b of B.filter(b => !['mala', 'hinabe', 'tempura', 'oden', 'nabe', 'miso', 'motsu'].includes(b[0]))) assert(b[4].every(p => p.length === 4), b[1]);
+  a.run("foodSheet(1);fs.q='すき焼き';foodRows()"); a.click('build', { id: 'suki' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
 });
 test('版259 みんなの日記:条件と残りを最初に出す。公開の初めは「自分で選ぶ」。印が無い間は押せない', async () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'server/draft_sns.sql'), 'utf8'), lim = k => +sql.match(new RegExp(`when '${k}'\\s+then (\\d+)`))[1];
@@ -9556,6 +9557,29 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   const see = l => a.run(`zDuty='candy';coachNow=()=>({k:'any'});ZN['cd.any']=[${JSON.stringify(l)}];ZN['cd.still']=[];coachTap=0;coachLine()`);
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
+});
+test('版263 おでん・鍋・みそ汁・もつ鍋の具:見出しで分かれ、前からの具も残る。ヨコオのゼリーも、ふつうの言い方で出る', () => {
+  const a = load({ guide: 1 }), B = a.json('BUILDS'), names = id => B.find(b => b[0] === id)[4].map(p => p[0]), html = () => a.$('#fbody').innerHTML;
+  const OLD = { oden: '大根 卵 こんにゃく しらたき ちくわ はんぺん 厚揚げ がんもどき さつま揚げ ごぼう巻き もち巾着 牛すじ つみれ ちくわぶ 結び昆布 ウインナー じゃがいも たこ 焼き豆腐 つゆを飲んだ',
+    nabe: '白菜 ねぎ 豆腐 鶏肉 豚バラ 豚ロース 鶏つくね しいたけ えのき しめじ 春菊 水菜 ニラ もやし にんじん たら 鮭 かき えび つみれ しらたき 油揚げ くずきり もち しめのうどん 雑炊のご飯 卵 キムチ ぽん酢 つゆを飲んだ',
+    miso: 'だし 味噌 豆腐 わかめ 油揚げ ねぎ 大根 玉ねぎ じゃがいも なめこ しめじ えのき あさり しじみ 豚肉 にんじん ごぼう こんにゃく 里いも さつまいも キャベツ 白菜 ほうれん草 もやし なす お麩 卵',
+    motsu: '牛もつ 豚もつ キャベツ ニラ もやし 豆腐 ごぼう にんにく えのき しめじ こんにゃく 油揚げ しめの麺 雑炊のご飯 卵 つゆを飲んだ' };
+  for (const [id, old] of Object.entries(OLD)) {
+    const n = names(id); assert.deepStrictEqual(old.split(' ').filter(x => !n.includes(x)), [], id + ': 前からの具'); assert(n.length > old.split(' ').length * 2, id + ': 増えた');
+    a.run(`foodSheet(1);fs.q=${JSON.stringify(B.find(b => b[0] === id)[1])};foodRows()`); a.click('build', { id }); assert((html().match(/class="bldh/g) || []).length >= 5, id + ': 見出し'); assert(html().includes('bldjump'));
+  }
+  const q = w => { a.run(`foodSheet(1);fs.q=${JSON.stringify(w)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const [w, n] of [['こんにゃくパークのりんごゼリー', '青森県産りんごこんにゃくミニゼリー'], ['こんにゃくシャーベット', 'スティックシャーベット'], ['飲むこんにゃくゼリー', '飲む']]) assert(q(w).includes(n), w);
+  const id = a.run("FOODS.findIndex(f=>f[0].startsWith('飲む')&&f[0].includes('ゼリーりんご(ヨコオ'))"); assert(id >= 0); assert(Math.abs(a.run(`rowV(FOODS[${id}])[IX.kcal]`) * 1.5 - 29) < .2, '1個150gで29kcal');
+});
+test('版263 シュガの動き:体は動かさず、ムチ・目・かかとだけ。メーター:目安の帯に色を付けず、こえた分だけ赤。ブーの後も読める', () => {
+  const a = load({ guide: 1 }), css = HTML;
+  assert(!css.includes('zshuga'), '体をぶよぶよさせない'); for (const k of ['zmuchi', 'zbishi', 'zzan1', 'zzan2', 'zuzu', 'zhika', 'zpika', 'zkaka', 'zdosu']) assert(css.includes('@keyframes ' + k + '{') && css.includes('animation:' + k) || css.includes('animation-name:' + k), k);
+  const P = a.run("charaPic('shuga','cast')"); for (const c of ['muchi', 'bishi', 'zan1', 'zan2', 'uzu', 'hikari', 'kakato', 'dosu']) assert(P.includes(`class="${c}"`), c);
+  for (const c of ['bishi', 'zan1', 'zan2', 'uzu', 'hikari', 'dosu']) assert(new RegExp(`class="${c}"[^>]* opacity="0"`).test(P), c + ': 止まった絵では見えない');
+  const row = (v, st) => a.run(`nutRow(IX.salt,{l:null,u:7.5,v:${v},st:'${st}',txt:''})`);
+  assert(/class="nut over cut/.test(a.run(`nutRow(IX.f,{l:50,u:83,v:108,st:'over',txt:''})`)) && /class="nut over cut/.test(row(9, 'over')) && /class="ovr"/.test(row(9, 'over')), 'こえた分だけ赤'); assert(!/ovr|cut/.test(row(5, 'ok')) && !/ovr|cut/.test(row(5, 'over')), '今日だけの上限で「多め」の時は、棒ぜんぶ');
+  assert(!/青緑の帯|黄色は多め/.test(JSON.stringify(a.json('WORDS'))), '言葉も、今の色に合わせる');
 });
 test('版262 天ぷらの具:山菜・野菜・魚介などを1個ずつさがせる。「天ぷら」で選ぶ画面は見出しで分かれ、前からの具も残る', () => {
   const a = load({ guide: 1 }), rows = q => { a.run(`foodSheet(1);fs.q=${JSON.stringify(q)};foodRows()`); return a.$('#flist').innerHTML; };
