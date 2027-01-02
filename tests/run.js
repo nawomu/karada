@@ -9557,6 +9557,14 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
 });
+test('版261 こんにゃくの田楽・味付き玉こんにゃく:ふつうの言い方で、料理も商品も出る。袋の数字と同じ', () => {
+  const a = load({ guide: 1 }), rows = q => { a.run(`foodSheet(1);fs.q=${JSON.stringify(q)};foodRows()`); return a.$('#flist').innerHTML; };
+  for (const q of ['こんにゃくの田楽', 'こんにゃく田楽']) assert(rows(q).includes('こんにゃくの田楽'), q);
+  for (const q of ['田楽', 'こんにゃく味噌おでん']) assert(rows(q).includes('こんにゃくの田楽'), q);
+  for (const q of ['こんにゃくの田楽', '田楽', '田楽みそおでん', '月のうさぎ']) assert(rows(q).includes('月のうさぎ 田楽みそおでん'), q);
+  for (const q of ['味付き玉こんにゃく', '玉こんにゃく']) assert(rows(q).includes('味付き玉こんにゃく(ヤマコン食品)'), q);
+  const v = a.json("(()=>{const f=FOODS.find(f=>f[0]==='月のうさぎ 田楽みそおでん(ヨコオデイリーフーズ)');return [f[2],f[3],f[4],f[5]].map(x=>Math.round(x*18)/10)})()"); assert.deepStrictEqual(v, [94, 2.2, 1.5, 20.3]);
+});
 test('版257 火鍋の具:マーラータンと同じ行を使い、見出しは肉が先・麺は後。前からの具も残り、たれとスープも選べる', () => {
   const a = load({ guide: 1 }), B = a.json('BUILDS'), hi = B.find(b => b[0] === 'hinabe'), mala = B.find(b => b[0] === 'mala'), at = n => hi[4].findIndex(p => p[0] === n), html = () => a.$('#fbody').innerHTML;
   a.run("foodSheet(1);fs.q='火鍋';foodRows()"); a.click('build', { id: 'hinabe' });
