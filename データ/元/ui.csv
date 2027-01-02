@@ -1972,3 +1972,20 @@ wt.del,この日の体重を消す,Delete this day’s weight,体重の窓。英
 diary.more,ほか{n}つ,{n} more,今日の画面の日記の行。足した文が2つ以上の時。英語は未確認
 diary.ph.mine,自分だけに見えます,Only you can see this,日記の写真の上の印。英語は未確認
 food.already,{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。,Already in {meal}. Change the amount here. To add another tap the circle in the list.,一覧から、もう入っている品を押した時。英語は未確認
+cf.line.one,2台で、ちがう形に直した記録が{n}件あります,{n} record was changed differently on two devices,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.line.other,2台で、ちがう形に直した記録が{n}件あります,{n} records were changed differently on two devices,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.title,どちらを残しますか,Which one do you want to keep?,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.left.one,あと{n}件,{n} left,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.left.other,あと{n}件,{n} left,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.mine,この端末,This device,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.there,ほかの端末,Other device,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.gone,消しました,Deleted,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.keep,こちらを残す,Keep this one,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.keepGone,消したままにする,Keep it deleted,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.amount,量,Amount,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.fine,栄養素など、細かい所がちがいます。,They differ only in details such as nutrients.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.again,選んでいる間に、中身が変わりました。もう一度、選んでください。,This record changed while you were choosing. Please choose again.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.done,選んだ方を残しました。,Kept the one you chose.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.stop.one,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} record is still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.stop.other,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} records are still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+cf.out,どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。,"Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.",2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認

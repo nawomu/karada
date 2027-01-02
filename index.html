@@ -317,6 +317,7 @@ body.welcome nav{display:none}
 .coach span{flex:1;min-width:0;position:relative;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--edge);font-size:15px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere} .coach span::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--card);border:solid var(--edge);border-width:1px 1px 0 0;transform:rotate(45deg)}
 .typeline{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .typeline .link{flex:1;text-align:left;padding:0;font-size:13px}
+.typeline .cfl{color:var(--gold);font-size:14px;min-height:44px} .cfb{margin:0 0 12px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)} .cfb h4{margin:0 0 6px;font-size:14px} .cfh{margin:0 0 12px;font-size:16px;font-weight:700;line-height:1.5} .cfh .cftx{display:block;font-weight:400} .cfr{display:flex;gap:12px;padding:4px 0;font-size:16px;line-height:1.5} .cfr>span{flex:none;width:5.5em;color:var(--sub);font-size:13px;line-height:24px} .cfr b{flex:1;min-width:0;font-weight:700;color:var(--gold);overflow-wrap:anywhere} .cftx{white-space:pre-wrap} .cfr .cftx{font-size:14px} .cfgone{margin:4px 0 0;font-size:16px;font-weight:700;color:var(--gold)} .cfb .btn{width:100%;min-height:46px;margin-top:10px;font-weight:700}
 .typeline .x{flex:none;width:40px;height:40px;color:var(--sub);font-size:16px}
 .rfold>summary{flex-wrap:wrap} .rfold>summary small{order:1;width:100%;margin:0;text-align:left}
 .wkc{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:90px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}
@@ -2805,6 +2806,23 @@ const WORDS={
 'diary.more':['ほか{n}つ','{n} more'],
 'diary.ph.mine':['自分だけに見えます','Only you can see this'],
 'food.already':['{meal}に、もう入っています。ここで量を直せます。もう1つ足す時は、一覧の右はしの丸を押します。','Already in {meal}. Change the amount here. To add another tap the circle in the list.'],
+'cf.line.one':['2台で、ちがう形に直した記録が{n}件あります','{n} record was changed differently on two devices'],
+'cf.line.other':['2台で、ちがう形に直した記録が{n}件あります','{n} records were changed differently on two devices'],
+'cf.title':['どちらを残しますか','Which one do you want to keep?'],
+'cf.left.one':['あと{n}件','{n} left'],
+'cf.left.other':['あと{n}件','{n} left'],
+'cf.mine':['この端末','This device'],
+'cf.there':['ほかの端末','Other device'],
+'cf.gone':['消しました','Deleted'],
+'cf.keep':['こちらを残す','Keep this one'],
+'cf.keepGone':['消したままにする','Keep it deleted'],
+'cf.amount':['量','Amount'],
+'cf.fine':['栄養素など、細かい所がちがいます。','They differ only in details such as nutrients.'],
+'cf.again':['選んでいる間に、中身が変わりました。もう一度、選んでください。','This record changed while you were choosing. Please choose again.'],
+'cf.done':['選んだ方を残しました。','Kept the one you chose.'],
+'cf.stop.one':['どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。','{n} record is still waiting for you to choose. You can choose from the top of the Today screen.'],
+'cf.stop.other':['どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。','{n} records are still waiting for you to choose. You can choose from the top of the Today screen.'],
+'cf.out':['どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。','Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -6437,7 +6455,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.247'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.248'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -12550,7 +12568,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
   let h=`<div class="datebar stick${other?' other':''}"><button class="round" data-act="day" data-n="-1" aria-label="${t('common.prevDay')}">‹</button>
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn" hidden data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button>${other?`<button class="dayband" data-act="goto" data-k="${TODAY()}">${t('today.otherDay',{day:rel?t('common.relDate',{rel,date:fmtDate(cur,'md')}):label(cur)})}</button>`:''}</div>
-  ${note}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
+  ${note}${cfLine()}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
   <div class="card"><div class="hero">${top}${bar}${nums}${day.foods.length?`<div class="mtd">${meterRows(meterOf(vs),day.foods.reduce((a,e)=>Math.max(a,e.m),0),'d')}</div>`:''}</div>
     ${why}${planHint(lo0,hi0)}${cur===TODAY()?weightTop():''}
   </div>${lack}${zLine(state)}
@@ -13992,15 +14010,16 @@ const noteOut=id=>/^(post|chat)-/.test(id),putLive=()=>snsLive()&&snsMember()&&S
 const pubNames=(day,d)=>{const D=S.days[day]||{},p=String(d.post||'');return (/^m[0-3]$/.test(p)?(D.foods||[]).filter(f=>f.m===+p[1]):p.startsWith('x:')?(D.ex||[]).filter(e=>e.id===p.slice(2)):[]).filter(f=>f.n).slice(0,20).map(f=>({id:f.id,n:f.n}))};
 const pnTook=es=>es.forEach(e=>{if(noteOut(e.id)&&e.data&&Number.isInteger(e.data.pubn))(C.pn||(C.pn={}))[e.id]=e.data.pubn;
   if(noteOut(e.id)&&e.data&&e.data.pub){const f=e.data.pubf;(C.pf||(C.pf={}))[e.id]=JSON.stringify(pubNames(e.day,e.data).filter(x=>!isObj(f)||x.id in f))}else if(noteOut(e.id)&&e.data&&C.pf)delete C.pf[e.id]}); // 受け取っただけの日記は、送り直さない(出ている名前の控えも、ここで合わせる。出ていない日記の控えは消す)
-async function noteSend(q){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=>((S.days[q.day]||{}).notes||[]).find(x=>x.id===q.id),now=my(),pn=(c.pn||{})[q.id]||0;
+async function noteSend(q,b){const c=C,ns=pubNames(q.day,q.data),me=SNSME,my=()=>((S.days[q.day]||{}).notes||[]).find(x=>x.id===q.id),now=my(),pn=(c.pn||{})[q.id]||0;
   if(q.data.pub&&!(now&&now.pub)){const {pub,...d}=q.data;q={...q,data:d}} // 待っている間に非公開にした・消した日記は、古い「公開」を1回も送らない
-  const r=await crpc('sn_put',{p_token:c.token,p_id:q.id,p_day:q.day,p_data:{...q.data,pubn:pn,pube:me.epoch},p_names:ns});
-  if(C!==c||!isObj(r))return;(c.pn||(c.pn={}))[q.id]=r.pubn||0;const want=q.data.pub||null,got=r.pub||null;
+  const A={p_token:c.token,p_id:q.id,p_day:q.day,p_data:{...q.data,pubn:pn,pube:me.epoch},p_names:ns},r=await(b===undefined?crpc('sn_put',A):crpc('kr_save',{...A,p_kind:'note',p_base:b})); // b=この端末が最後に見た番号(4-8)
+  if(C!==c||!isObj(r)||b!==undefined&&!Number.isSafeInteger(r.seq)||r.c)return r;(c.pn||(c.pn={}))[q.id]=r.pubn||0;const want=q.data.pub||null,got=r.pub||null;
   if(got)(c.pf||(c.pf={}))[q.id]=JSON.stringify(ns);else if(c.pf)delete c.pf[q.id];
   const n=my(),moved=(r.pubn||0)!==pn&&!got||r.pube!=null&&r.pube!==me.epoch; // moved=ほかの端末で、出し方か参加が変わっていた(回数の上限ではない)
   if(r.kept){setTimeout(()=>{tell(t('sns.kept'));cloudPull()},0)}
   else if(n&&(n.pub||null)===want&&got!==want){if(got)n.pub=got;else delete n.pub;const e=localEntries()[q.id];if(e&&c.known)c.known[q.id]=sig(e);store(KEY,JSON.stringify(S));setTimeout(()=>{tell(moved?t('sns.moved'):t('sns.busy'));if(moved)snsApi.me().catch(()=>{})},0)} // 出せなかった時は、端末の印も「非公開」に戻す(出たと思わせない)
-  if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}} // 送り終わってから、流れを読み直す
+  if(got||want){snsV.items=null;snsV.page=null;if(tab==='sns')setTimeout(()=>snsDraw(),0)}
+  return r} // 送り終わってから、流れを読み直す
 let snsQ=0,snsMeQ=0; // 呼んだ順の番号と、「自分」の写しに入れた返事の番号(先に呼んだ返事が後から届いても、新しい写しを上書きしない)
 function snsCall(fn,args){if(!snsOn())return Promise.reject(new Error('off')); // スイッチを入れていない人は、裏側を1回も呼ばない
   snsFit();const q=++snsQ;return snsBack.send(fn,args||{}).then(r=>{snsTook(fn,r,q);return r},e=>{if(e&&e.message==='not_member'&&SNSME&&SNSME.member){SNSME={member:false,closed:false};snsKeep()}throw e})}
@@ -14865,7 +14884,7 @@ const snsMock=(()=>{
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY=slotKey('karada.cloud');
 /* 控えを「初めて」の形に戻す。IDと送り待ちだけ残す。送った内容の控えが無ければ「消す」は送られず、版の番号が無ければ全部を受け取る */
 const cloudAnew=c=>({token:c.token,...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.cn?{cn:c.cn}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
-const okCloud=c=>c===null||(isObj(c)&&typeof c.token==='string'&&!!c.token&&(c.known===undefined||(isObj(c.known)&&Object.values(c.known).every(v=>typeof v==='string')))&&[c.queue,c.rej].every(q=>q===undefined||listOf(isObj)(q))&&(c.cn===undefined||(isObj(c.cn)&&Object.values(c.cn).every(Array.isArray))));
+const okCloud=c=>c===null||(isObj(c)&&typeof c.token==='string'&&!!c.token&&(c.known===undefined||(isObj(c.known)&&Object.values(c.known).every(v=>typeof v==='string')))&&[c.queue,c.rej].every(q=>q===undefined||listOf(isObj)(q))&&(c.cn===undefined||(isObj(c.cn)&&Object.values(c.cn).every(Array.isArray)))&&(c.cf===undefined||(isObj(c.cf)&&Object.values(c.cf).every(x=>isObj(x)&&(x.now===null||isObj(x.now)&&isObj(x.now.data))))));
 let C;const gotC=readStored(CKEY,okCloud);
 if(gotC.bad){const m=gotC.bad.match(/"token":"([0-9a-f]{48})"/);C=m?cloudAnew({token:m[1]}):null}
 else C=gotC.o?(reread?cloudAnew(gotC.o):gotC.o):null;
@@ -15013,9 +15032,10 @@ function leftWrite(L){try{localStorage.setItem(LEFTKEY,JSON.stringify(L))}catch(
 function leftOff(){try{localStorage.removeItem(LEFTKEY)}catch(e){}}
 function leftKeep(){ // 1回も送っていない雑談は、控えに入れない(やめている間に書いた物と同じ扱い)
   if(C.rev==null){if(!leftRead(C.token))leftOff();return} // つなぎ終わる前にやめた:前の控えを、そのまま次に使う
-  const now=localEntries(),known=C.known||{},wait=new Set([...(C.queue||[]),...(C.rej||[])].map(q=>q.id)),k={};
+  const now=localEntries(),known=C.known||{},ops=[...(C.queue||[]),...(C.rej||[])],cf=Object.keys(C.cf||{}),wait=new Set([...ops.map(q=>q.id),...cf]),k={},b={},t={}; // b・t=送り待ちの、最後に見た番号と、送ってみた形。選んでいない記録(C.cf)は 0=入り直したら、もう一度聞く
+  ops.forEach(q=>{if(q.b!==undefined)b[q.id]=Math.min(q.b,b[q.id]??q.b);if(q.t)t[q.id]=q.t});cf.forEach(id=>{b[id]=0});
   Object.keys(now).forEach(id=>{if(((C.ck||{})[id]||{}).length===0)return;k[id]=!wait.has(id)&&known[id]===sig(now[id])?leftSig(now[id]):''});
-  leftOff();leftWrite({of:phMark(C.token),rev:C.rev,build:BUILD,k})}
+  leftOff();leftWrite({of:phMark(C.token),rev:C.rev,build:BUILD,k,sq:C.sq||{},b,t})}
 /* やめている間の保存のたびに、直した・消した記録のしるしを '' にする。anew=版が変わった後の1回(型のそろえ方が変わっただけの物を、「直した」と読まない) */
 function leftSeen(anew){if(!lsGet(LEFTKEY))return;const L=leftRead();if(!L)return leftOff();if(anew&&L.build===BUILD)return;const now=localEntries();let ch=!!anew;
   Object.keys(L.k).forEach(id=>{if(!L.k[id])return;const v=now[id]?leftSig(now[id]):'';if(v!==L.k[id]){L.k[id]=anew?v:'';ch=true}});
@@ -15033,7 +15053,10 @@ async function leftAsk(c,since){const gone=new Set();
 function leftDrop(L,gone,entries){const now=localEntries(),has=new Map(entries.map(e=>[e.id,e])),same=(id,e)=>!!L.k[id]&&L.k[id]===leftSig(e);
   C.queue=(C.queue||[]).filter(q=>q.op==='del'||!same(q.id,q)); // つなぐ途中の保存で送り待ちに入った、直していない記録は、送らない
   delLocals(new Set(Object.keys(now).filter(id=>gone.has(id)&&!has.has(id)&&same(id,now[id]))));
-  return Object.keys(now).filter(id=>has.has(id)&&!same(id,now[id])&&(!CHATID.test(id)||sameChat(chatKey(now[id].data),chatKey(has.get(id).data||{}),L.k[id]===undefined))).map(id=>({op:'put',id,...now[id]}))}
+  return Object.keys(now).filter(id=>has.has(id)&&!same(id,now[id])&&(!CHATID.test(id)||sameChat(chatKey(now[id].data),chatKey(has.get(id).data||{}),L.k[id]===undefined))).map(id=>({op:'put',id,...now[id]}))
+    .concat(Object.keys(now).filter(id=>(gone.has(id)||isObj(L.b)&&L.b[id]!==undefined)&&!has.has(id)&&L.k[id]===''&&!CHATID.test(id)).map(id=>{const {pub,...data}=now[id].data;return {op:'put',id,...now[id],data,lost:1}}))} // この端末で直して、ほかの端末で消した記録。だまって作り直さず、送る時にサーバーに見てもらう(4-8)
+/* 入り直した時の、記録ごとの「最後に見た番号」 */
+const leftBase=(L,id)=>isObj(L.b)&&Number.isSafeInteger(L.b[id])?L.b[id]:Math.max(L.rev,isObj(L.sq)&&Number.isSafeInteger(L.sq[id])?L.sq[id]:0);
 /* 中身がクラウドと同じなら、クラウドの方のまま(公開の印も残る)。公開中の日記を直していたら、「自分だけ」に戻して、知らせる(人に見える物を、つないだだけで出し直さない) */
 function leftRedo(mine){const now=localEntries();let shut=0;const out=mine.filter(q=>!now[q.id]||leftSig(now[q.id])!==leftSig(q)).map(q=>{const {pub,...data}=q.data;if(pub&&now[q.id]&&now[q.id].data.pub)shut++;return {...q,data}});
   if(shut)setTimeout(()=>tell(t('sns.rejoin',{n:shut,count:shut})),0);return out}
@@ -15055,13 +15078,13 @@ function chatSeen(entries){const was=C.ck||{},ck={};entries.forEach(e=>{if(CHATI
 /* 版245までの控え(C.ck が無い)を、開いた時に1回だけ作る */
 function chatOld(){if(!C||C.ck)return;const now=localEntries();C.ck={};Object.keys(now).forEach(id=>{if(CHATID.test(id)&&(C.known||{})[id]===sig(now[id]))C.ck[id]=[chatKey(now[id].data)]})}
 /* merge=初めてつないだ時(この端末の雑談を全部見る)。L=やめた時の控え。ぶつかった番号の、クラウドの記録を返す */
-function chatApart(entries,merge,L){const ck=C.ck||(C.ck={}),now=localEntries(),has=new Map(entries.map(e=>[e.id,e])),ops=()=>(C.rej||[]).concat(C.queue||[]),hit=[];let shut=false;
+function chatApart(entries,merge,L,strict){const ck=C.ck||(C.ck={}),now=localEntries(),has=new Map(entries.map(e=>[e.id,e])),ops=()=>(C.rej||[]).concat(C.queue||[]),hit=[];let shut=false;
   new Set([...ops().map(q=>q.id),...(merge?Object.keys(now):[])].filter(id=>CHATID.test(id))).forEach(id=>{
     const e=has.get(id),q=ops().filter(x=>x.id===id).pop(),d=q?q.op==='del'?null:q.data:now[id]&&now[id].data,mine=ck[id];
     if(!e||!isObj(e.data)||!d&&!mine)return;
     const there=chatKey(e.data),drop=()=>{C.queue=(C.queue||[]).filter(x=>x.id!==id);if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)};
     if(d&&q&&q.first&&d.w&&d.w===e.data.w&&chatSig(d)!==chatSig(e.data)){drop();hit.push(e);return} // はじめの1回が届いていて(返事だけ来なかった)、ほかの端末がもう直している。古い文を送り直さない
-    if(d&&sameChat(chatKey(d),there,mine?!mine.length:!!L&&L.k[id]===undefined)||(mine||[]).some(k=>sameChat(k,there)))return; // 同じ雑談の、直し・消し
+    if(d&&sameChat(chatKey(d),there,mine?!mine.length:!!L&&L.k[id]===undefined)||!(strict&&d)&&(mine||[]).some(k=>sameChat(k,there)))return; // 同じ雑談の、直し・消し。strict(サーバーが「ほかで直した」と答えた時):前の雑談を消して書き直した物は、別の雑談なので、両方残す
     if(d&&L&&now[id]&&L.k[id]&&L.k[id]===leftSig(now[id]))return; // やめた時はクラウドと同じだった=ほかの端末で消して、同じ番号で書き直した。クラウドの方にする
     const day=id.slice(5,15),ns=(S.days[day]||{}).notes||[],same=n=>n.chat&&chatSig(n)===chatSig(d);
     const hideAll=!mine||!!d&&mine.some(k=>sameChat(k,chatKey(d)));delete ck[id];delete (C.known||{})[id];hit.push(e);
@@ -15071,7 +15094,7 @@ function chatApart(entries,merge,L){const ck=C.ck||(C.ck={}),now=localEntries(),
     let i=0,to=n&&n.id!==id&&!has.has(n.id)?n.id:'';while(!to){const x=`chat-${day}-${i++}`;if(free(x))to=x} // すでにずらしてあれば(途中で閉じた)、その番号
     const hide=hideAll||+to.slice(16)>=CHATMAX;
     if(n){n.id=to;if(hide&&n.pub){delete n.pub;shut=true}}
-    ops().forEach(x=>{if(x.id!==id)return;x.id=to;if(hide&&x.data&&x.data.pub){const {pub,...r}=x.data;x.data=r}});
+    ops().forEach(x=>{if(x.id!==id)return;x.id=to;x.n=1;delete x.t;delete x.first;if(hide&&x.data&&x.data.pub){const {pub,...r}=x.data;x.data=r}});
     if(q){ck[to]=[];(C.known||(C.known={}))[to]=sig({day:q.day,kind:q.kind,data:q.data})}
     if(cd&&cd.id===id)cd.id=to;if(popId===id)popId=to;
     const dr=drAll().find(x=>x.k===`${day}|chat:${id}`);if(dr){const {k,...r}=dr;drPut(k,null);drPut(`${day}|chat:${to}`,r)}});
@@ -15079,9 +15102,11 @@ function chatApart(entries,merge,L){const ck=C.ck||(C.ck={}),now=localEntries(),
 /* 雑談を送る(直す・消すも)前に、クラウドを見る。ずらしたら true(送り待ちの先頭を、見直す) */
 async function chatLook(c){let st=null;try{st=await crpc('kr_pull',{p_token:c.token,p_rev:c.rev??null})}catch(e){if(holdOn(e))throw e}
   if(C!==c)throw 0;const hit=st&&Array.isArray(st.entries)?chatApart(st.entries):[];if(!hit.length)return false;
-  cheerSkip(()=>{delLocals(new Set(hit.map(e=>e.id)));hit.forEach(e=>putLocal(e.id,e))});pnTook(hit);
+  chatIn(c,hit);return true}
+/* ずらして空いた番号に、クラウドの雑談を入れる */
+function chatIn(c,hit){cheerSkip(()=>{delLocals(new Set(hit.map(e=>e.id)));hit.forEach(e=>putLocal(e.id,e))});pnTook(hit);
   const now=localEntries();hit.forEach(e=>{c.known[e.id]=sig(now[e.id]||{day:e.day,kind:e.kind,data:e.data});c.ck[e.id]=[chatKey(e.data)]});
-  store(KEY,JSON.stringify(S));csave();snsStale();pend=true;softRender();return true} // 記録が先。間で閉じても、次に同じ文を見つけて続ける
+  store(KEY,JSON.stringify(S));csave();snsStale();pend=true;softRender()} // 記録が先。間で閉じても、次に同じ文を見つけて続ける
 
 /* サーバーが返すのは直近400日分だけ(日が「サーバーの今日 − 400日」より後のもの)。それより前の記録は、返ってこなくても端末に残す。
    時差や端末の時計のずれに備えて、5日手前の日から残す(この範囲でも、サーバーから来た記録はサーバーの内容にそろえる) */
@@ -15107,7 +15132,8 @@ function recvSettings(sv,mine){useSettings(sv,null);C.sent=JSON.stringify(asSent
 /* 体重の流れ:計算に使う体重を、いちばん新しい日の体重にする(先の日付は使わない。欄と同じ決まり) */
 function recvWeight(ws){const lw=lastWeight(ws);if(lw!=null)S.weight=lw}
 function applyServer(st,merge,key=C&&C.aik,gone=null){ // gone=やめている間に、ほかの端末で消した記録(leftAsk) // merge=true は初めてつないだとき:端末の記録も残す
-  const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null;
+  const mine=merge?Object.fromEntries(LISTKEYS.map(k=>[k,S[k]||[]])):null,wasRev=C.rev;
+  const cfMine=cfAny()?localEntries():null;if(cfMine)cfChats(cfMine,st.entries); // 選んでいない記録(4-8)の、この端末の形
   const L=merge&&gone?leftRead(C.token):null,mineL=L?leftDrop(L,gone,st.entries):[]; // やめている間の分
   if(merge)dropPub(S.days); // 見本や前のIDで付けた「公開」は、つないだ先へ持ちこまない。本当に出ている日記の印は、すぐ下でサーバーから入る
   chatApart(st.entries,merge,L); // 雑談の番号
@@ -15117,27 +15143,121 @@ function applyServer(st,merge,key=C&&C.aik,gone=null){ // gone=やめている�
   if(merge)recvWelcome();
   C.known=known;C.rev=st.rev;aiState(st.ai,key);
   if(merge)C.queue=joinPub(C.queue||[]);
-  if(mineL.length)recvRedo(leftRedo(mineL)); // クラウド保存をやめている間に、この端末で直した・足した分
+  baseFill(st,merge?L:undefined,wasRev);
+  if(mineL.length){const red=[...leftRedo(mineL.filter(q=>!q.lost)),...mineL.filter(q=>q.lost).map(({lost,...q})=>q)];recvRedo(red);C.queue=[...red.map(q=>({...q,b:leftBase(L,q.id),...(isObj(L.t)&&Array.isArray(L.t[q.id])?{t:L.t[q.id]}:{})})),...(C.queue||[])]} // クラウド保存をやめている間に、この端末で直した・足した分
   recvRedo(C.queue||[]);
   const sw={...S.weights}; // サーバーに断られた分をのせる前の体重
   recvRedo(C.rej||[]);
   (C.rej||[]).forEach(q=>{known[q.id]=sig({day:q.day,kind:q.kind,data:q.data})}); // サーバーが断った記録は端末に残し、送り直しもしない
+  if(cfMine)cfRecv(cfMine,st.entries,st.rev,known);C.sq={};
   const sv=st.settings||{};if(setRej&&setRej.cloud!==JSON.stringify(sv))setRej=null; // ほかの端末が設定を変えていれば、このあと合わせて送り直す
   if(sv.course!==undefined&&(merge||!C.sdirty))recvSettings(sv,mine);
   if(!C.sdirty)recvWeight(sw); // recvSettings が sdirty を立てることがあるので、ここでもう一度見る
   hkSync(); // 運動の流れ。記録が全部そろってから(途中で入れると、同じ日のほかの運動を見落とす)。足した分は、このあとの cloudPush で送る
   if(merge)cmSee(cmAll()); // コメントの流れ。はじめてつないだ端末では、それまでのコメントに印を付けない
   store(KEY,JSON.stringify(S));csave();if(merge&&!unsaved)leftOff();cmMark()} // 入力中で画面の作り直しが後になっても、下の印とアイコンは先に変える
-async function cloudFlush(){if(!C||C.gone||commBusy()||C.rev==null&&leftRead(C.token))return; // 入り直しの途中は、先に受ける(ほかの端末で消した記録を、送って戻さない)
-  const c=C;let looked=[];commStart('send',c); // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
-  try{while(C.queue&&C.queue.length){const q=C.queue[0];
-      if(CHATID.test(q.id)){if(!looked.includes(q)){const all=C.queue.filter(x=>CHATID.test(x.id)).slice(0,CHATLOOK);if(await chatLook(c))continue;looked=all} // まとめて消した・はじめてつないだ時に、1件ごとに全部を受け直さない
-        if(q.op!=='del'){const k=chatKey(q.data),ck=C.ck||(C.ck={}),L=ck[q.id]||(ck[q.id]=[]);if(!L.includes(k)){if(!L.length)q.first=1;L.push(k);csave()}}}
-      try{if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id}),noteOut(q.id)&&C&&C.pn&&q.id in C.pn&&C.pn[q.id]++;else if(noteOut(q.id)&&putLive())await noteSend(q);else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
-      catch(e){if(holdOn(e))throw e;
-        if(C===c&&q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
+/* ===== 2台で同じ記録がぶつかった時(図と印の台帳は 流れの図.md の 4-8)=====
+   送る時に「この端末が最後に見た番号」を添える。サーバー(kr_save・kr_drop)は、その後にほかで変わっていたら、書かずに今の中身を返す。聞くのは、本当に選んでもらう時だけ。
+   送り待ち1件に付く物:b=その記録を最後に見た番号 / t=送ってみて、返事が来なかった形 / n=はじめての記録 / nm=公開の名前を合わせるだけ(本人の直しではない)
+   C.sq={番号:自分が書いて返った番号}。次に受けた時に空にする / C.cf={番号:{now:クラウドの形(null=消えた), seq}}。この端末の形は S にある */
+const SAVETRY=6,SAVEWAIT=600000;let saveOff=null; // saveOff=サーバーに関数が無いと分かった時刻。10分は今までの送り方(kr_put など)にする
+const saveOn=()=>saveOff===null||Date.now()-saveOff>SAVEWAIT;
+const cfAny=()=>!!C&&Object.keys(C.cf||{}).length>0;
+/* 送り待ちを1件作る。同じ記録がもう待っていれば、その「最後に見た番号」を引きつぐ(間に受け取っても、見た事にしない) */
+function opOf(op,fresh){const p=(C.rej||[]).concat(C.queue||[]).filter(x=>x.id===op.id).pop();
+  if(p?p.b!==undefined:C.rev!=null)op.b=p?p.b:Math.max(C.rev,(C.sq||{})[op.id]||0);
+  if(p&&p.t)op.t=p.t;if(op.op==='put'&&(p?p.op==='del'||p.n&&!p.t||fresh&&CHATID.test(op.id):fresh))op.n=1;return op}
+/* 記録を、端末に入れた形にそろえる(クラウドの形と、そのままくらべられるように) */
+function cfForm(id,e){if(!e)return null;const was=S;try{S={...was,days:{},weights:{},hk:{}};putLocal(id,e);return localEntries()[id]||{day:e.day,kind:e.kind,data:e.data}}finally{S=was}}
+/* つなぎ終わる前・前の版の送り待ちに、最後に見た番号を付ける。L=やめた時の控え(つないだ時だけ)。つなぐ前の記録がクラウドとちがえば 0(=聞く) */
+function baseFill(st,L,was){const need=(C.queue||[]).filter(q=>q.b===undefined);if(!need.length)return;if(L===undefined)return need.forEach(q=>{q.b=was??st.rev});
+  const has=new Map(st.entries.map(e=>[e.id,e]));need.forEach(q=>{const e=has.get(q.id);q.b=L&&L.k[q.id]!==undefined?leftBase(L,q.id):e&&q.op!=='del'&&leftSig(cfForm(q.id,e))!==leftSig(cfForm(q.id,q))?0:st.rev})}
+/* 1件送る。'ok'=済んだ / 'again'=送り待ちの先頭を、もう一度見る(聞く事にした・番号をずらした・関数が無い) */
+async function saveSend(c,q,add){if(q.b===undefined)q.b=c.rev;
+  const id=q.id,b=Math.max(q.b,(c.sq||{})[id]||0),tried=q.t||[],s=q.op==='del'?'':leftSig(cfForm(id,q)),rest=()=>{if(tried.length)q.t=tried;else delete q.t};
+  if(s&&!tried.includes(s)){q.t=[...tried,s];if(c.queue.length<20)csave()}
+  let r;try{r=await(q.op==='del'?crpc('kr_drop',{p_token:c.token,p_id:id,p_base:b}):noteOut(id)&&putLive()?noteSend(q,b):crpc('kr_save',{p_token:c.token,p_id:id,p_day:q.day,p_kind:q.kind,p_data:q.data,p_base:b,p_names:null}))}
+  catch(e){if(!/could not find the function|does not exist/i.test(e.message))throw e;r=null}
+  if(C!==c)throw 0;
+  if(isObj(r)&&r.c){rest();if(add&&c.ck&&c.ck[id])c.ck[id]=c.ck[id].filter(k=>k!==add);return clash(c,q,r)} // 書かれていないので、この回は「送ってみた」に数えない
+  if(!isObj(r)||!Number.isSafeInteger(r.seq)){rest();saveOff=Date.now();return 'again'}
+  if(q.op==='del'&&noteOut(id)&&c.pn&&id in c.pn)c.pn[id]++;
+  return wrote(c,id,r.seq)}
+function wrote(c,id,seq){(c.sq||(c.sq={}))[id]=seq;c.queue.forEach(x=>{if(x.id===id)x.b=seq});return 'ok'}
+/* 聞かない記録:ヘルスケアから自動で入る物と、印だけのメモ(おやすみ・食べなかった・AIが直した控え)は、後の方にする */
+const cfQuiet=(id,...es)=>id.startsWith('hk-')||id.startsWith('hkauto-')||es.some(e=>e&&e.kind==='note'&&(e.data.rest===true||e.data.skip!=null||e.data.undo));
+/* ほかで変わっていた。聞かずに済む物を先に片づけ、残った物だけを C.cf に入れる */
+async function clash(c,q,r){const id=q.id,tried=q.t||[];let now=isObj(r.now)?{day:r.now.day,kind:r.now.kind,data:r.now.data||{}}:null,seq=now?r.now.seq:r.seq;
+  if(r.c==='pull'){const st=await crpc('kr_pull',{p_token:c.token,p_rev:null});if(C!==c)throw 0;if(!isObj(st)||!Array.isArray(st.entries))throw new Error('net'); // 番号が古すぎる:今の中身を見て決める
+    const e=st.entries.find(x=>x.id===id);now=e?{day:e.day,kind:e.kind,data:e.data||{}}:null;seq=st.rev}
+  const again=()=>{q.b=seq;csave();return 'again'},done=()=>wrote(c,id,seq),took=()=>{if(now&&now.data.pub)pnTook([{id,...now}])}; // クラウドで公開中の時だけ、公開の番号を合わせる(ほかで非公開にした物を、出し直さない)
+  const mine=q.op==='del'?null:cfForm(id,q),there=cfForm(id,now);
+  if(!mine&&!now||q.nm)return done(); // 2台とも消した・名前を合わせるだけ(中身は、次に受け取る)
+  if(mine&&there&&sig(mine)===sig(there)){took();return done()} // 同じ形に直した・返事が来なかっただけ
+  if(there&&(mine&&leftSig(mine)===leftSig(there)||tried.includes(leftSig(there)))){took();return again()} // ちがうのは公開の印だけ・前に自分が送った形
+  if(cfQuiet(id,mine,there))return again();
+  if(mine&&there&&mine.kind==='ex'&&mine.data.auto===true&&typeof there.data.auto==='boolean'){const k=e=>JSON.stringify([e.day,e.data.n,e.data.min]);if(k(mine)===k(there)){if(there.data.auto)return again();cloudTake(c,id,now,seq);return 'again'}} // 体重から計算した数だけのちがい。人が打った数があれば、そちら
+  if(now&&CHATID.test(id)){const hit=chatApart([{id,...now}],false,null,true);if(hit.length){chatIn(c,hit);(c.sq||(c.sq={}))[id]=seq;csave();return 'again'}} // 別の雑談:両方残す
+  if(!now&&q.n&&!tried.length)return again(); // はじめての記録(消した番号に、新しく書いた)
+  if(now&&now.data.pub&&noteOut(id)&&!(mine&&mine.data.pub)&&(c.pf||{})[id]!==undefined){const {pub,...data}=now.data; // 「自分だけ」に戻した・消した日記は、答えを待たずに、人から見えなくする
+    const x=await crpc('kr_save',{p_token:c.token,p_id:id,p_day:now.day,p_kind:'note',p_data:data,p_base:seq,p_names:null});if(C!==c)throw 0;if(!isObj(x)||!x.c&&!Number.isSafeInteger(x.seq))throw new Error('net');if(x.c)return 'again';
+    now={...now,data};seq=x.seq;delete c.pf[id];if(c.pn&&id in c.pn)c.pn[id]++}
+  took();(c.cf||(c.cf={}))[id]={now,seq};c.queue=c.queue.filter(x=>x.id!==id);if(c.rej)c.rej=c.rej.filter(x=>x.id!==id);
+  const e=localEntries()[id];if(e)c.known[id]=sig(e);else delete c.known[id];csave();pend=true;softRender();return 'again'}
+/* クラウドの形を、この端末に入れる(now=null は消す) */
+function cloudTake(c,id,now,seq){c.queue=c.queue.filter(x=>x.id!==id);if(c.cf)delete c.cf[id];cheerSkip(()=>{delLocals(new Set([id]));if(now)putLocal(id,now)});
+  if(now)pnTook([{id,...now}]);const e=localEntries()[id];if(e)c.known[id]=sig(e);else delete c.known[id];(c.sq||(c.sq={}))[id]=seq;
+  if(c.ck&&CHATID.test(id)){if(now)c.ck[id]=[chatKey(now.data)];else delete c.ck[id]}
+  if(id.startsWith('w-')&&!c.sdirty)recvWeight(S.weights);store(KEY,JSON.stringify(S));csave();snsStale();pend=true;softRender()}
+/* 選ぶ前に、直して同じ形になった・2台とも消した物は、もう聞かない */
+function cfTidy(now){Object.keys(C.cf||{}).forEach(id=>{const x=C.cf[id],m=now[id]||null,e=cfForm(id,x.now);if(m&&e?leftSig(m)!==leftSig(e):m||e)return;
+  delete C.cf[id];(C.sq||(C.sq={}))[id]=x.seq;if(e)C.known[id]=sig(e);else delete C.known[id]})}
+/* 受けた時:クラウドの形を新しくして、この端末の形を上からのせ直す */
+function cfRecv(mine,entries,rev,known){const has=new Map(entries.map(e=>[e.id,e])),old=shift(TODAY(),-CLOUDKEEP);
+  Object.keys(C.cf||{}).forEach(id=>{const m=mine[id]||null,e=has.get(id),x=C.cf[id],day=(m||x.now||{}).day;if(!e&&day&&day<=old)return; // サーバーが返さない古い日
+    x.now=e?{day:e.day,kind:e.kind,data:e.data||{}}:null;x.seq=rev;recvRedo([m?{op:'put',id,...m}:{op:'del',id}]);const n=localEntries()[id];if(n)known[id]=sig(n);else delete known[id]})}
+/* 待っている間に、クラウドの同じ番号が別の雑談になった:聞かずに、両方残す(ずらすのは chatApart) */
+function cfChats(mine,entries){entries.forEach(e=>{const x=C.cf[e.id],m=mine[e.id];if(!x||!CHATID.test(e.id)||!isObj(e.data))return;const k=chatKey(e.data);
+  if(m?sameChat(chatKey(m.data),k):!x.now||sameChat(chatKey(x.now.data),k))return;delete C.cf[e.id];if(m)(C.queue||(C.queue=[])).push({op:'put',id:e.id,...m,b:0,n:1})})}
+/* --- 聞く1行と窓 --- */
+const cfIds=()=>C&&!C.gone?Object.keys(C.cf||{}):[];
+const cfLine=()=>{const n=cfIds().length;return n?`<div class="typeline"><button class="link cfl" data-act="cf">${t('cf.line',{n,count:n})}</button></div>`:''};
+/* 1件を、くらべる行にする:[名前, 中身(もう esc 済み)] */
+function cfRows(e){if(!e)return [];const d=e.data,day=[t('export.col.date'),label(e.day)],kcal=n=>S.hideK?[]:[[t('crown.row.kcal'),r0(n)+'kcal']],nm=n=>[t('common.name'),esc(n)];
+  if(e.kind==='weight')return [day,[t('common.weight'),S.hideW?t('common.recorded'):wShow(d.kg)+WU.u]];
+  if(e.kind==='food')return [day,[t('common.meal'),MEALS[d.m]],nm(foodNm(d)),[t('cf.amount'),d.g+'g'],...kcal((d.v[IX.kcal]||0)*d.g/100)];
+  if(e.kind==='ex')return [day,nm(d.n),...(d.min?[[t('common.move'),t('common.minutes',{n:d.min})]]:[]),...kcal(d.kcal)];
+  return [day,[t(d.chat?'common.chat':'common.diary'),`<span class="cftx">${esc(d.text)||t('common.none')}</span>`],...(d.plan?kcal(d.plan):[]),...(isDiary(d)&&snsMember()?[[t('sns.pub.title'),t(d.pub?'sns.pub.flow':'sns.pub.none')]]:[])]}
+/* 今の見え方のしるし。窓を出した後に中身が変わったら、選んだ事にしない */
+const cfMark=id=>{const e=localEntries()[id];return (e?leftSig(e):'-')+'/'+leftSig(cfForm(id,C.cf[id].now)||{})};
+function cfSheet(){const ids=cfIds(),n=ids.length;if(!n)return closeSheet();
+  const id=ids[0],a=localEntries()[id]||null,b=cfForm(id,C.cf[id].now),A=cfRows(a),B=cfRows(b),mk=cfMark(id),of=(R,k)=>(R.find(r=>r[0]===k)||[])[1],both=!!a&&!!b;
+  const head=both?A.filter(r=>of(B,r[0])===r[1]):(a?A:B).slice(0,(a||b).kind==='food'?3:(a||b).kind==='ex'?2:1),rest=R=>R.filter(r=>!head.some(h=>h[0]===r[0])); // 同じ所は上に1回だけ。2つの箱には、ちがう所だけ
+  const box=(who,e,R)=>`<section class="cfb"><h4>${t(who==='mine'?'cf.mine':'cf.there')}</h4>${e?rest(R).map(([k,v])=>`<div class="cfr"><span>${k}</span><b>${v}</b></div>`).join(''):`<p class="cfgone">${t('cf.gone')}</p>`}
+    <button class="btn" data-act="cfpick" data-id="${esc(id)}" data-v="${who}" data-k="${esc(mk)}">${t(e?'cf.keep':'cf.keepGone')}</button></section>`;
+  $('#sheet').innerHTML=sheetHead(t('cf.title'))+`<div class="sh-b">${n>1?`<p class="note" style="margin:0 0 4px">${t('cf.left',{n,count:n})}</p>`:''}<div class="cfh">${head.map(r=>`<span>${r[1]}</span>`).join(dot())}</div>${box('mine',a,A)}${box('there',b,B)}${both&&!rest(A).length&&!rest(B).length?`<p class="note">${t('cf.fine')}</p>`:''}</div>`;openSheet()}
+/* 選んだ。「元に戻す」は、選ばなかった方を、新しい直しとして入れる */
+function cfPick(d){const id=d.id,x=C&&(C.cf||{})[id];if(!x)return cfSheet();if(d.k!==cfMark(id)){cfSheet();return tell(t('cf.again'))}
+  const c=C,mine=localEntries()[id]||null,lose=d.v==='mine'?cfForm(id,x.now):mine;let shut=false;
+  if(d.v==='mine'){delete c.cf[id];(c.sq||(c.sq={}))[id]=x.seq;
+    if(mine&&mine.data.pub&&!(x.now&&x.now.data.pub)){const n=((S.days[mine.day]||{}).notes||[]).find(z=>z.id===id);if(n){delete n.pub;shut=true}} // クラウドで出ていない日記を、選んだだけで人に出さない
+    const e=localEntries()[id];c.queue.push({op:e?'put':'del',id,...e,b:x.seq});if(e)c.known[id]=sig(e);else delete c.known[id];if(e&&CHATID.test(id))(c.ck||(c.ck={}))[id]=[...new Set([...(c.ck[id]||[]),...(x.now?[chatKey(x.now.data)]:[])])]}
+  else cloudTake(c,id,x.now,x.seq);
+  save();const more=cfIds().length>0;if(more)cfSheet();else closeSheet();render();
+  if(!more)undoBar({list:[],tx:t('cf.done'),back:()=>{delLocals(new Set([id]));if(lose){const {pub,...data}=lose.data;putLocal(id,{...lose,data})}}});
+  if(shut)tell(t('sns.moved'))}
+async function cloudFlush(){if(!C||C.gone||commBusy()||C.rev==null)return; // つなぎ終わる前は、先に受ける(ほかの端末で消した・直した記録を、見ないで送らない)
+  const c=C,tries=new Map();let looked=[];commStart('send',c); // 待っている間に、やめる・つなぎ直すで C が入れかわったら、そこで手を止める(古い返事で、新しい側を書きかえない)
+  try{while(C.queue&&C.queue.length){const q=C.queue[0],chat=CHATID.test(q.id),safe=saveOn();
+      if((C.cf||{})[q.id]){C.queue.shift();csave();continue} // 本人の答えを待っている記録は、送らない
+      if(chat&&!safe&&!looked.includes(q)){const all=C.queue.filter(x=>CHATID.test(x.id)).slice(0,CHATLOOK);if(await chatLook(c))continue;looked=all} // まとめて消した・はじめてつないだ時に、1件ごとに全部を受け直さない
+      let add='';if(chat&&q.op!=='del'){const k=chatKey(q.data),ck=C.ck||(C.ck={}),L=ck[q.id]||(ck[q.id]=[]);if(!L.includes(k)){if(!L.length)q.first=1;L.push(k);add=k;csave()}}
+      try{if(safe){const r=await saveSend(c,q,add);if(r!=='ok'){const n=(tries.get(q)||0)+1;tries.set(q,n);if(n>SAVETRY)throw new Error('net');continue}}
+        else if(q.op==='del')await crpc('kr_del',{p_token:C.token,p_id:q.id}),noteOut(q.id)&&C&&C.pn&&q.id in C.pn&&C.pn[q.id]++;else if(noteOut(q.id)&&putLive())await noteSend(q);else await crpc('kr_put',{p_token:C.token,p_id:q.id,p_day:q.day,p_kind:q.kind,p_data:q.data})}
+      catch(e){if(C!==c||holdOn(e))throw e;
+        if(q.op!=='del'){(C.rej||(C.rej=[])).push(q);rejNote=true}}
       if(C!==c)throw 0; // サーバーが断った記録は、端末に残したまま送るのをやめる。控えの数は切らない(控えから落ちた記録は、次の受け取りで端末からも消えるため)
-      if(C.ck&&CHATID.test(q.id)&&!(C.rej||[]).includes(q)){if(q.op!=='del')C.ck[q.id]=[chatKey(q.data)];else if(C.queue.some(x=>x!==q&&x.id===q.id))C.ck[q.id]=[];else delete C.ck[q.id]}
+      if(C.ck&&chat&&!(C.rej||[]).includes(q)){if(q.op!=='del')C.ck[q.id]=[chatKey(q.data)];else if(C.queue.some(x=>x!==q&&x.id===q.id))C.ck[q.id]=[];else delete C.ck[q.id]}
       C.queue.shift();if(C.rej)C.rej=C.rej.filter(x=>x===q||x.id!==q.id);csave()}
     if(C.sdirty&&C.rev!=null&&!(setRej&&setRej.c===C&&setRej.body===JSON.stringify(settingsOut()))){ // つなぎ終わる前は設定を送らない(先にある設定を、この端末の初期値で上書きしないため)
       const cur0=await crpc('kr_pull',{p_token:C.token,p_rev:null});if(C!==c)throw 0;mergeSettings(cur0.settings);
@@ -15148,11 +15268,11 @@ async function cloudFlush(){if(!C||C.gone||commBusy()||C.rev==null&&leftRead(C.t
     cstat='ok'}catch(e){if(C===c)cstat='off'}
   commEnd(c);
   if(rejNote){rejNote=false;setTimeout(()=>tell(t('cloud.entryRejected')),0)}}
-function cloudPush(){if(!C||C.rev==null)leftSeen();if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);
-  Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){if(known[id]===undefined&&CHATID.test(id)&&!(C.ck||(C.ck={}))[id])C.ck[id]=[];known[id]=j;q.push({op:'put',id,...now[id]});if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
-  if(putLive())Object.keys(now).forEach(id=>{const e=now[id];if(noteOut(id)&&e.data.pub&&!q.some(x=>x.id===id)&&(C.pf||{})[id]!==JSON.stringify(pubNames(e.day,e.data)))q.push({op:'put',id,...e})}); // 出している食事に、後から足した・消した物を、出す名前に合わせる
+function cloudPush(){if(!C||C.rev==null)leftSeen();if(!C)return;const now=localEntries(),known=C.known||(C.known={}),q=C.queue||(C.queue=[]);cfTidy(now);const cf=C.cf||{};
+  Object.keys(now).forEach(id=>{const j=sig(now[id]);if(known[id]!==j){if(cf[id]){known[id]=j;return}const fresh=known[id]===undefined||CHATID.test(id)&&!((C.ck||{})[id]||[]).some(k=>sameChat(k,chatKey(now[id].data)));if(known[id]===undefined&&CHATID.test(id)&&!(C.ck||(C.ck={}))[id])C.ck[id]=[];known[id]=j;q.push(opOf({op:'put',id,...now[id]},fresh));if(C.rej)C.rej=C.rej.filter(x=>x.id!==id)}});
+  if(putLive())Object.keys(now).forEach(id=>{const e=now[id];if(noteOut(id)&&e.data.pub&&!cf[id]&&!q.some(x=>x.id===id)&&(C.pf||{})[id]!==JSON.stringify(pubNames(e.day,e.data)))q.push({...opOf({op:'put',id,...e}),nm:1})}); // 出している食事に、後から足した・消した物を、出す名前に合わせる
   Object.keys(known).forEach(id=>{if(!now[id]){const kd=String(known[id]).split(':')[0];if(kd&&!KINDS.includes(kd))return; // このアプリが知らない種類の記録(ほかの道具が入れたもの)は消さない
-    delete known[id];q.push({op:'del',id})}});
+    delete known[id];if(!cf[id])q.push(opOf({op:'del',id}))}});
   const head=commBusy()?q[0]:null;C.queue=q.filter((x,i)=>x===head||!noteOut(x.id)||!q.slice(i+1).some(y=>y.id===x.id)); // 日記は、最後の形だけを送る(圏外で公開してから非公開にした物が、一度出てしまわないように)。送っている最中の1件は残す
   if(C.gone)C.queue=[...new Map(C.queue.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
@@ -15160,7 +15280,7 @@ function cloudPush(){if(!C||C.rev==null)leftSeen();if(!C)return;const now=localE
 /* 受けた内容を端末に入れたときだけ true を返す */
 async function cloudPull(first){if(!C||C.gone||commBusy())return;
   const c=C;first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す
-  try{const L=first?leftRead(c.token):null;if(!L){await cloudFlush();if(C!==c||cstat==='off')return}
+  try{const L=first?leftRead(c.token):null;if(!first){await cloudFlush();if(C!==c||cstat==='off')return}
     commStart('recv',c); // 取りに行っている間に入れた記録は queue に残り、下の applyServer がもう一度のせ直す
     let st;const key=C.aik;try{st=await crpc(first?'kr_join':'kr_pull',first?{p_token:C.token}:{p_token:C.token,p_rev:C.rev??null});
       if(C!==c)return;const gone=L?await leftAsk(c,L.rev):null;if(C!==c)return;if(!st.same)applyServer(st,first,key,gone)}finally{commEnd(c)}
@@ -15204,7 +15324,7 @@ let joinCode='';
 const sheetBtn=(cls,act,text,off)=>`<button class="${cls}" style="width:100%;min-height:44px;margin-top:10px" data-act="${act}"${off?' disabled':''}>${text}</button>`;
 const sheetHead=tx=>`<div class="sh-h"><h3>${tx}</h3>${closeBtn()}</div>`;
 const idRow=()=>`<div class="idrow"><b id="myid" aria-label="${t('common.transferCode')}">${esc(idText())}</b>${copyBtn('idcopy')}</div>`;
-function stopSheet(){const n=(C.queue||[]).length;
+function stopSheet(){const n=(C.queue||[]).length,cf=cfIds().length;
   if(C.gone){ // 使えないIDは、送り終わるのを待つログアウトができない。端末の記録を残してやめる道だけを出す
     $('#sheet').innerHTML=sheetHead(t('cloud.gone.title'))+`<div class="sh-b"><p class="idp">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p>
     ${n?`<p class="note">${t('cloud.gone.queue',{n,count:n})}</p>`:''}
@@ -15212,7 +15332,7 @@ function stopSheet(){const n=(C.queue||[]).length;
     ${sheetBtn('btn','cstopgo',t('cloud.stop.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}</div>`;return openSheet()}
   $('#sheet').innerHTML=sheetHead(t('cloud.stop.title'))+`<div class="sh-b"><p class="idp">${t('cloud.stop.note',{ai:C.ai?t('cloud.stop.ai',{disconnect:t('ai.disconnect')}):''})}</p>
     <p class="idp"><b>${t('cloud.stop.warn')}</b></p>${idRow()}
-    ${n?`<p class="note">${t('cloud.stop.queue',{n,count:n})}</p>`:''}
+    ${n?`<p class="note">${t('cloud.stop.queue',{n,count:n})}</p>`:''}${cf?`<p class="note">${t('cf.stop',{n:cf,count:cf})}</p>`:''}
     ${sheetBtn('btn','cout',t('cloud.out.go'))}${sheetBtn('btn ghost','close',t('common.cancel'))}
     <button class="link" style="display:block;margin:12px auto 0" data-act="cstopgo">${t('cloud.stop.go')}</button></div>`;openSheet()}
 /* ログアウトと、IDの切りかえ(図は 流れの図.md の 4-5)。端末の記録を片づけるのは、全部がクラウドにあると確かめたときだけ。
@@ -15222,6 +15342,7 @@ async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),qui
   cloudPush();await quiet();
   if(C!==c||commBusy()||cstat!=='ok'||C.rev==null||C.queue.length||C.sdirty)return 'unsent';
   const old=shift(TODAY(),-CLOUDKEEP);
+  if(cfIds().length)return 'pick';
   return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
 /* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
 function deviceClear(next){const tok=C&&C.token;C=null;csave();leftOff();S=fromStored({});store(KEY,JSON.stringify(S));phLeave(tok);snsWipe();try{localStorage.removeItem(REQKEY);localStorage.removeItem(BULKKEY);localStorage.removeItem(DRKEY);localStorage.removeItem(TRASHKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);pageAgain()}
@@ -15263,7 +15384,7 @@ async function cloudOut(b,next){if(!C||leaving===C)return;const c=leaving=C,was=
   if(C!==c||!open)return;
   if(C.gone)return stopSheet(); // 確かめている間に、使えないIDと分かった
   if(!no)return deviceClear(next);
-  b.textContent=was;tell(no==='unsent'?t('cloud.out.unsent'):t('cloud.out.onlyHere',{export:t('settings.export'),stop:t('cloud.stop.go')}))}
+  b.textContent=was;tell(no==='pick'?t('cf.out'):no==='unsent'?t('cloud.out.unsent'):t('cloud.out.onlyHere',{export:t('settings.export'),stop:t('cloud.stop.go')}))}
 const hashWipe=()=>{history.replaceState(history.state??null,'',location.pathname+location.search);navUrl=location.href}; // 印(NAVKEY)は残す
 /* メールのリンク(#id=…)で開いたとき。IDは、読んだらすぐ画面の上の欄から消す(写真や共有で漏れないように) */
 function openLink(){const w=(location.hash||'').startsWith(WHOLINK)?location.hash.slice(WHOLINK.length):'';if(w){hashWipe();if(WHORE.test(w))whoCame(w);return}
@@ -17068,6 +17189,7 @@ document.addEventListener('click',ev=>{
   else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next'),paste:true});
   else if(a==='cjoingo'){if(joinMust)return;const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
+  else if(a==='cf')cfSheet();else if(a==='cfpick')cfPick(b.dataset);
   else if(a==='cstop'){if(C)stopSheet()}
   else if(a==='cstopgo'){cloudStop();closeSheet();render()}
   else if(a==='cout')cloudOut(b);
