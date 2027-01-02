@@ -16553,10 +16553,10 @@ const DAYSAY=/^(?:(?:今日|きょう|昨日|きのう|今|昨)(?:の|は)? ?)?(
   DAYRUN=/^(お?[朝昼夜晩])(?=[はにも]ん|(?![とも食ご飯御はにの抜な無方店酌間朝昼夜晩夕]|$))/,DAYEN=/^(?:for |at )?(breakfast|brunch|lunch|dinner|supper|snacks?)\b *(?:[:,-]|i (?:had|ate)\b|was\b)? */i,
   NOATE=/^ *(?:(?:今日|きょう)(?:の|は)? ?)?(?:お?(?:朝|昼|夜|晩|夕)(?:ご飯|ごはん|御飯|飯|食)?|ランチ|おやつ|間食)(?:は|も|を)? ?(?:(?:なし|無し|抜き)(?:です|でした)?|(?:食べて|たべて)(?:い)?(?:ない|ません)|(?:食べ|たべ)(?:なかった|ませんでした)) *$/;
 const dayHead=m=>t('bulk.day.head',{meal:MEALS[m]});
-const dayMark=(x,headed)=>{if(LANG==='en')return DAYEN.exec(x);const g=DAYSAY.exec(x);if(headed)return g&&x.length>g[0].length?g:null;if(g)return g;const s=/^(?:おやつ|間食)/.exec(x),d=s?[s[0],s[0]]:DAYRUN.exec(x);return d&&(knownWord(x.slice(d[0].length))||!s&&!knownWord(x))?d:null}; // この言葉から、次の食事か。[外す字,食事の言葉]
+const mealMark=(x,headed)=>{if(LANG==='en')return DAYEN.exec(x);const g=DAYSAY.exec(x);if(headed)return g&&x.length>g[0].length?g:null;if(g)return g;const s=/^(?:おやつ|間食)/.exec(x),d=s?[s[0],s[0]]:DAYRUN.exec(x);return d&&(knownWord(x.slice(d[0].length))||!s&&!knownWord(x))?d:null}; // この言葉から、次の食事か。[外す字,食事の言葉]
 function dayParts(text,m0=0){const out=[],s=String(text||'').normalize('NFKC'),H=MEALS.map((_,m)=>dayHead(m).normalize('NFKC')),headed=H.some(h=>s.includes(h)),sep=/^(?:[、,。;!?\n\r]+|\.)$/;let m=m0;
   s.split(/((?:[、。;!?\n\r]|,(?!\d))+|\.(?!\d))/).flatMap(c=>sep.test(c)?[c]:dayCut(c).split(/(,(?!\d))/)).forEach(c=>{const last=out[out.length-1];if(sep.test(c)){if(last)last.tx+=c===','?', ':c;return}
-    let x=c.trim();const k=H.findIndex(h=>x.startsWith(h)),g=k<0&&dayMark(x,headed);
+    let x=c.trim();const k=H.findIndex(h=>x.startsWith(h)),g=k<0&&mealMark(x,headed);
     if(k>=0){m=k;x=x.slice(H[k].length).trim()}else if(g){m=dayOf(g[1]);x=NOATE.test(x)?'':x.slice(g[0].length)}else if(NOATE.test(x))x='';
     if(!x)return;if(last&&last.m===m)last.tx+=x;else out.push({m,tx:x})});
   return out}
@@ -16812,20 +16812,20 @@ const BULKKEY=slotKey('karada.bulk'),BULKDAY=slotKey('karada.bulkday'),bulkKey=(
 /* 1行に1品ずつ書く形(阿部さん 2026-12-31「とりあえずわーっと食べたものを突っ込む。で、一個一個、量を入れていく」)。元は #bulk の文1つだけ。行は、その文を分けて見せているだけ(行を打つと、改行でつないで #bulk に書く)。
    話す・貼り付ける時は、今までの1つの欄(fs.btx)に切りかえる */
 const bulkRows=tx=>String(tx||'').split(/[\n、]|,\s/).map(x=>x.trim()).filter(Boolean);
-const browOne=(v,i,m)=>{const day=m!=null,id=day?`${m}-${i}`:i,ex=t(day?'bulk.day.ph':'food.bulk.ph').split(t('common.listSep'))[day?i?-1:m:i];return clrWrap('br'+id,`<input id="br${id}" class="brow" data-br="${i}"${day?` data-bm="${m}"`:''} enterkeyhint="next" autocomplete="off" value="${esc(v)}" placeholder="${ex?t('food.bulk.eg',{t:ex}):day?t('bulk.day.more'):''}" aria-label="${day?MEALS[m]+' ':''}${t('food.bulk.row',{n:i+1})}">`)};
+const browOne=(v,i,m)=>{const day=m!=null,id=day?`${m}-${i}`:i,bm=day?` data-bm="${m}"`:'',ex=(day?t('bulk.day.ph'):t('food.bulk.ph')).split(t('common.listSep'))[day?i?-1:m:i];return clrWrap('br'+id,`<input id="br${id}" class="brow" data-br="${i}"${bm} enterkeyhint="next" autocomplete="off" value="${esc(v)}" placeholder="${ex?t('food.bulk.eg',{t:ex}):day?t('bulk.day.more'):''}" aria-label="${day?MEALS[m]+' ':''}${t('food.bulk.row',{n:i+1})}">`)};
 const bdayBox=tx=>`<div id="brows" class="bday">${dayRows(tx).map((L,m)=>`<div class="bdm"><b>${MEALS[m]}</b><div id="brows-${m}">${[...L,''].map((v,i)=>browOne(v,i,m)).join('')}</div></div>`).join('')}</div>`; // 空の行は、食事ごとに1つ。書くと、次が出る
 const browBox=tx=>{if(fs.bulk.day)return bdayBox(tx);const L=bulkRows(tx),n=Math.max(LIMITS.bulkRows,Math.min(LIMITS.bulkLines,L.length+1),L.length);return `<div id="brows">${Array.from({length:n},(_,i)=>browOne(L[i]||'',i)).join('')}</div>`};
 const browFirst=()=>[...document.querySelectorAll('.brow')].find(e=>!e.value)||$('#bulk');
 function browTyped(el){const all=[...document.querySelectorAll('.brow')],day=!!fs.bulk.day,vals=Q=>Q.map(x=>x.value.trim()).filter(Boolean),R=day?all.filter(x=>x.dataset.bm===el.dataset.bm):all,v=day?dayText(MEALS.map((_,m)=>vals(all.filter(x=>+x.dataset.bm===m)))):vals(R).join('\n');$('#bulk').value=v;fs.bulk.text=v;if(!fs.bulk.ask)bulkKeep(v);
   if(el===R[R.length-1]&&el.value.trim()&&R.length<LIMITS.bulkLines)$(day?'#brows-'+el.dataset.bm:'#brows').insertAdjacentHTML('beforeend',day?browOne('',R.length,+el.dataset.bm):browOne('',R.length))} // いちばん下に書いたら、次の空の行を出す
 /* fs.inBulk=文の読み取りの途中。確認の画面や量を直す画面へ行っても付いたままで、「戻る」で読み取りへ帰る(残りの行を見失わない)。一覧へ出ると消える */
-function bulkDraw(){Object.assign(fs,{nf:null,view:null,id:null,inBulk:true});const b=fs.bulk,one=!fs.btx,day=!!b.day,area=`<textarea id="bulk" rows="${day?6:3}"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t(day?'bulk.day.eg':'food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
+function bulkDraw(){Object.assign(fs,{nf:null,view:null,id:null,inBulk:true});const b=fs.bulk,one=!fs.btx,day=!!b.day,area=`<textarea id="bulk" rows="${day?6:3}"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:(day?t('bulk.day.eg'):t('food.bulk.ph'))})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
   if(day)fs.m=b.m0;
   $('#fbody').innerHTML=`${b.top?'':`<button class="chip" data-act="back">${t('common.back')}</button>`}
-    <div class="bulk"><h3 style="margin:14px 0 6px">${t(day?'bulk.day.title':'food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):t(day?'bulk.day.lead':'food.bulk.lead'))}</p>
+    <div class="bulk"><h3 style="margin:14px 0 6px">${(day?t('bulk.day.title'):t('food.bulk.title'))}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):(day?t('bulk.day.lead'):t('food.bulk.lead')))}</p>
     ${one?area+browBox(b.text):micWrap('bulk',area)+countBox('bulk',LIMITS.bulkText,b.text)+`<p class="note">${phr(t('food.bulk.note'))}</p>`}
     <button class="chip" data-act="bulkform">${one?t('food.bulk.toText'):t('food.bulk.toRows')}</button>${day||b.ask?'':` <button class="chip" data-act="bulkday">${t('bulk.day.go')}</button>`}
-    <button class="btn${b.lines?' ghost':''} kbstick${day&&!b.lines?' go f':''}" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
+    <button class="btn${b.lines?' ghost':''}${day&&!b.lines?' go f':''} kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
     ${C&&C.ai?`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkask">${t('aiask.btn')}</button><p class="note">${phr(t('aiask.note'))}</p>`:`<p class="note">${phr(t('aiask.connect',{settings:t('common.settings'),ai:t('ai.connect')}))}</p>`}<div id="blist"></div></div>`;
   bulkList()}
 const lineCnt=l=>l.f?cntOf(rowKey(l.f)):null;
