@@ -812,6 +812,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .xh{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .two .btn{min-height:44px;padding:10px 4px;font-size:13px}
 .brow{width:100%;height:46px;padding:0 46px 0 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font:inherit;font-size:16px} #brows .clrw{margin:0 0 8px}
+.bdm{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 0 0;border-top:1px solid var(--line)} .bdm:first-child{border-top:0} .bdm>b{padding-top:11px;font-size:15px} .bdh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0;font-size:16px} .bdh small{font-weight:400;font-size:13px;color:var(--sub)} .bdh small b{color:var(--ink)}
 .bulk textarea{width:100%;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font-family:inherit;line-height:1.6;resize:vertical}
 .swaprow{display:flex;align-items:center;gap:8px} .swaprow h3{flex:1;min-width:0;margin:0;overflow-wrap:anywhere} .swaprow .chip{flex:none;min-height:44px} #swlist .pick small{white-space:nowrap}
 .bline{margin-top:10px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;animation:fadein .3s ease}
@@ -1482,6 +1483,19 @@ const WORDS={
 'food.bulk.leadRow':['1行に1品ずつ書いてください。食品の表からさがします。量は、確かめる時に直せます(AIには送りません)。','One item per line. We look each up in the food list. You can fix the amounts before adding (nothing is sent to AI).'],
 'food.bulk.toText':['話す・貼り付ける','Speak or paste'],
 'food.bulk.toRows':['1行に1品ずつ書く','One item per line'],
+'bulk.day.title':['1日分をまとめて書く','Write the whole day'],
+'bulk.day.sub':['朝・昼・夕を、いっぺんに','All meals at once'],
+'bulk.day.name':['1日分','the whole day'],
+'bulk.day.fab':['1日分をまとめて','Whole day'],
+'bulk.day.go':['1日分を書く','Write the whole day'],
+'bulk.day.lead':['「朝は」「昼は」「夜は」をつけて、話すか、書いてください。食品の表からさがして、食事ごとに分けます(AIには送りません)。','Start each meal with “breakfast”, “lunch” or “dinner”. We look each food up and sort it by meal (nothing is sent to AI).'],
+'bulk.day.eg':['朝は食パンとコーヒー。昼はラーメン。夜はごはんと焼き鮭','Breakfast: toast, coffee. Lunch: ramen. Dinner: rice, grilled salmon'],
+'bulk.day.ph':['食パン、ラーメン、ごはん、りんご','Toast, Ramen, Rice, Apple'],
+'bulk.day.more':['もう1品','One more'],
+'bulk.day.head':['【{meal}】','{meal}:'],
+'bulk.day.move':['どの食事ですか','Which meal?'],
+'bulk.day.add.one':['{n}品を記録する','Log {n} item'],
+'bulk.day.add.other':['{n}品を記録する','Log {n} items'],
 'food.bulk.aria':['食べたものをまとめて書く','Write everything you ate'],
 'food.bulk.lead':['食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。','Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.'],
 'food.bulk.note':['マイクを押すと、話して入れることもできます。貼り付けもできます。','Tap the microphone to speak, or paste.'],
@@ -6507,7 +6521,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.266'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.267'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -12604,13 +12618,14 @@ function askRows(mi){return asksOf(cur,mi).map(n=>{const del=delTwo('askdel',n.i
   return n.done?`<div class="item askl"><span class="nm"><small>${t('aiask.done',{t:esc(n.text)})}</small></span>${del}</div>`:
     `<div class="item askl"><button class="nm" data-act="askedit" data-id="${esc(n.id)}"><span class="rtag">${t('aiask.wait')}</span><span class="askt">${esc(n.text)}</span><small>${phr(C&&C.ai?t('aiask.how',{app:APPNAME,wait:t('aiask.wait')}):t('aiask.howOff'))}</small></button>${del}</div>`}).join('')}
 /* まとめて入れる欄の文を、そのままAIに任せる(読み取らない)。b.ask は、直している頼みごとの id */
-function askSave(){const b=fs.bulk,el=$('#bulk');b.text=el.value;const text=b.text.trim();if(!text)return el.focus();if(tooLong(el,b.text,LIMITS.bulkText))return;
+function askSave(){const b=fs.bulk,el=$('#bulk');b.text=el.value;const text=b.text.trim();if(!text)return (b.day?browFirst():el).focus();if(tooLong(el,b.text,LIMITS.bulkText))return;
+  if(b.day){const G=dayRows(text).map(L=>L.join(t('common.listSep')));if(!G.some(Boolean))return browFirst().focus();const D=mutDay();D.notes=(D.notes||[]).filter(n=>!(n.skip>=0&&G[n.skip]));G.forEach((x,m)=>{if(x)askAdd(D,x,m)});bulkKeep('');fs.bulk=null;save();closeSheet();render();return} // 食事ごとに、1つずつ頼む
   if(!b.ask)bulkKeep('');fs.bulk=null;askPut(text,b.ask)}
 function askPut(text,id){const D=mutDay(),N0=D.notes||(D.notes=[]),old=id&&N0.find(n=>n.id===id);
   if(old&&old.done){fs.bulk=null;closeSheet();render();return tell(t('aiask.already'))} // 直している間に、AIが入れた
   if(old)old.text=text;else askAdd(D,text);
   askDone(D)}
-const askAdd=(D,text)=>(D.notes||(D.notes=[])).push({id:'ask-'+uid(),text,ask:fs.m,at:nowHM()});
+const askAdd=(D,text,m=fs.m)=>(D.notes||(D.notes=[])).push({id:'ask-'+uid(),text,ask:m,at:nowHM()});
 const askDone=D=>{D.notes=D.notes.filter(n=>n.skip!==fs.m); // 食べた文を残したので、「食べなかった」は外す
   if(fs.bulk&&fs.bulk.lines&&fs.bulk.lines.length){fs.askId=null;fs.dirty=true;save();bulkDraw();setTop();return} // 読み取った行が残っていれば、そこへ戻る
   fs.bulk=null;save();closeSheet();render()};
@@ -12768,7 +12783,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     (day.ex.length?day.ex.map(e=>`<div class="item exi${e.id===popId?' pop':''}"><button class="nm" data-act="editex" data-id="${esc(e.id)}">${esc(e.n)}${aiTag(e)}<small class="inl2">${e.min?t('common.minutes',{n:e.min}):t('today.ex.byNumber')}</small></button><b class="num" style="color:var(--move)">${kcRow(e.kcal)}</b>
       ${delTwo('delex',e.id,esc(e.n))}<div class="exb"><button class="mbtn" data-act="editex" data-id="${esc(e.id)}" aria-label="${t('common.editNamed',{name:esc(e.n)})}">${PICO}${t('common.edit')}</button>${cur<=TODAY()&&SLOTRE.test('x:'+e.id)?postBtn('x:'+e.id,e.n,postOf(cur,'x:'+e.id)):''}</div></div>${postLine(cur,'x:'+e.id)}`).join(''):`<div class="empty">${t('common.noRecords')}</div>`)+'</div>';
   // 食事
-  h+=copyRow();
+  h+=copyRow()+dayAllRow();
   const earn=earnAt();
   MEALS.forEach((m,mi)=>{
     const its=day.foods.filter(e=>e.m===mi),k=r0(its.reduce((a,e)=>a+(e.v[IX.kcal]||0)*e.g/100,0));
@@ -15589,7 +15604,7 @@ async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),qui
   if(cfIds().length)return 'pick';
   return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
 /* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
-function deviceClear(next){const tok=C&&C.token;C=null;csave();leftOff();S=fromStored({});store(KEY,JSON.stringify(S));phLeave(tok);snsWipe();try{localStorage.removeItem(REQKEY);localStorage.removeItem(BULKKEY);localStorage.removeItem(DRKEY);localStorage.removeItem(TRASHKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);pageAgain()}
+function deviceClear(next){const tok=C&&C.token;C=null;csave();leftOff();S=fromStored({});store(KEY,JSON.stringify(S));phLeave(tok);snsWipe();try{localStorage.removeItem(REQKEY);localStorage.removeItem(BULKKEY);localStorage.removeItem(BULKDAY);localStorage.removeItem(DRKEY);localStorage.removeItem(TRASHKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);pageAgain()}
 /* 切りかえる(上の日付か題を押す・上の帯を横に引く)。今の置き場所は、そのまま残る。「新しい人」は、入るたびにまっさら */
 const slotNm=n=>[t('slot.0'),t('slot.1'),t('slot.2'),t('slot.3')][n];
 const SLOTN=SLOTNEW+1,slotNext=d=>(SLOT+d+SLOTN)%SLOTN; // 押す・左へ引く=次(d=1)、右へ引く=前(d=-1)。端まで行ったら回る
@@ -15868,13 +15883,13 @@ const meterMini=m=>{const L=meterOf().filter(x=>x.i!==IX.f&&!(S.hideK&&x.i===IX.
    ふだんは下(帯か、下のボタン)、キーボードが出ている間は上の見出しのボタンだけ(帯と貼りつくボタンをたたんで、品物の一覧を見せる)。見る式は、ここ1か所 */
 const kbTop=b=>!!b&&b.dataset.kbtop!==undefined;
 /* 足す窓の見出し:入れた物を見る・直す間は「朝食の中身」、ほかは「朝食に追加」 */
-function headName(){const h=document.querySelector('#sheet [data-add]');if(!h||!h.dataset)return;const name=fs.view==='meal'||fs.id&&fs.ret==='meal'?t('meal.head',{meal:MEALS[fs.m]}):t('common.addTo',{name:MEALS[fs.m]});if(h.dataset.add!==name){h.dataset.add=name;h.textContent=addTitle(name)}}
-function barDraw(){const el=$('#fbar');if(!el||!fs||!fs.added)return;headName();const its=mealIts(),g=mainGo(),n=its.length;
+function headName(){const h=document.querySelector('#sheet [data-add]');if(!h||!h.dataset)return;const name=fs.view==='meal'||fs.id&&fs.ret==='meal'?t('meal.head',{meal:MEALS[fs.m]}):t('common.addTo',{name:dayOn()?t('bulk.day.name'):MEALS[fs.m]});if(h.dataset.add!==name){h.dataset.add=name;h.textContent=addTitle(name)}}
+function barDraw(){const el=$('#fbar');if(!el||!fs||!fs.added)return;headName();const all=dayOn(),its=all?getDay(cur).foods:mealIts(),g=mainGo(),n=its.length,nm=all?relDay(cur)||fmtDate(cur,'slashw'):MEALS[fs.m];
   if(g)g.classList.add('inbar');
   const btn=g?`<button id="fgo" data-act="hgo"${g.disabled?' disabled':''}>${g.innerHTML}</button>`:fs.view==='meal'?`<button id="fgo" data-act="close">${dlink?t('diary.back'):t('common.done')}</button>`:
-    n?`<button id="fgo" data-act="mealview">${t('meal.check',{n,count:n})}</button>`:`<button id="fgo" class="ghost" data-act="close">${dlink?t('diary.back'):t('common.close')}</button>`;
-  const kcNow=kcalOf(its),key=cur+'|'+fs.m,was=fs.kcw;fs.kcw={key,v:kcNow};
-  const h=(n&&!g&&fs.view!=='meal'?meterMini(fs.m):g&&g.dataset.act==='bulkadd'?bulkSum(bulkReady()):'')+`<p>${n?t('meal.logged',{meal:MEALS[fs.m]}):MEALS[fs.m]}<b class="num">${S.hideK?t('common.dishes',{n,count:n}):`<span class="roll">${kcNow}</span><small>kcal</small>`}</b></p>${btn}`;
+    n&&!all?`<button id="fgo" data-act="mealview">${t('meal.check',{n,count:n})}</button>`:`<button id="fgo" class="ghost" data-act="close">${dlink?t('diary.back'):t('common.close')}</button>`;
+  const kcNow=kcalOf(its),key=cur+'|'+(all?'all':fs.m),was=fs.kcw;fs.kcw={key,v:kcNow};
+  const h=(n&&!g&&!all&&fs.view!=='meal'?meterMini(fs.m):g&&g.dataset.act==='bulkadd'?bulkSum(bulkReady()):'')+`<p>${n&&!all?t('meal.logged',{meal:nm}):nm}<b class="num">${S.hideK?t('common.dishes',{n,count:n}):`<span class="roll">${kcNow}</span><small>kcal</small>`}</b></p>${btn}`;
   const c='fbar'+(g?' act':'')+(g&&kbTop(g)?' kbtop':'');if(el.was!==h){el.was=h;el.innerHTML=h;setTimeout(()=>barsOn('#fbar'),30)}if(el.className!==c)el.className=c
   if(was&&was.key===key&&kcNow>was.v)rollUp(was.v,kcNow);else if(roll&&(roll.to!==kcNow||roll.key!==key))roll=null;
   if(roll)roll.key=key;
@@ -16095,12 +16110,12 @@ const fabDay=()=>tab==='today'?cur:TODAY();
 function fabSet(on){fabOn=on;navSoon();const m=$('#fabm'),b=$('#fab'),D=getDay(fabDay()),now=fabDay()===TODAY()?nowMeal():-1;
   b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?t('common.close'):t('fab.open'));m.hidden=!on;['main','nav'].forEach(q=>{$(q).inert=on});
   m.innerHTML=!on?'':`<button data-act="fabgo" data-v="look" class="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>${t('look.title')}</span></button>`+MEALS.map((n,i)=>{const its=D.foods.filter(e=>e.m===i);
-    return `<button data-act="fabgo" data-v="${i}"${i===now?' class="now"':''}><span>${n}</span><small>${!its.length?'':S.hideK?t('common.dishes',{n:its.length,count:its.length}):`<span class="num">${kcalOf(its)}</span>kcal`}</small></button>`}).join('')+
+    return `<button data-act="fabgo" data-v="${i}"${i===now?' class="now"':''}><span>${n}</span><small>${!its.length?'':S.hideK?t('common.dishes',{n:its.length,count:its.length}):`<span class="num">${kcalOf(its)}</span>kcal`}</small></button>`}).join('')+`<button data-act="fabgo" data-v="all"><span>${t('bulk.day.fab')}</span></button>`+
     `<button data-act="fabgo" data-v="ex" class="ex">${t('common.move')}</button><button data-act="fabgo" data-v="w">${t('common.weight')}</button>`}
 function fabGo(v){const day=fabDay();fabSet(false);lastBtn=$('#fab');if(v==='look')return lookSheet();
   if(v==='w'){tab='today';cur=day;render();return weightSheet(day)}
   if(cur!==day){cur=day;render()}
-  if(v==='ex')exSheet();else foodSheet(+v)}
+  if(v==='ex')exSheet();else if(v==='all')dayAll();else foodSheet(+v)}
 function closeSheet(){const was=document.body.classList.contains('open'),back=opener,dirty=!!(fs&&fs.dirty),grew=fs;if(fs&&fs.bulk&&!fs.bulk.ask)bulkKeep('');if(dayWas){cur=dayWas;dayWas=''}document.body.classList.remove('open');navSoon();micStop();if(boardN)boardKeep();boardN=0;fs=xs=cd=snsM=snsS=fcS=wst=null;paceOn=false;pdClear();cardClear();
   if(was){modal(false);opener='';if(back)setTimeout(()=>focusKey(back),0); // 閉じたあとの作り直しが済んでから戻す
     backY(sheetY)}
@@ -16529,7 +16544,22 @@ const SAID={rest:/[ 、,]?(?:(?:スープ|汁|つゆ)(?:は|を|も)?(?:全部)?
   too:mix(/([^ 、,。\n][^もい 、,。\n])も(?=%ate%|(?:食べ|たべ|飲ん|のん)(?:た|だ|まし))/,'g'),
   cut:mix(/を?%ate%|[、,。\n\r;・+!?]|それと|それから|そして|を?(?:食べて|たべて|飲んで|のんで)(?!い?(?:な(?:い|かった)|ません))(?:き(?:た|ました)|しま(?:った|いました)|い(?:た|ました))?/)};
 // 「朝バナナ昼そば夜カレー」。食事の言葉が2つ以上あれば、2つめからの前で切る。「朝も昼も」「朝昼」のように、並べただけの所では切らない
-const cutMeals=s=>s.split(/([、,。\n\r])/).map(c=>new Set(c.match(/[朝昼夜晩夕]/g)).size<2?c:','+c.replace(SAID.day,(m,at)=>!at||SAID.dayList.test(c.slice(0,at))?m:','+m).replace(SAID.dayDe,'$1').replace(SAID.dayHead,'$1')).join('');
+const dayCut=c=>new Set(c.match(/[朝昼夜晩夕]/g)).size<2?c:','+c.replace(SAID.day,(m,at)=>!at||SAID.dayList.test(c.slice(0,at))?m:','+m).replace(SAID.dayDe,'$1');
+const cutMeals=s=>s.split(/([、,。\n\r])/).map(c=>{const x=dayCut(c);return x===c?c:x.replace(SAID.dayHead,'$1')}).join('');
+/* 1日分の文を、食事ごとに分ける [{m:食事,tx:文}…]。見出し(【朝食】)か、「朝は」「昼に」「夜ごはん、」のような言葉で、次の食事へ移る。「朝バナナ」のように続けて書いた時も分ける(見出しのある文では、しない。「おやつカルパス」は品の名前)。
+   言葉が出るまでは、m0 の食事。「昼は食べてない」は、品にしない */
+const DAYOF=[/朝|けさ|breakfast/i,/昼|ランチ|lunch|brunch/i,/おやつ|間食|夜食|snack/i,/夕|夜|晩|dinner|supper/i],dayOf=w=>[0,1,3,2][DAYOF.findIndex(x=>x.test(w))]; // 夜食は、夜より先に見る
+const DAYSAY=/^(?:(?:今日|きょう|昨日|きのう|今|昨)(?:の|は)? ?)?(?:\d{1,2}時の)?(お?(?:朝|昼|夜|晩|夕)(?:ご飯|ごはん|御飯|飯|食|方)?|晩酌|けさ|ランチ|おやつ|間食)(?:(?:は|に|も|で|の)(?!ん)|[ :]|$)[ :]*/,
+  DAYRUN=/^(お?[朝昼夜晩])(?=[はにも]ん|(?![とも食ご飯御はにの抜な無方店酌間朝昼夜晩夕]|$))/,DAYEN=/^(?:for |at )?(breakfast|brunch|lunch|dinner|supper|snacks?)\b *(?:[:,-]|i (?:had|ate)\b|was\b)? */i,
+  NOATE=/^ *(?:(?:今日|きょう)(?:の|は)? ?)?(?:お?(?:朝|昼|夜|晩|夕)(?:ご飯|ごはん|御飯|飯|食)?|ランチ|おやつ|間食)(?:は|も|を)? ?(?:(?:なし|無し|抜き)(?:です|でした)?|(?:食べて|たべて)(?:い)?(?:ない|ません)|(?:食べ|たべ)(?:なかった|ませんでした)) *$/;
+const dayHead=m=>t('bulk.day.head',{meal:MEALS[m]});
+const dayMark=(x,headed)=>{if(LANG==='en')return DAYEN.exec(x);const g=DAYSAY.exec(x);if(headed)return g&&x.length>g[0].length?g:null;if(g)return g;const s=/^(?:おやつ|間食)/.exec(x),d=s?[s[0],s[0]]:DAYRUN.exec(x);return d&&(knownWord(x.slice(d[0].length))||!s&&!knownWord(x))?d:null}; // この言葉から、次の食事か。[外す字,食事の言葉]
+function dayParts(text,m0=0){const out=[],s=String(text||'').normalize('NFKC'),H=MEALS.map((_,m)=>dayHead(m).normalize('NFKC')),headed=H.some(h=>s.includes(h)),sep=/^(?:[、,。;!?\n\r]+|\.)$/;let m=m0;
+  s.split(/((?:[、。;!?\n\r]|,(?!\d))+|\.(?!\d))/).flatMap(c=>sep.test(c)?[c]:dayCut(c).split(/(,(?!\d))/)).forEach(c=>{const last=out[out.length-1];if(sep.test(c)){if(last)last.tx+=c===','?', ':c;return}
+    let x=c.trim();const k=H.findIndex(h=>x.startsWith(h)),g=k<0&&dayMark(x,headed);
+    if(k>=0){m=k;x=x.slice(H[k].length).trim()}else if(g){m=dayOf(g[1]);x=NOATE.test(x)?'':x.slice(g[0].length)}else if(NOATE.test(x))x='';
+    if(!x)return;if(last&&last.m===m)last.tx+=x;else out.push({m,tx:x})});
+  return out}
 const AMTEND=/[本缶個枚杯袋切れ皿つ円こ]/; // 量のすぐ後の「×2」は、ここでは消さない
 const tidySaid=s=>{const num=x=>KNUM[x]||+x;
   s=s.replace(SAID.rest,'').replace(/(半分)こ/g,'$1').replace(/([大中小]ジョッキ|ピッチャー)(?= *(?:$|[、,。\nと]))/g,'$1'+/1杯/.source).replace(/山盛り?(?=$|[、,。と\s])/g,/大盛り/.source).replace(/(?:31|サーティワン)の(?=アイス)/g,''); // 「31のアイス」の31は、量ではない
@@ -16565,7 +16595,7 @@ function splitSpoken(text){
     .replace(/いっぱい/g,'1杯').replace(/ひとつ(?!かみ)/g,'1つ').replace(/ふたつ/g,'2つ').replace(/みっつ/g,'3つ').replace(/ひとかけ/g,'1かけ')
     .replace(/(\d\s*(?:ml|cc|ミリリットル|ミリ))の?(?:缶(?![詰コビ])|瓶|びん|ペットボトル)/g,'$1')); // 「500ml缶」の缶は、入れ物。食品(かに缶)ではない
   src.replace(SAID.redoDot,'$1 ').split(SAID.cut).forEach(part=>{
-    if(/^ *(?:(?:今日|きょう)(?:の|は)? ?)?(?:お?(?:朝|昼|夜|晩|夕)(?:ご飯|ごはん|御飯|飯|食)?|ランチ|おやつ|間食)(?:は|も|を)? ?(?:(?:なし|無し|抜き)(?:です|でした)?|(?:食べて|たべて)(?:い)?(?:ない|ません)|(?:食べ|たべ)(?:なかった|ませんでした)) *$/.test(part))return; // 「おやつはなし」は、果物の梨ではない。「朝ごはん食べてない」は、食べた物ではない
+    if(NOATE.test(part))return; // 「おやつはなし」は、果物の梨ではない。「朝ごはん食べてない」は、食べた物ではない
     if(/^ *(?:あ+[ーっ]?|え+[ーっ]?|う+ん?|ん+[ー]?|ま[あぁ]|そう?|あの|その) *$/.test(part))return; // 言いよどみの1〜3字を、食品(「あ」→ ドリア)に当てない
     const redo=SAID.redoHead.exec(part); // 「ごはん1杯、いや2杯」。言い直した量は、前の品のもの
     if(redo)part=part.slice(redo[0].length);part=part.replace(/を?おかわり(?:しました|した)?/,'2');
@@ -16753,10 +16783,15 @@ const amtSay=a=>{if(!a)return '';if(a.less)return a.size?a.size[0]:t('amt.less')
   if(/^半分$/.test(a.u))return a.u;const p=a.part&&a.part<1?Math.round(1/a.part):0;return String(r2(a.n))+(a.ml?'ml':a.u)+(p===2?t('amt.half'):p?t('amt.frac',{n:p}):'')};
 const lineSay=(raw,a)=>LANG==='en'?(a?`${r2(a.n)}${a.u?' '+a.u:''} `:'')+raw:raw+amtSay(a);
 /* 残った行を、欄の文に戻す */
-const bulkText=L=>L.map(x=>x.tx||x.raw).join(t('common.listSep'));
+const bulkText=L=>fs&&fs.bulk&&fs.bulk.day?dayText(MEALS.map((_,m)=>L.filter(x=>x.m===m).map(x=>x.tx||x.raw))):L.map(x=>x.tx||x.raw).join(t('common.listSep'));
+/* 1日分(fs.bulk.day)。文は1つのまま、食事ごとの見出しで分ける。読み取った行は、どの食事か(m)を持つ。ほかは1食分と同じ物を使う(阿部さん 2027-01-02「案１＋案２で」) */
+const dayText=G=>G.map((L,m)=>L.length?[dayHead(m),...L].join('\n'):'').filter(Boolean).join('\n');
+const dayRows=tx=>{const G=MEALS.map(()=>[]);dayParts(tx,fs.m).forEach(p=>G[p.m].push(...bulkRows(p.tx).map(x=>x.replace(/^[、,。 ]+|[、,。 ]+$/g,'')).filter(Boolean)));return G};
+const dayOn=()=>!!(fs&&fs.bulk&&fs.bulk.day&&fs.inBulk&&fs.nf==null&&!fs.bld&&!fs.view&&!fs.id); // 1日分を書く画面そのもの(1行だけを直す画面では、その行の食事の名前を出す)
+function bulkParse(text){if(!fs.bulk||!fs.bulk.day)return parseBulk(text,fs.m);const all=dayParts(text,fs.m).flatMap(p=>{const L=parseBulk(p.tx,p.m);return [...L,...(L.rest||[])].map(l=>Object.assign(l,{m:p.m}))}).sort((a,b)=>a.m-b.m),out=all.slice(0,LIMITS.bulkLines);if(all.length>out.length)out.rest=all.slice(LIMITS.bulkLines);return out}
 /* 読み取った後に、欄の文が直されていたら、読み直す。前からある行は、選んだ食品と量をそのまま使う。読み直したら true */
 function bulkSync(){const b=fs.bulk;if(!b.lines||!b.text.trim()||b.read===undefined||b.text.trim()===b.read.trim())return false;
-  const old=b.lines.concat(b.lines.rest||[]),keep=x=>{const i=old.findIndex(o=>o.tx===x.tx);return i<0?x:old.splice(i,1)[0]},L=parseBulk(b.text,fs.m),n=L.map(keep);if(L.rest)n.rest=L.rest.map(keep);
+  const old=b.lines.concat(b.lines.rest||[]),keep=x=>{const i=old.findIndex(o=>o.tx===x.tx&&o.m===x.m);return i<0?x:old.splice(i,1)[0]},L=bulkParse(b.text),n=L.map(keep);if(L.rest)n.rest=L.rest.map(keep);
   b.lines=n;b.read=b.text;return true}
 /* 1行がまるごと品の名前(会社の名前つき)か、言いかえの表の言葉なら、その品。「野菜一日これ一杯」の一杯や「1.5倍」「特盛り」を、量や区切りと読まない。数や区切りに見える字がある行だけ見る */
 function namedFood(tx,ctx){if(!/[0-9０-９一二三四五六七八九十×xX・&＆!！]|[大特小並]盛/.test(tx))return null;if(countTail(String(tx).normalize('NFKC').trim()))return null;const k=x=>spell(kana(String(x).trim())).replace(/ /g,''),w=k(tx),of=n=>ctx.list.find(([f,i])=>i<FOODS.length&&f[0]===n);
@@ -16772,23 +16807,25 @@ function parseBulk(text,m){const ctx=matchCtx(m),lines=[],segs=LANG==='en'?[]:bu
   const out=lines.slice(0,LIMITS.bulkLines);if(lines.length>out.length)out.rest=lines.slice(LIMITS.bulkLines); // こえた品は捨てずに持ち、入れたあとに出す
   return out}
 /* 文から入れる欄の書きかけ。アプリが閉じても残す(この端末だけ)。付く=打った時、消える=空にした時・入れ終わった時・自分で窓を閉じた時 */
-const BULKKEY=slotKey('karada.bulk'),bulkKeep=tx=>{try{if(tx&&tx.trim())localStorage.setItem(BULKKEY,cut(tx,LIMITS.bulkText));else localStorage.removeItem(BULKKEY)}catch(e){}},bulkKept=()=>lsGet(BULKKEY)||'';
+const BULKKEY=slotKey('karada.bulk'),BULKDAY=slotKey('karada.bulkday'),bulkKey=()=>fs&&fs.bulk&&fs.bulk.day?BULKDAY:BULKKEY,bulkKeep=tx=>{try{if(tx&&tx.trim())localStorage.setItem(bulkKey(),cut(tx,LIMITS.bulkText));else localStorage.removeItem(bulkKey())}catch(e){}},bulkKept=(k=BULKKEY)=>lsGet(k)||''; // 1日分は、別の控え(1食分の書きかけと混ざらない)
 /* まとめて入れる画面。fs.bulk={text, lines}。「入れる」を押すまで、記録には何も書かない */
 /* 1行に1品ずつ書く形(阿部さん 2026-12-31「とりあえずわーっと食べたものを突っ込む。で、一個一個、量を入れていく」)。元は #bulk の文1つだけ。行は、その文を分けて見せているだけ(行を打つと、改行でつないで #bulk に書く)。
    話す・貼り付ける時は、今までの1つの欄(fs.btx)に切りかえる */
 const bulkRows=tx=>String(tx||'').split(/[\n、]|,\s/).map(x=>x.trim()).filter(Boolean);
-const browOne=(v,i)=>{const ex=t('food.bulk.ph').split(t('common.listSep'))[i];return clrWrap('br'+i,`<input id="br${i}" class="brow" data-br="${i}" enterkeyhint="next" autocomplete="off" value="${esc(v)}" placeholder="${ex?t('food.bulk.eg',{t:ex}):''}" aria-label="${t('food.bulk.row',{n:i+1})}">`)};
-const browBox=tx=>{const L=bulkRows(tx),n=Math.max(LIMITS.bulkRows,Math.min(LIMITS.bulkLines,L.length+1),L.length);return `<div id="brows">${Array.from({length:n},(_,i)=>browOne(L[i]||'',i)).join('')}</div>`};
+const browOne=(v,i,m)=>{const day=m!=null,id=day?`${m}-${i}`:i,ex=t(day?'bulk.day.ph':'food.bulk.ph').split(t('common.listSep'))[day?i?-1:m:i];return clrWrap('br'+id,`<input id="br${id}" class="brow" data-br="${i}"${day?` data-bm="${m}"`:''} enterkeyhint="next" autocomplete="off" value="${esc(v)}" placeholder="${ex?t('food.bulk.eg',{t:ex}):day?t('bulk.day.more'):''}" aria-label="${day?MEALS[m]+' ':''}${t('food.bulk.row',{n:i+1})}">`)};
+const bdayBox=tx=>`<div id="brows" class="bday">${dayRows(tx).map((L,m)=>`<div class="bdm"><b>${MEALS[m]}</b><div id="brows-${m}">${[...L,''].map((v,i)=>browOne(v,i,m)).join('')}</div></div>`).join('')}</div>`; // 空の行は、食事ごとに1つ。書くと、次が出る
+const browBox=tx=>{if(fs.bulk.day)return bdayBox(tx);const L=bulkRows(tx),n=Math.max(LIMITS.bulkRows,Math.min(LIMITS.bulkLines,L.length+1),L.length);return `<div id="brows">${Array.from({length:n},(_,i)=>browOne(L[i]||'',i)).join('')}</div>`};
 const browFirst=()=>[...document.querySelectorAll('.brow')].find(e=>!e.value)||$('#bulk');
-function browTyped(el){const R=[...document.querySelectorAll('.brow')],v=R.map(x=>x.value.trim()).filter(Boolean).join('\n');$('#bulk').value=v;fs.bulk.text=v;if(!fs.bulk.ask)bulkKeep(v);
-  if(el===R[R.length-1]&&el.value.trim()&&R.length<LIMITS.bulkLines)$('#brows').insertAdjacentHTML('beforeend',browOne('',R.length))} // いちばん下に書いたら、次の空の行を出す
+function browTyped(el){const all=[...document.querySelectorAll('.brow')],day=!!fs.bulk.day,vals=Q=>Q.map(x=>x.value.trim()).filter(Boolean),R=day?all.filter(x=>x.dataset.bm===el.dataset.bm):all,v=day?dayText(MEALS.map((_,m)=>vals(all.filter(x=>+x.dataset.bm===m)))):vals(R).join('\n');$('#bulk').value=v;fs.bulk.text=v;if(!fs.bulk.ask)bulkKeep(v);
+  if(el===R[R.length-1]&&el.value.trim()&&R.length<LIMITS.bulkLines)$(day?'#brows-'+el.dataset.bm:'#brows').insertAdjacentHTML('beforeend',day?browOne('',R.length,+el.dataset.bm):browOne('',R.length))} // いちばん下に書いたら、次の空の行を出す
 /* fs.inBulk=文の読み取りの途中。確認の画面や量を直す画面へ行っても付いたままで、「戻る」で読み取りへ帰る(残りの行を見失わない)。一覧へ出ると消える */
-function bulkDraw(){Object.assign(fs,{nf:null,view:null,id:null,inBulk:true});const b=fs.bulk,one=!fs.btx,area=`<textarea id="bulk" rows="3"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t('food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
-  $('#fbody').innerHTML=`<button class="chip" data-act="back">${t('common.back')}</button>
-    <div class="bulk"><h3 style="margin:14px 0 6px">${t('food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):t('food.bulk.lead'))}</p>
+function bulkDraw(){Object.assign(fs,{nf:null,view:null,id:null,inBulk:true});const b=fs.bulk,one=!fs.btx,day=!!b.day,area=`<textarea id="bulk" rows="${day?6:3}"${one?' hidden':''} data-max="${LIMITS.bulkText}" placeholder="${t('food.bulk.eg',{t:t(day?'bulk.day.eg':'food.bulk.ph')})}" aria-label="${t('food.bulk.aria')}">${esc(b.text)}</textarea>`;
+  if(day)fs.m=b.m0;
+  $('#fbody').innerHTML=`${b.top?'':`<button class="chip" data-act="back">${t('common.back')}</button>`}
+    <div class="bulk"><h3 style="margin:14px 0 6px">${t(day?'bulk.day.title':'food.bulk.title')}</h3><p class="note" style="margin:0 0 8px">${phr(one?t('food.bulk.leadRow'):t(day?'bulk.day.lead':'food.bulk.lead'))}</p>
     ${one?area+browBox(b.text):micWrap('bulk',area)+countBox('bulk',LIMITS.bulkText,b.text)+`<p class="note">${phr(t('food.bulk.note'))}</p>`}
-    <button class="chip" data-act="bulkform">${one?t('food.bulk.toText'):t('food.bulk.toRows')}</button>
-    <button class="btn${b.lines?' ghost':''} kbstick" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
+    <button class="chip" data-act="bulkform">${one?t('food.bulk.toText'):t('food.bulk.toRows')}</button>${day||b.ask?'':` <button class="chip" data-act="bulkday">${t('bulk.day.go')}</button>`}
+    <button class="btn${b.lines?' ghost':''} kbstick${day&&!b.lines?' go f':''}" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkread">${t('food.bulk.read')}</button>
     ${C&&C.ai?`<button class="btn ghost" style="margin-top:8px;width:100%;min-height:44px" data-act="bulkask">${t('aiask.btn')}</button><p class="note">${phr(t('aiask.note'))}</p>`:`<p class="note">${phr(t('aiask.connect',{settings:t('common.settings'),ai:t('ai.connect')}))}</p>`}<div id="blist"></div></div>`;
   bulkList()}
 const lineCnt=l=>l.f?cntOf(rowKey(l.f)):null;
@@ -16807,7 +16844,7 @@ const lineBld=l=>l.f&&!l.rough?BUILDS.find(b=>b[3]===rowKey(l.f)||b[2].some(w=>w
 const bldBtn=(l,i)=>lineBld(l)?`<button class="chip" style="margin-top:6px" data-act="bulkbld" data-i="${i}">${t('build.open')} ›</button>`:'';
 const bulkIn=l=>!!(l.built||l.rough||(l.f&&!l.unsure)); // いま「入れる」で入る行
 const bulkReady=()=>fs.bulk.lines.filter(bulkIn);
-function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return}
+function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';if(fs.bulk.day)barDraw();return}
   if(!L.length){$('#blist').innerHTML=`<p class="empty" style="padding:14px 0">${t('food.bulk.none')}</p>`;return}
   const other=i=>`<div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" data-act="bulknfr" data-i="${i}">${t('food.nfRough')}</button><button class="chip" data-act="bulknfn" data-i="${i}">${t('food.nfNew')}</button></div>`;
   const row=(l,i)=>{const name=l.built?l.built.e.n:l.rough?l.rough.n:l.f?l.f[0]:l.raw;
@@ -16815,10 +16852,11 @@ function bulkList(){const L=fs.bulk.lines;if(!L){$('#blist').innerHTML='';return
     if(l.built)return `<div class="bline">${head}<p class="note num">${r1(l.built.e.g)}g${S.hideK?'':`${dot()}${r0(lineKcal(l))} kcal`}</p>${bldBtn(l,i)}</div>`;
     if(l.rough)return `<div class="bline">${head}<p class="note">${t('food.bulk.kcalOnly')}${S.hideK?'':`${dot()}<span class="num">${r0(lineKcal(l))}</span>kcal`}</p></div>`;
     if(!l.f)return `<div class="bline chk">${head}<p class="note">${t('food.bulk.noMatch')}</p>${other(i)}</div>`;
-    return `<div class="bline${bulkWhy(l)?' chk':''}" id="bl-${i}">${head}<div class="bq">${bulkN(l)?`<span class="step" role="group" aria-label="${esc(name)}"><button class="sm" data-act="bulksub" data-i="${i}" aria-label="${t('build.sub.aria',{name:esc(name)})}">−</button><b class="amt" id="bn-${i}">${bulkN(l)}</b><button class="sp" data-act="bulkinc" data-i="${i}" aria-label="${t('build.add.aria',{name:esc(name),n:bulkN(l)})}">＋</button></span>`:''}<input class="num" data-bg="${i}" inputmode="decimal" value="${esc(cntShow(lineCnt(l),l.g))}" aria-label="${amtLabel(lineCnt(l),esc(name))}"><span>${amtUnit(lineCnt(l))}</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span></div><div id="bx-${i}">${bulkCheck(l,i)}</div>${bldBtn(l,i)}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div><p class="note">${t('food.bulk.else')}</p>${other(i)}`:''}</div>`};
-  $('#blist').innerHTML=L.map(row).join('')+`<div id="bfoot">${bulkFoot()}</div>`;barDraw()}
+    return `<div class="bline${bulkWhy(l)?' chk':''}" id="bl-${i}">${head}<div class="bq">${bulkN(l)?`<span class="step" role="group" aria-label="${esc(name)}"><button class="sm" data-act="bulksub" data-i="${i}" aria-label="${t('build.sub.aria',{name:esc(name)})}">−</button><b class="amt" id="bn-${i}">${bulkN(l)}</b><button class="sp" data-act="bulkinc" data-i="${i}" aria-label="${t('build.add.aria',{name:esc(name),n:bulkN(l)})}">＋</button></span>`:''}<input class="num" data-bg="${i}" inputmode="decimal" value="${esc(cntShow(lineCnt(l),l.g))}" aria-label="${amtLabel(lineCnt(l),esc(name))}"><span>${amtUnit(lineCnt(l))}</span><span class="bk">${S.hideK?'':`<span class="num" id="bk-${i}">${r0(lineKcal(l))}</span>kcal`}</span></div><div id="bx-${i}">${bulkCheck(l,i)}</div>${bldBtn(l,i)}${l.open?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${l.cands.map((f,j)=>`<button class="chip${f[0]===l.f[0]?' on':''}" data-act="bulkpick" data-i="${i}" data-j="${j}">${esc(f[0])}</button>`).join('')}</div>${fs.bulk.day?`<p class="note">${t('bulk.day.move')}</p><div class="chips" style="flex-wrap:wrap;overflow:visible">${MEALS.map((n,m)=>`<button class="chip${m===l.m?' on':''}" data-act="bulkmeal" data-i="${i}" data-m="${m}" aria-pressed="${m===l.m}">${n}</button>`).join('')}</div>`:''}<p class="note">${t('food.bulk.else')}</p>${other(i)}`:''}</div>`};
+  const head=(l,i)=>{if(!fs.bulk.day||i&&L[i-1].m===l.m)return '';const k=r0(L.filter(x=>x.m===l.m&&bulkIn(x)).reduce((a,x)=>a+lineKcal(x),0));return `<h4 class="bdh">${MEALS[l.m]}${S.hideK?'':`<small><b class="num" id="bdk-${l.m}">${k}</b>kcal</small>`}</h4>`};
+  $('#blist').innerHTML=L.map((l,i)=>head(l,i)+row(l,i)).join('')+`<div id="bfoot">${bulkFoot()}</div>`;barDraw()}
 function bulkFoot(){const L=fs.bulk.lines,ready=bulkReady(),left=L.length-ready.length;
-  return (ready.length?`<button class="go f" data-act="bulkadd">${t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
+  return (ready.length?`<button class="go f" data-act="bulkadd">${fs.bulk.day?t('bulk.day.add',{n:ready.length,count:ready.length}):t('food.bulk.add',{n:ready.length,count:ready.length,meal:MEALS[fs.m]})}</button>`:'')+
     (left&&ready.length?`<p class="note">${phr(t('food.bulk.left',{n:left,count:left}))}</p>`:'')+
     (L.rest?`<p class="note" style="color:var(--warn)">${t('food.bulk.more',{max:LIMITS.bulkLines,n:L.rest.length,count:L.rest.length})}</p>`:'')}
 /* 1行の、確かめてもらう理由と「これでよい」のボタン。ask=量がまだ決まっていない、other=ちがう食品かもしれない */
@@ -16827,30 +16865,42 @@ function bulkCheck(l,i){const why=bulkWhy(l),name=esc(l.f[0]);
   return (why?`<p class="note bwhy">${t('food.bulk.check',{why:esc(why)})}</p>`:'')+(l.unsure?`<button class="btn ghost" style="width:100%;min-height:44px;margin-top:6px" data-act="bulkok" data-i="${i}">${!l.ask?t('food.bulk.ok',{name}):l.other?t('food.bulk.okBoth',{name}):t('food.bulk.okAmt')}</button>`:'')}
 /* 量を自分で直したら(打つ・−＋)、量は確かめずみ。ちがう食品かもしれない行は、食品の方の確かめが残る */
 function bulkQty(l){const g=pf(l.g);if(!l.ask||!(g>0&&g<=LIMITS.gramsMax))return false;l.ask=false;l.why='';if(!l.other)l.unsure=false;return true}
-function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null,built:null,other:false,ask:got.ask,unsure:got.ask})} // 自分で選んだ食品は、確かめずみ。量が分からないままなら、量は確かめてもらう
+function bulkSet(i,f){const l=fs.bulk.lines[i],got=gramsFor(l.a,f,lastGrams(rowKey(f),l.m??fs.m));Object.assign(l,{f,g:got.g,why:got.why,open:false,rough:null,built:null,other:false,ask:got.ask,unsure:got.ask})} // 自分で選んだ食品は、確かめずみ。量が分からないままなら、量は確かめてもらう
 function bulkAct(a,d){const b=fs.bulk,i=+d.i,l=b&&b.lines&&b.lines[i];
   if(a==='bulkask')askSave();
   else if(a==='bulk'){const sb=$('.sh-b');fs.y=sb?sb.scrollTop:0;fs.bulk=fs.bulk||{text:bulkKept(),lines:null};bulkDraw();setTop();const el=browFirst();if(!fs.bulk.lines&&el.focus)el.focus({preventScroll:true})}
+  else if(a==='bulkday')bulkDay(b?$('#bulk').value:'');
+  else if(a==='bulkmeal'){if(l&&MEALS[+d.m]){l.m=+d.m;l.open=false;b.lines=Object.assign(b.lines.slice().sort((x,y)=>x.m-y.m),b.lines.rest?{rest:b.lines.rest}:{});b.text=b.read=bulkText(b.lines.concat(b.lines.rest||[]));bulkKeep(b.text);bulkDraw();const el=$('#bl-'+b.lines.indexOf(l));if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}}
   else if(a==='bulkfrom'){const q=fs.q.trim();if(!q)return;fs.q='';const old=fs.bulk&&fs.bulk.text.trim(),text=old?old+t('common.listSep')+q:q;const L=fs.bulk&&fs.bulk.lines;fs.bulk={...fs.bulk,text,read:text,lines:L&&L.length&&fs.bulk.read===fs.bulk.text?[...L,...parseBulk(q,fs.m)]:parseBulk(text,fs.m)};bulkDraw();setTop()}
   else if(a==='bulkform'){b.text=$('#bulk').value;fs.btx=!fs.btx;bulkDraw();browFirst().focus({preventScroll:true})}
-  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return browFirst().focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=parseBulk(b.text,fs.m);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});bulkList();
+  else if(a==='bulkread'){const el2=$('#bulk');b.text=el2.value;if(!b.text.trim())return browFirst().focus();if(tooLong(el2,b.text,LIMITS.bulkText))return;if(el2.blur)el2.blur();b.lines=bulkParse(b.text);b.read=b.text;b.lines.forEach(l=>{if(!l.f)missAdd(l.raw)});if(b.day)bulkDraw();else bulkList();
     const sb=$('.sh-b'),el=$('#blist');if(sb&&el.getBoundingClientRect)sb.scrollTop+=el.getBoundingClientRect().top-sb.getBoundingClientRect().top} // 読み取った結果が見える位置へ
   else if(a==='bulksub'||a==='bulkinc'){if(l)bulkStep(l,a==='bulkinc'?1:-1)}
   else if(a==='bulkalt'){if(l){l.open=!l.open;bulkList()}}
   else if(a==='bulkok'){if(l){if(l.ask)l.why='';l.ask=false;l.unsure=false;bulkList()}}
   else if(a==='bulkpick'){if(l&&l.cands[+d.j]){bulkSet(i,l.cands[+d.j]);bulkList()}}
   else if(a==='bulkdel'){if(l){bulkSync();const at=b.lines.indexOf(l);if(at>=0)b.lines.splice(at,1);b.text=b.read=bulkText(b.lines.concat(b.lines.rest||[]));if(!b.lines.length&&!b.lines.rest){b.lines=null}bulkDraw()}}
-  else if(a==='bulknfr'){if(l){roughForm(l.raw,i)}}
-  else if(a==='bulknfn'){if(l){newFoodForm(null,l.raw,i)}}
-  else if(a==='bulkbld')buildLine(i);
+  else if(a==='bulknfr'){if(l){if(b.day)fs.m=l.m;roughForm(l.raw,i)}}
+  else if(a==='bulknfn'){if(l){if(b.day)fs.m=l.m;newFoodForm(null,l.raw,i)}}
+  else if(a==='bulkbld'){if(l&&b.day)fs.m=l.m;buildLine(i)}
   else if(a==='bulkadd'){if(bulkSync()){bulkDraw();return tell(t('bulk.reread'))} // 書き足した分を見せてから、もう一度押してもらう
     const day=cur,note=b.ask&&askNote(day,b.ask);if(note&&note.done){fs.bulk=null;closeSheet();render();return tell(t('aiask.already'))} // 開いている間に、AIが入れた
     const ready=bulkReady();if(!ready.length)return;
     const bad=b.lines.findIndex(x=>x.f&&!x.rough&&!x.unsure&&!(pf(x.g)>0&&pf(x.g)<=LIMITS.gramsMax));if(bad>=0)return refuse($(`[data-bg="${bad}"]`),badGrams(lineCnt(b.lines[bad])));
-    const had=fs.added.length;addCopies(ready.map(bulkRec),fs.m,ready.length>1?t('food.bulk.label'):undefined);
+    const had=fs.added.length;if(b.day)dayPut(ready,had);else addCopies(ready.map(bulkRec),fs.m,ready.length>1?t('food.bulk.label'):undefined);
     const all=b.lines.filter(x=>!bulkIn(x)).concat(b.lines.rest||[]);b.lines=all.slice(0,LIMITS.bulkLines);if(all.length>b.lines.length)b.lines.rest=all.slice(LIMITS.bulkLines);
     if(note){const x={note:{...note},text:bulkText(all)};askLeft(day,x,true);if(fs.added.length>had)fs.added[fs.added.length-1].ask=x;save();render()} // AIに頼んだ文は、残りの分だけにする(二重に入れない)
-    if(b.lines.length){b.text=b.read=bulkText(all);if(!b.ask)bulkKeep(b.text);bulkDraw();setTop()}else{if(!b.ask)bulkKeep('');fs.bulk=null;fs.q='';foodList();setTop()}}}
+    if(b.lines.length){b.text=b.read=bulkText(all);if(!b.ask)bulkKeep(b.text);bulkDraw();setTop()}else if(b.day){const c=dayCopy,n=copyLeft().length;closeSheet();if(n)undoBar({tx:t('copy.done',{n,count:n}),list:[],back:()=>{if(dayCopy===c)uncopyDay()}})}else{if(!b.ask)bulkKeep('');fs.bulk=null;fs.q='';foodList();setTop()}}}
+/* 1日分を書く画面を開く。1食分で書いていた文は、その食事の分として持っていく。前の書きかけがあれば、それに足す。top=今日の画面・「記録」から開いた(戻る先の一覧が無い) */
+function bulkDay(tx,top){const m0=fs.m,had=dayRowsOf(bulkKept(BULKDAY),m0),L=bulkRows(tx);if(L.length){bulkKeep('');had[m0].push(...L)}
+  fs.bulk={day:true,m0,top:!!top,text:dayText(had),lines:null};bulkKeep(fs.bulk.text);bulkDraw();setTop();if(!top){const el=browFirst();if(el&&el.focus)el.focus({preventScroll:true})}}
+const dayRowsOf=(tx,m0)=>{const was=fs.m;fs.m=m0;const G=dayRows(tx);fs.m=was;return G};
+function dayAll(){foodSheet(0);bulkDay('',true)}
+/* 1日分を、食事ごとに入れる。まとめて戻せるように、前の日の食事をまるごと入れた時と同じ控え(dayCopy)を持つ。見つからない品が残って、2回に分けて入れた時は、合わせて戻せる */
+function dayPut(ready,had){MEALS.forEach((_,m)=>addCopies(ready.filter(l=>l.m===m).map(bulkRec),m,t('food.bulk.label')));
+  const ids=new Set(fs.added.slice(had).flatMap(x=>x.ids)),was=fs.bulk.put&&dayCopy&&dayCopy.day===cur?dayCopy.was:{};dayCopy={day:cur,was:{...was,...Object.fromEntries(getDay(cur).foods.filter(e=>ids.has(e.id)).map(e=>[e.id,JSON.stringify(e)]))}};fs.bulk.put=true}
+/* 今日の画面の入口。食べたはずの食事が2つ以上、まだの時だけ出す(1つなら、その食事の「＋」の方が早い) */
+const dayAllRow=()=>cur<=TODAY()&&SKIPMEALS.filter(m=>mealState(cur,m)==='yet').length>1?`<button class="copyday" data-act="dayall">${t('bulk.day.title')}<small>${t('bulk.day.sub')}</small></button>`:'';
 const askNote=(day,id)=>((S.days[day]||{}).notes||[]).find(n=>n.id===id);
 /* AIに頼んだ文から、手で入れた分を外す(cut=true)・元に戻す(false)。x={note:入れる前の頼みごと,text:残りの文}。AIが入れ終えた物は、さわらない */
 function askLeft(day,x,cut){const D=S.days[day],n=askNote(day,x.note.id);if(n&&n.done)return;
@@ -16859,8 +16909,8 @@ function askLeft(day,x,cut){const D=S.days[day],n=askNote(day,x.note.id);if(n&&n
 /* 閉じるボタンと Esc。まとめて入れる欄に書きかけがあるときは、たずねる */
 /* 見出しの「登録」「入れる」(×の横):画面の下にある主なボタンと同じ働き。下まで送らなくても、いつも見える。
    どの画面でも、下の主なボタン(.go)を見つけて写すだけなので、画面ごとには書かない。言葉は短くする(HGO:下のボタンの data-act → 言葉) */
-const HGO={wsave:'save',savefood:'add',addfood:'put',lookadd:'put',addrough:'put',askok:'put',bulkadd:'put',bldgo:'put',adddirect:'put',addex:'put',aiadd:'put',setsave:'save',exssave:'save',psave:'save',csave:'save',saveplan:'save',uprough:'fix',upfood:'fix',upex:'fix'};
-const hgoWord=k=>k==='add'?t('head.register'):k==='put'?t('head.put'):k==='fix'?t('common.apply'):t('common.save');
+const HGO={wsave:'save',savefood:'add',addfood:'put',lookadd:'put',addrough:'put',askok:'put',bulkadd:'put',bulkread:'seek',bldgo:'put',adddirect:'put',addex:'put',aiadd:'put',setsave:'save',exssave:'save',psave:'save',csave:'save',saveplan:'save',uprough:'fix',upfood:'fix',upex:'fix'};
+const hgoWord=k=>k==='add'?t('head.register'):k==='put'?t('head.put'):k==='seek'?t('food.bulk.read'):k==='fix'?t('common.apply'):t('common.save');
 const goBtns=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].filter(b=>HGO[b.dataset.act]);
 const mainGo=()=>goBtns().find(b=>b.dataset.solo===undefined); // data-solo: 上に写さないボタン(みんなの日記に出す日記=pubGo / 運動の一覧のいちばん下の「そのまま入れる」)
 function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),set=(k,v)=>{if(h[k]!==v)h[k]=v};set('hidden',!b||!!(fs&&fs.id&&fs.added));if(b){set('textContent',hgoWord(HGO[b.dataset.act]));set('disabled',!!b.disabled);set('className','hgo'+(b.classList.contains('m')?' m':'')+(b.classList.contains('off')?' off':'')+(b.classList.contains('inbar')?' dup':''))}}
@@ -17256,6 +17306,7 @@ document.addEventListener('click',ev=>{
   else if(a==='rest')toggleRest();
   else if(a==='skip')toggleSkip(+d.m);
   else if(a==='copyday')copyDay();
+  else if(a==='dayall')dayAll();
   else if(a==='uncopyday')uncopyDay();
   else if(a==='plan')planSheet();
   else if(a==='setplan')setPlan(+d.n);
@@ -17531,7 +17582,7 @@ function onInput(el){
   else if(el.id==='xq'){if(xs){xs.q=el.value;exHits()}}
   else if(el.dataset&&el.dataset.br!=null&&fs&&fs.bulk)browTyped(el);
   else if(el.id==='bulk'){if(fs&&fs.bulk){fs.bulk.text=el.value;if(!fs.bulk.ask)bulkKeep(el.value)}}
-  else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=cntRead(lineCnt(l),el.value);const m=$('#bn-'+i);if(m)m.textContent=bulkN(l);const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));if(bulkQty(l)){$('#bx-'+i).innerHTML=bulkCheck(l,i);const r=$('#bl-'+i);if(r&&r.classList)r.classList.toggle('chk',!!bulkWhy(l));$('#bfoot').innerHTML=bulkFoot()}barDraw()}
+  else if(el.dataset.bg!=null&&fs&&fs.bulk&&fs.bulk.lines){const i=+el.dataset.bg,l=fs.bulk.lines[i];l.g=cntRead(lineCnt(l),el.value);const m=$('#bn-'+i);if(m)m.textContent=bulkN(l);const k=$('#bk-'+i);if(k&&!S.hideK)k.textContent=r0(lineKcal(l));const q=$('#bdk-'+l.m);if(q)q.textContent=r0(fs.bulk.lines.filter(x=>x.m===l.m&&bulkIn(x)).reduce((a,x)=>a+lineKcal(x),0));if(bulkQty(l)){$('#bx-'+i).innerHTML=bulkCheck(l,i);const r=$('#bl-'+i);if(r&&r.classList)r.classList.toggle('chk',!!bulkWhy(l));$('#bfoot').innerHTML=bulkFoot()}barDraw()}
   else if(el.id==='sq'){fs.sq=el.value;setRows()}
   else if(el.id==='swq'){if(fs&&fs.sw){fs.sw.q=el.value;swapRows()}}
   else if(el.id==='sn'){const d=(fs&&fs.set)||(xs&&xs.set);if(d)d.n=el.value}
@@ -17580,7 +17631,7 @@ document.addEventListener('focusin',ev=>{const el=ev.target;if(!el.matches||!el.
   const keep=e=>e.preventDefault();el.addEventListener('mouseup',keep,{once:true});el.select();
   setTimeout(()=>{el.removeEventListener('mouseup',keep);if(document.activeElement===el)el.select()},300)});
 /* 1行に1品の欄:Enter で次の行へ。空の行か、いちばん下なら、さがす。変換を決める Enter は通さない */
-document.addEventListener('keydown',e=>{const x=e.target;if(dlg||e.key!=='Enter'||e.isComposing||e.keyCode===229||!x||!x.dataset||x.dataset.br==null)return;e.preventDefault();const n=$('#br'+(+x.dataset.br+1));if(x.value.trim()&&n)n.focus();else bulkAct('bulkread',{})});
+document.addEventListener('keydown',e=>{const x=e.target;if(dlg||e.key!=='Enter'||e.isComposing||e.keyCode===229||!x||!x.dataset||x.dataset.br==null)return;e.preventDefault();const R=[...document.querySelectorAll('.brow')],n=R[R.indexOf(x)+1];if((x.value.trim()||x.dataset.bm!=null)&&n)n.focus();else bulkAct('bulkread',{})});
 document.addEventListener('keydown',e=>{if(dlg){if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape')winBack();else if(e.key==='Enter'&&e.target&&e.target.id==='dlgi'){e.preventDefault();dlgClose(true)}return}
   if(e.key==='Escape'&&(fabOn||!e.isComposing&&e.keyCode!==229)){if(winN())winBack()} /* 229: Safari は変換の取り消しを isComposing なしで送る */ else if(e.key==='Enter'&&e.target&&(e.target.id==='gdw'||e.target.id==='q'||e.target.id==='xq')&&!e.isComposing&&e.keyCode!==229)e.target.blur();else if(e.key==='Enter'&&e.target&&e.target.id==='wn'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wSave()}});
 /* HTML と CSS に直接書く代わりに、言葉の辞書から入れる所(下の切り替えと、CSS で付ける小さな印)。

@@ -632,6 +632,19 @@ food.bulk.row,{n}品目,Item {n},まとめて書く欄の1行。読み上げ用�
 food.bulk.leadRow,1行に1品ずつ書いてください。食品の表からさがします。量は、確かめる時に直せます(AIには送りません)。,One item per line. We look each up in the food list. You can fix the amounts before adding (nothing is sent to AI).,まとめて書く画面。英語は未確認
 food.bulk.toText,話す・貼り付ける,Speak or paste,1行ずつの形から、1つの欄へ切りかえるボタン。英語は未確認
 food.bulk.toRows,1行に1品ずつ書く,One item per line,1つの欄から、1行ずつの形へ切りかえるボタン。英語は未確認
+bulk.day.title,1日分をまとめて書く,Write the whole day,版267。1日分をまとめて書く。英語は未確認
+bulk.day.sub,朝・昼・夕を、いっぺんに,All meals at once,版267。1日分をまとめて書く。英語は未確認
+bulk.day.name,1日分,the whole day,版267。1日分をまとめて書く。英語は未確認
+bulk.day.fab,1日分をまとめて,Whole day,版267。1日分をまとめて書く。英語は未確認
+bulk.day.go,1日分を書く,Write the whole day,版267。1日分をまとめて書く。英語は未確認
+bulk.day.lead,「朝は」「昼は」「夜は」をつけて、話すか、書いてください。食品の表からさがして、食事ごとに分けます(AIには送りません)。,"Start each meal with “breakfast”, “lunch” or “dinner”. We look each food up and sort it by meal (nothing is sent to AI).",版267。1日分をまとめて書く。英語は未確認
+bulk.day.eg,朝は食パンとコーヒー。昼はラーメン。夜はごはんと焼き鮭,"Breakfast: toast, coffee. Lunch: ramen. Dinner: rice, grilled salmon",版267。1日分をまとめて書く。英語は未確認
+bulk.day.ph,食パン、ラーメン、ごはん、りんご,"Toast, Ramen, Rice, Apple",版267。1日分をまとめて書く。英語は未確認
+bulk.day.more,もう1品,One more,版267。1日分をまとめて書く。英語は未確認
+bulk.day.head,【{meal}】,{meal}:,版267。1日分をまとめて書く。英語は未確認
+bulk.day.move,どの食事ですか,Which meal?,版267。1日分をまとめて書く。英語は未確認
+bulk.day.add.one,{n}品を記録する,Log {n} item,版267。1日分をまとめて書く。英語は未確認
+bulk.day.add.other,{n}品を記録する,Log {n} items,版267。1日分をまとめて書く。英語は未確認
 food.bulk.aria,食べたものをまとめて書く,Write everything you ate,話した言葉をまとめて読み取る画面。英語は未確認
 food.bulk.lead,食べた物を、まとめて書いてください。食品の表からさがして、一覧にします。確かめてから記録します(AIには送りません)。,"Write everything you ate. We look each item up in the food list and show you the matches to check before logging. Nothing is sent to an AI.",まとめて入れる画面の、書く欄のすぐ上(キーボードが開いても見える所。押した後に何が起きるかを言う。阿部さん 2026-12-30)。英語は未確認
 food.bulk.note,マイクを押すと、話して入れることもできます。貼り付けもできます。,"Tap the microphone to speak, or paste.",話した言葉をまとめて読み取る画面。英語は未確認

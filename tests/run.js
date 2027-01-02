@@ -9559,6 +9559,60 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
 });
+const dayOf = (a, x, m = 0) => a.json(`dayParts(${JSON.stringify(x)},${m}).map(p=>p.m+':'+p.tx.replace(/[、。,.\\n ]+$/,'').replace(/\\n/g,'/'))`).join(' | ');
+test('版267 1日分:文を、食事ごとに分ける(見出し・話し言葉・続けて書いた時・食べてない・品の名前の中の言葉)', () => {
+  const a = load({ guide: 1 }), want = {
+    '朝は食パン2枚と目玉焼き、コーヒー。昼はきつねうどん。夜はごはん、焼き鮭。おやつにりんご': '0:食パン2枚と目玉焼き、コーヒー | 1:きつねうどん | 2:ごはん、焼き鮭 | 3:りんご',
+    '朝バナナ昼そば夜カレー': '0:バナナ | 1:そば | 2:カレー', '朝はパンで昼はラーメン': '0:パン | 1:ラーメン',
+    '朝:パン\n昼:そば\n夜:カレー': '0:パン | 1:そば | 2:カレー', '朝 パン\n昼 そば': '0:パン | 1:そば',
+    '朝ごはん、納豆、ごはん。お昼ごはんはパスタ。晩ごはんは刺身': '0:納豆、ごはん | 1:パスタ | 2:刺身', '今朝はパン、昨日の夜はカレー、今夜はそば': '0:パン | 2:カレー、そば',
+    '朝は食べてない。昼はラーメン': '1:ラーメン', '食パン、コーヒー': '0:食パン、コーヒー', '夕張メロン、昼はそば': '0:夕張メロン | 1:そば', '夜食にラーメン': '3:ラーメン', '3時のおやつにどら焼き': '3:どら焼き',
+    '朝食りんごヨーグルト': '0:朝食りんごヨーグルト', '昼はパン、朝食りんごヨーグルト': '1:パン、朝食りんごヨーグルト', 'おやつりんご、夜カレー': '3:りんご | 2:カレー', '夜はんぺん': '2:はんぺん', '昼にんじん': '1:にんじん', '朝はパン1.5枚': '0:パン1.5枚', 'ごはん1,000グラム,昼はそば': '0:ごはん1,000グラム | 1:そば', '': '', '、。\n': '',
+    '【昼食】\nラーメン\nおやつカルパス\n【間食】\nりんご': '1:ラーメン/おやつカルパス | 3:りんご', '【朝食】\nパン\n夜はカレー': '0:パン | 2:カレー' };
+  const got = Object.fromEntries(Object.keys(want).map(x => [x, dayOf(a, x)])); assert.deepStrictEqual(got, want);
+  assert.strictEqual(dayOf(a, 'ごはん', 2), '2:ごはん', '言葉が無ければ、開いた食事');
+  const e = load({ guide: 1 }, null, null, 'en'); if (e.run('LANG') === 'en') assert.strictEqual(dayOf(e, 'Breakfast: toast, coffee. Lunch was ramen. For dinner I had rice'), '0:toast, coffee | 1:ramen | 2:rice');
+});
+test('版267 1日分:でたらめな文でも、こわれない。欄の形にして、文に戻しても、1品も減らず、食事も変わらない', () => {
+  const a = load({ guide: 1 }), W = ['朝', '昼は', '夜に', '夜', '晩ごはん', 'おやつ', '間食:', '【昼食】', '【', '】', '、', '。', '\n', ',', ' ', 'と', 'は', 'ん', 'パン', 'そば', 'カレー', '卵2個', '1,000g', '1.5枚', '食べてない', 'なし', '<b>', '🍣', '"', '夕張メロン', '朝食りんごヨーグルト', '.'];
+  let s = 7; const rnd = n => (s = s * 48271 % 2147483647) % n, xs = Array.from({ length: 400 }, () => Array.from({ length: 1 + rnd(12) }, () => W[rnd(W.length)]).join(''));
+  a.run('foodSheet(0)'); const bad = a.json(`${JSON.stringify(xs)}.filter(x=>{const g=dayRows(x),h=dayRows(dayText(g)),f=dayRows(dayText(h));return g.some(L=>L.some(y=>!y.trim()))||JSON.stringify(h)!==JSON.stringify(f)||h.flat().length<g.flat().length})`);
+  assert.deepStrictEqual(bad.slice(0, 5), [], `${bad.length}本`);
+});
+const DAYS = '【朝食】\n食パン2枚\n目玉焼き\n【昼食】\nきつねうどん\n【夕食】\nごはん\n納豆\n【間食】\nりんご', dayOpen = (S0 = {}, store) => { const a = load({ guide: 1, ...S0 }, store); a.run('dayAll()'); return a; };
+const foodsOf = a => a.json('getDay(cur).foods.map(e=>e.m+e.n)'), dayRead = (a, x) => { a.$('#bulk').value = x; a.click('bulkread'); a.run('fs.bulk.lines.forEach(l=>{if(l.f){l.unsure=false;l.ask=false;l.why=""}})'); };
+test('版267 1日分:4つの食事の欄 → 確かめる → それぞれの食事に入り、まとめて戻せる', () => {
+  const a = dayOpen(), body = () => a.$('#fbody').innerHTML, list = () => a.$('#blist').innerHTML;
+  assert(['0-0', '1-0', '2-0', '3-0'].every(k => body().includes(`id="br${k}"`)) && !body().includes('data-act="back"') && body().includes(tx(a, 'bulk.day.title')), '開いた所');
+  a.run("bulkAct('bulkread',{})"); assert.strictEqual(a.run('fs.bulk.lines'), null, '空では進まない');
+  dayRead(a, DAYS); a.run('bulkList()'); assert.deepStrictEqual(a.json('fs.bulk.lines.map(l=>l.m)'), [0, 0, 1, 2, 2, 3]); assert.strictEqual(list().split('class="bdh"').length, 5, '食事の見出しが4つ');
+  assert(list().includes(tx(a, 'bulk.day.add', { n: 6, count: 6 }))); const sum = a.run('Math.round(bulkReady().reduce((x,l)=>x+lineKcal(l),0))');
+  a.click('bulkadd'); assert(!opened(a), '全部入ったら閉じる'); assert.deepStrictEqual(foodsOf(a).map(x => x[0]), ['0', '0', '1', '2', '2', '3']); assert(Math.abs(a.run('kcalOf(getDay(cur).foods)') - sum) <= 3, '合計が同じ');
+  assert(!('karada.bulkday' in a.store), '控えは消える'); assert(a.run('!!undoIt') && a.view().includes('data-act="uncopyday"')); a.run('applyUndo(undoIt)'); assert.deepStrictEqual(foodsOf(a), [], '帯から、全部戻る');
+});
+test('版267 1日分:もう入れた物は残り、戻しても消えない。後で直した物は戻さない。見つからない品は残り、2回に分けても、まとめて戻る', () => {
+  const a = dayOpen(); a.run("closeSheet();foodSheet(0);addCopies([{n:'卵',g:50,v:vec({kcal:71})}],0,'x');closeSheet();dayAll()"); dayRead(a, DAYS + '\nなぞのたべもの'); a.click('bulkadd');
+  assert(opened(a) && a.run('fs.bulk.lines.length') === 1); assert.strictEqual(a.run('fs.bulk.text'), '【間食】\nなぞのたべもの'); assert.strictEqual(a.store['karada.bulkday'], '【間食】\nなぞのたべもの');
+  a.run("bulkAct('bulknfr',{i:0})"); assert.strictEqual(a.run('fs.m'), 3, '1行を直す画面では、その行の食事'); a.click('back'); assert.strictEqual(a.run('fs.m'), 0);
+  dayRead(a, '【間食】\nバナナ'); a.click('bulkadd'); assert.strictEqual(foodsOf(a).length, 8); a.run("getDay(cur).foods[1].g=999"); a.run('uncopyDay()'); assert.deepStrictEqual(foodsOf(a), ['0卵', '0食パン']);
+});
+test('版267 1日分:書きかけが残る。1食分で書いた物は、その食事へ持っていく。欄の切りかえ・直し・移す・外すで、1品も消えない', () => {
+  const a = load({ guide: 1 }); a.run('foodSheet(2)'); a.click('bulk'); a.$('#bulk').value = 'カレー、サラダ'; a.click('bulkday'); assert.strictEqual(a.run('fs.bulk.text'), '【夕食】\nカレー\nサラダ'); assert(!('karada.bulk' in a.store) && a.$('#fbody').innerHTML.includes('data-act="back"'));
+  const b = load({ guide: 1 }, { 'karada.bulkday': '【昼食】\nそば' }); b.run('dayAll()'); assert.strictEqual(b.run('fs.bulk.text'), '【昼食】\nそば'); b.run('closeSheet()'); assert(!('karada.bulkday' in b.store), '自分で閉じたら消える');
+  b.run('dayAll()'); b.$('#bulk').value = '朝はパンとコーヒー。昼は食べてない。夜はカレー'; b.click('bulkform'); b.click('bulkform'); assert.deepStrictEqual(b.json('dayRows(fs.bulk.text)'), [['パンとコーヒー'], [], ['カレー'], []]);
+  b.click('bulkread'); const n = b.run('fs.bulk.lines.length'); assert.strictEqual(n, 3); b.run("bulkAct('bulkmeal',{i:0,m:3})"); assert.deepStrictEqual(b.json('fs.bulk.lines.map(l=>l.m)'), [0, 2, 3]); assert.strictEqual(b.run('bulkSync()'), false, '移しても、読み直さない');
+  b.run("$('#bulk').value=fs.bulk.text;bulkAct('bulkread',{})"); assert.deepStrictEqual(b.json('fs.bulk.lines.map(l=>l.m)'), [0, 2, 3], '読み直しても同じ'); b.run("bulkAct('bulkdel',{i:1})"); assert.strictEqual(b.json('dayRows(fs.bulk.text)').flat().length, 2);
+  b.$('#bulk').value = b.run('fs.bulk.text') + '\n夜は納豆'; b.run("fs.bulk.text=$('#bulk').value;bulkAct('bulkadd',{})"); assert.strictEqual(foodsOf(b).length, 0, '書き足した分を見せるまで、入れない'); assert.strictEqual(b.run('fs.bulk.lines.length'), 3);
+});
+test('版267 1日分の入口:今日の画面は、食べたはずの食事が2つ以上まだの時だけ。「記録」の一覧にはいつもある。先の日・おやすみの日には出さない', () => {
+  const a = load({ guide: 1 }), on = () => a.view().includes('data-act="dayall"'); a.run('cur=day(1);render()'); assert(on(), '前の日'); a.click('dayall'); assert(opened(a) && a.run('fs.bulk.day&&cur===day(1)')); a.run('closeSheet()');
+  a.run("getDay(cur).foods;mutDay().foods.push({id:'x1',n:'卵',g:50,m:0,v:vec({kcal:71})});render()"); assert(on()); a.run("mutDay().foods.push({id:'x2',n:'卵',g:50,m:1,v:vec({kcal:71})});render()"); assert(!on(), '残り1つなら、その食事の＋');
+  a.run('cur=shift(TODAY(),1);render()'); assert(!on()); a.run('cur=TODAY();render()'); a.click('fab'); assert(a.$('#fabm').innerHTML.includes('data-v="all"')); a.click('fabgo', { v: 'all' }); assert(a.run('fs.bulk.day'));
+});
+test('版267 1日分をAIにまかせる:食事ごとに1つずつ頼む。「食べなかった」は外す', () => {
+  const a = load({ guide: 1 }); a.run("C={token:'t'.repeat(48),known:{},queue:[],ai:true};cstat='ok';toggleSkip(1);dayAll()"); a.$('#bulk').value = '朝はパン。昼はカレー、サラダ'; a.click('bulkask');
+  assert.deepStrictEqual(a.json("getDay(cur).notes.map(n=>[n.ask??-1,n.text||'',n.skip??-1])"), [[0, 'パン', -1], [1, 'カレー、サラダ', -1]]); assert(!opened(a));
+});
 test('版265 フォロー中:公開した日記がまだ無い人の名前を言う(フォローできていないように見えない)。ほかの切りかえ・見えなくした人・続きがある時は言わない。参加できたら言う', async () => {
   const a = await snsOpen({}), row = () => (a.view(), snsView(a).match(/id="snsquiet">([^]*?)<\/p>/) || [])[1] || '';
   const put = (follows, mutes = []) => a.run(`snsApi.people=()=>Promise.resolve({follows:${JSON.stringify(follows)},mutes:${JSON.stringify(mutes)},blocks:[]})`), go = async () => { a.run("snsV.tab='follow';snsV.items=null;snsV.next=null"); a.view(); await tick(); await tick(); };
