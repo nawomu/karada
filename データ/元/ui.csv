@@ -398,6 +398,10 @@ today.week.title,7日間で見ると、そろそろ,Over 7 days: time for these,
 today.otherDay,{day}を見ています ・ 今日へ,Viewing {day} · Go to today,今日の画面。今日でない日を開いている時の帯。英語は未確認
 today.week.pct,7日間の平均は目標の{n}%,7-day average: {n}% of target,同上。英語は未確認
 today.week.full,今日のカロリーはもう十分です。明日からで大丈夫です。,You have enough calories today. Tomorrow is fine.,同上。英語は未確認
+daynut.open,栄養素をぜんぶ見る,See all nutrients,今日の画面の「食べた」の箱の中のボタン。英語は未確認
+daynut.title,{day}の栄養素,{day}: nutrients,栄養素の窓の題。英語は未確認
+daynut.all,1日ぜんぶ,Whole day,栄養素の窓の切りかえ。英語は未確認
+daynut.of,1日の目標の{n}%,{n}% of daily target,栄養素の窓。1食の分。英語は未確認
 today.nut.today,{day}の分は{n},{day}: {n},今日の画面。数日の平均で足りない栄養素に、その日の分だけの%を並べる。英語は未確認
 today.nut.cap,{day}だけで上限の{n},{day} alone: {n} of the limit,今日の画面。数日の平均は範囲内でも、その日だけで上限をこえたとき。英語は未確認
 today.nut.empty,食事を記録すると、栄養素ごとの量がここに出ます。,Log meals to see each nutrient here.,今日の画面。英語は未確認

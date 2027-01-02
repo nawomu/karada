@@ -1274,7 +1274,7 @@ test('AIがカロリーだけ書いた記録: 名前が表の食品と同じな�
   assert.strictEqual(who(e('キウイ', 400)), null, 'カロリーが離れていれば借りない'); assert.strictEqual(who(e('キウイの何か', 53)), null);
   assert.strictEqual(who(e('キウイ', 53, 100, { ai: undefined, id: 'x' })), null, '自分で入れた記録には使わない');
   a.run(`S.days[TODAY()]={foods:[${JSON.stringify(e('キウイフルーツ1個', 53))}],ex:[]};render()`); const was = a.json('S.days[TODAY()].foods[0].v');
-  assert(/class="am ed">[^<]*<svg.*?<\/svg><\/span> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
+  assert(/class="am">[^<]*<\/b> <span>ビタミンC<b class="num">\d/.test(a.view()), '表の「見せる栄養素」を、借りた値で出す'); assert(a.run('totals(S.days[TODAY()]).t[IX.vc]>30')); assert.deepStrictEqual(a.json('S.days[TODAY()].foods[0].v'), was);
 });
 test('声をかけるブロミー: まだの食事を聞き、入れたらほめ、3食で喜び、多めの日はしおれる。前の日と「隠す」では出ない', () => {
   const a = load({ guide: 1 }), c = () => (a.view().match(/<button class="coach( gasp)?"[\s\S]*?<\/button>/) || [''])[0], is = (k, pose) => { const h = c(); assert(h.includes(`data-k="${pose}"`), k + ' の姿'); assert(a.json('ZMI')[k].some(l => plain(h).includes(plain(l))), k + ' の言葉: ' + plain(h)); return h; };
@@ -3063,7 +3063,7 @@ test('確認の画面: 入れた物の量を直す・消す・戻す。1食の�
   a.click('back'); assert(a.$('#fbar').innerHTML.includes('中身を見る(2品)'));
   a.click('close'); assert(!opened(a));
   // 今日の画面から開く。間食の栄養素も見られる(1食分が無いので、少なめ・範囲内は付けない)
-  a.run("food(0,vec({kcal:100}),{n:'おやつ',g:100,m:3})"); assert(a.view().includes('data-act="mealview" data-m="3"'));
+  a.run("food(0,vec({kcal:100}),{n:'おやつ',g:100,m:3})"); assert(a.view().includes('data-act="daynut" data-m="3"'));
   a.click('mealview', { m: '3' }); assert(opened(a) && body().includes('おやつ') && body().includes('間食の栄養素') && !body().includes('3分の1') && !/少なめ|範囲内/.test(body()));
   a.run('closeSheet()');
 });
@@ -4697,9 +4697,9 @@ test('今日: 運動の分は「食べられる量」に足し、棒の帯も同
   assert(!/\d{3}/.test(textOf(heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, ''))) && heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, '').includes('class="band"'), textOf(heroOf(a).replace(/<div class="mtd">[\s\S]*?<span class="tx">[\s\S]*?(?=<div class="why"|<button class="why"|<button class="wtop"|<p)/, '')));
 });
 test('今日: 食べた物の行に、量の横で栄養素を3つ出す。いつも見る項目(★)の順で、データが無い物は書かない', () => {
-  const a = load({ guide: 1 }), row = () => plain(a.view().match(/<div class="item fd[\s\S]*?<\/button>/)[0]).replace(/\s/g, '');
+  const a = load({ guide: 1 }), row = () => plain(a.view().match(/<div class="item fd[\s\S]*?class="mbtn"/)[0]).replace(/\s/g, '');
   a.run("food(0,vec({kcal:100,p:2.14,f:0,c:18.6}))"); const g = a.run('getDay(TODAY()).foods[0].g'), v = x => a.run(`(x=>x>=1?r0(x):r1(x))(${x}*${g}/100)`);
-  assert(row().includes(`たんぱく質${v(2.14)}g脂質0g炭水化物${v(18.6)}g`), row()); assert(!row().includes('kcal'), 'カロリーは右に1回だけ');
+  assert(row().includes(`たんぱく質${v(2.14)}g脂質0g炭水化物${v(18.6)}g`), row()); assert.strictEqual(row().split('kcal').length, 2, 'カロリーは右に1回だけ');
   a.run("getDay(TODAY()).foods[0].v[IX.f]=null"); assert(!row().includes('脂質'), row());
   a.run("S.pins=[0,IX.c,IX.p]"); assert(/炭水化物.*たんぱく質/.test(row()), row());
 });
@@ -8286,7 +8286,7 @@ test('今日をたたむ: 入れた食事の中身は、たたんで出す。見
   const sum = f => plain(f.match(/<summary>[^]*?<\/summary>/)[0]);
   assert.strictEqual(sum(F[0]), plain('なっとう' + tx(a, 'common.listSep') + 'ごはん' + '2品修正閉じる')); assert.strictEqual(sum(F[1]), plain('ラーメン1品修正閉じる'));
   // 中に、品物の行・食事を見る・セットにする。外に、日記のひとこと
-  assert.strictEqual((F[0].match(/class="item fd/g) || []).length, 2); assert(F[0].includes('data-act="mealview"') && F[0].includes('data-act="saveset"') && !F[1].includes('data-act="saveset"'));
+  assert.strictEqual((F[0].match(/class="item fd/g) || []).length, 2); assert(F[0].includes('data-act="daynut"') && F[0].includes('data-act="saveset"') && !F[1].includes('data-act="saveset"'));
   assert(!F.some(f => f.includes('あさのひとこと')) && a.view().includes('あさのひとこと'), '日記のひとことは、たたまない');
   assert.strictEqual((a.view().match(/class="item fd/g) || []).length, 3, '品物の行は、たたみの中だけ');
   assert.strictEqual(a.view().split('class="item fd').length - 1, F.join('').split('class="item fd').length - 1);
@@ -9871,6 +9871,27 @@ test('版246 入り直し: 前に使ったIDの窓は、体重の言葉が食い
   syncStop(A); assert.deepStrictEqual([win(SYNCID), win('cd'.repeat(24))], [false, true]); A.run("S.days[TODAY()].notes[0].text='直し';save()"); const late = []; A.run('globalThis').setTimeout = f => { late.push(f); return 0; }; const told = async () => { late.length = 0; A.alerts.length = 0; await syncJoin(A); await settleNet(); late.filter(f => String(f).includes('sns.rejoin')).forEach(f => f()); return A.alerts.filter(x => x.includes('(1件)は、非公開に戻しました')).length; }; const n1 = await told();
   assert.deepStrictEqual([srv.rows.get(id).data.text, srv.rows.get(id).data.pub], ['直し', undefined]); assert.strictEqual(n1, 1);
   srv.put(id, e.day, e.kind, { ...e.data, pub: 'flow', pubn: 3 }); await syncPull(A); syncStop(A); A.run('save()'); const n2 = await told(); assert.strictEqual(srv.rows.get(id).data.pub, 'flow', '直していなければ、公開のまま'); assert.strictEqual(n2, 0);
+});
+test('版249 今日の栄養素の窓: 「食べた」の箱から開き、1日ぜんぶ・朝・昼・夕・間食を切りかえる。1食の時は良し悪しを言わない。足すと1日ぶんになる', () => {
+  const a = load({ guide: 1 }); assert(!a.view().includes('data-act="daynut"'), '記録が無い日は、入口を出さない');
+  a.run("S.span=3;food(0,vec({kcal:300,p:20,salt:9}),{id:'n1',n:'朝の物',m:0,g:100});food(0,vec({kcal:200,p:10,salt:1}),{id:'n2',n:'昼の物',m:1,g:100});food(1,vec({kcal:1900,p:50}),{id:'n0',n:'前の日',m:1,g:100});save();render()");
+  assert((a.view().match(/data-act="daynut" data-m="-1"/g) || []).length === 2 && a.view().includes('data-act="daynut" data-m="1"'));
+  const body = () => a.$('#dnb').innerHTML, txt = () => textOf(body());
+  a.click('daynut', { m: '-1' }); assert(opened(a) && a.sheet().includes('今日の栄養素')); assert(txt().includes('朝の物') && txt().includes('昼の物') && !txt().includes('前の日')); assert(/class="nut over/.test(body()), '1日ぜんぶの時は、上限をこえた塩分に印');
+  a.click('dntab', { m: '0' }); assert(/aria-pressed="true">朝食/.test(body()) && txt().includes('朝の物') && !txt().includes('昼の物') && !/class="nut (over|under|ok)/.test(body()) && !/少なめ|多め/.test(txt()));
+  a.click('dntab', { m: '2' }); assert(txt().includes('まだ記録がありません') || txt().includes(a.run("t('common.noRecords')")));
+  a.click('dntab', { m: '-2' }); assert(/aria-pressed="true">3日間/.test(body()) && /たんぱく質\s+40\s/.test(txt()), '1日30gと50gの平均');
+  const sum = m => a.json(`nutSources(IX.p,[cur],${m}).total`); assert.strictEqual(sum(0) + sum(1) + sum(2) + sum(3), sum(-1)); assert.strictEqual(sum(-1), 30);
+  a.run('S.hideK=true'); for (const m of [-1, 0, 1]) { a.click('dntab', { m: String(m) }); assert(!/\d+\s*kcal/.test(txt()), 'カロリーをかくす人には、出さない'); }
+});
+test('版249 食事の品: 1品ごとに「修正」の字のボタン。量は大きく、押すと直す窓', () => {
+  const a = load({ guide: 1 }); a.run("food(0,vec({kcal:300,p:20}),{id:'n1',n:'ビール',m:1,g:100});save();render()");
+  const row = a.view().split('class="item fd')[1].split('data-act="daynut"')[0]; assert(/class="mbtn" data-act="editfood" data-id="n1" aria-label="[^"]*ビール[^"]*"><svg.*?<\/svg>修正<\/button>/.test(row) && /class="am">[^<]*100g/.test(row)); a.click('editfood', { id: 'n1' }); assert(opened(a));
+});
+test('版249 とるとよいもの: うなぎのような高い物を出さない。同じ分類だけにしない(ビタミンDに、きのこも出る)', () => {
+  const a = load({ guide: 1 }), L = a.json("N.map((n,i)=>NOSUG.includes(i)||targets()[i][0]==null?null:[n[1],suggFor(i,targets(),allFoods()).map(x=>[x.n,x.f[1]])]).filter(Boolean)");
+  assert(!L.some(x => x[1].some(y => /うなぎ|ほたて/.test(y[0])))); const d = L.find(x => x[0] === 'ビタミンD')[1]; assert(d.some(y => /まいたけ|椎茸|しいたけ/.test(y[0])), JSON.stringify(d));
+  assert(!L.some(x => x[1].length > 2 && new Set(x[1].map(y => y[1])).size === 1 && a.json(`allFoods().filter(f=>f[1]!==${JSON.stringify(x[1][0][1])}).length`) === 0));
 });
 test('版246 入り直し: つなぎ終わる前に何か保存しても、やめている間に直した公開中の日記は、公開で出さない', async () => {
   for (const mid of [0, 1]) {

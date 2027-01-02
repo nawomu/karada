@@ -168,13 +168,13 @@ html[lang=en] .lgnm small:not(.up){font-size:.24em}
 .item .nm small{display:block;color:var(--sub);font-size:12px}
 .item .nm small.inl{display:inline}
 .item .x{flex:none;width:40px;height:40px;border-radius:50%;color:var(--sub);font-size:16px;border:1px solid var(--edge)}
-.item.exi{flex-wrap:wrap;row-gap:6px} .exb{flex:1 0 100%;display:flex;align-items:center;gap:10px} .exb .mbtn{height:44px} .item.exi .delb{top:8px;margin-top:0} /* 運動の行は2段。上は名前・kcal・×(食事の行と同じ場所)、下は「修正」と「日記」 */
+.item.exi,.item.fd{flex-wrap:wrap;row-gap:4px} .exb{flex:1 0 100%;display:flex;align-items:center;gap:10px} .exb .mbtn{height:44px} .item.exi .delb,.item.fd .delb{top:8px;margin-top:0} /* 食事と運動の行は2段。上は名前・kcal・×、下は「修正」(食事は左に量と栄養素、運動は右に「日記」) */
+.famt{flex:1;min-width:0;font-size:12px;line-height:1.6;color:var(--sub);cursor:pointer} .famt .am{font-size:15px;color:var(--ink);margin-right:6px} .famt span{white-space:nowrap}
 .item button.nm{text-align:left;min-height:40px}
 .item button.nm small::after{content:" ›"} .item button.nm small.inl2::after{content:none}
-.am.ed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:999px;padding:1px 8px;color:var(--ink)} .am.ed svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round} .item.fd .nm small .am.ed::after{content:none}
 .item{position:relative} .delb{display:none;position:absolute;right:48px;top:50%;margin-top:-22px;height:44px;min-width:76px;padding:0 14px;border-radius:999px;background:var(--warn);color:var(--bg);font-weight:700;font-size:14px} .item.arm .delb{display:block;animation:delin .18s ease-out} .item.arm>.num,.item.arm>.pbtn{visibility:hidden} .item.arm .x{color:var(--ink);border:1px solid var(--edge)} @keyframes delin{from{transform:translateX(24px);opacity:0}}
 .mbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 11px;border:1px solid var(--food);border-radius:999px;color:var(--food);font-size:14px;font-weight:700;white-space:nowrap} .mbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .mbtn.mc{padding:0 14px;border-color:var(--edge);color:var(--ink);font-weight:400} .mfold .mc,.mfold[open] .mo{display:none} .mfold[open] .mc{display:inline-flex} .chips.fr{flex-wrap:wrap;overflow:visible} .chips.fr .chip{padding-left:10px;padding-right:10px}
-.item.fd>.num{flex:none;width:72px;text-align:right;align-self:flex-start;margin-top:1px} .item.fd .nm small{margin-right:-82px;line-height:1.6} .item.fd .nm small span{white-space:nowrap} .item.fd .nm small .am{margin-right:4px} .item.fd .nm small .am::after{content:" ›"} .item.fd button.nm small:not(.inl)::after{content:none} .item.fd .nm small b{margin-left:1px;color:var(--ink);font-weight:600} /* 栄養素の行は、カロリーの下まで使う(72+すき間10) */
+.item.fd>.num{flex:none;width:72px;text-align:right}
 .askl .rtag{margin:0 0 4px} .askl .askt{display:block} .askl button.nm small::after{content:none}
 .terms{list-style:none;margin:0;padding:0} .terms li{padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--sub)} .terms li:first-child{border-top:0;padding-top:0} .terms b{display:block;color:var(--ink);font-size:14px}
 .aiw summary{position:relative;font-size:14px} .aiw .pip{position:static;flex:none;border:0;width:10px;height:10px}
@@ -688,6 +688,7 @@ img[data-ph]:not([src]){visibility:hidden}
 .duobtn .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none} .wl .idbody h2,.wl .idh{margin-bottom:8px}
 .ph{display:block} .ph span{display:inline-block} /* phr():文ごとに行を替え、「、」の所でだけ折り返す */
 .duobtn{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px} .duobtn>.btn{flex:1 1 auto;width:auto;margin:0;min-height:44px} .duobtn>.note{width:100%}
+.hero[data-act]{cursor:pointer} .dngo{order:3;width:100%;justify-content:center;height:44px;margin:8px 0 10px} .dntabs{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0;margin:0;gap:6px} .dntabs .chip{min-height:40px;padding:8px 11px}
 .fnut .nut{min-height:0} .fnut .grp:first-child{border-top:0;padding-top:0;margin-top:6px}
 .how summary{min-height:40px;font-size:13px;font-weight:400;color:var(--sub)} .how .note{margin:0 0 8px}
 .chatfull{margin:4px 4px 12px}
@@ -821,7 +822,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 <section class="sheet" id="sheet" aria-modal="true" role="dialog" tabindex="-1" inert></section>
 <div class="dlg" id="dlg" hidden></div>
 
-<script src="foods-jp-co.js?v=396138024e"></script>
+<script src="foods-jp-co.js?v=789099fe5e"></script>
 <script>
 /* ===== エラーの控え =====
    どこかで止まったら、文・場所・時刻を、この端末に20件まで残す(記録の中身は入れない)。kanri.html の「点検」で見られる */
@@ -1231,6 +1232,10 @@ const WORDS={
 'today.otherDay':['{day}を見ています ・ 今日へ','Viewing {day} · Go to today'],
 'today.week.pct':['7日間の平均は目標の{n}%','7-day average: {n}% of target'],
 'today.week.full':['今日のカロリーはもう十分です。明日からで大丈夫です。','You have enough calories today. Tomorrow is fine.'],
+'daynut.open':['栄養素をぜんぶ見る','See all nutrients'],
+'daynut.title':['{day}の栄養素','{day}: nutrients'],
+'daynut.all':['1日ぜんぶ','Whole day'],
+'daynut.of':['1日の目標の{n}%','{n}% of daily target'],
 'today.nut.today':['{day}の分は{n}','{day}: {n}'],
 'today.nut.cap':['{day}だけで上限の{n}','{day} alone: {n} of the limit'],
 'today.nut.empty':['食事を記録すると、栄養素ごとの量がここに出ます。','Log meals to see each nutrient here.'],
@@ -6437,7 +6442,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.248'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.249'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -11208,11 +11213,11 @@ const BUILDS=[["oden","おでん",["おでん"],"jp-0750",[["大根","1個",[["j
 ["mala","マーラータン",["マーラータン","マーラー湯","麻辣湯","麻辣燙","マーラータン火鍋"],"jp-13213",[["からむスープ","1杯分",[["jp-2013",40],["jp-0594",4]],1],["春雨","1玉",[["jp-1223",80]],0],["中華めん","半玉",[["jp-0328",110]],0],["牛肉","薄切り1枚",[["jp-0140",30]],0],["ラム肉","薄切り1枚",[["jp-1845",25]],0],["豚バラ","1枚",[["jp-0111",25]],0],["白菜","葉1枚",[["jp-1400",70]],0],["もやし","1つかみ",[["jp-0639",40]],0],["チンゲン菜","1/2株",[["jp-0205",40]],0],["えのき","1/4袋",[["jp-1555",25]],0],["きくらげ","3枚",[["jp-0168",30]],0],["しいたけ","1個",[["jp-1560",15]],0],["れんこん","2切れ",[["jp-0182",25]],0],["じゃがいも","2切れ",[["jp-1205",30]],0],["パクチー","1つかみ",[["jp-0249",5]],0],["豆腐","1切れ",[["jp-0274",50]],0],["湯葉","1つかみ",[["jp-0303",30]],0],["えび団子","1個",[["jp-22689",23]],0],["えび","1尾",[["jp-0021",15]],0],["いか","2切れ",[["jp-0022",20]],0],["うずら卵","1個",[["jp-0158",10]],0],["ウインナー","1本",[["jp-1833",20]],0],["スープを飲んだ","半分",[["jp-2013",150],["jp-0594",5],["jp-0681",5]],0]]]];
 const MOTO=['jp-0609','jp-0679','jp-1210','jp-2012','jp-2016','jp-2017','jp-2019','jp-2028','jp-2045','jp-2046']; // 料理の素(foods.csv の「グループ」が「料理の素」)。さがしたとき後ろに出す
 const SUPPL=['jp-5145','jp-5146','jp-5147','jp-5148','jp-5149','jp-5150','jp-5151','jp-7544','jp-7545','jp-7546','jp-7547','jp-7548','jp-7558','jp-7559','jp-7569']; // サプリメント(foods.csv の「グループ」)。並べ替えでも、100gでなく飲む量で見せる
-const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010','jp-0013','jp-0014','jp-0015','jp-0016','jp-0017','jp-0018','jp-0019','jp-0021','jp-0022','jp-0023','jp-0024','jp-0036','jp-0065','jp-0085','jp-0100','jp-0101','jp-0103','jp-0106','jp-0107','jp-0108','jp-0113','jp-0150','jp-0153','jp-0160','jp-0161','jp-0162','jp-0164','jp-0165','jp-0171','jp-0172','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0187','jp-0189','jp-0196','jp-0198','jp-0200','jp-0204','jp-0211','jp-0215','jp-0242','jp-0264','jp-0267','jp-0273','jp-0274','jp-0276','jp-0277','jp-0278','jp-0280','jp-0281','jp-0283','jp-0285','jp-0287','jp-0302','jp-0317','jp-0321','jp-0326','jp-0333','jp-0334','jp-0335','jp-0338','jp-0369','jp-0370','jp-0371','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0382','jp-0390','jp-0405','jp-0406','jp-0426','jp-0520','jp-0557','jp-0558','jp-0667','jp-0688','jp-1238','jp-1301','jp-1386','jp-1467','jp-1511','jp-1602','jp-1713','jp-1736']); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
+const EXFOOD=new Set(['jp-0001','jp-0004','jp-0005','jp-0006','jp-0009','jp-0010','jp-0013','jp-0014','jp-0015','jp-0016','jp-0018','jp-0019','jp-0021','jp-0022','jp-0023','jp-0024','jp-0036','jp-0065','jp-0100','jp-0101','jp-0103','jp-0106','jp-0107','jp-0108','jp-0113','jp-0150','jp-0153','jp-0159','jp-0160','jp-0161','jp-0162','jp-0164','jp-0165','jp-0171','jp-0172','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0187','jp-0189','jp-0196','jp-0198','jp-0200','jp-0204','jp-0211','jp-0215','jp-0242','jp-0264','jp-0267','jp-0273','jp-0274','jp-0276','jp-0277','jp-0278','jp-0280','jp-0281','jp-0283','jp-0285','jp-0287','jp-0302','jp-0317','jp-0321','jp-0326','jp-0333','jp-0334','jp-0335','jp-0338','jp-0369','jp-0370','jp-0371','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0382','jp-0390','jp-0405','jp-0406','jp-0426','jp-0520','jp-0557','jp-0558','jp-0667','jp-0688','jp-1238','jp-1301','jp-1386','jp-1467','jp-1511','jp-1602','jp-1713','jp-1736']); // 足りない栄養素の下と「とるとよいもの」に出す、身近な食材(foods.csv の「食材例」)
 const VEGA=new Set(['jp-0159','jp-0160','jp-0161','jp-0162','jp-0163','jp-0164','jp-0165','jp-0166','jp-0167','jp-0168','jp-0169','jp-0170','jp-0171','jp-0172','jp-0173','jp-0174','jp-0175','jp-0176','jp-0177','jp-0178','jp-0179','jp-0180','jp-0181','jp-0182','jp-0183','jp-0184','jp-0185','jp-0186','jp-0187','jp-0188','jp-0189','jp-0190','jp-0191','jp-0192','jp-0193','jp-0194','jp-0195','jp-0196','jp-0197','jp-0198','jp-0199','jp-0200','jp-0201','jp-0202','jp-0203','jp-0204','jp-0205','jp-0206','jp-0207','jp-0208','jp-0209','jp-0210','jp-0211','jp-0212','jp-0213','jp-0214','jp-0215','jp-0216','jp-0217','jp-0218','jp-0219','jp-0220','jp-0221','jp-0222','jp-0223','jp-0224','jp-0225','jp-0226','jp-0227','jp-0228','jp-0229','jp-0230','jp-0231','jp-0232','jp-0233','jp-0234','jp-0235','jp-0236','jp-0237','jp-0238','jp-0239','jp-0240','jp-0241','jp-0242','jp-0243','jp-0244','jp-0245','jp-0246','jp-0247','jp-0248','jp-0249','jp-0250','jp-0251','jp-0252','jp-0253','jp-0254','jp-0255','jp-0256','jp-0257','jp-0258','jp-0259','jp-0260','jp-0261','jp-0262','jp-0263','jp-0264','jp-0265','jp-0266','jp-0267','jp-0268','jp-0269','jp-0270','jp-0271','jp-0272','jp-0273','jp-0274','jp-0275','jp-0276','jp-0277','jp-0278','jp-0279','jp-0280','jp-0281','jp-0282','jp-0291','jp-0292','jp-0293','jp-0294','jp-0295','jp-0296','jp-0297','jp-0298','jp-0299','jp-0300','jp-0301','jp-0302','jp-0303','jp-0304','jp-0305','jp-0333','jp-0334','jp-0335','jp-0365','jp-0366','jp-0367','jp-0368','jp-0369','jp-0370','jp-0371','jp-0372','jp-0373','jp-0374','jp-0375','jp-0376','jp-0377','jp-0378','jp-0379','jp-0380','jp-0381','jp-0382','jp-0383','jp-0384','jp-0385','jp-0386','jp-0387','jp-0388','jp-0389','jp-0390','jp-0391','jp-0392','jp-0393','jp-0394','jp-0395','jp-0396','jp-0397','jp-0398','jp-0399','jp-0400','jp-0401','jp-0402','jp-0403','jp-0404','jp-0405','jp-0406','jp-0407','jp-0408','jp-0409','jp-0410','jp-0411','jp-0441','jp-0442','jp-0443','jp-0444','jp-0445','jp-0446','jp-0447','jp-0448','jp-0471','jp-0533','jp-0534','jp-0535','jp-0536','jp-0537','jp-0538','jp-0539','jp-0540','jp-0542','jp-0543','jp-0544','jp-0545','jp-0546','jp-0547','jp-0548','jp-0559','jp-0560','jp-0561','jp-0562','jp-0563','jp-0564','jp-0565','jp-0566','jp-0567','jp-0568','jp-0569','jp-0570','jp-0571','jp-0572','jp-0573','jp-0574','jp-0575','jp-0576','jp-0577','jp-0578','jp-0579','jp-0580','jp-0581','jp-0582','jp-0583','jp-0584','jp-0585','jp-0633','jp-0634','jp-0635','jp-0636','jp-0637','jp-0638','jp-0639','jp-0640','jp-0641','jp-0642','jp-0643','jp-0644','jp-0645','jp-0646','jp-0647','jp-0648','jp-0649','jp-0650','jp-0654','jp-0655','jp-0659','jp-0672','jp-0673','jp-0674','jp-0675','jp-0782','jp-0783','jp-0784','jp-0785','jp-0786','jp-0788','jp-0789','jp-0790','jp-0791','jp-0792','jp-1198','jp-1199','jp-1200','jp-1201','jp-1202','jp-1203','jp-1204','jp-1205','jp-1206','jp-1207','jp-1208','jp-1209','jp-1210','jp-1211','jp-1212','jp-1213','jp-1214','jp-1215','jp-1216','jp-1217','jp-1218','jp-1219','jp-1220','jp-1221','jp-1222','jp-1223','jp-1224','jp-1225','jp-1226','jp-1227','jp-1228','jp-1229','jp-1230','jp-1231','jp-1232','jp-1233','jp-1234','jp-1235','jp-1236','jp-1237','jp-1238','jp-1239','jp-1240','jp-1241','jp-1242','jp-1243','jp-1244','jp-1245','jp-1246','jp-1247','jp-1248','jp-1249','jp-1250','jp-1251','jp-1252','jp-1253','jp-1254','jp-1255','jp-1256','jp-1257','jp-1258','jp-1259','jp-1260','jp-1261','jp-1262','jp-1263','jp-1264','jp-1265','jp-1266','jp-1267','jp-1268','jp-1269','jp-1270','jp-1271','jp-1272','jp-1273','jp-1274','jp-1275','jp-1276','jp-1277','jp-1278','jp-1279','jp-1280','jp-1281','jp-1282','jp-1283','jp-1284','jp-1285','jp-1286','jp-1287','jp-1288','jp-1289','jp-1290','jp-1291','jp-1292','jp-1293','jp-1294','jp-1295','jp-1296','jp-1297','jp-1298','jp-1299','jp-1300','jp-1301','jp-1302','jp-1303','jp-1304','jp-1305','jp-1306','jp-1307','jp-1308','jp-1309','jp-1310','jp-1311','jp-1312','jp-1313','jp-1314','jp-1315','jp-1316','jp-1317','jp-1318','jp-1319','jp-1320','jp-1321','jp-1322','jp-1323','jp-1324','jp-1325','jp-1326','jp-1327','jp-1328','jp-1329','jp-1330','jp-1331','jp-1332','jp-1333','jp-1334','jp-1335','jp-1336','jp-1337','jp-1338','jp-1339','jp-1340','jp-1341','jp-1342','jp-1343','jp-1344','jp-1345','jp-1346','jp-1347','jp-1348','jp-1349','jp-1350','jp-1351','jp-1352','jp-1353','jp-1354','jp-1355','jp-1356','jp-1357','jp-1358','jp-1359','jp-1360','jp-1361','jp-1362','jp-1363','jp-1364','jp-1365','jp-1366','jp-1367','jp-1368','jp-1369','jp-1370','jp-1371','jp-1372','jp-1373','jp-1374','jp-1375','jp-1376','jp-1377','jp-1378','jp-1379','jp-1380','jp-1381','jp-1382','jp-1383','jp-1384','jp-1385','jp-1386','jp-1387','jp-1388','jp-1389','jp-1390','jp-1391','jp-1392','jp-1393','jp-1394','jp-1395','jp-1396','jp-1397','jp-1398','jp-1399','jp-1400','jp-1401','jp-1402','jp-1403','jp-1404','jp-1405','jp-1406','jp-1407','jp-1408','jp-1409','jp-1410','jp-1411','jp-1412','jp-1413','jp-1414','jp-1415','jp-1416','jp-1417','jp-1418','jp-1419','jp-1420','jp-1421','jp-1422','jp-1423','jp-1424','jp-1425','jp-1426','jp-1427','jp-1428','jp-1429','jp-1430','jp-1431','jp-1432','jp-1433','jp-1434','jp-1435','jp-1436','jp-1437','jp-1438','jp-1439','jp-1440','jp-1441','jp-1442','jp-1443','jp-1444','jp-1445','jp-1446','jp-1447','jp-1448','jp-1449','jp-1450','jp-1451','jp-1452','jp-1453','jp-1454','jp-1455','jp-1456','jp-1457','jp-1458','jp-1459','jp-1460','jp-1461','jp-1462','jp-1463','jp-1464','jp-1465','jp-1466','jp-1467','jp-1468','jp-1469','jp-1470','jp-1471','jp-1472','jp-1473','jp-1474','jp-1475','jp-1476','jp-1477','jp-1478','jp-1479','jp-1480','jp-1481','jp-1482','jp-1483','jp-1484','jp-1485','jp-1486','jp-1487','jp-1488','jp-1489','jp-1490','jp-1491','jp-1492','jp-1493','jp-1494','jp-1495','jp-1496','jp-1497','jp-1498','jp-1499','jp-1500','jp-1501','jp-1502','jp-1503','jp-1504','jp-1505','jp-1506','jp-1507','jp-1508','jp-1509','jp-1510','jp-1511','jp-1512','jp-1513','jp-1514','jp-1515','jp-1516','jp-1517','jp-1518','jp-1519','jp-1520','jp-1521','jp-1522','jp-1523','jp-1524','jp-1525','jp-1526','jp-1527','jp-1528','jp-1529','jp-1530','jp-1531','jp-1532','jp-1533','jp-1534','jp-1535','jp-1536','jp-1537','jp-1538','jp-1539','jp-1540','jp-1541','jp-1542','jp-1543','jp-1544','jp-1545','jp-1546','jp-1547','jp-1548','jp-1549','jp-1550','jp-1551','jp-1552','jp-1553','jp-1554','jp-1555','jp-1556','jp-1557','jp-1558','jp-1559','jp-1560','jp-1561','jp-1562','jp-1563','jp-1564','jp-1565','jp-1566','jp-1567','jp-1568','jp-1569','jp-1570','jp-1571','jp-1572','jp-1573','jp-1574','jp-1575','jp-1576','jp-1577','jp-1578','jp-1579','jp-1580','jp-1979','jp-1980','jp-1981','jp-1982','jp-1983','jp-1984','jp-1985','jp-1986','jp-1987','jp-1988','jp-1989','jp-1990','jp-1991','jp-1992','jp-1993','jp-13657','jp-14053','jp-14054','jp-14055','jp-14056','jp-14057','jp-14058','jp-14059','jp-14060','jp-14061','jp-15430','jp-15431','jp-15432','jp-15433','jp-15434','jp-15435','jp-15436','jp-15437','jp-15438','jp-15439','jp-15440','jp-15457','jp-15458','jp-15459','jp-15460','jp-15461','jp-15462','jp-15463','jp-15464','jp-15465','jp-15466']); // ビタミンAの上限に数えない、植物の食品(成分表番号の頭2けたから)
 // ▲表から作る:BUILDS
 // ▼表から作る:CO (ここは自動で作る。手で直さない。会社の商品のファイル foods-jp-co.js の番号)
-const COV='396138024e';
+const COV='789099fe5e';
 // ▲表から作る:CO
 /* 会社の商品は別のファイル(foods-jp-co.js)。すぐ上の <script> が先に読む。番号が合うときだけ、ふつうの食品の後ろにつなぐ(古い物・新しい物を混ぜない)。
    読めなかったときは、ふつうの食品だけで動く。記録は栄養の数字と食品の番号を自分で持っているので、変わらない。coBar が知らせて、読み直せる */
@@ -11879,12 +11884,14 @@ const NOSUG=[IX.kcal,IX.f,IX.c,IX.sug,IX.n6]; // 「とるとよいもの」を�
 const dayCap=i=>![IX.kcal,IX.p,IX.f,IX.c,IX.sug,IX.sat,IX.salt].includes(i);
 /* その日に食べた分(st。上限と比べる量 cp)に1食足しても、1日の上限をこえない食べ物だけにする */
 const safeFoods=(foods,T,st)=>{const cap=N.map((_n,j)=>j).filter(j=>dayCap(j)&&T[j][1]!=null);return foods.filter(f=>{const u=unitOf(f),g=(u?u[1]:100)/100;return cap.every(j=>st[j]+capRow(f,j)*g<=T[j][1])})};
+/* 上から n 個。同じ分類ばかりになる時は、最後の1つを、ほかの分類の一番の物にかえる(ビタミンDが魚3つにならず、みそ汁に足せるきのこも出る。阿部さん 2027-01-02) */
+const mixTop=(L,n)=>{const a=L.slice(0,n),o=a.length>1&&a.every(x=>x.f[1]===a[0].f[1])&&L.find(x=>x.f[1]!==a[0].f[1]);return o?[...a.slice(0,-1),o]:a};
 function suggFor(i,T,foods,n=3){const l=T[i][0];
-  return foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
+  return mixTop(foods.map(f=>{if(EXFOOD.size&&f[1]!==CAT.mine&&!EXFOOD.has(rowKey(f)))return null;if(f[1]===CAT.drink||f[i+FV]==null||cntOf(rowKey(f)))return null; // 会社の商品は、書いていない栄養素が多いので勧めない
     const uo=unitOf(f),g=uo?uo[1]:100,a=f[i+FV]*g/100;if(a<l*0.1||(!uo&&f[1]!==CAT.mine))return null; // 1食の量を決めていない表の食品(乾物・粉など)は、100gで勧めない
    
     for(let j=0;j<N.length;j++){const u=T[j][1];if(j!==IX.kcal&&u!=null&&capRow(f,j)*g/100>u)return null} // 1食で上限を超える食品は勧めない
-    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+150)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k).slice(0,n).sort((a,b)=>b.a-a.a)} // 同じ名前の仲間(生・ゆで)は1つだけ
+    return {f,n:f[0],g,a,sc:a/((f[IX.kcal+FV]||0)*g/100+150)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).filter((x,k,l)=>l.findIndex(y=>plainName(y.n)===plainName(x.n))===k),n).sort((a,b)=>b.a-a.a)} // 同じ名前の仲間(生・ゆで)は1つだけ
 const suggChips=(c,i)=>c.map(c=>`<button class="chip" data-act="sugg" data-id="${esc(rowKey(c.f))}">${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small></button>`).join('')||`<span class="sum">${t('food.noSugg')}</span>`;
 // 今日の画面の「とるとよいもの」は読むだけ(押して入れる物は、栄養素の窓の suggChips)
 const suggLine=(c,i)=>`<p class="sgl">${c.map(c=>`${esc(c.n)} ${c.g}g <small>+${fmt(c.a,i)}${N[i][2]}</small>`).join(dot())||t('food.noSugg')}</p>`;
@@ -12499,8 +12506,9 @@ function foodNut(f,g){const T=targets(),v=rowV(f);let none=false;
 const barsOn=q=>document.querySelectorAll(q+' [data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
 /* 何から摂ったか:見ている日々(ks)の記録を、食品ごと(番号)に足して、多い順に並べる。決めるのは、ここ1か所(今日の画面の行の下の3つと、行を押した窓の内訳が、同じ物を読む)。
    all=[名前, 量の合計](0より多い物だけ。出す名前は、いちばん新しい記録のもの)/ no=数値の無い食品 / total=all の合計。1日あたりにするのは、読む側(k で割る) */
-function nutSources(i,ks){const by=new Map(),no=new Map();
-  ks.forEach(d=>getDay(d).foods.forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
+const mealFoods=(d,m)=>getDay(d).foods.filter(e=>m<0||e.m===m); // m=-1 は1日ぜんぶ
+function nutSources(i,ks,m=-1){const by=new Map(),no=new Map();
+  ks.forEach(d=>mealFoods(d,m).forEach(e=>{const x=valOf(e,i),key=recKey(e);if(x==null)return no.set(key,e.n);const o=by.get(key)||[e.n,0];o[1]+=x*e.g/100;o[0]=e.n;by.set(key,o)}));
   const all=[...by.values()].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {all,no,total:all.reduce((a,r)=>a+r[1],0)}}
 const NUTFROM=3; // 今日の画面の行の下に出す数
 function nutRows({t:tot,cp,miss,ex,T,k,ks,sum,avg,cavg,lo,hi,rest},dw){const net=netOf({t:tot,ex}),o={any:false};
@@ -12551,7 +12559,7 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     <div class="dc"><h1>${label(cur)}${rel?`<small>${rel}</small>`:''}</h1><button class="todaybtn" hidden data-act="goto" data-k="${TODAY()}">${t('common.goToday')}</button></div>
     <button class="round" data-act="day" data-n="1" aria-label="${t('common.nextDay')}">›</button>${other?`<button class="dayband" data-act="goto" data-k="${TODAY()}">${t('today.otherDay',{day:rel?t('common.relDate',{rel,date:fmtDate(cur,'md')}):label(cur)})}</button>`:''}</div>
   ${note}${cmLine()}${termsLine()}${typeLine()||idLine()||homeLine()||aiTipLine()}${dayStrip(cur)}${coachLine(state)}${mealRow(cur)}${recLine()}
-  <div class="card"><div class="hero">${top}${bar}${nums}${day.foods.length?`<div class="mtd">${meterRows(meterOf(vs),day.foods.reduce((a,e)=>Math.max(a,e.m),0),'d')}</div>`:''}</div>
+  <div class="card"><div class="hero"${day.foods.length?' data-act="daynut" data-m="-1"':''}>${top}${bar}${nums}${day.foods.length?`<div class="mtd">${meterRows(meterOf(vs),day.foods.reduce((a,e)=>Math.max(a,e.m),0),'d')}</div><button class="mbtn dngo" data-act="daynut" data-m="-1">${t('daynut.open')}<span aria-hidden="true">›</span></button>`:''}</div>
     ${why}${planHint(lo0,hi0)}${cur===TODAY()?weightTop():''}
   </div>${lack}${zLine(state)}
   ${rest||planned?`<div class="restrow">${rest?`<button class="chip on" data-act="rest" aria-label="${t('common.restDay')}" aria-pressed="true">${t('today.rest.off')}</button>`:''}${planned?`<button class="chip on" data-act="plan">${hk?t('plan.chip.has'):t('plan.chip.kcal',{n:planned})}</button><button class="chip" data-act="delplan">${t('plan.delete')}</button>`:''}</div>`:''}`;
@@ -12581,9 +12589,9 @@ function vToday(note=''){const dw=cur===TODAY()?t('common.today'):t('common.this
     const title=`<h2>${st==='got'?starOf(true):st?starOf(false):''}${m}</h2><span class="sum num" data-ms="${mi}">${st==='yet'?`<b class="yetw">${t('meal.yet')}</b>`:st==='later'?t('meal.later'):kcBig(k)}</span>`;
     h+=`<div class="card${st?' '+st:''}${vac?' vac':''}"><div class="sec-h rec-h">${vac?`<div class="vt">${title}</div>`:title}
       ${cur<=TODAY()?postBtn('m'+mi,m,postOf(cur,'m'+mi)):''}${vac?skipBtn(mi,m):''}<button class="add f" data-act="food" data-m="${mi}" aria-label="${t('common.addTo',{name:m})}">＋</button></div>${vac&&earn===mi?`<div class="empty">${t('meal.earn')}</div>`:''}`+aiGoneLine(mi)+
-      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}${e.rough?'<small class="inl"></small>':`<small><span class="am ed">${amtFull(e)}${PICO}</span>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}</small>`}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
-        ${delTwo('delfood',e.id,esc(foodNm(e)))}</div>`).join(''):mealEmpty(mi,m))+
-      (its.length?`<button class="link" style="margin-right:18px" data-act="mealview" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" style="margin-right:18px" data-act="selopen" data-m="${mi}">${t('sel.open')}</button><button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
+      (its.length?mealFoldHead(mi,its)+its.map(e=>`<div class="item fd${e.id===popId?' pop':''}"><button class="nm" data-act="editfood" data-id="${esc(e.id)}">${esc(foodNm(e))}${aiTag(e)}</button><b class="num">${kcRow(r0((e.v[IX.kcal]||0)*e.g/100))}</b>
+        ${delTwo('delfood',e.id,esc(foodNm(e)))}<div class="exb"><span class="famt" data-act="editfood" data-id="${esc(e.id)}">${e.rough?'':`<b class="am">${amtFull(e)}</b>${soupClean(e).soup?` <span>${t('food.soup.row',{n:e.soup[1]})}</span>`:''} ${rowNut(e)}`}</span><button class="mbtn" data-act="editfood" data-id="${esc(e.id)}" aria-label="${t('common.editNamed',{name:esc(foodNm(e))})}">${PICO}${t('common.edit')}</button></div></div>`).join(''):mealEmpty(mi,m))+
+      (its.length?`<button class="link" style="margin-right:18px" data-act="daynut" data-m="${mi}">${t('meal.view',{meal:m})}</button>`:'')+(its.length>1?`<button class="link" style="margin-right:18px" data-act="selopen" data-m="${mi}">${t('sel.open')}</button><button class="link" data-act="saveset" data-m="${mi}">${t('today.saveSet',{n:its.length,count:its.length})}</button>`:'')+(its.length?'</details>':'')+askRows(mi)+postLine(cur,'m'+mi)+'</div>';
   });
   h+=undoCard(cur)+trashCard(cur)+boardCard(cur)+diaryCard(cur); // 伝言板と日記は食事の欄のすぐ下。上に置くと、食べた量とブロッコZが下がる(阿部さん 2026-12-28)
   if(nd>1&&any){const mxd=Math.max(...dl.map(r=>Math.max(r0(r.eat),lineTop(r)))),isNow=cur===TODAY();
@@ -13201,6 +13209,25 @@ function narashiCard(){
     <p class="note">${t('hist.narashi.foot')}</p></details>`;
 }
 /* 何から摂ったか:栄養素の行を押すと出る。量は画面の行と同じく、見ている日の1日あたり。span があれば、今日までの span 日の平均に入れる日で出す */
+/* 栄養素を全部見る窓(阿部さん 2027-01-02)。1日ぜんぶ・数日の平均・食事ごとを、同じ窓で切りかえる。入口は、今日の「食べた」の箱と、食事のカードの「◯◯の栄養素を見る」。
+   dnM:-1=その日ぜんぶ、-2=数日の平均(下の栄養素のカードと同じ nutRows)、0〜3=食事。1食だけの時は、少なめ・多めの色も言葉も付けない(1食で、足りないとは言えないため) */
+let dnM=-1;
+function dayNut(m){dnM=m;$('#sheet').innerHTML=`<div class="sh-h"><h3>${t('daynut.title',{day:cur===TODAY()?t('common.today'):t('common.thisDay')})}</h3>${closeBtn()}</div><div class="sh-b" id="dnb"></div>`;openSheet();dayNutDraw()}
+function dayNutDraw(){const vs=viewStats(),T=targets(),m=dnM,dw=cur===TODAY()?t('common.today'):t('common.thisDay'),its=mealFoods(cur,m),L=meterOf(vs),K=L[0],hk=S.hideK;
+  const tabs=[[-1,t('daynut.all')],...(vs.multi&&vs.k>1?[[-2,(SPANS.find(x=>x[0]===S.span)||SPANS[0])[1]]]:[]),...MEALS.map((n,i)=>[i,n])];
+  let h='',any=false;
+  if(m===-2){const R=nutRows(vs,dw);h=GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(i=>R.row(i,true).h).join('')}`).join('');any=R.any}
+  else if(its.length){const x=totals({foods:its,ex:[]});
+    const row=i=>{const kc=i===IX.kcal,[l,u]=T[i],base=kc?null:goalOf(T,i),no=its.every(e=>valOf(e,i)==null),v=x.t[i],hid=kc&&hk,pc=a=>r0(a/base*100)+'%',st=m<0&&!kc&&!no&&nutState(v,l,u,x.cp[i])==='over'?'over':'';if(x.miss[i]&&!no)any=true;
+      const eat=no||hid?'':nutSources(i,[cur],m).all.slice(0,NUTFROM).map(([n,a])=>[n,base?pc(a):fmt(a,i)+N[i][2]]).filter(y=>parseFloat(y[1])>0).map(([n,y])=>`<span>${t('today.nut.from',{food:esc(n.replace(/\(.*?\)/g,'')),n:y})}</span>`).join(dot());
+      return nutRow(i,{l,u,v:hid?0:v,st,txt:no?t('look.none'):base?`<b class="pc num">${pc(v)}</b>${st?' '+WORD.over:''}`:'',word:no||hid?'—':'',of:base?'/'+fmt(base,i):'',miss:x.miss[i]&&!no,plain:true,eat})};
+    const one=y=>{const g=goalOf(T,y.i);return `<div class="mtr"><span class="lb">${N[y.i][1]}</span><b class="num v">${y.pm[m]&&!y.parts[m]?'—':`${mfmt(y.parts[m])}<small>${y.pm[m]?t('meter.atLeast',{n:N[y.i][2]}):N[y.i][2]}</small>`}</b>${meterBar(y,m,'n')}<span class="tx">${g?t('daynut.of',{n:`<b class="num">${r0(y.parts[m]/g*100)}</b>`}):''}</span></div>`};
+    h=(m<0?mealMeter(-1):`<section class="mtc" aria-label="${MEALS[m]}">${hk?'':`<p class="mtk"><small>${MEALS[m]}</small><b class="num">${r0(K.parts[m])}</b><span>${K.none?'kcal':`/ ${r0(K.u)} kcal`}</span></p>${meterBar(K,m,'n')}`}${L.slice(1).map(one).join('')}</section>`)+
+      GROUPS.map(([k,ids])=>`<h3 class="grp">${t('grp.'+k)}</h3>${ids.map(row).join('')}`).join('')}
+  else h=`<div class="empty">${t('common.noRecords')}</div>`;
+  $('#dnb').innerHTML=`<div class="chips dntabs" role="group" aria-label="${t('common.nutrients')}">${tabs.map(([v,l])=>`<button class="chip${v===m?' on':''}" data-act="dntab" data-m="${v}" aria-pressed="${v===m}">${l}</button>`).join('')}</div>
+    <div class="fnut">${h}${its.length?`<p class="note">${t('today.nut.band')}<br>${m===-2?t('today.nut.avg',{day:dw,n:vs.k}):t('meal.base.snack')}${any?'<br>'+t('today.nut.missing'):''}</p>`:''}</div>`;
+  $('#dnb').scrollTop=0;setTimeout(()=>barsOn('#dnb'),30)}
 function nutSheet(i,span){
   const V=span?spanStats(span):viewStats(),{T,ks,k,sum,avg,lo,hi,miss}=V,[,name,unit]=N[i],dw=cur===TODAY()?t('common.today'):t('common.thisDay');
   const {t:tot,ex,multi}=V,unk=span&&unknownShare(i,ks)>1/3;
@@ -16933,6 +16960,8 @@ document.addEventListener('click',ev=>{
   else if(a==='cshare')cardShare();
   else if(a==='copt'){if(cs){const v=cs.opt[d.k]=!cs.opt[d.k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);cardDraw()}}
   else if(a==='nut')nutSheet(+d.i,+d.n||0);
+  else if(a==='daynut')dayNut(+d.m);
+  else if(a==='dntab'){dnM=+d.m;dayNutDraw()}
   else if(a==='why')whySheet();
   else if(a==='tonut'){const el=$('#nutcard');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})}
   else if(a==='crown')crownSheet();
