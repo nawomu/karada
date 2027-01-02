@@ -2203,13 +2203,13 @@ test('AIの名前: 無い・空・21字・文字でないときは「AI」。画
   for (const by of [undefined, '', '   ', 'あ'.repeat(21), 5, ['x'], {}]) {
     const a = load({ guide: 1 });
     a.run(`note(0,{id:'c',text:'t',re:'day',ai:true,by:${JSON.stringify(by)}})`);
-    assert(a.view().includes('<span class="rtag">AI</span>'), String(by));
+    assert(readAll(a).includes('<span class="rtag">AI</span>'), String(by));
     assert(a.run('mdText(30)').includes('- AIのコメント(1日)'), String(by));
     assert.strictEqual(a.run('noteX(getDay(TODAY()).notes[0]).by'), undefined);
   }
   const a = load({ guide: 1 });
   a.run(`note(0,{id:'c',text:'t',re:'day',ai:true,by:'<img src=x>"'})`);
-  assert(!a.view().includes('<img src=x>') && a.view().includes('&lt;img src=x&gt;&quot;'));
+  assert(!(a.view() + readAll(a)).includes('<img src=x>') && readAll(a).includes('&lt;img src=x&gt;&quot;'));
   assert(!flowView(a).includes('<img src=x>'));
   assert(load().run("byOf({by:'😀'.repeat(20)})").length === 40);
 });
@@ -2472,7 +2472,7 @@ test('継ぎ足し: 足しても前の行と時刻が残り、1件のまま。1�
   assert.strictEqual(n.at, '08:10');
   assert.strictEqual(a.run("S.days[TODAY()].notes.length"), 1);
   assert.deepStrictEqual(a.json("piecesOf(postOf(TODAY(),'m0'))"), [{ at: '08:10', t: '朝は納豆' }, { at: '12:00', t: 'みそ汁も\n熱かった' }]);
-  const v = a.view();
+  const v = readAll(a);
   assert(v.includes('<p class="dtx">朝は納豆</p><p class="dtx"><b class="num dat">12:00</b> みそ汁も\n熱かった</p>'));
   // 全体を直す: 行の数が同じなら時刻はそのまま
   a.click('post', { k: 'm0' }); a.$('#ptx').value = '朝は納豆ごはん\nみそ汁も\n熱かった'; a.$('#padd').value = ''; a.click('psave');
