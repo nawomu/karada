@@ -9558,6 +9558,18 @@ test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁
   assert(see(line).includes('cast candy say-hocho')); const h = see('うふふ。'); assert(h.includes('cast candy"') && !h.includes('say-hocho'), h.slice(0, 200));
   assert(a.run("charaPic('candy')").includes('<g class="hocho" opacity="0">'), '顔の絵などでは、見えない');
 });
+test('版265 フォロー中:公開した日記がまだ無い人の名前を言う(フォローできていないように見えない)。ほかの切りかえ・見えなくした人・続きがある時は言わない。参加できたら言う', async () => {
+  const a = await snsOpen({}), row = () => (a.view(), snsView(a).match(/id="snsquiet">([^]*?)<\/p>/) || [])[1] || '';
+  const put = (follows, mutes = []) => a.run(`snsApi.people=()=>Promise.resolve({follows:${JSON.stringify(follows)},mutes:${JSON.stringify(mutes)},blocks:[]})`), go = async () => { a.run("snsV.tab='follow';snsV.items=null;snsV.next=null"); a.view(); await tick(); await tick(); };
+  a.run("snsApi.flow=()=>Promise.resolve({items:[],next:null,today:0})"); put([{ who: 'u1', name: 'ミュ<b>' }, { who: 'u2', name: 'デュ' }], []); await go();
+  assert(textOf(row()).includes('さん') && row().includes('ミュ&lt;b&gt;さん') && row().includes('デュさん') && !/ほか/.test(row()), row());
+  put([{ who: 'u1', name: 'あ' }, { who: 'u2', name: 'い' }], [{ who: 'u2', name: 'い' }]); await go(); assert(row().includes('あさん') && !row().includes('いさん'), '見えなくした人は言わない');
+  put(['あ', 'い', 'う', 'え', 'お'].map((name, i) => ({ who: 'u' + i, name }))); await go(); assert(row().includes('ほか2人') && !row().includes('えさん'), row());
+  put([]); await go(); assert.strictEqual(row(), '');
+  put([{ who: 'u1', name: 'あ' }]); await go(); a.run("snsV.tab='all'"); assert.strictEqual(row(), '', '「みんな」では言わない');
+  a.run("snsApi.flow=()=>Promise.resolve({items:[],next:{at:'x'},today:0})"); await go(); assert.strictEqual(row(), '', '続きがある時は、まだ分からない');
+  a.run('snsV.hi=true'); a.view(); assert(snsView(a).includes(tx(a, 'sns.join.done'))); a.run('snsEnter(true)'); a.view(); assert(!snsView(a).includes(tx(a, 'sns.join.done')), '次に開いた時は、もう言わない');
+});
 test('版264 操作テストの直し:量が0の時は今の欄に言い、打つと消える。「おにぎり(鮭)」で出る。冷ややっこはしょうゆ入り。お雑煮は餅の数を選べる。帯は画面の幅まで広がらない', () => {
   const a = load({ guide: 1 }), q = w => { a.run(`foodSheet(1);fs.q=${JSON.stringify(w)};foodRows()`); return a.$('#flist').innerHTML; };
   for (const w of ['おにぎり(鮭)', 'おにぎり(鮭)', 'おにぎり [鮭]']) assert(q(w).includes('おにぎり 鮭'), w); assert(q('()') !== undefined, 'かっこだけでも、止まらない');

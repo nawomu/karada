@@ -2015,6 +2015,11 @@ sns.cond.why,いやがらせを防ぐためです。,This helps keep the space s
 sns.cond.wait,そろうと、ここから参加できます。,"Once both are done, you can join from here.",版259。英語は未確認
 sns.cond.more,みんなの日記の使い方,How the shared diary works,版259。英語は未確認
 sns.join.going,参加しています…,Joining…,版259。英語は未確認
+sns.join.done,参加しました。,You’ve joined.,版265。参加できた後の画面の上。英語は未確認
+sns.cond.chk,今の日数を、確かめています…,Checking the latest…,版265。前に読んだ日数を出している間。英語は未確認
+sns.quiet,{names}の日記は、まだありません。公開されると、ここに出ます。,No public diaries yet from {names}. They’ll appear here once shared.,版265。「フォロー中」に出てこない人。英語は未確認
+sns.quiet.name,{name}さん,{name},版265。英語は未確認
+sns.quiet.more,ほか{n}人, and {n} more,版265。英語は未確認
 id.making,IDを作っています…,Creating your ID…,IDを作って、返事を待っている間
 guide.missing,まだ入っていない所:{list},Still needed: {list},はじめの画面で「次へ」を押した時、足りない欄の名前を並べる
 z.hocho,包丁,knife,ミス・キャンディーのせりふにこの言葉がある時、絵も包丁を出す(版258)。画面には出さない。英語は未確認
