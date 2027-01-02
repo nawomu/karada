@@ -3703,7 +3703,7 @@ test('重さが公表されていない食品: g を出さず個数で数え、1
   a.click('editfood', { id: a.run('getDay(TODAY()).foods[0].id') }); assert(/id="g"[^>]*value="1.5"/.test(a.$('#sheet').innerHTML));
   a.run("$('#g').value='0'"); a.click('upfood'); assert.strictEqual(a.run('getDay(TODAY()).foods[0].g'), 150, '0個は入らない');
   a.run("$('#g').value='1'"); a.click('upfood'); assert.strictEqual(a.run('totals(getDay(TODAY())).t[IX.kcal]'), 525);
-  const v = plain(a.view()), out = [v, a.run('mdText(30)'), a.run('aiText()')]; out.forEach(x => assert(/ビッグマック ?1個/.test(x) && !/ビッグマック ?100/.test(x), x.slice(0, 200)));
+  const v = plain(a.view()), out = [v, a.run('mdText(30)'), a.run('aiText()')]; out.slice(1).forEach(x => assert(/ビッグマック ?1個/.test(x) && !/ビッグマック ?100/.test(x), x.slice(0, 200))); const row = plain(a.view().match(/<div class="item fd[\s\S]*?class="mbtn"/)[0]); assert(/ビッグマック/.test(row) && /1個/.test(row) && !/100 ?g/.test(row), row);
   // セット
   a.run("S.sets=[{id:'st-000000000001',n:'マック',items:[{n:'からあげクン レギュラー',g:100,v:rowV(FOODS[FID.indexOf('" + kara + "')]),fid:'" + kara + "'}]}];foodSheet(1);setOpen(S.sets[0])");
   assert(/value="5"[^>]*><span>個</.test(a.$('#fbody').innerHTML)); a.run("fs.set.items[0].g=cntRead(cntOf(recKey(fs.set.items[0])),'10')"); a.click('setsave'); assert.strictEqual(a.run('S.sets[0].items[0].g'), 200);
@@ -8903,7 +8903,7 @@ test('版175 量: 1/2本が1つ分の物は、まるごと1本を元に数える
 });
 test('版175 ×は2段階: 行の×だけでは消えない。直す印と「削除」がある', () => {
   const a = load({ guide: 1 }); a.run("food(0,vec({kcal:100}),{m:0,id:'a',n:'卵',g:50});mutDay().ex.push({id:'x1',n:'あるく',mets:null,min:30,kcal:200});save();tab='today';render()"); const v = a.view();
-  assert(v.includes('data-act="delarm"') && !/class="x" data-act="(delfood|delex|askdel)"/.test(v)); assert(/class="delb" data-act="delfood" data-id="a"/.test(v) && /class="delb" data-act="delex"/.test(v)); assert(v.includes('class="am ed"'));
+  assert(v.includes('data-act="delarm"') && !/class="x" data-act="(delfood|delex|askdel)"/.test(v)); assert(/class="delb" data-act="delfood" data-id="a"/.test(v) && /class="delb" data-act="delex"/.test(v)); assert(/class="mbtn" data-act="editfood" data-id="a"/.test(v));
   a.click('delfood', { id: 'a' }); assert.strictEqual(a.run('getDay(cur).foods.length'), 0); a.click('undo'); assert.strictEqual(a.run('getDay(cur).foods.length'), 1);
 });
 test('版185 ほかの食品にする: 量を打ちかえてから選ぶ画面で×を押しても、聞いてから閉じる。何も変えていなければ聞かない', () => {
