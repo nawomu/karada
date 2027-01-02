@@ -193,7 +193,8 @@ function readStarters(foodRows, errors, file = FILES.starters) {
 
 /* ===== 具のある料理(builds.csv と parts.csv) =====
    おでん・鍋・みそ汁のように、食べた具を選んで入れる料理。builds.csv は料理1つが1行、parts.csv は「その料理で選べる具1つと、1つぶんの量」が1行で、並びがそのまま画面の並び。
-   栄養は持たない(食品の番号で foods.csv を読む)。1つの量が空なら、foods.csv の「1食の量」を使う。もち巾着のように食品が2つなら、番号と量を | で並べる。いつも=1 は、押さなくても入る物(みそ汁のだしと味噌) */
+   栄養は持たない(食品の番号で foods.csv を読む)。1つの量が空なら、foods.csv の「1食の量」を使う。もち巾着のように食品が2つなら、番号と量を | で並べる。いつも=1 は、押さなくても入る物(みそ汁のだしと味噌)。
+   見出しは、具が多い料理だけに書く(麻辣湯の「野菜」「肉」)。書く時は全部の具に書き、同じ見出しの具を続けて並べる(いつも=1 の物は画面に出ないので空欄) */
 function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region)) {
   if (!L.fs.existsSync(files.builds)) return []; // その地域に、まだ表が無い
   const live = new Set(foodRows.filter(r => r['状態'] !== '廃止' && !r['会社']).map(r => r['番号'])), out = new Map(), words = new Map();
@@ -214,8 +215,11 @@ function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region
     if (!['', '1', '2'].includes(r['いつも'])) errors.push(`${at}: いつもは空欄か、1(かならず入る)か、2(はじめは1つ入っていて、減らせる)です`);
     const m = r['1つの量'].match(/^([^=]+)=([\d.]+(?:\|[\d.]+)*)$/), u = r['1つの量'] ? m && [m[1], m[2].split('|').map(Number)] : ids.length === 1 && unit[ids[0]] && [unit[ids[0]][0], [unit[ids[0]][1]]];
     if (!u || u[1].length !== ids.length || u[1].some(g => !(g > 0 && g <= 500))) { errors.push(`${at}: 1つの量は「1個=80」の形で、番号と同じ数だけ書きます`); continue; }
-    b[4].push([r['呼び名'], u[0], ids.map((id, i) => [id, u[1][i]]), +r['いつも'] || 0]);
+    const hd = r['見出し'] || '', last = b[4][b[4].length - 1];
+    if (hd && (!last || last[4] !== hd) && b[4].some(p => p[4] === hd)) errors.push(`${at}: 見出し「${hd}」が、離れた所にもあります。続けて並べます`);
+    b[4].push([r['呼び名'], u[0], ids.map((id, i) => [id, u[1][i]]), +r['いつも'] || 0, ...(hd ? [hd] : [])]);
   }
+  for (const b of out.values()) if (b[4].some(p => p[4]) && b[4].some(p => p[3] === 1 ? p[4] : !p[4])) errors.push(`parts.csv: ${b[1]}の見出しは、選べる具の全部に書くか、1つも書かないかにします`);
   for (const b of out.values()) if (b[4].filter(p => p[3] !== 1).length < 3) errors.push(`builds.csv: ${b[1]}の具が3つより少ないです`);
   return [...out.values()];
 }

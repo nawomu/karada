@@ -9517,6 +9517,20 @@ test('版238 具を選ぶ:文の一覧の行からも選べて、その行だけ
   a.click('bulkadd', {});
   const f = a.json('getDay(cur).foods'); assert.deepStrictEqual(f.map(x => x.n), ['おでん(卵・こんにゃく・牛すじ)', 'ビール']); assert.strictEqual(f[0].g, 120);
 });
+test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ数が出る。見出しの無い料理は、今までどおり', () => {
+  const a = load({ guide: 1 }), B = a.json('BUILDS'), html = () => a.$('#fbody').innerHTML, mala = B.find(b => b[0] === 'mala'), at = n => mala[4].findIndex(p => p[0] === n);
+  a.run("foodSheet(1);fs.q='麻辣湯';foodRows()"); a.click('build', { id: 'mala' });
+  const G = a.json('bldGroups(fs.bld.b)'), seen = G.flatMap(g => g[1]);
+  assert.deepStrictEqual(seen, mala[4].map((p, i) => i).filter(i => mala[4][i][3] !== 1), 'どの具も、1回だけ出る'); assert(seen.length >= 80, String(seen.length));
+  assert.strictEqual(new Set(G.map(g => g[0])).size, G.length, '同じ見出しは1つ'); assert(G.every(g => g[0]));
+  G.forEach((g, k) => assert(html().includes(`data-act="bldjump" data-g="${k}"`) && html().includes(`id="bg${k}">${g[0]}<`), g[0]));
+  for (const n of ['ロブスター団子', 'レインボー巻き', 'カニ風味団子', '魚卵入り団子', 'ブンモジャ', '鴨の血']) assert(at(n) >= 0, n);
+  const k = G.findIndex(g => g[0] === '団子・練り物'); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('ロブスター団子')) });
+  assert(html().includes(`data-g="${k}">団子・練り物 <b class="num">3</b>`), '選んだ数'); a.click('bldjump', { g: String(k) }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '飛んでも、選んだ数は変わらない');
+  a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
+  for (const b of B.filter(b => b[0] !== 'mala')) assert(b[4].every(p => p.length === 4), b[1]);
+  a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
+});
 test('版237 単位:1食が1皿の物も、量の画面は「1切れ」で数える。1食の量(＋1回・量を書かない文)は変えない。世界の料理', () => {
   const a = load({ guide: 1 }), pick = n => a.run(`foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='${n}'))`), gu = () => a.$('#fbody').innerHTML.match(/id="gu">([^<]*)/)[1], first = () => a.$('#fbody').innerHTML.match(/class="uline">(.*?)<\/p>/)[1].replace(/<[^>]*>/g, '');
   for (const [n, u, l] of [['鴨のロースト', '切れ', '1切れ = 14g'], ['カルビ焼き(1人前)', '切れ', '1切れ = 22g'], ['小籠包(4個)', '個', '1個 = 35.8g'], ['食パン', '枚', '6枚切り1枚 = 60g'], ['ビール', '缶', '350ml缶 = 350g']]) { pick(n); assert.strictEqual(gu(), u, n); assert(first().startsWith(l), first()); }

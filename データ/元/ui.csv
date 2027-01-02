@@ -1453,6 +1453,7 @@ site.health,画像つきの手順を見る,See the steps with pictures,iPhoneの
 site.privacy,プライバシー,Privacy,設定の一番下。privacy.html へのリンク。英語は未確認
 carb.total,合計,total,栄養素の行。炭水化物に付ける(糖質と食物繊維の合計)。英語は未確認
 build.open,具を選ぶ,Pick what you had,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
+build.groups,具の種類,Kinds of items,具のある料理で、見出しへ飛ぶボタンの帯の呼び名(読み上げ用)。英語は未確認
 build.note,食べた具を、食べた数だけ押してください。,Tap each item as many times as you ate it.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.always,{list}は、はじめから入っています。, {list}: already included.,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
 build.none,具を選んでください,Pick at least one,具のある料理(おでん・鍋・みそ汁)で具を選ぶ画面。英語は未確認
