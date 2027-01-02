@@ -796,6 +796,7 @@ nav button.has-new::after{content:"";position:absolute;top:8px;left:calc(50% + 1
 .daymk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap} .daymk>[role=img]{display:inline-flex} /* その日の星。星の形と大きさは、日付の列と同じ .mpip */
 .snsrec{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--sub)} .snsrec b{font-size:14px;color:var(--ink)}
 .snstoday{margin:0 2px 10px;font-size:13px;color:var(--sub)} .snstoday b{color:var(--ink)}
+.jcond{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px} .jcond h3{margin:0 0 6px;font-size:14px} .jcond ul{margin:0;padding:0;list-style:none} .jcond li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px} .jcond li b{flex:none;color:var(--gold)} .jcond li.ok b{color:var(--ok)} .jcond .note{margin:6px 0 0} .snsj a.link{display:flex;width:fit-content;min-height:44px} .snsj .go:disabled,.wl-foot .go:disabled{background:var(--field);color:var(--sub)} .wl-how{margin:0 0 10px;text-align:center} .wl-how .link{min-height:44px;font-size:13px} #wmiss{text-align:center;margin:0 0 8px}
 .snsj .link{display:block;margin:6px auto 0;padding:8px 12px;font-size:13px} .snsj .ckb{margin-bottom:6px}
 .snsrow{display:block;width:100%;min-height:46px;margin-top:12px;text-align:center} .snsmenu .note{margin:6px 2px 0} .snsmenu details{margin-top:14px}
 .snspr{display:flex;align-items:center;gap:8px;min-height:56px;border-top:1px solid var(--line)} .snssh+.snspr,.snsplist .snspr:first-child,.snssug>.snspr:first-child{border-top:0} .snsprw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;background:none;border:0;color:inherit;text-align:left;font:inherit} .snsprn{min-width:0;display:grid;gap:2px} .snsprn b{overflow-wrap:anywhere} .snsprn small{color:var(--sub);font-size:12px} .snsprn small .nw{font-weight:400} .snsprf{flex:none;min-height:40px} .snsnew{color:var(--food)} .snsem{font-style:normal;font-size:16px} /* 人の行(すすめる人・つながりの一覧。形は1つ) */
@@ -1873,7 +1874,7 @@ const WORDS={
 'miss.clear':['この一覧を消す','Clear this list'],
 'foodreq.title':['無かった食べ物を、知らせる','Report missing foods'],
 'foodreq.note':['食品の一覧に無かった食べ物の名前を、自動で送ります。食品を足す参考にします。個人の情報は、ふくまれません。','Names of foods that were not in the food list are sent automatically, to help us add foods. No personal information is included.'],
-'foodreq.soon':['準備中です。今は、まだ送っていません。','Coming soon. Nothing is sent yet.'],
+'foodreq.soon':['食品の一覧に無かった食べ物の名前を送って、食品を足す参考にする機能です。準備中で、今は何も送っていません。始める時に、設定で送るかどうかを選べます。','This will send the names of foods that were not in the food list, to help us add them. It is not ready yet, and nothing is sent. Once it starts, you can choose in Settings whether to send.'],
 'aiedit.allow':['AIに修正・削除を許可する','Let AI edit and delete'],
 'aiedit.note':['頼んだ食事や運動だけを、1件ずつ修正・削除します。{n}日のあいだは、その日の画面から元に戻せます。','AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.'],
 'aiedit.card.one':['AIが修正・削除した記録({n}件)','Changed or deleted by AI ({n})'],
@@ -2788,8 +2789,8 @@ const WORDS={
 'today.lack.food':['{food}など','e.g. {food}'],
 'sns.auto.brief':['「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。','With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.'],
 'sns.demoNote':['これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。','This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.'],
-'sns.join.needId':['参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。','You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.'],
-'sns.join.early':['IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.'],
+'sns.join.needId':['参加するには、IDが要ります。','You need an ID to join.'],
+'sns.join.early':['IDを作ってから{age}日たち、食事を{log}日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。','You can join {age} days after creating your ID, once you have logged meals on {log} days. This helps keep the space safe.'],
 'sns.moved':['ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。','Sharing was changed on another device. This entry stays private.'],
 'sns.rejoin':['クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。','Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.'],
 'sns.kept':['ほかの端末で直した、新しい日記がありました。そちらを残しました。','A newer version from another device was kept.'],
@@ -2849,6 +2850,19 @@ const WORDS={
 'cf.stop.one':['どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。','{n} record is still waiting for you to choose. You can choose from the top of the Today screen.'],
 'cf.stop.other':['どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。','{n} records are still waiting for you to choose. You can choose from the top of the Today screen.'],
 'cf.out':['どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。','Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.'],
+'sns.cond.h':['参加できるまで','Before you can join'],
+'sns.cond.id':['IDを作って{n}日','{n} days since you created your ID'],
+'sns.cond.log':['食事の記録{n}日分','Log meals on {n} days'],
+'sns.cond.left':['あと{n}日','{n} to go'],
+'sns.cond.leftLog':['あと{n}日分','{n} to go'],
+'sns.cond.ok':['できました','Done'],
+'sns.cond.noId':['まだ','Not yet'],
+'sns.cond.why':['いやがらせを防ぐためです。','This helps keep the space safe.'],
+'sns.cond.wait':['そろうと、ここから参加できます。','Once both are done, you can join from here.'],
+'sns.cond.more':['みんなの日記の使い方','How the shared diary works'],
+'sns.join.going':['参加しています…','Joining…'],
+'id.making':['IDを作っています…','Creating your ID…'],
+'guide.missing':['まだ入っていない所:{list}','Still needed: {list}'],
 'nut.kcal':['カロリー','Calories'],
 'nut.p':['たんぱく質','Protein'],
 'nut.f':['脂質','Fat'],
@@ -6484,7 +6498,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.258'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.259'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -6607,6 +6621,8 @@ const LIMITS={
   snsSay:80,        // 出す日記の、1回のひとことの字数。暫定(阿部さん 2026-12-28「短めに。動かして調整」。調査/SNS_最初の版の設計.md の 2b)
   snsExFlow:3,      // 運動を流れに出せる、1日の件数。その日の4件目からは、自動で「ページだけ」(設計 2b)
   snsPage:20,       // 流れ・人のページを、1回で返す件数(設計 4-3)
+  joinAge:3,        // みんなの日記に参加できるのは、IDを作ってから何日後か。サーバーの srv_join_age と同じ(テストで比べる)
+  joinLog:3,        // 同じく、食事を記録した日が何日分いるか。サーバーの srv_join_log と同じ
   snsName:20,       // 公開用の名前の字数。呼び名(nickname)と同じ長さ
   snsBio:80,        // 人のページの自己紹介の字数。出す日記のひとこと(snsSay)と同じ長さ(下書きの sn_bio)
   snsBioLines:5,    // 自己紹介の行の数。こえた改行は、最後の行に続ける(下書きの sn_bio_lines)
@@ -12318,6 +12334,7 @@ const nickField=()=>{const v=nickDraft??S.nick??'';return `<div class="form"><la
 function saveNick(el){if(nickDraft===null)return true;if(tooLong(el,nickDraft,LIMITS.nickname))return false;S.nick=cleanNick(nickDraft);nickDraft=null;save();return true}
 /* はじめにの画面:初めて開いたときだけの、独立した画面(2歩)。どちらのボタンでも今日の画面へ進み、二度と自動では出ない。
    タイプと性別・年齢の選ぶ欄は「目標」と同じ部品(typeBody・refBody) */
+const idMaking=()=>!!C&&cjoin===C&&!C.kept; // 新しいIDを作って、返事を待っている間
 const welcomeOn=()=>S.guide!==1&&S.guide!==4&&(!C||wid);
 let wid=false; // 「はじめに」の3歩目でIDを作っているところ・作ったところ(作ったあとも、IDを保存してもらうまで画面を続ける)
 let wstep=1,wanim=true,wrun=true; // wrun:開いて最初の1回だけ、ブロッコZが走ってくる
@@ -12329,7 +12346,7 @@ const vTerms=()=>`<div class="card"><h2 style="margin-bottom:12px">${t('terms.ti
 const termsLine=()=>termsOn()&&cur===TODAY()?`<div class="typeline"><button class="link" data-act="terms">${t('terms.line')}</button></div>`:'';
 function termsSheet(){$('#sheet').innerHTML=`<div class="sh-h"><h3>${t('terms.title')}</h3>${closeBtn()}</div><div class="sh-b">${termsBody()}${termsOn()?`<button class="go f" style="margin-top:12px" data-act="termsok">${t('terms.ok')}</button>`:''}</div>`;openSheet()}
 /* 前にも使っていた人の入口。はじめて開いたときの、いちばん上(注意書きの画面と1歩目)に出す */
-const joinTop=()=>C?'':`<div class="wl-join"><span>${t('welcome.had')}</span><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`;
+const joinTop=()=>C?'':`<div class="wl-join"><span>${t('welcome.had')}</span><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div><p class="wl-how"><a class="link" href="${SITE.about}">${t('site.about')}</a></p>`;
 function vWelcome(){
   const anim=wanim,run=wrun;wanim=wrun=false;
   const [lo,hi]=targets()[IX.kcal],w=(S.weights||{})[TODAY()];
@@ -12350,10 +12367,12 @@ function vWelcome(){
   return head+`
     ${wstep===1?joinTop():''}<div class="wl-step${anim?' in':''}">${body}</div>
     <div class="wl-foot"><p class="wl-dots" role="img" aria-label="${t('welcome.step',{n:wstep,max:3})}"><i${wstep===1?' class="on"':''}></i><i${wstep===2?' class="on"':''}></i><i${wstep===3?' class="on"':''}></i></p>
-      ${wstep<3?`<button class="go f" data-act="wnext">${t('welcome.next')}</button>${wstep===2?`<button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>`:''}`:
-        C?`<button class="go f" data-act="wstart">${t('welcome.start')}</button>`:`<button class="go f" data-act="wid">${t('id.make')}</button><button class="btn ghost" data-act="wstart">${t('id.local')}</button>`}
+      ${wstep===1?'<p class="bad" id="wmiss" role="status" hidden></p>':''}${wstep<3?`<button class="go f" data-act="wnext">${t('welcome.next')}</button>${wstep===2?`<button class="btn ghost" data-act="wskip">${t('welcome.skip')}</button>`:''}`:
+        idMaking()?`<button class="go f" disabled>${t('id.making')}</button>`:C?`<button class="go f" data-act="wstart">${t('welcome.start')}</button>`:`<button class="go f" data-act="wid">${t('id.make')}</button><button class="btn ghost" data-act="wstart">${t('id.local')}</button>`}
       ${wstep===3&&C||wstep===1?'':`<button class="link" data-act="wback">${t('welcome.back')}</button>`}</div></div>`}
 const wcard=h=>h?`<div class="card">${h}</div>`:'';
+/* 「次へ」は画面の下、足りない欄は上にある。欄の下の理由に加えて、押したボタンのすぐ上にも、足りない所を並べる(欄を直すと消える) */
+function wMiss(){const e=$('#wmiss'),r=cleanRef(S.ref);if(!e)return;const L=[r.y?'':t('ref.year'),r.sex?'':t('ref.sex')].filter(Boolean);e.hidden=!L.length;e.textContent=L.length?t('guide.missing',{list:L.join(t('common.listSep'))}):''}
 function wGo(n){if(n===2)welcomeFit();wstep=n;wanim=true;render();scrollTo(0,0)}
 /* 大きく見せる文を、言葉の途中で折り返さない。「。」で行を替え、「、」でまとまりを作る。どちらも無い文(英語など)はそのまま */
 const phr=x=>/[。、]/.test(x)?x.match(/[^。]+。?/g).map(l=>`<span class="ph">${l.match(/[^、]+、?/g).map(c=>`<span>${c}</span>`).join('')}</span>`).join(''):x;
@@ -13913,7 +13932,7 @@ function vSettings(){
     <div><h3>${t('set.recFrom.title')}</h3><p class="note" style="margin:0 0 10px">${t('set.recFrom.note',{crown:t('crown.title')})}</p>${S.recFrom?`<p class="idp">${t('set.recFrom.now',{date:fmtDate(S.recFrom,'slash')})}</p>`:''}
     <div class="duobtn"><button class="btn ghost" data-act="recfrom">${t('set.recFrom.go')}</button>${S.recFrom?`<button class="btn ghost" data-act="recfromoff">${t('set.recFrom.off')}</button>`:''}</div></div></div>`)}
   ${setFold('setid',t('nick.title'),C?(C.gone?t('cloud.gone.short'):cstat==='off'?t('ai.offline'):t('ai.saving')):t('setid.hint'),`<div class="sects">${snsNameSet()||`<div>${nickField()}</div>`}
-    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}${slotOldBox()}</div></div>`)}
+    <div id="myidcard"><h3>${t('common.transferCode')}</h3>${C&&C.gone?`<p class="msg err" style="margin:0 0 10px">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p><div class="duobtn"><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:idMaking()?`<p class="note" role="status" style="margin:0">${t('id.making')}</p>`:C?`<p class="note" style="margin:0 0 10px">${t('id.what')}</p><div class="idrow"><b id="idmask" class="mask" aria-label="${t('id.tail',{tail:idTail(C.token)})}">${IDHEAD}••••${idTail(C.token)}</b>${copyBtn('idcopyset')}</div><div class="duobtn" style="margin-top:10px"><button class="btn" data-act="idsheet">${t('id.show')}</button><button class="btn ghost" data-act="cstop">${t('ai.stopHere')}</button></div>`:`<p class="note" style="margin:0 0 10px">${t('id.ask.body')}${t('id.ask.cloud')}</p><div class="duobtn"><button class="btn" data-act="cstart">${t('id.make')}</button><button class="btn ghost" data-act="cjoin">${t('ai.join')}</button></div>`}${slotOldBox()}</div></div>`)}
   ${setFold('setai',t('ai.connect'),C&&C.ai?t('ai.madeUrl'):'',`<div class="sects">`+
     (!C?`<div><p class="note" style="margin:0 0 10px">${t('ai.intro')}</p>
       <div class="duobtn"><button class="btn" data-act="cstart">${t('ai.start')}</button></div></div>`:
@@ -13927,7 +13946,7 @@ function vSettings(){
     `<div class="duobtn"><a class="btn ghost" href="${SITE.ai}">${t('site.ai')}</a><button class="btn ghost" data-act="aitips">${t('aitip.btn')}</button><button class="btn ghost" data-act="board">${t('board.title')}</button></div><div><p class="note" style="margin:0">${t('ai.diaryNote')}</p>${reactSum()}</div>${aiList()}</div>`)}
   ${hkCard()}
   ${missCard()}
-  <div class="card">${ckBtn('foodreq',reqOn(),t('foodreq.title'))}<p class="note">${t('foodreq.note')}</p><p class="note">${t('foodreq.soon')}</p></div>
+  <div class="card">${REQLIVE?ckBtn('foodreq',reqOn(),t('foodreq.title')):`<h3>${t('foodreq.title')}</h3>`}<p class="note">${REQLIVE?t('foodreq.note'):t('foodreq.soon')}</p></div>
   ${snsMember()?`<div class="card"><button class="btn ghost" style="min-height:44px" data-act="snsset">${t('sns.set.title')}</button></div>`:''}
   ${setFold('setdata',t('settings.data'),t('setdata.hint'),`
     <div class="sects"><div><p class="note" style="margin:0 0 10px">${t('settings.dataNote')}</p>
@@ -14162,7 +14181,7 @@ function snsSync(){if(cjoin||snsOn()===snsWas)return;
            step・name・agree・msg=参加の流れ / tab・same・items・next=流れ / who・page=人のページ / gone=この場で外した日記(細い行にする)/ pop=今出した1件 / sent=今、気持ちの絵を届けた・取り消した1件(「届けました」「取り消しました」の行は、押した直後だけ出す)/ liked=今、グーを押した1件(「グーしました」の行も、押した直後だけ)/ told=今「みんな」で出した日記の番号(読み直した後に、どこに出たかを一言。snsToTop)/ today=今日、記録した人の数(流れの返事)/ inToday=その返事を読んだ時に、自分も今日の食事を記録していたか(logged を読むだけ。数え方は足さない)/ mine=読んだ返事にあった、自分の日記の状態(日記の番号 → 'out'|'wait'|'hidden')
    SNSLAST: 流れの最初の1回ぶんの返事の写し。圏外の時に、前に読んだ分を出すためだけに持つ(設計 4-3 の割り込み)。元はサーバー
    SNSHINT: 反応の意味の説明に「わかった」を押したか(端末だけ) */
-const snsFresh=()=>({step:0,name:null,agree:false,auto:true,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,back:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
+const snsFresh=()=>({step:0,name:null,agree:false,auto:false,msg:'',tab:'all',same:!!cleanType(S.type).goal,items:null,next:null,busy:false,off:false,fresh:false,who:'',page:null,pbusy:false,y:0,back:0,gone:{},pop:'',sent:'',liked:'',told:'',today:0,inToday:false,mine:{},find:false,fy:0,sug:null,sat:'',sbusy:false,soff:false});
 let snsV=snsFresh(),SNSLAST=null,SNSHINT=false;
 let snsP=null; // 開いている窓:つながりの一覧 {tab,follows,followers,feels,jump}。jump=反応の知らせから開いた時の、届いた日記の番号(「日記を見る」を出す)
 let snsM=null,snsS=null; // 開いている窓:snsM=「…」のメニュー {who,id,name,why,rep,muted} / snsS=設定 {name,bio,follows,blocks,mutes}
@@ -14317,23 +14336,29 @@ function snsStep(n){if(!snsOn()||snsMember()||!(n>=0&&n<=SNSSTEPS))return;snsV.m
 function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){snsV.msg=t('sns.join.needAgree');return snsDraw()}
   /* 先に「もう参加ずみか」を聞く。ほかの端末で参加ずみなら、sn_join は呼ばない(呼ぶと、返事を受けた snsTook が「新しく参加した」と見て、ほかの端末で選んだ出し方の印まで外してしまう) */
   const auto=snsV.auto;let fresh=false;
-  snsV.busy=true;snsApi.me().then(m=>{if(isObj(m)&&m.member)return m;fresh=true;return snsApi.join(snsNameDraft(),true)}).then(()=>{if(fresh&&snsMember()){S.snsPriv=false;S.snsAuto=auto;save()} // 参加の画面で選んだ値。ほかの端末で参加ずみなら、同期で届いた設定のまま
+  snsV.busy=true;snsV.msg='';snsDraw();snsApi.me().then(m=>{if(isObj(m)&&m.member)return m;fresh=true;return snsApi.join(snsNameDraft(),true)}).then(()=>{if(fresh&&snsMember()){S.snsPriv=false;S.snsAuto=auto;save()} // 参加の画面で選んだ値。ほかの端末で参加ずみなら、同期で届いた設定のまま
     snsV=snsFresh();if(!snsGo()){snsDraw();scrollTo(0,0)}},e=>{snsV.busy=false;const m=e&&e.message;
     if(m==='stopped')return snsFail(e);
-    if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='early')snsV.msg=t('sns.join.early');else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
+    if(m==='bad_name'){snsV.step=1;snsV.msg=t('sns.join.name.need')}else if(m==='early')snsV.msg=t('sns.join.early',{age:LIMITS.joinAge,log:LIMITS.joinLog});else if(m==='closed'){SNSME={member:false,closed:true};snsKeep()}else snsV.msg=t('sns.fail');
     snsDraw()})}
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
 const nutAlso=()=>SNSME&&SNSME.nut===true?' '+t('sns.nut.also'):''; // 「カロリーは出ません」の文の後に、見せている人にだけ足す
 const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}${nutAlso()}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}${nutAlso()}</p></details>`:`<p class="note">${t('sns.auto.what')}${nutAlso()}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
+/* 参加できるまでの残り(サーバーの sn_join と同じ決まり。断るのはサーバーで、ここは先に知らせるだけ)。IDを作った時刻は、この端末で作った時だけ分かる(C.made)。分からなければ null */
+const joinLeft=()=>({age:C&&C.made?Math.max(0,Math.ceil((C.made+LIMITS.joinAge*864e5-Date.now())/864e5)):null,log:Math.max(0,LIMITS.joinLog-recNth(shift(TODAY(),7)))});
+const joinShort=()=>{const l=joinLeft();return l.age>0||l.log>0};
+function joinCond(){const l=joinLeft(),row=(n,s,v)=>`<li${n===0?' class="ok"':''}><span>${s}</span>${v?`<b>${v}</b>`:''}</li>`;
+  return `<div class="jcond"><h3>${t('sns.cond.h')}</h3><ul>${row(l.age,t('sns.cond.id',{n:LIMITS.joinAge}),!C?t('sns.cond.noId'):l.age===null?'':l.age?t('sns.cond.left',{n:l.age}):t('sns.cond.ok'))}${row(l.log,t('sns.cond.log',{n:LIMITS.joinLog}),l.log?t('sns.cond.leftLog',{n:l.log}):t('sns.cond.ok'))}</ul><p class="note">${t('sns.cond.why')}${C&&joinShort()?t('sns.cond.wait'):''}</p></div>`}
+const snsHow=()=>`<a class="link" href="${SITE.about}#minna">${t('sns.cond.more')}</a>`;
 function snsJoinView(){const m=SNSME,
     bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg rest" role="status" style="margin:0 0 10px">${t('sns.link.wait')}</p>`:''),
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
-    nav=(go,act)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
+    nav=(go,act,off)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}${off?' disabled':''}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
   const what=`<p class="snslead">${t('sns.join.lead',{e:feelEg()})}</p><div class="snsdemo">${snsFeelList()}</div>
     <ul class="snsl">${[t('sns.join.p1'),t('sns.join.p2'),t('sns.join.p3',{e:feelEg()}),t('sns.join.p4')].map(x=>`<li>${x}</li>`).join('')}</ul>`;
-  if(!snsOn()||cjoin)return `<div class="datebar top"><h1>${t('sns.title')}</h1></div>`+box('',what+(cjoin?`<p class="note" role="status">${t('sns.loading')}</p>`:C&&C.gone?`<p class="msg err">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p>`:
-    `<p class="note">${t('sns.join.needId')}</p><p class="note">${t('id.ask.cloud')}</p><button class="go f" data-act="cstart">${t('id.make')}</button><button class="btn ghost snsrow" data-act="cjoin">${t('ai.join')}</button>`));
+  if(!snsOn()||cjoin)return `<div class="datebar top"><h1>${t('sns.title')}</h1></div>`+box('',what+(cjoin?`<p class="note" role="status">${idMaking()?t('id.making'):t('sns.loading')}</p>`:C&&C.gone?`<p class="msg err">${joinSentences(t('cloud.gone'),t('cloud.gone.kept'))}</p>`:
+    `${joinCond()}<p class="note">${t('sns.join.needId')}${t('id.ask.cloud')}</p><button class="go f" data-act="cstart">${t('id.make')}</button><button class="btn ghost snsrow" data-act="cjoin">${t('ai.join')}</button>${snsHow()}`));
   if(!m)return bar+box('',`<p class="note" style="margin:0" role="status">${t('sns.loading')}</p>`);
   if(m.member)return bar+box('',`<p style="margin:0">${t('sns.stopped')}</p>`); // 参加中なのにここへ来るのは、運営に止められた時だけ
   if(m.closed)return bar+box('',`<p style="margin:0">${t('sns.closed')}</p>`);
@@ -14342,8 +14367,8 @@ function snsJoinView(){const m=SNSME,
   if(snsV.step===2)return bar+box(t('sns.join.type.h'),`<p class="note" style="margin-top:0">${snsTypeLine(cleanType(S.type))?t('sns.join.type.note'):t('sns.join.type.none')}</p>${typeBody(SNSTYPEKEYS)}${nav(t('welcome.next'))}`);
   if(snsV.step===SNSSTEPS)return bar+box(t('sns.join.rule.h'),`<ol class="snsl">${[t('sns.join.rule.1'),t('sns.join.rule.2'),t('sns.join.rule.3')].map(x=>`<li>${x}</li>`).join('')}</ol>
     ${snsAutoPick(snsV.auto,'snsjauto')}
-    ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg}${nav(t('sns.join.go'),'snsjoin')}`);
-  return bar+box('',what+`<button class="go f" data-act="snsstep" data-v="1">${t('sns.join.start')}</button>`)}
+    ${ckBtn('snsagree',snsV.agree,t('sns.join.agree',{n:LIMITS.snsAge}))}${msg||(snsV.agree?'':`<p class="note">${t('sns.join.needAgree')}</p>`)}${nav(snsV.busy?t('sns.join.going'):t('sns.join.go'),'snsjoin',snsV.busy||!snsV.agree)}`);
+  return bar+box('',what+(snsLive()?joinCond():'')+`<button class="go f" data-act="snsstep" data-v="1"${snsLive()&&joinShort()?' disabled':''}>${t('sns.join.start')}</button>${snsHow()}`)}
 
 /* 日記のカード(流れと人のページで同じ物。設計 2b:「続きを読む」を作らない。写真は小さく横に置いて、1画面に2〜3件)。inPage=人のページの中(名前を出さない) */
 const snsAt=x=>typeof x==='string'&&ATRE.test(x)?x:''; // 時刻は、決まった形の物だけを出す(裏側の返事を、そのまま HTML に入れない)
@@ -14991,7 +15016,7 @@ const snsMock=(()=>{
    増えた・変わった分は put、消えた分は del として送る。送れなかった分は queue に残して次回送る。 */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY=slotKey('karada.cloud');
 /* 控えを「初めて」の形に戻す。IDと送り待ちだけ残す。送った内容の控えが無ければ「消す」は送られず、版の番号が無ければ全部を受け取る */
-const cloudAnew=c=>({token:c.token,...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.cn?{cn:c.cn}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
+const cloudAnew=c=>({token:c.token,...(c.made?{made:c.made}:{}),...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.cn?{cn:c.cn}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
 const okCloud=c=>c===null||(isObj(c)&&typeof c.token==='string'&&!!c.token&&(c.known===undefined||(isObj(c.known)&&Object.values(c.known).every(v=>typeof v==='string')))&&[c.queue,c.rej].every(q=>q===undefined||listOf(isObj)(q))&&(c.cn===undefined||(isObj(c.cn)&&Object.values(c.cn).every(Array.isArray)))&&(c.cf===undefined||(isObj(c.cf)&&Object.values(c.cf).every(x=>isObj(x)&&(x.now===null||isObj(x.now)&&isObj(x.now.data))))));
 let C;const gotC=readStored(CKEY,okCloud);
 if(gotC.bad){const m=gotC.bad.match(/"token":"([0-9a-f]{48})"/);C=m?cloudAnew({token:m[1]}):null}
@@ -15003,7 +15028,7 @@ if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{
 /* 記録(KEY)が書けていない時は、控えも進めない。控えだけ先に進むと、開き直した時に「控えにあるのに記録に無い=消した」と読んで、クラウドからも消してしまう。
    控えが古いままなら、開き直した後にクラウドから取り直せる。はじめてつないだ時だけは、IDを失わないように、IDだけを書く */
 function csave(){if(!C)return localStorage.removeItem(CKEY);if(!unsaved)return store(CKEY,JSON.stringify(C));
-  let was=null;try{was=JSON.parse(lsGet(CKEY))}catch(e){}if(!was||was.token!==C.token)store(CKEY,JSON.stringify({token:C.token,known:{},queue:[],kept:C.kept}))}
+  let was=null;try{was=JSON.parse(lsGet(CKEY))}catch(e){}if(!was||was.token!==C.token)store(CKEY,JSON.stringify({token:C.token,known:{},queue:[],kept:C.kept,made:C.made}))}
 if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じても、記録が無いので、次に開いたときもう一度ここを通る
 /* 通信の印(台帳は 流れの図.md の 4-3)。
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
@@ -15416,7 +15441,7 @@ const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.to
 let cjoin=null; // つないでいる途中の控え。もう一度押しても、合言葉を作り直さない。途中でやめたら(C が入れかわったら)、古いつなぎを待たずに新しくつなげる
 /* 開き直し・切りかえで通信が切れたのを、「つながらなかった」と読まない(控えを消すと、IDが無かった事になる)。次に開いた時、続きからつなぐ */
 let pageGone=false;if(typeof addEventListener==='function'){addEventListener('pagehide',()=>{pageGone=true});addEventListener('beforeunload',()=>{pageGone=true;setTimeout(()=>{pageGone=false},3000)});addEventListener('pageshow',()=>{pageGone=false})}
-async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();if(!tok)slotMade(c.token);cstat='';cerr='';
+async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;else C.made=Date.now();csave();if(!tok)slotMade(c.token);cstat='';cerr='';
   try{await cloudPull(true)}finally{if(cjoin===c)cjoin=null}
   if(C===c&&cstat==='off'&&!C.rev&&C.rev!==0&&!pageGone){const why=C.gone?t('cloud.gone'):cerr==='busy'?t('cloud.busy'):t('cloud.connectFailed');C=null;csave();tell(why)}render()}
 
@@ -16194,6 +16219,7 @@ function notFound(){missWait();const q=cut(fs.q.trim(),LIMITS.nameMax),b=(act,te
 /* ===== 無かった食べ物を、知らせる(下書き。流れの図.md の 11)=====
    送る言葉の元は2つで、どちらも今ある記録から、ここで作る(画面の側に、送る所を足さない):さがして見つからなかった言葉(S.miss)と、食品の表に無い名前で記録した物(S.days)。
    送るのは、言葉と種類だけ。量・カロリー・日付・体重・人の番号は送らない。1人が同じ言葉を2回数えないように、送った印(S.reqSent)をこちらに持つ(裏側に、人の目印を置かない) */
+const REQLIVE=false; // 送り先ができたら true。false の間は、設定に切りかえを出さない(入にしても、何も起きないため)
 const reqOn=()=>S.foodReq!==false; // スイッチを見る所は、ここ1か所
 function reqSwitch(on){S.foodReq=on;if(on)S.foodReqFrom=TODAY();save()} // 切の間の分は、入れ直しても送らない
 /* 送る言葉の形。送れない物は ''。メール・URL・電話番号らしい物は送らない */
@@ -16740,7 +16766,7 @@ const HGO={wsave:'save',savefood:'add',addfood:'put',lookadd:'put',addrough:'put
 const hgoWord=k=>k==='add'?t('head.register'):k==='put'?t('head.put'):k==='fix'?t('common.apply'):t('common.save');
 const goBtns=()=>[...document.querySelectorAll('#sheet .sh-b .go[data-act]')].filter(b=>HGO[b.dataset.act]);
 const mainGo=()=>goBtns().find(b=>b.dataset.solo===undefined); // data-solo: 上に写さないボタン(みんなの日記に出す日記=pubGo / 運動の一覧のいちばん下の「そのまま入れる」)
-function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),set=(k,v)=>{if(h[k]!==v)h[k]=v};set('hidden',!b||!!(fs&&fs.id&&fs.added));if(b){set('textContent',hgoWord(HGO[b.dataset.act]));set('disabled',!!b.disabled);set('className','hgo'+(b.classList.contains('m')?' m':'')+(b.classList.contains('off')?' off':'')+(kbTop(b)&&b.classList.contains('inbar')?' dup':''))}}
+function headSync(){barDraw();const h=$('#hgo');if(!h)return;const b=mainGo(),set=(k,v)=>{if(h[k]!==v)h[k]=v};set('hidden',!b||!!(fs&&fs.id&&fs.added));if(b){set('textContent',hgoWord(HGO[b.dataset.act]));set('disabled',!!b.disabled);set('className','hgo'+(b.classList.contains('m')?' m':'')+(b.classList.contains('off')?' off':'')+(b.classList.contains('inbar')?' dup':''))}}
 if(typeof MutationObserver==='function')new MutationObserver(headSync).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 /* 打ちかけの登録の画面を、×で閉じて消さないようにたずねる。日記は、選んだ写真と、前からある日記の出し方の変更も、書きかけに入れる(「自分だけ」を選んで閉じ、変わったと思わせない) */
 const halfDiary=()=>{const me=pd||cd;return !!me&&(me.nw!==undefined||me.was&&me.want!==me.had)};
@@ -17141,12 +17167,12 @@ document.addEventListener('click',ev=>{
   else if(a==='lookadd'){const day=fabDay();if(cur!==day){cur=day;render()}foodSheet(nowMeal());const i=foodAt(d.id);if(i>=0)foodDetail(i)}
   else if(a==='sugg'){foodSheet(nowMeal());const i=foodAt(d.id);if(i>=0)foodDetail(i)}
   else if(a==='wnext'){const ae=document.activeElement;if(ae&&/^(gdw|gw|by)$/.test(ae.id)){ae.blur();if(pend){pend=false;keepRender()}} // 入力中の数字を先に確定する(iPhone は、ボタンを押しても欄から離れない)。描き直しも先に済ませる(後だと、下の「選んでください」が消える)
-    if(wstep===2)wGo(3);else if(saveNick($('#nick'))){const e=$('#by'),r=cleanRef(S.ref);if(!r.y){refuse(e,t('ref.year.need'));if(e&&e.focus)e.focus()}else if(!r.sex)refuse($('#ref-sex'),t('ref.sex.need'));else wGo(2)}}
+    if(wstep===2)wGo(3);else if(saveNick($('#nick'))){const e=$('#by'),r=cleanRef(S.ref);if(r.y&&r.sex)return wGo(2);if(!r.sex)refuse($('#ref-sex'),t('ref.sex.need'),!r.y);if(!r.y)refuse(e,t('ref.year.need'));wMiss()}}
   else if(a==='wback')wGo(wstep-1);
   else if(a==='terms')termsSheet();
   else if(a==='update')pageAgain();
   else if(a==='termsok'){S.terms=TERMS;save();if(document.body.classList.contains('open'))closeSheet();wanim=true;render();scrollTo(0,0)}
-  else if(a==='wid'){if(!C){wid=true;b.disabled=true;wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
+  else if(a==='wid'){if(!C){wid=true;b.disabled=true;b.textContent=t('id.making');wanim=true;cloudStart().then(()=>{if(!C)wid=false;render();scrollTo(0,0)})}}
   else if(a==='wstart')wDone(1);
   else if(a==='wskip')wDone(4)
   else if(a==='clr'){const el=$('#'+d.for);if(el){el.value='';onInput(el);if(el.focus)el.focus()}} // 欄を空にする×。字を打った時と同じ所(onInput)を通す
@@ -17318,7 +17344,7 @@ document.addEventListener('click',ev=>{
   else if(a==='boardat')boardGo(d.k);
   else if(a==='boardcancel'){boardTo=null;boardTx='';micStop();boardDraw()}
   else if(a==='boardmore'){boardKeep();boardN+=LIMITS.boardDays;boardDraw()}
-  else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()})});
+  else if(a==='cstart')ask(t('cloud.start.confirm'),()=>{cloudStart().then(()=>{if(C)idSheet()});keepRender()});
   else if(a==='cjoin')askText(t('cloud.join.prompt'),x=>{const v=idRead(x);if(!v)return t('cloud.join.badCode');joinSheet(v)},{ok:t('welcome.next'),paste:true});
   else if(a==='cjoingo'){if(joinMust)return;const v=joinCode;joinCode='';closeSheet();if(v&&!C)cloudStart(v)}
   else if(a==='cf'){cfLast=null;cfSheet()}else if(a==='cfback'){const l=cfLast;cfLast=null;if(l){cfSwap(l);save();render()}cfSheet();if(l)tell(t('cf.backed'))}else if(a==='cfpick')cfPick(b.dataset);

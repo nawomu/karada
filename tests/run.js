@@ -7953,10 +7953,10 @@ test('SNS 公開: ひとことも写真も無くても、参加中の人は記�
 
 test('SNS 公開: 「食事を入れたら公開する」。参加の画面で選ぶ。今日の食事の1品目で出る。非公開にした物は戻さない。参加していない人・非公開の人・前の日には出さない', async () => {
   const j = load({ guide: 1, snsTry: true }); j.run("tab='sns';snsV.name='なまえ'"); j.view(); await tick(); j.run('snsStep(SNSSTEPS)');
-  const v = j.view(); assert(v.includes(tx(j, 'sns.auto.what')) && v.includes('data-act="snsjauto"') && /data-v="1" aria-pressed="true"/.test(v), '何が出るかを書いて、選ぶ(初めは「入れたら公開する」)');
+  const v = j.view(); assert(v.includes(tx(j, 'sns.auto.what')) && v.includes('data-act="snsjauto"') && /data-v="0" aria-pressed="true"/.test(v), '何が出るかを書いて、選ぶ(初めは「自分で選んで公開する」。版259)');
   { const f = snsIn({}); f.run("tab='sns';render()"); await tick(); f.run('render()'); const h = f.view(); assert(h.includes(tx(f, 'sns.auto.brief')) && h.includes('class="snsaw"') && h.includes(tx(f, 'sns.auto.what')), '流れの上の箱:要点だけ見せて、全文は「くわしく」の中に残す'); assert(/量・カロリー・体重は出ません/.test(tx(f, 'sns.auto.brief')) && !v.includes('class="snsaw"'), '参加の画面は、たたまずに全文'); }
   assert(/後から足した物/.test(tx(j, 'sns.auto.what')) && /量・カロリー・体重・写真は出ません/.test(tx(j, 'sns.auto.what')));
-  j.run('snsV.agree=true;snsJoin()'); await tick(); await tick(); assert.deepStrictEqual(j.json('[S.snsAuto,S.snsPriv]'), [true, false]);
+  j.run('snsV.agree=true;snsJoin()'); await tick(); await tick(); assert.deepStrictEqual(j.json('[S.snsAuto,S.snsPriv]'), [false, false]);
   const a = snsIn({}), me = a.run('SNSME.who'), add = m => a.run(`copyFood({n:'バナナ',g:100,v:vec({kcal:90})},${m})`), posts = () => a.json("diaryNotes(TODAY()).filter(n=>n.post).map(n=>[n.post,n.pub||''])");
   add(0); assert.deepStrictEqual(posts(), [], 'まだ選んでいない人には出さない');
   a.run("tab='sns'"); a.view(); await tick(); assert(snsView(a).includes('data-act="snsautoset"'), 'タイムラインで1回だけ聞く');
@@ -8230,8 +8230,8 @@ test('知らせる: 数が多いときは分けて送る。失敗した分は、
 test('知らせる: 設定ははじめから入。切ると何も送らず、ためない。入れ直しても、切の間の分は送らない', async () => {
   const a = reqApp();
   a.run("tab='settings';render()"); const v = a.view();
-  assert(v.includes('data-act="foodreq" aria-pressed="true"')); assert(v.includes('無かった食べ物を、知らせる') && v.includes('個人の情報は、ふくまれません'));
-  a.click('foodreq'); assert.strictEqual(a.run('S.foodReq'), false); assert(a.view().includes('data-act="foodreq" aria-pressed="false"'));
+  assert.strictEqual(a.run('REQLIVE'), false); assert(!v.includes('data-act="foodreq"') && v.includes('無かった食べ物を、知らせる') && v.includes(tx(a, 'foodreq.soon')), '準備中は、切りかえを出さない(版259)'); assert.strictEqual(a.run('reqOn()'), true);
+  a.click('foodreq'); assert.strictEqual(a.run('S.foodReq'), false);
   a.run("put(1,{n:'切のぬぬ'});S.miss=[{w:'切のもなか',n:1,d:D(1)}]"); await a.run('reqFlush()');
   assert.deepStrictEqual(reqSentNow(a), []); assert.strictEqual(a.run('S.reqSent'), undefined); assert.strictEqual(a.run('localStorage.getItem(REQKEY)'), null);
   a.click('foodreq'); assert.strictEqual(a.run('S.foodReq'), true); assert.strictEqual(a.run('S.foodReqFrom===TODAY()'), true);
@@ -9532,6 +9532,23 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
   for (const b of B.filter(b => b[0] !== 'mala' && b[0] !== 'hinabe')) assert(b[4].every(p => p.length === 4), b[1]);
   a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
+});
+test('版259 みんなの日記:条件と残りを最初に出す。公開の初めは「自分で選ぶ」。印が無い間は押せない', async () => {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'server/draft_sns.sql'), 'utf8'), lim = k => +sql.match(new RegExp(`when '${k}'\\s+then (\\d+)`))[1];
+  const a = load({ guide: 1 }); assert.deepStrictEqual([a.run('LIMITS.joinAge'), a.run('LIMITS.joinLog')], [lim('srv_join_age'), lim('srv_join_log')], 'サーバーと同じ数');
+  assert.strictEqual(a.run('snsFresh().auto'), false, '初めは、自分で選んで公開する');
+  a.run("tab='sns'"); let v = a.view(); assert(v.includes('class="jcond"') && v.includes(tx(a, 'sns.cond.noId')) && v.includes('あと3日分') && v.includes('about.html#minna'), 'IDが無い時も、条件を出す');
+  const open = (made, days) => { a.run(`C={token:'t',known:{},queue:[],rev:1${made === null ? '' : `,made:Date.now()-${made}*864e5`}};cjoin=null;S.days={};for(let i=0;i<${days};i++)S.days[shift(TODAY(),-i)]={foods:[{id:'f'+i,n:'x',g:1,m:1,v:[]}],ex:[]};SNSME={member:false,closed:false};snsV=snsFresh()`); return a.run('snsJoinView()'); };
+  v = open(1, 1); assert(v.includes('あと2日<') && v.includes('あと2日分') && /data-act="snsstep" data-v="1" disabled/.test(v), v.slice(-900));
+  v = open(3.01, 3); assert(!/あと\d/.test(v.slice(v.indexOf('jcond'))) && !/data-v="1" disabled/.test(v), 'そろえば、始められる');
+  v = open(null, 3); assert(!/data-v="1" disabled/.test(v) && !v.includes('あと'), '作った日が分からない端末では、止めない'); assert(/disabled/.test(open(null, 1)));
+  a.run('snsV.step=SNSSTEPS'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.needAgree')) && /data-v="0" aria-pressed="true"/.test(v));
+  a.run('snsV.agree=true'); v = a.run('snsJoinView()'); assert(!/data-act="snsjoin" disabled/.test(v)); a.run('snsV.busy=true'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.going')));
+});
+test('版259 はじめの画面:使い方への入口、IDを作っている間の言葉。作った時刻は、つなぎ直しても残る', () => {
+  const a = load(); let v = a.view(); assert(v.includes('href="about.html"') && v.includes('id="wmiss"'));
+  a.run("S.terms=TERMS;wstep=3;wid=true;cjoin=C={token:'t',known:{},queue:[],made:5}"); v = a.run('vWelcome()'); assert(v.includes(tx(a, 'id.making')) && !v.includes('data-act="wstart"'));
+  assert.strictEqual(a.run("cloudAnew({token:'t',made:5}).made"), 5); a.run('C.kept=1'); assert(!a.run('vWelcome()').includes(tx(a, 'id.making')));
 });
 test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁の話をする時だけ出したままにする', () => {
   const a = load({ guide: 1 }), line = a.json("zPick('cd.any')").find(x => x.includes('包丁を持ち歩いてるの'));

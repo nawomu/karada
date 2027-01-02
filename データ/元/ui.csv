@@ -1027,7 +1027,7 @@ miss.note,さがして見つからなかった言葉です。食品を増やす�
 miss.clear,この一覧を消す,Clear this list,設定。英語は未確認
 foodreq.title,無かった食べ物を、知らせる,Report missing foods,設定の見出しと切りかえ(阿部さんの言葉 2026-12-30)。英語は未確認
 foodreq.note,食品の一覧に無かった食べ物の名前を、自動で送ります。食品を足す参考にします。個人の情報は、ふくまれません。,"Names of foods that were not in the food list are sent automatically, to help us add foods. No personal information is included.",設定の説明(阿部さんの言葉 2026-12-30)。英語は未確認
-foodreq.soon,準備中です。今は、まだ送っていません。,Coming soon. Nothing is sent yet.,本物の裏側につなぐまでの間だけ出す(つないだら、この行と使っている2か所を消す)。英語は未確認
+foodreq.soon,食品の一覧に無かった食べ物の名前を送って、食品を足す参考にする機能です。準備中で、今は何も送っていません。始める時に、設定で送るかどうかを選べます。,"This will send the names of foods that were not in the food list, to help us add them. It is not ready yet, and nothing is sent. Once it starts, you can choose in Settings whether to send.",本物の裏側につなぐまでの間だけ出す(つないだら、この行と使っている2か所を消す)。英語は未確認
 aiedit.allow,AIに修正・削除を許可する,Let AI edit and delete,AIとつなぐ(設定)。英語は未確認
 aiedit.note,頼んだ食事や運動だけを、1件ずつ修正・削除します。{n}日のあいだは、その日の画面から元に戻せます。,"AI can edit or delete a meal or exercise you ask about, one at a time. For {n} days you can restore the original from that day’s screen.",AIとつなぐ(設定)。英語は未確認
 aiedit.card.one,AIが修正・削除した記録({n}件),Changed or deleted by AI ({n}),今日の画面。英語は未確認
@@ -1942,8 +1942,8 @@ meter.say.pBig,たんぱく質が、あと{n}{egg}。{meal}は、肉か魚をし
 today.lack.food,{food}など,e.g. {food},今日の画面の「足りない物」。その栄養素がとれる食べ物を1つ。英語は未確認
 sns.auto.brief,「入れたら公開する」にすると、表示名・食べた物・ひとことなどが、すぐタイムラインに出ます。量・カロリー・体重は出ません。,"With “Share it right away”, your display name, foods, note and more go to the timeline at once. Amounts, calories and weight are never shown.",みんなの日記の流れの上の箱。要点だけ。全文は sns.auto.what。英語は未確認
 sns.demoNote,これは見本です。ここで書いた日記は、この端末の外には出ません。設定でIDを作ると、本物のみんなの日記に入れます。,This is a demo. Nothing you write here leaves this device. Create an ID in Settings to join the real timeline.,みんなの日記。IDの無い人の見本の画面の上。英語は未確認
-sns.join.needId,参加するには、IDが要ります。IDを作ってから3日たち、食事を3日分記録すると、参加できます。,"You need an ID to join. You can join 3 days after creating it, once you have logged meals on 3 days.",IDの無い人が「みんな」を開いた時の案内。英語は未確認
-sns.join.early,IDを作ってから3日たち、食事を3日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join 3 days after creating your ID, once you have logged meals on 3 days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
+sns.join.needId,参加するには、IDが要ります。,You need an ID to join.,IDの無い人が「みんな」を開いた時の案内。英語は未確認
+sns.join.early,IDを作ってから{age}日たち、食事を{log}日分記録すると、参加できます。いやがらせを防ぐためです。もう少しだけ、お待ちください。,"You can join {age} days after creating your ID, once you have logged meals on {log} days. This helps keep the space safe.",みんなの日記に参加できない時。日数の元はサーバーの _kr_lim(srv_join_age・srv_join_log)。英語は未確認
 sns.moved,ほかの端末で、公開のしかたが変わっていました。この日記は、非公開のままです。,Sharing was changed on another device. This entry stays private.,みんなの日記。2台で使った時。英語は未確認
 sns.rejoin,クラウド保存をやめている間に直した公開中の日記({n}件)は、非公開に戻しました。もう一度公開する時は、その日記を開いて選んでください。,Shared entries you edited while cloud saving was off ({n}) are private again. Open an entry to share it again.,同じIDで入り直した時。英語は未確認
 sns.kept,ほかの端末で直した、新しい日記がありました。そちらを残しました。,A newer version from another device was kept.,みんなの日記。2台で同じ日記を直した時。英語は未確認
@@ -2003,3 +2003,16 @@ cf.backed,ひとつ前の記録を、もう一方に変えました。,Switched 
 cf.stop.one,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} record is still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.stop.other,どちらを残すか、まだ選んでいない記録が{n}件あります。今日の画面の上から選べます。,{n} records are still waiting for you to choose. You can choose from the top of the Today screen.,2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
 cf.out,どちらを残すか、まだ選んでいない記録があるので、ログアウトしませんでした。今日の画面の上から選んでください。,"Some records are still waiting for you to choose, so you were not logged out. Choose from the top of the Today screen.",2台で同じ記録がぶつかった時(流れの図 4-8)。英語は未確認
+sns.cond.h,参加できるまで,Before you can join,参加の条件と、あとどのくらいか(版259)。数は LIMITS.joinAge・joinLog。英語は未確認
+sns.cond.id,IDを作って{n}日,{n} days since you created your ID,版259。英語は未確認
+sns.cond.log,食事の記録{n}日分,Log meals on {n} days,版259。英語は未確認
+sns.cond.left,あと{n}日,{n} to go,版259。英語は未確認
+sns.cond.leftLog,あと{n}日分,{n} to go,版259。英語は未確認
+sns.cond.ok,できました,Done,版259。英語は未確認
+sns.cond.noId,まだ,Not yet,版259。英語は未確認
+sns.cond.why,いやがらせを防ぐためです。,This helps keep the space safe.,版259。英語は未確認
+sns.cond.wait,そろうと、ここから参加できます。,"Once both are done, you can join from here.",版259。英語は未確認
+sns.cond.more,みんなの日記の使い方,How the shared diary works,版259。英語は未確認
+sns.join.going,参加しています…,Joining…,版259。英語は未確認
+id.making,IDを作っています…,Creating your ID…,IDを作って、返事を待っている間
+guide.missing,まだ入っていない所:{list},Still needed: {list},はじめの画面で「次へ」を押した時、足りない欄の名前を並べる

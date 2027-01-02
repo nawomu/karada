@@ -4,7 +4,7 @@
    node tools/build_site.js --check … いまの元から作る中身と、置いてある7枚が同じかを比べる(tests/run.js も同じことを見る)
    文の元は データ/ページ/<名前>.html。頭と下のナビ・見た目は データ/ページ/_枠.html。7枚は手で直さない。
    二重に持たないように、次の形で元から読む:
-     {{t:鍵}} 画面の言葉(ui.csv の日本語)  {{n:foods|ex|nut}} 食品(100品きざみで切り捨て)・運動・栄養素の数  {{tool:名前}} AIの受け口の道具の名前(server/mcp.ts)
+     {{t:鍵}} 画面の言葉(ui.csv の日本語)  {{n:foods|ex|nut}} 食品(100品きざみで切り捨て)・運動・栄養素の数  {{lim:名前}} アプリの LIMITS の数  {{tool:名前}} AIの受け口の道具の名前(server/mcp.ts)
      {{app}} 名前  {{base}} 公開先のURL  {{aiadd}} Claude のコネクターのページ  {{root}} 画面の色  {{host8}} 受け口の住所の初め  {{logo}}・{{word}} ロゴ
      {{movies:組}} 動画の一覧(データ/ページ/動画.csv。足すときは1行と、site/ に mp4 と絵 webp)  {{movie1}} はじめの動画
      {{sub1}}・{{sub_up}}・{{sub_low}} ロゴに添える「何のアプリか」(1行・名前の上・名前の下) */
@@ -36,7 +36,7 @@ function generate() {
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fill = (text, own, at) => text.replace(/\{\{([^{}]+)\}\}/g, (all, k2) => {
     const [kind, key] = k2.split(':');
-    const v = key === undefined ? own[kind] ?? val[kind] : kind === 't' ? words.map?.get(key)?.[0] ?? words.get?.(key)?.[0] : kind === 'n' ? num[key] : kind === 'tool' ? tools[key] : kind === 'movies' ? list(key) : undefined;
+    const v = key === undefined ? own[kind] ?? val[kind] : kind === 't' ? words.map?.get(key)?.[0] ?? words.get?.(key)?.[0] : kind === 'n' ? num[key] : kind === 'lim' ? one(html, new RegExp('\\n {2}' + key + ': *(\\d+),'), 'LIMITS の ' + key) : kind === 'tool' ? tools[key] : kind === 'movies' ? list(key) : undefined;
     if (v === undefined) throw new Error(`データ/ページ/${at}: ${all} の元がありません`);
     return kind === 't' || kind === 'tool' ? esc(v).replace(/\{app\}/g, val.app) : v;
   });
