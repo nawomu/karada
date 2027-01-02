@@ -2488,7 +2488,7 @@ const WORDS={
 'sns.flow.today.other':['今日は{n}人が記録しました。あなたもどうぞ','{n} people have logged today. Join in!'],
 'sns.flow.todayMe':['今日は、あなたをふくめて{n}人が記録しました','{n} people have logged today, including you'],
 'sns.flow.todayFirst':['今日の1人目は、あなたです','You’re the first to log today'],
-'sns.hint':['{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記はうすく小さくなります。','{e} reach the writer. {good} and {bad} stay private. Entries you {bad} fade and shrink.'],
+'sns.hint':['{e}は相手に届きます。{good}と{bad}は自分用です。{bad}すると、うすくなります。','{e} reach the writer. {good} and {bad} stay private. Entries you {bad} fade and shrink.'],
 'sns.nut.open':['栄養素を見る','See nutrients'],
 'sns.nut.chip':['栄養素','Nutrients'],
 'sns.nut.also':['「食事の栄養素」を「見せる」にしているので、栄養素の合計とカロリーは見えます。','You chose to show meal nutrients, so total nutrients and calories are visible.'],
@@ -14440,7 +14440,7 @@ function joinCond(){const l=joinLeft(),row=(n,s,v)=>`<li${n===0?' class="ok"':''
   return `<div class="jcond"><h3>${t('sns.cond.h')}</h3><ul>${row(l.age,t('sns.cond.id',{n:LIMITS.joinAge}),!C?t('sns.cond.noId'):l.age===null?'':l.age?t('sns.cond.left',{n:l.age}):t('sns.cond.ok'))}${row(l.log,t('sns.cond.log',{n:LIMITS.joinLog}),l.log?t('sns.cond.leftLog',{n:l.log}):t('sns.cond.ok'))}</ul><p class="note">${t('sns.cond.why')}${C&&joinShort()?t('sns.cond.wait'):''}</p></div>`}
 const snsHow=()=>`<a class="link" href="${SITE.about}#minna">${t('sns.cond.more')}</a>`;
 function snsJoinView(){const m=SNSME,
-    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg rest" role="status" style="margin:0 0 10px">${t('sns.link.wait')}</p>`:''),
+    bar=`<div class="datebar top"><h1>${t('sns.title')}</h1>${m&&!m.member&&!m.closed&&snsV.step?`<small class="num">${t('sns.join.step',{n:snsV.step,all:SNSSTEPS})}</small>`:''}</div>`+(snsLive()?'':`<p class="note snsdemoN">${t('sns.demoNote')}</p>`)+(snsWaits()?`<p class="msg" role="status" style="margin:0 0 10px;font-size:15px">${t('sns.link.wait')}</p>`:''),
     box=(h,b)=>`<div class="card snsj">${h?`<h2>${h}</h2>`:''}${b}</div>`,
     msg=snsV.msg?`<p class="msg rest" role="status">${snsV.msg}</p>`:'',
     nav=(go,act,off)=>`<button class="go f" data-act="${act||'snsstep'}"${act?'':` data-v="${snsV.step+1}"`}${off?' disabled':''}>${go}</button><button class="link" data-act="snsstep" data-v="${snsV.step-1}">${t('sns.back')}</button>`;
@@ -14528,7 +14528,7 @@ function snsFace(p){const f=SNSFACES.find(x=>x[0]===p.face),kind=f?f[0].charAt(0
   if(kind==='c')return `<i class="snsface fch" aria-hidden="true">${f[1]==='mi'?zStill('call','facemi',false,'mi'):charaPic(f[1])}</i>`;
   if(isFacePh(p.face)){const g=FACEIMG.get(p.face);if(g)return `<i class="snsface fph" aria-hidden="true"><img alt="" src="${g}"></i>`;if(g===undefined)faceWant(p.who)}
   return `<i class="snsface" aria-hidden="true" style="--av:${snsHue(p.who)}">${esc([...String(p.name||'')][0]||'')}</i>`}
-const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]};
+const snsRecAbove=e=>{const L=snsV.items||[],i=L.indexOf(e),p=i>0?L[i-1]:null;return !!p&&p.who===e.who&&p.day===e.day&&!snsV.gone[snsKey(p.who,p.id)]&&!(p.my&&p.my.gb===-1)}; // ブーした日記は「記録◯日目」をかくすので、下のカードに出す
 function snsCard(e,inPage){const k=snsKey(e.who,e.id),g=snsV.gone[k],at=`data-who="${esc(e.who)}" data-id="${esc(e.id)}"`,pop=snsV.pop===k?' in':'',name=esc(e.name);
   if(g&&!(inPage&&g!=='report'&&g!=='none'))return `<div class="card snsc snsx${pop}" data-sc="${esc(k)}"><p class="note" role="status">${t('sns.gone.'+g,{name})}</p>${g==='report'||g==='none'?'':`<button class="chip" data-act="snsundo" ${at}>${t('common.undo')}</button>`}</div>`;
   const whenTx=`${inPage||e.day===TODAY()?'':(relDay(e.day)||label(e.day))+dot()}${snsSlot(e)}${snsAt(e.at)?`<span class="num">${snsAt(e.at)}</span>`:''}`; // 日付・欄・時刻。流れでは名前と同じ行の右。今日の分は「今日」を省く。タイプは、人のページに出す

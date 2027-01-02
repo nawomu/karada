@@ -1638,7 +1638,7 @@ sns.flow.today.one,今日は{n}人が記録しました。あなたもどうぞ,
 sns.flow.today.other,今日は{n}人が記録しました。あなたもどうぞ,{n} people have logged today. Join in!,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上(順位は出さない)。自分が、まだ今日の食事を記録していない時
 sns.flow.todayMe,今日は、あなたをふくめて{n}人が記録しました,"{n} people have logged today, including you",みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。自分も今日の食事を記録している時(2人以上)
 sns.flow.todayFirst,今日の1人目は、あなたです,You’re the first to log today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。今日、記録したのが自分だけの時
-sns.hint,{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記はうすく小さくなります。,{e} reach the writer. {good} and {bad} stay private. Entries you {bad} fade and shrink.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
+sns.hint,{e}は相手に届きます。{good}と{bad}は自分用です。{bad}すると、うすくなります。,{e} reach the writer. {good} and {bad} stay private. Entries you {bad} fade and shrink.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
 sns.nut.open,栄養素を見る,See nutrients,みんなの日記の、食事の栄養素。英語は未確認
 sns.nut.chip,栄養素,Nutrients,日記のカードの、食べた物の右のボタン。英語は未確認
 sns.nut.also,「食事の栄養素」を「見せる」にしているので、栄養素の合計とカロリーは見えます。,"You chose to show meal nutrients, so total nutrients and calories are visible.",「カロリーは出ません」の文の後。英語は未確認

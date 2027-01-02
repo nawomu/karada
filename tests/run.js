@@ -2551,7 +2551,7 @@ test('画像: はじめは体重と写真を入れない。AIのコメントは�
   assert.strictEqual(d.weight, null); assert.deepStrictEqual(d.photos, []);
   assert.deepStrictEqual(d.words.map(w => [w.at, w.name, w.t]), [['08:00', '朝食', '朝'], ['09:00', '朝食', '足した'], ['10:00', '雑談', '雑の話']]);
   const t = drawn(a);
-  for (const w of ['EatMoveZ', '2026年3月15日(日)', '納豆ごはん', '321kcal', 'ジョギング', '30分・234kcal', '雑の話', '緑の帯は目安(']) assert(t.includes(w), w);
+  for (const w of ['EatMoveZ', '2026年3月15日(日)', '納豆ごはん', '321kcal', 'ジョギング', '30分・234kcal', '雑の話', '明るい帯は目安(']) assert(t.includes(w), w);
   assert(!t.includes('66.6') && !t.includes('体重') && !t.includes('AIの言葉'));
 });
 test('画像: 切り替えに合わせて、入れる中身が変わる', () => {
@@ -3320,7 +3320,7 @@ test('まとめて読み取り: 前置き・後ろの言い回し・定食・数
     'ヤクルト1000': 'ヤクルト1000 100', 'ヤクルト2本': 'Newヤクルト 130', 'R-1飲んだ': 'R-1 ドリンク 112', 'R-1ヨーグルト1個': 'R-1 ヨーグルト 112', '6Pチーズ1個': 'プロセスチーズ 18',
     'お寿司10貫': 'にぎり寿司(1人前) 329', '回転寿司で8皿': 'にぎり寿司(1人前) 526', 'ケンタッキー2ピース': 'フライドチキン(1個) 222', 'アーモンドミルク': 'アーモンド効果(砂糖不使用) 200 ?', 'サバ缶': 'さば水煮缶 95', 'お茶漬け': 'お茶漬け 306', '6枚切り食パン1枚': '食パン 60',
     'ハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', 'すき家で牛丼並とサラダ': '牛丼 並盛(すき家) 100 + グリーンサラダ 122', 'ラーメン並と半チャーハン': 'しょうゆラーメン 357 + チャーハン 125', 'ミラノ風ドリアと小エビのサラダ': 'ミラノ風ドリア(サイゼリヤ) 100 + 小エビのサラダ(サイゼリヤ) 100',
-    'ファミレスでハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', '刺身5切れ': '刺身盛り合わせ 75', 'とんこつラーメンさつまいも': 'とんこつラーメン 319 + さつまいも 100', '牛丼昆布の佃煮': '牛丼(並) 384 + 昆布の佃煮 15', 'みそ汁とごはん': '味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150', 'にぎり寿司 まぐろ3かん': 'にぎり寿司 まぐろ(1貫) 105', '寿司 サーモン2貫とえび1貫': 'にぎり寿司 サーモン(1貫) 70 + にぎり寿司 えび(1貫) 34', 'まぐろ握り2貫': 'にぎり寿司 まぐろ(1貫) 70', 'いくら2貫': 'いくら軍艦(1貫) 72', 'おにぎり 鮭': 'おにぎり 鮭 110', 'ラーメン 餃子': 'しょうゆラーメン 357 + ぎょうざ 100', 'カフェラテL': 'カフェラテ 230', 'グラスワイン1杯とチーズ': '赤ワイン 120 + プロセスチーズ 18', '芋焼酎のお湯割り2杯': '焼酎 120', '1000kcal食べた': '×1000kcal', '500キロカロリー': '×500キロカロリー', '冷奴と枝豆': '木綿豆腐 150 + 枝豆 45',
+    'ファミレスでハンバーグとライス': 'ハンバーグ 120 + ごはん(白米) 150', '刺身5切れ': '刺身盛り合わせ 75', 'とんこつラーメンさつまいも': 'とんこつラーメン 319 + さつまいも 100', '牛丼昆布の佃煮': '牛丼(並) 384 + 昆布の佃煮 15', 'みそ汁とごはん': '味噌汁(豆腐とわかめ) 216 + ごはん(白米) 150', 'にぎり寿司 まぐろ3かん': 'にぎり寿司 まぐろ(1貫) 105', '寿司 サーモン2貫とえび1貫': 'にぎり寿司 サーモン(1貫) 70 + にぎり寿司 えび(1貫) 34', 'まぐろ握り2貫': 'にぎり寿司 まぐろ(1貫) 70', 'いくら2貫': 'いくら軍艦(1貫) 72', 'おにぎり 鮭': 'おにぎり 鮭 110', 'ラーメン 餃子': 'しょうゆラーメン 357 + ぎょうざ 100', 'カフェラテL': 'カフェラテ 230', 'グラスワイン1杯とチーズ': '赤ワイン 120 + プロセスチーズ 18', '芋焼酎のお湯割り2杯': '焼酎 120', '1000kcal食べた': '×1000kcal', '500キロカロリー': '×500キロカロリー', '冷奴と枝豆': '冷ややっこ 162 + 枝豆 45',
   })) { const got = a.json(`parseBulk(${JSON.stringify(q)},1).map(l=>(l.f?l.f[0]+' '+Math.round(l.g):'×'+l.raw)+(l.unsure?' ?':''))`).join(' + '); if (got !== want) bad.push(`${q}: ${got}(期待 ${want})`); }
   assert.deepStrictEqual(bad, []);
 });
@@ -4958,8 +4958,8 @@ test('幅の外の数: 欄のすぐ下に理由が出て、記録も設定も変
     for (const [q, v] of Object.entries(vals)) { a.$(q).value = v; a.$(q)._bad = null; }
     a.click(act); assert.strictEqual(why(), want, act + ' ' + JSON.stringify(vals));
   };
-  click('foodSheet(0);foodDetail(0)', { '#g': '5001' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。');
-  click('foodSheet(0);foodDetail(0)', { '#g': '-5' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。'); // マイナスの理由にもなる言い方
+  click('foodSheet(0);foodDetail(0);padOn("g")', { '#g': '5001' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。');
+  click('foodSheet(0);foodDetail(0);padOn("g")', { '#g': '-5' }, 'addfood', '量は、0より大きく5000gまでの数を入れてください。'); // マイナスの理由にもなる言い方
   click('exSheet();exDetail(0)', { '#min': '1441' }, 'addex', '時間は1440分までの数を入れてください。');
   click('exSheet()', { '#dk': '', '#dm': '' }, 'adddirect', 'カロリーは1〜9999kcalで入れてください。');
   click("foodSheet(0);newFoodForm(null)", { '#nf-n': '' }, 'savefood', '名前を入れてください。');
@@ -7901,8 +7901,8 @@ test('見た目の直し: 同じ人の同じ日のカードが続く時、「記
   const bc = () => snsView(b).split(/<(?:article|div) class="card snsc/).slice(1), up = M[j - 1];
   assert.deepStrictEqual([has(bc()[j - 1]), has(bc()[j])], [true, false]);
   b.click('snsgb', { who: up.who, id: up.id, v: '-1' }); await tick();
-  assert(bc()[j - 1].includes('data-act="snsundo"') && has(bc()[j]), '上が細い行になったら、下のカードに出す');
-  b.click('snsundo', { who: up.who, id: up.id }); await tick();
+  assert(/^[^>]*booed/.test(bc()[j - 1]) && has(bc()[j]), '上がうすくなったら、下のカードに出す');
+  b.click('snsgb', { who: up.who, id: up.id, v: '-1' }); await tick();
   assert.deepStrictEqual([has(bc()[j - 1]), has(bc()[j])], [true, false], '元に戻すと、また1枚目だけ');
 });
 
@@ -8148,8 +8148,8 @@ test('見た目の直し: 流れる画面の説明の帯は短い文と、同じ
   const ja = tx(a, 'sns.hint', { e: a.run('feelEg()'), good: tx(a, 'react.good'), bad: tx(a, 'react.bad') }), en = a.run("t('sns.hint',{e:feelEg(),good:t('react.good',{},'en'),bad:t('react.bad',{},'en')},'en')");
   assert.strictEqual(m[1], ja);
   assert(ja.length <= 42, `日本語 ${ja.length}字(375px で2行まで)`); assert(en.length <= 95, `英語 ${en.length}字`);
-  assert(/は相手に届きます/.test(ja) && /グーとブーは自分用です/.test(ja) && /ブーを押すと、その日記は隠れます/.test(ja), ja);
-  assert(/reach the writer/.test(en) && /Like and Dislike stay private/.test(en) && /Entries you Dislike are hidden/.test(en), en);
+  assert(/は相手に届きます/.test(ja) && /グーとブーは自分用です/.test(ja) && /ブーすると、うすくなります/.test(ja), ja);
+  assert(/reach the writer/.test(en) && /Like and Dislike stay private/.test(en) && /Entries you Dislike fade and shrink/.test(en), en);
   const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, ''), d = (sel, pre = '\\n') => (css.match(new RegExp(pre + sel.replace(/[.]/g, '\\.') + '\\{([^}]*)\\}')) || [])[1] || '';
   assert(/display:flex/.test(d('.snshint')) && /align-items:center/.test(d('.snshint')) && /flex:none/.test(d('.snshint .link', ' ')) && /white-space:nowrap/.test(d('.snshint .link', ' ')));
   assert(/min-height:40px/.test(d('.link')) && /min-width:40px/.test(d('.link')), '押す所は 40px 以上');
