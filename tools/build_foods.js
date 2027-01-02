@@ -194,9 +194,11 @@ function readStarters(foodRows, errors, file = FILES.starters) {
 /* ===== 具のある料理(builds.csv と parts.csv) =====
    おでん・鍋・みそ汁のように、食べた具を選んで入れる料理。builds.csv は料理1つが1行、parts.csv は「その料理で選べる具1つと、1つぶんの量」が1行で、並びがそのまま画面の並び。
    栄養は持たない(食品の番号で foods.csv を読む)。1つの量が空なら、foods.csv の「1食の量」を使う。もち巾着のように食品が2つなら、番号と量を | で並べる。いつも=1 は、押さなくても入る物(みそ汁のだしと味噌)。
-   見出しは、具が多い料理だけに書く(麻辣湯の「野菜」「肉」)。書く時は全部の具に書き、同じ見出しの具を続けて並べる(いつも=1 の物は画面に出ないので空欄) */
+   同じ具・同じ量を2つの料理で使うなら、料理に「mala|hinabe」と並べて、1行で書く。見出しの並びを行の順と変えたい料理は、builds.csv の「見出しの順」に書く。
+   見出しは、具が多い料理だけに書く(麻辣湯・火鍋の「野菜」「肉」)。書く時は全部の具に書き、同じ見出しの具を続けて並べる(いつも=1 の物は画面に出ないので空欄) */
 function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region)) {
   if (!L.fs.existsSync(files.builds)) return []; // その地域に、まだ表が無い
+  const order = new Map(); // 料理ごとの、見出しの順(builds.csv)
   const live = new Set(foodRows.filter(r => r['状態'] !== '廃止' && !r['会社']).map(r => r['番号'])), out = new Map(), words = new Map();
   for (const r of L.readTable(files.builds).rows) {
     const at = `builds.csv ${r.line}行目(${r['名前']})`, ws = list(r['打つ言葉']);
@@ -205,9 +207,10 @@ function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region
     for (const w of ws) if (words.has(w)) errors.push(`${at}: 打つ言葉「${w}」が ${words.get(w)} と重なっています`); else words.set(w, r['名前']);
     if (r['丸ごとの食品'] && !live.has(r['丸ごとの食品'])) errors.push(`${at}: 丸ごとの食品 ${r['丸ごとの食品']} が、ふつうの食品にありません(会社の商品は使えません)`);
     out.set(r['記号'], [r['記号'], r['名前'], ws, r['丸ごとの食品'], []]);
+    if (r['見出しの順']) order.set(r['記号'], list(r['見出しの順']));
   }
-  for (const r of L.readTable(files.parts).rows) {
-    const at = `parts.csv ${r.line}行目(${r['料理']} ${r['呼び名']})`, b = out.get(r['料理']), ids = list(r['番号']);
+  for (const r of L.readTable(files.parts).rows) for (const dish of list(r['料理']).length ? list(r['料理']) : ['']) {
+    const at = `parts.csv ${r.line}行目(${dish} ${r['呼び名']})`, b = out.get(dish), ids = list(r['番号']);
     if (!b) { errors.push(`${at}: その料理が builds.csv にありません`); continue; }
     if (!r['呼び名'] || r['呼び名'].length > 8) errors.push(`${at}: 呼び名は1〜8字です(ボタンに入る長さ)`);
     if (b[4].some(p => p[0] === r['呼び名'])) errors.push(`${at}: 同じ料理に、同じ呼び名があります`);
@@ -216,8 +219,13 @@ function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region
     const m = r['1つの量'].match(/^([^=]+)=([\d.]+(?:\|[\d.]+)*)$/), u = r['1つの量'] ? m && [m[1], m[2].split('|').map(Number)] : ids.length === 1 && unit[ids[0]] && [unit[ids[0]][0], [unit[ids[0]][1]]];
     if (!u || u[1].length !== ids.length || u[1].some(g => !(g > 0 && g <= 500))) { errors.push(`${at}: 1つの量は「1個=80」の形で、番号と同じ数だけ書きます`); continue; }
     const hd = r['見出し'] || '', last = b[4][b[4].length - 1];
-    if (hd && (!last || last[4] !== hd) && b[4].some(p => p[4] === hd)) errors.push(`${at}: 見出し「${hd}」が、離れた所にもあります。続けて並べます`);
+    if (hd && !order.has(dish) && (!last || last[4] !== hd) && b[4].some(p => p[4] === hd)) errors.push(`${at}: 見出し「${hd}」が、離れた所にもあります。続けて並べます`);
     b[4].push([r['呼び名'], u[0], ids.map((id, i) => [id, u[1][i]]), +r['いつも'] || 0, ...(hd ? [hd] : [])]);
+  }
+  for (const [id, o] of order) { // 同じ具の行を使い回しても、見出しの並びは料理ごとに変えられる(火鍋は肉が先、麺は後)
+    const b = out.get(id), has = new Set(b[4].map(p => p[4]).filter(Boolean)), pos = p => p[4] ? o.indexOf(p[4]) : -1;
+    if (new Set(o).size !== o.length || o.length !== has.size || o.some(h => !has.has(h))) errors.push(`builds.csv: ${b[1]}の「見出しの順」が、parts.csv の見出し(${[...has].join('|')})と合いません`);
+    b[4].sort((x, y) => pos(x) - pos(y));
   }
   for (const b of out.values()) if (b[4].some(p => p[4]) && b[4].some(p => p[3] === 1 ? p[4] : !p[4])) errors.push(`parts.csv: ${b[1]}の見出しは、選べる具の全部に書くか、1つも書かないかにします`);
   for (const b of out.values()) if (b[4].filter(p => p[3] !== 1).length < 3) errors.push(`builds.csv: ${b[1]}の具が3つより少ないです`);

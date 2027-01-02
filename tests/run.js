@@ -9530,8 +9530,19 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   const k = G.findIndex(g => g[0] === '団子・練り物'); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('ロブスター団子')) });
   assert(html().includes(`data-g="${k}">団子・練り物 <b class="num">3</b>`), '選んだ数'); a.click('bldjump', { g: String(k) }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '飛んでも、選んだ数は変わらない');
   a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
-  for (const b of B.filter(b => b[0] !== 'mala')) assert(b[4].every(p => p.length === 4), b[1]);
+  for (const b of B.filter(b => b[0] !== 'mala' && b[0] !== 'hinabe')) assert(b[4].every(p => p.length === 4), b[1]);
   a.run("foodSheet(1);fs.q='おでん';foodRows()"); a.click('build', { id: 'oden' }); assert(!html().includes('bldjump') && !html().includes('bldh'));
+});
+test('版257 火鍋の具:マーラータンと同じ行を使い、見出しは肉が先・麺は後。前からの具も残り、たれとスープも選べる', () => {
+  const a = load({ guide: 1 }), B = a.json('BUILDS'), hi = B.find(b => b[0] === 'hinabe'), mala = B.find(b => b[0] === 'mala'), at = n => hi[4].findIndex(p => p[0] === n), html = () => a.$('#fbody').innerHTML;
+  a.run("foodSheet(1);fs.q='火鍋';foodRows()"); a.click('build', { id: 'hinabe' });
+  const G = a.json('bldGroups(fs.bld.b)'); assert.deepStrictEqual(G.map(g => g[0]), ['肉', '魚介', '団子・練り物', '豆腐・卵', '野菜', 'きのこ', '麺・春雨', '点心・ほか', 'たれ・薬味', 'スープ']);
+  assert.deepStrictEqual(a.json('bldGroups(BUILDS.find(b=>b[0]==="mala"))').map(g => g[0])[0], '麺・春雨', 'マーラータンの順は変わらない');
+  assert.deepStrictEqual(G.flatMap(g => g[1]), hi[4].map((p, i) => i).filter(i => hi[4][i][3] !== 1), 'どの具も、1回だけ出る');
+  for (const n of ['牛肉', 'ラム肉', 'ごまだれ', 'しめの中華めん', 'うずら卵', 'エビ団子', '卵黄入りエビ団子', 'エビのすり身', '干し豆腐', '揚げ湯葉ロール', '豚の脳', '旨辛だれ', 'スープを飲んだ']) assert(at(n) >= 0, n);
+  for (const n of ['エビ団子', '豆腐', 'えのき', '干し豆腐', '刀削麺']) assert.deepStrictEqual(hi[4][at(n)], mala[4].find(p => p[0] === n), n + ' は、2つの料理で同じ');
+  for (const n of ['牛肉', '牛肉', 'エビのすり身', 'ごまだれ']) a.click('bldadd', { i: String(at(n)) });
+  a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, '火鍋(牛肉2・エビのすり身・ごまだれ)'); assert.strictEqual(f[0].g, 30 * 2 + 15 + 36 + 44);
 });
 test('版237 単位:1食が1皿の物も、量の画面は「1切れ」で数える。1食の量(＋1回・量を書かない文)は変えない。世界の料理', () => {
   const a = load({ guide: 1 }), pick = n => a.run(`foodSheet(2);foodDetail(FOODS.findIndex(f=>f[0]==='${n}'))`), gu = () => a.$('#fbody').innerHTML.match(/id="gu">([^<]*)/)[1], first = () => a.$('#fbody').innerHTML.match(/class="uline">(.*?)<\/p>/)[1].replace(/<[^>]*>/g, '');
