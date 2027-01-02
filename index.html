@@ -15036,10 +15036,10 @@ function leftWrite(L){try{localStorage.setItem(LEFTKEY,JSON.stringify(L))}catch(
 function leftOff(){try{localStorage.removeItem(LEFTKEY)}catch(e){}}
 function leftKeep(){ // 1回も送っていない雑談は、控えに入れない(やめている間に書いた物と同じ扱い)
   if(C.rev==null){if(!leftRead(C.token))leftOff();return} // つなぎ終わる前にやめた:前の控えを、そのまま次に使う
-  const now=localEntries(),known=C.known||{},ops=[...(C.queue||[]),...(C.rej||[])],cf=Object.keys(C.cf||{}),wait=new Set([...ops.map(q=>q.id),...cf]),k={},b={},t={}; // b・t=送り待ちの、最後に見た番号と、送ってみた形。選んでいない記録(C.cf)は 0=入り直したら、もう一度聞く
-  ops.forEach(q=>{if(q.b!==undefined)b[q.id]=Math.min(q.b,b[q.id]??q.b);if(q.t)t[q.id]=q.t});cf.forEach(id=>{b[id]=0});
+  const now=localEntries(),known=C.known||{},ops=[...(C.queue||[]),...(C.rej||[])],cf=Object.keys(C.cf||{}),wait=new Set([...ops.map(q=>q.id),...cf]),k={},b={},tr={}; // b・tr=送り待ちの、最後に見た番号と、送ってみた形。選んでいない記録(C.cf)は 0=入り直したら、もう一度聞く
+  ops.forEach(q=>{if(q.b!==undefined)b[q.id]=Math.min(q.b,b[q.id]??q.b);if(q.t)tr[q.id]=q.t});cf.forEach(id=>{b[id]=0});
   Object.keys(now).forEach(id=>{if(((C.ck||{})[id]||{}).length===0)return;k[id]=!wait.has(id)&&known[id]===sig(now[id])?leftSig(now[id]):''});
-  leftOff();leftWrite({of:phMark(C.token),rev:C.rev,build:BUILD,k,sq:C.sq||{},b,t})}
+  leftOff();leftWrite({of:phMark(C.token),rev:C.rev,build:BUILD,k,sq:C.sq||{},b,t:tr})}
 /* やめている間の保存のたびに、直した・消した記録のしるしを '' にする。anew=版が変わった後の1回(型のそろえ方が変わっただけの物を、「直した」と読まない) */
 function leftSeen(anew){if(!lsGet(LEFTKEY))return;const L=leftRead();if(!L)return leftOff();if(anew&&L.build===BUILD)return;const now=localEntries();let ch=!!anew;
   Object.keys(L.k).forEach(id=>{if(!L.k[id])return;const v=now[id]?leftSig(now[id]):'';if(v!==L.k[id]){L.k[id]=anew?v:'';ch=true}});
@@ -15243,7 +15243,7 @@ function cfRows(e){if(!e)return [];const d=e.data,day=[t('export.col.date'),esc(
   if(e.kind==='weight')return [day,[t('common.weight'),S.hideW?t('common.recorded'):wShow(+d.kg||0)+WU.u]];
   if(e.kind==='food')return [day,[t('common.meal'),MEALS[+d.m]||''],nm(foodNm(d)),[t('cf.amount'),(+d.g||0)+'g'],...kcal(((d.v||[])[IX.kcal]||0)*d.g/100)];
   if(e.kind==='ex')return [day,nm(d.n),...(d.min?[[t('common.move'),t('common.minutes',{n:+d.min||0})]]:[]),...kcal(d.kcal)];
-  return [day,[t(d.chat?'common.chat':'common.diary'),`<span class="cftx">${esc(d.text)||t('common.none')}</span>`],...(d.plan?kcal(d.plan):[]),...(isDiary(d)&&snsMember()?[[t('sns.pub.title'),t(!d.pub?'sns.pub.none':d.pub==='page'?'cf.page':'sns.pub.flow')]]:[])]}
+  return [day,[d.chat?t('common.chat'):t('common.diary'),`<span class="cftx">${esc(d.text)||t('common.none')}</span>`],...(d.plan?kcal(d.plan):[]),...(isDiary(d)&&snsMember()?[[t('sns.pub.title'),!d.pub?t('sns.pub.none'):d.pub==='page'?t('cf.page'):t('sns.pub.flow')]]:[])]}
 let cfLast=null; // 続けて選んでいる間の、ひとつ前に選ばなかった方 {id,lose}。窓を出し直すと忘れる
 const cfSwap=({id,lose})=>{delLocals(new Set([id]));if(lose){const {pub,...data}=lose.data;putLocal(id,{...lose,data})}}; // 選ばなかった方を、新しい直しとして入れる
 /* 今の見え方のしるし。窓を出した後に中身が変わったら、選んだ事にしない */
@@ -15251,9 +15251,9 @@ const cfMark=id=>{const e=localEntries()[id];return (e?leftSig(e):'-')+'/'+leftS
 function cfSheet(){const ids=cfIds(),n=ids.length;if(!n)return closeSheet();
   const id=ids[0],a=localEntries()[id]||null,b=cfForm(id,C.cf[id].now),A=cfRows(a),B=cfRows(b),mk=cfMark(id),of=(R,k)=>(R.find(r=>r[0]===k)||[])[1],both=!!a&&!!b;
   const head=both?A.filter(r=>of(B,r[0])===r[1]):(a?A:B).slice(0,(a||b).kind==='food'?3:(a||b).kind==='ex'?2:1),rest=R=>R.filter(r=>!head.some(h=>h[0]===r[0])); // 同じ所は上に1回だけ。2つの箱には、ちがう所だけ
-  const box=(who,e,R)=>`<section class="cfb"><h4>${t(who==='mine'?'cf.mine':'cf.there')}</h4>${e?rest(R).map(([k,v])=>`<div class="cfr"><span>${k}</span><b>${v}</b></div>`).join(''):`<p class="cfgone">${t('cf.gone')}</p>`}
-    <button class="btn" data-act="cfpick" data-id="${esc(id)}" data-v="${who}" data-k="${esc(mk)}">${t(e?'cf.keep':'cf.keepGone')}</button></section>`;
-  $('#sheet').innerHTML=sheetHead(t('cf.title'))+`<div class="sh-b">${n>1?`<p class="note" style="margin:0 0 4px">${t('cf.left',{n,count:n})}</p>`:''}<div class="cfh">${head.map(r=>`<span>${r[1]}</span>`).join(dot())}</div>${box('mine',a,A)}${box('there',b,B)}${cfLast?`<button class="link" style="display:block;min-height:44px;margin:8px auto 0" data-act="cfback">${t('cf.back')}</button>`:''}${both&&!rest(A).length&&!rest(B).length?`<p class="note">${t((a.kind==='weight'&&S.hideW)||(a.kind==='ex'&&S.hideK)?'cf.hidden':'cf.fine')}</p>`:''}</div>`;openSheet()}
+  const box=(who,e,R)=>`<section class="cfb"><h4>${who==='mine'?t('cf.mine'):t('cf.there')}</h4>${e?rest(R).map(([k,v])=>`<div class="cfr"><span>${k}</span><b>${v}</b></div>`).join(''):`<p class="cfgone">${t('cf.gone')}</p>`}
+    <button class="btn" data-act="cfpick" data-id="${esc(id)}" data-v="${who}" data-k="${esc(mk)}">${e?t('cf.keep'):t('cf.keepGone')}</button></section>`;
+  $('#sheet').innerHTML=sheetHead(t('cf.title'))+`<div class="sh-b">${n>1?`<p class="note" style="margin:0 0 4px">${t('cf.left',{n,count:n})}</p>`:''}<div class="cfh">${head.map(r=>`<span>${r[1]}</span>`).join(dot())}</div>${box('mine',a,A)}${box('there',b,B)}${cfLast?`<button class="link" style="display:block;min-height:44px;margin:8px auto 0" data-act="cfback">${t('cf.back')}</button>`:''}${both&&!rest(A).length&&!rest(B).length?`<p class="note">${(a.kind==='weight'&&S.hideW)||(a.kind==='ex'&&S.hideK)?t('cf.hidden'):t('cf.fine')}</p>`:''}</div>`;openSheet()}
 /* 選んだ。「元に戻す」は、選ばなかった方を、新しい直しとして入れる */
 function cfPick(d){const id=d.id,x=C&&(C.cf||{})[id];if(!x)return cfSheet();if(d.k!==cfMark(id)){cfSheet();return tell(t('cf.again'))}
   const c=C,mine=localEntries()[id]||null,lose=d.v==='mine'?cfForm(id,x.now):mine;let shut=false;
@@ -15295,7 +15295,7 @@ function cloudPush(){if(!C||C.rev==null)leftSeen();if(!C)return;const now=localE
   const head=commBusy()?q[0]:null;C.queue=q.filter((x,i)=>x===head||!noteOut(x.id)||!q.slice(i+1).some(y=>y.id===x.id)); // 日記は、最後の形だけを送る(圏外で公開してから非公開にした物が、一度出てしまわないように)。送っている最中の1件は残す
   if(C.gone)C.queue=[...new Map(C.queue.map(x=>[x.id,x])).values()]; // 送れないあいだは、同じ記録は最後の操作だけ持つ(控えがふくらみ続けないように)
   if(JSON.stringify(settingsOut())!==C.sent)C.sdirty=true;
-  csave();cloudFlush()}
+  csave();if(C.rev==null)cloudPull();else cloudFlush()} // つながらないまま記録した時は、次の見回りを待たずに、つなぐ所からやり直す
 /* 受けた内容を端末に入れたときだけ true を返す */
 async function cloudPull(first){if(!C||C.gone||commBusy())return;
   const c=C;first=first||C.rev==null; // つなぐ途中で閉じたときも、次は「初めて」として端末の記録を残す

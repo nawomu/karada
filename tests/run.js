@@ -806,7 +806,7 @@ test('gone: 送るのも受けるのもやめて、送り待ち(消すも)を残
   await a.run('cloudFlush()');
   assert.deepStrictEqual(a.json('C.queue.map(q=>q.op+":"+q.id)'), ['put:p1', 'del:old1']);
   assert(a.run('C.gone===1&&!C.rej&&!rejNote') && JSON.parse(a.store['karada.cloud']).gone === 1);
-  assert.deepStrictEqual(net.calls, ['kr_put'], '1件目で手を止める');
+  assert.deepStrictEqual(net.calls, ['kr_save'], '1件目で手を止める');
   await a.run('cloudPull()'); await a.run('cloudFlush()');
   a.run("food(0,vec({kcal:100}),{id:'n1'});save()"); a.run("rec(0).foods[0].g=50;save()"); await settle();
   assert.strictEqual(net.calls.length, 1, 'このあとは、何も呼ばない');
@@ -6658,42 +6658,42 @@ test('SNS 合格の線: 出す印の無い日記・「ページだけ」の日�
   assert.deepStrictEqual(snsAudit(a), []);
 });
 
-test('SNS 本物: IDのある人は、本物の裏側へ送る。公開の番号と名前を添え、断られたら端末の印も外す。IDの無い人は見本だけで、外へ送らない', async () => {
+for (const PUT of ['kr_save', 'sn_put']) test('SNS 本物: IDのある人は、本物の裏側へ送る。公開の番号と名前を添え、断られたら端末の印も外す。IDの無い人は見本だけで、外へ送らない(' + (PUT === 'kr_save' ? '番号を添える送り方' : '関数が無いサーバー') + ')', async () => {
   const TOKEN = 'c0ffee12'.repeat(6), sent = [], wait = () => new Promise(r => setTimeout(r, 40)); let refuse = false, n = 0;
   const a = load({ guide: 1, snsTry: true }, { 'karada.cloud': JSON.stringify({ token: TOKEN, known: {}, queue: [], rev: 1 }) });
   a.put({ fetch: (u, o) => { const fn = String(u).split('/rpc/')[1], b = JSON.parse(o.body); sent.push([fn, b]);
-    const r = fn === 'sn_me' ? { member: true, who: 'w1', name: 'わたし', bio: '', face: '', state: 'on', epoch: 77, cleared: true, type: {} } : fn === 'sn_put' ? { pub: refuse ? null : b.p_data.pub || null, pubn: ++n, pube: 77, kept: false }
-      : fn === 'kr_pull' ? { rev: 1, same: true } : fn === 'sn_flow' ? { items: [], next: null, today: 0 } : null;
+    const r = fn === 'sn_me' ? { member: true, who: 'w1', name: 'わたし', bio: '', face: '', state: 'on', epoch: 77, cleared: true, type: {} } : fn === PUT && (PUT === 'sn_put' || b.p_kind === 'note') ? { seq: 50 + n, pub: refuse ? null : b.p_data.pub || null, pubn: ++n, pube: 77, kept: false }
+      : (fn === 'kr_save' || fn === 'kr_drop') && PUT === 'kr_save' ? { seq: 9 } : fn === 'kr_join' ? { rev: 1, entries: [], settings: {} } : fn === 'kr_pull' ? { rev: 1, same: true } : fn === 'sn_flow' ? { items: [], next: null, today: 0 } : null;
     return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(r), text: () => Promise.resolve(JSON.stringify(r)) }); } });
   a.run('snsFit()'); await a.run('snsApi.me()'); assert(a.run('snsMember()&&snsLive()')); sent.length = 0;
   a.run("food(0,vec({kcal:300}),{m:1,n:'カレー'});putPost(day(0),'m1','ひる',false,null,'flow');save()"); await wait();
-  const p = sent.filter(x => x[0] === 'sn_put'); assert(p.length >= 1, '日記は sn_put で送る: ' + sent.map(x => x[0]));
+  const p = sent.filter(x => x[0] === PUT && x[1].p_id.startsWith('post-')); assert(p.length >= 1, '日記は PUT で送る: ' + sent.map(x => x[0]));
   const b = p[p.length - 1][1]; assert.strictEqual(b.p_token, TOKEN); assert.strictEqual(b.p_data.pube, 77); assert.deepStrictEqual(b.p_names.map(x => x.n), ['カレー']); assert(!sent.some(x => x[0] === 'kr_put' && x[1].p_kind === 'note'));
   assert.strictEqual(a.run("postOf(day(0),'m1').pub"), 'flow');
   sent.length = 0; a.run("food(0,vec({kcal:50}),{m:1,n:'サラダ'});save()"); await wait();
-  const q = sent.filter(x => x[0] === 'sn_put'); assert(q.length === 1 && q[0][1].p_names.length === 2 && q[0][1].p_data.pubn === n - 1, '後から足した食べ物の名前も、番号を添えて送り直す: ' + JSON.stringify(q));
-  sent.length = 0; a.run('save()'); await wait(); assert(!sent.some(x => x[0] === 'sn_put'), '変わっていなければ送らない');
+  const q = sent.filter(x => x[0] === PUT && x[1].p_id.startsWith('post-')); assert(q.length === 1 && q[0][1].p_names.length === 2 && q[0][1].p_data.pubn === n - 1, '後から足した食べ物の名前も、番号を添えて送り直す: ' + JSON.stringify(q));
+  sent.length = 0; a.run('save()'); await wait(); assert(!sent.some(x => x[0] === PUT && x[1].p_id.startsWith('post-')), '変わっていなければ送らない');
   refuse = true; a.run("putPost(day(0),'m2','よる',false,null,'flow');save()"); await wait(); assert(!a.run("postOf(day(0),'m2').pub"), '断られたら、端末でも非公開に戻す');
   a.run("tab='sns';render()"); assert(!a.view().includes(tx(a, 'sns.demoNote')));
   const d = snsIn({}); let out = 0; d.put({ fetch: () => { out++; return Promise.reject(new Error('net')); } }); d.run("tab='sns';render()"); await wait(); assert(d.view().includes(tx(d, 'sns.demoNote')) && out === 0, 'IDの無い人は、見本だと書いて、外へ送らない');
 });
-test('SNS 本物: 見本で付けた公開は、IDにつないでも持ちこまない。圏外で公開→非公開・消した物は、一度も公開で送らない。受け取っただけでは送り直さない', async () => {
-  const TOKEN = 'c0ffee13'.repeat(6), wait = () => new Promise(r => setTimeout(r, 40)); let sent = [], off = false, st = { rev: 5, entries: [], settings: {} }, put = b => ({ pub: b.p_data.pub || null, pubn: (b.p_data.pubn || 0) + 1, pube: 77, kept: false });
+for (const PUT of ['kr_save', 'sn_put']) test('SNS 本物: 見本で付けた公開は、IDにつないでも持ちこまない。圏外で公開→非公開・消した物は、一度も公開で送らない。受け取っただけでは送り直さない(' + (PUT === 'kr_save' ? '番号を添える送り方' : '関数が無いサーバー') + ')', async () => {
+  const TOKEN = 'c0ffee13'.repeat(6), wait = () => new Promise(r => setTimeout(r, 40)); let sent = [], off = false, st = { rev: 5, entries: [], settings: {} }, put = b => ({ seq: 9, pub: b.p_data.pub || null, pubn: (b.p_data.pubn || 0) + 1, pube: 77, kept: false });
   const net = (u, o) => { const fn = String(u).split('/rpc/')[1], b = JSON.parse(o.body); if (off) return Promise.reject(new Error('net')); sent.push([fn, b]);
-    const r = fn === 'sn_me' ? { member: true, who: 'w1', name: 'わたし', bio: '', face: '', state: 'on', epoch: 77, cleared: true, type: {} } : fn === 'sn_put' ? put(b) : fn === 'kr_join' ? st : fn === 'kr_pull' ? (b.p_rev == null ? st : { rev: 5, same: true }) : fn === 'sn_flow' ? { items: [], next: null, today: 0 } : null;
+    const r = fn === 'sn_me' ? { member: true, who: 'w1', name: 'わたし', bio: '', face: '', state: 'on', epoch: 77, cleared: true, type: {} } : fn === PUT && (PUT === 'sn_put' || b.p_kind === 'note') ? put(b) : (fn === 'kr_save' || fn === 'kr_drop') && PUT === 'kr_save' ? { seq: 9 } : fn === 'kr_join' ? st : fn === 'kr_pull' ? (b.p_rev == null ? st : { rev: 5, same: true }) : fn === 'sn_flow' ? { items: [], next: null, today: 0 } : null;
     return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(r), text: () => Promise.resolve(JSON.stringify(r)) }); };
-  const pubs = () => sent.filter(x => x[1].p_data && x[1].p_data.pub);
+  const pubs = () => sent.filter(x => x[0] === PUT && x[1].p_data && x[1].p_data.pub); // 関数が無いサーバーでは、はじめに kr_save を1回ためす
   const a = snsIn({}); a.put({ fetch: net }); a.run("food(0,vec({kcal:300}),{m:1,n:'ないしょ'});putPost(day(0),'m1','見本だけ',false,null,'flow');save()"); assert.strictEqual(a.run("postOf(day(0),'m1').pub"), 'flow');
   await a.run(`cloudStart('${TOKEN}')`); await wait(); await a.run('snsApi.me()'); a.run("food(0,vec({kcal:50}),{m:1,n:'あと'});save()"); await wait(); await wait();
   assert.strictEqual(pubs().length, 0, '見本の公開は、本物へ出ない: ' + JSON.stringify(pubs())); assert(!a.run("postOf(day(0),'m1').pub"));
   assert.strictEqual(a.run("postOf(day(0),'m1').text"), '見本だけ', '日記そのものは残る');
   off = true; sent = []; a.run("putPost(day(0),'m2','ひみつ',false,null,'flow');save()"); await wait(); a.run("setPub(day(0),postOf(day(0),'m2'),null);save()"); await wait(); a.run("putPost(day(0),'m0','けす',false,null,'flow');save()"); await wait(); a.run("getDay(day(0)).notes=getDay(day(0)).notes.filter(n=>n.post!=='m0');save()"); await wait();
-  off = false; a.run('cloudPush()'); await wait(); await wait(); assert(sent.some(x => x[0] === 'sn_put')); assert.strictEqual(pubs().length, 0, '非公開にした物を、一度も公開で送らない');
-  a.run("putPost(day(0),'m2','だす',false,null,'flow');save()"); await wait(); assert.strictEqual(pubs().length, 1); const e = pubs()[0][1];
+  off = false; a.run('cloudPush()'); await wait(); await wait(); assert(sent.some(x => x[0] === PUT && x[1].p_id.startsWith('post-'))); assert.strictEqual(pubs().length, 0, '非公開にした物を、一度も公開で送らない');
+  a.run("putPost(day(0),'m2','だす',false,null,'flow');save()"); for (let i = 0; i < 50 && !pubs().length; i++) await wait(); assert.strictEqual(pubs().length, 1); const e = pubs()[0][1];
   st = { rev: 6, settings: {}, entries: [{ id: e.p_id, day: e.p_day, kind: 'note', data: { ...e.p_data, pubn: 3, pubf: {} } }] };
   const b = load({ guide: 1, snsTry: true }, { 'karada.cloud': JSON.stringify({ token: TOKEN, known: {}, queue: [] }) }); b.put({ fetch: net }); sent = [];
-  await b.run('cloudPull(true)'); await b.run('snsApi.me()'); b.run('cloudPush()'); await wait(); assert.strictEqual(sent.filter(x => x[0] === 'sn_put').length, 0, '受け取っただけの日記は送り直さない');
-  put = b => ({ pub: null, pubn: 9, pube: 77, kept: false }); b.run("setTimeout=f=>{f();return 0};globalThis.__t=[];tell=x=>{globalThis.__t.push(x)};putPost(day(0),'m2','だす2',false,null,'flow');save()"); await wait(); assert(b.json('globalThis.__t').includes(tx(b, 'sns.moved')), 'ほかの端末で変わった時に、回数の上限とは言わない');
+  await b.run('cloudPull(true)'); await b.run('snsApi.me()'); b.run('cloudPush()'); await wait(); assert.strictEqual(sent.filter(x => x[0] === PUT && x[1].p_id.startsWith('post-')).length, 0, '受け取っただけの日記は送り直さない');
+  put = b => ({ seq: 9, pub: null, pubn: 9, pube: 77, kept: false }); b.run("setTimeout=f=>{f();return 0};globalThis.__t=[];tell=x=>{globalThis.__t.push(x)};putPost(day(0),'m2','だす2',false,null,'flow');save()"); await wait(); assert(b.json('globalThis.__t').includes(tx(b, 'sns.moved')), 'ほかの端末で変わった時に、回数の上限とは言わない');
 });
 test('SNS 合格の線: 引き継ぎ用のID・端末の人の番号・AIの鍵・呼び名・体重は、流れ・人のページ・一覧の返事のどこにも入っていない', async () => {
   const TOKEN = 'c0ffee11'.repeat(6), AIK = 'aik-HIMITSU-0123456789';
