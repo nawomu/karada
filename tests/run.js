@@ -9538,17 +9538,17 @@ test('版259 みんなの日記:条件と残りを最初に出す。公開の初
   const a = load({ guide: 1 }); assert.deepStrictEqual([a.run('LIMITS.joinAge'), a.run('LIMITS.joinLog')], [lim('srv_join_age'), lim('srv_join_log')], 'サーバーと同じ数');
   assert.strictEqual(a.run('snsFresh().auto'), false, '初めは、自分で選んで公開する');
   a.run("tab='sns'"); let v = a.view(); assert(v.includes('class="jcond"') && v.includes(tx(a, 'sns.cond.noId')) && v.includes('あと3日分') && v.includes('about.html#minna'), 'IDが無い時も、条件を出す');
-  const open = (made, days) => { a.run(`C={token:'t',known:{},queue:[],rev:1${made === null ? '' : `,made:Date.now()-${made}*864e5`}};cjoin=null;S.days={};for(let i=0;i<${days};i++)S.days[shift(TODAY(),-i)]={foods:[{id:'f'+i,n:'x',g:1,m:1,v:[]}],ex:[]};SNSME={member:false,closed:false};snsV=snsFresh()`); return a.run('snsJoinView()'); };
-  v = open(1, 1); assert(v.includes('あと2日<') && v.includes('あと2日分') && /data-act="snsstep" data-v="1" disabled/.test(v), v.slice(-900));
-  v = open(3.01, 3); assert(!/あと\d/.test(v.slice(v.indexOf('jcond'))) && !/data-v="1" disabled/.test(v), 'そろえば、始められる');
-  v = open(null, 3); assert(!/data-v="1" disabled/.test(v) && !v.includes('あと'), '作った日が分からない端末では、止めない'); assert(/disabled/.test(open(null, 1)));
+  const open = (made, days) => { a.run(`C={token:'t',known:{},queue:[],rev:1};cjoin=null;S.days={};for(let i=0;i<${days};i++)S.days[shift(TODAY(),-i)]={foods:[{id:'f'+i,n:'x',g:1,m:1,v:[]}],ex:[]};SNSME={member:false,closed:false${made === null ? '' : `,wait:{age:${made},log:${3 - Math.min(3, days)}}`}};snsV=snsFresh()`); return a.run('snsJoinView()'); };
+  v = open(2, 1); assert(v.includes('あと2日<') && v.includes('あと2日分') && /data-act="snsstep" data-v="1" disabled/.test(v), v.slice(-900));
+  v = open(0, 3); assert(!/あと\d/.test(v.slice(v.indexOf('jcond'))) && !/data-v="1" disabled/.test(v), 'そろえば、始められる');
+  v = open(null, 3); assert(!/data-v="1" disabled/.test(v) && !v.includes('あと'), '返事がまだの時は、日数では止めない'); assert(/disabled/.test(open(null, 1)));
   a.run('snsV.step=SNSSTEPS'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.needAgree')) && /data-v="0" aria-pressed="true"/.test(v));
   a.run('snsV.agree=true'); v = a.run('snsJoinView()'); assert(!/data-act="snsjoin" disabled/.test(v)); a.run('snsV.busy=true'); v = a.run('snsJoinView()'); assert(/data-act="snsjoin" disabled/.test(v) && v.includes(tx(a, 'sns.join.going')));
 });
-test('版259 はじめの画面:使い方への入口、IDを作っている間の言葉。作った時刻は、つなぎ直しても残る', () => {
+test('版259 はじめの画面:使い方への入口、IDを作っている間の言葉', () => {
   const a = load(); let v = a.view(); assert(v.includes('href="about.html"') && v.includes('id="wmiss"'));
-  a.run("S.terms=TERMS;wstep=3;wid=true;cjoin=C={token:'t',known:{},queue:[],made:5}"); v = a.run('vWelcome()'); assert(v.includes(tx(a, 'id.making')) && !v.includes('data-act="wstart"'));
-  assert.strictEqual(a.run("cloudAnew({token:'t',made:5}).made"), 5); a.run('C.kept=1'); assert(!a.run('vWelcome()').includes(tx(a, 'id.making')));
+  a.run("S.terms=TERMS;wstep=3;wid=true;cjoin=C={token:'t',known:{},queue:[]}"); v = a.run('vWelcome()'); assert(v.includes(tx(a, 'id.making')) && !v.includes('data-act="wstart"'));
+  a.run('C.kept=1'); assert(!a.run('vWelcome()').includes(tx(a, 'id.making')));
 });
 test('版258 キャンディーの包丁:ふだんの絵では見えず、包丁の話をする時だけ出したままにする', () => {
   const a = load({ guide: 1 }), line = a.json("zPick('cd.any')").find(x => x.includes('包丁を持ち歩いてるの'));

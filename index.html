@@ -6499,7 +6499,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.259'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.260'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -14222,7 +14222,7 @@ function snsRefresh(){if(!snsMember())return;if(snsV.who)snsPageLoad();else snsL
 function snsMore(){if(snsV.who)snsPageLoad(true);else snsLoad(true)}
 /* 下のメニューの「みんな」を押した時。もう「みんな」にいれば、人のページを閉じて流れへ戻る。読んだ分は、新しくする */
 function snsEnter(same){if(!snsOn())return;
-  if(SNSME&&!snsMember()&&(SNSME.closed||SNSME.member))snsApi.me().then(snsDraw,()=>{}); // 新しい参加を待ってもらっている・止められた:運営が戻したかを、開くたびに確かめる(端末の写しを信じたままにしない)
+  if(SNSME&&!snsMember()&&(SNSME.closed||SNSME.member||joinShort()))snsApi.me().then(snsDraw,()=>{}); // 新しい参加を待ってもらっている・止められた:運営が戻したかを、開くたびに確かめる(端末の写しを信じたままにしない)
   if(same&&snsV.who){snsV.who='';snsV.page=null}snsV.find=false;snsV.sug=null;if(!same&&SNSNEWS&&SNSNEWS.shown)SNSNEWS=null;if(snsV.who?snsV.page:snsV.items)snsRefresh();snsNewsCheck()}
 /* 「みんな」の画面で日記を出した後:人のページを閉じ、「みんな」の流れのいちばん上へもどして、自分の日記を見せる(さがさせない)。
    知らせは、読み直した返事を見てから(snsLoad):いちばん上が今出した日記なら「いちばん上にあります」、ちがえば(前に出した日記を直した時・読めなかった時)今までの言葉 */
@@ -14345,8 +14345,8 @@ function snsJoin(){if(!snsOn()||snsMember()||snsV.busy)return;if(!snsV.agree){sn
 /* 「食事を入れたら公開する」の2つの選び方と、何が出るかの説明(参加の画面・まだ選んでいない人の帯で同じ物) */
 const nutAlso=()=>SNSME&&SNSME.nut===true?' '+t('sns.nut.also'):''; // 「カロリーは出ません」の文の後に、見せている人にだけ足す
 const snsAutoPick=(on,act,brief)=>`<div class="snsauto"><p class="pubh">${t('sns.auto.h')}</p>${brief?`<p class="note">${t('sns.auto.brief')}${nutAlso()}</p><details class="snsaw"><summary>${t('common.how')}</summary><p class="note">${t('sns.auto.what')}${nutAlso()}</p></details>`:`<p class="note">${t('sns.auto.what')}${nutAlso()}</p>`}<div class="chips pubsel" role="group" aria-label="${t('sns.auto.h')}">${[['1',true,t('sns.auto.on')],['0',false,t('sns.auto.off')]].map(([v,k,l])=>`<button class="chip${on===k?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${on===k}">${l}</button>`).join('')}</div></div>`;
-/* 参加できるまでの残り(サーバーの sn_join と同じ決まり。断るのはサーバーで、ここは先に知らせるだけ)。IDを作った時刻は、この端末で作った時だけ分かる(C.made)。分からなければ null */
-const joinLeft=()=>({age:C&&C.made?Math.max(0,Math.ceil((C.made+LIMITS.joinAge*864e5-Date.now())/864e5)):null,log:Math.max(0,LIMITS.joinLog-recNth(shift(TODAY(),7)))});
+/* 参加できるまでの残り。元はサーバーの sn_me の wait(まだ参加していない人だけ。断る sn_join と同じ決まり)。食事の日数は、まだ送っていない記録もあるので、端末の数と少ない方。返事がまだの時は、日数は分からない(null) */
+const joinLeft=()=>{const w=isObj(SNSME)&&isObj(SNSME.wait)?SNSME.wait:{};return {age:C&&w.age>=0?w.age:null,log:Math.min(Math.max(0,LIMITS.joinLog-recNth(shift(TODAY(),7))),w.log>=0?w.log:LIMITS.joinLog)}};
 const joinShort=()=>{const l=joinLeft();return l.age>0||l.log>0};
 function joinCond(){const l=joinLeft(),row=(n,s,v)=>`<li${n===0?' class="ok"':''}><span>${s}</span>${v?`<b>${v}</b>`:''}</li>`;
   return `<div class="jcond"><h3>${t('sns.cond.h')}</h3><ul>${row(l.age,t('sns.cond.id',{n:LIMITS.joinAge}),!C?t('sns.cond.noId'):l.age===null?'':l.age?t('sns.cond.left',{n:l.age}):t('sns.cond.ok'))}${row(l.log,t('sns.cond.log',{n:LIMITS.joinLog}),l.log?t('sns.cond.leftLog',{n:l.log}):t('sns.cond.ok'))}</ul><p class="note">${t('sns.cond.why')}${C&&joinShort()?t('sns.cond.wait'):''}</p></div>`}
@@ -15017,7 +15017,7 @@ const snsMock=(()=>{
    増えた・変わった分は put、消えた分は del として送る。送れなかった分は queue に残して次回送る。 */
 const SB='https://dyecbyihaejwekvamdlj.supabase.co',SBK='sb_publishable_ldjjgaNPEyX8dXJN7v0yEA_-zDTEAs9',CKEY=slotKey('karada.cloud');
 /* 控えを「初めて」の形に戻す。IDと送り待ちだけ残す。送った内容の控えが無ければ「消す」は送られず、版の番号が無ければ全部を受け取る */
-const cloudAnew=c=>({token:c.token,...(c.made?{made:c.made}:{}),...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.cn?{cn:c.cn}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
+const cloudAnew=c=>({token:c.token,...(c.kept?{kept:c.kept}:{}),known:{},queue:c.queue||[],...(c.rej?{rej:c.rej}:{}),...(c.cn?{cn:c.cn}:{}),...(c.ai?{ai:c.ai}:{}),...(c.aik?{aik:c.aik}:{}),...(c.gone?{gone:1}:{})});
 const okCloud=c=>c===null||(isObj(c)&&typeof c.token==='string'&&!!c.token&&(c.known===undefined||(isObj(c.known)&&Object.values(c.known).every(v=>typeof v==='string')))&&[c.queue,c.rej].every(q=>q===undefined||listOf(isObj)(q))&&(c.cn===undefined||(isObj(c.cn)&&Object.values(c.cn).every(Array.isArray)))&&(c.cf===undefined||(isObj(c.cf)&&Object.values(c.cf).every(x=>isObj(x)&&(x.now===null||isObj(x.now)&&isObj(x.now.data))))));
 let C;const gotC=readStored(CKEY,okCloud);
 if(gotC.bad){const m=gotC.bad.match(/"token":"([0-9a-f]{48})"/);C=m?cloudAnew({token:m[1]}):null}
@@ -15029,7 +15029,7 @@ if(C&&C.known)Object.keys(C.known).forEach(id=>{const v=C.known[id];if(v[0]==='{
 /* 記録(KEY)が書けていない時は、控えも進めない。控えだけ先に進むと、開き直した時に「控えにあるのに記録に無い=消した」と読んで、クラウドからも消してしまう。
    控えが古いままなら、開き直した後にクラウドから取り直せる。はじめてつないだ時だけは、IDを失わないように、IDだけを書く */
 function csave(){if(!C)return localStorage.removeItem(CKEY);if(!unsaved)return store(CKEY,JSON.stringify(C));
-  let was=null;try{was=JSON.parse(lsGet(CKEY))}catch(e){}if(!was||was.token!==C.token)store(CKEY,JSON.stringify({token:C.token,known:{},queue:[],kept:C.kept,made:C.made}))}
+  let was=null;try{was=JSON.parse(lsGet(CKEY))}catch(e){}if(!was||was.token!==C.token)store(CKEY,JSON.stringify({token:C.token,known:{},queue:[],kept:C.kept}))}
 if(C&&(reread||gotC.bad))csave(); // 記録より先に書く。間で閉じても、記録が無いので、次に開いたときもう一度ここを通る
 /* 通信の印(台帳は 流れの図.md の 4-3)。
    comm=終わっていない通信。IDごとに {kind:'send' 送っている / 'recv' 受けている, own:その通信を始めた控え}。
@@ -15442,7 +15442,7 @@ const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.to
 let cjoin=null; // つないでいる途中の控え。もう一度押しても、合言葉を作り直さない。途中でやめたら(C が入れかわったら)、古いつなぎを待たずに新しくつなげる
 /* 開き直し・切りかえで通信が切れたのを、「つながらなかった」と読まない(控えを消すと、IDが無かった事になる)。次に開いた時、続きからつなぐ */
 let pageGone=false;if(typeof addEventListener==='function'){addEventListener('pagehide',()=>{pageGone=true});addEventListener('beforeunload',()=>{pageGone=true;setTimeout(()=>{pageGone=false},3000)});addEventListener('pageshow',()=>{pageGone=false})}
-async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;else C.made=Date.now();csave();if(!tok)slotMade(c.token);cstat='';cerr='';
+async function cloudStart(tok){if(cjoin&&cjoin===C)return;const c=cjoin=C={token:tok||newToken(),known:{},queue:[]};if(tok)C.kept=1;csave();if(!tok)slotMade(c.token);cstat='';cerr='';
   try{await cloudPull(true)}finally{if(cjoin===c)cjoin=null}
   if(C===c&&cstat==='off'&&!C.rev&&C.rev!==0&&!pageGone){const why=C.gone?t('cloud.gone'):cerr==='busy'?t('cloud.busy'):t('cloud.connectFailed');C=null;csave();tell(why)}render()}
 
