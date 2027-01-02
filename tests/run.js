@@ -6041,7 +6041,7 @@ test('SNS: 見本の裏側。参加する・名前・決まりの印・新しい
   snsCall(a, 'sn_admin_gate', { p_closed: false });
   a.run("S.type=cleanType({goal:'lose',pace:'easy',tags:['veg'],tone:'hard'})");
   const me = snsCall(a, 'sn_join', { p_name: '  な\u0000ま   え ', p_agree: true });
-  assert.deepStrictEqual(Object.keys(me), ['member', 'who', 'name', 'bio', 'face', 'state', 'joined_at', 'cleared', 'type', 'n', 'news']);
+  assert.deepStrictEqual(Object.keys(me), ['member', 'who', 'name', 'bio', 'face', 'nut', 'state', 'joined_at', 'cleared', 'type', 'n', 'news']);
   assert.deepStrictEqual([me.member, me.name, me.state, me.cleared, me.type], [true, 'なま え', 'on', false, { goal: 'lose', pace: 'easy', tags: ['veg'] }]);
   assert.strictEqual(a.run('S.pid===' + JSON.stringify(me.who)), false, '人の番号は、端末の pid とは別');
   assert.deepStrictEqual(snsCall(a, 'sn_join', { p_name: 'べつ', p_agree: true }), me, '2回押しても1人。名前も変わらない');
@@ -6074,7 +6074,7 @@ test('SNS: 流れを作る決まり。新しい順・20件ずつ・ページだ�
   assert(!ids.includes('demo-13') && !ids.includes('demo-19'));
   assert(!all.some(e => e.who === 'demo-shin'), '最初の3件がたまるまで、流れに出ない');
   assert(!ids.includes('demo-29'), '2人が通報した日記は、3人目の画面に出ない');
-  const keys = ['who', 'name', 'face', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'my'];
+  const keys = ['who', 'name', 'face', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'nut', 'my'];
   for (const e of all) { assert.deepStrictEqual(Object.keys(e), keys); assert.deepStrictEqual(Object.keys(e.my), ['gb', 'em']); assert(e.text && Array.from(e.text.split('\n')[0]).length <= L.snsSay && /^\d{4}-\d\d-\d\d$/.test(e.day)); }
   clean(JSON.stringify(all).replace(/null/g, ''), '流れ');
   assert(all.some(e => e.slot === 'x' && e.names.length === 1) && all.some(e => e.slot === 'chat' && !e.names.length) && all.some(e => /^m[0-3]$/.test(e.slot) && e.names.length > 1));
@@ -6162,7 +6162,7 @@ test('SNS: 日記1件の出し方 pub。写しを作らず、自分の日記が�
   a.run("putPost(day(0),'m3','おやつ',false,null,'everyone')"); assert.strictEqual(pub('m3'), undefined, '知らない値は付けない');
   const mine = () => snsAll(a).filter(e => e.mine), flow = mine();
   assert.deepStrictEqual(flow.map(e => [e.id, e.slot, e.text, e.names, e.pub, e.state, e.got]), [[a.run("postId(day(0),'m1')"), 'm1', 'ひるごはん', ['カレー', 'サラダ'], 'flow', 'wait', {}]], '流れには flow だけ。最初の3件は「待ち」');
-  assert.deepStrictEqual(Object.keys(flow[0]), ['who', 'name', 'face', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'state', 'got']);
+  assert.deepStrictEqual(Object.keys(flow[0]), ['who', 'name', 'face', 'type', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'nut', 'state', 'got']);
   assert.strictEqual(snsAll(a)[0].id, flow[0].id, '今出した日記が、いちばん上');
   assert(!snsIds(snsAll(a, 'all', false, 'demo-mame')).includes(flow[0].id), '運営が見るまで、ほかの人の流れには出ない');
   assert.deepStrictEqual(snsIds(snsCall(a, 'sn_page').items).sort(), ['m0', 'm1', 'm2', 'm3'].map(k => a.run(`postId(day(0),'${k}')`)).sort(), '自分のページには、非公開の日記も出る');
