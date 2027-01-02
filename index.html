@@ -264,7 +264,10 @@ html[lang=en] .lack .nw{flex-wrap:wrap} html[lang=en] .lack .nw em{margin-left:a
 .undo.exbar{flex-wrap:wrap;justify-content:flex-end;gap:6px 14px} .undo.exbar span{flex:1 0 100%} .undo button.again{margin-right:auto;padding:8px 14px;border:1px solid var(--bg);border-radius:999px;text-decoration:none} /* 運動を入れた直後:言葉の下に「もう1つ入れる」と「修正」 */
 .undo button{white-space:nowrap;flex:none;color:var(--bg);font-weight:700;padding:8px 4px;min-width:40px;min-height:40px;text-decoration:underline} .undo button svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .back1{margin:-4px 0 4px;text-align:right} .back1 .link{font-size:13px} /* 変えた数字のすぐ下の「初期値 ◯ に戻す」 */
-.slotbar{display:flex;gap:6px;margin:0 0 8px;touch-action:pan-y} .slotbar button{flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--sub)} .slotbar button[aria-pressed="true"]{background:var(--beige);border-color:var(--beige);color:#14100E;font-weight:700}
+/* 持ち主の切りかえ(BuyMemoZ と同じ形)。日付や題の全部が押す所。下に今の名前と点。メインの外では、上の帯に色の線 */
+.slotb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:88px;min-height:44px;margin:0 auto 8px;padding:0 8px 2px;color:var(--sub);line-height:1} .slotb b{font-size:11px;font-weight:600} .slotb i{display:flex;gap:4px} .slotb s{width:5px;height:5px;border-radius:50%;background:var(--line)} .slotb s.on{background:var(--ink)}
+.datebar h1:has(.slotb){position:relative;padding-bottom:21px} .datebar h1 .slotb{position:absolute;inset:-4px auto -4px 50%;transform:translateX(-50%);width:max(100%,88px);margin:0} .datebar.top h1 .slotb{left:0;transform:none;align-items:flex-start;padding-left:0} body.slots .datebar{touch-action:pan-y}
+body.slot1 .datebar{box-shadow:inset 0 -3px 0 #e0902f} body.slot2 .datebar{box-shadow:inset 0 -3px 0 #3f9cf0} body.slot3 .datebar{box-shadow:inset 0 -3px 0 #3fa66a} body.slot1 .slotb b{color:#e0902f} body.slot2 .slotb b{color:#3f9cf0} body.slot3 .slotb b{color:#3fa66a}
 .quick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--edge);border-radius:14px;background:var(--field)}
 .quick .x{width:40px;height:40px;flex:none;border-radius:50%;color:var(--sub);font-size:16px}
 body.open{overflow:hidden} .sh-b{overscroll-behavior:contain}
@@ -6475,7 +6478,7 @@ const CAT={all:'all',set:'set',dish:'dish',meat:'meat',drink:'drink',mine:'mine'
 const catName=c=>t('cat.'+c);
 /* 上限と、決め打ちの数。ここだけで変える。右は理由(記録の場所)。「理由の記録なし」は、後から理由を推し量って書いたもの。
    受け口(server/mcp.ts)と同じでないといけない数は、テストが比べる */
-const BUILD='01-02.253'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
+const BUILD='01-02.254'; // この版の番号(月-日.公開の通し番号)。index.html を公開するたびに上げる。設定の一番下と、新しい版の知らせが読む
 const TERMS=1; // 注意書き「お使いになる前に」の版(termsOn)
 const LIMITS={
   parts:[10,5,4,3,2], // 量を決める画面の「何分の1」のボタン。輪切り1枚(1/10)から半分まで。1行に収まる数
@@ -12079,7 +12082,7 @@ function render(){
   const first=tab==='today'&&welcomeOn();document.body.classList.toggle('welcome',first);
   if(first&&!S.guide)S.guide=2; // 「出している」の印。画面を作る関数(vWelcome)は、記録を変えない
   $('#view').innerHTML=(first?slotBar():'')+(first?un+vWelcome():tab==='today'?vToday(un):un+(tab==='history'?vHistory():tab==='goals'?vGoals():tab==='sns'?vSns():vSettings()));
-  if(SLOTS&&!first){const h=$('#view .datebar');if(h)h.insertAdjacentHTML('afterend',slotBar())}
+  if(SLOTS){document.body.classList.add('slots','slot'+SLOT);const h=!first&&$('#view .datebar h1');if(h)h.insertAdjacentHTML('beforeend',slotBar())}
   photoShow();cmMark();cmWatch();zWake(false);
   popId=null;pend=false; // いま作り直したので、後回しにしていた分は要らない
   if(had)focusKey('#view '+had);
@@ -15428,9 +15431,10 @@ async function cloudAll(c){const nap=()=>new Promise(ok=>setTimeout(ok,200)),qui
   return (C.rej||[]).length||Object.values(localEntries()).some(e=>e.day<=old)?'onlyHere':''}
 /* 控え(C)を先に消す。記録を先に空にすると、「全部消した」としてクラウドからも消えるため。最後に開き直して、画面の中の古い物(元に戻す など)も残さない */
 function deviceClear(next){const tok=C&&C.token;C=null;csave();leftOff();S=fromStored({});store(KEY,JSON.stringify(S));phLeave(tok);snsWipe();try{localStorage.removeItem(REQKEY);localStorage.removeItem(BULKKEY);localStorage.removeItem(DRKEY);localStorage.removeItem(TRASHKEY)}catch(e){}if(next)sessionStorage.setItem(NEXTID,next);pageAgain()}
-/* 切りかえる(題の下の帯を押す・見出しか帯を横に引く)。今の置き場所は、そのまま残る。「新しい人」は、入るたびにまっさら */
+/* 切りかえる(上の日付か題を押す・上の帯を横に引く)。今の置き場所は、そのまま残る。「新しい人」は、入るたびにまっさら */
 const slotNm=n=>[t('slot.0'),t('slot.1'),t('slot.2'),t('slot.3')][n];
-const slotBar=()=>SLOTS?`<div class="slotbar" role="group" aria-label="${t('slot.aria')}">${[0,1,2,SLOTNEW].map(n=>`<button data-act="slot" data-v="${n}" aria-pressed="${n===SLOT}">${slotNm(n)}</button>`).join('')}</div>`:'';
+const SLOTN=SLOTNEW+1,slotNext=d=>(SLOT+d+SLOTN)%SLOTN; // 押す・左へ引く=次(d=1)、右へ引く=前(d=-1)。端まで行ったら回る
+const slotBar=()=>SLOTS?`<button class="slotb" data-act="slot" data-v="${slotNext(1)}" aria-label="${t('slot.aria')} ${slotNm(SLOT)}"><b>${slotNm(SLOT)}</b><i aria-hidden="true">${Array.from({length:SLOTN},(_,n)=>`<s${n===SLOT?' class="on"':''}></s>`).join('')}</i></button>`:'';
 /* 「新しい人」に、消えて困る物があるか */
 const slotUsed=()=>{try{const x=JSON.parse(lsGet(slotKey('karada.v1',SLOTNEW)))||{};return !!lsGet(slotKey('karada.cloud',SLOTNEW))||[x.days,x.weights].some(o=>o&&Object.keys(o).length)}catch(e){return true}};
 function slotGo(n,ok){if(!SLOTS||![0,1,2,SLOTNEW].includes(n)||n===SLOT)return;
@@ -15452,11 +15456,12 @@ async function slotClean(){if(!SLOTS||SLOT===SLOTNEW)return;for(const tok of slo
 async function slotAsk(){if(SLOT||!C||C.gone)return;const c=C;let on;try{on=await crpc('kr_mine',{p_token:c.token})}catch(e){return}
   if(C!==c||typeof on!=='boolean'||on===SLOTS)return;if(on)store(SLOTON,'1');else localStorage.removeItem(SLOTON);pageAgain()}
 /* 別のタブで切りかえた。窓で書いている途中なら、閉じるまで開き直しを待つ(保存先の名前は開いた時のままなので、混ざらない) */
+let slotAt=0; // 横に引いた時刻。引いた指が、そのまま「押した」にもなるのを防ぐ
 let slotLate=false;function slotMoved(){if(document.body.classList.contains('open'))slotLate=true;else pageAgain()}
-function slotListen(){if(!SLOTS||typeof addEventListener!=='function')return;let p=null;const o={passive:true};
+function slotListen(){if(!SLOTS||typeof addEventListener!=='function')return;let p=null;const o={passive:true},edge=x=>x<24||x>innerWidth-24; // 画面の端から引くのは、iPhone の「戻る」
   addEventListener('storage',e=>{if(e.key===SLOTKEY)slotMoved()}); // 別のタブで切りかえた
-  addEventListener('touchstart',e=>{const x=e.touches[0];p=e.touches.length===1&&!document.body.classList.contains('open')&&e.target.closest&&e.target.closest('.slotbar,.datebar.top')?{x:x.clientX,y:x.clientY}:null},o);
-  addEventListener('touchend',e=>{if(!p)return;const x=e.changedTouches[0],dx=x.clientX-p.x,dy=x.clientY-p.y;p=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))slotGo(SLOT+(dx<0?1:-1))},o);
+  addEventListener('touchstart',e=>{const x=e.touches[0];p=e.touches.length===1&&!document.body.classList.contains('open')&&e.target.closest&&e.target.closest('.slotb,.datebar')&&!edge(x.clientX)?{x:x.clientX,y:x.clientY}:null},o);
+  addEventListener('touchend',e=>{if(!p)return;const x=e.changedTouches[0],dx=x.clientX-p.x,dy=x.clientY-p.y;p=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){slotAt=Date.now();slotGo(slotNext(dx<0?1:-1))}},o);
   addEventListener('touchcancel',()=>{p=null},o)}
 slotListen();
 const NEXTID='karada.next'; // 切りかえるID。開き直したあとに1回だけ使う(このタブだけ)
@@ -17332,7 +17337,7 @@ document.addEventListener('click',ev=>{
     S.course=cleanCourse(d.k==='std'?[]:S.course.includes(d.k)?S.course.filter(k=>k!==d.k):[...S.course,d.k]);save();keepRender()}
   else if(a==='lvopen'){lvAt=lvAt===+d.i?-1:+d.i;keepRender()}
   else if(a==='lv'){const i=+d.i,b=baseT()[i],x=b&&lvList(i,b).find(l=>l[0]===d.k);if(x){if(d.k==='base')delete S.my[i];else S.my[i]=x[2];save();keepRender()}}
-  else if(a==='slot')slotGo(+d.v);
+  else if(a==='slot'){if(Date.now()-slotAt>600)slotGo(+d.v)}
   else if(a==='slotdel'){const L=slotOld();if(L.length)askDel(t('slot.del.ask',{ids:L.map(x=>IDHEAD+'••••'+idTail(x)).join(dot())}),()=>slotClean().then(()=>{keepRender();if(slotOld().length)tell(t('slot.del.ng'))}))}
   else if(a==='xjump'){const h=$('#xg'+d.g);if(h&&h.scrollIntoView)h.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
   else if(a==='xfree'){xs.q='';$('#xq').value='';exHits();$('#dn').value=d.n;const h=$('#xdir');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start'});$('#dk').focus()}
