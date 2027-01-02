@@ -209,7 +209,7 @@ function readBuilds(region, foodRows, unit, errors, files = L.regionFiles(region
   for (const r of L.readTable(files.parts).rows) {
     const at = `parts.csv ${r.line}行目(${r['料理']} ${r['呼び名']})`, b = out.get(r['料理']), ids = list(r['番号']);
     if (!b) { errors.push(`${at}: その料理が builds.csv にありません`); continue; }
-    if (!r['呼び名'] || r['呼び名'].length > 7) errors.push(`${at}: 呼び名は1〜7字です(ボタンに入る長さ)`);
+    if (!r['呼び名'] || r['呼び名'].length > 8) errors.push(`${at}: 呼び名は1〜8字です(ボタンに入る長さ)`);
     if (b[4].some(p => p[0] === r['呼び名'])) errors.push(`${at}: 同じ料理に、同じ呼び名があります`);
     if (!ids.length || ids.some(id => !live.has(id))) { errors.push(`${at}: 番号の食品がありません(会社の商品は使えません)`); continue; }
     if (!['', '1', '2'].includes(r['いつも'])) errors.push(`${at}: いつもは空欄か、1(かならず入る)か、2(はじめは1つ入っていて、減らせる)です`);

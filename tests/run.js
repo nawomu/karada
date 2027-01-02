@@ -9524,7 +9524,9 @@ test('版255 麻辣湯の具:見出しで分かれ、飛ぶボタンに選んだ
   assert.deepStrictEqual(seen, mala[4].map((p, i) => i).filter(i => mala[4][i][3] !== 1), 'どの具も、1回だけ出る'); assert(seen.length >= 80, String(seen.length));
   assert.strictEqual(new Set(G.map(g => g[0])).size, G.length, '同じ見出しは1つ'); assert(G.every(g => g[0]));
   G.forEach((g, k) => assert(html().includes(`data-act="bldjump" data-g="${k}"`) && html().includes(`id="bg${k}">${g[0]}<`), g[0]));
-  for (const n of ['ロブスター団子', 'レインボー巻き', 'カニ風味団子', '魚卵入り団子', 'ブンモジャ', '鴨の血']) assert(at(n) >= 0, n);
+  for (const n of ['ロブスター団子', 'レインボー巻き', 'カニ風味団子', '魚卵入り団子', 'ブンモジャ', '鴨の血', 'エビ団子', '卵黄入りエビ団子']) assert(at(n) >= 0, n);
+  assert(html().includes('<b class="lg">卵黄入りエビ団子</b>') && html().includes('<b>エビ団子</b>'), '8字の名前だけ、字を小さくする');
+  assert.strictEqual(a.run("OLDNAME['マーラータンの具 えび団子']===rowKey(FOODS.find(f=>f[0]==='エビ団子'))"), true, '前の名前からも引ける');
   const k = G.findIndex(g => g[0] === '団子・練り物'); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('レインボー巻き')) }); a.click('bldadd', { i: String(at('ロブスター団子')) });
   assert(html().includes(`data-g="${k}">団子・練り物 <b class="num">3</b>`), '選んだ数'); a.click('bldjump', { g: String(k) }); assert.strictEqual(a.run('Object.values(fs.bld.n).reduce((x,y)=>x+y,0)'), 3, '飛んでも、選んだ数は変わらない');
   a.click('bldgo'); const f = a.json('getDay(cur).foods'); assert.strictEqual(f.length, 1); assert.strictEqual(f[0].n, 'マーラータン(ロブスター団子・レインボー巻き2)'); assert.strictEqual(f[0].g, 104);
