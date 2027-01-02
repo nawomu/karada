@@ -9900,6 +9900,13 @@ test('版251 相手の栄養素: 設定ははじめ「見せない」。返事�
   a.run("snsTook('sn_leave',snsMock.call('sn_leave'));snsTook('sn_join',snsMock.call('sn_join',{p_name:'もどった',p_agree:true}))"); assert.strictEqual(a.run('SNSME.nut'), false, '入り直しても、切のまま');
   a.run('delete SNSME.nut'); assert.strictEqual(a.run('snsNutPick()'), '');
 });
+test('管理画面 アカウントの切りかえの「付ける」: 欄のIDを読んで送り、欄を空にして、結果を知らせる($ は番号だけで引くので、頭に # を付けない)', async () => {
+  const K = fs.readFileSync(path.join(__dirname, '../kanri.html'), 'utf8'); assert(!/[^\w$]\$\(['"`]#/.test(K), '# を付けて引いている所がある');
+  const src = K.match(/\nasync function mkDo\([\s\S]*?\n  try\{[^\n]*\n/)[0], ID = 'a1'.repeat(24), sent = [], said = [], box = { value: '' };
+  const mk = vm.runInNewContext(`(${src.trim()})`, { $: id => id === 'mkid' ? box : null, alert: m => said.push(m), snsAsk: async (f, b) => { sent.push([f, b.p_token, b.p_on]); if (b.p_token[0] === 'b') throw Error('no_space'); return { ok: true, n: 1 }; } });
+  box.value = 'EMZ-' + ID.toUpperCase(); await mk(true); assert.deepStrictEqual(sent, [['kr_admin_master', ID, true]]); assert(box.value === '' && /付けました/.test(said[0]) && /1こ/.test(said[0]));
+  box.value = 'みじかい'; await mk(true); assert(sent.length === 1 && /48文字/.test(said[1]) && box.value === ''); box.value = 'b'.repeat(48); await mk(false); assert(/できませんでした/.test(said[2]));
+});
 test('サーバーの下書き(draft_nut.sql): _sn_me_json と _sn_item は、draft_sns.sql とちがうのが nut の所だけ', () => {
   const rd = f => fs.readFileSync(path.join(__dirname, '../server', f), 'utf8'), fn = (s, n) => { const i = s.indexOf(`create or replace function public.${n}(`); return s.slice(i, s.indexOf('\nend $$;', i)); }, A = rd('draft_sns.sql'), B = rd('draft_nut.sql');
   assert.strictEqual(fn(B, '_sn_me_json').replace("'nut', m.nut, ", ''), fn(A, '_sn_me_json')); assert.strictEqual(fn(B, '_sn_item').split('\n').filter(l => !l.startsWith("    'nut', ")).join('\n'), fn(A, '_sn_item'));
