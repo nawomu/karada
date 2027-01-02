@@ -1642,6 +1642,16 @@ sns.flow.today.other,今日は{n}人が記録しました。あなたもどう�
 sns.flow.todayMe,今日は、あなたをふくめて{n}人が記録しました,"{n} people have logged today, including you",みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。自分も今日の食事を記録している時(2人以上)
 sns.flow.todayFirst,今日の1人目は、あなたです,You’re the first to log today,みんなの日記(SNS。試し)。英語は未確認。流れる画面の上。今日、記録したのが自分だけの時
 sns.hint,{e}は相手に届きます。{good}と{bad}は自分用です。{bad}を押すと、その日記は隠れます。,{e} reach the writer. {good} and {bad} stay private. Entries you {bad} are hidden.,みんなの日記(SNS。試し)。英語は未確認。反応の意味の説明(「わかった」を押すまで)
+sns.nut.open,栄養素を見る,See nutrients,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.chip,栄養素,Nutrients,日記のカードの、食べた物の右のボタン。英語は未確認
+sns.nut.also,「食事の栄養素」を「見せる」にしているので、栄養素の合計とカロリーは見えます。,"You chose to show meal nutrients, so total nutrients and calories are visible.",「カロリーは出ません」の文の後。英語は未確認
+sns.nut.title,{name}さんの{meal},{name}’s {meal},みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.base,「%」は、あなたの1日の目標とくらべた数です。,“%” is compared with your own daily targets.,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.gone,この日記の栄養素は、もう見られません。,Nutrients for this entry are no longer available.,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.h,食事の栄養素,Meal nutrients,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.on,見せる,Show,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.off,見せない,Don’t show,みんなの日記の、食事の栄養素。英語は未確認
+sns.nut.note,「見せる」にすると、公開中の食事の日記に、その食事の栄養素の合計が付きます。品ごとの量は出ませんが、食べた量の見当はつきます。いつでも切れます。,"Your published meals will show total nutrients. Amounts of each item stay hidden, but people could guess how much you ate. You can turn this off anytime.",みんなの日記の、食事の栄養素。英語は未確認
 sns.off,電波が戻ったら新しくなります。今は、前に読んだ分を出しています。,This will refresh when you’re back online. Showing what you read earlier.,みんなの日記(SNS。試し)。英語は未確認。圏外の時(設計 4-3)
 sns.off.none,電波が戻ったら、ここに日記が出ます。,Diaries will appear here once you’re back online.,みんなの日記(SNS。試し)。英語は未確認。圏外で、前に読んだ分も無い時
 sns.empty.follow,フォロー中の人の日記は、まだありません。友だちは、その人の「みんな」→「プロフィール」→「QRを見せる」を読むと、フォローできます。「{all}」で、気になる人も見つけられます。,"No diaries from people you follow yet. To follow a friend, scan the code under their Community → Profile → Show my QR. You can also find people under “{all}”.",みんなの日記(SNS。試し)。英語は未確認。フォロー中が0件の時

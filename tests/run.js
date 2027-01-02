@@ -6015,10 +6015,10 @@ test('SNS: 上限・気持ちの絵・通報の理由・見本の人は、定義
     for (const [s, k] of Object.entries(same)) assert.strictEqual(L[k], lim(s), `${k} と ${s}`);
     assert.deepStrictEqual([...sql.matchAll(/when '(sn_\w+)'/g)].map(m => m[1]).filter(k => !(k in same)), [], '下書きに足した数は、ここにも足す');
     const api = APPSRC.match(/\nconst snsApi=\{[\s\S]*?\n\};/)[0], fns = [...api.matchAll(/snsCall\('(sn_\w+)'(?:,\{([^}]*)\})?/g)];
-    assert.strictEqual(fns.length, 19); const fsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_face.sql'), 'utf8');
+    assert.strictEqual(fns.length, 21); const fsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_face.sql'), 'utf8'), nsql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_nut.sql'), 'utf8');
     assert.deepStrictEqual([...fsql.match(/function public\._sn_faces\(\)[\s\S]*?select array\[([^\]]*)\]/)[1].matchAll(/'([^']*)'/g)].map(m => m[1]), a.json('SNSFACES.map(f=>f[0])'), '顔の絵の番号は、下書きと同じ');
     for (const [, f, args] of fns) {   // 呼ぶ関数と、渡す名前は、下書きの関数の頭と同じ
-      const head = ((/^sn_face_/.test(f) ? fsql : sql).match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
+      const head = ((/^sn_face_/.test(f) ? fsql : /^sn_nut/.test(f) ? nsql : sql).match(new RegExp(`function public\\.${f}\\(([^)]*)\\)`)) || [])[1];
       assert(head !== undefined, '下書きに無い関数: ' + f);
       assert.deepStrictEqual(['p_token', ...(args || '').split(',').filter(Boolean).map(x => x.split(':')[0].trim())], head.split(',').map(x => x.trim().split(' ')[0]), f);
     }
@@ -6721,7 +6721,7 @@ test('SNS 合格の線: 引き継ぎ用のID・端末の人の番号・AIの鍵�
     for (const [s, name] of SECRETS) assert(!JSON.stringify(L).includes(s), `${what}に、${name}が入っている`);
   assert(JSON.stringify(theirs).includes(me) && JSON.stringify(theirs).includes('公開の名前') && JSON.stringify(theirs).includes('ひるごはん'), '(くらべ方の確かめ)公開の番号・名前・出した日記は入っている');
   // 返事の鍵は、決めた物だけ(足した時は、ここと server/draft_sns.sql の頭の一覧に足す)
-  const KEYS = new Set(['who', 'name', 'face', 'bio', 'type', 'goal', 'pace', 'tags', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'my', 'gb', 'em', 'state', 'got', 'person', 'me', 'following', 'muted', 'items', 'next', 'today', 'follows', 'blocks', 'mutes', 'ok', 'member', 'joined_at', 'cleared', 'closed', 'followers', 'feels', 'fresh', 'n', 'news', 'fol',
+  const KEYS = new Set(['nut', 'who', 'name', 'face', 'bio', 'type', 'goal', 'pace', 'tags', 'id', 'day', 'slot', 'at', 'text', 'ats', 'names', 'photo', 'pub', 'out_at', 'nth', 'mark', 'mine', 'my', 'gb', 'em', 'state', 'got', 'person', 'me', 'following', 'muted', 'items', 'next', 'today', 'follows', 'blocks', 'mutes', 'ok', 'member', 'joined_at', 'cleared', 'closed', 'followers', 'feels', 'fresh', 'n', 'news', 'fol',
     ...a.json('SNSFEELS').map(f => f[0])]);
   const ADMIN = ['gate', 'why', 'counts', 'on', 'stopped', 'out', 'reported', 'wait', 'hidden', 'first', 'ruled', 'edited', 'reports', 'n'];   // 運営の一覧だけにある鍵
   const walk = (v, out) => { if (Array.isArray(v)) v.forEach(x => walk(x, out)); else if (v && typeof v === 'object') for (const k of Object.keys(v)) { out.add(k); walk(v[k], out); } return out; };
@@ -7741,7 +7741,7 @@ test('SNS 並べる: でたらめ操作(monkey.js --sns)の後の表も0件。�
 });
 
 test('SNS 並べる: 見本の列と、サーバーの下書きの列の対応表に、食い違いが無い。流れの図の表は、道具が作った物と同じ。CSV は、リポジトリの中に書かない', () => {
-  const sql = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_sns.sql'), 'utf8');
+  const sql = LINEUP.DRAFTS.map(f => fs.readFileSync(path.join(__dirname, '..', 'server', f), 'utf8')).join('\n');
   const base = fs.readFileSync(path.join(__dirname, '..', 'server', 'schema.sql'), 'utf8');   // kr_entry の、前からある列
   assert.deepStrictEqual(LINEUP.mapProblems(sql, base), []);
   assert(LINEUP.sqlColumns(sql).includes('sn_react.em') && LINEUP.sqlColumns(sql).includes('kr_entry.pub_at'), '下書きの列を読めていない');
@@ -7757,7 +7757,7 @@ test('SNS 並べる: 見本の列と、サーバーの下書きの列の対応�
   assert.deepStrictEqual(Object.keys(T.gate), LINEUP.SHEETS.find(s => s.key === 'gate').cols.map(c => c.k));
   assert.strictEqual(T.report[0].length, cols('report')); assert.strictEqual(T.ruling[0].length, cols('ruling'));
   // 点検の SQL は、読むだけ(下書きの「並べて確かめる点検」の中に、書きかえる文が無い)
-  const audit = sql.slice(sql.indexOf('-- 並べて確かめる点検'));
+  const own = fs.readFileSync(path.join(__dirname, '..', 'server', 'draft_sns.sql'), 'utf8'), audit = own.slice(own.indexOf('-- 並べて確かめる点検'));
   assert(audit.length > 2000 && !/\b(insert|update|delete|drop|alter|truncate|create|grant)\b/i.test(audit.replace(/--.*$/gm, '')), '点検の SQL に、書きかえる文がある');
   const inList = col => (audit.match(new RegExp(col + " not in \\(([^)]*)\\)")) || ['', ''])[1].replace(/'/g, '').split(',');
   const app = snsIn();
@@ -9901,6 +9901,33 @@ test('版250 読む窓: 中でコメントを消すと書き直し、コメン�
   a.click('dread', { d: a.run('TODAY()'), k: 'day', id: '' }); assert(a.sheet().includes('いち') && a.sheet().includes('に'));
   a.click('delnote', { k: a.run('TODAY()'), id: 'n1' }); assert(!a.sheet().includes('data-id="n1"') && a.sheet().includes('data-id="n2"'));
   a.click('delnote', { k: a.run('TODAY()'), id: 'n2' }); assert.strictEqual(a.run('dr'), null);
+});
+test('版251 相手の栄養素: 見せている人の食事にだけボタン。押した時に合計を受け、%は自分の目標と。切った後・見えない時は出さない', async () => {
+  const a = snsIn({}), w = () => tick().then(tick); a.click('tab', { v: 'sns' }); await w();
+  const L = a.json('snsV.items'), on = L.find(e => e.nut), off = L.find(e => !e.mine && /^m/.test(e.slot) && !e.nut); assert(on && off && L.every(e => !e.nut || /^m[0-3]$/.test(e.slot)));
+  const card = e => a.run(`snsCard(snsFind(${JSON.stringify(e.who)},${JSON.stringify(e.id)}))`); assert(card(on).includes('data-act="snsnut"') && !card(off).includes('data-act="snsnut"'));
+  a.click('snsnut', { who: on.who, id: on.id }); await w(); const h = a.$('#snb').innerHTML, tx1 = plain(h);
+  assert(a.sheet().includes(escH(on.name)) && h.includes('%</b>') && tx1.includes('あなたの1日の目標') && (h.match(/class="nut /g) || []).length >= 30, tx1.slice(0, 300)); assert(!/少なめ|多め|範囲内/.test(tx1), '人の食事を評価しない');
+  a.run('S.hideK=true'); a.click('snsnut', { who: on.who, id: on.id }); await w(); assert(!/\d\s*kcal/.test(plain(a.$('#snb').innerHTML)), 'カロリーを隠す人には、人の分も出さない'); a.run('S.hideK=false');
+  await assert.rejects(a.run(`snsApi.nut(${JSON.stringify(off.who)},${JSON.stringify(off.id)})`), /not_found/);
+  a.run("snsApi.nut=()=>Promise.reject(new Error('not_found'))"); a.click('snsnut', { who: on.who, id: on.id }); await w(); assert(a.$('#snb').innerHTML.includes(tx(a, 'sns.nut.gone')));
+  a.run("snsApi.nut=()=>Promise.resolve({v:['<img src=x>',null],miss:[1]})"); a.click('snsnut', { who: on.who, id: on.id }); await w(); assert(!a.$('#snb').innerHTML.includes('<img'), 'おかしい返事は、字にも出さない');
+  a.run("snsApi.nut=()=>Promise.resolve(null)"); a.click('snsnut', { who: on.who, id: on.id }); await w(); assert(a.$('#snb').innerHTML.includes(tx(a, 'sns.fail')));
+});
+test('版251 相手の栄養素: 設定ははじめ「見せない」。返事が来てから切りかわり、やめると消える。関数の無いサーバーでは何も出ない。自分の日記は、いつでも自分の記録から', async () => {
+  const a = snsIn({}), w = () => tick().then(tick); a.run("food(0,vec({kcal:300,p:10}),{m:1,n:'カレー',g:200});putPost(day(0),'m1','ひる',false,null,'flow');save()"); a.click('tab', { v: 'sns' }); await w();
+  const mine = () => a.json("snsV.items.find(e=>e.mine)"); assert(mine() && mine().nut === false && a.run('SNSME.nut') === false);
+  a.click('snsnut', { who: mine().who, id: mine().id }); await w(); assert(/600/.test(plain(a.$('#snb').innerHTML)), '自分の分は、見せていなくても見られる');
+  a.click('snscfg'); await w(); assert(/data-act="snsnutset" data-v="0" aria-pressed="true"/.test(a.sheet()) && a.sheet().includes('見当'));
+  a.click('snsnutset', { v: '1' }); await w(); assert(a.run('SNSME.nut') === true && /data-act="snsnutset" data-v="1" aria-pressed="true"/.test(a.sheet()));
+  const r = a.json("snsMock.call('sn_nut',{p_who:SNSME.who,p_id:postId(day(0),'m1')})"); assert.deepStrictEqual([r.v[a.run('IX.kcal')], r.v[a.run('IX.p')]], [600, 20]); assert(!JSON.stringify(r).includes('カレー'));
+  realDlg(a); a.run("globalThis.__o=snsBack.send;snsBack.send=()=>Promise.reject(new Error('net'))"); a.click('snsnutset', { v: '0' }); await w(); assert(a.run('SNSME.nut') === true && a.$('#dlg').innerHTML.includes(tx(a, 'sns.fail')), '圏外で「切れたつもり」を作らない'); a.click('dlgok'); a.run('snsBack.send=__o');
+  a.run("snsTook('sn_leave',snsMock.call('sn_leave'));snsTook('sn_join',snsMock.call('sn_join',{p_name:'もどった',p_agree:true}))"); assert.strictEqual(a.run('SNSME.nut'), false, '入り直しても、切のまま');
+  a.run('delete SNSME.nut'); assert.strictEqual(a.run('snsNutPick()'), '');
+});
+test('サーバーの下書き(draft_nut.sql): _sn_me_json と _sn_item は、draft_sns.sql とちがうのが nut の所だけ', () => {
+  const rd = f => fs.readFileSync(path.join(__dirname, '../server', f), 'utf8'), fn = (s, n) => { const i = s.indexOf(`create or replace function public.${n}(`); return s.slice(i, s.indexOf('\nend $$;', i)); }, A = rd('draft_sns.sql'), B = rd('draft_nut.sql');
+  assert.strictEqual(fn(B, '_sn_me_json').replace("'nut', m.nut, ", ''), fn(A, '_sn_me_json')); assert.strictEqual(fn(B, '_sn_item').split('\n').filter(l => !l.startsWith("    'nut', ")).join('\n'), fn(A, '_sn_item'));
 });
 test('版249 今日の栄養素の窓: 「食べた」の箱から開き、1日ぜんぶ・朝・昼・夕・間食を切りかえる。1食の時は良し悪しを言わない。足すと1日ぶんになる', () => {
   const a = load({ guide: 1 }); assert(!a.view().includes('data-act="daynut"'), '記録が無い日は、入口を出さない');
